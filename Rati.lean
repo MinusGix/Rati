@@ -14,3 +14,4 @@ import Rati.LogicalInduction.Features
 import Rati.LogicalInduction.Polish
 import Rati.LogicalInduction.Structure
 import Rati.LogicalInduction.Decision
+import Rati.LogicalInduction.Imprecise

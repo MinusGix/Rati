@@ -61,16 +61,21 @@
     - **Obstacle 1A (`obstacle1_greedy_spurious_trap`)**: Without exploration, greedy LI-UDT is permanently trapped taking `$5` under a `Set.univ`-unexploitable market.
     - **Obstacle 1B (`obstacle1_summable_exploration_blindness`)**: Even with strictly positive summable exploration `p_n = (1/2)^(n+1)`, a market can set `condUtil n .take10 = 0` (100% wrong forever) while remaining unexploitable against every bounded-volume trader.
     - **Obstacle 2 (`obstacle2_one_shot_blindness`)**: Overwriting any Logical Inductor on any finite horizon `n < N₀` with inverted counterfactual payoffs preserves `IsLogicalInductorStream` (`thm:ifp`).
+  - **Open-Minded Counterfactual Markets & Multi-Agent Games**:
+    - `counterfactual_li_escapes_obstacle1` (zero-exploration counterfactual accuracy on open-minded `W_a`) vs. `self_knowledge_vacuity_collapse` (deterministic self-refutation collapses `W_a` into vacuity).
+    - `LIGame`, `li_udt_best_response_against_reactive`, `li_pd_vs_fairbot_cooperates`, `li_pd_vs_defectbot_defects`, `li_pd_vs_cooperatebot_defects`, and `li_vs_li_pd_both_equilibria_unexploitable` (both `(C, C)` and `(D, D)` unexploitable in greedy LI vs. LI, contrasting with Löb's theorem in `Rati/Modal`).
+- `Imprecise.lean` (**Imprecise / Bid-Ask Logical Induction — Bridge to Walley & Infra-Bayesianism**):
+  - `BidAskMarket` (`bid ≤ ask`), superlinear `bidAskPortfolioProfit` (exact sharp-market reduction `bidAskPortfolioProfit_ofSharp`, positive homogeneity, and superadditivity `bidAskPortfolioProfit_add_ge`), `IsBidAskLogicalInductor`.
+  - Coherent lower/upper prevision bounds (`bidAsk_eventually_bid_le`, `bidAsk_eventually_ask_ge`, `bidAsk_provability_straddle`), **Walley Credal Envelope Theorem (`walley_envelope_isBidAskLI`)** (any Knightian credal envelope is unexploitable against `Set.univ`), and **Maximin Infra-LI-UDT (`bidAsk_maximin_selects_optimal`)**.
 
 **Clear Generalizations Ready to Build:**
-  - **Imprecise / Bid-Ask Logical Induction (`P_bid ≤ P_ask`)**: Replacing sharp prices by bid-ask spreads makes `portfolioProfit` superlinear rather than linear, turning limit beliefs into **Coherent Lower/Upper Previsions (Walley)** / **Infra-Distributions (Kosoy)** while preserving `Core` and `Construction` proofs almost verbatim.
   - **Constructive `ℝ`-Free Existence of `LIA` over `ℚ` (Brouwer → Sperner)**: Because `marketMaker_not_exploits` only requires `dayProfit ≤ (1/2)^(n+1)` (never exact `≤ 0`), finite rational-grid Sperner's Lemma yields a 100% constructive, `ℝ`-free existence proof over `ℚ`.
   - **Shrinking Credal / Localic `WorldStream`s**: Since `WorldStream` puts zero assumptions on `World` or `eval`, it directly admits prime filters of locales, credal sets of probability measures (`eval μ φ := μ(φ)`), and `ProvabilityAlgebra` models from `Rati/Modal`.
   - **Richer `EfficiencyClass` & Stateful Causal Transducers**: Adding algebraic cone closure axioms and causal fold/recurrence combinators to `ExprStrategy` so stateful traders (`kellyTrader`, `oscillationTrader`) live natively inside `ExprStrategy`.
   - **`ℚ`-Native Hedge / Online `MarketMaker` (`Online.lean`)**: Reusing `one_add_zpow_le_one_add` (`Polish.lean`) for log-free Multiplicative Weights / Blackwell approachability over `ℚ`.
 
 **Next Logical Induction & Concrete-Algorithm Directions:**
-- **Further LI-UDT Extensions:** Open-Minded Updatelessness, Radical Probabilism, Universal Inductors, and multi-agent LI-UDT games (`FairBot` / `TargetBot` under logical uncertainty).
+- **Further LI-UDT & Infra Extensions:** Radical Probabilism, Universal Inductors, Bid-Ask `Construction` / `MarketMaker`, and Imprecise Bargaining.
 - **Concrete Oracles & Learnable Algorithms (`Rati/LogicalInduction/Online.lean`):**
   - Explicit finite-world `Budgeter` instantiation of `IsBudgeted` on finite support projections (`2^{|supp|}` worlds).
   - Connect `fixedPoint_nonpos_profit` to a fixed-point oracle (Brouwer / Sperner) *and* build a **constructive online / no-regret / Blackwell-approachability** market maker so we have an actually executable/learnable inductor in Lean.

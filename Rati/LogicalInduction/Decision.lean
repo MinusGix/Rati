@@ -665,4 +665,335 @@ theorem obstacle2_one_shot_blindness {Φ World R : Type*}
 
 end Obstacles
 
+/-! ### §5 Open-Minded Counterfactual Markets (Escaping Obstacle 1 & Self-Knowledge Vacuity) -/
+
+section OpenMindedCounterfactual
+
+variable {A Φ World R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+
+/-- One-day direct payoff arbitrage leg in an action-conditioned counterfactual market `Q a`:
+on day `k`, sells `-1` share of `utilClaim k` (upper) or buys `+1` share (lower). -/
+noncomputable def cfUpperLeg (utilClaim : ℕ → Φ) (k : ℕ) : Trader Φ R :=
+  fun n => if n = k then Finsupp.single (utilClaim k) (-1) else 0
+
+noncomputable def cfLowerLeg (utilClaim : ℕ → Φ) (k : ℕ) : Trader Φ R :=
+  fun n => if n = k then Finsupp.single (utilClaim k) 1 else 0
+
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+theorem worldProfit_cfUpperLeg (P : Market Φ R) (eval : World → Φ → R)
+    (utilClaim : ℕ → Φ) (w : World) {k N : ℕ} (hkN : k ≤ N) :
+    worldProfit P eval (cfUpperLeg utilClaim k) w N = P k (utilClaim k) - eval w (utilClaim k) := by
+  unfold worldProfit
+  have hsplit : ∀ n ∈ Finset.range (N + 1),
+      dayProfit P eval (cfUpperLeg utilClaim k) w n =
+        if n = k then P k (utilClaim k) - eval w (utilClaim k) else 0 := by
+    intro n _
+    unfold dayProfit cfUpperLeg
+    split_ifs with h
+    · subst h; rw [portfolioProfit_single]; ring
+    · simp
+  rw [Finset.sum_congr rfl hsplit, Finset.sum_ite_eq']
+  have hk_mem : k ∈ Finset.range (N + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hkN)
+  simp [hk_mem]
+
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+theorem worldProfit_cfLowerLeg (P : Market Φ R) (eval : World → Φ → R)
+    (utilClaim : ℕ → Φ) (w : World) {k N : ℕ} (hkN : k ≤ N) :
+    worldProfit P eval (cfLowerLeg utilClaim k) w N = eval w (utilClaim k) - P k (utilClaim k) := by
+  unfold worldProfit
+  have hsplit : ∀ n ∈ Finset.range (N + 1),
+      dayProfit P eval (cfLowerLeg utilClaim k) w n =
+        if n = k then eval w (utilClaim k) - P k (utilClaim k) else 0 := by
+    intro n _
+    unfold dayProfit cfLowerLeg
+    split_ifs with h
+    · subst h; rw [portfolioProfit_single]; ring
+    · simp
+  rw [Finset.sum_congr rfl hsplit, Finset.sum_ite_eq']
+  have hk_mem : k ∈ Finset.range (N + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hkN)
+  simp [hk_mem]
+
+/-- **Open-Minded Counterfactual LI Escapes Obstacle 1 (Zero Exploration Needed!)**:
+If the agent maintains an action-conditioned market `Q a` that is a Logical Inductor on the
+**open-minded counterfactual world stream** `W_a` (where `W_a.limit.Nonempty`—i.e., taking action
+`a` remains logically possible in `W_a` even if the actual agent deterministically chooses another
+action!), then `Q a n (utilClaim n)` converges to `payoff a` with **ZERO exploration (`η = 0`)**! -/
+theorem counterfactual_li_escapes_obstacle1 [Archimedean R]
+    {W_a : WorldStream World} (hWa : W_a.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {Q_a : Market Φ R}
+    (hLI : IsLogicalInductorStream W_a eval 𝒯 Q_a)
+    (utilClaim : ℕ → Φ) (payoff : R) (reveal : ℕ → ℕ)
+    (hbounds : ∀ N, ∀ w ∈ W_a.atDay N, 0 ≤ eval w (utilClaim N) ∧ eval w (utilClaim N) ≤ 1)
+    (hbounds_all : ∀ k N, k ≤ N → ∀ w ∈ W_a.atDay N,
+      0 ≤ eval w (utilClaim k) ∧ eval w (utilClaim k) ≤ 1)
+    (hQ : ∀ n χ, 0 ≤ Q_a n χ ∧ Q_a n χ ≤ 1)
+    (hsettle : ∀ k, ∀ w ∈ W_a.atDay (reveal k), eval w (utilClaim k) = payoff)
+    {δ : R} (hδ : 0 < δ)
+    (hmem_hi : seqArbTrader (fun k => δ ≤ Q_a k (utilClaim k) - payoff)
+      id reveal (cfUpperLeg utilClaim) ∈ 𝒯)
+    (hmem_lo : seqArbTrader (fun k => δ ≤ payoff - Q_a k (utilClaim k))
+      id reveal (cfLowerLeg utilClaim) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, |Q_a n (utilClaim n) - payoff| < δ := by
+  have _ := hbounds
+  have hhi := seqArb_eventually_false hWa hLI
+    (fun k => δ ≤ Q_a k (utilClaim k) - payoff) id reveal (fun _ => le_rfl)
+    (cfUpperLeg utilClaim) (fun k n hnk => by simp [cfUpperLeg, Nat.ne_of_lt hnk])
+    (B := 1) zero_le_one hδ
+    (fun k N hkN w hw => by
+      rw [worldProfit_cfUpperLeg Q_a eval utilClaim w hkN]
+      linarith [(hQ k (utilClaim k)).1, (hbounds_all k N hkN w hw).2])
+    (fun k N hkN hrevN hop w hw => by
+      rw [worldProfit_cfUpperLeg Q_a eval utilClaim w (show k ≤ N from hkN),
+        hsettle k w (W_a.anti hrevN hw)]
+      linarith)
+    hmem_hi
+  have hlo := seqArb_eventually_false hWa hLI
+    (fun k => δ ≤ payoff - Q_a k (utilClaim k)) id reveal (fun _ => le_rfl)
+    (cfLowerLeg utilClaim) (fun k n hnk => by simp [cfLowerLeg, Nat.ne_of_lt hnk])
+    (B := 1) zero_le_one hδ
+    (fun k N hkN w hw => by
+      rw [worldProfit_cfLowerLeg Q_a eval utilClaim w hkN]
+      linarith [(hbounds_all k N hkN w hw).1, (hQ k (utilClaim k)).2])
+    (fun k N hkN hrevN hop w hw => by
+      rw [worldProfit_cfLowerLeg Q_a eval utilClaim w (show k ≤ N from hkN),
+        hsettle k w (W_a.anti hrevN hw)]
+      linarith)
+    hmem_lo
+  rcases hhi with ⟨N₁, hN₁⟩
+  rcases hlo with ⟨N₂, hN₂⟩
+  refine ⟨max N₁ N₂, fun n hn => abs_lt.mpr ?_⟩
+  have h1 := lt_of_not_ge (hN₁ n (le_trans (le_max_left N₁ N₂) hn))
+  have h2 := lt_of_not_ge (hN₂ n (le_trans (le_max_right N₁ N₂) hn))
+  exact ⟨by linarith, by linarith⟩
+
+/-- **Deterministic Self-Knowledge Vacuity Collapse (Why Open-Mindedness Is Necessary!)**:
+Conversely, if the counterfactual world stream `W_a` *refutes* action `a` by some day `N₀`
+(`W_a.atDay N₀ = ∅`, e.g., because the deductive process includes the deterministic agent's own
+source code and proves it does not take `a`), then **EVERY** market `Q_bad` (including one
+assigning completely arbitrary/inverted counterfactual values!) is vacuously a Logical Inductor
+against every early-bounded trader class on `W_a`! -/
+theorem self_knowledge_vacuity_collapse
+    {W_a : WorldStream World} {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} (Q_bad : Market Φ R) (N₀ : ℕ)
+    (hrefuted : W_a.atDay N₀ = ∅)
+    (hearly : ∀ T ∈ 𝒯, ∃ M : R, ∀ N < N₀, ∀ w ∈ W_a.atDay N,
+      worldProfit Q_bad eval T w N ≤ M) :
+    IsLogicalInductorStream W_a eval 𝒯 Q_bad := by
+  intro T hT ⟨_, hhi⟩
+  obtain ⟨M, hM⟩ := hearly T hT
+  obtain ⟨N, w, hw, hgt⟩ := hhi M
+  by_cases hlt : N < N₀
+  · linarith [hM N hlt w hw]
+  · have hw0 : w ∈ W_a.atDay N₀ := W_a.anti (not_lt.mp hlt) hw
+    rw [hrefuted] at hw0
+    exact False.elim hw0
+
+end OpenMindedCounterfactual
+
+/-! ### §6 Multi-Agent LI-UDT Games (Direct Mirror of `Rati/Modal/Decision.lean` & `Agents.lean`) -/
+
+section MultiAgentGames
+
+variable {A B Φ World R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [Archimedean R]
+
+/-- A 2-player normal-form game with `[0, 1]`-valued player-1 payoffs `u₁ : A → B → R`
+(mirroring `Rati.Modal.Decision.NormalFormGame`). -/
+structure LIGame (A B R : Type*) where
+  /-- Player 1's `[0, 1]`-normalized payoff function. -/
+  u₁ : A → B → R
+
+/-- **LI-UDT Stackelberg / Program-Equilibrium Best Response**:
+Against *any* reactive opponent (such as `FairBot`, `TargetBot`, or Omega) whose response `resp a`
+to player 1's action `a` settles by day `reveal a k`, an exploring LI-UDT agent strictly prefers
+the **Stackelberg-optimal action `a*`** maximizing `G.u₁ a (resp a)`! -/
+theorem li_udt_best_response_against_reactive [Finite A]
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (G : LIGame A B R) (resp : A → B) (aStar : A)
+    (env : DecisionEnv A Φ) (fallback η : R) (reveal : A → ℕ → ℕ)
+    (hpay : ∀ a, 0 ≤ G.u₁ a (resp a) ∧ G.u₁ a (resp a) ≤ 1) (hη : 0 < η)
+    (hopt : ∀ a, a ≠ aStar → G.u₁ a (resp a) < G.u₁ aStar (resp aStar))
+    (hexplore : ∀ a n, η ≤ P n (env.actClaim n a))
+    (hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1)
+    (hP : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
+    (hsettle : ∀ a k, ∀ w ∈ W.atDay (reveal a k),
+      eval w (env.jointClaim k a) = G.u₁ a (resp a) * eval w (env.actClaim k a))
+    (hmem_hi : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ P k (env.jointClaim k a) - G.u₁ a (resp a) * P k (env.actClaim k a))
+      id (reveal a) (jointUpperLeg env a (G.u₁ a (resp a))) ∈ 𝒯)
+    (hmem_lo : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ G.u₁ a (resp a) * P k (env.actClaim k a) - P k (env.jointClaim k a))
+      id (reveal a) (jointLowerLeg env a (G.u₁ a (resp a))) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ a, a ≠ aStar →
+      condUtil env P fallback n a < condUtil env P fallback n aStar :=
+  li_udt_selects_optimal hW hLI env (fun a => G.u₁ a (resp a)) aStar fallback η reveal
+    hpay hη hopt hexplore hbounds hP hsettle hmem_hi hmem_lo
+
+/-- Binary Prisoner's Dilemma actions (mirroring `Rati.Modal.Agents`). -/
+inductive ActionPD
+  | C
+  | D
+deriving DecidableEq, Repr
+
+instance : Fintype ActionPD where
+  elems := {.C, .D}
+  complete a := by cases a <;> simp
+
+/-- Normalized Prisoner's Dilemma payoffs:
+`(D, C) = 1`, `(C, C) = 3/4`, `(D, D) = 1/4`, `(C, D) = 0`. -/
+def pdGame : LIGame ActionPD ActionPD R where
+  u₁
+    | .C, .C => 3 / 4
+    | .C, .D => 0
+    | .D, .C => 1
+    | .D, .D => 1 / 4
+
+/-- **LI-UDT vs. `FairBot` (`resp a = a`) Cooperates** (`3/4 > 1/4`)! -/
+theorem li_pd_vs_fairbot_cooperates
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (env : DecisionEnv ActionPD Φ) (fallback η : R) (reveal : ActionPD → ℕ → ℕ)
+    (hη : 0 < η) (hexplore : ∀ a n, η ≤ P n (env.actClaim n a))
+    (hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1)
+    (hP : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
+    (hsettle : ∀ a k, ∀ w ∈ W.atDay (reveal a k),
+      eval w (env.jointClaim k a) = (pdGame : LIGame ActionPD ActionPD R).u₁ a a *
+        eval w (env.actClaim k a))
+    (hmem_hi : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ P k (env.jointClaim k a) -
+        (pdGame : LIGame ActionPD ActionPD R).u₁ a a * P k (env.actClaim k a))
+      id (reveal a) (jointUpperLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a a)) ∈ 𝒯)
+    (hmem_lo : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ (pdGame : LIGame ActionPD ActionPD R).u₁ a a * P k (env.actClaim k a) -
+        P k (env.jointClaim k a))
+      id (reveal a) (jointLowerLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a a)) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, condUtil env P fallback n .D < condUtil env P fallback n .C := by
+  obtain ⟨N, hN⟩ := li_udt_best_response_against_reactive hW hLI
+    (pdGame : LIGame ActionPD ActionPD R) id .C env fallback η reveal
+    (fun a => by cases a <;> dsimp [pdGame] <;> constructor <;> norm_num)
+    hη
+    (fun a ha => by cases a with | C => exact absurd rfl ha | D => dsimp [pdGame]; norm_num)
+    hexplore hbounds hP hsettle hmem_hi hmem_lo
+  exact ⟨N, fun n hn => hN n hn .D (by decide)⟩
+
+/-- **LI-UDT vs. `DefectBot` (`resp _ = .D`) Defects** (`1/4 > 0`)! -/
+theorem li_pd_vs_defectbot_defects
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (env : DecisionEnv ActionPD Φ) (fallback η : R) (reveal : ActionPD → ℕ → ℕ)
+    (hη : 0 < η) (hexplore : ∀ a n, η ≤ P n (env.actClaim n a))
+    (hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1)
+    (hP : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
+    (hsettle : ∀ a k, ∀ w ∈ W.atDay (reveal a k),
+      eval w (env.jointClaim k a) = (pdGame : LIGame ActionPD ActionPD R).u₁ a .D *
+        eval w (env.actClaim k a))
+    (hmem_hi : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ P k (env.jointClaim k a) -
+        (pdGame : LIGame ActionPD ActionPD R).u₁ a .D * P k (env.actClaim k a))
+      id (reveal a) (jointUpperLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a .D)) ∈ 𝒯)
+    (hmem_lo : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ (pdGame : LIGame ActionPD ActionPD R).u₁ a .D * P k (env.actClaim k a) -
+        P k (env.jointClaim k a))
+      id (reveal a) (jointLowerLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a .D)) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, condUtil env P fallback n .C < condUtil env P fallback n .D := by
+  obtain ⟨N, hN⟩ := li_udt_best_response_against_reactive hW hLI
+    (pdGame : LIGame ActionPD ActionPD R) (fun _ => .D) .D env fallback η reveal
+    (fun a => by cases a <;> dsimp [pdGame] <;> constructor <;> norm_num)
+    hη
+    (fun a ha => by cases a with | D => exact absurd rfl ha | C => dsimp [pdGame]; norm_num)
+    hexplore hbounds hP hsettle hmem_hi hmem_lo
+  exact ⟨N, fun n hn => hN n hn .C (by decide)⟩
+
+/-- **LI-UDT vs. `CooperateBot` (`resp _ = .C`) Exploits / Defects** (`1 > 3/4`)! -/
+theorem li_pd_vs_cooperatebot_defects
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (env : DecisionEnv ActionPD Φ) (fallback η : R) (reveal : ActionPD → ℕ → ℕ)
+    (hη : 0 < η) (hexplore : ∀ a n, η ≤ P n (env.actClaim n a))
+    (hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1)
+    (hP : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
+    (hsettle : ∀ a k, ∀ w ∈ W.atDay (reveal a k),
+      eval w (env.jointClaim k a) = (pdGame : LIGame ActionPD ActionPD R).u₁ a .C *
+        eval w (env.actClaim k a))
+    (hmem_hi : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ P k (env.jointClaim k a) -
+        (pdGame : LIGame ActionPD ActionPD R).u₁ a .C * P k (env.actClaim k a))
+      id (reveal a) (jointUpperLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a .C)) ∈ 𝒯)
+    (hmem_lo : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ (pdGame : LIGame ActionPD ActionPD R).u₁ a .C * P k (env.actClaim k a) -
+        P k (env.jointClaim k a))
+      id (reveal a) (jointLowerLeg env a ((pdGame : LIGame ActionPD ActionPD R).u₁ a .C)) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, condUtil env P fallback n .C < condUtil env P fallback n .D := by
+  obtain ⟨N, hN⟩ := li_udt_best_response_against_reactive hW hLI
+    (pdGame : LIGame ActionPD ActionPD R) (fun _ => .C) .D env fallback η reveal
+    (fun a => by cases a <;> dsimp [pdGame] <;> constructor <;> norm_num)
+    hη
+    (fun a ha => by cases a with | D => exact absurd rfl ha | C => dsimp [pdGame]; norm_num)
+    hexplore hbounds hP hsettle hmem_hi hmem_lo
+  exact ⟨N, fun n hn => hN n hn .C (by decide)⟩
+
+/-- Concrete claim type for symmetric LI-UDT vs. LI-UDT Prisoner's Dilemma. -/
+inductive ClaimPD
+  | act (n : ℕ) (a : ActionPD)
+  | util (n : ℕ)
+  | joint (n : ℕ) (a : ActionPD)
+deriving DecidableEq
+
+def envPD : DecisionEnv ActionPD ClaimPD where
+  actClaim := ClaimPD.act
+  utilClaim := ClaimPD.util
+  jointClaim := ClaimPD.joint
+
+/-- **Two-Player Greedy LI-UDT vs. LI-UDT Equilibrium Non-Uniqueness (Modal vs. LI Contrast!)**:
+In contrast to `Rati.Modal.Agents.fairBot_vs_fairBot` (where Löb's theorem uniquely forces
+cooperation), a symmetric greedy LI-UDT vs. LI-UDT Prisoner's Dilemma admits **BOTH** mutual
+cooperation `(C, C)` (payoff `3/4`) AND mutual defection `(D, D)` (payoff `1/4`) as
+`Set.univ`-unexploitable equilibria! -/
+theorem li_vs_li_pd_both_equilibria_unexploitable :
+    (∃ (evalC : Unit → ClaimPD → ℚ) (PC : Market ClaimPD ℚ),
+      (∀ n, evalC () (ClaimPD.act n .C) = 1 ∧ evalC () (ClaimPD.util n) = 3 / 4) ∧
+      IsLogicalInductorStream (WorldStream.const (Set.univ : Set Unit)) evalC Set.univ PC ∧
+      (∀ n, condUtil envPD PC 0 n .D < condUtil envPD PC 0 n .C)) ∧
+    (∃ (evalD : Unit → ClaimPD → ℚ) (PD : Market ClaimPD ℚ),
+      (∀ n, evalD () (ClaimPD.act n .D) = 1 ∧ evalD () (ClaimPD.util n) = 1 / 4) ∧
+      IsLogicalInductorStream (WorldStream.const (Set.univ : Set Unit)) evalD Set.univ PD ∧
+      (∀ n, condUtil envPD PD 0 n .C < condUtil envPD PD 0 n .D)) := by
+  constructor
+  · let evalC : Unit → ClaimPD → ℚ := fun _ c =>
+      match c with
+      | .act _ .C => 1 | .act _ .D => 0 | .util _ => 3 / 4
+      | .joint _ .C => 3 / 4 | .joint _ .D => 0
+    refine ⟨evalC, fun _ c => evalC () c, fun n => by simp [evalC], ?_, fun n => ?_⟩
+    · intro T _ ⟨_, hhi⟩
+      obtain ⟨N, w, _, hgt⟩ := hhi 0
+      cases w
+      have hz : worldProfit (fun _ c => evalC () c) evalC T () N = 0 := by
+        unfold worldProfit
+        refine Finset.sum_eq_zero fun n _ => ?_
+        unfold dayProfit portfolioProfit Finsupp.sum
+        refine Finset.sum_eq_zero fun c _ => by dsimp only; ring
+      linarith
+    · simp [condUtil, envPD, evalC]
+  · let evalD : Unit → ClaimPD → ℚ := fun _ c =>
+      match c with
+      | .act _ .D => 1 | .act _ .C => 0 | .util _ => 1 / 4
+      | .joint _ .D => 1 / 4 | .joint _ .C => 0
+    refine ⟨evalD, fun _ c => evalD () c, fun n => by simp [evalD], ?_, fun n => ?_⟩
+    · intro T _ ⟨_, hhi⟩
+      obtain ⟨N, w, _, hgt⟩ := hhi 0
+      cases w
+      have hz : worldProfit (fun _ c => evalD () c) evalD T () N = 0 := by
+        unfold worldProfit
+        refine Finset.sum_eq_zero fun n _ => ?_
+        unfold dayProfit portfolioProfit Finsupp.sum
+        refine Finset.sum_eq_zero fun c _ => by dsimp only; ring
+      linarith
+    · simp [condUtil, envPD, evalD]
+
+end MultiAgentGames
+
 end Rati.LogicalInduction.Decision
