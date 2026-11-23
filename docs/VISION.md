@@ -44,14 +44,24 @@
 - `Construction.lean`: **§5 Algebraic Construction of `LIA`** — `fixedPoint_nonpos_profit` (`lem:fpl`), `marketMaker_not_exploits` (`lem:mm`), `IsBudgeted` + `budgeter_preserves_exploits` (`lem:budgeter`), `shiftTrader_exploits`, `tradingFirmTrader` + `tradingFirm_dominance` (`lem:tfdom`), and **`lia_is_logical_inductor` (`thm:lia`)**.
 
 **Remaining Paper Pieces (`arXiv:1609.03543`, local reference in `docs/papers/`):**
-- **§4.2–4.4 (refinements):** `Persistence of Knowledge` (`thm:perkno`), `Unbiasedness From Feedback` (`thm:wub`), and `Learning Statistical / Pseudorandom Patterns`.
-- **§4.6 (computability-specific):** `Parametric Traders`, `Occam Bounds` (`thm:ob`), & `Domination of the Universal Semimeasure` (`thm:dus`/`thm:strict`).
-- **§4.11–4.12 (refinements):** Full interval `Introspection` (`thm:ref`), `Expectations of Probabilities` (`thm:epr`), and weighted conditional `Self-Trust` (`thm:ccee`/`thm:st`).
-- **§5 (oracle instantiation):** Explicit finite-world `Budgeter` construction + connecting `fixedPoint_nonpos_profit` to a fixed-point / approximate-fixed-point oracle (Brouwer or constructive Sperner / online learning).
+- **Efficiency & Continuous Strategy Layer (`def:tf`, `def:ec`):**
+  - Currently `Market.lean` abstracts the trader class as `𝒯 : Set (Trader Φ R)` (realized schedules), and several §4 witness traders still use discontinuous `if ... then 1 else 0` triggers or an explicit `reveal : ℕ → ℕ` parameter.
+  - Target: formalize an abstract **causal continuous expressible-feature strategy algebra** (`Strategy Φ R := Market Φ R → Trader Φ R` closed under `+`, `*`, `min`, `max`, safe reciprocal, finite day-`n` DP) + an abstract **`EfficiencyClass`** capturing only the closure properties `EC` actually uses (countability, polynomial/algebraic closure, subsequence/deferral closure, Kraft/prefix weighting)—allowing poly-time TMs, $O(n^2)$ traders, bounded circuits, or online learners to plug in cleanly without raw TM encodings.
+  - Upgrade §4 witness traders to continuous fractional-inventory versions that watch `W.atDay n` rather than knowing `reveal n` in advance, closing the loop cleanly between §4 and §5 (`MarketMaker`).
+- **§4.2–4.4 (refinements):**
+  - `Persistence of Knowledge` (`thm:perkno`): `sup_{m ≥ n} |P_m(φ_n) - p_n| → 0` once `P_∞(φ_n) → p_n` (corollary of `Preemptive Learning` + round-trip closing).
+  - `Unbiasedness From Feedback` (`thm:wub`): convergence (not just limit point `0`) of weighted bias on sparse deferral schedules where truth values are revealed between guesses.
+  - `Learning Statistical / Pseudorandom Patterns` (`§4.4`): if no `P`-generable good-feedback weighting detects bias away from `p`, then `P_n(φ_n) → p`.
+- **§4.6 (Kraft/prior-weighted):**
+  - `Parametric Traders` (`lem:param`), `Occam Bounds` (`thm:ob`: `P_∞(φ) ≥ C · 2^{-κ(φ)}` for an abstract Kraft/prefix complexity `κ`), and `Domination` / `Strict Domination` of an abstract semimeasure `M` (`thm:dus`, `thm:strict`).
+- **§4.11–4.12 (refinements):**
+  - Interval `Introspection` (`thm:ref`), `Expectations of Probabilities` / `Iterated Expectations` (`thm:epr`, `thm:er`), and weighted conditional `Self-Trust` (`thm:ccee`, `thm:st`: `E_n(X_n · w_n) ≈ E_n(E_{f(n)}(X_n) · w_n) ≳ p · E_n(w_n)`).
+- **§5 (concrete oracles & learnable algorithms):**
+  - Explicit finite-world `Budgeter` instantiation of `IsBudgeted` on finite support projections (`2^{|supp|}` worlds).
+  - Connect `fixedPoint_nonpos_profit` to a fixed-point oracle (Brouwer / Sperner) *and* build a **constructive online / no-regret / Blackwell-approachability** market maker (`Rati/LogicalInduction/Online.lean`) so we have an actually executable/learnable inductor in Lean.
 
 **Beyond the Paper (LI-UDT & Generalizations):**
-- Formalize **LI-UDT** (counterfactual trading + `ε`-exploration) and test it on concrete decision problems (Newcomb, 5-and-10, Transparent Newcomb) to compare side-by-side with `Rati/Modal/Decision.lean` and expose **Demski & Garrabrant's *Two Major Obstacles for Logical Inductor Decision Theory*** (*Open-Minded Updatelessness*, *Radical Probabilism*, *Universal Inductors*).
-- Explore efficient / online-learning alternatives to brute-force `MarketMaker` (Blackwell approachability, Hedge / no-regret).
+- **LI-UDT (`Rati/LogicalInduction/Decision.lean`):** Formalize Logical Inductor UDT (counterfactual trading + `ε`-exploration), prove it solves **Newcomb** and avoids **5-and-10** spurious proofs (directly contrasting with `Rati/Modal/Decision.lean`), and formalize **Demski & Garrabrant's *Two Major Obstacles for Logical Inductor Decision Theory*** (exploration-exploitation / zero-probability counterfactuals and non-stationarity), plus *Open-Minded Updatelessness*, *Radical Probabilism*, and *Universal Inductors*.
 
 **Relationship with Modal Agents:**
 - Ideally, a unified theory of logical uncertainty should *subsume* modal/Löbian agents—**but we should not assume standard Logical Induction already does this well**.
