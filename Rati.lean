@@ -8,3 +8,5 @@ import Rati.LogicalInduction.Market
 import Rati.LogicalInduction.Core
 import Rati.LogicalInduction.Timely
 import Rati.LogicalInduction.Construction
+import Rati.LogicalInduction.NonDogmatism
+import Rati.LogicalInduction.Introspection
