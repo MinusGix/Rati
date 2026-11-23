@@ -35,11 +35,29 @@
 
 ### 2. Generalized Logical Induction & LI-UDT
 
-**Targets:**
-- Decouple Garrabrant et al.'s original Logical Induction into three clean layers:
-  1. **The Market / Trader Interface:** An abstract deductive or observational stream, a pricing process (natively rational `ℚ` / dyadic, or eventually interval/lower-real valued), and an abstract class of admissible trading strategies $\mathcal{T}$ with minimal closure axioms.
-  2. **Epistemic & Decision Consequences:** Coherence, calibration, introspection, affine expectations, and **Logical Inductor UDT (LI-UDT)**—including deliberately testing LI-UDT on concrete scenarios to expose real obstacles (cf. Demski & Garrabrant, *Two Major Obstacles for Logical Inductor Decision Theory*; *Open-Minded Updatelessness*; *Radical Probabilism*; *Universal Inductors*).
-  3. **Constructive / Learnable Algorithms:** Beyond non-constructive Brouwer/Kakutani existence proofs, explore efficient or online-learning formulations (e.g., **Blackwell approachability**, no-regret / defensive forecasting, and bridges to practical learning systems).
+**Completed in `Rati/LogicalInduction/`:**
+- `Market.lean`: `ℝ`-free market/trader foundation over an arbitrary Archimedean ordered ring `R` (`ℚ`, dyadics, `ℝ`), arbitrary claims/gambles `Φ`, world valuation `eval : World → Φ → R` (unifying `{0, 1}` Boolean sentences with `[0, 1]`-valued LUVs/expectations/previsions), finitely supported portfolios (`Φ →₀ R`), `IsCausal`, `Exploits`, `IsLogicalInductor`, and `thresholdTrader_exploits`.
+- `Core.lean`: Master linear-constraint convergence (`eventually_linear_le` / `ge` / `abs_lt`), boundedness, provability induction, disproof convergence, negation / implication / inclusion–exclusion / affine expectation coherence, plus the buy-low/sell-high oscillation trader (`osc_profit_invariant`, `no_oscillation`) and **Cauchy convergence of beliefs (`belief_cauchy`)** over any Archimedean ordered field (`ℚ`).
+
+**Audit vs. Garrabrant et al. (`arXiv:1609.03543`, local reference in `docs/papers/`):**
+1. **Time-varying world stream `W : ℕ → Set World` (`PC(D_n)`):** The paper's `def:exploitation` evaluates cumulative wealth over shrinking plausible worlds `W n = PC(D_n)` at each day `n` rather than a static `W = PC(D_∞)`. Upgrading `Market.lean` to `Antitone W` strictly generalizes our current static `W`, matches `def:exploitation` exactly, and unlocks Timely Learning (§4.2) and `Budgeter` (§5.2).
+2. **Continuous ramp traders (`Continuous Threshold Indicator`):** `Core.lean` currently uses discontinuous step/stateful traders. The paper requires continuous expressible features (`min`, `max`, rational arithmetic—still `ℝ`-free!) both for **Paradox Resistance** (§4.11) and for Brouwer's Fixed Point Theorem in `MarketMaker` (§5.1). Replacing sharp indicators with continuous piecewise-linear ramps preserves our short proofs while matching the paper's trader class.
+3. **Section 4 Property Checklist:**
+   - §4.1 Convergence & Coherence — *core done* (upgrade to `W n` + continuous ramps + limit coherence).
+   - §4.2 Timely Learning (`Preemptive Learning`, `Persistence of Knowledge`) — *todo*.
+   - §4.3–4.4 Calibration, Recurring Unbiasedness & Statistical/Pseudorandom Patterns — *todo*.
+   - §4.5 Affine Logical Relationships — *partially covered* by `eventually_linear_*` (add sequence/bounded-combination form).
+   - §4.6 Non-Dogmatism & Occam Bounds (Parametric Traders, Universal Semimeasure domination) — *todo*.
+   - §4.7 Conditionals (`P(φ | ψ)`) — *todo*.
+   - §4.8 Expectations / LUVs — *natively unified* by general `eval : World → Φ → R` (add indicator-LUV / mesh bridge if needed).
+   - §4.9–4.10 Trust in Consistency & Halting — *todo* (direct bridge back to `Rati/Modal/`).
+   - §4.11–4.12 Introspection, Paradox Resistance & Self-Trust (No Expected Net Update) — *todo*.
+4. **Section 5 Construction (`MarketMaker`, `Budgeter`, `TradingFirm`, `LIA`):**
+   - The algebraic core (`lem:fpl` fixed point → non-positive profit, `lem:mm` `MarketMaker` inexploitability, `Budgeter`, `TradingFirm` dominance, `LIA` theorem) separates cleanly from the topological fixed-point oracle (Brouwer vs. constructive/online-learning / Blackwell approachability).
+
+**Beyond the Paper (LI-UDT & Generalizations):**
+- Formalize **LI-UDT** (counterfactual trading + `ε`-exploration) and test it on concrete decision problems (Newcomb, 5-and-10, Transparent Newcomb) to compare side-by-side with `Rati/Modal/Decision.lean` and expose **Demski & Garrabrant's *Two Major Obstacles for Logical Inductor Decision Theory*** (*Open-Minded Updatelessness*, *Radical Probabilism*, *Universal Inductors*).
+- Explore efficient / online-learning alternatives to brute-force `MarketMaker` (Blackwell approachability, Hedge / no-regret).
 
 **Relationship with Modal Agents:**
 - Ideally, a unified theory of logical uncertainty should *subsume* modal/Löbian agents—**but we should not assume standard Logical Induction already does this well**.
