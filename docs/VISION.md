@@ -54,6 +54,13 @@
   - **Sequential Wait-Until-Settled Multi-Leg Arbitrage Meta-Theorem (`seqArb_eventually_false`)**: Unifies `timelyBuyTrader`, `selfTrustArbTrader`, `eprSellTrader`, and `condTrustTrader`, plus clean corollary **Iterated Expectations (`iterated_expectations_upper`, `thm:er`)**.
   - **Cutoff-Free `LIA` Bridge (`Features.lean`)**: `l1Cutoff` + `lia_is_logical_inductor_of_efficiencyClass_clean` automatically discharges both `hcut` and `htail_nonneg` from structural `l1Bound`s.
   - **Standalone Epistemic & Geometric Theorems**: **De Finetti / Limit Linear Coherence (`limit_linear_le`)**, **Truth-Teller Non-Uniqueness (`truthTeller_zero_unexploitable`, `truthTeller_one_unexploitable`)** contrasting with `paradox_resistance` and `Rati/Modal`, **Strictly Positive Measures Unexploitable (`probMeasure_isLogicalInductor`)**, and **Non-Convexity of Logical Inductors (`not_convex_isLogicalInductor_singleTrader`)**.
+- `Decision.lean` (**LI-UDT, Classic Scenarios, & Demski–Garrabrant's Two Major Obstacles**):
+  - `DecisionEnv`, `condUtil`, `li_udt_joint_upper`/`lower` (via `Structure.seqArb_eventually_false`), `li_udt_condUtil_accurate`, and universal optimal-action convergence `li_udt_selects_optimal` under exploration floor `η > 0`.
+  - Classic scenarios mirroring `Rati/Modal/Decision.lean`: `li_five_ten_takes_ten`, `li_newcomb_one_boxes`, and `li_hitchhiker_pays`.
+  - **Two Major Obstacles formalized as exact barrier theorems**:
+    - **Obstacle 1A (`obstacle1_greedy_spurious_trap`)**: Without exploration, greedy LI-UDT is permanently trapped taking `$5` under a `Set.univ`-unexploitable market.
+    - **Obstacle 1B (`obstacle1_summable_exploration_blindness`)**: Even with strictly positive summable exploration `p_n = (1/2)^(n+1)`, a market can set `condUtil n .take10 = 0` (100% wrong forever) while remaining unexploitable against every bounded-volume trader.
+    - **Obstacle 2 (`obstacle2_one_shot_blindness`)**: Overwriting any Logical Inductor on any finite horizon `n < N₀` with inverted counterfactual payoffs preserves `IsLogicalInductorStream` (`thm:ifp`).
 
 **Clear Generalizations Ready to Build:**
   - **Imprecise / Bid-Ask Logical Induction (`P_bid ≤ P_ask`)**: Replacing sharp prices by bid-ask spreads makes `portfolioProfit` superlinear rather than linear, turning limit beliefs into **Coherent Lower/Upper Previsions (Walley)** / **Infra-Distributions (Kosoy)** while preserving `Core` and `Construction` proofs almost verbatim.
@@ -63,7 +70,7 @@
   - **`ℚ`-Native Hedge / Online `MarketMaker` (`Online.lean`)**: Reusing `one_add_zpow_le_one_add` (`Polish.lean`) for log-free Multiplicative Weights / Blackwell approachability over `ℚ`.
 
 **Next Logical Induction & Concrete-Algorithm Directions:**
-- **LI-UDT & Stress-Testing (`Rati/LogicalInduction/Decision.lean`):** Formalize Logical Inductor UDT (counterfactual trading + `ε`-exploration), prove it solves **Newcomb** and avoids **5-and-10** spurious proofs (directly contrasting with `Rati/Modal/Decision.lean`), and formalize **Demski & Garrabrant's *Two Major Obstacles for Logical Inductor Decision Theory*** (exploration-exploitation / zero-probability counterfactuals and non-stationarity), plus *Open-Minded Updatelessness*, *Radical Probabilism*, and *Universal Inductors*.
+- **Further LI-UDT Extensions:** Open-Minded Updatelessness, Radical Probabilism, Universal Inductors, and multi-agent LI-UDT games (`FairBot` / `TargetBot` under logical uncertainty).
 - **Concrete Oracles & Learnable Algorithms (`Rati/LogicalInduction/Online.lean`):**
   - Explicit finite-world `Budgeter` instantiation of `IsBudgeted` on finite support projections (`2^{|supp|}` worlds).
   - Connect `fixedPoint_nonpos_profit` to a fixed-point oracle (Brouwer / Sperner) *and* build a **constructive online / no-regret / Blackwell-approachability** market maker so we have an actually executable/learnable inductor in Lean.
