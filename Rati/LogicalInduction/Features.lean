@@ -358,6 +358,26 @@ theorem dayProfit_le_l1Bound (S : ExprStrategy Φ R) (P : Market Φ R)
     dayProfit P eval (S.toTrader P) w n ≤ (S.day n).l1Bound :=
   (le_abs_self _).trans ((S.day n).abs_portfolioProfit_le_l1Bound P eval w n hP hw)
 
+/-- Uniform cumulative profit bound `|worldProfit (shiftTrader k S) w N| ≤ ∑_{i ≤ N} l1Bound i`
+on `[0, 1]`-markets and `[0, 1]`-worlds. -/
+theorem abs_worldProfit_shift_le_sum_l1Bound (S : ExprStrategy Φ R) (P : Market Φ R)
+    (eval : World → Φ → R) (k : ℕ) (w : World) (N : ℕ)
+    (hP : ∀ d φ, 0 ≤ P d φ ∧ P d φ ≤ 1)
+    (hw : ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1) :
+    |worldProfit P eval (shiftTrader k (S.toTrader P)) w N| ≤
+      ∑ i ∈ Finset.range (N + 1), (S.day i).l1Bound := by
+  unfold worldProfit
+  calc |∑ i ∈ Finset.range (N + 1), dayProfit P eval (shiftTrader k (S.toTrader P)) w i|
+      ≤ ∑ i ∈ Finset.range (N + 1), |dayProfit P eval (shiftTrader k (S.toTrader P)) w i| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ i ∈ Finset.range (N + 1), (S.day i).l1Bound := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        unfold dayProfit shiftTrader
+        split_ifs
+        · exact (S.day i).abs_portfolioProfit_le_l1Bound P eval w i hP hw
+        · rw [portfolioProfit_zero, abs_zero]
+          exact (S.day i).l1Bound_nonneg
+
 end ExprStrategy
 
 /-! ### Generalized Efficiency Classes (`def:ec` Abstracted) & §4 ↔ §5 Bridge -/
@@ -419,6 +439,75 @@ theorem lia_is_logical_inductor_of_efficiencyClass [Archimedean R]
         _ ≤ ∑ j ∈ Finset.range k, ((enum k).day j).l1Bound :=
           Finset.single_le_sum (fun j _ => ((enum k).day j).l1Bound_nonneg)
             (Finset.mem_range.mpr hi)
+
+/-- Explicit day-`n` budget cutoff computed purely from the structural `l1Bound`s of `enum 0..n`,
+automatically discharging both `hcut` and `htail_nonneg` in `lia_is_logical_inductor`! -/
+noncomputable def l1Cutoff [Archimedean R] (enum : ℕ → ExprStrategy Φ R) (n : ℕ) : ℕ :=
+  let bound : R := ∑ k ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound
+  Nat.find (exists_nat_gt bound)
+
+/-- **Cutoff-Free `EfficiencyClass` → `LIA` Bridge**:
+Using `l1Cutoff enum` derived from structural `l1Bound`s, `hcut` and `htail_nonneg` are
+**automatically discharged**! Only `hcover`, `[0, 1]`-boundedness, `IsBudgeted`, and the
+`MarketMaker` bound remain. -/
+theorem lia_is_logical_inductor_of_efficiencyClass_clean [Archimedean R]
+    (E : EfficiencyClass Φ R)
+    {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R}
+    (enum : ℕ → ExprStrategy Φ R)
+    (hcover : ∀ S ∈ E.strategies, ∃ k, enum k = S)
+    (hP : ∀ d φ, 0 ≤ P d φ ∧ P d φ ≤ 1)
+    (hW0 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
+    (B : ℕ → ℕ → Trader Φ R)
+    (hB : ∀ k b, Construction.IsBudgeted W eval P ((b + 1 : ℕ) : R)
+      (shiftTrader k ((enum k).toTrader P)) (B k b))
+    (hB_zero : ∀ k b n, n < k → B k b n = 0)
+    (hMM : ∀ n, ∀ w ∈ W.atDay n,
+      dayProfit P eval
+        (Construction.tradingFirmTrader (fun j => shiftTrader j ((enum j).toTrader P)) B
+          (l1Cutoff enum))
+        w n ≤ ((1 / 2 : R)) ^ (n + 1)) :
+    IsLogicalInductorStream W eval (E.toTraderClass P) P := by
+  have hl1_le_cut : ∀ n k, k ≤ n →
+      ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound < (l1Cutoff enum n : R) := by
+    intro n k hkn
+    have hgt :
+        ∑ j ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1), ((enum j).day i).l1Bound <
+          (l1Cutoff enum n : R) :=
+      Nat.find_spec (exists_nat_gt _)
+    have hle : ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound ≤
+        ∑ j ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1), ((enum j).day i).l1Bound :=
+      Finset.single_le_sum
+        (fun j _ => Finset.sum_nonneg fun i _ => ((enum j).day i).l1Bound_nonneg)
+        (Finset.mem_range.mpr (Nat.lt_succ_of_le hkn))
+    exact lt_of_le_of_lt hle hgt
+  refine lia_is_logical_inductor_of_efficiencyClass E enum hcover hP hW0 B (l1Cutoff enum)
+    hB hB_zero ?_ ?_ hMM
+  · intro n k hkn b hcb
+    refine (hB k b).eq_of_gt n fun m hmn w hw => ?_
+    have habs := (enum k).abs_worldProfit_shift_le_sum_l1Bound P eval k w m hP
+      (hW0 w (W.anti (Nat.zero_le m) hw))
+    have hsum_mono : ∑ i ∈ Finset.range (m + 1), ((enum k).day i).l1Bound ≤
+        ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.add_le_add_right hmn 1))
+        (fun i _ _ => ((enum k).day i).l1Bound_nonneg)
+    have hcut_lt := hl1_le_cut n k hkn
+    have hcb' : (l1Cutoff enum n : R) < ((b + 1 : ℕ) : R) := by
+      exact_mod_cast (by omega : l1Cutoff enum n < b + 1)
+    linarith [(abs_le.mp habs).1]
+  · intro k N w hw
+    by_cases hkN : k ≤ N
+    · have habs := (enum k).abs_worldProfit_shift_le_sum_l1Bound P eval k w N hP
+        (hW0 w (W.anti (Nat.zero_le N) hw))
+      have hcut_lt := hl1_le_cut N k hkN
+      have hsup : (l1Cutoff enum N : R) ≤
+          (((Finset.range (N + 1)).sup (l1Cutoff enum) : ℕ) : R) := by
+        exact_mod_cast
+          Finset.le_sup (f := l1Cutoff enum) (Finset.mem_range.mpr (Nat.lt_succ_self N))
+      linarith [(abs_le.mp habs).1]
+    · rw [worldProfit_shiftTrader_lt P eval k _ w (not_le.mp hkN)]
+      have hnn : (0 : R) ≤ (((Finset.range (N + 1)).sup (l1Cutoff enum) : ℕ) : R) :=
+        Nat.cast_nonneg _
+      linarith
 
 end EfficiencyClass
 

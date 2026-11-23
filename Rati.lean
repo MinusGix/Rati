@@ -12,3 +12,4 @@ import Rati.LogicalInduction.NonDogmatism
 import Rati.LogicalInduction.Introspection
 import Rati.LogicalInduction.Features
 import Rati.LogicalInduction.Polish
+import Rati.LogicalInduction.Structure

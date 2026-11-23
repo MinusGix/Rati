@@ -49,6 +49,19 @@
   - **§4.6 Parametric Traders, Occam Bounds (`thm:ob`), & Semimeasure Domination (`thm:dus`)**: Unified `kraft_occam_bounds` via `universalOccamTrader` over arbitrary Kraft-weighted claim families (`∑ wt_k ≤ 1`).
   - **§4.11–§4.12 Expectations of Probabilities (`thm:epr`) & Weighted Conditional Self-Trust (`thm:st`)**: `expectations_of_probabilities_upper`/`lower` and 3-leg arbitrage `self_trust` (`p * P n (Wclaim n) - ε < P n (Xw n)` eventually).
 
+- `Structure.lean` & `Features.lean` (*structural unifications & standalone theorems*):
+  - **Market Morphisms & Functorial Pullbacks (`MarketMorphism`)**: `isLogicalInductorStream_pullback`, `isLogicalInductorStream_antitone_traders`, `isLogicalInductorStream_affine`, `isLogicalInductorStream_negation_dual` (`P ↦ 1 - P`), and `isLogicalInductorStream_timeDilation` (`W.atDay (f n)`).
+  - **Sequential Wait-Until-Settled Multi-Leg Arbitrage Meta-Theorem (`seqArb_eventually_false`)**: Unifies `timelyBuyTrader`, `selfTrustArbTrader`, `eprSellTrader`, and `condTrustTrader`, plus clean corollary **Iterated Expectations (`iterated_expectations_upper`, `thm:er`)**.
+  - **Cutoff-Free `LIA` Bridge (`Features.lean`)**: `l1Cutoff` + `lia_is_logical_inductor_of_efficiencyClass_clean` automatically discharges both `hcut` and `htail_nonneg` from structural `l1Bound`s.
+  - **Standalone Epistemic & Geometric Theorems**: **De Finetti / Limit Linear Coherence (`limit_linear_le`)**, **Truth-Teller Non-Uniqueness (`truthTeller_zero_unexploitable`, `truthTeller_one_unexploitable`)** contrasting with `paradox_resistance` and `Rati/Modal`, **Strictly Positive Measures Unexploitable (`probMeasure_isLogicalInductor`)**, and **Non-Convexity of Logical Inductors (`not_convex_isLogicalInductor_singleTrader`)**.
+
+**Clear Generalizations Ready to Build:**
+  - **Imprecise / Bid-Ask Logical Induction (`P_bid ≤ P_ask`)**: Replacing sharp prices by bid-ask spreads makes `portfolioProfit` superlinear rather than linear, turning limit beliefs into **Coherent Lower/Upper Previsions (Walley)** / **Infra-Distributions (Kosoy)** while preserving `Core` and `Construction` proofs almost verbatim.
+  - **Constructive `ℝ`-Free Existence of `LIA` over `ℚ` (Brouwer → Sperner)**: Because `marketMaker_not_exploits` only requires `dayProfit ≤ (1/2)^(n+1)` (never exact `≤ 0`), finite rational-grid Sperner's Lemma yields a 100% constructive, `ℝ`-free existence proof over `ℚ`.
+  - **Shrinking Credal / Localic `WorldStream`s**: Since `WorldStream` puts zero assumptions on `World` or `eval`, it directly admits prime filters of locales, credal sets of probability measures (`eval μ φ := μ(φ)`), and `ProvabilityAlgebra` models from `Rati/Modal`.
+  - **Richer `EfficiencyClass` & Stateful Causal Transducers**: Adding algebraic cone closure axioms and causal fold/recurrence combinators to `ExprStrategy` so stateful traders (`kellyTrader`, `oscillationTrader`) live natively inside `ExprStrategy`.
+  - **`ℚ`-Native Hedge / Online `MarketMaker` (`Online.lean`)**: Reusing `one_add_zpow_le_one_add` (`Polish.lean`) for log-free Multiplicative Weights / Blackwell approachability over `ℚ`.
+
 **Next Logical Induction & Concrete-Algorithm Directions:**
 - **LI-UDT & Stress-Testing (`Rati/LogicalInduction/Decision.lean`):** Formalize Logical Inductor UDT (counterfactual trading + `ε`-exploration), prove it solves **Newcomb** and avoids **5-and-10** spurious proofs (directly contrasting with `Rati/Modal/Decision.lean`), and formalize **Demski & Garrabrant's *Two Major Obstacles for Logical Inductor Decision Theory*** (exploration-exploitation / zero-probability counterfactuals and non-stationarity), plus *Open-Minded Updatelessness*, *Radical Probabilism*, and *Universal Inductors*.
 - **Concrete Oracles & Learnable Algorithms (`Rati/LogicalInduction/Online.lean`):**
