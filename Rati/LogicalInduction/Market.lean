@@ -8,27 +8,27 @@ import Mathlib.Algebra.Order.Ring.Archimedean
 import Mathlib.Data.Finsupp.Defs
 
 /-!
-# Generalized Logical Induction: Markets, Traders, and Exploitation
+# Generalized Logical Induction: Markets, World Streams, Traders, and Exploitation
 
 This module defines an aggressively generalized, `ℝ`-free foundation for **Logical Induction**
-(Garrabrant et al., 2016) over an arbitrary ordered ring `R` (such as `ℚ`, dyadic rationals, or
-`ℝ`), an arbitrary claim/gamble type `Φ`, an arbitrary world semantics `eval : World → Φ → R`,
-and an arbitrary admissible class of trading strategies `𝒯 : Set (Trader Φ R)`.
-
-By working with finitely supported portfolios (`Φ →₀ R`) and general gamble valuations
-`eval : World → Φ → R`, this interface simultaneously captures:
-* Standard Logical Induction (Boolean worlds `eval w φ ∈ {0, 1}` consistent with a deductive
-  process `D`),
-* Expectation / gamble Logical Induction and Walley coherent previsions (`eval w X ∈ [a, b]`),
-* Knightian / infra-Bayesian uncertainty via arbitrary admissible world sets `W : Set World`.
+(Garrabrant et al., `arXiv:1609.03543`) over an arbitrary ordered ring/field `R` (such as `ℚ`,
+dyadic rationals, or `ℝ`), an arbitrary claim/gamble type `Φ`, an arbitrary world semantics
+`eval : World → Φ → R`, a shrinking stream of plausible worlds `W : WorldStream World`
+(corresponding to `PC(D_n)`), and an explicit admissible class of traders `𝒯 : Set (Trader Φ R)`.
 
 ## Main definitions & results
 
-* `Market`, `Portfolio`, `Trader`: Pricing processes and finitely supported trading schedules.
+* `Market`, `Portfolio`, `Trader`, `IsCausal`: Pricing processes and finitely supported trading
+  schedules.
+* `WorldStream`: Antitone stream of plausible worlds `W.atDay n` (modeling `PC(D_n)`), with
+  `WorldStream.const` recovering the static-world special case.
 * `dayProfit`, `worldProfit`, `marketProfit`: Single-day and cumulative wealth formulas.
-* `Exploits` & `IsLogicalInductor`: The core no-exploitation criterion parameterized by `𝒯`.
-* `thresholdTrader` & `thresholdTrader_exploits`: Reusable exploitation engine proving that any
-  uniformly profitable trade triggered infinitely often exploits the market.
+* `ExploitsStream` & `IsLogicalInductorStream`: Exact match to `def:exploitation` and `def:lic`
+  from `arXiv:1609.03543`.
+* `ctsIndGt`, `ctsIndLt`, `ctsIndBetween`: Continuous piecewise-linear threshold indicators
+  (`def:ctsind`), 100% `ℝ`-free over any ordered field `R`.
+* `thresholdTrader`, `continuousThresholdTrader`, `shiftTrader`: Reusable trader combinators and
+  exploitation lemmas.
 -/
 
 namespace Rati.LogicalInduction
@@ -46,6 +46,42 @@ abbrev Trader (Φ R : Type*) [Zero R] := ℕ → Portfolio Φ R
 trade depends only on prices up to day `n`. -/
 def IsCausal {Φ R : Type*} [Zero R] (S : Market Φ R → Trader Φ R) : Prop :=
   ∀ P Q : Market Φ R, ∀ n : ℕ, (∀ k ≤ n, P k = Q k) → S P n = S Q n
+
+/-- A shrinking stream of plausible worlds `W_0 ⊇ W_1 ⊇ W_2 ⊇ ...`, abstracting the sets
+`PC(D_n)` of worlds propositionally consistent with a deductive process `D` on day `n`. -/
+structure WorldStream (World : Type*) where
+  /-- Plausible worlds on day `n`. -/
+  atDay : ℕ → Set World
+  /-- Plausible worlds only shrink as more facts are deduced/observed. -/
+  anti : ∀ ⦃m n : ℕ⦄, m ≤ n → atDay n ⊆ atDay m
+
+namespace WorldStream
+
+variable {World : Type*}
+
+/-- The limit set of worlds plausible at all times (`PC(D_∞)`). -/
+def limit (W : WorldStream World) : Set World :=
+  ⋂ n : ℕ, W.atDay n
+
+theorem limit_subset (W : WorldStream World) (n : ℕ) : W.limit ⊆ W.atDay n :=
+  Set.iInter_subset W.atDay n
+
+/-- Constant world stream `fun _ => S`, recovering static-world semantics. -/
+def const (S : Set World) : WorldStream World where
+  atDay _ := S
+  anti _ _ _ := Set.Subset.rfl
+
+@[simp]
+theorem const_atDay (S : Set World) (n : ℕ) : (const S).atDay n = S := rfl
+
+@[simp]
+theorem const_limit (S : Set World) : (const S).limit = S := by
+  ext w
+  simp [limit, const]
+
+end WorldStream
+
+/-! ### Profit & Wealth Accounting -/
 
 section Profit
 
@@ -95,6 +131,13 @@ theorem portfolioProfit_add (P : Market Φ R) (eval : World → Φ → R)
   unfold portfolioProfit
   exact Finsupp.sum_add_index' (fun _ => zero_mul _) (fun _ _ _ => add_mul _ _ _)
 
+theorem portfolioProfit_smul (P : Market Φ R) (eval : World → Φ → R)
+    (c : R) (port : Portfolio Φ R) (w : World) (n : ℕ) :
+    portfolioProfit P eval (c • port) w n = c * portfolioProfit P eval port w n := by
+  unfold portfolioProfit
+  rw [Finsupp.sum_smul_index' (fun _ => zero_mul _)]
+  simp only [Finsupp.sum, Finset.mul_sum, smul_eq_mul, mul_assoc]
+
 theorem portfolioProfit_eq_sub (P : Market Φ R) (eval : World → Φ → R)
     (port : Portfolio Φ R) (w : World) (n : ℕ) :
     portfolioProfit P eval port w n =
@@ -113,40 +156,203 @@ theorem worldProfit_succ (P : Market Φ R) (eval : World → Φ → R)
       worldProfit P eval T w N + dayProfit P eval T w (N + 1) := by
   simp [worldProfit, Finset.sum_range_succ]
 
+theorem worldProfit_add (P : Market Φ R) (eval : World → Φ → R)
+    (T₁ T₂ : Trader Φ R) (w : World) (N : ℕ) :
+    worldProfit P eval (fun n => T₁ n + T₂ n) w N =
+      worldProfit P eval T₁ w N + worldProfit P eval T₂ w N := by
+  simp only [worldProfit, dayProfit, portfolioProfit_add, Finset.sum_add_distrib]
+
+theorem worldProfit_smul (P : Market Φ R) (eval : World → Φ → R)
+    (c : R) (T : Trader Φ R) (w : World) (N : ℕ) :
+    worldProfit P eval (fun n => c • T n) w N = c * worldProfit P eval T w N := by
+  simp only [worldProfit, dayProfit, portfolioProfit_smul, Finset.mul_sum]
+
+/-- Shift a trader to stay silent (`0`) before day `t`, then act identically from day `t` on. -/
+def shiftTrader (t : ℕ) (T : Trader Φ R) : Trader Φ R :=
+  fun n => if t ≤ n then T n else 0
+
+theorem worldProfit_shiftTrader_lt (P : Market Φ R) (eval : World → Φ → R)
+    (t : ℕ) (T : Trader Φ R) (w : World) {N : ℕ} (hN : N < t) :
+    worldProfit P eval (shiftTrader t T) w N = 0 := by
+  unfold worldProfit
+  refine Finset.sum_eq_zero fun n hn => ?_
+  have hnt : ¬ t ≤ n := by
+    rw [Finset.mem_range] at hn
+    omega
+  simp [dayProfit, shiftTrader, hnt]
+
+theorem worldProfit_shiftTrader_eq_sub (P : Market Φ R) (eval : World → Φ → R)
+    (t : ℕ) (T : Trader Φ R) (w : World) {N : ℕ} (hN : t ≤ N) :
+    worldProfit P eval (shiftTrader t T) w N =
+      worldProfit P eval T w N - ∑ n ∈ Finset.range t, dayProfit P eval T w n := by
+  have hsplit : Finset.range (N + 1) =
+      (Finset.range (N + 1)).filter (fun n => t ≤ n) ∪
+      (Finset.range (N + 1)).filter (fun n => ¬ t ≤ n) := by
+    ext n; simp only [Finset.mem_union, Finset.mem_filter]; tauto
+  have hdisj : Disjoint ((Finset.range (N + 1)).filter (fun n => t ≤ n))
+      ((Finset.range (N + 1)).filter (fun n => ¬ t ≤ n)) :=
+    Finset.disjoint_filter.mpr fun _ _ h1 h2 => h2 h1
+  have hlt : (Finset.range (N + 1)).filter (fun n => ¬ t ≤ n) = Finset.range t := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_range, not_le]
+    omega
+  have hfull : worldProfit P eval T w N =
+      (∑ n ∈ (Finset.range (N + 1)).filter (fun n => t ≤ n), dayProfit P eval T w n) +
+      ∑ n ∈ Finset.range t, dayProfit P eval T w n := by
+    unfold worldProfit
+    conv_lhs => rw [hsplit]
+    rw [Finset.sum_union hdisj, hlt]
+  have hshift : worldProfit P eval (shiftTrader t T) w N =
+      ∑ n ∈ (Finset.range (N + 1)).filter (fun n => t ≤ n), dayProfit P eval T w n := by
+    unfold worldProfit
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    unfold dayProfit shiftTrader
+    split_ifs <;> simp
+  rw [hfull, hshift, add_sub_cancel_right]
+
 end Profit
+
+/-! ### Continuous Threshold Indicators (`def:ctsind`) -/
+
+section ContinuousIndicator
+
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+
+/-- Continuous piecewise-linear threshold indicator `Ind_δ(x > y)` (`def:ctsind`):
+`0` for `x ≤ y`, linear `(x - y) / δ` on `[y, y + δ]`, and `1` for `y + δ ≤ x`. -/
+def ctsIndGt (δ x y : R) : R :=
+  max 0 (min 1 ((x - y) / δ))
+
+/-- Continuous piecewise-linear threshold indicator `Ind_δ(x < y) := Ind_δ(y > x)`. -/
+def ctsIndLt (δ x y : R) : R :=
+  ctsIndGt δ y x
+
+/-- Continuous piecewise-linear interval indicator `Ind_δ(a < x < b)`. -/
+def ctsIndBetween (δ a b x : R) : R :=
+  min (ctsIndGt δ x a) (ctsIndLt δ x b)
+
+omit [IsStrictOrderedRing R] in
+theorem ctsIndGt_nonneg (δ x y : R) : 0 ≤ ctsIndGt δ x y :=
+  le_max_left _ _
+
+theorem ctsIndGt_le_one (δ x y : R) : ctsIndGt δ x y ≤ 1 :=
+  max_le zero_le_one (min_le_left _ _)
+
+theorem ctsIndGt_eq_zero_of_le {δ x y : R} (hδ : 0 < δ) (h : x ≤ y) :
+    ctsIndGt δ x y = 0 := by
+  unfold ctsIndGt
+  have hdiv : (x - y) / δ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hδ.le
+  have hmin : min 1 ((x - y) / δ) ≤ 0 := (min_le_right _ _).trans hdiv
+  exact max_eq_left hmin
+
+theorem ctsIndGt_eq_one_of_ge {δ x y : R} (hδ : 0 < δ) (h : y + δ ≤ x) :
+    ctsIndGt δ x y = 1 := by
+  unfold ctsIndGt
+  have hdiv : 1 ≤ (x - y) / δ := (one_le_div hδ).mpr (by linarith)
+  rw [min_eq_left hdiv, max_eq_right zero_le_one]
+
+theorem lt_of_ctsIndGt_pos {δ x y : R} (hδ : 0 < δ) (h : 0 < ctsIndGt δ x y) :
+    y < x := by
+  by_contra hle
+  push Not at hle
+  rw [ctsIndGt_eq_zero_of_le hδ hle] at h
+  exact lt_irrefl 0 h
+
+omit [IsStrictOrderedRing R] in
+theorem ctsIndBetween_nonneg (δ a b x : R) : 0 ≤ ctsIndBetween δ a b x :=
+  le_min (ctsIndGt_nonneg _ _ _) (ctsIndGt_nonneg _ _ _)
+
+theorem ctsIndBetween_le_one (δ a b x : R) : ctsIndBetween δ a b x ≤ 1 :=
+  (min_le_left _ _).trans (ctsIndGt_le_one _ _ _)
+
+theorem mem_Ioo_of_ctsIndBetween_pos {δ a b x : R} (hδ : 0 < δ)
+    (h : 0 < ctsIndBetween δ a b x) : a < x ∧ x < b :=
+  ⟨lt_of_ctsIndGt_pos hδ (lt_of_lt_of_le h (min_le_left _ _)),
+    lt_of_ctsIndGt_pos hδ (lt_of_lt_of_le h (min_le_right _ _))⟩
+
+end ContinuousIndicator
+
+/-! ### Exploitation & Logical Inductors (Time-Varying & Static Worlds) -/
 
 section Exploitation
 
 variable {Φ World R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
 
-/-- A trader's wealth is *bounded below* across all admissible worlds `w ∈ W` and all days `N`. -/
+/-- A trader's wealth is bounded below across all days `N` and all worlds `w ∈ W.atDay N`
+plausible on day `N`. -/
+def BoundedBelowStream (W : WorldStream World) (eval : World → Φ → R)
+    (P : Market Φ R) (T : Trader Φ R) : Prop :=
+  ∃ B : R, ∀ N : ℕ, ∀ w ∈ W.atDay N, -B ≤ worldProfit P eval T w N
+
+/-- A trader's wealth is unbounded above across `(N, w)` with `w ∈ W.atDay N`. -/
+def UnboundedAboveStream (W : WorldStream World) (eval : World → Φ → R)
+    (P : Market Φ R) (T : Trader Φ R) : Prop :=
+  ∀ M : R, ∃ N : ℕ, ∃ w ∈ W.atDay N, M < worldProfit P eval T w N
+
+/-- **Exploitation (`def:exploitation`, `arXiv:1609.03543`)**: Trader `T` exploits market `P`
+relative to shrinking world stream `W` if `{ worldProfit P eval T w N | w ∈ W.atDay N }` is
+bounded below and unbounded above. -/
+def ExploitsStream (W : WorldStream World) (eval : World → Φ → R)
+    (P : Market Φ R) (T : Trader Φ R) : Prop :=
+  BoundedBelowStream W eval P T ∧ UnboundedAboveStream W eval P T
+
+/-- **Logical Inductor Criterion (`def:lic`, `arXiv:1609.03543`)**: Market `P` is a logical
+inductor relative to world stream `W`, valuation `eval`, and admissible trader class `𝒯` if no
+trader `T ∈ 𝒯` exploits `P`. -/
+def IsLogicalInductorStream (W : WorldStream World) (eval : World → Φ → R)
+    (𝒯 : Set (Trader Φ R)) (P : Market Φ R) : Prop :=
+  ∀ T ∈ 𝒯, ¬ ExploitsStream W eval P T
+
+/-- Static-world specialization: wealth bounded below across `w ∈ W` and all `N`. -/
 def BoundedBelow (W : Set World) (eval : World → Φ → R)
     (P : Market Φ R) (T : Trader Φ R) : Prop :=
   ∃ B : R, ∀ w ∈ W, ∀ N : ℕ, -B ≤ worldProfit P eval T w N
 
-/-- A trader's wealth is *unbounded above* in at least one admissible world `w ∈ W`. -/
+/-- Static-world specialization: wealth unbounded above in some world `w ∈ W`. -/
 def UnboundedAbove (W : Set World) (eval : World → Φ → R)
     (P : Market Φ R) (T : Trader Φ R) : Prop :=
   ∃ w ∈ W, ∀ M : R, ∃ N : ℕ, M < worldProfit P eval T w N
 
-/-- A trader `T` *exploits* market `P` relative to admissible worlds `W` if its cumulative profit
-is uniformly bounded below across `W` and unbounded above in some world `w ∈ W`. -/
+/-- Static-world exploitation. -/
 def Exploits (W : Set World) (eval : World → Φ → R)
     (P : Market Φ R) (T : Trader Φ R) : Prop :=
   BoundedBelow W eval P T ∧ UnboundedAbove W eval P T
 
-/-- **Logical Inductor Criterion (Generalized)**: A market `P` is a logical inductor relative to
-admissible worlds `W`, valuation `eval`, and admissible trader class `𝒯` if no trader `T ∈ 𝒯`
-exploits `P`. -/
+/-- Static-world logical inductor criterion. -/
 def IsLogicalInductor (W : Set World) (eval : World → Φ → R)
     (𝒯 : Set (Trader Φ R)) (P : Market Φ R) : Prop :=
   ∀ T ∈ 𝒯, ¬ Exploits W eval P T
 
-/-- A trader that executes portfolio `port` on every day `n` satisfying `cond n`, and does
-nothing otherwise. -/
+omit [IsStrictOrderedRing R] in
+theorem exploitsStream_of_limit_unbounded {W : WorldStream World} {eval : World → Φ → R}
+    {P : Market Φ R} {T : Trader Φ R}
+    (hlo : BoundedBelowStream W eval P T)
+    (hhi : UnboundedAbove W.limit eval P T) :
+    ExploitsStream W eval P T := by
+  refine ⟨hlo, fun M => ?_⟩
+  rcases hhi with ⟨w, hw, hM⟩
+  rcases hM M with ⟨N, hN⟩
+  exact ⟨N, w, W.limit_subset N hw, hN⟩
+
+omit [IsStrictOrderedRing R] in
+theorem isLogicalInductor_of_stream {S : Set World} {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (h : IsLogicalInductorStream (WorldStream.const S) eval 𝒯 P) :
+    IsLogicalInductor S eval 𝒯 P := by
+  intro T hT ⟨⟨B, hB⟩, hhi⟩
+  apply h T hT
+  exact exploitsStream_of_limit_unbounded ⟨B, fun N w hw => hB w hw N⟩
+    (by simpa [WorldStream.const_limit] using hhi)
+
+/-- Sharp threshold trader executing `port` whenever `cond n` holds. -/
 def thresholdTrader (cond : ℕ → Prop) [DecidablePred cond] (port : Portfolio Φ R) :
     Trader Φ R :=
   fun n => if cond n then port else 0
+
+/-- Weighted / scaled trader executing `weight n • port` on day `n`. -/
+noncomputable def scaledTrader (weight : ℕ → R) (port : Portfolio Φ R) : Trader Φ R :=
+  fun n => weight n • port
 
 /-- Helper: if `cond` holds infinitely often, the count of days `≤ N` satisfying `cond` grows
 without bound. -/
@@ -166,59 +372,49 @@ theorem exists_card_filter_range_ge (cond : ℕ → Prop) [DecidablePred cond]
         rw [Finset.mem_filter, Finset.mem_range] at hx ⊢
         exact ⟨by omega, hx.2⟩
       · intro heq
-        have hmem : n ∈ (Finset.range (n + 1)).filter cond := by
-          simp [hcond]
+        have hmem : n ∈ (Finset.range (n + 1)).filter cond := by simp [hcond]
         rw [← heq, Finset.mem_filter, Finset.mem_range] at hmem
         omega
     exact Nat.succ_le_of_lt (lt_of_le_of_lt hN (Finset.card_lt_card hsub))
 
-/-- **Threshold Exploitation Lemma**: If `W` is nonempty, `0 < ε`, every day where `cond n`
-holds guarantees profit `≥ ε` across all `w ∈ W`, and `cond` holds infinitely often, then
-`thresholdTrader cond port` exploits `P`. -/
-theorem thresholdTrader_exploits [Archimedean R]
-    {W : Set World} (hW : W.Nonempty) {eval : World → Φ → R} {P : Market Φ R}
-    {cond : ℕ → Prop} [DecidablePred cond] {port : Portfolio Φ R} {ε : R}
-    (hε : 0 < ε)
-    (hgain : ∀ n, cond n → ∀ w ∈ W, ε ≤ portfolioProfit P eval port w n)
-    (hinf : ∀ N : ℕ, ∃ n ≥ N, cond n) :
-    Exploits W eval P (thresholdTrader cond port) := by
-  have hday_nonneg : ∀ w ∈ W, ∀ n, 0 ≤ dayProfit P eval (thresholdTrader cond port) w n := by
-    intro w hw n
-    unfold dayProfit thresholdTrader
-    split_ifs with h
-    · exact hε.le.trans (hgain n h w hw)
-    · simp
-  have hlower : ∀ w ∈ W, ∀ N,
-      (((Finset.range (N + 1)).filter cond).card : R) * ε ≤
-        worldProfit P eval (thresholdTrader cond port) w N := by
-    intro w hw N
-    unfold worldProfit
-    have hsum :
-        ∑ n ∈ Finset.range (N + 1), (if cond n then ε else 0) ≤
-          ∑ n ∈ Finset.range (N + 1), dayProfit P eval (thresholdTrader cond port) w n := by
-      refine Finset.sum_le_sum fun n _ => ?_
-      unfold dayProfit thresholdTrader
-      split_ifs with h
-      · exact hgain n h w hw
-      · simp
-    calc
-      (((Finset.range (N + 1)).filter cond).card : R) * ε
-          = ∑ _n ∈ (Finset.range (N + 1)).filter cond, ε := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-      _ = ∑ n ∈ Finset.range (N + 1), (if cond n then ε else 0) := by
-            rw [Finset.sum_filter]
-      _ ≤ ∑ n ∈ Finset.range (N + 1), dayProfit P eval (thresholdTrader cond port) w n := hsum
-  constructor
-  · refine ⟨0, fun w hw N => ?_⟩
+/-- **General Nonnegative-Increment Exploitation Lemma (for `WorldStream`)**:
+If every day `n` yields nonnegative profit on `W.atDay n`, and infinitely many days guarantee
+profit `≥ ε > 0` on some fixed limit world `w ∈ W.limit`, then `T` exploits `P` relative to `W`. -/
+theorem exploitsStream_of_nonneg_and_inf_gain [Archimedean R]
+    {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R} {T : Trader Φ R}
+    {w : World} (hw : w ∈ W.limit) {ε : R} (hε : 0 < ε)
+    (hnonneg : ∀ n, ∀ w' ∈ W.atDay n, 0 ≤ dayProfit P eval T w' n)
+    (hinf : ∀ N : ℕ, ∃ n ≥ N, ε ≤ dayProfit P eval T w n) :
+    ExploitsStream W eval P T := by
+  classical
+  have hlo : BoundedBelowStream W eval P T := by
+    refine ⟨0, fun N w' hw' => ?_⟩
     rw [neg_zero]
-    exact Finset.sum_nonneg fun n _ => hday_nonneg w hw n
-  · rcases hW with ⟨w, hw⟩
+    refine Finset.sum_nonneg fun n hn => ?_
+    have hle : n ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
+    exact hnonneg n w' (W.anti hle hw')
+  have hhi : UnboundedAbove W.limit eval P T := by
     refine ⟨w, hw, fun M => ?_⟩
     obtain ⟨k, hk⟩ := Archimedean.arch M hε
+    let cond : ℕ → Prop := fun n => ε ≤ dayProfit P eval T w n
     obtain ⟨N, hN⟩ := exists_card_filter_range_ge cond hinf (k + 1)
     refine ⟨N, ?_⟩
+    have hlower :
+        (((Finset.range (N + 1)).filter cond).card : R) * ε ≤ worldProfit P eval T w N := by
+      unfold worldProfit
+      calc
+        (((Finset.range (N + 1)).filter cond).card : R) * ε
+            = ∑ _n ∈ (Finset.range (N + 1)).filter cond, ε := by
+              rw [Finset.sum_const, nsmul_eq_mul]
+        _ = ∑ n ∈ Finset.range (N + 1), (if cond n then ε else 0) := by
+              rw [Finset.sum_filter]
+        _ ≤ ∑ n ∈ Finset.range (N + 1), dayProfit P eval T w n := by
+              refine Finset.sum_le_sum fun n _ => ?_
+              split_ifs with h
+              · exact h
+              · exact hnonneg n w (W.limit_subset n hw)
+    have hk' : M ≤ (k : R) * ε := by simpa [nsmul_eq_mul] using hk
     have h1 : M < ((k + 1 : ℕ) : R) * ε := by
-      have hk' : M ≤ (k : R) * ε := by simpa [nsmul_eq_mul] using hk
       calc
         M ≤ (k : R) * ε := hk'
         _ < (k : R) * ε + ε := lt_add_of_pos_right _ hε
@@ -226,7 +422,62 @@ theorem thresholdTrader_exploits [Archimedean R]
     have h2 : ((k + 1 : ℕ) : R) * ε ≤
         (((Finset.range (N + 1)).filter cond).card : R) * ε :=
       mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hN) hε.le
-    exact lt_of_lt_of_le h1 (h2.trans (hlower w hw N))
+    exact lt_of_lt_of_le h1 (h2.trans hlower)
+  exact exploitsStream_of_limit_unbounded hlo hhi
+
+/-- **Threshold Exploitation Lemma (Static Worlds)**. -/
+theorem thresholdTrader_exploits [Archimedean R]
+    {W : Set World} (hW : W.Nonempty) {eval : World → Φ → R} {P : Market Φ R}
+    {cond : ℕ → Prop} [DecidablePred cond] {port : Portfolio Φ R} {ε : R}
+    (hε : 0 < ε)
+    (hgain : ∀ n, cond n → ∀ w ∈ W, ε ≤ portfolioProfit P eval port w n)
+    (hinf : ∀ N : ℕ, ∃ n ≥ N, cond n) :
+    Exploits W eval P (thresholdTrader cond port) := by
+  rcases hW with ⟨w₀, hw₀⟩
+  have hstream : ExploitsStream (WorldStream.const W) eval P (thresholdTrader cond port) := by
+    refine exploitsStream_of_nonneg_and_inf_gain (w := w₀) (by simpa using hw₀) hε ?_ ?_
+    · intro n w hw
+      unfold dayProfit thresholdTrader
+      split_ifs with h
+      · exact hε.le.trans (hgain n h w hw)
+      · simp
+    · intro N
+      obtain ⟨n, hn, hc⟩ := hinf N
+      refine ⟨n, hn, ?_⟩
+      simp [dayProfit, thresholdTrader, hc, hgain n hc w₀ hw₀]
+  rcases hstream with ⟨⟨B, hB⟩, _⟩
+  refine ⟨⟨B, fun w hw N => hB N w hw⟩, ?_⟩
+  -- In fact every world w ∈ W is unbounded above; use w₀ directly
+  refine ⟨w₀, hw₀, fun M => ?_⟩
+  obtain ⟨k, hk⟩ := Archimedean.arch M hε
+  obtain ⟨N, hN⟩ := exists_card_filter_range_ge cond hinf (k + 1)
+  refine ⟨N, ?_⟩
+  have hlower :
+      (((Finset.range (N + 1)).filter cond).card : R) * ε ≤
+        worldProfit P eval (thresholdTrader cond port) w₀ N := by
+    unfold worldProfit
+    calc
+      (((Finset.range (N + 1)).filter cond).card : R) * ε
+          = ∑ _n ∈ (Finset.range (N + 1)).filter cond, ε := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+      _ = ∑ n ∈ Finset.range (N + 1), (if cond n then ε else 0) := by
+            rw [Finset.sum_filter]
+      _ ≤ ∑ n ∈ Finset.range (N + 1), dayProfit P eval (thresholdTrader cond port) w₀ n := by
+            refine Finset.sum_le_sum fun n _ => ?_
+            unfold dayProfit thresholdTrader
+            split_ifs with h
+            · exact hgain n h w₀ hw₀
+            · simp
+  have hk' : M ≤ (k : R) * ε := by simpa [nsmul_eq_mul] using hk
+  have h1 : M < ((k + 1 : ℕ) : R) * ε := by
+    calc
+      M ≤ (k : R) * ε := hk'
+      _ < (k : R) * ε + ε := lt_add_of_pos_right _ hε
+      _ = ((k + 1 : ℕ) : R) * ε := by push_cast; ring
+  have h2 : ((k + 1 : ℕ) : R) * ε ≤
+      (((Finset.range (N + 1)).filter cond).card : R) * ε :=
+    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hN) hε.le
+  exact lt_of_lt_of_le h1 (h2.trans hlower)
 
 end Exploitation
 

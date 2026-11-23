@@ -11,23 +11,136 @@ import Rati.LogicalInduction.Market
 This module proves the flagship epistemic properties of Logical Inductors purely algebraically
 over an arbitrary Archimedean ordered ring/field (such as `ℚ`), with zero classical real analysis:
 
-1. **Master Linear-Constraint Convergence (`eventually_linear_le`, `eventually_linear_ge`,
-   `eventually_linear_abs_lt`)**: Any linear inequality/equality on world valuations holds
-   asymptotically for market prices (unifying coherence, provability induction, affine
-   expectations, and Walley's avoiding-sure-loss criterion).
-2. **Classic Epistemic Corollaries**:
-   * `eventually_bounds`: Boundedness of prices within `[lo - ε, hi + ε]`.
-   * `provability_induction` & `disproof_convergence`: Proven truths converge to `1`, disproven
-     claims converge to `0`.
-   * `coherence_negation`, `coherence_implication`, `coherence_inclusion_exclusion`, and
-     `coherence_affine_expectation`.
+1. **Continuous-Ramp Linear Constraints (`eventually_linear_le_cts`, `eventually_linear_ge_cts`)**:
+   Matches `arXiv:1609.03543` over a time-varying `WorldStream W` (`PC(D_n)`) using continuous
+   piecewise-linear ramp traders (`ctsIndGt`), compatible with `MarketMaker` and Paradox Resistance.
+2. **Master Linear-Constraint Convergence & Epistemic Corollaries** (`eventually_bounds`,
+   `provability_induction`, `disproof_convergence`, `coherence_negation`, `coherence_implication`,
+   `coherence_inclusion_exclusion`, `coherence_affine_expectation`).
 3. **Buy-Low / Sell-High Oscillation Trader & Cauchy Convergence of Beliefs (`no_oscillation`,
    `belief_cauchy`)**: Every bounded claim's price sequence `n ↦ P n φ` is Cauchy over `ℚ` (or
-   any Archimedean ordered field), proved via a 10-line round-trip accounting invariant and
-   finite bin pigeonhole.
+   any Archimedean ordered field).
 -/
 
 namespace Rati.LogicalInduction
+
+/-! ### Continuous-Ramp Linear Constraints over `WorldStream` -/
+
+section ContinuousLinear
+
+variable {Φ World R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [Archimedean R]
+
+/-- **Continuous-Ramp Linear Upper Bound over a `WorldStream` (`arXiv:1609.03543` §4.1/§4.5)**:
+If starting at day `t`, every plausible world `w ∈ W.atDay n` satisfies
+`port.sum (fun φ q => q * eval w φ) ≤ bound` (and `W.limit` is nonempty), and `P` is a logical
+inductor against continuous shifted ramp traders, then for every `ε > 0`, eventually
+`port.sum (fun φ q => q * P n φ) < bound + ε`. -/
+theorem eventually_linear_le_cts
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (port : Portfolio Φ R) (bound : R) (t : ℕ)
+    (hworld : ∀ n ≥ t, ∀ w ∈ W.atDay n, port.sum (fun φ q => q * eval w φ) ≤ bound)
+    {ε : R} (hε : 0 < ε)
+    (hmem : shiftTrader t
+      (scaledTrader (fun n => ctsIndGt (ε / 2) (port.sum (fun φ q => q * P n φ)) (bound + ε / 2))
+        (-port)) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, port.sum (fun φ q => q * P n φ) < bound + ε := by
+  by_contra hnot
+  push Not at hnot
+  rcases hW with ⟨w₀, hw₀⟩
+  let δ : R := ε / 2
+  have hδ : 0 < δ := div_pos hε (by norm_num)
+  let score : ℕ → R := fun n => port.sum (fun φ q => q * P n φ)
+  let T : Trader Φ R :=
+    shiftTrader t (scaledTrader (fun n => ctsIndGt δ (score n) (bound + δ)) (-port))
+  have hexp : ExploitsStream W eval P T := by
+    refine exploitsStream_of_nonneg_and_inf_gain hw₀ hε ?_ ?_
+    · intro n w hw
+      unfold dayProfit T shiftTrader
+      split_ifs with hnt
+      · unfold scaledTrader
+        rw [portfolioProfit_smul, portfolioProfit_neg, portfolioProfit_eq_sub, neg_sub]
+        have hwt_nn : 0 ≤ ctsIndGt δ (score n) (bound + δ) := ctsIndGt_nonneg _ _ _
+        by_cases hpos : 0 < ctsIndGt δ (score n) (bound + δ)
+        · have hgt : bound + δ < score n := lt_of_ctsIndGt_pos hδ hpos
+          have hw' : port.sum (fun φ q => q * eval w φ) ≤ bound := hworld n hnt w hw
+          have hdiff : 0 ≤ score n - port.sum (fun φ q => q * eval w φ) := by linarith
+          exact mul_nonneg hwt_nn hdiff
+        · have hzero : ctsIndGt δ (score n) (bound + δ) = 0 := le_antisymm (not_lt.mp hpos) hwt_nn
+          simp [hzero]
+      · simp
+    · intro N
+      obtain ⟨n, hn, hsc⟩ := hnot (max N t)
+      have hnt : t ≤ n := le_trans (le_max_right N t) hn
+      have hN : N ≤ n := le_trans (le_max_left N t) hn
+      refine ⟨n, hN, ?_⟩
+      unfold dayProfit T shiftTrader scaledTrader
+      simp only [hnt, ↓reduceIte]
+      rw [portfolioProfit_smul, portfolioProfit_neg, portfolioProfit_eq_sub, neg_sub]
+      have hge : bound + δ + δ ≤ score n := by dsimp [δ]; linarith
+      rw [ctsIndGt_eq_one_of_ge hδ hge, one_mul]
+      have hw' : port.sum (fun φ q => q * eval w₀ φ) ≤ bound :=
+        hworld n hnt w₀ (W.limit_subset n hw₀)
+      linarith
+  exact hLI T hmem hexp
+
+/-- **Continuous-Ramp Linear Lower Bound over a `WorldStream`**: Dual of
+`eventually_linear_le_cts`. -/
+theorem eventually_linear_ge_cts
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (port : Portfolio Φ R) (bound : R) (t : ℕ)
+    (hworld : ∀ n ≥ t, ∀ w ∈ W.atDay n, bound ≤ port.sum (fun φ q => q * eval w φ))
+    {ε : R} (hε : 0 < ε)
+    (hmem : shiftTrader t
+      (scaledTrader (fun n => ctsIndLt (ε / 2) (port.sum (fun φ q => q * P n φ)) (bound - ε / 2))
+        port) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, bound - ε < port.sum (fun φ q => q * P n φ) := by
+  by_contra hnot
+  push Not at hnot
+  rcases hW with ⟨w₀, hw₀⟩
+  let δ : R := ε / 2
+  have hδ : 0 < δ := div_pos hε (by norm_num)
+  let score : ℕ → R := fun n => port.sum (fun φ q => q * P n φ)
+  let T : Trader Φ R :=
+    shiftTrader t (scaledTrader (fun n => ctsIndLt δ (score n) (bound - δ)) port)
+  have hexp : ExploitsStream W eval P T := by
+    refine exploitsStream_of_nonneg_and_inf_gain hw₀ hε ?_ ?_
+    · intro n w hw
+      unfold dayProfit T shiftTrader
+      split_ifs with hnt
+      · unfold scaledTrader
+        rw [portfolioProfit_smul, portfolioProfit_eq_sub]
+        have hwt_nn : 0 ≤ ctsIndLt δ (score n) (bound - δ) := ctsIndGt_nonneg _ _ _
+        by_cases hpos : 0 < ctsIndLt δ (score n) (bound - δ)
+        · have hlt : score n < bound - δ := lt_of_ctsIndGt_pos hδ hpos
+          have hw' : bound ≤ port.sum (fun φ q => q * eval w φ) := hworld n hnt w hw
+          have hdiff : 0 ≤ port.sum (fun φ q => q * eval w φ) - score n := by linarith
+          exact mul_nonneg hwt_nn hdiff
+        · have hzero : ctsIndLt δ (score n) (bound - δ) = 0 := le_antisymm (not_lt.mp hpos) hwt_nn
+          simp [hzero]
+      · simp
+    · intro N
+      obtain ⟨n, hn, hsc⟩ := hnot (max N t)
+      have hnt : t ≤ n := le_trans (le_max_right N t) hn
+      have hN : N ≤ n := le_trans (le_max_left N t) hn
+      refine ⟨n, hN, ?_⟩
+      unfold dayProfit T shiftTrader scaledTrader
+      simp only [hnt, ↓reduceIte]
+      rw [portfolioProfit_smul, portfolioProfit_eq_sub]
+      have hge : score n + δ ≤ bound - δ := by dsimp [δ]; linarith
+      have h1 : ctsIndLt δ (score n) (bound - δ) = 1 := ctsIndGt_eq_one_of_ge hδ hge
+      rw [h1, one_mul]
+      have hw' : bound ≤ port.sum (fun φ q => q * eval w₀ φ) :=
+        hworld n hnt w₀ (W.limit_subset n hw₀)
+      linarith
+  exact hLI T hmem hexp
+
+end ContinuousLinear
+
+/-! ### Static-World Linear Constraints & Epistemic Corollaries -/
 
 section LinearConstraints
 
@@ -103,9 +216,7 @@ theorem eventually_linear_abs_lt
   rw [abs_lt]
   constructor <;> linarith
 
-/-! ### Closure Predicate & Classic Epistemic Corollaries -/
-
-/-- Convenience predicate: `𝒯` contains all threshold traders against market `P`. -/
+/-- Convenience predicate: `𝒯` contains all threshold traders. -/
 def ContainsThresholdTraders (𝒯 : Set (Trader Φ R)) : Prop :=
   ∀ (cond : ℕ → Prop) [DecidablePred cond] (port : Portfolio Φ R),
     thresholdTrader cond port ∈ 𝒯
@@ -355,7 +466,6 @@ theorem oscTrips_unbounded (P : Market Φ R) (φ : Φ) (a b : R)
       exact le_trans ih (Nat.le_add_right _ _)
   have hstep_trip : ∀ N : ℕ, ∃ M ≥ N, oscTrips P φ a b N + 1 ≤ oscTrips P φ a b M := by
     intro N
-    -- Step 1: Reach a day `n₁ ≥ N + 1` where `oscHolding (n₁) = true`
     have hreach_hold : ∃ n₁ ≥ N + 1, oscHolding P φ a b n₁ = true := by
       by_cases h0 : oscHolding P φ a b (N + 1) = true
       · exact ⟨N + 1, le_rfl, h0⟩
@@ -365,7 +475,6 @@ theorem oscTrips_unbounded (P : Market Φ R) (φ : Φ) (a b : R)
         · refine ⟨m + 1, Nat.le_trans hm (Nat.le_succ m), ?_⟩
           simp [oscHolding, hm_hold, hpm]
     obtain ⟨n₁, hn₁, hhold₁⟩ := hreach_hold
-    -- Step 2: Find the least `n₂ ≥ n₁` with `b ≤ P n₂ φ` (or first sell)
     obtain ⟨m₂, hm₂, hpm₂⟩ := hhigh n₁
     have hex : ∃ d : ℕ, b ≤ P (n₁ + d) φ := ⟨m₂ - n₁, by rwa [Nat.add_sub_of_le hm₂]⟩
     classical
@@ -471,19 +580,15 @@ theorem belief_cauchy
     ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, |P m φ - P n φ| < ε := by
   let δ : R := ε / 4
   have hδ : 0 < δ := div_pos hε (by norm_num)
-  -- Step 1: Eventually P n φ ∈ (lo - 1, hi + 1)
   obtain ⟨N₀, hN₀⟩ := eventually_bounds hW hLI hThresh φ (ε := 1) zero_lt_one hlo hhi
-  -- Step 2: Subdivide [lo - 1, hi + 1] into K bins of width δ
   let L : R := lo - 1
   let U : R := hi + 1
   obtain ⟨K, hK⟩ := Archimedean.arch (U - L) hδ
   have hK' : U - L ≤ (K : R) * δ := by simpa [nsmul_eq_mul] using hK
-  -- Bin j covers [L + j * δ, L + (j + 1) * δ]
   let inBin (j : Fin (K + 1)) (n : ℕ) : Prop :=
     L + (j.val : R) * δ ≤ P n φ ∧ P n φ ≤ L + ((j.val : R) + 1) * δ
   let infOften (j : Fin (K + 1)) : Prop := ∀ N, ∃ n ≥ N, inBin j n
   classical
-  -- Every finitely-visited bin has a cutoff past which P n φ never enters it
   have hfin_bound : ∀ j : Fin (K + 1), ¬ infOften j → ∃ N, ∀ n ≥ N, ¬ inBin j n := by
     intro j hj
     unfold infOften at hj
@@ -491,13 +596,11 @@ theorem belief_cauchy
     exact hj
   choose cutoff hcutoff using fun j : {j : Fin (K + 1) // ¬ infOften j} => hfin_bound j.1 j.2
   let N₁ : ℕ := max N₀ (Finset.univ.sup (fun j : {j : Fin (K + 1) // ¬ infOften j} => cutoff j))
-  -- For every n ≥ N₁, P n φ lies in some bin j that is visited infinitely often
   have hin_inf : ∀ n ≥ N₁, ∃ j : Fin (K + 1), infOften j ∧ inBin j n := by
     intro n hn
     have hbounds := hN₀ n (le_trans (le_max_left _ _) hn)
     have hge : 0 ≤ P n φ - L := by linarith [hbounds.1]
     have hle : P n φ - L ≤ (K : R) * δ := by linarith [hbounds.2]
-    -- Find bin index via Archimedean floor
     have hex_j : ∃ j : ℕ, (P n φ - L) / δ < (j + 1 : ℕ) := by
       obtain ⟨j, hj⟩ := exists_nat_gt ((P n φ - L) / δ)
       refine ⟨j, lt_trans hj ?_⟩
@@ -535,7 +638,6 @@ theorem belief_cauchy
           (le_max_right _ _)
       exact hcutoff ⟨j, hnot⟩ n (le_trans hle_cut hn) hin
     exact ⟨j, hinf_j, hin⟩
-  -- Any two infinitely-visited bins must satisfy |i - j| ≤ 1 (otherwise no_oscillation fails!)
   have hclose : ∀ i j : Fin (K + 1), infOften i → infOften j → i.val + 1 < j.val → False := by
     intro i j hi hj hij
     let a := L + ((i.val : R) + 1) * δ
@@ -551,7 +653,6 @@ theorem belief_cauchy
       let ⟨n, hn, hin⟩ := hj N
       ⟨n, hn, hin.1⟩
     exact no_oscillation hW hLI φ hab hlo (hOsc a b hab) ⟨hlow, hhigh⟩
-  -- Therefore for all m, n ≥ N₁, P m φ and P n φ are within 2δ < ε
   refine ⟨N₁, fun m hm n hn => ?_⟩
   obtain ⟨i, hi_inf, hi_in⟩ := hin_inf m hm
   obtain ⟨j, hj_inf, hj_in⟩ := hin_inf n hn
