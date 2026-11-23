@@ -10,3 +10,5 @@ import Rati.LogicalInduction.Timely
 import Rati.LogicalInduction.Construction
 import Rati.LogicalInduction.NonDogmatism
 import Rati.LogicalInduction.Introspection
+import Rati.LogicalInduction.Features
+import Rati.LogicalInduction.Polish
