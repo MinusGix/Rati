@@ -108,12 +108,15 @@ Standard Kolmogorov measure theory assumes an external, complete $\sigma$-algebr
 
 ### 4. Multi-Agent Bargaining & Neutral Points
 
-**Targets:**
-- Formalize Diffractor's bargaining theory sequence (*Unifying Bargaining Notions*, *Threat-Resistant Bargaining / ROSE Value*), comparing candidate **neutral points** and solution concepts:
-  - **Nash Bargaining Solution**
-  - **CoCo Value** (Cooperation / Competition decomposition for transferable utility)
-  - **ROSE Value** and generalized threat-resistant bargaining
-- Prove axiomatic characterizations (Pareto optimality, symmetry, affine invariance, threat-resistance, reductions between notions) and investigate whether a canonical "neutral point" emerges naturally.
+**Completed in `Rati/Bargaining/`:**
+- `Shapley.lean` (**Shapley Foundations, Harsanyi Dividends, & Post 2 Theorem 1**, `ℝ`-free over any `[Field R] [CharZero R]`):
+  - Subset Möbius inversion & Harsanyi dividends (`sum_powerset_harsanyiDividend`, `harsanyiDividend_of_sum_powerset`, `sum_member_mobius_forward`/`backward`, proving Diffractor Post 2 Lemma 1).
+  - Full axiomatic Shapley value (`shapleyVal_linear`, `shapleyVal_nullPlayer`, `shapleyVal_symmetric`, `shapleyVal_efficiency`, Harsanyi's 1959 dividend formula `shapleyVal_eq_sum_dividends`, uniqueness `shapleyVal_unique`, and Diffractor's coalition-difference form `shapleyVal_eq_coalition_diff`).
+  - **Post 2, Theorem 1 (`harsanyiSplit_iff_cocoSplit`)**: Coalition-Perfect Harsanyi Equilibrium $\iff$ Coalition-Perfect CoCo Equilibrium proved purely via Harsanyi dividends and member-restricted Möbius inversion (eliminating Post 2's Wolfram Alpha steps).
+
+**Next Bargaining Targets (in order):**
+- `CoCo.lean` (Posts 1 & 3): 2-player & $n$-player CoCo decomposition, Nash / Kalai–Smorodinsky bargaining basics, Beach/Airport hotdog worked example, CoCo axioms, and the Cruciatus Curse `+D/2` threat-vulnerability theorem.
+- `ROSE.lean` (Post 4): Toy-case 5-axiom uniqueness proof, 2-player & recursive $N$-player ROSE value, 3-player Bomb counterexample against Shapley-ROSE, Propositions 3–13 (convexity, invariance, independence of irrelevant alternatives, etc.), ROSE Bargaining & disagreement-point invariance.
 - **Longer-term synthesis:** Connect axiomatic bargaining to **Modal Agents** and **Logical Inductors** negotiating over source codes / policies under logical uncertainty.
 
 ---
