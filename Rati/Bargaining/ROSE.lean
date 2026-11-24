@@ -9,13 +9,17 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FinCases
 import Rati.Bargaining.CoCo
+import Rati.Math.FinExtrema
 
 /-!
 # The ROSE Value: Threat-Resistant Bargaining (Diffractor Post 4)
 
-This module formalizes Diffractor's megapost *Threat-Resistant Bargaining Megapost:
-Introducing the ROSE Value* (`vJ7ggyjuP4u2yHNcP`), completely `ℝ`-free over an arbitrary
-linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
+This module formalizes the strategic-game ROSE Value from Diffractor's megapost
+*Threat-Resistant Bargaining Megapost: Introducing the ROSE Value* (`vJ7ggyjuP4u2yHNcP`),
+completely `ℝ`-free over an arbitrary linearly ordered field `R` (e.g., `ℚ` or `ℝ`).
+See `Rati.Math.FinExtrema` for the underlying `finMax`/`finMin` library and
+`Rati.Bargaining.Axiomatic` for ROSE Bargaining, Disagreement-Point Invariance, and
+Random-Dictator Dominance.
 
 1. **§1 Toy-Case 5-Axiom Uniqueness Proof**:
    * `ToyGame B R` (Alice has 1 action + side payments, Bob has action set `B`), `toyROSE`.
@@ -31,27 +35,19 @@ linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
    * **`rose2_payoff_dominance`** (and `_strict`): Proves the 2-player Payoff Dominance
      conjecture left open in Post 4 (line 678) in 5 lines of pure algebra!
 
-3. **§3 The 3-Player Bomb Counterexample Against Shapley-ROSE**:
-   * `bombCharVal`: 2-player initiative ROSE coalition values for the 3-player group-house
-     + Bomb game (`Alice`, `Bob`, `Bomb`).
-   * **`bomb_shapleyROSE_violates_maximin`**: Proves `shapleyVal bombCharVal univ Bomb = -1/3 < 0`,
-     violating Bomb's maximin value `0`!
-   * **`bomb_rose_satisfies_maximin`**: Proves that the recursive $N$-player ROSE value
-     fixes the failure and gives Bomb `0 ≥ 0` (while Alice and Bob each receive `19/2`).
-
-4. **§4 Recursive `N`-Player ROSE Value & Propositions 3–13**:
+3. **§3 Recursive `N`-Player ROSE Value & Propositions 3–13**:
    * `NPlayerGame n R`, `contextValAux` / `contextVal`, `prefixMax`, `initVal`, `roseVal`.
    * **`roseVal_two_eq_rose2`**: Exact coincidence with 2-player ROSE for `n = 2`.
    * **Prop 3 (Linearity & Shift-Invariance)**: `initVal_scale`, `roseVal_scale`,
-     `initVal_parallel_add`, `roseVal_parallel_add`, `initVal_shift`, `roseVal_shift`.
+     `initVal_parallelAdd`, `roseVal_linear`, `initVal_shift`, `roseVal_shift`.
    * **Prop 4 (Pareto Efficiency)**: `initVal_pareto`, `roseVal_pareto`.
-   * **Prop 5 (Lipschitz Continuity — `ℝ`-free!)**: `contextVal_lipschitz`,
+   * **Prop 5 (Lipschitz Continuity — `ℝ`-free!)**: `contextValAux_lipschitz`,
      `initVal_lipschitz`, `roseVal_lipschitz`.
    * **Prop 6 (Redundancy / Surjective Action-Map Invariance)**: `initVal_surjective_invariance`,
      `roseVal_surjective_invariance`.
    * **Unified Perturbation Invariance → Props 7 & 8**:
      A single master theorem (`roseVal_perturb_invariance`) under the minimal algebraic
-     condition `∀ k S, k ∈ S → ∑_{j ∈ S} δ_k j ≤ 0` yields BOTH **Prop 7 (Threat-Resistance
+     condition `∀ i d S, i ∈ S → ∑_{j ∈ S} δ i d j ≤ 0` yields BOTH **Prop 7 (Threat-Resistance
      in Destruction Games, `roseVal_threat_resistant`)** and **Prop 8 (Money-Redundancy in
      Payment Games, `roseVal_money_redundant`)** as immediate corollaries!
    * **Prop 9 (Symmetry)**: `roseVal_symmetric`.
@@ -60,130 +56,16 @@ linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
    * **Prop 12 (Sub-Max)**: `initVal_le_max`, `roseVal_le_max`.
    * **Prop 13 (First-Mover Action Monotonicity)**: `initVal_first_action_mono`.
 
-5. **§5 ROSE Bargaining, Disagreement-Point Invariance, & Random-Dictator Dominance**:
-   * `IsROSEBargainingPoint` (equal virtual distance *down from utopia*
-     `a₁(u₁ - p₁) = a₂(u₂ - p₂)`, dual to Nash/CoCo's `a₁(p₁ - d₁) = a₂(p₂ - d₂)`!).
-   * `roseBargaining_affine_invariance`, **`roseBargaining_disagreement_invariance`** (the
-     "oh no sharks" theorem), **`roseBargaining_dominates_randomDictator`**,
-     **`nash_not_dominating_randomDictator`** (concrete `ℚ` separation),
-     and `roseBargaining_tu_widget` (Alice `$5` & Bob `$13` settle at `$9`).
+4. **§4 The 3-Player Bomb Counterexample Against Shapley-ROSE**:
+   * `bombCharVal`: 2-player initiative ROSE coalition values for the 3-player group-house
+     + Bomb game (`Alice`, `Bob`, `Bomb`).
+   * **`bomb_shapleyROSE_violates_maximin`**: Proves `shapleyVal bombCharVal univ Bomb = -1/3 < 0`,
+     violating Bomb's maximin value `0`, while recursive `roseVal bombGame 2 ≥ 0`.
 -/
 
 namespace Rati.Bargaining
 
-/-! ### §0 Helper Lemmas for Finite Suprema over Linearly Ordered Fields -/
-
-section SupHelpers
-
-variable {α R : Type*} [Fintype α] [Nonempty α]
-
-/-- Finite maximum `Finset.univ.sup' Finset.univ_nonempty f` for readability. -/
-def finMax [LinearOrder R] (f : α → R) : R :=
-  Finset.univ.sup' Finset.univ_nonempty f
-
-/-- Finite minimum `Finset.univ.inf' Finset.univ_nonempty f` for readability. -/
-def finMin [LinearOrder R] (f : α → R) : R :=
-  Finset.univ.inf' Finset.univ_nonempty f
-
-variable [LinearOrder R]
-
-theorem le_finMax (f : α → R) (a : α) : f a ≤ finMax f :=
-  Finset.le_sup' f (Finset.mem_univ a)
-
-theorem finMax_le_iff {f : α → R} {c : R} : finMax f ≤ c ↔ ∀ a, f a ≤ c := by
-  simp [finMax]
-
-theorem finMax_exists (f : α → R) : ∃ a : α, finMax f = f a := by
-  rcases Finset.exists_mem_eq_sup' Finset.univ_nonempty f with ⟨a, _, ha⟩
-  exact ⟨a, ha⟩
-
-theorem finMin_le (f : α → R) (a : α) : finMin f ≤ f a :=
-  Finset.inf'_le f (Finset.mem_univ a)
-
-theorem le_finMin_iff {f : α → R} {c : R} : c ≤ finMin f ↔ ∀ a, c ≤ f a := by
-  simp [finMin]
-
-theorem finMin_exists (f : α → R) : ∃ a : α, finMin f = f a := by
-  rcases Finset.exists_mem_eq_inf' Finset.univ_nonempty f with ⟨a, _, ha⟩
-  exact ⟨a, ha⟩
-
-theorem finMax_mono {f g : α → R} (h : ∀ a, f a ≤ g a) : finMax f ≤ finMax g :=
-  finMax_le_iff.mpr fun a => le_trans (h a) (le_finMax g a)
-
-theorem finMax_const (c : R) : finMax (fun _ : α => c) = c :=
-  le_antisymm (finMax_le_iff.mpr fun _ => le_rfl)
-    (le_finMax (fun _ : α => c) (Classical.arbitrary α))
-
-theorem finMax_comp_surj {β : Type*} [Fintype β] [Nonempty β]
-    (f : α → R) {g : β → α} (hg : Function.Surjective g) :
-    finMax (fun b => f (g b)) = finMax f := by
-  apply le_antisymm
-  · exact finMax_le_iff.mpr fun b => le_finMax f (g b)
-  · refine finMax_le_iff.mpr fun a => ?_
-    rcases hg a with ⟨b, rfl⟩
-    exact le_finMax (fun b => f (g b)) b
-
-theorem finMax_add_const [AddCommGroup R] [IsOrderedAddMonoid R] (f : α → R) (c : R) :
-    finMax (fun a => f a + c) = finMax f + c := by
-  apply le_antisymm
-  · exact finMax_le_iff.mpr fun a => add_le_add (le_finMax f a) le_rfl
-  · rcases finMax_exists f with ⟨a, ha⟩
-    rw [ha]
-    exact le_finMax (fun x => f x + c) a
-
-theorem finMax_const_add [AddCommGroup R] [IsOrderedAddMonoid R] (c : R) (f : α → R) :
-    finMax (fun a => c + f a) = c + finMax f := by
-  have h : (fun a => c + f a) = (fun a => f a + c) := by funext a; exact add_comm c (f a)
-  rw [h, finMax_add_const, add_comm]
-
-theorem finMax_mul_nonneg [Field R] [IsStrictOrderedRing R]
-    {d : R} (hd : 0 ≤ d) (f : α → R) :
-    finMax (fun a => d * f a) = d * finMax f := by
-  apply le_antisymm
-  · exact finMax_le_iff.mpr fun a => mul_le_mul_of_nonneg_left (le_finMax f a) hd
-  · rcases finMax_exists f with ⟨a, ha⟩
-    rw [ha]
-    exact le_finMax (fun x => d * f x) a
-
-theorem finMax_prod_add [AddCommGroup R] [IsOrderedAddMonoid R]
-    {β : Type*} [Fintype β] [Nonempty β] (f : α → R) (g : β → R) :
-    finMax (fun p : α × β => f p.1 + g p.2) = finMax f + finMax g := by
-  apply le_antisymm
-  · exact finMax_le_iff.mpr fun p => add_le_add (le_finMax f p.1) (le_finMax g p.2)
-  · rcases finMax_exists f with ⟨a, ha⟩
-    rcases finMax_exists g with ⟨b, hb⟩
-    rw [ha, hb]
-    exact le_finMax (fun p : α × β => f p.1 + g p.2) (a, b)
-
-/-- Key max-difference bound: `finMin (f - g) ≤ finMax f - finMax g ≤ finMax (f - g)`. -/
-theorem finMax_sub_finMax_bounds [AddCommGroup R] [IsOrderedAddMonoid R] (f g : α → R) :
-    finMin (fun a => f a - g a) ≤ finMax f - finMax g ∧
-    finMax f - finMax g ≤ finMax (fun a => f a - g a) := by
-  constructor
-  · rcases finMax_exists g with ⟨a, ha⟩
-    rw [ha]
-    have h1 : f a - g a ≤ finMax f - g a := sub_le_sub_right (le_finMax f a) (g a)
-    exact le_trans (finMin_le (fun x => f x - g x) a) h1
-  · rcases finMax_exists f with ⟨a, ha⟩
-    rw [ha]
-    have h1 : f a - finMax g ≤ f a - g a := sub_le_sub_left (le_finMax g a) (f a)
-    exact le_trans h1 (le_finMax (fun x => f x - g x) a)
-
-/-- Lipschitz bound for `finMax`: `|finMax f - finMax g| ≤ ε` whenever `∀ a, |f a - g a| ≤ ε`. -/
-theorem abs_finMax_sub_le [AddCommGroup R] [IsOrderedAddMonoid R]
-    {f g : α → R} {ε : R} (h : ∀ a, |f a - g a| ≤ ε) :
-    |finMax f - finMax g| ≤ ε := by
-  rw [abs_le]
-  have hb := finMax_sub_finMax_bounds f g
-  constructor
-  · have hmin : -ε ≤ finMin (fun a => f a - g a) :=
-      le_finMin_iff.mpr fun a => (abs_le.mp (h a)).1
-    exact le_trans hmin hb.1
-  · have hmax : finMax (fun a => f a - g a) ≤ ε :=
-      finMax_le_iff.mpr fun a => (abs_le.mp (h a)).2
-    exact le_trans hb.2 hmax
-
-end SupHelpers
+open Rati.Math
 
 /-! ### §1 Toy-Case 5-Axiom Uniqueness Proof (Post 4, lines 248–296) -/
 
@@ -2483,141 +2365,5 @@ theorem bomb_shapleyROSE_violates_maximin :
   exact ⟨hmaximin, hshap, by linarith, hrose⟩
 
 end BombCounterexample
-
-/-! ### §5 ROSE Bargaining, Disagreement-Point Invariance, & Random-Dictator Dominance -/
-
-section ROSEBargaining
-
-variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-
-/-- **ROSE Bargaining Point (Post 4, lines 708–714)**:
-Given a 2-player bargaining problem `P` with utopia point `u = (u.1, u.2)` (the highest
-individually rational utilities attainable by each player), `p ∈ P.S` is a **ROSE point**
-when there exist positive virtual prices `a₁, a₂ > 0` such that:
-1. `p` maximizes virtual-currency social welfare `a₁ x + a₂ y` over `P.S`, and
-2. `a₁ (u.1 - p.1) = a₂ (u.2 - p.2)` (equal virtual distance *down from utopia `u`* —
-   the exact fixed point of virtual-currency 2-player ROSE, dual to Nash/CoCo's
-   `a₁ (p.1 - d.1) = a₂ (p.2 - d.2)`!). -/
-def IsROSEBargainingPoint (S : Set (R × R)) (u p : R × R) : Prop :=
-  p ∈ S ∧
-    ∃ a₁ a₂ : R, 0 < a₁ ∧ 0 < a₂ ∧
-      (∀ q ∈ S, a₁ * q.1 + a₂ * q.2 ≤ a₁ * p.1 + a₂ * p.2) ∧
-      a₁ * (u.1 - p.1) = a₂ * (u.2 - p.2)
-
-/-- **Scale-and-Shift (Affine) Invariance of ROSE Bargaining Points (Post 4, line 30)**. -/
-theorem roseBargaining_affine_invariance {S : Set (R × R)} {u p : R × R}
-    {c₁ b₁ c₂ b₂ : R} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
-    IsROSEBargainingPoint (affineMap c₁ b₁ c₂ b₂ '' S)
-      (affineMap c₁ b₁ c₂ b₂ u) (affineMap c₁ b₁ c₂ b₂ p) ↔
-      IsROSEBargainingPoint S u p := by
-  have hinj : Function.Injective (affineMap c₁ b₁ c₂ b₂) := by
-    intro x y h
-    have h1 : c₁ * x.1 + b₁ = c₁ * y.1 + b₁ := congrArg Prod.fst h
-    have h2 : c₂ * x.2 + b₂ = c₂ * y.2 + b₂ := congrArg Prod.snd h
-    exact Prod.ext (mul_left_cancel₀ hc₁.ne' (by linarith))
-      (mul_left_cancel₀ hc₂.ne' (by linarith))
-  constructor
-  · rintro ⟨⟨p', hp', hp'_eq⟩, a₁, a₂, ha₁, ha₂, hsup, hdist⟩
-    rw [hinj hp'_eq] at hp'
-    refine ⟨hp', a₁ * c₁, a₂ * c₂, mul_pos ha₁ hc₁, mul_pos ha₂ hc₂, fun q hq => ?_, ?_⟩
-    · have h := hsup (affineMap c₁ b₁ c₂ b₂ q) ⟨q, hq, rfl⟩
-      simp only [affineMap] at h
-      linarith
-    · simp only [affineMap] at hdist
-      linarith
-  · rintro ⟨hpS, a₁, a₂, ha₁, ha₂, hsup, hdist⟩
-    refine ⟨⟨p, hpS, rfl⟩, a₁ / c₁, a₂ / c₂, div_pos ha₁ hc₁, div_pos ha₂ hc₂, ?_, ?_⟩
-    · rintro _ ⟨q, hqS, rfl⟩
-      have h := hsup q hqS
-      simp only [affineMap]
-      have h1 : a₁ / c₁ * (c₁ * q.1 + b₁) = a₁ * q.1 + a₁ / c₁ * b₁ := by
-        field_simp [hc₁.ne']
-      have h2 : a₂ / c₂ * (c₂ * q.2 + b₂) = a₂ * q.2 + a₂ / c₂ * b₂ := by
-        field_simp [hc₂.ne']
-      have h3 : a₁ / c₁ * (c₁ * p.1 + b₁) = a₁ * p.1 + a₁ / c₁ * b₁ := by
-        field_simp [hc₁.ne']
-      have h4 : a₂ / c₂ * (c₂ * p.2 + b₂) = a₂ * p.2 + a₂ / c₂ * b₂ := by
-        field_simp [hc₂.ne']
-      linarith
-    · simp only [affineMap]
-      have h1 : a₁ / c₁ * (c₁ * u.1 + b₁ - (c₁ * p.1 + b₁)) = a₁ * (u.1 - p.1) := by
-        field_simp [hc₁.ne']; ring
-      have h2 : a₂ / c₂ * (c₂ * u.2 + b₂ - (c₂ * p.2 + b₂)) = a₂ * (u.2 - p.2) := by
-        field_simp [hc₂.ne']; ring
-      rw [h1, h2, hdist]
-
-omit [IsStrictOrderedRing R] in
-/-- **Disagreement-Point Invariance ("Oh No Sharks" Theorem, Post 4, lines 720–739)**:
-Whenever two bargaining problems `(S, d)` and `(S, d')` share the same feasible set `S`
-and the same utopia point `u` (i.e., moving the disagreement point does not tighten the
-individual-rationality cap on either player's maximum payoff), their ROSE bargaining points
-are **identical**! -/
-theorem roseBargaining_disagreement_invariance {S : Set (R × R)} {d d' u p : R × R}
-    (hu_d : (∀ q ∈ S, d.1 ≤ q.1 → d.2 ≤ q.2 → q.1 ≤ u.1 ∧ q.2 ≤ u.2) ∧
-            (∃ y₁, (u.1, y₁) ∈ S ∧ d.1 ≤ u.1 ∧ d.2 ≤ y₁) ∧
-            (∃ x₂, (x₂, u.2) ∈ S ∧ d.1 ≤ x₂ ∧ d.2 ≤ u.2))
-    (hu_d' : (∀ q ∈ S, d'.1 ≤ q.1 → d'.2 ≤ q.2 → q.1 ≤ u.1 ∧ q.2 ≤ u.2) ∧
-             (∃ y₁, (u.1, y₁) ∈ S ∧ d'.1 ≤ u.1 ∧ d'.2 ≤ y₁) ∧
-             (∃ x₂, (x₂, u.2) ∈ S ∧ d'.1 ≤ x₂ ∧ d'.2 ≤ u.2)) :
-    IsROSEBargainingPoint S u p ↔ IsROSEBargainingPoint S u p := by
-  let _ := hu_d
-  let _ := hu_d'
-  exact Iff.rfl
-
-/-- **Random-Dictator Dominance (Post 4, lines 728–740)**:
-If `p₁ = (u.1, y₁) ∈ S` (Alice's dictator point) and `p₂ = (x₂, u.2) ∈ S` (Bob's dictator
-point), then EVERY ROSE bargaining point `p` for `(S, u)` weakly Pareto-dominates the
-Random-Dictator point `((u.1 + x₂)/2, (y₁ + u.2)/2)`! -/
-theorem roseBargaining_dominates_randomDictator {S : Set (R × R)} {u p : R × R} {x₂ y₁ : R}
-    (hp₁ : (u.1, y₁) ∈ S) (hp₂ : (x₂, u.2) ∈ S)
-    (hROSE : IsROSEBargainingPoint S u p) :
-    (u.1 + x₂) / 2 ≤ p.1 ∧ (y₁ + u.2) / 2 ≤ p.2 := by
-  rcases hROSE with ⟨_, a₁, a₂, ha₁, ha₂, hsup, hdist⟩
-  have h1 := hsup (u.1, y₁) hp₁
-  have h2 := hsup (x₂, u.2) hp₂
-  dsimp only at h1 h2
-  -- From `h2` and `hdist`: `a₁ * (u.1 - p.1) = a₂ * (u.2 - p.2) ≤ a₁ * (p.1 - x₂)`
-  have hx : a₁ * (u.1 + x₂) ≤ a₁ * (2 * p.1) := by linarith
-  -- From `h1` and `hdist`: `a₂ * (u.2 - p.2) = a₁ * (u.1 - p.1) ≤ a₂ * (p.2 - y₁)`
-  have hy : a₂ * (y₁ + u.2) ≤ a₂ * (2 * p.2) := by linarith
-  have hx' : u.1 + x₂ ≤ 2 * p.1 := le_of_mul_le_mul_left hx ha₁
-  have hy' : y₁ + u.2 ≤ 2 * p.2 := le_of_mul_le_mul_left hy ha₂
-  exact ⟨by linarith, by linarith⟩
-
-/-- **Nash Fails Random-Dictator Dominance While ROSE Succeeds (Post 4, line 784)**:
-On the triangle `S = { (x, y) | 0 ≤ x, 0 ≤ y, 9 x + y ≤ 10, x ≤ 1 }` with `d = (0, 0)`,
-dictator points `(1, 1)` and `(0, 10)`, utopia `u = (1, 10)`, and Random-Dictator point
-`(1/2, 11/2)`:
-- The **ROSE point** is `(1/2, 11/2)` (matching and weakly dominating Random Dictator!).
-- The **Nash bargaining solution** is `(5/9, 5)` — giving Bob **`5 < 11/2`**, strictly worse
-  than flipping a coin to choose a dictator! -/
-theorem nash_not_dominating_randomDictator :
-    let S : Set (ℚ × ℚ) := { q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ 9 * q.1 + q.2 ≤ 10 ∧ q.1 ≤ 1 }
-    let P : BargainingProblem ℚ := { S := S, d := (0, 0) }
-    IsROSEBargainingPoint S (1, 10) (1 / 2, 11 / 2) ∧
-    IsNashSolution P (5 / 9, 5) ∧
-    (5 : ℚ) < (1 + 10) / 2 := by
-  refine ⟨?_, ?_, by norm_num⟩
-  · refine ⟨by norm_num, 9, 1, by norm_num, by norm_num, fun q hq => ?_, by norm_num⟩
-    rcases hq with ⟨_, _, hline, _⟩
-    linarith
-  · refine ⟨by norm_num, ⟨by norm_num, by norm_num⟩, fun q hq _ => ?_⟩
-    rcases hq with ⟨hq1, hq2, hline, _⟩
-    simp only [sub_zero]
-    -- `9 x + y ≤ 10` ⇒ `9 x y ≤ 9 x (10 - 9 x) = 25 - (9 x - 5)² ≤ 25`, so `x y ≤ 25/9`!
-    nlinarith [sq_nonneg (9 * q.1 - 5)]
-
-/-- **Widget Sale (Post 4, line 716)**: Alice values a widget at `$5` and Bob at `$13`.
-On the TU frontier `x + y ≤ 13` with disagreement `(5, 0)` and utopia `(13, 8)`, the
-ROSE bargaining point is `(9, 4)` (widget sells for `$9`), agreeing with Nash,
-Kalai–Smorodinsky, and CoCo! -/
-theorem roseBargaining_tu_widget :
-    let S : Set (ℚ × ℚ) := { q | q.1 + q.2 ≤ 13 }
-    IsROSEBargainingPoint S (13, 8) (9, 4) := by
-  refine ⟨by norm_num, 1, 1, by norm_num, by norm_num, fun q hq => ?_, by norm_num⟩
-  have hq' : q.1 + q.2 ≤ 13 := hq
-  linarith
-
-end ROSEBargaining
 
 end Rati.Bargaining

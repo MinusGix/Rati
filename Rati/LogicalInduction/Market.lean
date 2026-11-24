@@ -6,6 +6,7 @@ Authors: Rati Contributors
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Algebra.Order.Ring.Archimedean
 import Mathlib.Data.Finsupp.Defs
+import Rati.Math.OrderedField
 
 /-!
 # Generalized Logical Induction: Markets, World Streams, Traders, and Exploitation
@@ -213,65 +214,11 @@ theorem worldProfit_shiftTrader_eq_sub (P : Market Φ R) (eval : World → Φ �
 
 end Profit
 
-/-! ### Continuous Threshold Indicators (`def:ctsind`) -/
+/-! ### Continuous Threshold Indicators (`def:ctsind`, re-exported from `Rati.Math.OrderedField`) -/
 
-section ContinuousIndicator
-
-variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-
-/-- Continuous piecewise-linear threshold indicator `Ind_δ(x > y)` (`def:ctsind`):
-`0` for `x ≤ y`, linear `(x - y) / δ` on `[y, y + δ]`, and `1` for `y + δ ≤ x`. -/
-def ctsIndGt (δ x y : R) : R :=
-  max 0 (min 1 ((x - y) / δ))
-
-/-- Continuous piecewise-linear threshold indicator `Ind_δ(x < y) := Ind_δ(y > x)`. -/
-def ctsIndLt (δ x y : R) : R :=
-  ctsIndGt δ y x
-
-/-- Continuous piecewise-linear interval indicator `Ind_δ(a < x < b)`. -/
-def ctsIndBetween (δ a b x : R) : R :=
-  min (ctsIndGt δ x a) (ctsIndLt δ x b)
-
-omit [IsStrictOrderedRing R] in
-theorem ctsIndGt_nonneg (δ x y : R) : 0 ≤ ctsIndGt δ x y :=
-  le_max_left _ _
-
-theorem ctsIndGt_le_one (δ x y : R) : ctsIndGt δ x y ≤ 1 :=
-  max_le zero_le_one (min_le_left _ _)
-
-theorem ctsIndGt_eq_zero_of_le {δ x y : R} (hδ : 0 < δ) (h : x ≤ y) :
-    ctsIndGt δ x y = 0 := by
-  unfold ctsIndGt
-  have hdiv : (x - y) / δ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hδ.le
-  have hmin : min 1 ((x - y) / δ) ≤ 0 := (min_le_right _ _).trans hdiv
-  exact max_eq_left hmin
-
-theorem ctsIndGt_eq_one_of_ge {δ x y : R} (hδ : 0 < δ) (h : y + δ ≤ x) :
-    ctsIndGt δ x y = 1 := by
-  unfold ctsIndGt
-  have hdiv : 1 ≤ (x - y) / δ := (one_le_div hδ).mpr (by linarith)
-  rw [min_eq_left hdiv, max_eq_right zero_le_one]
-
-theorem lt_of_ctsIndGt_pos {δ x y : R} (hδ : 0 < δ) (h : 0 < ctsIndGt δ x y) :
-    y < x := by
-  by_contra hle
-  push Not at hle
-  rw [ctsIndGt_eq_zero_of_le hδ hle] at h
-  exact lt_irrefl 0 h
-
-omit [IsStrictOrderedRing R] in
-theorem ctsIndBetween_nonneg (δ a b x : R) : 0 ≤ ctsIndBetween δ a b x :=
-  le_min (ctsIndGt_nonneg _ _ _) (ctsIndGt_nonneg _ _ _)
-
-theorem ctsIndBetween_le_one (δ a b x : R) : ctsIndBetween δ a b x ≤ 1 :=
-  (min_le_left _ _).trans (ctsIndGt_le_one _ _ _)
-
-theorem mem_Ioo_of_ctsIndBetween_pos {δ a b x : R} (hδ : 0 < δ)
-    (h : 0 < ctsIndBetween δ a b x) : a < x ∧ x < b :=
-  ⟨lt_of_ctsIndGt_pos hδ (lt_of_lt_of_le h (min_le_left _ _)),
-    lt_of_ctsIndGt_pos hδ (lt_of_lt_of_le h (min_le_right _ _))⟩
-
-end ContinuousIndicator
+export Rati.Math (ctsIndGt ctsIndLt ctsIndBetween ctsIndGt_nonneg ctsIndGt_le_one
+  ctsIndGt_eq_zero_of_le ctsIndGt_eq_one_of_ge lt_of_ctsIndGt_pos ctsIndBetween_nonneg
+  ctsIndBetween_le_one mem_Ioo_of_ctsIndBetween_pos)
 
 /-! ### Exploitation & Logical Inductors (Time-Varying & Static Worlds) -/
 

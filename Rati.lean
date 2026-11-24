@@ -1,3 +1,6 @@
+import Rati.Math.FinExtrema
+import Rati.Math.Mobius
+import Rati.Math.OrderedField
 import Rati.Modal.ProvabilityAlgebra
 import Rati.Modal.FixedPoint
 import Rati.Modal.Agents
@@ -15,6 +18,7 @@ import Rati.LogicalInduction.Polish
 import Rati.LogicalInduction.Structure
 import Rati.LogicalInduction.Decision
 import Rati.LogicalInduction.Imprecise
+import Rati.Bargaining.Axiomatic
 import Rati.Bargaining.Shapley
 import Rati.Bargaining.CoCo
 import Rati.Bargaining.ROSE

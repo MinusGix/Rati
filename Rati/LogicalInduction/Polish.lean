@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.LogicalInduction.Introspection
-import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # Remaining Paper Properties: Persistence, Kelly Feedback Unbiasedness, Occam Bounds,
@@ -361,145 +360,9 @@ end Persistence
 
 section KellyFeedback
 
+open Rati.Math
+
 variable {Φ World R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [FloorRing R]
-
-omit [FloorRing R] in
-/-- **Purely Algebraic Kelly Single-Step Bound (No `log`/`exp`/`ℝ`)**:
-For any `x ≥ -1/2`, `t > 0`, and integer `z : ℤ` with `z * t ≤ x - 2 * x^2`,
-we have `(1 + t) ^ z ≤ 1 + x`. -/
-theorem one_add_zpow_le_one_add {x t : R} {z : ℤ}
-    (hx_lo : -(1 / 2 : R) ≤ x) (ht : 0 < t)
-    (hz : (z : R) * t ≤ x - 2 * x ^ 2) :
-    (1 + t) ^ z ≤ 1 + x := by
-  let y : R := x - 2 * x ^ 2
-  have hprod : 1 ≤ (1 + x) * (1 - y) := by
-    have hfact : (1 + x) * (1 - y) = 1 + x ^ 2 * (1 + 2 * x) := by dsimp [y]; ring
-    rw [hfact]
-    have hnn : 0 ≤ x ^ 2 * (1 + 2 * x) := mul_nonneg (sq_nonneg x) (by linarith)
-    linarith
-  have h1x_pos : 0 < 1 + x := by linarith
-  have h1y_pos : 0 < 1 - y := by
-    by_contra hle
-    push Not at hle
-    have : (1 + x) * (1 - y) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h1x_pos.le hle
-    linarith
-  have hinv_le : 1 / (1 - y) ≤ 1 + x := (div_le_iff₀ h1y_pos).mpr (by linarith)
-  have h1t_pos : 0 < 1 + t := by linarith
-  cases z with
-  | ofNat n =>
-    simp only [Int.ofNat_eq_natCast, zpow_natCast]
-    have hnt : (n : R) * t ≤ y := by simpa using hz
-    have hfrac_le : t / (1 + t) ≤ t := div_le_self ht.le (by linarith)
-    have hfrac_le1 : t / (1 + t) ≤ 1 := (div_le_one h1t_pos).mpr (by linarith)
-    have hbern : 1 - (n : R) * (t / (1 + t)) ≤ (1 - t / (1 + t)) ^ n := by
-      have h := one_add_mul_le_pow (a := -(t / (1 + t))) (by linarith) n
-      simpa [sub_eq_add_neg, mul_neg] using h
-    have h1sub : 1 - t / (1 + t) = 1 / (1 + t) := by
-      field_simp [ne_of_gt h1t_pos]
-      ring
-    rw [h1sub, one_div, inv_pow] at hbern
-    have hle_inv : 1 - y ≤ ((1 + t) ^ n)⁻¹ := by
-      have h1 : (n : R) * (t / (1 + t)) ≤ (n : R) * t :=
-        mul_le_mul_of_nonneg_left hfrac_le (Nat.cast_nonneg n)
-      linarith
-    have hpow_pos : 0 < (1 + t) ^ n := pow_pos h1t_pos n
-    have hstep : (1 + t) ^ n ≤ 1 / (1 - y) := by
-      rw [le_div_iff₀ h1y_pos]
-      have h := mul_le_mul_of_nonneg_left hle_inv hpow_pos.le
-      rwa [mul_inv_cancel₀ (ne_of_gt hpow_pos)] at h
-    exact hstep.trans hinv_le
-  | negSucc n =>
-    simp only [zpow_negSucc]
-    have hnt : -((n + 1 : ℕ) : R) * t ≤ y := by
-      have hcast : ((Int.negSucc n : ℤ) : R) = -((n + 1 : ℕ) : R) := by
-        simp [Int.cast_negSucc]
-      rwa [hcast] at hz
-    have hbern : 1 + ((n + 1 : ℕ) : R) * t ≤ (1 + t) ^ (n + 1) := by
-      have h := one_add_mul_le_pow (a := t) (by linarith) (n + 1)
-      simpa using h
-    have hle_pow : 1 - y ≤ (1 + t) ^ (n + 1) := by linarith
-    have hstep : ((1 + t) ^ (n + 1))⁻¹ ≤ 1 / (1 - y) := by
-      rw [one_div]
-      exact inv_anti₀ h1y_pos hle_pow
-    exact hstep.trans hinv_le
-
-/-- **Purely Algebraic Kelly Wealth Divergence Theorem (`ℚ`-Native, No `log`/`exp`/`ℝ`)**:
-If `x j ≥ -1 / 2` for all `j` and the quadratic-penalized sum `∑_{j < k} (x j - 2 * (x j)^2)`
-is unbounded above, then the multiplicative Kelly wealth `∏_{j < k} (1 + x j)` is unbounded
-above! -/
-theorem prod_one_add_unbounded_of_sum_unbounded
-    {x : ℕ → R} (hx : ∀ j, -(1 / 2 : R) ≤ x j)
-    (hunb : ∀ B : R, ∃ k : ℕ, B < ∑ j ∈ Finset.range k, (x j - 2 * (x j) ^ 2)) :
-    ∀ M : R, ∃ k : ℕ, M < ∏ j ∈ Finset.range k, (1 + x j) := by
-  intro M
-  let B : R := max M 0 + 1
-  obtain ⟨k, hk⟩ := hunb B
-  refine ⟨k, ?_⟩
-  let t : R := 1 / (2 * ((k + 1 : ℕ) : R))
-  have hk1_pos : (0 : R) < ((k + 1 : ℕ) : R) := by positivity
-  have ht : 0 < t := div_pos zero_lt_one (by linarith)
-  have hkt : (k : R) * t ≤ 1 / 2 := by
-    dsimp [t]
-    rw [mul_one_div, div_le_iff₀ (by linarith : (0 : R) < 2 * ((k + 1 : ℕ) : R))]
-    push_cast
-    linarith
-  let z : ℕ → ℤ := fun j => ⌊(x j - 2 * (x j) ^ 2) / t⌋
-  have hz_le : ∀ j, (z j : R) * t ≤ x j - 2 * (x j) ^ 2 := fun j =>
-    (le_div_iff₀ ht).mp (Int.floor_le _)
-  have hz_gt : ∀ j, x j - 2 * (x j) ^ 2 - t < (z j : R) * t := by
-    intro j
-    have hlt := Int.lt_floor_add_one ((x j - 2 * (x j) ^ 2) / t)
-    have h1 := (div_lt_iff₀ ht).mp hlt
-    dsimp [z]
-    linarith
-  have hprod_ge : (1 + t) ^ (∑ j ∈ Finset.range k, z j) ≤ ∏ j ∈ Finset.range k, (1 + x j) := by
-    have h1t_ne : (1 + t : R) ≠ 0 := ne_of_gt (by linarith)
-    have hpow_sum : ∀ m,
-        (1 + t) ^ (∑ j ∈ Finset.range m, z j) = ∏ j ∈ Finset.range m, (1 + t) ^ (z j) := by
-      intro m
-      induction m with
-      | zero => simp
-      | succ m ih =>
-        rw [Finset.sum_range_succ, Finset.prod_range_succ, zpow_add₀ h1t_ne, ih]
-    rw [hpow_sum k]
-    have hprod_le : ∀ m,
-        ∏ j ∈ Finset.range m, (1 + t) ^ (z j) ≤ ∏ j ∈ Finset.range m, (1 + x j) := by
-      intro m
-      induction m with
-      | zero => simp
-      | succ m ih =>
-        rw [Finset.prod_range_succ, Finset.prod_range_succ]
-        exact mul_le_mul ih (one_add_zpow_le_one_add (hx m) ht (hz_le m))
-          (zpow_nonneg (by linarith) _) (Finset.prod_nonneg fun j _ => by linarith [hx j])
-    exact hprod_le k
-  have hZ_mul : B - 1 / 2 < ((∑ j ∈ Finset.range k, z j : ℤ) : R) * t := by
-    have hsum_gt : ∑ j ∈ Finset.range k, (x j - 2 * (x j) ^ 2 - t) ≤
-        ∑ j ∈ Finset.range k, (z j : R) * t :=
-      Finset.sum_le_sum fun j _ => (hz_gt j).le
-    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-      ← Finset.sum_mul] at hsum_gt
-    rw [Int.cast_sum]
-    linarith
-  have hZ_pos : (0 : ℤ) ≤ ∑ j ∈ Finset.range k, z j := by
-    have hposR : (0 : R) < ((∑ j ∈ Finset.range k, z j : ℤ) : R) * t := by
-      have : (0 : R) ≤ max M 0 := le_max_right _ _
-      dsimp [B] at hZ_mul
-      linarith
-    have hZ_R : (0 : R) < ((∑ j ∈ Finset.range k, z j : ℤ) : R) :=
-      pos_of_mul_pos_left hposR ht.le
-    exact_mod_cast hZ_R.le
-  obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le hZ_pos
-  have hbern : 1 + (n : R) * t ≤ (1 + t) ^ n := by
-    have h := one_add_mul_le_pow (a := t) (by linarith) n
-    simpa using h
-  have hZ_eq : (1 + t) ^ (∑ j ∈ Finset.range k, z j) = (1 + t) ^ n := by
-    rw [hn, zpow_natCast]
-  have hnt_gt : B - 1 / 2 < (n : R) * t := by
-    have hcast : ((∑ j ∈ Finset.range k, z j : ℤ) : R) = (n : R) := by rw [hn]; simp
-    rwa [← hcast]
-  have hM_le : M ≤ max M 0 := le_max_left _ _
-  dsimp [B] at hnt_gt
-  linarith [hprod_ge, hZ_eq, hbern]
 
 /-- Recursive Kelly wealth (`Wealth_i`, `arXiv:1609.03543` L4754) for feedback betting along a
 strictly increasing schedule `f : ℕ → ℕ`. -/
@@ -1296,7 +1159,7 @@ theorem kraft_occam_bounds [Archimedean R]
       have hc : (0 : R) < ((1 / 2 : R)) ^ (2 * m + 2) := pow_pos (by norm_num) _
       have hge := mul_le_mul_of_nonneg_left (hmix_ge _ hc m N w hw) hpos
       linarith
-    rw [Construction.sum_half_pow_succ N] at h1
+    rw [Rati.Math.sum_half_pow_succ N] at h1
     have hpow : (0 : R) ≤ ((1 / 2 : R)) ^ (N + 1) := pow_nonneg (by norm_num) _
     linarith
   have hhi : ∀ M : R, ∃ N : ℕ, ∃ w ∈ W.atDay N,
@@ -1366,7 +1229,7 @@ theorem kraft_occam_bounds [Archimedean R]
         ∑ j ∈ Finset.range (N + 1), ((1 / 2 : R)) ^ (j + 1) :=
       Finset.add_sum_erase (Finset.range (N + 1)) (fun j => ((1 / 2 : R)) ^ (j + 1)) hm_mem
     have hsum_le1 : ∑ j ∈ Finset.range (N + 1), ((1 / 2 : R)) ^ (j + 1) ≤ 1 := by
-      rw [Construction.sum_half_pow_succ N]
+      rw [Rati.Math.sum_half_pow_succ N]
       have : (0 : R) ≤ ((1 / 2 : R)) ^ (N + 1) := pow_nonneg (by norm_num) _
       linarith
     have hm' : max M 0 + 1 ≤ (m : R) := by simpa [nsmul_eq_mul] using hm

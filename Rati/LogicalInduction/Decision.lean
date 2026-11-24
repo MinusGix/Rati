@@ -631,7 +631,7 @@ theorem obstacle1_summable_exploration_blindness :
           ≤ ∑ n ∈ Finset.range (N + 1), M * p n := Finset.sum_le_sum fun n _ => hday_le n
         _ = M * ∑ n ∈ Finset.range (N + 1), (1 / 2 : ℚ) ^ (n + 1) := by
             rw [← Finset.mul_sum]
-        _ = M * (1 - (1 / 2 : ℚ) ^ (N + 1)) := by rw [Construction.sum_half_pow_succ N]
+        _ = M * (1 - (1 / 2 : ℚ) ^ (N + 1)) := by rw [Rati.Math.sum_half_pow_succ N]
         _ ≤ M * 1 := mul_le_mul_of_nonneg_left (by linarith [hp_pos N]) hM0
         _ = M := mul_one M
     linarith

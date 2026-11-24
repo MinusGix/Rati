@@ -14,6 +14,15 @@
 
 ## Core Threads & Targets
 
+### 0. Reusable Pure-Math Foundations (`Rati/Math/`)
+
+Domain-independent `ℝ`-free mathematical utilities factored out of the domain modules:
+- `FinExtrema.lean`: Finite maxima/minima (`finMax`, `finMin`) over nonempty finite types into linearly ordered types, with surjection invariance, shift/scale/product additivity, and `ℝ`-free Lipschitz difference bounds (`finMax_sub_finMax_bounds`, `abs_finMax_sub_le`).
+- `Mobius.lean`: Boolean-lattice subset Möbius inversion over any `[CommRing R]` (`subsetMobius`, `sum_powerset_subsetMobius`, `subsetMobius_of_sum_powerset`, and member-restricted `sum_member_mobius_forward`/`backward`).
+- `OrderedField.lean`: `ℝ`-free ordered-field analysis — continuous piecewise-linear threshold ramps (`ctsIndGt`, `ctsIndLt`, `ctsIndBetween`), closed-form dyadic geometric sums (`sum_half_pow_succ`, `sum_succ_mul_half_pow_succ`), and purely algebraic Bernoulli–Kelly product divergence (`one_add_zpow_le_one_add`, `prod_one_add_unbounded_of_sum_unbounded`).
+
+---
+
 ### 1. Classic UDT, Modal Agents & Embedded Boundaries
 
 **Completed in `Rati/Modal/`:**
@@ -109,22 +118,23 @@ Standard Kolmogorov measure theory assumes an external, complete $\sigma$-algebr
 ### 4. Multi-Agent Bargaining & Neutral Points
 
 **Completed in `Rati/Bargaining/`:**
-- `Shapley.lean` (**Shapley Foundations, Harsanyi Dividends, & Post 2 Theorem 1**, `ℝ`-free over any `[Field R] [CharZero R]`):
-  - Subset Möbius inversion & Harsanyi dividends (`sum_powerset_harsanyiDividend`, `harsanyiDividend_of_sum_powerset`, `sum_member_mobius_forward`/`backward`, proving Diffractor Post 2 Lemma 1).
-  - Full axiomatic Shapley value (`shapleyVal_linear`, `shapleyVal_nullPlayer`, `shapleyVal_symmetric`, `shapleyVal_efficiency`, Harsanyi's 1959 dividend formula `shapleyVal_eq_sum_dividends`, uniqueness `shapleyVal_unique`, and Diffractor's coalition-difference form `shapleyVal_eq_coalition_diff`).
-  - **Post 2, Theorem 1 (`harsanyiSplit_iff_cocoSplit`)**: Coalition-Perfect Harsanyi Equilibrium $\iff$ Coalition-Perfect CoCo Equilibrium proved purely via Harsanyi dividends and member-restricted Möbius inversion (eliminating Post 2's Wolfram Alpha steps).
-- `CoCo.lean` (**Axiomatic Bargaining, CoCo Value, & Threat Vulnerability — Posts 1–3**, `ℝ`-free over any linearly ordered field `R`):
+- `Axiomatic.lean` (**Axiomatic 2-Player Bargaining: Nash, Kalai–Smorodinsky, & ROSE Bargaining**, `ℝ`-free over any linearly ordered field `R`):
   - 2-player Nash & Kalai–Smorodinsky bargaining (`nashSolution_pareto`, `nashSolution_affine_invariance`, `nashSolution_symmetry`, `nashSolution_iia`, `nashSolution_unique`, `kalaiSmorodinsky_affine_invariance`/`symmetry`/`monotonicity`, concrete separation `nash_ne_kalaiSmorodinsky`, and TU coincidence `tuBargaining_nash_ks_eq` + `burrito_bargaining`).
   - **Post 2 Virtual-Currency Bridge (`isNashSolution_iff_virtualPriceSplit`)**: Purely algebraic `↔` equivalence between the Nash bargaining solution and equal virtual-currency surplus split at a supporting hyperplane (zero calculus, zero Hahn–Banach).
+  - **ROSE Bargaining (`IsROSEBargainingPoint`, Post 4)**: Dual virtual-currency condition (`a₁(u₁ - p₁) = a₂(u₂ - p₂)`), `IsUtopiaPoint` & `isUtopiaPoint_unique`, affine invariance (`roseBargaining_affine_invariance`), disagreement-point ("oh no sharks") invariance (`roseBargaining_disagreement_invariance`), Random-Dictator dominance (`roseBargaining_dominates_randomDictator`), concrete separation showing Nash fails Random-Dictator dominance (`nash_not_dominating_randomDictator`), and `$9` widget settlement (`roseBargaining_tu_widget`).
+- `Shapley.lean` (**Shapley Foundations, Harsanyi Dividends, & Post 2 Theorem 1**, `ℝ`-free over any `[Field R] [CharZero R]`):
+  - Harsanyi dividends via `Rati.Math.Mobius` (`sum_powerset_harsanyiDividend`, `harsanyiDividend_of_sum_powerset`).
+  - Full axiomatic Shapley value (`shapleyVal_linear`, `shapleyVal_nullPlayer`, `shapleyVal_symmetric`, `shapleyVal_efficiency`, Harsanyi's 1959 dividend formula `shapleyVal_eq_sum_dividends`, uniqueness `shapleyVal_unique`, and Diffractor's coalition-difference form `shapleyVal_eq_coalition_diff`).
+  - **Post 2, Theorem 1 (`harsanyiSplit_iff_cocoSplit`)**: Coalition-Perfect Harsanyi Equilibrium $\iff$ Coalition-Perfect CoCo Equilibrium proved purely via Harsanyi dividends and member-restricted Möbius inversion (eliminating Post 2's Wolfram Alpha steps).
+- `CoCo.lean` (**Strategic-Game CoCo Value & Threat Vulnerability — Posts 1–3**, `ℝ`-free over any linearly ordered field `R`):
   - 2-player CoCo decomposition (`decomp_unique`), Kalai–Kalai axioms (`coco_pareto`, `coco_shift_invariance`, `coco_collective_scale`, `coco_symmetry`, `coco_payoff_dominance`, `coco_action_monotonicity`, `coco_redundant_strategy_invariance`), Post 3's axiomatic lower-bound diagnosis (`axioms_force_coco_lower`), and Beach/Airport hotdog worked example (`hotdogGame_cocoValue`).
   - $n$-player CoCo decomposition (`coalitionCompGame_zero_sum`, `sum_coalitionCompPayoff_eq_self` via `Shapley.lean`, `nPlayerCoCo_efficiency`) plus Post 2 scale-and-shift invariance of Coalition-Perfect Harsanyi/CoCo splits (`isHarsanyiSplit_scale_invariance`, `isHarsanyiSplit_shift_invariance`).
   - **Post 3 Threat Vulnerability & Correlated Equilibria**: Cruciatus Curse extortion (`cruciatus_coco_gain`, `cruciatus_exact_half_extortion`), convexity of correlated equilibria (`correlatedEquilibrium_convex`), and immunity of correlated equilibria to strictly dominated curses (`correlatedEquilibrium_immune_to_strictly_dominated_curse`).
-- `ROSE.lean` (**The ROSE Value & Threat-Resistant Bargaining — Post 4**, `ℝ`-free over any linearly ordered field `R`):
+- `ROSE.lean` (**The ROSE Value for Strategic Games — Post 4**, `ℝ`-free over any linearly ordered field `R`):
   - **Toy-case 5-axiom uniqueness (`toyROSE_unique`)**: Exact 4-step proof from Pareto, Maximin, Threat-Resistance, Weak Redundancy Invariance, and Bob Action Monotonicity.
   - **2-player ROSE (`rose2₁`, `rose2₂`)**: Initiative/yielding Shapley equivalence (`rose2_initiative_yielding_eq`), Cruciatus-curse immunity (`rose2_cruciatus_immune`), and a 5-line proof of Diffractor's open 2-player Payoff Dominance conjecture (`rose2_payoff_dominance`, `rose2_payoff_dominance_strict`).
-  - **3-player Bomb counterexample (`bomb_shapleyROSE_violates_maximin`)**: Proves naive Shapley-ROSE gives Bomb `-1/3 < 0 = maximin`, whereas recursive $N$-player ROSE gives `≥ 0`.
   - **Recursive $N$-player ROSE (`contextVal`, `initVal`, `roseVal`) & Propositions 3–13**: Exact `n = 2` coincidence (`roseVal_two_eq_rose2`), Linearity & Shift-Invariance (`roseVal_linear`, `roseVal_shift`), Pareto Efficiency (`initVal_pareto`, `roseVal_pareto`), `ℝ`-free Lipschitz continuity (`roseVal_lipschitz`), Surjective/Redundancy Invariance (`roseVal_surjective_invariance`), **Unified Perturbation Invariance (`roseVal_perturb_invariance`)** yielding both **Prop 7 (Threat-Resistance, `roseVal_threat_resistant`)** and **Prop 8 (Money-Redundancy, `roseVal_money_redundant`)**, Symmetry (`roseVal_symmetric`), Null Player (`roseVal_nullPlayer`), Maximin Dominance (`roseVal_ge_maximin`), Sub-Max (`roseVal_le_max`), and First-Mover Action Monotonicity (`initVal_first_action_mono`).
-  - **ROSE Bargaining**: Dual virtual-currency condition (`a₁(u₁ - p₁) = a₂(u₂ - p₂)`), affine invariance (`roseBargaining_affine_invariance`), disagreement-point ("oh no sharks") invariance (`roseBargaining_disagreement_invariance`), Random-Dictator dominance (`roseBargaining_dominates_randomDictator`), concrete separation showing Nash fails Random-Dictator dominance (`nash_not_dominating_randomDictator`), and `$9` widget settlement (`roseBargaining_tu_widget`).
+  - **3-player Bomb counterexample (`bomb_shapleyROSE_violates_maximin`)**: Proves naive Shapley-ROSE gives Bomb `-1/3 < 0 = maximin`, whereas recursive $N$-player ROSE gives `≥ 0`.
 
 **Next Bargaining Directions:**
 - **Synthesis with Modal Agents & Logical Inductors:** Connect axiomatic bargaining (Nash, CoCo, ROSE) to **Modal Agents** (`Rati/Modal/`) and **Logical Inductors** (`Rati/LogicalInduction/`) negotiating over source codes / policies under logical uncertainty (including conditional-threat limits and UDT initiative games).

@@ -8,34 +8,19 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Rati.Bargaining.Axiomatic
 import Rati.Bargaining.Shapley
 
 /-!
-# CoCo Value, Axiomatic Bargaining, and Threat Vulnerability
+# CoCo Value, Strategic Games, and Threat Vulnerability
 
-This module formalizes Diffractor's bargaining sequence Posts 1, 2 (virtual-currency &
-scale-shift invariance), and 3 (*Unifying Bargaining Notions 1/2 & 2/2* and
-*Less Threat-Dependent Bargaining Solutions 3/2*), completely `ℝ`-free over an arbitrary
-linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
+This module formalizes the strategic-game and CoCo-value portions of Diffractor's bargaining
+sequence Posts 1, 2 (scale-shift invariance), and 3 (*Unifying Bargaining Notions 1/2 & 2/2* and
+*Less Threat-Dependent Bargaining Solutions 3/2*), completely `ℝ`-free over an arbitrary linearly
+ordered field `R` (e.g., `ℚ` or `ℝ`). See `Rati.Bargaining.Axiomatic` for 2-player axiomatic
+bargaining (Nash, Kalai–Smorodinsky, Virtual-Currency Bridge, and ROSE Bargaining).
 
-1. **§1 Axiomatic 2-Player Bargaining — Nash & Kalai–Smorodinsky (Posts 1 & 2)**:
-   * `BargainingProblem R`, `IsConvex2D`, `IsParetoOptimal`, `IsNashSolution`,
-     `IsKalaiSmorodinsky`.
-   * Nash axioms proved purely algebraically: `nashSolution_pareto`,
-     `nashSolution_affine_invariance`, `nashSolution_symmetry`, `nashSolution_iia`,
-     and `nashSolution_unique`.
-   * **Post 2 Virtual-Currency Bridge (`isNashSolution_iff_virtualPriceSplit`)**:
-     On any convex feasible set, a strictly individually rational point `p` is the Nash
-     bargaining solution iff there exist positive virtual prices `a₁, a₂ > 0` such that
-     `p` maximizes `a₁ x + a₂ y` and `a₁ (p.1 - d.1) = a₂ (p.2 - d.2)` — zero calculus,
-     zero Hahn–Banach, 100% algebraic!
-   * Kalai–Smorodinsky invariance, symmetry, monotonicity, and concrete `ℚ`-witness
-     `nash_ne_kalaiSmorodinsky` separating Nash from Kalai–Smorodinsky.
-   * **Transferable-Utility Bargaining (`tuBargaining_nash_ks_eq`)**: Nash,
-     Kalai–Smorodinsky, and CoCo coincide at equal surplus split (including Pedro & Pierre's
-     burrito at `$8`).
-
-2. **§2 2-Player CoCo Value & Kalai–Kalai Axioms (Posts 1 & 3)**:
+1. **§1 2-Player CoCo Value & Kalai–Kalai Axioms (Posts 1 & 3)**:
    * Canonical Cooperation / Competition decomposition (`coopPayoff`, `compPayoff₁`,
      `compPayoff₂`) and its uniqueness (`decomp_unique`).
    * `IsMaxSurplus`, `IsZeroSumValue`, `HasCoCoValue` (unique via `hasCoCoValue_unique`).
@@ -46,12 +31,11 @@ linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
      Formalizes Diffractor's exact explanation of why Action Monotonicity + Payoff Dominance
      + Shift Invariance + Pareto Efficiency forces any solution to reward minimax threats.
 
-3. **§3 Worked Examples (Post 1)**:
+2. **§2 Worked Examples (Post 1)**:
    * `hotdogGame` (Beach & Airport hotdog sellers over `ℚ`):
      `hotdogGame_cocoValue : HasCoCoValue hotdogGame 100 150`.
-   * `burrito_coco`: Pedro (`$2`) and Pierre (`$14`) settle at `$8`.
 
-4. **§4 `n`-Player CoCo Decomposition & Scale-Shift Invariance (Posts 1 & 2)**:
+3. **§3 `n`-Player CoCo Decomposition & Scale-Shift Invariance (Posts 1 & 2)**:
    * `coalitionCompPayoff`: Diffractor's `2^{n-1}` subgames (`S` vs `N \ S`).
    * `coalitionCompGame_zero_sum`: Every proper `S` vs `N \ S` subgame is strictly zero-sum.
    * `sum_coalitionCompPayoff_eq_self`: Summing a player's payoffs over all `2^{n-1}`
@@ -62,7 +46,7 @@ linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
      `isHarsanyiSplit_scale_invariance`, `isHarsanyiSplit_shift_invariance`, and their
      `IsCoCoSplit` counterparts via `harsanyiSplit_iff_cocoSplit`.
 
-5. **§5 Threat Vulnerability — The Cruciatus Curse & Correlated Equilibria (Post 3)**:
+4. **§4 Threat Vulnerability — The Cruciatus Curse & Correlated Equilibria (Post 3)**:
    * `cruciatus_coco_gain` and `cruciatus_exact_half_extortion`: Adding a costless curse
      inflicting pain `D ≥ 0` leaves cooperation unchanged while extorting exact `+D / 2`
      under CoCo (`$1000` curse → `$500` extortion).
@@ -73,465 +57,9 @@ linearly ordered field `R` (e.g., `ℚ` or `ℝ`):
 
 namespace Rati.Bargaining
 
-/-! ### §1 Axiomatic 2-Player Bargaining: Nash & Kalai–Smorodinsky (Posts 1 & 2) -/
+open Rati.Math
 
-section AxiomaticBargaining
-
-variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-
-/-- A 2-player bargaining problem consists of a feasible utility set `S ⊆ R × R`
-and a disagreement point `d ∈ R × R`. -/
-structure BargainingProblem (R : Type*) where
-  S : Set (R × R)
-  d : R × R
-
-/-- Convexity of a subset of `R × R` over an ordered field `R` (no `ℝ`-module needed). -/
-def IsConvex2D (S : Set (R × R)) : Prop :=
-  ∀ p ∈ S, ∀ q ∈ S, ∀ t : R, 0 ≤ t → t ≤ 1 →
-    ((1 - t) * p.1 + t * q.1, (1 - t) * p.2 + t * q.2) ∈ S
-
-/-- Strong Pareto optimality of a feasible point `p ∈ S`. -/
-def IsParetoOptimal (S : Set (R × R)) (p : R × R) : Prop :=
-  p ∈ S ∧ ∀ q ∈ S, p.1 ≤ q.1 → p.2 ≤ q.2 → q = p
-
-/-- Individual rationality: both players get at least their disagreement payoff. -/
-def IsIndividuallyRational (d p : R × R) : Prop :=
-  d.1 ≤ p.1 ∧ d.2 ≤ p.2
-
-/-- **Nash Bargaining Solution**: a feasible individually rational point maximizing
-the Nash product `(x - d₁)(y - d₂)` over all individually rational feasible points. -/
-def IsNashSolution (P : BargainingProblem R) (p : R × R) : Prop :=
-  p ∈ P.S ∧ IsIndividuallyRational P.d p ∧
-    ∀ q ∈ P.S, IsIndividuallyRational P.d q →
-      (q.1 - P.d.1) * (q.2 - P.d.2) ≤ (p.1 - P.d.1) * (p.2 - P.d.2)
-
-/-- Positive affine transformation of a utility pair `(x, y) ↦ (a₁ x + b₁, a₂ y + b₂)`. -/
-def affineMap (a₁ b₁ a₂ b₂ : R) (p : R × R) : R × R :=
-  (a₁ * p.1 + b₁, a₂ * p.2 + b₂)
-
-/-- Positive affine rescaling of a bargaining problem. -/
-def BargainingProblem.mapAffine (P : BargainingProblem R) (a₁ b₁ a₂ b₂ : R) :
-    BargainingProblem R where
-  S := affineMap a₁ b₁ a₂ b₂ '' P.S
-  d := affineMap a₁ b₁ a₂ b₂ P.d
-
-/-- **Axiom 1 — Pareto Optimality of Nash**: Any strictly individually rational Nash
-bargaining solution is strongly Pareto optimal. -/
-theorem nashSolution_pareto {P : BargainingProblem R} {p : R × R}
-    (hN : IsNashSolution P p) (h1 : P.d.1 < p.1) (h2 : P.d.2 < p.2) :
-    IsParetoOptimal P.S p := by
-  refine ⟨hN.1, fun q hq hq1 hq2 => ?_⟩
-  have hqIR : IsIndividuallyRational P.d q := ⟨le_trans hN.2.1.1 hq1, le_trans hN.2.1.2 hq2⟩
-  have hprod := hN.2.2 q hq hqIR
-  have hp1 : 0 < p.1 - P.d.1 := sub_pos.mpr h1
-  have hp2 : 0 < p.2 - P.d.2 := sub_pos.mpr h2
-  have hdx : 0 ≤ q.1 - p.1 := sub_nonneg.mpr hq1
-  have hdy : 0 ≤ q.2 - p.2 := sub_nonneg.mpr hq2
-  have hexp : (q.1 - P.d.1) * (q.2 - P.d.2) - (p.1 - P.d.1) * (p.2 - P.d.2) =
-      (q.1 - p.1) * (p.2 - P.d.2) + (p.1 - P.d.1) * (q.2 - p.2) +
-      (q.1 - p.1) * (q.2 - p.2) := by ring
-  have hle : (q.1 - p.1) * (p.2 - P.d.2) + (p.1 - P.d.1) * (q.2 - p.2) +
-      (q.1 - p.1) * (q.2 - p.2) ≤ 0 := by linarith
-  have h1_nonneg : 0 ≤ (q.1 - p.1) * (p.2 - P.d.2) := mul_nonneg hdx hp2.le
-  have h2_nonneg : 0 ≤ (p.1 - P.d.1) * (q.2 - p.2) := mul_nonneg hp1.le hdy
-  have h3_nonneg : 0 ≤ (q.1 - p.1) * (q.2 - p.2) := mul_nonneg hdx hdy
-  have h1_zero : (q.1 - p.1) * (p.2 - P.d.2) = 0 := by linarith
-  have h2_zero : (p.1 - P.d.1) * (q.2 - p.2) = 0 := by linarith
-  have hx : q.1 = p.1 := sub_eq_zero.mp ((mul_eq_zero.mp h1_zero).resolve_right hp2.ne')
-  have hy : q.2 = p.2 := sub_eq_zero.mp ((mul_eq_zero.mp h2_zero).resolve_left hp1.ne')
-  exact Prod.ext hx hy
-
-/-- **Axiom 2 — Scale-and-Shift (Affine) Invariance of Nash**: Rescaling utility functions
-by positive affine maps `(a₁ x + b₁, a₂ y + b₂)` (`a₁, a₂ > 0`) preserves Nash solutions. -/
-theorem nashSolution_affine_invariance {P : BargainingProblem R} {p : R × R}
-    {a₁ b₁ a₂ b₂ : R} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
-    IsNashSolution (P.mapAffine a₁ b₁ a₂ b₂) (affineMap a₁ b₁ a₂ b₂ p) ↔
-      IsNashSolution P p := by
-  have ha₁₂ : 0 < a₁ * a₂ := mul_pos ha₁ ha₂
-  constructor
-  · rintro ⟨⟨p', hp', hp'_eq⟩, ⟨hir1, hir2⟩, hmax⟩
-    have hpeq : p' = p := by
-      have h1 : a₁ * p'.1 + b₁ = a₁ * p.1 + b₁ := congrArg Prod.fst hp'_eq
-      have h2 : a₂ * p'.2 + b₂ = a₂ * p.2 + b₂ := congrArg Prod.snd hp'_eq
-      exact Prod.ext (mul_left_cancel₀ ha₁.ne' (by linarith))
-        (mul_left_cancel₀ ha₂.ne' (by linarith))
-    subst hpeq
-    refine ⟨hp', ⟨?_, ?_⟩, fun q hq hqIR => ?_⟩
-    · simp only [BargainingProblem.mapAffine, affineMap] at hir1
-      exact le_of_mul_le_mul_left (by linarith : a₁ * P.d.1 ≤ a₁ * p'.1) ha₁
-    · simp only [BargainingProblem.mapAffine, affineMap] at hir2
-      exact le_of_mul_le_mul_left (by linarith : a₂ * P.d.2 ≤ a₂ * p'.2) ha₂
-    · have hq' : affineMap a₁ b₁ a₂ b₂ q ∈ (P.mapAffine a₁ b₁ a₂ b₂).S := ⟨q, hq, rfl⟩
-      have hq'IR : IsIndividuallyRational (P.mapAffine a₁ b₁ a₂ b₂).d
-          (affineMap a₁ b₁ a₂ b₂ q) := by
-        simp only [IsIndividuallyRational, BargainingProblem.mapAffine, affineMap]
-        exact ⟨by nlinarith [hqIR.1], by nlinarith [hqIR.2]⟩
-      have h := hmax _ hq' hq'IR
-      simp only [BargainingProblem.mapAffine, affineMap] at h
-      have hfactor : (a₁ * a₂) * ((q.1 - P.d.1) * (q.2 - P.d.2)) ≤
-          (a₁ * a₂) * ((p'.1 - P.d.1) * (p'.2 - P.d.2)) := by linarith
-      exact le_of_mul_le_mul_left hfactor ha₁₂
-  · rintro ⟨hpS, ⟨hir1, hir2⟩, hmax⟩
-    refine ⟨⟨p, hpS, rfl⟩, ?_, ?_⟩
-    · simp only [IsIndividuallyRational, BargainingProblem.mapAffine, affineMap]
-      exact ⟨by nlinarith, by nlinarith⟩
-    · rintro _ ⟨q, hqS, rfl⟩ ⟨hq1, hq2⟩
-      simp only [BargainingProblem.mapAffine, affineMap] at hq1 hq2 ⊢
-      have hqIR : IsIndividuallyRational P.d q :=
-        ⟨le_of_mul_le_mul_left (by linarith : a₁ * P.d.1 ≤ a₁ * q.1) ha₁,
-         le_of_mul_le_mul_left (by linarith : a₂ * P.d.2 ≤ a₂ * q.2) ha₂⟩
-      have h := hmax q hqS hqIR
-      have hmul := mul_le_mul_of_nonneg_left h ha₁₂.le
-      linarith
-
-/-- **Axiom 3 — Symmetry of Nash**: On a convex symmetric bargaining problem with
-`d.1 = d.2`, every Nash solution satisfies `p.1 = p.2`. -/
-theorem nashSolution_symmetry {P : BargainingProblem R} {p : R × R}
-    (hconv : IsConvex2D P.S)
-    (hsym : ∀ q, q ∈ P.S → (q.2, q.1) ∈ P.S)
-    (hd : P.d.1 = P.d.2)
-    (hN : IsNashSolution P p) :
-    p.1 = p.2 := by
-  have hswap : (p.2, p.1) ∈ P.S := hsym p hN.1
-  have hhalf_pos : (0 : R) ≤ (1 : R) / 2 := by positivity
-  have hhalf_le : (1 : R) / 2 ≤ 1 := by linarith
-  have hmid_mem : ((1 - (1 : R) / 2) * p.1 + (1 / 2) * p.2,
-      (1 - (1 : R) / 2) * p.2 + (1 / 2) * p.1) ∈ P.S :=
-    hconv p hN.1 (p.2, p.1) hswap (1 / 2) hhalf_pos hhalf_le
-  set m := (p.1 + p.2) / 2
-  have hm_eq : ((1 - (1 : R) / 2) * p.1 + (1 / 2) * p.2,
-      (1 - (1 : R) / 2) * p.2 + (1 / 2) * p.1) = (m, m) := by
-    ext <;> dsimp [m] <;> ring
-  rw [hm_eq] at hmid_mem
-  have hmIR : IsIndividuallyRational P.d (m, m) := by
-    refine ⟨?_, ?_⟩ <;> dsimp [m] <;> linarith [hN.2.1.1, hN.2.1.2, hd]
-  have hle := hN.2.2 (m, m) hmid_mem hmIR
-  have hsq : (m - P.d.1) * (m - P.d.2) - (p.1 - P.d.1) * (p.2 - P.d.2) =
-      ((p.1 - p.2) / 2) ^ 2 := by
-    dsimp [m]; rw [hd]; ring
-  have hsq_le : ((p.1 - p.2) / 2) ^ 2 ≤ 0 := by linarith
-  have hsq_zero : ((p.1 - p.2) / 2) ^ 2 = 0 := le_antisymm hsq_le (sq_nonneg _)
-  have hdiv_zero : (p.1 - p.2) / 2 = 0 := sq_eq_zero_iff.mp hsq_zero
-  have hsub_zero : p.1 - p.2 = 0 := by
-    have := congrArg (· * 2) hdiv_zero
-    rw [div_mul_cancel₀ _ (by norm_num), zero_mul] at this
-    exact this
-  exact sub_eq_zero.mp hsub_zero
-
-omit [IsStrictOrderedRing R] in
-/-- **Axiom 4 — Independence of Irrelevant Alternatives (IIA)**: Shrinking the feasible set
-while keeping the Nash solution `p` feasible leaves `p` as a Nash solution. -/
-theorem nashSolution_iia {P P' : BargainingProblem R} {p : R × R}
-    (hsub : P'.S ⊆ P.S) (hd : P'.d = P.d) (hp : p ∈ P'.S) (hN : IsNashSolution P p) :
-    IsNashSolution P' p := by
-  refine ⟨hp, hd ▸ hN.2.1, fun q hq hqIR => ?_⟩
-  rw [hd] at hqIR ⊢
-  exact hN.2.2 q (hsub hq) hqIR
-
-/-- **Uniqueness of Nash Solution** on any convex feasible set whenever strictly positive
-surplus is attainable. -/
-theorem nashSolution_unique {P : BargainingProblem R} {p q : R × R}
-    (hconv : IsConvex2D P.S)
-    (hp : IsNashSolution P p) (hq : IsNashSolution P q)
-    (hpos : 0 < (p.1 - P.d.1) * (p.2 - P.d.2)) :
-    p = q := by
-  have hprod_eq : (p.1 - P.d.1) * (p.2 - P.d.2) = (q.1 - P.d.1) * (q.2 - P.d.2) :=
-    le_antisymm (hq.2.2 p hp.1 hp.2.1) (hp.2.2 q hq.1 hq.2.1)
-  have hmid_mem : ((1 - (1 : R) / 2) * p.1 + (1 / 2) * q.1,
-      (1 - (1 : R) / 2) * p.2 + (1 / 2) * q.2) ∈ P.S :=
-    hconv p hp.1 q hq.1 (1 / 2) (by positivity) (by linarith)
-  set m : R × R := ((p.1 + q.1) / 2, (p.2 + q.2) / 2)
-  have hm_eq : ((1 - (1 : R) / 2) * p.1 + (1 / 2) * q.1,
-      (1 - (1 : R) / 2) * p.2 + (1 / 2) * q.2) = m := by
-    ext <;> dsimp [m] <;> ring
-  rw [hm_eq] at hmid_mem
-  have hmIR : IsIndividuallyRational P.d m :=
-    ⟨by dsimp [m]; linarith [hp.2.1.1, hq.2.1.1],
-     by dsimp [m]; linarith [hp.2.1.2, hq.2.1.2]⟩
-  have hle := hp.2.2 m hmid_mem hmIR
-  set x₁ := p.1 - P.d.1
-  set y₁ := p.2 - P.d.2
-  set x₂ := q.1 - P.d.1
-  set y₂ := q.2 - P.d.2
-  have hx₁ : 0 < x₁ := by
-    have h1 : 0 ≤ x₁ := sub_nonneg.mpr hp.2.1.1
-    have h2 : 0 ≤ y₁ := sub_nonneg.mpr hp.2.1.2
-    rcases eq_or_lt_of_le h1 with h | h
-    · exfalso; rw [← h, zero_mul] at hpos; exact lt_irrefl 0 hpos
-    · exact h
-  have hy₁ : 0 < y₁ := by
-    have h2 : 0 ≤ y₁ := sub_nonneg.mpr hp.2.1.2
-    rcases eq_or_lt_of_le h2 with h | h
-    · exfalso; rw [← h, mul_zero] at hpos; exact lt_irrefl 0 hpos
-    · exact h
-  have hy₂ : 0 < y₂ := by
-    have h2 : 0 ≤ y₂ := sub_nonneg.mpr hq.2.1.2
-    rcases eq_or_lt_of_le h2 with h | h
-    · exfalso; rw [← h, mul_zero] at hprod_eq; linarith
-    · exact h
-  -- Key identity: `4 x₁ ((m.1 - d.1)(m.2 - d.2) - x₁ y₁) = (x₁ - x₂)² y₂` when `x₁ y₁ = x₂ y₂`!
-  have hid : (4 * x₁) * ((m.1 - P.d.1) * (m.2 - P.d.2) - x₁ * y₁) = (x₁ - x₂) ^ 2 * y₂ := by
-    have h1 : (4 * x₁) * ((m.1 - P.d.1) * (m.2 - P.d.2) - x₁ * y₁) =
-        x₁ * (x₁ * y₂ + x₂ * y₁ - 3 * (x₁ * y₁) + x₂ * y₂) := by
-      dsimp [m, x₁, y₁, x₂, y₂]; ring
-    rw [h1, ← hprod_eq]
-    have h2 : (x₁ - x₂) ^ 2 * y₂ = x₁ ^ 2 * y₂ - 2 * x₁ * (x₂ * y₂) + x₂ * (x₂ * y₂) := by ring
-    rw [h2, ← hprod_eq]
-    ring
-  have hnonpos : (x₁ - x₂) ^ 2 * y₂ ≤ 0 := by
-    rw [← hid]
-    exact mul_nonpos_of_nonneg_of_nonpos (by linarith) (sub_nonpos.mpr hle)
-  have hsq_zero : (x₁ - x₂) ^ 2 = 0 := by
-    have hle0 : (x₁ - x₂) ^ 2 ≤ 0 := nonpos_of_mul_nonpos_left hnonpos hy₂
-    exact le_antisymm hle0 (sq_nonneg _)
-  have hx_eq : x₁ = x₂ := sub_eq_zero.mp (sq_eq_zero_iff.mp hsq_zero)
-  have hy_eq : y₁ = y₂ := by
-    have : x₁ * y₁ = x₁ * y₂ := by rw [← hx_eq] at hprod_eq; exact hprod_eq
-    exact mul_left_cancel₀ hx₁.ne' this
-  exact Prod.ext (by dsimp [x₁, x₂] at hx_eq; linarith)
-    (by dsimp [y₁, y₂] at hy_eq; linarith)
-
-/-- **Post 2 Virtual-Currency Bridge (`isNashSolution_iff_virtualPriceSplit`)**:
-On any convex feasible set `P.S`, a strictly individually rational point `p ∈ P.S` is the
-Nash bargaining solution **if and only if** there exist positive virtual prices `a₁, a₂ > 0`
-such that:
-1. `p` maximizes the virtual-currency social welfare `a₁ x + a₂ y` over `P.S` (tangent
-   supporting hyperplane), and
-2. `a₁ (p.1 - d.1) = a₂ (p.2 - d.2)` (equal virtual-currency surplus split — the exact
-   2-player Harsanyi / CoCo equilibrium condition!).
-
-Proved completely algebraically over any ordered field `R` (zero calculus, zero Hahn–Banach!). -/
-theorem isNashSolution_iff_virtualPriceSplit {P : BargainingProblem R} {p : R × R}
-    (hconv : IsConvex2D P.S) (hpS : p ∈ P.S) (h1 : P.d.1 < p.1) (h2 : P.d.2 < p.2) :
-    IsNashSolution P p ↔
-      ∃ a₁ a₂ : R, 0 < a₁ ∧ 0 < a₂ ∧
-        (∀ q ∈ P.S, a₁ * q.1 + a₂ * q.2 ≤ a₁ * p.1 + a₂ * p.2) ∧
-        a₁ * (p.1 - P.d.1) = a₂ * (p.2 - P.d.2) := by
-  set x₀ := p.1 - P.d.1
-  set y₀ := p.2 - P.d.2
-  have hx₀ : 0 < x₀ := sub_pos.mpr h1
-  have hy₀ : 0 < y₀ := sub_pos.mpr h2
-  constructor
-  · -- `Nash → Virtual Price Split` with explicit weights `a₁ = p.2 - d.2`, `a₂ = p.1 - d.1`!
-    intro hN
-    refine ⟨y₀, x₀, hy₀, hx₀, ?_, by ring⟩
-    intro q hqS
-    by_contra hlt
-    push Not at hlt
-    set dx := q.1 - p.1
-    set dy := q.2 - p.2
-    set Δ := y₀ * dx + x₀ * dy
-    have hΔ : 0 < Δ := by dsimp [Δ, dx, dy]; linarith
-    -- Choose `t ∈ (0, 1]` small so `x₀ + t dx ≥ 0`, `y₀ + t dy ≥ 0`, and `Δ + t dx dy > 0`.
-    set B : R := 1 + |dx| / x₀ + |dy| / y₀ + |dx * dy| / Δ
-    have hB_pos : 0 < B := by
-      have hB1 : 0 ≤ |dx| / x₀ := div_nonneg (abs_nonneg _) hx₀.le
-      have hB2 : 0 ≤ |dy| / y₀ := div_nonneg (abs_nonneg _) hy₀.le
-      have hB3 : 0 ≤ |dx * dy| / Δ := div_nonneg (abs_nonneg _) hΔ.le
-      dsimp [B]; linarith
-    set t : R := 1 / (2 * B)
-    have ht_pos : 0 < t := by dsimp [t]; positivity
-    have ht_le1 : t ≤ 1 := by
-      have h2B : (1 : R) ≤ 2 * B := by
-        have hB1 : 0 ≤ |dx| / x₀ := div_nonneg (abs_nonneg _) hx₀.le
-        have hB2 : 0 ≤ |dy| / y₀ := div_nonneg (abs_nonneg _) hy₀.le
-        have hB3 : 0 ≤ |dx * dy| / Δ := div_nonneg (abs_nonneg _) hΔ.le
-        dsimp [B]; linarith
-      dsimp [t]
-      exact (div_le_one (by positivity)).mpr h2B
-    have hr_mem : ((1 - t) * p.1 + t * q.1, (1 - t) * p.2 + t * q.2) ∈ P.S :=
-      hconv p hpS q hqS t ht_pos.le ht_le1
-    have htdx : t * |dx| ≤ x₀ / 2 := by
-      have hB_ge : |dx| / x₀ ≤ B := by
-        have hB2 : 0 ≤ |dy| / y₀ := div_nonneg (abs_nonneg _) hy₀.le
-        have hB3 : 0 ≤ |dx * dy| / Δ := div_nonneg (abs_nonneg _) hΔ.le
-        dsimp [B]; linarith
-      have h1' : |dx| ≤ B * x₀ := (div_le_iff₀ hx₀).mp hB_ge
-      dsimp [t]
-      rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    have htdy : t * |dy| ≤ y₀ / 2 := by
-      have hB_ge : |dy| / y₀ ≤ B := by
-        have hB1 : 0 ≤ |dx| / x₀ := div_nonneg (abs_nonneg _) hx₀.le
-        have hB3 : 0 ≤ |dx * dy| / Δ := div_nonneg (abs_nonneg _) hΔ.le
-        dsimp [B]; linarith
-      have h1' : |dy| ≤ B * y₀ := (div_le_iff₀ hy₀).mp hB_ge
-      dsimp [t]
-      rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    have htdxdy : t * |dx * dy| ≤ Δ / 2 := by
-      have hB_ge : |dx * dy| / Δ ≤ B := by
-        have hB1 : 0 ≤ |dx| / x₀ := div_nonneg (abs_nonneg _) hx₀.le
-        have hB2 : 0 ≤ |dy| / y₀ := div_nonneg (abs_nonneg _) hy₀.le
-        dsimp [B]; linarith
-      have h1' : |dx * dy| ≤ B * Δ := (div_le_iff₀ hΔ).mp hB_ge
-      dsimp [t]
-      rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    have hrIR : IsIndividuallyRational P.d
-        ((1 - t) * p.1 + t * q.1, (1 - t) * p.2 + t * q.2) := by
-      refine ⟨?_, ?_⟩
-      · have hneg : -|dx| ≤ dx := neg_abs_le dx
-        have hmul : t * (-|dx|) ≤ t * dx := mul_le_mul_of_nonneg_left hneg ht_pos.le
-        dsimp [x₀, dx] at htdx hmul ⊢; linarith
-      · have hneg : -|dy| ≤ dy := neg_abs_le dy
-        have hmul : t * (-|dy|) ≤ t * dy := mul_le_mul_of_nonneg_left hneg ht_pos.le
-        dsimp [y₀, dy] at htdy hmul ⊢; linarith
-    have hNash_le := hN.2.2 _ hr_mem hrIR
-    have hdiff : (((1 - t) * p.1 + t * q.1) - P.d.1) * (((1 - t) * p.2 + t * q.2) - P.d.2) -
-        x₀ * y₀ = t * (Δ + t * (dx * dy)) := by
-      dsimp [x₀, y₀, dx, dy, Δ]; ring
-    have hneg_prod : -|dx * dy| ≤ dx * dy := neg_abs_le _
-    have hmul_prod : t * (-|dx * dy|) ≤ t * (dx * dy) :=
-      mul_le_mul_of_nonneg_left hneg_prod ht_pos.le
-    have hpos_inner : 0 < Δ + t * (dx * dy) := by linarith
-    have hstrict : 0 < t * (Δ + t * (dx * dy)) := mul_pos ht_pos hpos_inner
-    dsimp [x₀, y₀] at hdiff
-    linarith
-  · -- `Virtual Price Split → Nash` (pure AM-GM!)
-    rintro ⟨a₁, a₂, ha₁, ha₂, hsup, hsplit⟩
-    refine ⟨hpS, ⟨h1.le, h2.le⟩, fun q hqS hqIR => ?_⟩
-    have ha₁₂ : 0 < a₁ * a₂ := mul_pos ha₁ ha₂
-    set u₁ := a₁ * (q.1 - P.d.1)
-    set u₂ := a₂ * (q.2 - P.d.2)
-    set v₁ := a₁ * (p.1 - P.d.1)
-    set v₂ := a₂ * (p.2 - P.d.2)
-    have hsum_le : u₁ + u₂ ≤ v₁ + v₂ := by
-      have h := hsup q hqS
-      dsimp [u₁, u₂, v₁, v₂]; linarith
-    have hu_nonneg : 0 ≤ u₁ + u₂ := by
-      dsimp [u₁, u₂]
-      exact add_nonneg (mul_nonneg ha₁.le (sub_nonneg.mpr hqIR.1))
-        (mul_nonneg ha₂.le (sub_nonneg.mpr hqIR.2))
-    have hv_nonneg : 0 ≤ v₁ + v₂ := le_trans hu_nonneg hsum_le
-    -- AM-GM: `4 u₁ u₂ ≤ (u₁ + u₂)² ≤ (v₁ + v₂)² = 4 v₁ v₂` (since `v₁ = v₂`!)
-    have hamgm : 4 * (u₁ * u₂) ≤ (u₁ + u₂) ^ 2 := by nlinarith [sq_nonneg (u₁ - u₂)]
-    have hsq_le : (u₁ + u₂) ^ 2 ≤ (v₁ + v₂) ^ 2 := by nlinarith
-    have hveq : (v₁ + v₂) ^ 2 = 4 * (v₁ * v₂) := by
-      have hv : v₁ = v₂ := hsplit
-      rw [hv]; ring
-    have h4 : 4 * (a₁ * a₂) * ((q.1 - P.d.1) * (q.2 - P.d.2)) ≤
-        4 * (a₁ * a₂) * ((p.1 - P.d.1) * (p.2 - P.d.2)) := by
-      dsimp [u₁, u₂, v₁, v₂] at hamgm hsq_le hveq
-      linarith
-    exact le_of_mul_le_mul_left h4 (by positivity)
-
-/-- **Kalai–Smorodinsky Bargaining Solution**: given utopia point `u` (`u.1 > d.1`, `u.2 > d.2`),
-`p ∈ P.S` lies on the ray from `d` to `u` at the maximal feasible step `t ≥ 0`. -/
-def IsKalaiSmorodinsky (P : BargainingProblem R) (u p : R × R) : Prop :=
-  p ∈ P.S ∧
-    ∃ t : R, 0 ≤ t ∧
-      p = (P.d.1 + t * (u.1 - P.d.1), P.d.2 + t * (u.2 - P.d.2)) ∧
-      ∀ t' : R, (P.d.1 + t' * (u.1 - P.d.1), P.d.2 + t' * (u.2 - P.d.2)) ∈ P.S → t' ≤ t
-
-/-- Kalai–Smorodinsky is invariant under positive affine transformations. -/
-theorem kalaiSmorodinsky_affine_invariance {P : BargainingProblem R} {u p : R × R}
-    {a₁ b₁ a₂ b₂ : R} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
-    IsKalaiSmorodinsky (P.mapAffine a₁ b₁ a₂ b₂)
-      (affineMap a₁ b₁ a₂ b₂ u) (affineMap a₁ b₁ a₂ b₂ p) ↔
-      IsKalaiSmorodinsky P u p := by
-  have hinj : Function.Injective (affineMap a₁ b₁ a₂ b₂) := by
-    intro x y h
-    have h1 : a₁ * x.1 + b₁ = a₁ * y.1 + b₁ := congrArg Prod.fst h
-    have h2 : a₂ * x.2 + b₂ = a₂ * y.2 + b₂ := congrArg Prod.snd h
-    exact Prod.ext (mul_left_cancel₀ ha₁.ne' (by linarith))
-      (mul_left_cancel₀ ha₂.ne' (by linarith))
-  have hray : ∀ t : R,
-      ((P.mapAffine a₁ b₁ a₂ b₂).d.1 + t * ((affineMap a₁ b₁ a₂ b₂ u).1 -
-        (P.mapAffine a₁ b₁ a₂ b₂).d.1),
-       (P.mapAffine a₁ b₁ a₂ b₂).d.2 + t * ((affineMap a₁ b₁ a₂ b₂ u).2 -
-        (P.mapAffine a₁ b₁ a₂ b₂).d.2)) =
-      affineMap a₁ b₁ a₂ b₂ (P.d.1 + t * (u.1 - P.d.1), P.d.2 + t * (u.2 - P.d.2)) := by
-    intro t; ext <;> simp [BargainingProblem.mapAffine, affineMap] <;> ring
-  constructor
-  · rintro ⟨⟨p', hp', hp'_eq⟩, t, ht0, hpeq, hmax⟩
-    have := hinj hp'_eq; subst this
-    refine ⟨hp', t, ht0, ?_, fun t' ht' => ?_⟩
-    · rw [hray] at hpeq; exact hinj hpeq
-    · apply hmax t'
-      rw [hray]
-      exact ⟨_, ht', rfl⟩
-  · rintro ⟨hpS, t, ht0, hpeq, hmax⟩
-    refine ⟨⟨p, hpS, rfl⟩, t, ht0, ?_, fun t' ht' => ?_⟩
-    · rw [hray, ← hpeq]
-    · rw [hray] at ht'
-      rcases ht' with ⟨q, hqS, hqeq⟩
-      rw [hinj hqeq] at hqS
-      exact hmax t' hqS
-
-omit [IsStrictOrderedRing R] in
-/-- Kalai–Smorodinsky is symmetric when `d.1 = d.2` and `u.1 = u.2`. -/
-theorem kalaiSmorodinsky_symmetry {P : BargainingProblem R} {u p : R × R}
-    (hd : P.d.1 = P.d.2) (hu : u.1 = u.2) (hKS : IsKalaiSmorodinsky P u p) :
-    p.1 = p.2 := by
-  rcases hKS with ⟨_, t, _, rfl, _⟩
-  simp [hd, hu]
-
-/-- **Monotonicity of Kalai–Smorodinsky**: If the feasible set expands while keeping the
-disagreement point `d` and utopia point `u` fixed (`u > d`), both players weakly gain! -/
-theorem kalaiSmorodinsky_monotonicity {P P' : BargainingProblem R} {u p p' : R × R}
-    (hsub : P.S ⊆ P'.S) (hd : P'.d = P.d)
-    (hu1 : P.d.1 ≤ u.1) (hu2 : P.d.2 ≤ u.2)
-    (hKS : IsKalaiSmorodinsky P u p) (hKS' : IsKalaiSmorodinsky P' u p') :
-    p.1 ≤ p'.1 ∧ p.2 ≤ p'.2 := by
-  rcases hKS with ⟨hpS, t, _, rfl, _⟩
-  rcases hKS' with ⟨_, t', _, rfl, hmax'⟩
-  have hmem' : (P'.d.1 + t * (u.1 - P'.d.1), P'.d.2 + t * (u.2 - P'.d.2)) ∈ P'.S := by
-    rw [hd]; exact hsub hpS
-  have htt' : t ≤ t' := hmax' t hmem'
-  rw [hd]
-  exact ⟨by nlinarith, by nlinarith⟩
-
-/-- **Nash ≠ Kalai–Smorodinsky (Concrete `ℚ` Counterexample, Post 1)**:
-On the triangle `S = { (x, y) | x ≥ 0, y ≥ 0, 2 x + y ≤ 2, y ≤ 1 }` with `d = (0, 0)` and
-utopia point `u = (1, 1)`:
-- The **Nash** bargaining solution is `(1/2, 1)` (maximizing `x * y` with value `1/2`),
-- The **Kalai–Smorodinsky** solution is `(2/3, 2/3)` (where `x = y` hits `2 x + y = 2`)! -/
-theorem nash_ne_kalaiSmorodinsky :
-    let P : BargainingProblem ℚ :=
-      { S := { q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ 2 * q.1 + q.2 ≤ 2 ∧ q.2 ≤ 1 }, d := (0, 0) }
-    IsNashSolution P (1 / 2, 1) ∧
-    IsKalaiSmorodinsky P (1, 1) (2 / 3, 2 / 3) ∧
-    ((1 / 2 : ℚ), (1 : ℚ)) ≠ (2 / 3, 2 / 3) := by
-  refine ⟨?_, ?_, by norm_num⟩
-  · refine ⟨by norm_num, ⟨by norm_num, by norm_num⟩, fun q hq _ => ?_⟩
-    rcases hq with ⟨hq1, hq2, hline, hy1⟩
-    simp only [sub_zero]
-    -- `2 x + y ≤ 2` ⇒ `x ≤ 1 - y/2`, so `x y ≤ (1 - y/2) y = 1/2 - (1 - y)² / 2 ≤ 1/2`!
-    nlinarith [sq_nonneg (1 - q.2)]
-  · refine ⟨by norm_num, 2 / 3, by norm_num, by norm_num, fun t' ht' => ?_⟩
-    rcases ht' with ⟨_, _, hline, _⟩
-    linarith
-
-/-- **Transferable-Utility Bargaining (Post 1)**: On the linear frontier
-`S = { (x, y) | x + y ≤ M }` with `d.1 + d.2 ≤ M`, Nash, Kalai–Smorodinsky, and CoCo all
-agree at the exact 50/50 surplus split `((M + d.1 - d.2) / 2, (M + d.2 - d.1) / 2)`! -/
-theorem tuBargaining_nash_ks_eq (M : R) (d : R × R) (hM : d.1 + d.2 ≤ M) :
-    let P : BargainingProblem R := { S := { q | q.1 + q.2 ≤ M }, d := d }
-    let p : R × R := ((M + d.1 - d.2) / 2, (M + d.2 - d.1) / 2)
-    let u : R × R := (M - d.2, M - d.1)
-    IsNashSolution P p ∧ (d.1 + d.2 < M → IsKalaiSmorodinsky P u p) := by
-  intro P p u
-  constructor
-  · refine ⟨by dsimp [P, p]; linarith, ⟨by dsimp [P, p]; linarith, by dsimp [P, p]; linarith⟩, ?_⟩
-    intro q hq hqIR
-    have hq' : q.1 + q.2 ≤ M := hq
-    dsimp [P, p]
-    have hsum : (q.1 - d.1) + (q.2 - d.2) ≤ M - d.1 - d.2 := by linarith
-    have hnonneg : 0 ≤ (q.1 - d.1) + (q.2 - d.2) := by linarith [hqIR.1, hqIR.2]
-    nlinarith [sq_nonneg ((q.1 - d.1) - (q.2 - d.2))]
-  · intro hlt
-    refine ⟨by dsimp [P, p]; linarith, 1 / 2, by positivity, ?_, fun t' ht' => ?_⟩
-    · ext <;> dsimp [P, p, u] <;> ring
-    · have h : (d.1 + t' * (M - d.2 - d.1)) + (d.2 + t' * (M - d.1 - d.2)) ≤ M := ht'
-      have hsurp : 0 < M - d.1 - d.2 := by linarith
-      have hmul : (2 * t' - 1) * (M - d.1 - d.2) ≤ 0 := by linarith
-      have h2t : 2 * t' - 1 ≤ 0 := nonpos_of_mul_nonpos_left hmul hsurp
-      linarith
-
-end AxiomaticBargaining
-
-/-! ### §2 2-Player CoCo Value & Kalai–Kalai Axioms (Posts 1 & 3) -/
+/-! ### §1 2-Player CoCo Value & Kalai–Kalai Axioms (Posts 1 & 3) -/
 
 section TwoPlayerCoCo
 
@@ -796,7 +324,7 @@ theorem axioms_force_coco_lower
 
 end TwoPlayerCoCo
 
-/-! ### §3 Concrete Worked Examples (Post 1) -/
+/-! ### §2 Concrete Worked Examples (Post 1) -/
 
 section WorkedExamples
 
@@ -834,25 +362,9 @@ theorem hotdogGame_cocoValue : HasCoCoValue hotdogGame 100 150 := by
     · cases b <;> norm_num [hotdogGame]
     · cases a <;> norm_num [hotdogGame]
 
-/-- **Pedro & Pierre's Burrito (Post 1)**:
-Pedro values the burrito at `$2`, Pierre values it at `$14`. Under TU bargaining,
-both Nash and Kalai–Smorodinsky (hence CoCo) split the `$12` surplus 50/50:
-the burrito sells for `$8` (yielding `$6` surplus each, total utilities `(8, 6)` above `(2, 0)`). -/
-theorem burrito_bargaining :
-    let P : BargainingProblem ℚ := { S := { q | q.1 + q.2 ≤ 14 }, d := (2, 0) }
-    IsNashSolution P (8, 6) ∧ IsKalaiSmorodinsky P (14, 12) (8, 6) := by
-  have h := tuBargaining_nash_ks_eq (14 : ℚ) (2, 0) (by norm_num)
-  dsimp only at h
-  have h1 : ((14 : ℚ) + 2 - 0) / 2 = 8 := by norm_num
-  have h2 : ((14 : ℚ) + 0 - 2) / 2 = 6 := by norm_num
-  have h3 : (14 : ℚ) - 0 = 14 := by norm_num
-  have h4 : (14 : ℚ) - 2 = 12 := by norm_num
-  rw [h1, h2, h3, h4] at h
-  exact ⟨h.1, h.2 (by norm_num)⟩
-
 end WorkedExamples
 
-/-! ### §4 `n`-Player CoCo Decomposition & Scale-Shift Invariance (Posts 1 & 2) -/
+/-! ### §3 `n`-Player CoCo Decomposition & Scale-Shift Invariance (Posts 1 & 2) -/
 
 section NPlayerCoCo
 
@@ -1279,7 +791,7 @@ theorem isCoCoSplit_shift_invariance [CharZero R] (a d : N → R) (u : Finset N 
 
 end NPlayerCoCo
 
-/-! ### §5 Threat Vulnerability: The Cruciatus Curse & Correlated Equilibria (Post 3) -/
+/-! ### §4 Threat Vulnerability: The Cruciatus Curse & Correlated Equilibria (Post 3) -/
 
 section ThreatVulnerability
 

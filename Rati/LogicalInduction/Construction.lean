@@ -34,6 +34,8 @@ Point Theorem or with constructive / online-learning approximate fixed-point ora
 
 namespace Rati.LogicalInduction.Construction
 
+open Rati.Math
+
 variable {Φ World R : Type*}
 
 /-! ### §5.1 Fixed Point Lemma (`lem:fpl`) & `MarketMaker` Inexploitability (`lem:mm`) -/
@@ -75,34 +77,6 @@ theorem fixedPoint_nonpos_profit (eval : World → Φ → R) (V : Φ → R)
       linarith [hfix φ]
     rw [hV1]
     exact mul_nonpos_of_nonneg_of_nonpos hpos.le (sub_nonpos.mpr (hw φ).2)
-
-/-- Closed-form finite geometric sum: `∑_{n=0}^{N} (1/2)^(n+1) = 1 - (1/2)^(N+1)`. -/
-theorem sum_half_pow_succ (N : ℕ) :
-    ∑ n ∈ Finset.range (N + 1), ((1 / 2 : R)) ^ (n + 1) = 1 - ((1 / 2 : R)) ^ (N + 1) := by
-  induction N with
-  | zero => simp; ring
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-
-/-- Closed-form weighted geometric sum:
-`∑_{b=0}^{m} (b + 1) * (1/2)^(b+1) = 2 - (m + 3) * (1/2)^(m+1)`. -/
-theorem sum_succ_mul_half_pow_succ (m : ℕ) :
-    ∑ b ∈ Finset.range (m + 1), ((b + 1 : ℕ) : R) * ((1 / 2 : R)) ^ (b + 1) =
-      2 - ((m + 3 : ℕ) : R) * ((1 / 2 : R)) ^ (m + 1) := by
-  induction m with
-  | zero => simp; ring
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih]
-    push_cast
-    ring
-
-theorem sum_succ_mul_half_pow_succ_lt_two (m : ℕ) :
-    ∑ b ∈ Finset.range (m + 1), ((b + 1 : ℕ) : R) * ((1 / 2 : R)) ^ (b + 1) < 2 := by
-  rw [sum_succ_mul_half_pow_succ]
-  have hpos : (0 : R) < ((m + 3 : ℕ) : R) * ((1 / 2 : R)) ^ (m + 1) :=
-    mul_pos (by positivity) (pow_pos (by norm_num) _)
-  linarith
 
 /-- **MarketMaker Inexploitability (`lem:mm`, `arXiv:1609.03543`)**:
 If on every day `n`, `P` ensures `dayProfit P eval T w n ≤ (1/2)^(n+1)` across all worlds
