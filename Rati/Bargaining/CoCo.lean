@@ -967,13 +967,8 @@ theorem sum_coalitionCompPayoff_eq_self [CharZero R] (N_set : Finset N) (U : N �
     rw [hmul]
   rw [hmatch]
   -- Evaluate `shapleyVal v N_set i` for the additive game `v A = ∑_{j ∈ A} U j`:
-  -- Every marginal contribution is `U i`, and by `shapleyVal_efficiency` on `v_const := fun A => |A|`
-  -- (or directly `shapleyVal_eq_sum_dividends`), the weights sum to `1`!
-  have hv0 : v ∅ = 0 := by simp [v]
-  -- Even simpler: use `shapleyVal_eq_sum_dividends`! For additive `v`, `harsanyiDividend v A`
-  -- is `U i` if `A = {i}` and `0` otherwise!
-  -- Better yet: evaluate `∑ T ∈ (N_set.erase i).powerset, shapleyWeight N_set.card T.card = 1`
-  -- via `shapleyVal_efficiency` on the indicator game `fun A => if i ∈ A then 1 else 0`!
+  -- Every marginal contribution is `U i`, and evaluating on the indicator game `δ`
+  -- proves the Shapley weights sum to `1`.
   let δ : Finset N → R := fun A => if i ∈ A then 1 else 0
   have hδ_eff : ∑ j ∈ N_set, shapleyVal δ N_set j = δ N_set - δ ∅ :=
     shapleyVal_efficiency δ ⟨i, hi⟩
