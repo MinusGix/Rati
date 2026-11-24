@@ -22,3 +22,4 @@ import Rati.Bargaining.Axiomatic
 import Rati.Bargaining.Shapley
 import Rati.Bargaining.CoCo
 import Rati.Bargaining.ROSE
+import Rati.Bargaining.ROSEExtensions
