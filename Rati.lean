@@ -16,3 +16,4 @@ import Rati.LogicalInduction.Structure
 import Rati.LogicalInduction.Decision
 import Rati.LogicalInduction.Imprecise
 import Rati.Bargaining.Shapley
+import Rati.Bargaining.CoCo
