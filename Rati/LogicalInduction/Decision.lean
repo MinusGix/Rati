@@ -994,6 +994,98 @@ theorem li_vs_li_pd_both_equilibria_unexploitable :
       linarith
     · simp [condUtil, envPD, evalD]
 
+/-! ### §7 Multi-Agent Equilibrium Selection: Independent vs. Correlated Counterfactuals -/
+
+/-- Expected Prisoner's Dilemma payoff of action `a` given conditional probability `pOppC` that
+the opponent cooperates (`(D, C) = 1`, `(C, C) = 3/4`, `(D, D) = 1/4`, `(C, D) = 0`). -/
+def pdExpectedUtil (pOppC : R) : ActionPD → R
+  | .C => (3 / 4) * pOppC
+  | .D => pOppC + (1 / 4) * (1 - pOppC)
+
+omit [Archimedean R] in
+/-- **Exact PD Responsiveness Criterion**:
+Cooperating beats defecting if and only if the agent's cooperation increases the opponent's
+cooperation probability by strictly more than `1 / 3`:
+`pdExpectedUtil pD .D < pdExpectedUtil pC .C ↔ 1 / 3 < pC - pD`! -/
+theorem pd_responsiveness_iff (pC pD : R) :
+    pdExpectedUtil pD .D < pdExpectedUtil pC .C ↔ (1 / 3 : R) < pC - pD := by
+  dsimp [pdExpectedUtil]
+  constructor <;> intro h <;> linarith
+
+/-- **Independent Exploration Destroys `(C, C)`**:
+If the opponent cooperates with probability `q ∈ [0, 1]` *independently* of the agent's
+exploration coin (so `P(opp = C | I = C) = P(opp = C | I = D) = q`), then:
+1. `pdExpectedUtil q .D - pdExpectedUtil q .C = 1 / 4 > 0` for EVERY `q`, and
+2. An exploring LI-UDT agent strictly prefers `.D` over `.C` eventually—independent randomization
+   breaks logical correlation and collapses multi-agent PD uniquely to `(D, D)`! -/
+theorem independent_exploration_destroys_cooperation
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → R}
+    {𝒯 : Set (Trader Φ R)} {P : Market Φ R}
+    (hLI : IsLogicalInductorStream W eval 𝒯 P)
+    (q : R) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (env : DecisionEnv ActionPD Φ) (fallback η : R) (reveal : ActionPD → ℕ → ℕ)
+    (hη : 0 < η) (hexplore : ∀ a n, η ≤ P n (env.actClaim n a))
+    (hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1)
+    (hP : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
+    (hsettle : ∀ a k, ∀ w ∈ W.atDay (reveal a k),
+      eval w (env.jointClaim k a) = pdExpectedUtil q a * eval w (env.actClaim k a))
+    (hmem_hi : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ P k (env.jointClaim k a) -
+        pdExpectedUtil q a * P k (env.actClaim k a))
+      id (reveal a) (jointUpperLeg env a (pdExpectedUtil q a)) ∈ 𝒯)
+    (hmem_lo : ∀ a δ, 0 < δ → seqArbTrader
+      (fun k => δ * η ≤ pdExpectedUtil q a * P k (env.actClaim k a) -
+        P k (env.jointClaim k a))
+      id (reveal a) (jointLowerLeg env a (pdExpectedUtil q a)) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, condUtil env P fallback n .C < condUtil env P fallback n .D := by
+  obtain ⟨N, hN⟩ := li_udt_selects_optimal hW hLI env (pdExpectedUtil q) .D fallback η reveal
+    (fun a => by cases a <;> dsimp [pdExpectedUtil] <;> constructor <;> linarith)
+    hη
+    (fun a ha => by
+      cases a with
+      | D => exact absurd rfl ha
+      | C => dsimp [pdExpectedUtil]; linarith)
+    hexplore hbounds hP hsettle hmem_hi hmem_lo
+  exact ⟨N, fun n hn => hN n hn .C (by decide)⟩
+
+/-- **Policy-Level Correlated Counterfactuals Uniquely Select `(C, C)` (Zero Exploration!)**:
+When two twin / mutually simulating agents evaluate open-minded *policy-level* counterfactual
+world streams `W_C` (shared policy outputs `C`, payoff `3/4`) and `W_D` (shared policy outputs `D`,
+payoff `1/4`), `counterfactual_li_escapes_obstacle1` drives `Q_C → 3/4 > 1/4 ← Q_D`, so the agent
+uniquely and strictly prefers `.C` over `.D` with **zero exploration**! -/
+theorem correlated_policy_counterfactual_selects_cooperation
+    {W_C W_D : WorldStream World} (hWC : W_C.limit.Nonempty) (hWD : W_D.limit.Nonempty)
+    {eval : World → Φ → R} {𝒯 : Set (Trader Φ R)} {Q_C Q_D : Market Φ R}
+    (hLI_C : IsLogicalInductorStream W_C eval 𝒯 Q_C)
+    (hLI_D : IsLogicalInductorStream W_D eval 𝒯 Q_D)
+    (utilClaim : ℕ → Φ) (revealC revealD : ℕ → ℕ)
+    (hboundsC : ∀ k N, k ≤ N → ∀ w ∈ W_C.atDay N,
+      0 ≤ eval w (utilClaim k) ∧ eval w (utilClaim k) ≤ 1)
+    (hboundsD : ∀ k N, k ≤ N → ∀ w ∈ W_D.atDay N,
+      0 ≤ eval w (utilClaim k) ∧ eval w (utilClaim k) ≤ 1)
+    (hQC : ∀ n χ, 0 ≤ Q_C n χ ∧ Q_C n χ ≤ 1)
+    (hQD : ∀ n χ, 0 ≤ Q_D n χ ∧ Q_D n χ ≤ 1)
+    (hsettleC : ∀ k, ∀ w ∈ W_C.atDay (revealC k), eval w (utilClaim k) = 3 / 4)
+    (hsettleD : ∀ k, ∀ w ∈ W_D.atDay (revealD k), eval w (utilClaim k) = 1 / 4)
+    (hmemC_hi : seqArbTrader (fun k => (1 / 4 : R) ≤ Q_C k (utilClaim k) - 3 / 4)
+      id revealC (cfUpperLeg utilClaim) ∈ 𝒯)
+    (hmemC_lo : seqArbTrader (fun k => (1 / 4 : R) ≤ 3 / 4 - Q_C k (utilClaim k))
+      id revealC (cfLowerLeg utilClaim) ∈ 𝒯)
+    (hmemD_hi : seqArbTrader (fun k => (1 / 4 : R) ≤ Q_D k (utilClaim k) - 1 / 4)
+      id revealD (cfUpperLeg utilClaim) ∈ 𝒯)
+    (hmemD_lo : seqArbTrader (fun k => (1 / 4 : R) ≤ 1 / 4 - Q_D k (utilClaim k))
+      id revealD (cfLowerLeg utilClaim) ∈ 𝒯) :
+    ∃ N : ℕ, ∀ n ≥ N, Q_D n (utilClaim n) < Q_C n (utilClaim n) := by
+  have hδ : (0 : R) < 1 / 4 := by norm_num
+  obtain ⟨N₁, hN₁⟩ := counterfactual_li_escapes_obstacle1 hWC hLI_C utilClaim (3 / 4) revealC
+    (fun N w hw => hboundsC N N le_rfl w hw) hboundsC hQC hsettleC hδ hmemC_hi hmemC_lo
+  obtain ⟨N₂, hN₂⟩ := counterfactual_li_escapes_obstacle1 hWD hLI_D utilClaim (1 / 4) revealD
+    (fun N w hw => hboundsD N N le_rfl w hw) hboundsD hQD hsettleD hδ hmemD_hi hmemD_lo
+  refine ⟨max N₁ N₂, fun n hn => ?_⟩
+  have h1 := (abs_lt.mp (hN₁ n (le_trans (le_max_left N₁ N₂) hn))).1
+  have h2 := (abs_lt.mp (hN₂ n (le_trans (le_max_right N₁ N₂) hn))).2
+  linarith
+
 end MultiAgentGames
 
 end Rati.LogicalInduction.Decision

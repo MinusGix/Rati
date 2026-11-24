@@ -499,4 +499,55 @@ theorem bidAsk_maximin_selects_optimal {A : Type*} [Finite A]
 
 end BidAskCoherence
 
+/-! ### §3 Multi-Agent Equilibrium Tiebreaking: Maximin vs. Optimism / Hurwicz -/
+
+section EquilibriumTiebreaking
+
+/-- Hurwicz criterion combining lower prevision `bid` and upper prevision `ask` with optimism
+weight `α ∈ [0, 1]`: `α = 0` is Maximin (pessimism), `α = 1` is Maximax / UCB (optimism). -/
+def hurwiczScore {Φ R : Type*} [CommRing R] [LE R] (M : BidAskMarket Φ R) (α : R)
+    (n : ℕ) (φ : Φ) : R :=
+  (1 - α) * M.bid n φ + α * M.ask n φ
+
+/-- **Multi-Agent PD Tiebreaking Under Knightian Ambiguity (Maximin vs. Optimism / Hurwicz)**:
+Consider a `(D, D)` status quo where defection's payoff is sharply known (`1/4` across all
+plausible worlds) while cooperation is Knightian-ambiguous across `[0, 3/4]` (spanning both
+opponent-defects `0` and twin-cooperates `3/4`).
+1. The exact Walley envelope `M_ambig` (`bid D = ask D = 1/4`, `bid C = 0`, `ask C = 3/4`) is a
+   **`Set.univ`-unexploitable Bid-Ask Logical Inductor**!
+2. Under **Maximin (`α = 0`)**, the agent strictly locks into `.D` (`0 < 1/4`).
+3. Under **Hurwicz optimism (`α > 1 / 3`, including pure Optimism / UCB `α = 1`)**, the agent
+   **strictly prefers `.C` over `.D`** on every day `n`—destabilizing the `(D, D)` trap! -/
+theorem bidAsk_pd_maximin_vs_hurwicz :
+    ∃ (eval : Bool → Bool → ℚ) (M : BidAskMarket Bool ℚ),
+      -- `false` = `.D` (sharp `1/4`), `true` = `.C` (ambiguous `0` vs `3/4` across `Bool` worlds)
+      (∀ w, eval w false = 1 / 4) ∧
+      eval false true = 0 ∧ eval true true = 3 / 4 ∧
+      -- `M` is a Bid-Ask Logical Inductor against ALL traders (`Set.univ`)!
+      IsBidAskLogicalInductor (WorldStream.const (Set.univ : Set Bool)) eval Set.univ M ∧
+      -- Maximin (`α = 0`) locks into `.D` (`false`):
+      (∀ n, hurwiczScore M 0 n true < hurwiczScore M 0 n false) ∧
+      -- Hurwicz (`α > 1/3`, including Optimism `α = 1`) escapes `.D` and prefers `.C` (`true`)!
+      (∀ (α : ℚ), (1 / 3 : ℚ) < α → ∀ n, hurwiczScore M α n false < hurwiczScore M α n true) := by
+  let eval : Bool → Bool → ℚ := fun w a =>
+    match a, w with
+    | false, _ => 1 / 4
+    | true, false => 0
+    | true, true => 3 / 4
+  let M : BidAskMarket Bool ℚ :=
+    { bid := fun _ a => if a then 0 else 1 / 4
+      ask := fun _ a => if a then 3 / 4 else 1 / 4
+      bid_le_ask := fun _ a => by cases a <;> norm_num }
+  refine ⟨eval, M, fun w => by cases w <;> rfl, rfl, rfl, ?_, ?_, ?_⟩
+  · refine walley_envelope_isBidAskLI fun _ w _ a => ?_
+    cases a <;> cases w <;> dsimp [M, eval] <;> constructor <;> norm_num
+  · intro n
+    dsimp [hurwiczScore, M]
+    norm_num
+  · intro α hα n
+    dsimp [hurwiczScore, M]
+    linarith
+
+end EquilibriumTiebreaking
+
 end Rati.LogicalInduction.Imprecise
