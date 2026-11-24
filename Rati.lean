@@ -22,4 +22,6 @@ import Rati.Bargaining.Axiomatic
 import Rati.Bargaining.Shapley
 import Rati.Bargaining.CoCo
 import Rati.Bargaining.ROSE
-import Rati.Bargaining.ROSEExtensions
+import Rati.Bargaining.PayoffDominance
+import Rati.Bargaining.WeightedROSE
+import Rati.Bargaining.NonProductive
