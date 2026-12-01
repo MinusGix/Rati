@@ -1,4 +1,5 @@
 import Rati.Math.FinExtrema
+import Rati.Math.CompactExtrema
 import Rati.Math.Mobius
 import Rati.Math.OrderedField
 import Rati.Modal.ProvabilityAlgebra
@@ -22,6 +23,16 @@ import Rati.Bargaining.Axiomatic
 import Rati.Bargaining.Shapley
 import Rati.Bargaining.CoCo
 import Rati.Bargaining.ROSE
+import Rati.Bargaining.MixedROSE
 import Rati.Bargaining.PayoffDominance
+import Rati.Bargaining.MixedPayoffDominance
 import Rati.Bargaining.WeightedROSE
 import Rati.Bargaining.NonProductive
+import Rati.Bargaining.MixedNonProductive
+import Rati.Bargaining.AlphaCore
+import Rati.Bargaining.ImpreciseROSE
+import Rati.Counterfactual.Cloth
+import Rati.Counterfactual.Bargaining
+import Rati.Counterfactual.Examples
+import Rati.Counterfactual.RelevantCloth
+import Rati.Counterfactual.Decision
