@@ -119,9 +119,72 @@ Look at how naturally *everything* in Section 2 sits on top of `Chu(W)`:
 
 ---
 
-## 4. Tracked Research Branches
+## 4. Philosophical Insights & Formal Discoveries from Branches A & B
 
-Below are the **6 modular branches** we can develop and track. **Branch A** is the clean algebraic core; **Branches B–F** build on A (and can be tackled in any order depending on interest).
+Formalizing Branches A & B (`Rati/Cartesian/{Frames,Operations,Subagents,Examples,Decision,Dilemmas,Structure}.lean`, 5,162 lines, zero sorries) turned several folk intuitions about embedded agency into crisp, machine-checked theorems — and surfaced two genuine mathematical surprises where naive conjectures turned out to be **false**!
+
+### A. Five Philosophical Takeaways from the Core Formalization
+
+1. **Empirical Perception $\neq$ Cartesian Observability ($\mathrm{Obs}(C)$)**
+   - In everyday life, seeing a coin land Tails feels like an "observation." Formally, however, Garrabrant's $\mathrm{Obs}(C)$ requires an additive product factorization $C \simeq C_0 \mathbin{\&} C_1$ — i.e., the agent's policy in branch $S$ and branch $S^c$ can be chosen **independently** without altering which branch the environment puts you in.
+   - In **causal problems** (`causal_obs_mem_Obs` in `Decision.lean`), every observation partition belongs to $\mathrm{Obs}(C)$ and Bayesian updating is lossless (`return_of_bayes`).
+   - In **Counterfactual Mugging** (`counterfactualMugging_tails_not_obs` in `Dilemmas.lean`), seeing Tails is *empirically perceived* by the agent, yet $\{ \text{Tails} \} \notin \mathrm{Obs}(C)$! Because Omega inspects your policy slot on Tails before flipping/deciding whether to pay on Heads, changing your Tails action couples across the Tails/Heads boundary.
+   - **Takeaway**: Updateful conditioning (`Assume_S`) is only justified when the event is an *algebraic* observable in $\mathrm{Obs}(C)$, not merely a sensory input.
+
+2. **TDT's "Double Update" Is Literally Berkson Collider Bias on Your Own Source Code**
+   - Deriving `world` and `causalWorld` automatically from a `StructuralModel` (`Decision.lean`) exposes the exact algebraic mechanism of every blackmail dilemma.
+   - In **XOR Blackmail**, the letter is a **collider** caused jointly by *termites* and *your policy*: $\text{Termites} \to \text{Letter} \leftarrow \pi(\text{Letter})$. Conditioning on the letter induces a spurious negative correlation between termites and your own refusal!
+   - Both **EDT** and **TDT** fall for this collider bias (`xorBlackmail_param_exploits_edt_and_tdt` in `Structure.lean` proves this holds for *every* $0 < q < 1$, *every* $0 < \text{fee} < D$, and *every* interior EDT prior $0 < p < 1$). CDT avoids XOR Blackmail because it cuts the $\pi \to \text{Letter}$ arrow, yet both CDT and TDT are universally exploited by **Retrocausal / Mechanical Blackmail** whenever $\text{err}\cdot D < (1-\text{err})\cdot\text{fee}$ (`retrocausal_param_exploits_cdt_and_tdt`).
+   - **Takeaway**: Any theory that conditions on observations caused by a predictor of $\pi$ either suffers Berkson collider bias (EDT/TDT) or retrocausal extortion (CDT/TDT).
+
+3. **Embedded Agency Breaks the Extreme-Point Theorem (Entropy Is a Real Resource)**
+   - In every causal/policy-independent problem, expected utility is linear in the mixed strategy $\sigma \in \Delta(\Pi)$, so an extreme point (pure policy) is always optimal (`pure_achieves_mixed_opt_of_causal` in `Decision.lean`): randomization never strictly helps a Bayesian agent.
+   - Once the environment depends on your policy (predictors or imperfect recall), expected utility becomes **nonlinear** in $\sigma$. In **Death in Damascus** (`damascusCoin_joyce_isRatifiedMixedCDT`), CDT has no pure fixed point, ratifies a 50/50 mix, and still rejects a strictly valuable \$1 coin; in the **Absent-Minded Driver** (`absentMinded_udt11_vs_actionOpt`), Aumann–Hart–Perry pure action-optimality is *empty*, while UDT 1.1 matches the planning optimum (with mixed $p = 2/3$ strictly beating every pure strategy!).
+   - **Takeaway**: Randomness is not merely a tie-breaker or opponent-bluffing trick — for embedded agents, internal entropy is a genuine decision-theoretic resource.
+
+4. **UDT 1.0 Has Two Distinct Failure Modes: Symmetry Deadlock vs. Strict Self-Nash Traps**
+   - Comparing Wei Dai's 1-vs-2 copy game (`weiDaiCopy_udt11_vs_symmetric_local`) against Coin-Flip Twin Stag Hunt reveals that UDT 1.0's slot-by-slot optimization fails in two qualitatively different ways:
+     - **Symmetry deadlock** (1-vs-2 copy): all symmetric policies are locally non-optimal, yet no local slot deviation breaks the symmetry cleanly without global coordination.
+     - **Strict self-Nash trap** (Twin Stag Hunt): `(Hare, Hare)` is a *strict* coordinate-wise Nash equilibrium of your own future selves against each other, so local slot optimization is permanently locked out of `(Stag, Stag)` even though both branches prefer it!
+   - **Takeaway**: Global policy optimization (UDT 1.1) is the difference between a committee of Nash-playing time-slices and a single unified agent.
+
+5. **Coarse-Graining Breaks Multi-Agent Composition, and Time Is Multiplicative**
+   - In `Examples.lean`, the 3-voter team (`threeVoterTensorIsoDual`) satisfies $C_{\text{Jack}} \otimes C_{\text{Jill}} \cong C_{\text{Jay}}^*$, yet coarsening to the majority outcome does **not** commute with tensor composition (`coarse_tensor_not_equiv`). Abstraction/coarse-graining loses the inter-agent coordination channels that `⊗ᶜ` needs!
+   - Meanwhile, time in Cartesian frames is modeled by **multiplicative** subagents (`External_T`, `seqFrame_time_monotonicity`: $\mathrm{Ctrl}$ shrinks while $\mathrm{Obs}$ grows), **not** additive updating (`Assume_S`). Multiplicative time guarantees zero willingness to pay for precommitment (`udt11_zero_willingness_to_pay`), whereas additive updating creates strict dynamic inconsistency (`cdt_dynamic_inconsistency_precommit`).
+
+### B. Three New Structural Discoveries (Formalized in `Rati/Cartesian/Structure.lean`)
+
+1. **Exact `Obs(C)` $\leftrightarrow$ Lossless Bayesian Updating Characterization — and the Coarse-World Separation Surprise!**
+   - **Naive conjecture (FALSE!)**: *"$S \in \mathrm{Obs}(C)$ iff updating on $S$ never loses expected utility for any prior $\mu$ and world utility $U : W \to \mathbb{Q}$."*
+   - **Why it fails on coarse worlds** (`lossless_updating_strictly_weaker_than_obs_coarse`): Consider the 5-row, 3-column frame over `{w0, w1, w2, w2'}`:
+     `[ (w0, w1 | w2),  (w0, w0 | w2),  (w1, w1 | w2),  (w0, w0 | w2'),  (w1, w1 | w2') ]`.
+     Row 0 lies in the *convex hull* of rows 1–2 on $S = \{w_0, w_1\}$, so every linear-EU maximizer on $S$ can be achieved by one of the pure extreme rows `(w0, w0)` or `(w1, w1)` paired with whichever of `{w2, w2'}` is best on $S^c$. Hence Bayesian updating is **universally lossless** for every $(\mu, U : W \to \mathbb{Q})$, **YET $S \notin \mathrm{Obs}(C)$** because `if(S, row 0, row 3) = (w0, w1 | w2')` is missing!
+   - **True Exact Iff Theorem**:
+     - For **state-dependent utilities** $U : C.\mathrm{Env} \to W \to \mathbb{Q}$, $S \in \mathrm{Obs}(C)$ holds **if and only if** $S$ is column-pure and Bayesian updating on $S$ is universally lossless (`obs_iff_lossless_updating_stateUtil`).
+     - Equivalently, for **pure world utilities** $U : W \to \mathbb{Q}$, the exact equivalence holds whenever complete world histories record the environment state (`obs_iff_lossless_updating_of_worldEnv`, i.e., `eval a₁ e₁ = eval a₂ e₂ → e₁ = e₂`).
+   - **Philosophical meaning**: Pure linear expected utility over coarse worlds cannot "see" interior/mixed-looking rows inside the convex hull of extreme rows — Cartesian observability $\mathrm{Obs}(C)$ is strictly finer than coarse linear-EU updating invariance, and matches it *precisely* once worlds carry full history/environment identity (as in Garrabrant's "complete world histories" $W$).
+
+2. **Rectangular Frames Form a Full `*-Autonomous` Subcategory of `Chu(W)`**
+   - **Naive conjecture (FALSE!)**: *"Biextensional + Rectangular implies `eval` is injective."* Counterexample: `[[w0, w0], [w1, w2]]` is both biextensional and rectangular, yet `w0` appears twice.
+   - **True Structure Theorem** (`Structure.lean`, Part 1):
+     - **Fiber-Product Characterization** (`isRectangular_iff_fiber_product`): $C$ is rectangular iff every fiber $C.\mathrm{eval}^{-1}(\{w\})$ is a combinatorial rectangle $A_w \times E_w$.
+     - **Homotopy Invariance** (`isRectangular_iff_of_equiv`): $C \simeq^c D \implies (C.\mathrm{IsRectangular} \leftrightarrow D.\mathrm{IsRectangular})$ — rectangularity is a genuine invariant of the homotopy category of `Chu(W)`!
+     - **Complete `*-Autonomous` Closure**: Rectangular frames are closed under **duality** (`dual`), **tensor** (`isRectangular_tensor`), **par** (`isRectangular_par`), **lollipop** (`isRectangular_lollipop`), and **disjoint additive operations** (`⊕ᶜ`, `&ᶜ`), as well as injective coarse-grainings (`isRectangular_coarse_of_injOn`).
+     - **Obstruction**: Non-injective coarse-graining destroys rectangularity — e.g., Jack's 3-voter frame is rectangular, yet its majority-coarsened frame is **not** (`jackFrame_rectangular_but_majority_not`).
+
+3. **2-Player Normal-Form Duality & Wei Dai's `2TDT-1CDT` Population Paradox**
+   - In any 2-player normal-form game on $A \times B$, Player 2's Cartesian frame is *literally* the Chu dual of Player 1's frame (`player1Frame_dual`), both are rectangular (`player1Frame_isRectangular`), and whenever $A, B$ are nonempty, their tensor product recovers complete joint control: $C_1 \otimes C_2 \cong \bot_{A \times B}$ (`twoPlayerTensorIsoBot`).
+   - **Wei Dai's `2TDT-1CDT` Paradox** (`twoTDT_oneCDT_paradox`): In an opaque mixed population of fraction $\alpha \in (0, 1)$ UDT/TDT agents and $(1-\alpha)$ CDT agents playing a Prisoner's Dilemma ($T > R > P > S$):
+     1. Whenever $\alpha > (P-S)/(R-S)$, UDT cooperates and strictly outperforms universal defection ($P < \mathrm{EU}_{\mathrm{UDT}}$);
+     2. **Yet for EVERY $\alpha \in (0, 1)$, CDT strictly outperforms UDT** ($\mathrm{EU}_{\mathrm{UDT}} < \mathrm{EU}_{\mathrm{CDT}}$);
+     3. **And yet replacing all UDT agents with CDT leaves every agent strictly worse off!**
+   - **Philosophical meaning**: This formally proves that *"perform strictly better than every rival theory inside any mixed population"* and *"produce higher welfare when adopted as a decision standard"* are mathematically incompatible criteria — explaining why Wei Dai (2023) called UDT *"more puzzling than ever."*
+
+---
+
+## 5. Tracked Research Branches
+
+Below are the **6 modular branches** (plus internal structural expansions) we track. **Branches A & B** (including internal structural expansions **#1, #3, #4** in `Structure.lean`) are complete; remaining internal expansion **#2** (*Sequential Bellman Backward Induction on `seqFrame`*) and **Branches C–F** are tracked below.
 
 ### Branch A: Core Cartesian Frames Library (`Chu(W)`)
 **Goal**: Complete, zero-sorry formalization of Garrabrant–Herrmann–Lopez-Wild (`arXiv:2109.10996` + LW Sequence) in Lean 4.
@@ -191,50 +254,60 @@ Below are the **6 modular branches** we can develop and track. **Branch A** is t
   - Prove the **Unintentional Simulation Breakdown** for UDT 1.1 when Player B's compute budget exceeds Player A's simulation threshold (mirroring our `capability_inversion` theorems in `BoundedDecision.lean` and `Payor.lean`!).
   - Formalize Wei Dai's **Self-Modification Fix (`K`)** in UDT 2 and verify when mutual self-modification restores cooperation under asymmetric compute!
 
+### Internal Expansion (Within Branches A & B): Sequential Bellman Backward Induction on `seqFrame`
+**Goal**: Upgrade the 2-stage precommitment proof into a general $n$-step theorem on `seqFrame O Act n`.
+- **Ideas to explore**:
+  - Prove that on any policy-independent (causal) $n$-step sequential frame, **Bellman backward induction** (local per-step conditional maximization) coincides exactly with global **UDT 1.1** policy optimization.
+  - Contrast with predictor-coupled $n$-step frames (where early predictors inspect later-step policy slots), proving an $n$-step precommitment gap where backward induction fails while multiplicative time (`External_{T_k}`) keeps UDT 1.1 dynamically consistent at every step $k = 0, \dots, n$.
+
 ---
 
-## 5. Proposed Lean Module Layout
+## 6. Lean Module Layout
 
-To keep the repository cleanly separated from `Rati/Bargaining/` (actively developed elsewhere) and `Rati/Modal/`, we can structure the new pillar cleanly as:
+To keep the repository cleanly separated from `Rati/Bargaining/` (actively developed elsewhere) and `Rati/Modal/`, the pillar is organized as:
 
 ```text
 Rati/Cartesian/
-  Frames.lean            -- Branch A: CartesianFrame, ChuHom, Iso, Dual, Homotopy, Biextensionality (Ĉ)
-  Operations.lean        -- Branch A: ⊕, &, 0, ⊤, ⊗, ⅋, ⊸, Ensure, Prevent, Ctrl, Obs, Incompatibility
-  Subagents.lean         -- Branch A: coarse p°, curry C°, ◁, ◁₊ (Commit/Assume), ◁ₓ (External/Internal),
-                         --           Decomposition Theorem, Time Monotonicity (Ctrl ↓, Obs ↑)
-  Decision.lean          -- Branch B: Weighted frames, PolicyFrame, EDT / CDT / TDT / UDT 1.0 / UDT 1.1 / FDT,
-                         --           Updateless Dominance, Dynamic Consistency, Return of Bayes
-  Dilemmas.lean          -- Branch B: All 12 classic benchmarks (Newcomb, Transparent Newcomb, Smoking Lesion,
-                         --           XOR/Mechanical Blackmail, Parfit, CM, Death in Damascus, 1-vs-2 Copy,
-                         --           Stag Hunt, Absent-Minded Driver, Policy 5-and-10)
-  InfraBayesian.lean     -- Branch C: Finite sa-measures, InfraDist, Maximin, Dynamic Consistency, Nirvana Trick
-  OpenMinded.lean        -- Branch D: Partial-updatelessness lattice, Lizard World, Iterated CM, Branch Bargaining
-  ModalBridge.lean       -- Branch E: Connecting Chu(W) to Rati.Modal & Rati.LogicalInduction
-  BoundedUDT2.lean       -- Branch F: Intensional/timed frames, Unintentional Simulation, UDT 2 self-modification
+  Frames.lean            -- Branch A (Done, 646 lines): CartesianFrame, ChuHom, Iso, Dual, Homotopy, Biextensionality (Ĉ), IsRectangular
+  Operations.lean        -- Branch A (Done, 724 lines): ⊕, &, 0, ⊤, ⊗, ⅋, ⊸, Ensure, Prevent, Ctrl, Obs, Incompatibility
+  Subagents.lean         -- Branch A (Done, 845 lines): coarse p°, curry C°, ◁, ◁₊ (Commit/Assume), ◁ₓ (External/Internal),
+                         --                             Decomposition Theorem, Time Monotonicity (Ctrl ↓, Obs ↑)
+  Examples.lean          -- Branch A (Done, 348 lines): Matrix frames, Handshake hom-not-equiv, 3-voter coarse/tensor counterexample,
+                         --                             Yosef–Zoe–Yosef partial observability, n-step seqFrame time monotonicity
+  Decision.lean          -- Branch B (Done, 713 lines): Weighted frames, StructuralModel, PolicyProblem, EDT/CDT/TDT/UDT 1.0/1.1,
+                         --                             Return of Bayes, Obs(C) bridge, MixedPolicy & Joyce ratification, precommitment
+  Dilemmas.lean          -- Branch B (Done, 1,135 lines): All 12 classic benchmarks + 5-way separation theorem
+  Structure.lean         -- Branch A/B (Done, 751 lines): Rectangular *-autonomous structure theorem, Exact Obs(C) ↔ lossless updating
+                         --                               iff + 5-row coarse-world counterexample, parametric collider-bias &
+                         --                               retrocausal exploitation, 2-player tensor duality, Wei Dai 2TDT-1CDT paradox
+  InfraBayesian.lean     -- Branch C (Tracked): Finite sa-measures, InfraDist, Maximin, Dynamic Consistency, Nirvana Trick
+  OpenMinded.lean        -- Branch D (Tracked): Partial-updatelessness lattice, Lizard World, Iterated CM, Branch Bargaining
+  ModalBridge.lean       -- Branch E (Tracked): Connecting Chu(W) to Rati.Modal & Rati.LogicalInduction
+  BoundedUDT2.lean       -- Branch F (Tracked): Intensional/timed frames, Unintentional Simulation, UDT 2 self-modification
 ```
 
 *(Note: `Rati.lean` root imports can be updated only when the repository is quiet, or modules can be built directly via `lake build Rati.Cartesian.<Module>` without touching `Rati.lean`.)*
 
 ---
 
-## 6. Recommended Execution Order & Open Choices
+## 7. Next Directions & Open Choices
 
-1. **Recommended Phase 1**: **Branch A (`Frames.lean` + `Operations.lean` + `Subagents.lean`)** — gives us the complete, rock-solid `Chu(W)` calculus (including Biextensionality ↔ Homotopy, Linear Logic connectives, `Obs` ↔ `&`, the Decomposition Theorem, and Multiplicative Time Monotonicity).
-2. **Recommended Phase 2**: **Branch B (`Decision.lean` + `Dilemmas.lean`)** — immediately puts `ℚ`-weighted probability & utility onto Cartesian Frames, proving **Return of Bayes**, **Updateless Dominance**, **Dynamic Consistency**, and mechanically separating **EDT vs. CDT vs. TDT vs. UDT 1.0 vs. UDT 1.1** across all 12 classic dilemmas (including Wei Dai's 1-vs-2 bug and Absent-Minded Driver).
-3. **Then branch out** based on where insight is highest:
-   - **Branch C (Infra-Bayesianism)** if we want non-realizable learning, `sa`-measures, and the Nirvana trick;
-   - **Branch D (Open-Minded / Bargaining UDT)** if we want the 2023–2024 frontier (Lizard World, Iterated CM, Partial Updatelessness Lattice, and cross-branch Nash/ROSE bargaining);
-   - **Branch E / F (Modal–LIA Bridge & UDT 2)** if we want to connect directly back to our `Rati/Modal/` bounded-compute & LIA results!
+With **Branches A & B + Structural Expansions (#1, #3, #4)** complete (5,162 lines, zero sorries), the highest-leverage next steps are:
+1. **Branch C (Finite Infra-Bayesian UDT)** — formalizing finite `ℚ`-valued `sa`-measures `(m, b)`, proving dynamic consistency on *COPY vs REVERSE HEADS*, and verifying the **Nirvana trick** embedding policy-dependent UDT into causal credal sets.
+2. **Branch D (Open-Minded & Bargaining UDT)** — formalizing the **Lattice of Partial Updatelessness**, *Lizard World*, *Iterated Counterfactual Mugging*, and **Cross-Branch Bargaining** (bridging directly to `Rati/Bargaining/`!).
+3. **Internal Expansion (#2: Sequential Bellman Backward Induction on `seqFrame`)** — general $n$-step Return of Bayes vs. $n$-step precommitment gaps.
+4. **Branches E & F (Modal–LIA Bridge & Resource-Bounded UDT 2)** — connecting `Chu(W)` directly back to `Rati/Modal/` (`Payor`, `BoundedDecision`) and `Rati/LogicalInduction/`.
 
 ---
 
-## 7. Tracking Log (Ideas & Branch Status)
+## 8. Tracking Log (Ideas & Branch Status)
 
 | Branch | Status | Target Files | Notes |
 |---|---|---|---|
-| **A: Core Cartesian Frames (`Chu(W)`)** | **Done** | `Rati/Cartesian/{Frames,Operations,Subagents,Examples}.lean` | Full `arXiv:2109.10996` + LW Sequence + 3 matrix counterexamples + `SeqFrame` |
+| **A: Core Cartesian Frames (`Chu(W)`)** | **Done** | `Rati/Cartesian/{Frames,Operations,Subagents,Examples}.lean` | Full `arXiv:2109.10996` + LW Sequence + 3 matrix counterexamples + `seqFrame` |
 | **B: Policy-Level UDT/FDT & Dilemmas** | **Done** | `Rati/Cartesian/{Decision,Dilemmas}.lean` | SCM-derived `causalWorld`, `Obs(C)` bridge, `MixedPolicy`/Joyce ratification, precommitment, 12 dilemmas |
+| **A/B Structural Expansions (#1, #3, #4)** | **Done** | `Rati/Cartesian/Structure.lean` | Rectangular `*-autonomous` closure, `Obs(C)` ↔ lossless updating iff + coarse counterexample, parametric blackmail, 2-player `⊗ᶜ`, `2TDT-1CDT` |
+| **A/B Expansion (#2): $n$-Step Bellman** | Tracked | `Rati/Cartesian/Sequential.lean` (or `Decision.lean`) | $n$-step backward induction on `seqFrame` vs. predictor-coupled precommitment |
 | **C: Finite Infra-Bayesian UDT** | Tracked | `Rati/Cartesian/InfraBayesian.lean` | `sa`-measures, dynamic consistency, Nirvana trick |
 | **D: Open-Minded & Bargaining UDT** | Tracked | `Rati/Cartesian/OpenMinded.lean` | Partial-updatelessness lattice, Lizard World, branch bargaining |
 | **E: Modal & LIA Cartesian Frames** | Tracked | `Rati/Cartesian/ModalBridge.lean` | Garrabrant's logical-uncertainty open problem |
