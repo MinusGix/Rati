@@ -233,8 +233,8 @@ Rati/Cartesian/
 
 | Branch | Status | Target Files | Notes |
 |---|---|---|---|
-| **A: Core Cartesian Frames (`Chu(W)`)** | Planned (Ready) | `Rati/Cartesian/{Frames,Operations,Subagents}.lean` | Full `arXiv:2109.10996` + LW Sequence |
-| **B: Policy-Level UDT/FDT & Dilemmas** | Planned | `Rati/Cartesian/{Decision,Dilemmas}.lean` | Separates EDT, CDT, TDT, UDT 1.0, UDT 1.1 |
+| **A: Core Cartesian Frames (`Chu(W)`)** | **Done** | `Rati/Cartesian/{Frames,Operations,Subagents}.lean` | Full `arXiv:2109.10996` + LW Sequence (0 errors, 0 sorries) |
+| **B: Policy-Level UDT/FDT & Dilemmas** | **Done** | `Rati/Cartesian/{Decision,Dilemmas}.lean` | Separates EDT, CDT, TDT, UDT 1.0, UDT 1.1 across all 12 dilemmas |
 | **C: Finite Infra-Bayesian UDT** | Tracked | `Rati/Cartesian/InfraBayesian.lean` | `sa`-measures, dynamic consistency, Nirvana trick |
 | **D: Open-Minded & Bargaining UDT** | Tracked | `Rati/Cartesian/OpenMinded.lean` | Partial-updatelessness lattice, Lizard World, branch bargaining |
 | **E: Modal & LIA Cartesian Frames** | Tracked | `Rati/Cartesian/ModalBridge.lean` | Garrabrant's logical-uncertainty open problem |
