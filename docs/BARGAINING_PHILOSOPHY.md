@@ -127,38 +127,54 @@ Although the $\alpha$-core can be empty in general (e.g., majority/divide-the-do
 
 **Diagnosis:** In ordering $(1, 2, 3)$, players 2 and 3 are forced into a *strict chain* rather than acting as a simultaneous coalition. Player 2 must anticipate bribing Player 3 away from `(good, bad)` (worth $10$ to Player 3), which wipes out Player 2's extractable surplus on `good` and makes `alt` look equally attractive—letting passive Player 1 siphon off $8/3$ purely from the internal principal-agent friction between 2 and 3.
 
-### Toward Simultaneous Blocks & Recursive Internal ROSE
+### Prefix–Suffix Duality, Suffix-Protected ROSE, & the Kingmaker Obstructions *(Proven in `SuffixROSE.lean`)*
 
-In CoCo, coalitions naturally act simultaneously because the cooperative-competitive split treats each bipartition $(S, \bar S)$ as two simultaneous super-players in a zero-sum competitive game. Comparing the three architectures for $n \ge 3$ exposes the exact design space:
+Probing the $n \ge 3$ design space uncovered a remarkably sharp structural duality and two impossibility theorems:
 
-| Architecture | External coalition agency | Internal split | Individual Maximin (Bomb) | Coalition Maximin ($\alpha$-core) | Threat-Resistance |
+| Architecture | All-Prefix $v_\alpha$ | All-Suffix $v_\alpha$ | Individual Maximin (Bomb) | Threat-Resistance (`IsNonProductive`) | Props 3–13 + $n=2$ `rose2` |
 |---|---|---|---|---|---|
-| **CoCo** | Simultaneous teams $(S, \bar S)$ | Shapley over zero-sum values | Yes | Often (matches zero-sum saddle) | **No** (Cruciatus) |
-| **Shapley-ROSE** | Simultaneous teams $(S, \bar S)$ | Shapley marginal $v(S \cup i) - v(S)$ | **No** (Bomb gets $-1/3$) | Partial (no chain friction in $v(S)$) | Yes |
-| **Chain-ROSE** | Strict chain $(1, \dots, n)$ | Marginal prefix increments | Yes | **No** (4-outcome game above) | Yes |
-| **Block-Recursive ROSE** *(proposed)* | Ordered partition $(B_1, \dots, B_m)$ | Recursive ROSE *inside* each block $B_r$ | *Open—promising!* | *Open—eliminates internal chain friction!* | Yes (inherited) |
+| **CoCo** | Partial | Partial | Yes | **No** (Cruciatus) | No |
+| **Shapley-ROSE** | Partial | Partial | **No** (Bomb gets $-1/3$) | Yes | No |
+| **Chain-ROSE (`ROSE.lean`)** | **Yes** (`initVal_prefix_ge_alphaMaximin`) | **No** (`chainFrictionGame`: $6 < 10$) | Yes | Yes | **Yes** |
+| **Suffix-Protected ROSE (`SuffixROSE.lean`)** | **No** (`kingmakerGame`: $0 < 10$) | **Yes** (`suffixInitVal_suffix_ge_alphaMaximin`) | **Yes** | **Yes** | **Yes** |
+| **Canonical 2-Block (`block2Val`)** | **Both $E$ and $\bar E$** (`block2Val_both_blocks_ge_alphaMaximin`) | **Both $E$ and $\bar E$** | **Yes** | **Yes** | Per-bipartition |
 
-**Key idea of Block-Recursive ROSE:** Rather than forcing a coalition $B$ into a strict internal chain (Chain-ROSE) *or* scoring its members by Shapley marginal contribution to an external team (Shapley-ROSE, which breaks Bomb because joining $S$ shifts the duty to pay the Bomb onto $S$), let each block $B_r$ in an ordered partition $(B_1, \dots, B_m)$:
-1. **Act jointly externally** as a single super-player with action space $\prod_{i \in B_r} A_i$ and team utility $\sum_{i \in B_r} U_i$ in the block-level initiative game, obtaining total block value $V(B_r)$ (eliminating the bystander-exploitable friction in our 4-outcome game when $\{2, 3\}$ is a block).
-2. **Divide $V(B_r)$ internally via recursive ROSE** (or a chosen base solution) on the induced subgame over $B_r$—rather than via Shapley marginal contributions—so an internal member like the Bomb still retains its maximin inside its own block's reduced game.
+Four core theorems now characterize the exact $n \ge 3$ landscape (`SuffixROSE.lean`):
 
-Two natural special cases and tests for this architecture:
-- **Ordered-partition weak orders** also provide the exact semantics needed for an **$n$-player `timingMetaGame`**, where players who simultaneously choose `commitEarly` (or `wait`) form a tied block rather than an arbitrary tie-break.
-- **Critical sanity check:** When a block $B_r$ moves *after* an earlier block $B_1$, the reduced game inside $B_r$ depends on the context (and bribe) induced by $B_1$. Checking whether individual maximin (Bomb) and continuity survive in the induced internal subgame is the key mathematical test for Block-Recursive ROSE.
+1. **Exact Prefix–Suffix Duality:**
+   - Standard **Chain-ROSE** (`initVal`) always protects *every* prefix coalition $\{ \sigma(0), \dots, \sigma(k-1) \}$ (`initVal_prefix_ge_alphaMaximin`), but fails suffix protection on `chainFrictionGame`.
+   - **Suffix-Protected ROSE** (`suffixInitId` / `suffixInitVal` / `suffixRoseVal`) fixes player `0` to $v$, recurses structurally on the $(n-1)$-player subgame `subgameHead G v`, and sets $P_{k+1} = \max_v \big(M_N(v) - \sum_{j \ge k} \mathrm{suffixInitId}(\mathrm{subgameHead}(G, v), j)\big)$. It satisfies **ALL of Diffractor's Propositions 3–13** for arbitrary $n$ (Pareto, Linearity, Shift, polynomial $2n^2$ `ℝ`-free Lipschitz, Surjection, exact `IsNonProductive` Threat-Resistance, Symmetry, Null Player, Individual Maximin [passing Bomb!], Sub-Max, First-Mover Monotonicity, and exact $n=2$ coincidence with `rose2`) **plus All-Suffix Coalitional $\alpha$-Maximin** (`suffixInitVal_suffix_ge_alphaMaximin`)!
+2. **Non-Uniqueness of $N$-Player ROSE (`roseVal_ne_suffixRoseVal`):**
+   On `chainFrictionGame`, `suffixInitVal 1 = (0, 0, 10)` (vs. Chain-ROSE `(4, 0, 6)`) and `suffixRoseVal 0 = 4/3 < 8/3 = roseVal 0` — proving that **Propositions 3–13 + $n=2$ coincidence do NOT uniquely characterize Chain-ROSE for $n \ge 3$**. (In fact, `suffixRoseVal chainFrictionGame = (4/3, 13/3, 13/3)` matches $\operatorname{Shapley}(v_\alpha)$ on `chainFrictionGame`!)
+3. **The Kingmaker Obstructions (`kingmakerGame`):**
+   Consider the 3-player, 3-outcome game where Player `1` is a **Null Player** ($U_1 \equiv 0$) choosing `Option Bool`: `some true ↦ (10, 0, 0)`, `some false ↦ (0, 0, 10)`, `none ↦ (0, 0, 0)`, while Players `0, 2` are passive (`PUnit`). Here $v_\alpha(\{0,1\}) = v_\alpha(\{1,2\}) = 10$ and $v_\alpha(\{0,2\}) = 0$, so `![0, 10, 0]` is the **unique** point in the nonempty $\alpha$-core (`kingmakerGame_alphaCore_unique`). Consequently:
+   - **`no_joint_prefix_suffix_alphaMaximin`:** **No** Pareto + Sub-Max (or Null-Player) rule can satisfy *both* Prefix-2 and Suffix-2 $\alpha$-maximin simultaneously (since $(x_0 + x_1) + (x_1 + x_2) = 10 + x_1 \le 10 < 20$).
+   - **`no_alphaCore_selection_with_subMax`:** **No** bargaining rule satisfying Sub-Max (or Null Player) can *always* select from a nonempty $\alpha$-core!
+   The $\alpha$-core rewards a null "kingmaker" solely for holding unilateral distribution control over others' welfare, whereas Null Player / Sub-Max forbids a player with $U_1 \equiv 0$ from capturing surplus.
+4. **Canonical Ordered-2-Block Evaluation (`block2Val`):**
+   For any proper 2-block partition $(E, \bar E)$ of `Fin 3`, averaging Chain-ROSE over prefix-$E$ permutations when $|E|=2$ and Suffix-ROSE over prefix-$E$ permutations when $|E|=1$ guarantees **both** the early block $E$ and the late block $\bar E$ achieve at least their coalitional $\alpha$-maximin (`block2Val_both_blocks_ge_alphaMaximin`), alongside Pareto, Linearity, Lipschitz, Shift, Null Player, Individual Maximin, Sub-Max, and `IsNonProductive` Threat-Resistance.
 
 ---
 
-## 6. Imprecise / Credal ROSE: Dropping the Uniform $S_n$ Averaging Convention
+## 6. Imprecise / Credal ROSE & Breakdown of Reflective Timing Stability at $n = 3$
 
 Layer 3 of ROSE—uniform averaging with weight $1/n!$ over all permutations—is the least principled commitment of the three.
 
-### Why Uniform $1/n!$ Probably Fails Reflective Timing Stability for $n \ge 3$
+### Proven Breakdown of Reflective Timing Stability & Order-Invariance at $n = 3$ *(Proven in `Timing3.lean`)*
 
-In `WeightedROSE.lean`, `rose2_timingMetaGame_fixedPoint` provides the strongest argument for uniform weights at $n = 2$: letting players simultaneously choose `commitEarly` vs. `wait` eliminates commitment tension ($\Lambda = 0$) and recovers `rose2 G` identically.
+In `WeightedROSE.lean`, `rose2_timingMetaGame_fixedPoint` provides the strongest argument for uniform weights at $n = 2$: letting players simultaneously choose `commitEarly` vs. `wait` eliminates commitment tension ($\Lambda = 0$) and recovers `rose2 G` identically. That works at $n = 2$ only because `init_sub_yield_eq_commitmentPremium` forces **both players to share the exact same scalar commitment premium** $\Lambda_1 = \Lambda_2 = \Lambda(G)$, keeping their dominant timing choices tied.
 
-However, look closely at *why* that works for $n = 2$: `init_sub_yield_eq_commitmentPremium` forces **both players to share the exact same scalar commitment premium** $\Lambda_1 = \Lambda_2 = \Lambda(G)$. Thus both players want `commitEarly` (when $\Lambda > 0$) or both want `wait` (when $\Lambda < 0$), keeping them tied and falling back to $50/50$.
+In `Timing3.lean`, we prove that **both stability theorems break universally at $n = 3$** on the parallel-sum game `bosMpGame = BoS(0, 1) ⊕ MP(1, 2)` (where Player `1` plays commitment-favored BoS with $\Lambda = +10$ against Player `0` and adaptation-favored MP with $\Lambda = -2$ against Player `2`):
 
-For $n \ge 3$, that symmetry shatters: Player 0 can strictly prefer going early (commitment-favored subgame) while Player 1 strictly prefers going late (adaptation-favored subgame). In an $n$-player timing meta-game (`early` vs. `wait`), asymmetric dominant timing strategies will lock Player 0 *before* Player 1 rather than staying tied—meaning the uniform average over $S_n$ is **conjectured not to be a fixed point** of endogenous timing for $n \ge 3$.
+- **Identical Base Values & Timing Meta-Game:** Both Chain-ROSE (`roseVal`) and Suffix-ROSE (`suffixRoseVal`) assign `bosMpGame` the base value `![5, 6, 1]` (`bosMpGame_base_values`), and both linear-extension timing (`timingMetaGameN`) and ordered-2-block timing (`blockTimingMetaGame3`) produce the **exact same** 8-entry payoff table (`bosMpGame_timing_payoffs`).
+- **Strict Dominant-Strategy Equilibrium:** `![commitEarly, commitEarly, wait]` is the unique strict dominant-strategy equilibrium, with payoff `![5, 5, 2]` (`bosMpGame_timing_strict_dominant`).
+- **TU Timing Collusion (`timing3_tu_collusion_gap`):** Although `commitEarly` strictly dominates `wait` for Player `1` individually ($5 > 1$), switching Player `1` to `wait` moves the payoff from `(5, 5, 2)` to `(10, 1, 1)`—increasing coalition `{0, 1}`'s joint payoff from $10$ to $11 = v_\alpha(\{0, 1\})$ at Player `2`'s expense. Under transferable utility, Player `0` can bribe Player `1` off its dominant timing strategy!
+- **Breakdown of Reflective Fixed Point (`timing3_chain_breaks_fixedPoint`, `timing3_suffix_breaks_fixedPoint`):**
+  $$\operatorname{roseVal}(\operatorname{timingMetaGameN}(\text{bosMpGame})) = \operatorname{suffixRoseVal}(\operatorname{blockTimingMetaGame3}(\text{bosMpGame})) = \Big(\frac{11}{2},\; 5,\; \frac{3}{2}\Big),$$
+  which equals **neither** the base value `(5, 6, 1)` **nor** the dominant-strategy equilibrium `(5, 5, 2)`.
+- **Breakdown of Timing Order-Invariance (`timing3_not_orderInvariant`):** Unlike $n = 2$ ($\Lambda = 0$), one round of endogenous timing does *not* eliminate order sensitivity: Chain-ROSE yields `(6, 5, 1)` on `(0, 1, 2)` vs. `(5, 5, 2)` on `(0, 2, 1)`, and Suffix-ROSE yields `(5, 5, 2)` on `(0, 1, 2)` vs. `(6, 5, 1)` on `(1, 0, 2)`.
+
+*(Moreover, in `ImpreciseROSE.lean`, credal envelopes over order polytopes cleanly diagnose this: instead of masking commitment-order ambiguity behind an unstable $1/n!$ average, they preserve exact Walley lower/upper bounds.)*
 
 ### The Imprecise / Walley Alternative (Bridging `WeightedROSE.lean` and `Imprecise.lean`)
 
@@ -197,9 +213,11 @@ Ranked by tractability and leverage for `Rati/Bargaining/`:
    Formalized `alphaMaximin`, `InAlphaCore`, and the 3-player, 4-outcome `ℚ` witness `chainFrictionGame` proving `roseVal_not_in_alphaCore_even_when_nonempty`.
 3. **Completed — Imprecise / Credal ROSE & Causal-DAG Order Polytopes (`ImpreciseROSE.lean`):**
    Formalized credal ordering envelopes `impreciseRoseLower` / `impreciseRoseUpper`, polytope convex-hull optimality, Walley superadditivity/subadditivity on parallel games, exact 2-player spread `|Λ(G)|` (`fullPolytope_two_spread_eq_abs_commitmentPremium`), endogenous-timing collapse, and Causal-DAG linear extensions (`dagPolytope_tighten`, `dagPolytope_aut_symm`).
-4. **Endogenous Timing Meta-Game for $n = 3$ & Ordered-Partition (Block) ROSE:**
-   Define weak-order / ordered-partition ROSE and the $n = 3$ `timingMetaGame` (`commitEarly` vs. `wait` with tied blocks) to formally test whether uniform $S_3$ averaging fails reflective timing stability, and explore Block-Recursive ROSE (joint external extraction + recursive internal ROSE) against both the 3-player Bomb and the 4-outcome $\alpha$-core witness.
-5. **Conditional-Threat Extended Toy Test (Diffractor's Q2):**
+4. **Completed — Prefix–Suffix Duality, Suffix-Protected ROSE, Kingmaker Obstructions, & 2-Block Partitions (`SuffixROSE.lean`):**
+   Proved All-Prefix $\alpha$-maximin for Chain-ROSE (`initVal_prefix_ge_alphaMaximin`); constructed `suffixInitVal` / `suffixRoseVal` satisfying **all** Propositions 3–13 + $n=2$ `rose2` coincidence + All-Suffix $\alpha$-maximin; proved Non-Uniqueness of $N$-player ROSE (`roseVal_ne_suffixRoseVal`: $4/3 < 8/3$ on `chainFrictionGame`); proved the two Kingmaker impossibility theorems (`no_joint_prefix_suffix_alphaMaximin`, `no_alphaCore_selection_with_subMax`); and proved both-blocks $\alpha$-maximin for canonical 3-player ordered 2-block evaluation (`block2Val_both_blocks_ge_alphaMaximin`).
+5. **Completed — 3-Player Endogenous Timing Instability & TU Timing Collusion (`Timing3.lean`):**
+   Formalized `timingMetaGameN` and `blockTimingMetaGame3`; proved on `bosMpGame = BoS(0,1) ⊕ MP(1,2)` that both reflective timing stability (`timing3_chain_breaks_fixedPoint`, `timing3_suffix_breaks_fixedPoint`: both drift from `(5, 6, 1)` to `(11/2, 5, 3/2)`) and timing order-invariance (`timing3_not_orderInvariant`) fail universally at $n = 3$ via TU timing collusion (`timing3_tu_collusion_gap`: $11 > 10$).
+6. **Conditional-Threat Extended Toy Test (Diffractor's Q2):**
    Formalize the $G'_\varepsilon$ duality and test whether Pareto + Continuity + Maximin + Redundancy + PDAI are jointly consistent or inconsistent when Alice has conditional threats in an extended toy case.
-6. **Threat Meta-Game & Ecology Fixed Point:**
+7. **Threat Meta-Game & Ecology Fixed Point:**
    Formalize the 2-player threat-kit meta-game (choosing whether to add conditional threats before evaluating $V$), testing whether ROSE turns symmetric threat-building into a Prisoner's Dilemma and connecting to the broader ecology fixed-point question.

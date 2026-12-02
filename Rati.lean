@@ -30,6 +30,8 @@ import Rati.Bargaining.WeightedROSE
 import Rati.Bargaining.NonProductive
 import Rati.Bargaining.MixedNonProductive
 import Rati.Bargaining.AlphaCore
+import Rati.Bargaining.SuffixROSE
+import Rati.Bargaining.Timing3
 import Rati.Bargaining.ImpreciseROSE
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
