@@ -191,7 +191,56 @@ Rather than forcing a sharp point via an arbitrary $1/n!$ prior over logical tim
 
 ---
 
-## 7. Provenance, Genuine Spite, and the Ecological / UDT Regress
+## 7. Why Normal-Form Games Are Too Lossy: Negotiational Physics & the Merlin–Cruciatus Isomorphism
+
+Taken together, the formal results in `AlphaCore.lean`, `SuffixROSE.lean`, `Timing3.lean`, and `ImpreciseROSE.lean` expose a structural flaw in treating **bare normal-form games** $U : \prod_i A_i \to \mathbb{Q}^n$ as a self-contained foundation for rational multi-agent bargaining.
+
+### The $n = 2$ Mirage
+
+At $n = 2$, four distinct structural properties accidentally coincide:
+1. **Prefix = Suffix = Individual:** Every proper coalition is a singleton, so prefix $\alpha$-maximin, suffix $\alpha$-maximin, and individual maximin are identical.
+2. **Unique Recursion:** There are no intermediate players, so Chain-ROSE and Suffix-ROSE collapse identically to `rose2`.
+3. **Symmetric Commitment Tension:** Both players share the same scalar commitment premium $\Lambda_1 = \Lambda_2 = \Lambda(G)$, so endogenous timing keeps them tied and turns $50/50$ into a reflective fixed point (`rose2_timingMetaGame_fixedPoint`).
+4. **No Coalitional TU Manipulation:** There are no proper multi-player sub-coalitions that can use side-payments to distort an individual's dominant timing strategy.
+
+At $n \ge 3$, **all four coincidences shatter simultaneously**. A bare payoff tensor simply erases the **negotiational physics** needed to pin down a unique deal:
+- **Causal / logical commitment structure** — who can credibly bind before whom (`ImpreciseROSE.lean`, causal-DAG linear extensions).
+- **Coalitional coordination / friction structure** — which subsets can negotiate internally without principal-agent friction (Chain-ROSE vs. Suffix-ROSE vs. `block2Val` in `SuffixROSE.lean`).
+- **Timing & side-payment protocol** — whether sub-coalitions can bribe members off individually dominant timing choices (`Timing3.lean`, TU timing collusion).
+- **Default baseline / ownership / rights structure** — what happens *without* an agent's active participation (the Merlin–Cruciatus isomorphism below).
+
+### The Merlin–Arthur–Mordred Paradox & the Merlin–Cruciatus Isomorphism
+
+Consider the **Bloodline Door** framing of `kingmakerGame`:
+> Only **Merlin** (Player `1`, with $U_{\text{Merlin}} \equiv 0$ over physical outcomes) can touch an ancient bloodline door. Both **Arthur** (Player `0`) and **Mordred** (Player `2`) have keys, and only one can gain the $10$ of power inside: `open_Arthur ↦ (10, 0, 0)`, `open_Mordred ↦ (0, 0, 10)`, `stay_home ↦ (0, 0, 0)`.
+
+Intuitively, **Merlin is clearly offering something of genuine value** (without him, nobody gets the $10$), *and yet* Arthur and Mordred aren't dumb — they shouldn't blindly bid each other down to $0$ (or $\varepsilon$) in a cutthroat Bertrand auction! Comparing the four canonical solution concepts on this exact game (a classic 1-seller / 2-buyer **Glove Game**) reveals a remarkable tension:
+
+| Solution Concept | `(Arthur, Merlin, Mordred)` | Underlying Negotiational Physics |
+|---|---|---|
+| **$\alpha$-Core** (`kingmakerGame_alphaCore_unique`) | `(0, 10, 0)` | **Uncoordinated Bertrand auction:** Arthur & Mordred cannot commit to a buyers' cartel, so they outbid each other to $10 - \varepsilon$ and Merlin captures 100%. |
+| **Buyers' Cartel + 50/50** | `(2.5, 5, 2.5)` | **Arthur & Mordred unionize** as one collective buyer facing Merlin bilaterally, splitting the $10$ evenly (`5` to Merlin, `2.5` each to Arthur & Mordred). |
+| **CoCo / $\operatorname{Shapley}(v_\alpha)$** | `(5/3, 20/3, 5/3)` ($\approx 1.67, 6.67, 1.67$) | **Symmetric coalitional arrival:** Merlin gets $2/3$ as the indispensable veto player, while Arthur & Mordred each retain $1/6$ because Merlin still needs one of them. |
+| **ROSE (Chain & Suffix)** | `(5, 0, 5)` | **Strict Sub-Max / Null-Player (`U_Merlin ≡ 0 ⟹ V_Merlin = 0`):** ROSE awards Merlin **nothing**! |
+
+Why does ROSE give Merlin **$0$** — even when Merlin is a skilled benefactor, doctor, or locksmith unlocking $+10$ of value — whereas CoCo gives Merlin $20/3$?
+
+**Because under Shift-Invariance, Merlin and Cruciatus are mathematically isomorphic!**
+- Take 2-player **Cruciatus** (an extortionist threatening to torture Bob): `peace ↦ (0, 0)`, `torture ↦ (0, -10)`.
+- Shift Bob's utility by $+10$ (`U_Bob' = U_Bob + 10`).
+- You obtain **2-player Merlin / Doctor** (a benefactor unlocking $+10$ for Arthur): `open_door ↦ (0, 10)`, `stay_home ↦ (0, 0)`!
+- Likewise, shifting `kingmakerGame` by `(-10, 0, -10)` turns Merlin opening the bloodline door into a **trolley-switch / two-hostage villain** choosing whether to harm Mordred `(0, 0, -10)`, harm Arthur `(-10, 0, 0)`, or harm both `(-10, 0, -10)`!
+
+Consequently, **any** normal-form bargaining solution satisfying **Shift-Invariance** (`V(G + c) = V(G) + c`) is **mathematically blind** to the difference between *providing a positive service* and *refraining from inflicting harm*:
+- **CoCo** pays Merlin (`+5` in 2-player, `+20/3` in 3-player) — which forces CoCo to pay **Cruciatus** identically for not torturing you.
+- **ROSE** refuses to pay Cruciatus (`0`, via Sub-Max / Null Player) — which forces ROSE to pay **Merlin / the Doctor** `0` (and even if touching the door costs Merlin $-1$ effort, Sub-Max caps Merlin's net profit at `≤ 0`, reimbursing effort at cost with zero surplus!).
+- **And in TU games, the Null-Player axiom secretly clashes with Transferable Utility:** saying $U_{\text{Merlin}} \equiv 0$ over physical outcomes does *not* mean Merlin is indifferent once side-payments exist — Merlin values wealth/transfers! In characteristic-function games (Shapley), a null player has zero *marginal contribution* ($v(S \cup i) = v(S)$); ROSE's normal-form "Null Player" (`U_i ≡ 0 ⟹ V_i = 0`) is really **"Zero-Intrinsic-Stake Player"**, which conflates having no personal stake in the door's contents with contributing no value.
+
+**The takeaway for Negotiational Physics:** To simultaneously (1) pay Merlin a fair share for unlocking value, (2) prevent Arthur & Mordred from getting crushed to `0` by Bertrand auction dynamics, and (3) refuse to pay Cruciatus for not torturing Bob, a bargaining theory **must go beyond bare normal-form games + Shift-Invariance**. At minimum, the model must carry an explicit **non-cooperation / status-quo baseline** (distinguishing *withholding cooperation* from *active harm* — i.e., basic property/agency boundaries) alongside the causal/coalitional structure governing who can commit and who can form buyers' cartels.
+
+---
+
+## 8. Provenance, Genuine Spite, and the Ecological / UDT Regress
 
 A natural philosophical objection to normal-form threat paradoxes is: *"Are we just failing to model the full game? If an agent naturally wants to hurt me, that's its values; if it was built by Alice to extort me, that creation move belongs in the game."*
 
@@ -203,7 +252,7 @@ Following that thought all the way down reveals three structural boundaries of s
 
 ---
 
-## 8. Concrete Formalization Roadmap
+## 9. Concrete Formalization Roadmap
 
 Ranked by tractability and leverage for `Rati/Bargaining/`:
 
