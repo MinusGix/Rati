@@ -190,6 +190,44 @@ theorem abs_finMax_sub_le [AddCommGroup R] [IsOrderedAddMonoid R]
       finMax_le_iff.mpr fun a => (abs_le.mp (h a)).2
     exact le_trans hb.2 hmax
 
+/-! ### Small index types, products, and constant subtraction -/
+
+/-- Over a subsingleton index type the maximum is the single value. -/
+theorem finMax_of_subsingleton [Subsingleton α] (f : α → R) (a₀ : α) : finMax f = f a₀ := by
+  apply le_antisymm
+  · exact finMax_le_iff.mpr fun a => by rw [Subsingleton.elim a a₀]
+  · exact le_finMax f a₀
+
+/-- Over a subsingleton index type the minimum is the single value. -/
+theorem finMin_of_subsingleton [Subsingleton α] (f : α → R) (a₀ : α) : finMin f = f a₀ := by
+  apply le_antisymm
+  · exact finMin_le f a₀
+  · exact le_finMin_iff.mpr fun a => by rw [Subsingleton.elim a a₀]
+
+theorem finMax_bool (f : Bool → R) : finMax f = max (f true) (f false) := by
+  apply le_antisymm
+  · exact finMax_le_iff.mpr fun b => by cases b <;> simp
+  · exact max_le (le_finMax f true) (le_finMax f false)
+
+theorem finMin_bool (f : Bool → R) : finMin f = min (f true) (f false) := by
+  apply le_antisymm
+  · exact le_min (finMin_le f true) (finMin_le f false)
+  · exact le_finMin_iff.mpr fun b => by cases b <;> simp
+
+/-- A maximum over a product is an iterated maximum. -/
+theorem finMax_curry {β : Type*} [Fintype β] [Nonempty β] (h : α → β → R) :
+    finMax (fun x : α × β => h x.1 x.2) = finMax (fun a => finMax (fun b => h a b)) := by
+  apply le_antisymm
+  · exact finMax_le_iff.mpr fun x =>
+      le_trans (le_finMax (fun b => h x.1 b) x.2)
+        (le_finMax (fun a => finMax (fun b => h a b)) x.1)
+  · exact finMax_le_iff.mpr fun a => finMax_le_iff.mpr fun b =>
+      le_finMax (fun x : α × β => h x.1 x.2) (a, b)
+
+theorem finMax_sub_const [AddCommGroup R] [IsOrderedAddMonoid R] (f : α → R) (c : R) :
+    finMax (fun a => f a - c) = finMax f - c := by
+  simpa [sub_eq_add_neg] using finMax_add_const f (-c)
+
 end FinExtrema
 
 end Rati.Math

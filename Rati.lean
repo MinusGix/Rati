@@ -33,6 +33,7 @@ import Rati.Bargaining.AlphaCore
 import Rati.Bargaining.SuffixROSE
 import Rati.Bargaining.Timing3
 import Rati.Bargaining.ImpreciseROSE
+import Rati.Bargaining.ContactTime
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
