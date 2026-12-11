@@ -45,6 +45,7 @@ import Rati.Bargaining.NTUContact
 import Rati.Bargaining.NTUToTU
 import Rati.Bargaining.MultiGoodTU
 import Rati.Bargaining.CurvedAndMarketTU
+import Rati.Bargaining.CarvingInvariance
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples

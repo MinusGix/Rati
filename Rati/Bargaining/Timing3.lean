@@ -209,7 +209,7 @@ private theorem finMax_two_el {ι α : Type*} [Fintype ι] [Nonempty ι] [Linear
   · exact max_le (le_finMax f a₀) (le_finMax f a₁)
 
 /-- Build the 3-player profile placing `v₀` at `σ 0`, `v₁` at `σ 1`, and `v₂` at `σ 2`. -/
-private def permProf {ι : Type*} (σ : Equiv.Perm (Fin 3)) (v₀ v₁ v₂ : ι) : Fin 3 → ι :=
+def permProf {ι : Type*} (σ : Equiv.Perm (Fin 3)) (v₀ v₁ v₂ : ι) : Fin 3 → ι :=
   fun i => ![v₀, v₁, v₂] (σ.symm i)
 
 private theorem update_permProf {ι : Type*} (σ : Equiv.Perm (Fin 3)) (x : Fin 3 → ι)
@@ -238,7 +238,7 @@ private theorem update_permProf {ι : Type*} (σ : Equiv.Perm (Fin 3)) (x : Fin 
 
 /-- Exact closed-form evaluator for `initVal G σ` on any 3-player uniform 2-action game
 `G = ⟨fun _ => ι, U⟩`. -/
-private theorem initVal_fin3_twoAct {ι : Type} [Fintype ι] [Nonempty ι]
+theorem initVal_fin3_twoAct {ι : Type} [Fintype ι] [Nonempty ι]
     (a₀ a₁ : ι) (hcov : ∀ a : ι, a = a₀ ∨ a = a₁)
     (U : (Fin 3 → ι) → Fin 3 → ℚ) (σ : Equiv.Perm (Fin 3)) :
     let G : NPlayerGame.{0, 0} 3 ℚ := ⟨fun _ => ι, U⟩
@@ -575,34 +575,34 @@ private theorem suffixInitVal_fin3_twoAct {ι : Type} [Fintype ι] [Nonempty ι]
     simp only [Fin.val_two, show (2 : ℕ) + 1 = 3 from rfl, hSP2, hSP3]; rfl
 
 /-- Enumerate `S_3` as the 6 explicit permutations. -/
-private abbrev perm012 : Equiv.Perm (Fin 3) := 1
-private abbrev perm021 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
-private abbrev perm102 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
-private abbrev perm120 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
-private abbrev perm201 : Equiv.Perm (Fin 3) := Equiv.swap 1 2 * Equiv.swap 0 1
-private abbrev perm210 : Equiv.Perm (Fin 3) := Equiv.swap 0 2
+abbrev perm012 : Equiv.Perm (Fin 3) := 1
+abbrev perm021 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+abbrev perm102 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+abbrev perm120 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+abbrev perm201 : Equiv.Perm (Fin 3) := Equiv.swap 1 2 * Equiv.swap 0 1
+abbrev perm210 : Equiv.Perm (Fin 3) := Equiv.swap 0 2
 
-private theorem permProf_012 {ι : Type*} (a b c : ι) : permProf perm012 a b c = ![a, b, c] := by
+theorem permProf_012 {ι : Type*} (a b c : ι) : permProf perm012 a b c = ![a, b, c] := by
   funext i; fin_cases i <;> rfl
-private theorem permProf_021 {ι : Type*} (a b c : ι) : permProf perm021 a b c = ![a, c, b] := by
+theorem permProf_021 {ι : Type*} (a b c : ι) : permProf perm021 a b c = ![a, c, b] := by
   funext i; fin_cases i <;> rfl
-private theorem permProf_102 {ι : Type*} (a b c : ι) : permProf perm102 a b c = ![b, a, c] := by
+theorem permProf_102 {ι : Type*} (a b c : ι) : permProf perm102 a b c = ![b, a, c] := by
   funext i; fin_cases i <;> rfl
-private theorem permProf_120 {ι : Type*} (a b c : ι) : permProf perm120 a b c = ![c, a, b] := by
+theorem permProf_120 {ι : Type*} (a b c : ι) : permProf perm120 a b c = ![c, a, b] := by
   funext i; fin_cases i <;> rfl
-private theorem permProf_201 {ι : Type*} (a b c : ι) : permProf perm201 a b c = ![b, c, a] := by
+theorem permProf_201 {ι : Type*} (a b c : ι) : permProf perm201 a b c = ![b, c, a] := by
   funext i; fin_cases i <;> rfl
-private theorem permProf_210 {ι : Type*} (a b c : ι) : permProf perm210 a b c = ![c, b, a] := by
+theorem permProf_210 {ι : Type*} (a b c : ι) : permProf perm210 a b c = ![c, b, a] := by
   funext i; fin_cases i <;> rfl
 
-private theorem perm012_ev : perm012 0 = 0 ∧ perm012 1 = 1 ∧ perm012 2 = 2 := by decide
-private theorem perm021_ev : perm021 0 = 0 ∧ perm021 1 = 2 ∧ perm021 2 = 1 := by decide
-private theorem perm102_ev : perm102 0 = 1 ∧ perm102 1 = 0 ∧ perm102 2 = 2 := by decide
-private theorem perm120_ev : perm120 0 = 1 ∧ perm120 1 = 2 ∧ perm120 2 = 0 := by decide
-private theorem perm201_ev : perm201 0 = 2 ∧ perm201 1 = 0 ∧ perm201 2 = 1 := by decide
-private theorem perm210_ev : perm210 0 = 2 ∧ perm210 1 = 1 ∧ perm210 2 = 0 := by decide
+theorem perm012_ev : perm012 0 = 0 ∧ perm012 1 = 1 ∧ perm012 2 = 2 := by decide
+theorem perm021_ev : perm021 0 = 0 ∧ perm021 1 = 2 ∧ perm021 2 = 1 := by decide
+theorem perm102_ev : perm102 0 = 1 ∧ perm102 1 = 0 ∧ perm102 2 = 2 := by decide
+theorem perm120_ev : perm120 0 = 1 ∧ perm120 1 = 2 ∧ perm120 2 = 0 := by decide
+theorem perm201_ev : perm201 0 = 2 ∧ perm201 1 = 0 ∧ perm201 2 = 1 := by decide
+theorem perm210_ev : perm210 0 = 2 ∧ perm210 1 = 1 ∧ perm210 2 = 0 := by decide
 
-private theorem sum_perm_fin3 (f : Equiv.Perm (Fin 3) → ℚ) :
+theorem sum_perm_fin3 (f : Equiv.Perm (Fin 3) → ℚ) :
     ∑ σ : Equiv.Perm (Fin 3), f σ =
       f perm012 + f perm021 + f perm102 + f perm120 + f perm201 + f perm210 := by
   have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 3))) =
@@ -613,7 +613,7 @@ private theorem sum_perm_fin3 (f : Equiv.Perm (Fin 3) → ℚ) :
       Finset.sum_pair (by decide)]
   ring
 
-private theorem forall_perm_fin3 (P : Equiv.Perm (Fin 3) → Prop) :
+theorem forall_perm_fin3 (P : Equiv.Perm (Fin 3) → Prop) :
     (∀ σ : Equiv.Perm (Fin 3), P σ) ↔
       P perm012 ∧ P perm021 ∧ P perm102 ∧ P perm120 ∧ P perm201 ∧ P perm210 := by
   constructor
