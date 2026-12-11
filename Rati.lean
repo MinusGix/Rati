@@ -52,3 +52,4 @@ import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
 import Rati.Counterfactual.RelevantCloth
 import Rati.Counterfactual.Decision
+import Rati.Cartesian.PatternPhysics
