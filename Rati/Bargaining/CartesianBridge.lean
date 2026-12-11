@@ -67,6 +67,21 @@ This module connects `Rati.Bargaining` (`TwoPlayerGame`, `StageGame`, `PreContac
      completely at cost `p * d < g`), whereas **CDT Bob cannot sustain `refuse`**
      (`¬ P.IsCDT (fun _ => false)`), because once Alice didn't blackmail, settling causally
      beats fighting (`-p * g > -p * d`).
+
+6. **§6 Partial Legibility: UDT Collateral Savings vs. CDT Zero Benefit**:
+   * **`cdt_transparency_zero_savings`**: even at 100% transparency, CDT reneges without escrow,
+     so deterring `g - c` always requires external collateral `X_ext > (g - c) / q` and liquidity
+     cost `> r * (g - c) / q`.
+   * **`udt_partialLegibility_cuts_escrow`**: a partially-legible UDT agent (confidence/integrity
+     `ρ ∈ (0, 1]`) backing a bond `X` with external escrow `X_ext = (1 - ρ) * X` achieves the
+     exact same deterrence `q * (ρ * X + X_ext) = q * X` while strictly cutting locked collateral
+     by `ρ * X > 0` and liquidity cost by `r * ρ * X > 0`.
+
+7. **§7 Mixed `q = 0` Self-Refusal (`mixed_q_zero_selfRefusal_beats_pure`)**:
+   * When self-modification has cost `0 < c < g` at `q = 0`, committing to a mixed self-refusal
+     policy collecting with probability `σ = c / g ∈ (0, 1)` still deters Original Alice
+     (`σ * g - c = 0`) while strictly outperforming pure refusal (`0`) for genuine `nat` types
+     (`σ * g = c > 0`).
 -/
 
 namespace Rati.Bargaining
@@ -508,5 +523,70 @@ theorem udt11_bob_deters_unlogged_vs_cdt_caves {g d p : ℚ}
     linarith
 
 end UnloggedPoolUDT
+
+/-! ### §6 Partial Legibility: UDT Collateral Savings vs. CDT Zero Benefit -/
+
+section PartialLegibility
+
+/-- **CDT Gets Zero Collateral Savings From Transparency**:
+Because CDT reneges on self-enforced bonds (`cdt_breaks_selfEnforced_bond`), even 100%
+source-code transparency yields zero self-enforcement (`ρ_eff = 0`). Deterring `g - c` with
+detection rate `q > 0` strictly requires external escrow `X_ext > (g - c) / q`, incurring
+liquidity cost `r * X_ext > r * (g - c) / q` for any liquidity spread `r > 0`. -/
+theorem cdt_transparency_zero_savings {g c q X_ext r : ℚ}
+    (hq : 0 < q) (hr : 0 < r) (hdeter : g - c < q * X_ext) :
+    (g - c) / q < X_ext ∧ r * ((g - c) / q) < r * X_ext := by
+  have h1 : (g - c) / q < X_ext := (div_lt_iff₀ hq).mpr (by linarith)
+  exact ⟨h1, mul_lt_mul_of_pos_left h1 hr⟩
+
+/-- **Partially-Legible UDT Cuts External Escrow & Liquidity Cost**:
+If a UDT agent has legibility/commitment confidence `ρ ∈ (0, 1]` on a self-enforced bond `X > 0`
+(satisfying `g - c < q * X`), backing only the residual fraction with external escrow
+`X_ext := (1 - ρ) * X` achieves the **exact same** total deterrence `q * (ρ * X + X_ext) = q * X`
+while strictly reducing locked external collateral by `ρ * X > 0` and liquidity cost by
+`r * ρ * X > 0` (for any spread `r > 0`). -/
+theorem udt_partialLegibility_cuts_escrow {g c q X ρ r : ℚ}
+    (hX : 0 < X) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (hr : 0 < r) (hdeter : g - c < q * X) :
+    let X_ext := (1 - ρ) * X
+    0 ≤ X_ext ∧
+    g - c < q * (ρ * X + X_ext) ∧
+    X_ext < X ∧
+    r * X_ext < r * X ∧
+    r * X - r * X_ext = r * ρ * X := by
+  intro X_ext
+  have hsum : ρ * X + X_ext = X := by dsimp only [X_ext]; ring
+  have hlt : X_ext < X := by
+    have hpos : 0 < ρ * X := mul_pos hρ0 hX
+    dsimp only [X_ext]
+    linarith
+  refine ⟨mul_nonneg (sub_nonneg.mpr hρ1) (le_of_lt hX), by rw [hsum]; exact hdeter, hlt,
+    mul_lt_mul_of_pos_left hlt hr, ?_⟩
+  dsimp only [X_ext]
+  ring
+
+end PartialLegibility
+
+/-! ### §7 Mixed `q = 0` Self-Refusal (Preserving `c` for Genuine `nat` Types) -/
+
+section MixedZeroEvidenceRefusal
+
+/-- **Mixed `q = 0` Self-Refusal Strictly Beats Pure Refusal When `0 < c < g`**:
+At the zero-evidence horizon (`q = 0`), if self-modification has positive cost `0 < c < g`,
+mindwiped `Alice'` does not need to refuse 100% of unverified windfalls (which drops `nat`
+to `0`). Committing to collect with probability `σ := c / g ∈ (0, 1)`:
+1. Completely deters Original Alice (`σ * g - c = 0`, zero profit from self-modifying).
+2. Strictly outperforms pure refusal for genuine `nat` types (`σ * g = c > 0`). -/
+theorem mixed_q_zero_selfRefusal_beats_pure {g c : ℚ} (hc0 : 0 < c) (hcg : c < g) :
+    let σ := c / g
+    (0 < σ ∧ σ < 1) ∧
+    σ * g - c = 0 ∧
+    0 < σ * g ∧
+    σ * g = c := by
+  intro σ
+  have hg0 : 0 < g := lt_trans hc0 hcg
+  have hmul : σ * g = c := div_mul_cancel₀ c (ne_of_gt hg0)
+  refine ⟨⟨div_pos hc0 hg0, (div_lt_one hg0).mpr hcg⟩, by linarith, by linarith, hmul⟩
+
+end MixedZeroEvidenceRefusal
 
 end Rati.Bargaining
