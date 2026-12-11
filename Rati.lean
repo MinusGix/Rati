@@ -38,6 +38,8 @@ import Rati.Bargaining.ExtensiveContact
 import Rati.Bargaining.ThreatCharacterization
 import Rati.Bargaining.TwoSidedCarried
 import Rati.Bargaining.MixedIESDS
+import Rati.Bargaining.MixedMinimax
+import Rati.Bargaining.ProvenanceBond
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
