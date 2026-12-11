@@ -43,6 +43,7 @@ import Rati.Bargaining.ProvenanceBond
 import Rati.Bargaining.CartesianBridge
 import Rati.Bargaining.NTUContact
 import Rati.Bargaining.NTUToTU
+import Rati.Bargaining.MultiGoodTU
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
