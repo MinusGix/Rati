@@ -55,6 +55,25 @@ conservation theorems — completely `ℝ`-free:
    * **Takeaway**: True carving invariance requires **two conservation laws** simultaneously:
      (1) conservation of moral/utility weight across splits, AND (2) contiguous lineage-conserving
      priority weights (no interleaving an adversary between a split agent's sub-parts).
+
+5. **§5 Mutual Cloning Arms Race (Tullock Rent-Seeking Contest)**:
+   * **`tullock_cloning_nash_equilibrium`**: exact `ℝ`-free Nash equilibrium of mutual cloning
+     `u_A(k_A, k_B) = (k_A / (k_A + k_B)) v - c_A k_A` at `k_A* = c_B v / (c_A + c_B)²`,
+     `k_B* = c_A v / (c_A + c_B)²` (proved purely via `u_A(k_A*, k_B*) - u_A(k_A, k_B*) =
+     c_A (k_A - k_A*)² / (k_A + k_B*) ≥ 0`).
+   * **`tullock_symmetric_burns_half_surplus`**: at equal cloning cost `c`, both sides clone to
+     `v / (4 c)` and still split 50/50 while **burning `v / 2` (50% of total surplus)**!
+   * **`tullock_faster_cloner_wins_share`**: when `c_A < c_B`, Alice captures share
+     `c_B / (c_A + c_B) > 1/2` purely from cheaper cloning.
+
+6. **§6 Bigmind Thresholds & the Core+Swarm Hybrid Loophole**:
+   * **`bigmind_vs_fragmentation_iff`**: staying a unified bigmind (`V_big / 2`) beats
+     fragmenting into `k` small minds (`(k / (k + 1)) * V_small`) **iff**
+     `2 * k * V_small ≤ (k + 1) * V_big` (requiring `V_big ≥ 2 * V_small` against arbitrary `k`).
+   * **`core_plus_swarm_beats_unified`**: with surplus compute `W > W_min`, keeping 1 bigmind
+     core (`W_min`, unlocking `V_big`) plus `m ≥ 1` tiny veto clones captures
+     `((m + 1) / (m + 2)) * V_big > V_big / 2`, bypassing bigmind thresholds completely unless
+     the bargaining rule itself enforces lineage conservation.
 -/
 
 namespace Rati.Bargaining
@@ -504,5 +523,149 @@ theorem lineageContiguous_bos_carvingInvariant :
     norm_num
 
 end BoSCarving
+
+/-! ### §5 Mutual Cloning Arms Race (Tullock Rent-Seeking Contest) -/
+
+section MutualCloningAndBigmind
+
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+
+/-- Net payoff of a player with cloning count `k_self`, opponent count `k_opp`, prize `v`, and
+linear cloning cost `c` under an anonymous veto-splitting rule. -/
+def tullockPay (v c k_self k_opp : R) : R :=
+  (k_self / (k_self + k_opp)) * v - c * k_self
+
+/-- **Mutual Cloning Arms Race — Exact Nash Equilibrium (Zero-Calculus Proof)**:
+For any prize `v > 0` and linear cloning costs `c_A, c_B > 0`:
+`k_A* = c_B * v / (c_A + c_B)²`, `k_B* = c_A * v / (c_A + c_B)²` is a Nash equilibrium over all
+positive cloning levels `k_A, k_B > 0`, via the exact identity
+`tullockPay v c_A k_A* k_B* - tullockPay v c_A k_A k_B* = c_A * (k_A - k_A*)² / (k_A + k_B*)`. -/
+theorem tullock_cloning_nash_equilibrium {v c_A c_B : R}
+    (hv : 0 < v) (hcA : 0 < c_A) (hcB : 0 < c_B) :
+    let kA := c_B * v / (c_A + c_B) ^ 2
+    let kB := c_A * v / (c_A + c_B) ^ 2
+    0 < kA ∧ 0 < kB ∧
+    (∀ k : R, 0 < k → tullockPay v c_A k kB ≤ tullockPay v c_A kA kB) ∧
+    (∀ k : R, 0 < k → tullockPay v c_B k kA ≤ tullockPay v c_B kB kA) := by
+  intro kA kB
+  have hsum_pos : 0 < c_A + c_B := add_pos hcA hcB
+  have hsum_ne : c_A + c_B ≠ 0 := ne_of_gt hsum_pos
+  have hkA_pos : 0 < kA := div_pos (mul_pos hcB hv) (sq_pos_of_pos hsum_pos)
+  have hkB_pos : 0 < kB := div_pos (mul_pos hcA hv) (sq_pos_of_pos hsum_pos)
+  refine ⟨hkA_pos, hkB_pos, ?_, ?_⟩
+  · intro k hk
+    have hden1 : 0 < k + kB := add_pos hk hkB_pos
+    have hden2 : 0 < kA + kB := add_pos hkA_pos hkB_pos
+    have hden1_ne : k + kB ≠ 0 := ne_of_gt hden1
+    have hden2_ne : kA + kB ≠ 0 := ne_of_gt hden2
+    have hdiff :
+        tullockPay v c_A kA kB - tullockPay v c_A k kB =
+          c_A * (k - kA) ^ 2 / (k + kB) := by
+      unfold tullockPay
+      dsimp only [kA, kB] at hden1_ne hden2_ne ⊢
+      field_simp [hsum_ne, hden1_ne, hden2_ne]
+      ring
+    have hnonneg : 0 ≤ c_A * (k - kA) ^ 2 / (k + kB) :=
+      div_nonneg (mul_nonneg (le_of_lt hcA) (sq_nonneg _)) (le_of_lt hden1)
+    linarith
+  · intro k hk
+    have hden1 : 0 < k + kA := add_pos hk hkA_pos
+    have hden2 : 0 < kB + kA := add_pos hkB_pos hkA_pos
+    have hden1_ne : k + kA ≠ 0 := ne_of_gt hden1
+    have hden2_ne : kB + kA ≠ 0 := ne_of_gt hden2
+    have hdiff :
+        tullockPay v c_B kB kA - tullockPay v c_B k kA =
+          c_B * (k - kB) ^ 2 / (k + kA) := by
+      unfold tullockPay
+      dsimp only [kA, kB] at hden1_ne hden2_ne ⊢
+      field_simp [hsum_ne, hden1_ne, hden2_ne]
+      ring
+    have hnonneg : 0 ≤ c_B * (k - kB) ^ 2 / (k + kA) :=
+      div_nonneg (mul_nonneg (le_of_lt hcB) (sq_nonneg _)) (le_of_lt hden1)
+    linarith
+
+/-- **Symmetric Cloning Arms Race Burns 50% of Total Surplus**:
+When `c_A = c_B = c > 0`, both sides clone to `k* = v / (4 c)`, still split the prize 50/50,
+each net only `v / 4`, and waste `c * k* + c * k* = v / 2` (half of total surplus!) on
+unproductive Sybil clones. -/
+theorem tullock_symmetric_burns_half_surplus {v c : R} (hv : 0 < v) (hc : 0 < c) :
+    let k := c * v / (c + c) ^ 2
+    k = v / (4 * c) ∧
+    c * k + c * k = v / 2 ∧
+    tullockPay v c k k = v / 4 := by
+  intro k
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  have hv_ne : v ≠ 0 := ne_of_gt hv
+  have hk_eq : k = v / (4 * c) := by
+    dsimp only [k]
+    field_simp [hc_ne]
+    ring
+  have hburn : c * k + c * k = v / 2 := by
+    rw [hk_eq]; field_simp [hc_ne]; ring
+  have hpay : tullockPay v c k k = v / 4 := by
+    unfold tullockPay
+    rw [hk_eq]
+    have h2 : v / (4 * c) + v / (4 * c) = v / (2 * c) := by field_simp [hc_ne]; ring
+    rw [h2]
+    field_simp [hc_ne, hv_ne]
+    ring
+  exact ⟨hk_eq, hburn, hpay⟩
+
+/-- **Asymmetric Cloning Speed Captures Extra Share**:
+When `0 < c_A < c_B`, Alice's equilibrium clone share `k_A* / (k_A* + k_B*) = c_B / (c_A + c_B)`
+strictly exceeds `1 / 2` purely from faster/cheaper cloning. -/
+theorem tullock_faster_cloner_wins_share {v c_A c_B : R}
+    (hv : 0 < v) (hcA : 0 < c_A) (hfast : c_A < c_B) :
+    let kA := c_B * v / (c_A + c_B) ^ 2
+    let kB := c_A * v / (c_A + c_B) ^ 2
+    kA / (kA + kB) = c_B / (c_A + c_B) ∧
+    (1 : R) / 2 < kA / (kA + kB) := by
+  intro kA kB
+  have hcB : 0 < c_B := lt_trans hcA hfast
+  have hsum_pos : 0 < c_A + c_B := add_pos hcA hcB
+  have hsum_ne : c_A + c_B ≠ 0 := ne_of_gt hsum_pos
+  have hv_ne : v ≠ 0 := ne_of_gt hv
+  have hshare : kA / (kA + kB) = c_B / (c_A + c_B) := by
+    dsimp only [kA, kB]
+    have hadd : c_B * v / (c_A + c_B) ^ 2 + c_A * v / (c_A + c_B) ^ 2 = v / (c_A + c_B) := by
+      field_simp [hsum_ne]; ring
+    rw [hadd]
+    field_simp [hsum_ne, hv_ne]
+  refine ⟨hshare, ?_⟩
+  rw [hshare, div_lt_div_iff₀ (by norm_num : (0 : R) < 2) hsum_pos]
+  linarith
+
+/-! ### §6 Bigmind Thresholds & the Core+Swarm Hybrid Loophole -/
+
+/-- **Bigmind vs. Fragmentation Threshold (`↔`)**:
+Under anonymous veto-splitting (`k ≥ 1` small clones yielding surplus `V_small` vs. staying a
+unified bigmind yielding surplus `V_big`), staying unified (`V_big / 2`) beats fragmenting
+into `k` small minds (`(k / (k + 1)) * V_small`) **if and only if**
+`2 * k * V_small ≤ (k + 1) * V_big`.
+In particular, resisting arbitrary fragmentation (`∀ k ≥ 1`) requires `2 * V_small ≤ V_big`
+(at least 2× surplus from cognitive coherence!). -/
+theorem bigmind_vs_fragmentation_iff {V_big V_small : R} {k : ℕ} :
+    ((k : R) / ((k : R) + 1)) * V_small ≤ V_big / 2 ↔
+      2 * (k : R) * V_small ≤ ((k : R) + 1) * V_big := by
+  have hk1 : (0 : R) < (k : R) + 1 := by positivity
+  rw [div_mul_eq_mul_div, div_le_div_iff₀ hk1 (by norm_num : (0 : R) < 2)]
+  constructor <;> intro h <;> linarith
+
+/-- **Core-Bigmind + Sybil-Swarm Hybrid Loophole**:
+If an agent has surplus compute above the bigmind threshold (`W > W_min`) allowing **1 bigmind
+core** (unlocking the full `V_big > 0`) plus `m ≥ 1` tiny veto clones, then under anonymous
+veto-splitting the hybrid lineage (`m + 1` seats against Bob's `1`) strictly beats staying
+unified (`((m + 1) / (m + 2)) * V_big > V_big / 2`), showing bigmind thresholds alone cannot
+prevent Sybil splitting whenever `W > W_min`. -/
+theorem core_plus_swarm_beats_unified {V_big : R} (hV : 0 < V_big) {m : ℕ} (hm : 1 ≤ m) :
+    V_big / 2 < (((m : R) + 1) / ((m : R) + 2)) * V_big := by
+  have hm1 : (1 : R) ≤ (m : R) := by exact_mod_cast hm
+  have hden : (0 : R) < (m : R) + 2 := by linarith
+  rw [div_mul_eq_mul_div, div_lt_div_iff₀ (by norm_num : (0 : R) < 2) hden]
+  have hdiff : 2 * (((m : R) + 1) * V_big) - V_big * ((m : R) + 2) = (m : R) * V_big := by ring
+  have hpos : 0 < (m : R) * V_big := mul_pos (by linarith) hV
+  linarith
+
+end MutualCloningAndBigmind
 
 end Rati.Bargaining
