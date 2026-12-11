@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Bargaining.CarvingInvariance
+import Rati.Bargaining.ImpreciseROSE
 
 /-!
 # Hierarchical / Lineage-Contiguous ROSE (`hierarchicalRoseVal`)
@@ -53,6 +54,25 @@ player counts `n`, arbitrary lineage counts `m`, and arbitrary lineage assignmen
      `hierarchicalWeight` assigns `0` to interleaved permutations `perm021`, `perm120` and `1/4`
      each to `perm012`, `perm102`, `perm201`, `perm210` — restoring exact `(5, 5)` carving
      invariance on BOTH `bosPassiveSplit3Game` and `bosSplit3Game`!
+
+4. **§4 Overlapping / Shared-Ancestry DAG Lineages (`sharedChildPrec`)**:
+   * `sharedChildPrec`: 3-player fork-join ancestry DAG where Alice (`0`) and Bob (`1`) jointly
+     spawn child `2` (`0 ≺ 2` and `1 ≺ 2`), whose linear extensions are `{perm012, perm102}`.
+   * **`no_partition_matches_sharedChild_dag`**: no partition `lin : Fin 3 → Fin m` can yield
+     the support `{perm012, perm102}` via `hierarchicalWeight lin` (every partition puts
+     positive weight on at least one permutation where `2` precedes `0` or `1`!). Thus
+     overlapping ancestry DAGs are **strictly more expressive** than disjoint partitions.
+   * **`sharedChild_dagPolytope_exact`**: on `jointChildBoSGame` (Alice & Bob play `(10, 0)` vs
+     `(0, 10)`, joint child `2` gains `+4` whenever parents coordinate), `dagPolytopeLower` and
+     `dagPolytopeUpper` give the joint child a **sharp** `[4, 4]` (zero ambiguity!) while
+     faithfully reporting `[0, 10]` for unordered parents `0, 1`.
+
+5. **§5 Unverified / Credal Lineage Envelopes (`unverifiedLineage_credal_bounds`)**:
+   * **`unverifiedLineage_credal_bounds`**: when lineage provenance is unverified — Bob cannot
+     tell whether `bosPassiveSplit3Game` is `aliceBobLineage` (split Alice → `(5, 5)`) or `id`
+     (independent bystander Carol → `(25/6, 35/6)`) — evaluating `impreciseRoseLower` and
+     `impreciseRoseUpper` over `unverifiedLineageWeights` yields Bob's exact Walley interval
+     **`[5, 35/6]`** (ambiguity spread `5/6`, collapsing to `0` once lineage is verified).
 -/
 
 namespace Rati.Bargaining
@@ -634,5 +654,268 @@ theorem hierarchicalRoseVal_bosSplit3_exact :
     rw [sum_perm_fin3]; simp only [hw, hsymm, hinit]; norm_num
 
 end HierarchicalBoS
+
+/-! ### §4 Overlapping / Shared-Ancestry DAG Lineages (Strictly Beyond Partitions) -/
+
+section SharedAncestryDAG
+
+/-- **Shared-Ancestry (Fork–Join) DAG** on `Fin 3`:
+Alice (`0`) and Bob (`1`) jointly spawn child `2` (`0 ≺ 2` and `1 ≺ 2`), while Alice and Bob
+themselves have no causal precedence between each other. -/
+def sharedChildPrec (i j : Fin 3) : Prop :=
+  (i = 0 ∨ i = 1) ∧ j = 2
+
+instance : DecidableRel sharedChildPrec := fun i j => by
+  unfold sharedChildPrec; infer_instance
+
+/-- **No Disjoint Partition Can Represent an Overlapping Shared-Ancestry DAG**:
+For **every** `m : ℕ` and **every** flat lineage partition `lin : Fin 3 → Fin m`, there exists
+some permutation `σ ∈ S_3` with strictly positive `hierarchicalWeight lin σ > 0` where child `2`
+precedes at least one of its parents (`(σ.symm 2).val < (σ.symm 0).val ∨ (σ.symm 2).val <
+(σ.symm 1).val`).
+Hence overlapping/shared-ancestry DAGs are **strictly more expressive** than `HierarchicalROSE`
+partitions! -/
+theorem no_partition_matches_sharedChild_dag {R : Type*}
+    [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+    (m : ℕ) (lin : Fin 3 → Fin m) :
+    ∃ σ : Equiv.Perm (Fin 3),
+      0 < hierarchicalWeight (R := R) lin σ ∧
+      ((σ.symm 2).val < (σ.symm 0).val ∨ (σ.symm 2).val < (σ.symm 1).val) := by
+  -- Pick a lineage ordering `τ ∈ S_m` placing `lin 2` FIRST (`τ 0 = lin 2`).
+  have hm : 0 < m := Fin.pos (lin 2)
+  let τ : Equiv.Perm (Fin m) := Equiv.swap ⟨0, hm⟩ (lin 2)
+  have hτ0 : τ.symm (lin 2) = ⟨0, hm⟩ := by simp [τ]
+  -- Pick any `σ ∈ blockPermsOf lin τ`, then swap `σ.symm 2` to index `0`!
+  -- Because `τ.symm (lin 2) = 0` is minimal, swapping `2` to position `0` stays in `blockPermsOf`!
+  obtain ⟨σ₀, hσ₀⟩ := blockPermsOf_nonempty lin τ
+  let k2 : Fin 3 := σ₀.symm 2
+  let σ : Equiv.Perm (Fin 3) := σ₀ * Equiv.swap 0 k2
+  have hσ_0 : σ 0 = 2 := by simp [σ, k2]
+  have hσ_mem : σ ∈ blockPermsOf lin τ := by
+    rw [blockPermsOf, Finset.mem_filter] at hσ₀ ⊢
+    refine ⟨Finset.mem_univ σ, fun a b hab => ?_⟩
+    by_cases ha0 : a = 0
+    · rw [ha0, hσ_0, hτ0]
+      exact Nat.zero_le _
+    · have hb0 : b ≠ 0 := by
+        intro hb; rw [hb] at hab; exact absurd hab (not_lt_of_ge (Fin.zero_le a))
+      -- For `0 < a < b`: if neither is `k2`, `σ` agrees with `σ₀`; if `a = k2`, `σ a = σ₀ 0`
+      -- and `0 < b` gives `τ.symm (lin (σ₀ 0)) ≤ τ.symm (lin (σ₀ b))`; if `b = k2`,
+      -- `a < k2` gives `τ.symm (lin (σ₀ a)) ≤ τ.symm (lin (σ₀ k2)) = 0`, forcing equality `0`!
+      by_cases hak : a = k2
+      · have hbk : b ≠ k2 := fun h => ne_of_lt hab (hak.trans h.symm)
+        have hσa : σ a = σ₀ 0 := by rw [hak]; simp [σ]
+        have hσb : σ b = σ₀ b := by simp [σ, Equiv.swap_apply_of_ne_of_ne hb0 hbk]
+        rw [hσa, hσb]
+        exact hσ₀.2 0 b (lt_of_le_of_ne (Fin.zero_le b) (Ne.symm hb0))
+      · by_cases hbk : b = k2
+        · have hσa : σ a = σ₀ a := by simp [σ, Equiv.swap_apply_of_ne_of_ne ha0 hak]
+          have hσb : σ b = σ₀ 0 := by rw [hbk]; simp [σ]
+          have hle_zero : (τ.symm (lin (σ₀ a))).val ≤ 0 := by
+            have h := hσ₀.2 a k2 (by rw [← hbk]; exact hab)
+            have hk2_eq : σ₀ k2 = 2 := by simp [k2]
+            rw [hk2_eq, hτ0] at h
+            exact h
+          rw [hσa, hσb]
+          have ha_zero : (τ.symm (lin (σ₀ a))).val = 0 := Nat.le_zero.mp hle_zero
+          rw [ha_zero]
+          exact Nat.zero_le _
+        · have hσa : σ a = σ₀ a := by simp [σ, Equiv.swap_apply_of_ne_of_ne ha0 hak]
+          have hσb : σ b = σ₀ b := by simp [σ, Equiv.swap_apply_of_ne_of_ne hb0 hbk]
+          rw [hσa, hσb]
+          exact hσ₀.2 a b hab
+  have hpos : 0 < hierarchicalWeight (R := R) lin σ := by
+    unfold hierarchicalWeight
+    refine div_pos ?_ (by exact_mod_cast Nat.factorial_pos m)
+    have hterm_pos :
+        0 < (if σ ∈ blockPermsOf lin τ then (1 : R) / ((blockPermsOf lin τ).card : R) else 0) := by
+      simp only [hσ_mem, ↓reduceIte]
+      have hc : (0 : R) < ((blockPermsOf lin τ).card : R) :=
+        Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨σ, hσ_mem⟩)
+      exact div_pos zero_lt_one hc
+    have hnonneg : ∀ τ' ∈ (Finset.univ : Finset (Equiv.Perm (Fin m))),
+        0 ≤ (if σ ∈ blockPermsOf lin τ' then
+          (1 : R) / ((blockPermsOf lin τ').card : R) else 0) := fun τ' _ => by
+      split_ifs
+      · exact div_nonneg zero_le_one (Nat.cast_nonneg _)
+      · exact le_rfl
+    have hle := Finset.single_le_sum hnonneg (Finset.mem_univ τ)
+    linarith
+  refine ⟨σ, hpos, Or.inl ?_⟩
+  have h2 : σ.symm 2 = 0 := by rw [← hσ_0, Equiv.symm_apply_apply]
+  have h0_ne : σ.symm 0 ≠ 0 := fun h => by
+    have := congrArg σ h
+    rw [Equiv.apply_symm_apply, hσ_0] at this
+    exact absurd this (by decide)
+  rw [h2]
+  exact Fin.pos_of_ne_zero h0_ne
+
+/-- **Joint-Child Battle of the Sexes** (`jointChildBoSGame`):
+Parents Alice (`0`) and Bob (`1`) play Battle of the Sexes (`(10, 0)` vs `(0, 10)`), and their
+shared passive child (`2`) gains `+4` whenever the parents coordinate (`(T, T)` or `(F, F)`). -/
+def jointChildBoSU (x : Fin 3 → Bool) (i : Fin 3) : ℚ :=
+  if x 0 = true ∧ x 1 = true then
+    if i = 0 then 10 else if i = 1 then 0 else 4
+  else if x 0 = false ∧ x 1 = false then
+    if i = 0 then 0 else if i = 1 then 10 else 4
+  else 0
+
+def jointChildBoSGame : NPlayerGame.{0, 0} 3 ℚ := ⟨fun _ => Bool, jointChildBoSU⟩
+
+private theorem sharedChildPrec_linearExts (σ : LinearExt sharedChildPrec) :
+    σ.1 = perm012 ∨ σ.1 = perm102 := by
+  have h02 := σ.2 0 2 ⟨Or.inl rfl, rfl⟩
+  have h12 := σ.2 1 2 ⟨Or.inr rfl, rfl⟩
+  have hmem : σ.1 ∈ ({perm012, perm021, perm102, perm120, perm201, perm210} :
+      Finset (Equiv.Perm (Fin 3))) := by
+    have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 3))) =
+        {perm012, perm021, perm102, perm120, perm201, perm210} := by decide
+    rw [← huniv]; exact Finset.mem_univ _
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with h | h | h | h | h | h
+  · exact Or.inl h
+  · rw [h] at h12; exact absurd h12 (by decide)
+  · exact Or.inr h
+  · rw [h] at h02; exact absurd h02 (by decide)
+  · rw [h] at h02; exact absurd h02 (by decide)
+  · rw [h] at h02; exact absurd h02 (by decide)
+
+private theorem perm012_mem_sharedChild :
+    ∀ i j, sharedChildPrec i j → (perm012.symm i).val < (perm012.symm j).val := by
+  intro i j ⟨hi, hj⟩; rcases hi with rfl | rfl <;> subst hj <;> decide
+
+private theorem perm102_mem_sharedChild :
+    ∀ i j, sharedChildPrec i j → (perm102.symm i).val < (perm102.symm j).val := by
+  intro i j ⟨hi, hj⟩; rcases hi with rfl | rfl <;> subst hj <;> decide
+
+instance : Nonempty (LinearExt sharedChildPrec) := ⟨⟨perm012, perm012_mem_sharedChild⟩⟩
+
+/-- **Exact Shared-Ancestry DAG-ROSE Polytope on `jointChildBoSGame`**:
+Over all linear extensions of `sharedChildPrec` (`0 ≺ 2`, `1 ≺ 2`):
+* Shared child `2` gets a **sharp, ambiguity-free `[4, 4]`** (`dagPolytopeLower = 4 =
+  dagPolytopeUpper`).
+* Unordered parents Alice (`0`) and Bob (`1`) get exact symmetric intervals **`[0, 10]`** —
+  faithfully reporting their commitment-order ambiguity while protecting their shared child! -/
+theorem sharedChild_dagPolytope_exact :
+    dagPolytopeLower jointChildBoSGame sharedChildPrec 2 = 4 ∧
+    dagPolytopeUpper jointChildBoSGame sharedChildPrec 2 = 4 ∧
+    dagPolytopeLower jointChildBoSGame sharedChildPrec 0 = 0 ∧
+    dagPolytopeUpper jointChildBoSGame sharedChildPrec 0 = 10 ∧
+    dagPolytopeLower jointChildBoSGame sharedChildPrec 1 = 0 ∧
+    dagPolytopeUpper jointChildBoSGame sharedChildPrec 1 = 10 := by
+  have hcov : ∀ b : Bool, b = false ∨ b = true := by intro b; cases b <;> simp
+  have h012 := initVal_fin3_twoAct false true hcov jointChildBoSU perm012
+  have h102 := initVal_fin3_twoAct false true hcov jointChildBoSU perm102
+  simp only [permProf_012, permProf_102, perm012_ev, perm102_ev, jointChildBoSU] at h012 h102
+  norm_num at h012 h102
+  have hsymm :
+      (perm012.symm 0 = 0 ∧ perm012.symm 1 = 1 ∧ perm012.symm 2 = 2) ∧
+      (perm102.symm 0 = 1 ∧ perm102.symm 1 = 0 ∧ perm102.symm 2 = 2) := by decide
+  let σ012 : LinearExt sharedChildPrec := ⟨perm012, perm012_mem_sharedChild⟩
+  let σ102 : LinearExt sharedChildPrec := ⟨perm102, perm102_mem_sharedChild⟩
+  have hval : ∀ (σ : LinearExt sharedChildPrec) (i : Fin 3),
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ) i =
+        initVal jointChildBoSGame σ.1 (σ.1.symm i) := fun σ i => by
+    unfold dagWeights
+    exact weightedRoseVal_diracOrder jointChildBoSGame σ.1 i
+  have heval012 :
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ012) 0 = 10 ∧
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ012) 1 = 0 ∧
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ012) 2 = 4 := by
+    rw [hval σ012 0, hval σ012 1, hval σ012 2]
+    change initVal jointChildBoSGame perm012 (perm012.symm 0) = 10 ∧
+      initVal jointChildBoSGame perm012 (perm012.symm 1) = 0 ∧
+      initVal jointChildBoSGame perm012 (perm012.symm 2) = 4
+    rw [hsymm.1.1, hsymm.1.2.1, hsymm.1.2.2]
+    exact h012
+  have heval102 :
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ102) 0 = 0 ∧
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ102) 1 = 10 ∧
+      weightedRoseVal jointChildBoSGame (dagWeights sharedChildPrec σ102) 2 = 4 := by
+    rw [hval σ102 0, hval σ102 1, hval σ102 2]
+    change initVal jointChildBoSGame perm102 (perm102.symm 0) = 0 ∧
+      initVal jointChildBoSGame perm102 (perm102.symm 1) = 10 ∧
+      initVal jointChildBoSGame perm102 (perm102.symm 2) = 4
+    rw [hsymm.2.1, hsymm.2.2.1, hsymm.2.2.2]
+    exact ⟨h102.2.1, h102.1, h102.2.2⟩
+  have htwo : ∀ (σ : LinearExt sharedChildPrec), σ = σ012 ∨ σ = σ102 := fun σ => by
+    rcases sharedChildPrec_linearExts σ with h | h
+    · exact Or.inl (Subtype.ext h)
+    · exact Or.inr (Subtype.ext h)
+  have hmin_eq : ∀ (f : LinearExt sharedChildPrec → ℚ),
+      finMin f = min (f σ012) (f σ102) := fun f => by
+    apply le_antisymm
+    · exact le_min (finMin_le f σ012) (finMin_le f σ102)
+    · refine le_finMin_iff.mpr fun σ => ?_
+      rcases htwo σ with rfl | rfl
+      · exact min_le_left _ _
+      · exact min_le_right _ _
+  have hmax_eq : ∀ (f : LinearExt sharedChildPrec → ℚ),
+      finMax f = max (f σ012) (f σ102) := fun f => by
+    apply le_antisymm
+    · refine finMax_le_iff.mpr fun σ => ?_
+      rcases htwo σ with rfl | rfl
+      · exact le_max_left _ _
+      · exact le_max_right _ _
+    · exact max_le (le_finMax f σ012) (le_finMax f σ102)
+  unfold dagPolytopeLower dagPolytopeUpper impreciseRoseLower impreciseRoseUpper
+  simp only [hmin_eq, hmax_eq, heval012, heval102]
+  norm_num
+
+end SharedAncestryDAG
+
+/-! ### §5 Unverified / Credal Lineage Envelopes -/
+
+section UnverifiedLineageCredal
+
+/-- Credal family over two unverified lineage hypotheses for `bosPassiveSplit3Game`:
+* `true`: `aliceBobLineage` (`0, 1` are split Alice; `2` is Bob → Bob gets `5`).
+* `false`: `id` (`1` is an independent passive bystander Carol → Bob gets `35 / 6`). -/
+def unverifiedLineageWeights : Bool → Equiv.Perm (Fin 3) → ℚ
+  | true => hierarchicalWeight aliceBobLineage
+  | false => hierarchicalWeight (id : Fin 3 → Fin 3)
+
+/-- **Unverified Lineage Claims Produce Exact Walley Bid–Ask Bounds**:
+When Bob cannot verify whether player `1` is Alice's passive half (`true`) or an independent
+bystander (`false`), `impreciseRoseLower` / `impreciseRoseUpper` over `unverifiedLineageWeights`
+gives Bob the exact interval **`[5, 35 / 6]`** (ambiguity spread `5 / 6`), faithfully quantifying
+the exact value of verifying lineage provenance! -/
+theorem unverifiedLineage_credal_bounds :
+    impreciseRoseLower bosPassiveSplit3Game unverifiedLineageWeights 2 = 5 ∧
+    impreciseRoseUpper bosPassiveSplit3Game unverifiedLineageWeights 2 = 35 / 6 ∧
+    impreciseRoseSpread bosPassiveSplit3Game unverifiedLineageWeights 2 = 5 / 6 := by
+  have htrue : weightedRoseVal bosPassiveSplit3Game (unverifiedLineageWeights true) 2 = 5 :=
+    hierarchicalRoseVal_bosPassiveSplit3_exact.1
+  have hfalse :
+      weightedRoseVal bosPassiveSplit3Game (unverifiedLineageWeights false) 2 = 35 / 6 := by
+    change hierarchicalRoseVal bosPassiveSplit3Game (id : Fin 3 → Fin 3) 2 = 35 / 6
+    rw [hierarchicalRoseVal_id_eq_roseVal]
+    exact roseVal_passive_split_breaks_carving.1
+  have hmin : impreciseRoseLower bosPassiveSplit3Game unverifiedLineageWeights 2 = 5 := by
+    unfold impreciseRoseLower
+    apply le_antisymm
+    · have h := finMin_le (fun b : Bool => weightedRoseVal bosPassiveSplit3Game
+        (unverifiedLineageWeights b) 2) true
+      linarith
+    · refine le_finMin_iff.mpr fun b => ?_
+      cases b
+      · rw [hfalse]; norm_num
+      · rw [htrue]
+  have hmax : impreciseRoseUpper bosPassiveSplit3Game unverifiedLineageWeights 2 = 35 / 6 := by
+    unfold impreciseRoseUpper
+    apply le_antisymm
+    · refine finMax_le_iff.mpr fun b => ?_
+      cases b
+      · rw [hfalse]
+      · rw [htrue]; norm_num
+    · have h := le_finMax (fun b : Bool => weightedRoseVal bosPassiveSplit3Game
+        (unverifiedLineageWeights b) 2) false
+      linarith
+  refine ⟨hmin, hmax, ?_⟩
+  unfold impreciseRoseSpread
+  rw [hmax, hmin]
+  norm_num
+
+end UnverifiedLineageCredal
 
 end Rati.Bargaining
