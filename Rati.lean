@@ -40,6 +40,7 @@ import Rati.Bargaining.TwoSidedCarried
 import Rati.Bargaining.MixedIESDS
 import Rati.Bargaining.MixedMinimax
 import Rati.Bargaining.ProvenanceBond
+import Rati.Bargaining.CartesianBridge
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
