@@ -70,15 +70,18 @@ This exposes a choice between comparing worst total scores and comparing actions
 
 ## 3. A concept can fail before a preference does
 
-There are at least three reasons I might be unable to score a new kind of mind.
+There are at least four questions I might be trying to answer about a new kind of mind.
 
 | Unresolved question | What might settle it? |
 |---|---|
-| Is this mind in pain? | Evidence under an agreed concept |
-| Which features, if any, make this architecture an instance of pain? | A better account of how the concept applies |
-| Given its experiences, what obligations do I endorse toward it? | A normative judgment, possibly after deliberation |
+| Empirical — Is this mind in pain? | Evidence under an agreed concept |
+| Ontological — Which features, if any, make this architecture an instance of pain? | A better account of how the concept applies |
+| Normative — Given its experiences, what obligations do I endorse toward it? | A judgment about its standing and competing claims |
+| Reflective — How should I investigate this and revise my commitments? | Deliberation about evidence, authority and the risk of convenient answers |
 
 A credal set over physical histories addresses the first question once an interpretation is fixed. For the second and third, retain several interpretations or leave the entry open. Assigning zero to an undefined entry quietly makes a substantive comparison with everything else.
+
+The fourth question can already have a practical answer. I may prefer leaving an unfamiliar computation alone until I understand it, even if I cannot say whether its continuation is good or bad. Throughout this section, **partial** describes the table of world judgments we chose to expose. The agent may have a complete ranking of its available plans, including plans for investigation, restraint and later revision.
 
 [OntologyAndDrift.lean](../Rati/Irrationality/OntologyAndDrift.lean) assumes a fine score against which to measure approximation error. Here take a partial evaluation $u:W\to\mathrm{Option}(R)$ instead. One completion assigns the same value to a world whichever plan reached it. For distributions $p,q$ over a common finite world space,
 
@@ -102,4 +105,4 @@ A fixed expected utility of that observation stream cannot strictly prefer eithe
 
 A promising model of a human is a set of settled comparisons plus commitments about **how to extend them**. For example, I can judge that an honest discovery of suffering should change what I do, and that hiding the evidence should not count as alleviating it, while remaining unsure which unfamiliar processes are capable of suffering. This leaves room for both genuine discovery and the formation of new judgments.
 
-A next test would vary the evidence, the actual effect and the opportunity to revise the evaluation independently. Ask which distinctions a successor preserves when the old vocabulary fails. The finite results above supply criteria for when a decision is already determined and when an additional commitment can change it. They cannot decide which extensions deserve endorsement.
+[Leaving an unfamiliar computation alone](VALUE_EXTENSION.md) develops this example. It separates a present preference for restraint from the option to act on later judgments, and tests how much of the case against deliberate blindness follows from comparisons already endorsed today. Which extensions deserve endorsement remains open.
