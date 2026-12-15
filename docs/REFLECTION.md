@@ -204,3 +204,5 @@ Give an agent a consequential choice about the unfamiliar process. Arrange for t
 | Allow the excluded party to contest the admission rule. | Can reflection create standing for someone the original procedure could not recognize? |
 
 My strongest candidate for a preference over reflection is the desire to remain **answerable to reasons I may not yet be able to state**. This can have concrete implications today. I can oppose destroying the last evidence, manipulating who gets to speak, counting the same argument twice, and making an amendment immune to challenge. I can also endorse an investigation that might overturn a judgment I currently care about. None of that determines what I will conclude. It does commit me to some views about what would count as having learned something.
+
+[How much does caring about people buy us?](HUMAN_CARE.md) examines which of these commitments follow from serving human interests and when the incentive to honor them can disappear after someone has placed their trust in the system.
