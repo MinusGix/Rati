@@ -19,6 +19,14 @@ This folder formalizes a game-theoretic / bargaining-theoretic approach to **log
    - **Real Counterlogical Mugging (`cm_sever_mathFact_enables_trade`, `cm_trade_not_nonProductive`, `cm_paying_maximizes_surplus`)**: models Counterlogical Mugging accurately as a positive-sum cross-branch trade `(-100, +10000)` linked by `sharedAlgCloth` (strictly *outside* `IsNonProductive`!), where paying maximizes surplus (`+9900 > 0`).
    - **Targeted Endogenous Cloth Sabotage Breaks ROSE (`sabotage_is_pointwise_destructive`, `sabotage_breaks_rose2`)**: proves that wiring a surgical clash `{wSab, wFallback}` inside `RelCloth` (pointwise destructive everywhere, leaving `maxSurplus = 20` unchanged!) strictly shifts 2-player ROSE from **`(8, 12)` to `(9, 11)`**—separating blanket `addPerturb` threat-resistance from surgical cloth sabotage!
 
+6. [Memory.lean](./Memory.lean) and [SharedPremise.lean](./SharedPremise.lean) connect the directed dependency model to [decision memory](../../docs/DECISION_MEMORY.md). They characterize indistinguishable single-wire cuts and prove sharp storage bounds for support questions after a shared premise is restored.
+
+7. [PaidObservation.lean](./PaidObservation.lean) solves the storage and sensing tradeoff for exact support queries. [Parity.lean](./Parity.lean) proves which one-bit code is optimal when the expensive wire is identified after storage.
+
+8. [Protection.lean](./Protection.lean) optimizes investment in sensors and proves how an optimal code reveals the protected set. [LayoutMemory.lean](./LayoutMemory.lean) counts information in visible installations and proves the exact tradeoff between record size and subsequent readings for fixed layouts.
+
+9. [TraceMemory.lean](./TraceMemory.lean) allows physical evidence about the installation to decay. It gives exact costs for a binary switch and for purchasing reports from fallible components. See the [trace experiments](../../docs/PHYSICAL_TRACES.md).
+
 ## Documented Open Directions & Known Weak Spots
 
 1. **Directed Dependencies & Relevant Blast Radius** — *Implemented in `RelevantCloth.lean`!*
@@ -38,5 +46,5 @@ This folder formalizes a game-theoretic / bargaining-theoretic approach to **log
 ## Build
 
 ```bash
-lake build Rati.Counterfactual.Cloth Rati.Counterfactual.Bargaining Rati.Counterfactual.Examples Rati.Counterfactual.RelevantCloth
+lake build Rati.Counterfactual.Cloth Rati.Counterfactual.Bargaining Rati.Counterfactual.Examples Rati.Counterfactual.RelevantCloth Rati.Counterfactual.TraceMemory
 ```

@@ -280,7 +280,10 @@ Rati/Cartesian/
   Structure.lean         -- Branch A/B (Done, 751 lines): Rectangular *-autonomous structure theorem, Exact Obs(C) ↔ lossless updating
                          --                               iff + 5-row coarse-world counterexample, parametric collider-bias &
                          --                               retrocausal exploitation, 2-player tensor duality, Wei Dai 2TDT-1CDT paradox
-  InfraBayesian.lean     -- Branch C (Tracked): Finite sa-measures, InfraDist, Maximin, Dynamic Consistency, Nirvana Trick
+  InfraBayesian.lean     -- Branch C (Done, ~1,500 lines): Finite sa-measures, InfraDist, Walley Bid-Ask bridge,
+                         --                                  3-way dynamic consistency hierarchy (Credal ⊊ Sub-Prob ⊊ sa-Measures),
+                         --                                  InfraFrame & Chu duality, Knightian randomization, Causal Nirvana Trick,
+                         --                                  4 Dilemma instantiations, & Zero-Error Transparent Newcomb phase collapse
   OpenMinded.lean        -- Branch D (Tracked): Partial-updatelessness lattice, Lizard World, Iterated CM, Branch Bargaining
   ModalBridge.lean       -- Branch E (Tracked): Connecting Chu(W) to Rati.Modal & Rati.LogicalInduction
   BoundedUDT2.lean       -- Branch F (Tracked): Intensional/timed frames, Unintentional Simulation, UDT 2 self-modification
@@ -290,13 +293,25 @@ Rati/Cartesian/
 
 ---
 
+### C. Two New Structural Discoveries from Branch C (`Rati/Cartesian/InfraBayesian.lean`)
+
+1. **Strict 3-Way Dynamic Consistency Hierarchy (`Plain Credal ⊊ Sub-Probability ⊊ Affine sa-Measures`)**:
+   - On the 3-world credal set `coinCredal` ($\mu_1 = (1/2, 0, 1/2)$, $\mu_2 = (0, 1/4, 3/4)$) conditioning on Heads $\{H_1, H_2\}$:
+     - **Plain credal Bayes updating** (per-measure renormalization) reverses strict preferences even at zero off-event payoff (`betB 0 ≻ betA 0` ex-ante $1/4 > 1/6$, reversed to $2/3 > 1/2$, `credal_bayes_reverses_preference`).
+     - **Global-normalized sub-probability updating** ($b = 0$) fixes $u(T) = 0$, **yet still reverses strict preferences** as soon as off-event utility is nonzero (`betA 1 ≻ betB 1` ex-ante $5/6 > 3/4$, reversed to $1/2 > 1/3$, `subprob_reverses_preference_nonzero_off`).
+     - **Affine `sa`-measure updating** (`infraUpdate`, preserving $b' = (b + \sum_{e \notin S} m(e) u_{\text{off}}(e))/Z$) satisfies exact global scaling $\Theta(f) = Z \cdot \Theta|_S(f)$ (`infraUpdate_exact_scaling`, `infraUpdate_dynamic_consistency`, `infraUpdate_inter`), eliminating the precommitment tax (`credal_and_subprob_precommitment_tax`).
+2. **Zero-Support Phase Collapse of the Causal Nirvana Trick (`zeroErrorTransparentNewcomb_nirvana_collapse`)**:
+   - Under any nonzero observation coverage (`HasFaithfulSupport`), our finite-`ℚ` **Causal Nirvana Trick** (`nirvanaSCM` — mechanically certified causal via `isCausalProblem_of_pred_indep`) reproduces UDT 1.1 **identically** on Opaque Newcomb, Transparent Newcomb (`ε = 1/100`), Parfit's Hitchhiker, and Counterfactual Mugging (`nirvana_trick_exact_of_faithful`).
+   - **Surprise at exact zero error (`ε = 0`)**: In 100%-accurate Transparent Newcomb, where `Empty` is unreached under one-boxing, **for every finite `M : ℚ` (no matter how huge)**, every policy `π` is mimicked on `Empty` by the counterfeit two-boxing policy `π₀ := (Full ↦ 2box, Empty ↦ π Empty)`, avoiding Nirvana! Consequently `alwaysOneBox` collapses from `$1,000,000` to `≤ $0`, `id` collapses to `≤ $1,000`, and `alwaysTwoBox` becomes Nirvana-optimal! This proves `HasFaithfulSupport` is a **necessary** structural threshold, not merely a proof convenience.
+
+---
+
 ## 7. Next Directions & Open Choices
 
-With **Branches A & B + Structural Expansions (#1, #3, #4)** complete (5,162 lines, zero sorries), the highest-leverage next steps are:
-1. **Branch C (Finite Infra-Bayesian UDT)** — formalizing finite `ℚ`-valued `sa`-measures `(m, b)`, proving dynamic consistency on *COPY vs REVERSE HEADS*, and verifying the **Nirvana trick** embedding policy-dependent UDT into causal credal sets.
-2. **Branch D (Open-Minded & Bargaining UDT)** — formalizing the **Lattice of Partial Updatelessness**, *Lizard World*, *Iterated Counterfactual Mugging*, and **Cross-Branch Bargaining** (bridging directly to `Rati/Bargaining/`!).
-3. **Internal Expansion (#2: Sequential Bellman Backward Induction on `seqFrame`)** — general $n$-step Return of Bayes vs. $n$-step precommitment gaps.
-4. **Branches E & F (Modal–LIA Bridge & Resource-Bounded UDT 2)** — connecting `Chu(W)` directly back to `Rati/Modal/` (`Payor`, `BoundedDecision`) and `Rati/LogicalInduction/`.
+With **Branches A, B, & C + Structural Expansions (#1, #3, #4)** complete (~6,675 lines, zero sorries), the highest-leverage next steps are:
+1. **Branch D (Open-Minded & Bargaining UDT)** — formalizing the **Lattice of Partial Updatelessness**, *Lizard World*, *Iterated Counterfactual Mugging*, and **Cross-Branch Bargaining** (bridging directly to `Rati/Bargaining/`!).
+2. **Internal Expansion (#2: Sequential Bellman Backward Induction on `seqFrame`)** — general $n$-step Return of Bayes vs. $n$-step precommitment gaps.
+3. **Branches E & F (Modal–LIA Bridge & Resource-Bounded UDT 2)** — connecting `Chu(W)` directly back to `Rati/Modal/` (`Payor`, `BoundedDecision`) and `Rati/LogicalInduction/`.
 
 ---
 
@@ -308,7 +323,7 @@ With **Branches A & B + Structural Expansions (#1, #3, #4)** complete (5,162 lin
 | **B: Policy-Level UDT/FDT & Dilemmas** | **Done** | `Rati/Cartesian/{Decision,Dilemmas}.lean` | SCM-derived `causalWorld`, `Obs(C)` bridge, `MixedPolicy`/Joyce ratification, precommitment, 12 dilemmas |
 | **A/B Structural Expansions (#1, #3, #4)** | **Done** | `Rati/Cartesian/Structure.lean` | Rectangular `*-autonomous` closure, `Obs(C)` ↔ lossless updating iff + coarse counterexample, parametric blackmail, 2-player `⊗ᶜ`, `2TDT-1CDT` |
 | **A/B Expansion (#2): $n$-Step Bellman** | Tracked | `Rati/Cartesian/Sequential.lean` (or `Decision.lean`) | $n$-step backward induction on `seqFrame` vs. predictor-coupled precommitment |
-| **C: Finite Infra-Bayesian UDT** | Tracked | `Rati/Cartesian/InfraBayesian.lean` | `sa`-measures, dynamic consistency, Nirvana trick |
+| **C: Finite Infra-Bayesian UDT** | **Done** | `Rati/Cartesian/InfraBayesian.lean` | `sa`-measures, Bid-Ask bridge, 3-way dynamic consistency, Knightian randomization, Causal Nirvana Trick + 4 Dilemmas + zero-error collapse |
 | **D: Open-Minded & Bargaining UDT** | Tracked | `Rati/Cartesian/OpenMinded.lean` | Partial-updatelessness lattice, Lizard World, branch bargaining |
 | **E: Modal & LIA Cartesian Frames** | Tracked | `Rati/Cartesian/ModalBridge.lean` | Garrabrant's logical-uncertainty open problem |
 | **F: Resource-Bounded UDT 2** | Tracked | `Rati/Cartesian/BoundedUDT2.lean` | Unintentional simulation & compute-aware Newcomb |

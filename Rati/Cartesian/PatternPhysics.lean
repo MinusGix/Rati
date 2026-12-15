@@ -9,7 +9,7 @@ import Rati.Cartesian.Decision
 # Pattern Physics: Agent-Free, Utility-Free Intensional Computation & `Chu(W)` Cutouts
 
 Moving below `NPlayerGame n` (which presupposes discrete billiard-ball players `Fin n`), this
-module builds a minimal, total, CPU/GPU-translatable **intensional computational physics** where
+module builds a minimal, total **intensional computational physics** where
 the universe consists solely of `n` finite program-pieces `WorldCode n := Fin n → Prog n` with
 **no baked-in agents, no baked-in utilities, and no extensional function oracles**:
 
@@ -17,8 +17,8 @@ the universe consists solely of `n` finite program-pieces `WorldCode n := Fin n 
 
 1. **§1 Minimal 7-Op Intensional VM (`Prog n`, `eval`, `runWorld`)**:
    * Opcodes: `const`, `arg` (local incoming observation wire), `not`, `ite`, `delay k`
-     (explicit compute cost), `sim target budget input onTimeout` (intensional bounded
-     simulation), and `codeEq t₁ t₂` (cheap O(1) structural syntax inspection).
+     (explicit depth cost), `sim target budget input onTimeout` (intensional bounded
+     simulation), and `codeEq t₁ t₂` (structural syntax inspection).
    * Structural recursion on `fuel : ℕ` guarantees **total termination** even under arbitrary
      cyclic mutual reflection (`eval_zero_fuel`).
 
@@ -38,7 +38,7 @@ the universe consists solely of `n` finite program-pieces `WorldCode n := Fin n 
      with a bounded `sim`-FairBot, while a slow deliberative cooperator gets timed out and
      defected against.
    * **`codeEq_breaks_sim_deadlock`**: Using structural `codeEq 0 1`, two identical pieces
-     recognize each other in `3` ticks and **both output `some true`** (cooperation!), while
+     recognize each other at depth `2` and **both output `some true`** (cooperation!), while
      immediately outputting `some false` against any non-identical piece.
 
 4. **§4 Refactoring / Carving Sensitivity (`simFree_world_indep` vs. `tight_sim_detects_delay`)**:
@@ -58,7 +58,7 @@ namespace Rati.Cartesian
 
 /-! ### §1 Minimal 7-Op Intensional VM (`Prog n`, `eval`, `runWorld`) -/
 
-/-- A minimal, total, GPU-friendly 7-op intensional program AST over `n` world piece slots. -/
+/-- A minimal, total, 7-op intensional program AST over `n` world piece slots. -/
 inductive Prog (n : ℕ) : Type
   | const (b : Bool)
   | arg
@@ -72,9 +72,10 @@ inductive Prog (n : ℕ) : Type
 /-- An agent-free, utility-free world state: simply `n` program-pieces in memory. -/
 abbrev WorldCode (n : ℕ) : Type := Fin n → Prog n
 
-/-- Structural fuel-and-cap evaluator: `fuel` strictly decreases by `1` at every recursive call
-(pure structural recursion — zero well-founded overhead, 100% kernel-reducible via `rfl` and
-`decide`!), while `cap` enforces nested `sim` budgets (`min cap budget`). -/
+/-- The fuel bounds recursion depth. Siblings reuse the same remaining depth, so
+this does not bound total work by the fuel. The cap enforces nested simulation budgets.
+Even `delay 0` consumes a level. Syntax equality costs one level in this model,
+although the host comparison can traverse arbitrarily large programs. -/
 def evalAux {n : ℕ} (world : WorldCode n) : ℕ → ℕ → Prog n → Bool → Option Bool
   | 0, _, _, _ => none
   | _, 0, _, _ => none
@@ -121,11 +122,15 @@ def pairWorld (p₀ p₁ : Prog 2) : WorldCode 2 :=
 
 section IntensionalSeparation
 
-/-- Fast transparent constant `true` (`1` tick). -/
+/-- Fast transparent constant `true` (depth `1`). -/
 def fastTrue {n : ℕ} : Prog n := .const true
 
-/-- Slow opaque constant `true` (`6` ticks: `5` delay steps + `const true`). -/
+/-- Slow opaque constant `true` (depth `7`, including the `delay 0` node). -/
 def slowTrue {n : ℕ} : Prog n := .delay 5 (.const true)
+
+/-- The timeout boundary includes the final zero-delay instruction. -/
+theorem slowTrue_boundary {n : ℕ} (w : WorldCode n) (x : Bool) :
+    eval w 6 slowTrue x = none ∧ eval w 7 slowTrue x = some true := ⟨rfl, rfl⟩
 
 /-- Bounded simulator inspecting piece `0` with budget `3`, falling back to `false` on timeout. -/
 def boundedOmega : Prog 2 := .sim 0 3 .arg (.const false)
@@ -226,13 +231,20 @@ theorem fast_vs_slow_cooperator_against_sim_fairBot :
     runPiece (pairWorld slowTrue (simFairBot1 3)) 20 false 1 = some false := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- A structural twin-cooperator using O(1) `codeEq 0 1`: cooperates iff pieces `0` and `1` have
+/-- A structural twin-cooperator using `codeEq 0 1`: cooperates iff pieces `0` and `1` have
 identical syntax, and defects otherwise. -/
 def twinCodeBot : Prog 2 := .ite (.codeEq 0 1) (.const true) (.const false)
 
+/-- Exact recognition at any depth of at least two, including arbitrary opponents. -/
+theorem twinCodeBot_recognizes (other : Prog 2) (d : ℕ) (x : Bool) :
+    runPiece (pairWorld twinCodeBot other) (d + 2) x 0 =
+      some (decide (twinCodeBot = other)) := by
+  simp [runPiece, eval, pairWorld, evalAux, twinCodeBot]
+  split <;> simp_all
+
 /-- **Structural `codeEq` Legibility Phase Shift**:
 Unlike `sim`-only FairBots (which deadlock universally by `symmetric_sim_fairBots_deadlock`),
-two identical `twinCodeBot`s recognize each other in `3` ticks and **mutually cooperate**,
+two identical `twinCodeBot`s recognize each other at depth `2` and **mutually cooperate**,
 while immediately defecting (`some false`) against any non-identical piece. -/
 theorem codeEq_breaks_sim_deadlock :
     runPiece (pairWorld twinCodeBot twinCodeBot) 5 false 0 = some true ∧

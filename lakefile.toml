@@ -2,6 +2,7 @@ name = "Rati"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["Rati"]
+testDriver = "examples"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -16,3 +17,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Rati"
+
+[[lean_lib]]
+name = "examples"
+globs = ["examples.+"]
+leanOptions = { weak.linter.hashCommand = false }
