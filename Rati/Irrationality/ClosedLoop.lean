@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Learning.Minimax
-import Rati.Learning.RobustInference
+import Rati.Learning.NonRealizable
 import Rati.Irrationality.Identifiability
 import Rati.Irrationality.MildOptimization
 
@@ -33,7 +33,8 @@ mild optimization) into end-to-end closed-loop decision-theoretic alignment regr
 3. **End-to-End Closed-Loop Expected Regret Theorems**:
    * `sq_expect_le_expect_sq` (`ℝ`-free) and `expect_sqrt_le_sqrt_expect` (discrete Jensen for `√`).
    * `closedLoopRegret` and **`closedLoopRegret_le_sqrt_excess_logLoss`**:
-     `closedLoopRegret U μ K K_hat s ≤ (4 * Rmax / (1 - γ)) * √((LogLoss(K_hat ‖ K) - H(Θ|Y)) / 2)`.
+     `closedLoopRegret U μ K K_hat hcov s
+        ≤ (4 * Rmax / (1 - γ)) * √((LogLoss(K_hat ‖ K) - H(Θ|Y)) / 2)`.
    * **`bma_closedLoopRegret_le`** & **`bma_iid_closedLoopRegret_le`**: `T`-independent closed-loop
      BMA decision regret `(4 * Rmax / (1 - γ)) * √(log (1 / ν(ψ*)) / 2)` for every horizon `T`.
    * **`softmax_perturb_closedLoopRegret_le`**: smooth closed-loop regret bound
@@ -332,13 +333,23 @@ lemma posterior_absCont_of_modelCovers {Θ Y : Type*} [Fintype Θ] [Fintype Y]
   have hnum : μ θ * K θ y ≠ 0 := fun h => hne (by simp [h])
   exact div_ne_zero (mul_ne_zero (left_ne_zero_of_mul hnum) (hcov θ y hnum)) (ne_of_gt hy')
 
-/-- Closed-loop expected Bayes regret of an agent inferring posteriors via model `K_hat` and
-acting via an arbitrary posterior-to-policy decision rule `dec : ProbDist Θ ℝ → Policy S A ℝ`,
-evaluated against the true data-generating channel `K`. -/
+/-- If the model predicts only false and the data are always true, there is no
+covered regret evaluation. Dropping the impossible observations would drop all mass. -/
+theorem disjoint_observations_not_covered :
+    ¬ ModelCovers (ProbDist.uniform (α := Bool) (R := ℝ))
+      (Channel.ofDet (fun _ => true)) (Channel.ofDet (fun _ => false)) := by
+  intro h
+  have bad := h true true (by norm_num [ProbDist.uniform_apply])
+  simp at bad
+
+/-- Closed-loop expected Bayes regret under the true channel `K`, using the
+posterior under `K_hat`. This API requires the same joint support condition as the
+log-loss bounds. Marginal coverage alone would suffice to form these posteriors. -/
 noncomputable def closedLoopRegretOf {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
+    (_hcov : ModelCovers μ K K_hat)
     (dec : ProbDist Θ ℝ → Policy S A ℝ) (s : S) : ℝ :=
   ∑ y : Y, if h : 0 < K.marginal μ y ∧ 0 < K_hat.marginal μ y then
     K.marginal μ y * bayesRegret U (K.posterior μ y h.1) (dec (K_hat.posterior μ y h.2)) s
@@ -350,6 +361,7 @@ noncomputable def expectedProxyRegret {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
+    (_hcov : ModelCovers μ K K_hat)
     (dec : ProbDist Θ ℝ → Policy S A ℝ) (s : S) : ℝ :=
   ∑ y : Y, if h : 0 < K.marginal μ y ∧ 0 < K_hat.marginal μ y then
     K.marginal μ y * bayesRegret U (K_hat.posterior μ y h.2) (dec (K_hat.posterior μ y h.2)) s
@@ -360,7 +372,8 @@ Bayes-optimally (`bayesOptPolicy U`) on its inferred posterior when observations
 noncomputable def closedLoopRegret {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
-    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ) (s : S) : ℝ :=
+    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
+    (_hcov : ModelCovers μ K K_hat) (s : S) : ℝ :=
   ∑ y : Y, if h : 0 < K.marginal μ y ∧ 0 < K_hat.marginal μ y then
     K.marginal μ y *
       bayesRegret U (K.posterior μ y h.1) (bayesOptPolicy U (K_hat.posterior μ y h.2)) s
@@ -369,14 +382,17 @@ noncomputable def closedLoopRegret {S A Θ Y : Type*}
 lemma closedLoopRegret_eq_closedLoopRegretOf {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
-    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ) (s : S) :
-    closedLoopRegret U μ K K_hat s = closedLoopRegretOf U μ K K_hat (bayesOptPolicy U) s := rfl
+    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
+    (hcov : ModelCovers μ K K_hat) (s : S) :
+    closedLoopRegret U μ K K_hat hcov s =
+      closedLoopRegretOf U μ K K_hat hcov (bayesOptPolicy U) s := rfl
 
 theorem closedLoopRegret_nonneg {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
-    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ) (s : S) :
-    0 ≤ closedLoopRegret U μ K K_hat s := by
+    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
+    (hcov : ModelCovers μ K K_hat) (s : S) :
+    0 ≤ closedLoopRegret U μ K K_hat hcov s := by
   unfold closedLoopRegret
   refine Finset.sum_nonneg fun y _ => ?_
   split_ifs with h
@@ -388,7 +404,7 @@ theorem closedLoopRegret_self {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) (s : S) :
-    closedLoopRegret U μ K K s = 0 := by
+    closedLoopRegret U μ K K (.refl _ _) s = 0 := by
   unfold closedLoopRegret
   refine Finset.sum_eq_zero fun y _ => ?_
   split_ifs with h
@@ -406,10 +422,10 @@ theorem closedLoopRegretOf_le_add_sqrt_excess_logLoss {S A Θ Y : Type*}
     (hcov : ModelCovers μ K K_hat)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax)
     (dec : ProbDist Θ ℝ → Policy S A ℝ) (s : S) :
-    closedLoopRegretOf U μ K K_hat dec s ≤
-      expectedProxyRegret U μ K K_hat dec s +
+    closedLoopRegretOf U μ K K_hat hcov dec s ≤
+      expectedProxyRegret U μ K K_hat hcov dec s +
         (4 * Rmax / (1 - U.gamma)) *
-          Real.sqrt ((expectedLogLoss μ K K_hat - condEntropy μ K) / 2) := by
+          Real.sqrt ((expectedLogLoss μ K K_hat hcov - condEntropy μ K) / 2) := by
   set C : ℝ := 4 * Rmax / (1 - U.gamma)
   have hR_nn : 0 ≤ Rmax := rmax_nonneg_of_bound μ U.reward hR
   have h1g : 0 < 1 - U.gamma := sub_pos.mpr U.gamma_lt_one
@@ -425,8 +441,8 @@ theorem closedLoopRegretOf_le_add_sqrt_excess_logLoss {S A Θ Y : Type*}
     · exact div_nonneg (klDiv_nonneg (posterior_absCont_of_modelCovers μ hcov y h.1 h.2))
         (by norm_num)
     · exact le_rfl
-  have hstep : closedLoopRegretOf U μ K K_hat dec s ≤
-      expectedProxyRegret U μ K K_hat dec s +
+  have hstep : closedLoopRegretOf U μ K K_hat hcov dec s ≤
+      expectedProxyRegret U μ K K_hat hcov dec s +
         C * (K.marginal μ).expect (fun y => Real.sqrt (f y)) := by
     unfold closedLoopRegretOf expectedProxyRegret ProbDist.expect
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -450,7 +466,7 @@ theorem closedLoopRegretOf_le_add_sqrt_excess_logLoss {S A Θ Y : Type*}
   have hjensen : (K.marginal μ).expect (fun y => Real.sqrt (f y)) ≤
       Real.sqrt ((K.marginal μ).expect f) :=
     expect_sqrt_le_sqrt_expect (K.marginal μ) f hf_nn
-  have hexp_f : (K.marginal μ).expect f = expectedPosteriorKL μ K K_hat / 2 := by
+  have hexp_f : (K.marginal μ).expect f = expectedPosteriorKL μ K K_hat hcov / 2 := by
     unfold ProbDist.expect expectedPosteriorKL
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun y _ => ?_
@@ -460,8 +476,8 @@ theorem closedLoopRegretOf_le_add_sqrt_excess_logLoss {S A Θ Y : Type*}
       · simp only [hy, hy', and_self, ↓reduceDIte, mul_div_assoc]
       · simp only [hy, hy', and_false, ↓reduceDIte, mul_zero, zero_div]
     · simp only [hy, false_and, ↓reduceDIte, mul_zero, zero_div]
-  have hkl_eq : expectedPosteriorKL μ K K_hat =
-      expectedLogLoss μ K K_hat - condEntropy μ K := by
+  have hkl_eq : expectedPosteriorKL μ K K_hat hcov =
+      expectedLogLoss μ K K_hat hcov - condEntropy μ K := by
     have h := expectedLogLoss_eq_condEntropy_add_kl μ hcov
     linarith
   have hmul_jensen := mul_le_mul_of_nonneg_left hjensen hC_nn
@@ -471,19 +487,19 @@ theorem closedLoopRegretOf_le_add_sqrt_excess_logLoss {S A Θ Y : Type*}
 /-- **Master Closed-Loop Misspecification Regret Theorem**:
 under `ModelCovers μ K K_hat` and bounded rewards `|U.reward θ s a s'| ≤ Rmax`, the expected
 downstream Bayes regret of acting Bayes-optimally on the misspecified posterior is bounded by
-`(4 * Rmax / (1 - U.gamma)) * √((expectedLogLoss μ K K_hat - condEntropy μ K) / 2)`. -/
+`(4 * Rmax / (1 - U.gamma)) * √((expectedLogLoss μ K K_hat hcov - condEntropy μ K) / 2)`. -/
 theorem closedLoopRegret_le_sqrt_excess_logLoss {S A Θ Y : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [Fintype Y]
     [Nonempty S] [Nonempty A] [DecidableEq A]
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hcov : ModelCovers μ K K_hat)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ K K_hat s ≤
+    closedLoopRegret U μ K K_hat hcov s ≤
       (4 * Rmax / (1 - U.gamma)) *
-        Real.sqrt ((expectedLogLoss μ K K_hat - condEntropy μ K) / 2) := by
+        Real.sqrt ((expectedLogLoss μ K K_hat hcov - condEntropy μ K) / 2) := by
   have h := closedLoopRegretOf_le_add_sqrt_excess_logLoss U μ K K_hat hcov hR
     (bayesOptPolicy U) s
-  have hzero : expectedProxyRegret U μ K K_hat (bayesOptPolicy U) s = 0 := by
+  have hzero : expectedProxyRegret U μ K K_hat hcov (bayesOptPolicy U) s = 0 := by
     unfold expectedProxyRegret
     refine Finset.sum_eq_zero fun y _ => ?_
     split_ifs <;> simp
@@ -499,7 +515,7 @@ theorem closedLoopRegret_le_sqrt_channelKL {S A Θ Y : Type*}
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hsupp : ∀ θ y, μ θ * K θ y ≠ 0 → μ θ * K_hat θ y ≠ 0)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ K K_hat s ≤
+    closedLoopRegret U μ K K_hat (modelCovers_of_joint_support μ hsupp) s ≤
       (4 * Rmax / (1 - U.gamma)) *
         Real.sqrt ((∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ)) / 2) := by
   have hcov : ModelCovers μ K K_hat := modelCovers_of_joint_support μ hsupp
@@ -508,10 +524,33 @@ theorem closedLoopRegret_le_sqrt_channelKL {S A Θ Y : Type*}
   have hR_nn : 0 ≤ Rmax := rmax_nonneg_of_bound μ U.reward hR
   have h1g : 0 < 1 - U.gamma := sub_pos.mpr U.gamma_lt_one
   have hC_nn : 0 ≤ 4 * Rmax / (1 - U.gamma) := by positivity
-  have hsqrt : Real.sqrt ((expectedLogLoss μ K K_hat - condEntropy μ K) / 2) ≤
+  have hsqrt : Real.sqrt ((expectedLogLoss μ K K_hat hcov - condEntropy μ K) / 2) ≤
       Real.sqrt ((∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ)) / 2) :=
     Real.sqrt_le_sqrt (by linarith)
   exact le_trans h1 (mul_le_mul_of_nonneg_left hsqrt hC_nn)
+
+/-- The true channel may be outside the model family. Minimize over a nonempty set
+of positive-weight comparators that each cover the true joint support. -/
+theorem bma_nonrealizable_closedLoopRegret_le {S A Θ Ψ Y : Type*}
+    [Fintype S] [Fintype A] [Fintype Θ] [Fintype Ψ] [Fintype Y]
+    [Nonempty S] [Nonempty A] [DecidableEq A]
+    (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
+    (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ)
+    (C : Finset Ψ) (hC : C.Nonempty) (hν : ∀ ψ ∈ C, 0 < ν ψ)
+    (hcov : ∀ ψ ∈ C, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0)
+    {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
+    closedLoopRegret U μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hC.choose_spec) (hcov _ hC.choose_spec)) s ≤
+      (4 * Rmax / (1 - U.gamma)) *
+        Real.sqrt (C.inf' hC (bmaComparatorCost μ ν K K_star) / 2) := by
+  refine (closedLoopRegret_le_sqrt_excess_logLoss U μ K_star _ _ hR s).trans ?_
+  have hR_nn := rmax_nonneg_of_bound μ U.reward hR
+  have hγ := sub_pos.mpr U.gamma_lt_one
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply Real.sqrt_le_sqrt
+  have h := bma_nonrealizable_oracle_projection μ ν K K_star C hC hν hcov
+  linarith
 
 /-- **Grand Corollary 1 — Closed-Loop BMA Decision Regret**:
 for ANY joint channel `K : Channel (Θ × Ψ) Y ℝ`, bias prior `ν`, and fixed true bias `ψ_star`
@@ -523,7 +562,8 @@ theorem bma_closedLoopRegret_le {S A Θ Ψ Y : Type*}
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) {ψ_star : Ψ} (hν : 0 < ν ψ_star)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ (K.slicePsi ψ_star) (K.marginalizePsi ν) s ≤
+    closedLoopRegret U μ (K.slicePsi ψ_star) (K.marginalizePsi ν)
+        (bma_modelCovers μ ν K hν) s ≤
       (4 * Rmax / (1 - U.gamma)) * Real.sqrt (Real.log (1 / ν ψ_star) / 2) := by
   have hcov : ModelCovers μ (K.slicePsi ψ_star) (K.marginalizePsi ν) :=
     bma_modelCovers μ ν K hν
@@ -533,7 +573,8 @@ theorem bma_closedLoopRegret_le {S A Θ Ψ Y : Type*}
   have hR_nn : 0 ≤ Rmax := rmax_nonneg_of_bound μ U.reward hR
   have h1g : 0 < 1 - U.gamma := sub_pos.mpr U.gamma_lt_one
   have hC_nn : 0 ≤ 4 * Rmax / (1 - U.gamma) := by positivity
-  have hsqrt : Real.sqrt ((expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν) -
+  have hsqrt : Real.sqrt ((expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν)
+        (bma_modelCovers μ ν K hν) -
         condEntropy μ (K.slicePsi ψ_star)) / 2) ≤
       Real.sqrt (Real.log (1 / ν ψ_star) / 2) :=
     Real.sqrt_le_sqrt (by linarith)
@@ -549,7 +590,8 @@ theorem bma_iid_closedLoopRegret_le {S A Θ Ψ Y : Type*}
     (U : URMDP S A Θ ℝ) (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) (T : ℕ) {ψ_star : Ψ} (hν : 0 < ν ψ_star)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν) s ≤
+    closedLoopRegret U μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν)
+        (bma_modelCovers μ ν (K.iid T) hν) s ≤
       (4 * Rmax / (1 - U.gamma)) * Real.sqrt (Real.log (1 / ν ψ_star) / 2) :=
   bma_closedLoopRegret_le U μ ν (K.iid T) hν hR s
 
@@ -566,7 +608,7 @@ theorem softmax_perturb_closedLoopRegret_le {S A Θ Y : Type*}
     (hKhat : ∀ θ, K_hat θ = softmaxDist β' (q θ))
     (hq : ∀ θ y, |q θ y| ≤ M)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ K K_hat s ≤
+    closedLoopRegret U μ K K_hat (softmax_modelCovers μ K hKhat) s ≤
       (4 * Rmax / (1 - U.gamma)) * Real.sqrt (M * |β - β'|) := by
   have hcov : ModelCovers μ K K_hat := fun θ y _ => by
     rw [hKhat θ]
@@ -576,7 +618,7 @@ theorem softmax_perturb_closedLoopRegret_le {S A Θ Y : Type*}
   have hR_nn : 0 ≤ Rmax := rmax_nonneg_of_bound μ U.reward hR
   have h1g : 0 < 1 - U.gamma := sub_pos.mpr U.gamma_lt_one
   have hC_nn : 0 ≤ 4 * Rmax / (1 - U.gamma) := by positivity
-  have hsqrt : Real.sqrt ((expectedLogLoss μ K K_hat - condEntropy μ K) / 2) ≤
+  have hsqrt : Real.sqrt ((expectedLogLoss μ K K_hat hcov - condEntropy μ K) / 2) ≤
       Real.sqrt (M * |β - β'|) :=
     Real.sqrt_le_sqrt (by linarith)
   exact le_trans h1 (mul_le_mul_of_nonneg_left hsqrt hC_nn)

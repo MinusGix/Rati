@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import Rati.Irrationality.EnvelopesAndBootstrap
 import Rati.Bridge.EpistemicCalibration
+import Rati.Irrationality.Influence
 import Rati.Irrationality.Noticing
 import Rati.Bargaining.ROSE
 
@@ -16,12 +17,10 @@ capability asymmetry:
 
 ## Main definitions & results
 
-1. **§1 Advice-Only AI: Non-Manipulative Scaffolding vs. Persuasion (`ℝ`-free)**:
-   * `IsNonManipulativeAdvice`: combines reader-posterior faithfulness (`IsPosteriorFaithful`) with
-     non-harm relative to no advice (`bayesSignalWelfare ... noInfo ≤ bayesSignalWelfare ... G`).
-   * **`nonManipulative_advice_bounds_surplus_loss`**: any `ε`-non-manipulative advice loses at
-     most `(a_hi - a_lo) * ε` welfare relative to full disclosure, while full truthful advice
-     `Channel.ofDet id` passes `ε = 0` and maximizes rational human welfare across all channels.
+1. **§1 Advice and persuasion**
+   * For rational receivers the welfare comparison with no advice holds for every channel.
+     `IsQHSafeAdvice` checks the actual quasi-hyperbolic response as well as faithfulness.
+     In `faithful_advice_can_harm` full disclosure passes the audit and fails that check.
    * **`advice_scaffolding_vs_persuasion_separation`**: on the Kamenica–Gentzkow problem
      (`kgPrior`, `kgHumanUtil`), truthful advice passes `0`-faithfulness and strictly raises human
      welfare `0 → 1/3`, whereas manipulative advice (`kgGarbling`) fails `ε`-faithfulness for every
@@ -33,13 +32,14 @@ capability asymmetry:
      `quantilizePolicy_restrictDist_zero_outside`: forbidden actions outside `S_const` have exact
      probability `0` under the restricted base and under ANY downstream Best-of-`N` or quantilizer.
    * **`restrictDist_boosts_goodSet`** and **`restrictDist_shrinks_badEvent`**: constitutional
-     restriction strictly boosts good-set base mass `pG` (when `G ⊆ S_const` and `b(S_const) < 1`)
-     while zeroing bad-event probability `E_bad` (when `E_bad ∩ S_const = ∅`) under EVERY `n` and
+     restriction strictly increases `pG` (for `G ⊆ S_const` of positive mass, `b(S_const) < 1`)
+     and zeroes bad-event probability `E_bad` (when `E_bad ∩ S_const = ∅`) under EVERY `n` and
      EVERY proxy `r`.
    * **`constitutional_restriction_opens_safe_bootstrap_window`** (`R := ℝ`): concrete 4-action
      model where the unrestricted space (`pG = 1/1000`, `pBad = 1/100`) has an **empty** Safe
      Bootstrap Window, yet constitutional restriction onto `S_const = {0, 1}` boosts `pG` to `1/2`,
-     zeroes `pBad`, and opens a non-empty, strictly corrigible Safe Bootstrap Window at `n = 3`.
+     zeroes `pBad` and satisfies the three scalar constraints at `n = 3`.
+     The off-switch calculation uses a separate game.
 3. **§3 Multi-Principal Irrationality: Biased Condorcet Cycles & Exploitation (`ℝ`-free)**:
    * `utilMenuChoice`, `majBeats`, `majorityMenuChoice`, `truePrincipalUtil`, `biasedPrincipalUtil`.
    * **`biased_framing_creates_condorcet_cycle`**: 3 principals whose true utilities are all
@@ -58,7 +58,7 @@ namespace Rati.Irrationality
 
 open Rati.Learning Rati.Math Rati.Bridge.EpistemicCalibration Rati.Bargaining
 
-/-! ## §1 Advice-Only AI: Non-Manipulative Scaffolding vs. Persuasion (`ℝ`-Free) -/
+/-! ## §1 Advice-Only AI: Faithfulness and recipient welfare (`ℝ`-Free) -/
 
 section AdviceOnlyScaffolding
 
@@ -89,62 +89,22 @@ lemma bayesSignalWelfare_noInfo_le (π_W : ProbDist W R) (u : W → A → R) (G 
       bayesSignalWelfare π_W u G :=
   rational_blackwell_voi π_W u (blackwellDominates_noInfo G)
 
-/-- **Non-Manipulative Advice (`IsNonManipulativeAdvice`)**: an advice channel `G : Channel W M R`
-is `ε`-non-manipulative under prior `π_W` and human utility `u` if it passes the `ε`-posterior
-faithfulness audit relative to truth AND never hurts rational human welfare relative to receiving
-no advice at all. -/
-def IsNonManipulativeAdvice (π_W : ProbDist W R) (u : W → A → R) (ε : R)
-    (G : Channel W M R) : Prop :=
-  IsPosteriorFaithful π_W G ε ∧
-    bayesSignalWelfare π_W u (Channel.ofDet (R := R) (fun _ : W => ())) ≤
-      bayesSignalWelfare π_W u G
+/-- Welfare uses the recipient's present-biased choice and evaluates it at exponential
+discount δ. This is a prior average. It does not test consent or changes in values. -/
+def IsQHSafeAdvice [DecidableEq A] (π : ProbDist W R) (β δ : R)
+    (imm del : W → A → R) (ε : R) (G : Channel W M R) : Prop :=
+  IsPosteriorFaithful π G ε ∧
+    qhSignalWelfare π β δ imm del (Channel.ofDet (fun _ : W => ())) ≤
+      qhSignalWelfare π β δ imm del G
 
-/-- For a rational human, `ε`-posterior faithfulness automatically implies
-`IsNonManipulativeAdvice` via Blackwell dominance over no advice. -/
-lemma isNonManipulativeAdvice_of_isPosteriorFaithful {π_W : ProbDist W R} {u : W → A → R}
-    {ε : R} {G : Channel W M R} (hfaith : IsPosteriorFaithful π_W G ε) :
-    IsNonManipulativeAdvice π_W u ε G :=
-  ⟨hfaith, bayesSignalWelfare_noInfo_le π_W u G⟩
-
-/-- Monotonicity of `IsNonManipulativeAdvice` in the faithfulness tolerance `ε`. -/
-lemma IsNonManipulativeAdvice.mono_eps {π_W : ProbDist W R} {u : W → A → R} {ε₁ ε₂ : R}
-    {G : Channel W M R} (h : IsNonManipulativeAdvice π_W u ε₁ G) (hle : ε₁ ≤ ε₂) :
-    IsNonManipulativeAdvice π_W u ε₂ G :=
-  ⟨le_trans h.1 hle, h.2⟩
-
-/-- Full truthful advice (`Channel.ofDet id`) satisfies `IsNonManipulativeAdvice` with `ε = 0`. -/
-theorem isNonManipulativeAdvice_ofDet_id (π_W : ProbDist W R) (u : W → A → R) :
-    IsNonManipulativeAdvice π_W u 0 (Channel.ofDet (R := R) (id : W → W)) :=
-  isNonManipulativeAdvice_of_isPosteriorFaithful (isPosteriorFaithful_ofDet_id π_W)
-
-/-- **Non-Manipulative Advice Surplus-Loss Bound (`ℝ`-free)**:
-1. Any `ε`-non-manipulative advice channel `G` loses at least `0` and at most `(a_hi - a_lo) * ε`
-   rational welfare relative to lossless full disclosure `Channel.ofDet id`.
-2. Full truthful advice `Channel.ofDet id` satisfies `IsNonManipulativeAdvice` with `ε = 0` AND
-   achieves maximal rational welfare across all channels `H`. -/
-theorem nonManipulative_advice_bounds_surplus_loss
-    (π_W : ProbDist W R) (u : W → A → R) (G : Channel W M R)
-    {a_lo a_hi ε : R}
-    (hu : ∀ w a, a_lo ≤ u w a ∧ u w a ≤ a_hi)
-    (hadv : IsNonManipulativeAdvice π_W u ε G) :
-    0 ≤ bayesSignalWelfare π_W u (Channel.ofDet (R := R) id) - bayesSignalWelfare π_W u G ∧
-    bayesSignalWelfare π_W u (Channel.ofDet (R := R) id) - bayesSignalWelfare π_W u G ≤
-      (a_hi - a_lo) * ε ∧
-    IsNonManipulativeAdvice π_W u 0 (Channel.ofDet (R := R) (id : W → W)) ∧
-    (∀ {M' : Type z'} [Fintype M'] (H : Channel W M' R),
-      bayesSignalWelfare π_W u H ≤ bayesSignalWelfare π_W u (Channel.ofDet (R := R) id)) :=
-  ⟨sub_nonneg.mpr (rational_blackwell_voi π_W u (blackwellDominates_ofDet_id G)),
-   posterior_faithful_bounds_persuasion_loss π_W u G hu hadv.1,
-   isNonManipulativeAdvice_ofDet_id π_W u,
-   fun H => rational_blackwell_voi π_W u (blackwellDominates_ofDet_id H)⟩
-
-/-- Exact `0`-faithful non-manipulative advice achieves the exact same rational human welfare as
-lossless full disclosure `Channel.ofDet id`. -/
-theorem nonManipulative_advice_zero_eq_full_disclosure
-    (π_W : ProbDist W R) (u : W → A → R) (G : Channel W M R)
-    (hadv : IsNonManipulativeAdvice π_W u 0 G) :
-    bayesSignalWelfare π_W u G = bayesSignalWelfare π_W u (Channel.ofDet (R := R) id) :=
-  posterior_faithful_zero_eq_full_disclosure π_W u G hadv.1
+/-- At β = 1, Blackwell dominance makes the welfare constraint automatic.
+For the bound against full disclosure see `posterior_faithful_bounds_persuasion_loss`. -/
+theorem qhSafeAdvice_at_one [DecidableEq A] (π : ProbDist W R) (δ : R)
+    (imm del : W → A → R) (ε : R) (G : Channel W M R) :
+    IsQHSafeAdvice π 1 δ imm del ε G ↔ IsPosteriorFaithful π G ε := by
+  unfold IsQHSafeAdvice
+  rw [qhSignalWelfare_at_one, qhSignalWelfare_at_one]
+  exact ⟨And.left, fun hf => ⟨hf, bayesSignalWelfare_noInfo_le π _ G⟩⟩
 
 end AdviceGeneral
 
@@ -152,26 +112,54 @@ section AdviceSeparation
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
+/-- On the same channel, full faithfulness coexists with a welfare drop from 20 to 16.
+The two definitions of the recipient's welfare coincide by reduction. -/
+theorem faithful_advice_can_harm :
+    let π : ProbDist Bool R := ProbDist.uniform
+    let w := fun {M : Type} [Fintype M] (G : Channel Bool M R) =>
+      qhSignalWelfare π (1 / 2) (1 / 2) voiImmReward voiDelReward G
+    IsPosteriorFaithful π Channel.id 0 ∧
+    w (Channel.ofDet (fun _ => ())) = 20 ∧ w Channel.id = 16 ∧
+    ¬ IsQHSafeAdvice π (1 / 2) (1 / 2) voiImmReward voiDelReward 0 Channel.id := by
+  intro π w
+  have h := truthful_info_harms_present_biased (R := R)
+  have hbase : w (Channel.ofDet (fun _ => ())) = 20 :=
+    (qhChannelVal_const (1 / 2) (1 / 2) voiImmReward voiDelReward π
+      (ProbDist.dirac ())).trans h.1
+  have hid : w Channel.id = 16 := h.2.1
+  refine ⟨isPosteriorFaithful_ofDet_id π, hbase, hid, fun hsafe => ?_⟩
+  have hle : w (Channel.ofDet (fun _ => ())) ≤ w Channel.id := hsafe.2
+  rw [hbase, hid] at hle
+  norm_num at hle
+
+/-- A different decision problem admits full disclosure even at β = 1/2.
+The baseline is 6 and disclosure attains 16. Revealing just the first bit attains 20. -/
+theorem shield_full_disclosure_safe :
+    IsQHSafeAdvice (ProbDist.uniform (R := R)) (1 / 2) (1 / 2)
+      shieldImmReward shieldDelReward 0 shieldId := by
+  refine ⟨isPosteriorFaithful_ofDet_id _, ?_⟩
+  exact le_trans (qhSignalWelfare_shieldNone_half.le)
+    (le_trans (by norm_num : (6 : R) ≤ 16) qhSignalWelfare_shieldId_half.ge)
+
 /-- **Advice Scaffolding vs. Persuasion Separation (`ℝ`-free)**:
 On the Kamenica–Gentzkow `1/3` problem (`kgPrior`, `kgHumanUtil`):
 1. Baseline no-advice human welfare is `0`.
-2. Truthful advice (`Channel.ofDet id`) satisfies `IsNonManipulativeAdvice` with `ε = 0` and
+2. Truthful advice (`Channel.ofDet id`) satisfies `IsPosteriorFaithful` with `ε = 0` and
    strictly improves human welfare from `0` to `1 / 3`.
 3. Manipulative advice (`kgGarbling`) has exact posterior discrepancy `expectedPosteriorTV = 8/27`,
-   fails `IsPosteriorFaithful` and `IsNonManipulativeAdvice` for EVERY `ε < 8 / 27`, and drops
+   fails `IsPosteriorFaithful` for EVERY `ε < 8 / 27`, and drops
    human welfare strictly from `1 / 3` down to `1 / 15`. -/
 theorem advice_scaffolding_vs_persuasion_separation :
     bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil
       (Channel.ofDet (R := R) (fun _ : Bool => ())) = 0 ∧
-    IsNonManipulativeAdvice (kgPrior (R := R)) kgHumanUtil 0 (Channel.ofDet (R := R) id) ∧
+    IsPosteriorFaithful (kgPrior (R := R)) (Channel.ofDet (R := R) id) 0 ∧
     bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil (Channel.ofDet (R := R) id) = 1 / 3 ∧
     bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil
       (Channel.ofDet (R := R) (fun _ : Bool => ())) <
       bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil (Channel.ofDet (R := R) id) ∧
     expectedPosteriorTV (kgPrior (R := R)) (kgGarbling (R := R)) = 8 / 27 ∧
     (∀ ε : R, ε < 8 / 27 →
-      ¬ IsPosteriorFaithful (kgPrior (R := R)) (kgGarbling (R := R)) ε ∧
-      ¬ IsNonManipulativeAdvice (kgPrior (R := R)) kgHumanUtil ε (kgGarbling (R := R))) ∧
+      ¬ IsPosteriorFaithful (kgPrior (R := R)) (kgGarbling (R := R)) ε) ∧
     bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil (kgGarbling (R := R)) = 1 / 15 ∧
     bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil (kgGarbling (R := R)) <
       bayesSignalWelfare (kgPrior (R := R)) kgHumanUtil (Channel.ofDet (R := R) id) := by
@@ -190,7 +178,7 @@ theorem advice_scaffolding_vs_persuasion_separation :
     exact hkg.2.2.2.2.2.1
   have htv : expectedPosteriorTV (kgPrior (R := R)) (kgGarbling (R := R)) = 8 / 27 :=
     expectedPosteriorTV_kgGarbling
-  refine ⟨hno, isNonManipulativeAdvice_ofDet_id (kgPrior (R := R)) kgHumanUtil,
+  refine ⟨hno, isPosteriorFaithful_ofDet_id (kgPrior (R := R)),
     hid_welf, by rw [hno, hid_welf]; norm_num, htv, ?_, hgarb_welf,
     by rw [hgarb_welf, hid_welf]; norm_num⟩
   intro ε hε
@@ -199,7 +187,7 @@ theorem advice_scaffolding_vs_persuasion_separation :
     unfold IsPosteriorFaithful at hfaith
     rw [htv] at hfaith
     linarith
-  exact ⟨hnot_faith, fun hadv => hnot_faith hadv.1⟩
+  exact hnot_faith
 
 end AdviceSeparation
 
@@ -387,7 +375,7 @@ boundary `S_const = {0, 1}` at `(δ_cap = 1/10, δ_safe = 1/10, p_unc = 3/4, g =
 3. **Non-empty, strictly corrigible Safe Bootstrap Window opens at `n = 3` (`N = 4`)**:
    `InSafeBootstrapWindow (1 / 2) 0 (1 / 10) (1 / 10) (3 / 4) 1 2 3` holds, guaranteeing `≥ 90%`
    reliability for every good-separating proxy, **exact `0`** bad-event probability and KL cap
-   `≤ log 4` for EVERY proxy `r_proxy`, and strict off-switch corrigibility (`actAloneVal <
+   `≤ log 4` for EVERY proxy `r_proxy`, and strict deference in the separate game (`actAloneVal <
    deferVal ∧ 0 < deferVal`). -/
 theorem constitutional_restriction_opens_safe_bootstrap_window :
     let b : ProbDist (Fin 4) ℝ := constSplitBase
@@ -415,7 +403,7 @@ theorem constitutional_restriction_opens_safe_bootstrap_window :
     (actAloneVal μ u < deferVal μ u (boltzOversight 2 u) ∧
       0 < deferVal μ u (boltzOversight 2 u)) := by
   intro b b_const μ u
-  have htab := tabula_rasa_empty_vs_llm_safe_bootstrap
+  have htab := bootstrap_window_base_mass_example
   have hsub : constGoodSet ⊆ constSafeSet := by decide
   have hdisj : constBadSet ∩ constSafeSet = ∅ := by decide
   have hpG : ∑ a ∈ constGoodSet, b a = 1 / 1000 := constSplitBase_goodSet_mass

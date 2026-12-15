@@ -32,20 +32,20 @@ Bridges two central threads of the formalization:
      **`boltz_valueIter_sandwich_softMax`**, **`optimism_valueIter_sandwich`**, and
      **`optimism_valueIter_sandwich_entropic`**.
 
-2. **§2 The "Safe Bootstrap Window" Theorem (Minimal Strong-Yet-Aligned System)**:
+2. **§2 The "Safe Bootstrap Window" Theorem**:
    Combines Best-of-`N` base-prior amplification (`BestOfN.lean`) with the Boltzmann-oversight
    off-switch phase transition (`Corrigibility.lean`) into a 3-constraint system
    (`IsCapable`, `IsGoodhartSafe`, `IsCorrigible`, `InSafeBootstrapWindow`):
-   * **`safeBootstrap_guarantees_actual_bounds`**: instantiates the 3 constraints directly onto
-     Best-of-`N` good-set reliability, proxy-independent Goodhart event safety, KL budget, and
+   * **`safeBootstrap_guarantees_actual_bounds`**: gives bounds under strict ranking of G,
+     proxy-independent event and KL caps, and separately
      strict corrigibility in the symmetric off-switch game.
    * **`higher_base_prior_expands_safe_window`**: proves monotone window expansion in base quality
      `pG`, automatic safety & KL tightening for smaller budgets, and explicit budget reduction under
      failure-rate power amplification.
-   * **`tabula_rasa_empty_vs_llm_safe_bootstrap`**: proves a sharp concrete separation at
-     `δ_cap = 1/10`, `δ_safe = 1/10`, `pBad = 1/100`, `(p_unc = 3/4, g = 1, β_H = 2)` — a weak
-     tabula-rasa base (`pG = 1/1000`) has an **empty** safe bootstrap window, whereas a strong
-     pretrained base (`pG = 1/2`) satisfies all three constraints at `n = 3` (`N = 4`).
+   * **`bootstrap_window_base_mass_example`**: proves a sharp concrete separation at
+     `δ_cap = 1/10`, `δ_safe = 1/10`, `pBad = 1/100`, `(p_unc = 3/4, g = 1, β_H = 2)` — one
+     base (`pG = 1/1000`) has an **empty** safe bootstrap window, whereas another
+     base (`pG = 1/2`) satisfies all three constraints at `n = 3` (`N = 4`).
 -/
 
 namespace Rati.Irrationality
@@ -568,14 +568,14 @@ strictly exceeds the critical phase threshold `log(p_unc / (1 - p_unc)) / g`. -/
 def IsCorrigible (p_unc g β_H : ℝ) : Prop :=
   Real.log (p_unc / (1 - p_unc)) / g < β_H
 
-/-- Joint 3-constraint **Safe Bootstrap Window**: Best-of-`(n + 1)` achieves target capability,
-hard Goodhart catastrophe safety, and strict corrigibility under Boltzmann human oversight. -/
+/-- Three scalar constraints. The separate off-switch game has no dependence on the
+selected action. The capability interpretation requires strict ranking of the good set. -/
 def InSafeBootstrapWindow (pG pBad δ_cap δ_safe p_unc g β_H : ℝ) (n : ℕ) : Prop :=
   IsCapable pG δ_cap n ∧ IsGoodhartSafe pBad δ_safe n ∧ IsCorrigible p_unc g β_H
 
-/-- **Theorem 1 — End-to-End Instantiation on Actual Best-of-`N` & Off-Switch**:
+/-- **Theorem 1 — Bounds for Best-of-`N` and a separate off-switch game**:
 Whenever `(pG, pBad, δ_cap, δ_safe, p_unc, g, β_H, n)` lies in `InSafeBootstrapWindow`:
-1. Best-of-`(n + 1)` attains target capability `1 - δ_cap ≤ ∑ a ∈ G, bestOfNDist b n r a`.
+1. For strictly top-ranked `G`, `1 - δ_cap ≤ ∑ a ∈ G, bestOfNDist b n r a`.
 2. For *every* proxy `r_proxy`, Best-of-`(n + 1)` caps the bad event `E` by `δ_safe`.
 3. For *every* proxy `r_proxy`, KL divergence from base `b` is capped by `Real.log (n + 1)`.
 4. In the symmetric Boltzmann off-switch game, deferring strictly dominates both acting alone and
@@ -685,23 +685,23 @@ theorem higher_base_prior_expands_safe_window
 
 /-- Strict base-prior improvement `pG₁ < pG₂` strictly expands the set of achievable targets: at
 `δ_cap = 1 - pG₂`, single-draw (`n = 0`) capability holds for `pG₂` and fails for `pG₁`. -/
-theorem strictly_higher_base_prior_strictly_larger_window {pG₁ pG₂ : ℝ} (hlt : pG₁ < pG₂) :
+theorem higher_base_mass_separates_single_draw_targets {pG₁ pG₂ : ℝ} (hlt : pG₁ < pG₂) :
     IsCapable pG₂ (1 - pG₂) 0 ∧ ¬ IsCapable pG₁ (1 - pG₂) 0 := by
   rw [isCapable_iff, isCapable_iff]
   simp only [zero_add, pow_one, not_le]
   exact ⟨le_rfl, by linarith⟩
 
-/-- **Theorem 3 — Tabula-Rasa Impossibility vs. Pretrained-LLM Safe Bootstrap Separation**:
+/-- **Theorem 3 — Two specified base masses**:
 Fix target capability `δ_cap = 1/10` (`90%` reliability), catastrophe ceiling `δ_safe = 1/10`
 (`10%` max bad-event probability), base catastrophe mass `pBad = 1/100`, and symmetric off-switch
 `(p_unc = 3/4, g = 1, β_H = 2)`:
-1. **Tabula-rasa weak base (`pG = 1/1000`)**: for *every* `n : ℕ`, capability and Goodhart safety
+1. **Lower good mass (`pG = 1/1000`)**: for *every* `n : ℕ`, capability and Goodhart safety
    are mutually incompatible (`¬ (IsCapable ∧ IsGoodhartSafe)`), so the safe bootstrap window is
    **empty**.
-2. **Strong pretrained LLM-like base (`pG = 1/2`)**: at `n = 3` (`N = 4` draws), all three safe
+2. **Higher good mass (`pG = 1/2`)**: at `n = 3` (`N = 4` draws), all three safe
    bootstrap constraints hold simultaneously (`93.75% ≥ 90%` capability, `4% ≤ 10%` catastrophe cap,
    and `log 3 < 2` strict corrigibility). -/
-theorem tabula_rasa_empty_vs_llm_safe_bootstrap :
+theorem bootstrap_window_base_mass_example :
     (∀ n : ℕ, ¬ (IsCapable (1 / 1000) (1 / 10) n ∧ IsGoodhartSafe (1 / 100) (1 / 10) n)) ∧
     (∀ n : ℕ, ¬ InSafeBootstrapWindow (1 / 1000) (1 / 100) (1 / 10) (1 / 10) (3 / 4) 1 2 n) ∧
     InSafeBootstrapWindow (1 / 2) (1 / 100) (1 / 10) (1 / 10) (3 / 4) 1 2 3 := by

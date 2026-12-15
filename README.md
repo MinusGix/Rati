@@ -19,10 +19,17 @@ lake env lean examples/Investment.lean
 
 For a quick iteration, use `lake build examples/ProgramChoice.lean` to check just that file and its dependencies. The examples print results and check them with Lean guards. [Partial updating](examples/PartialUpdate.lean) compares two devices that see the same echo and act differently because of their plans for the other echo. [Branch memory](examples/BranchMemory.lean) checks how many message states that distinction requires. [Decision memory](examples/DecisionMemory.lean) shows how restoring a missing premise changes what must be remembered. Use `lake build` to check the [root library](Rati.lean). Some research modules are separate targets, such as `lake build Rati.Cartesian.Structure`.
 
+To check every research module, including files outside the root import graph, run the same command as CI.
+
+```sh
+find Rati -name '*.lean' -print0 | xargs -0 lake build
+```
+
 ## Research map
 
 | Question | Start here |
 |---|---|
+| When does a small alignment error change a decision? | [Results and limits](docs/IRRATIONALITY_MASTER_INDEX.md), [soft edges](docs/SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) |
 | Can the planner choose a program without identifying the opponent? | [Synthesis](docs/RESEARCH_MAP.md), [finite checker](Rati/Physics/DecisionCheck.lean), [market theorem](Rati/Bridge/MarketOrder.lean), [program choice](Rati/Bridge/ProgramChoice.lean) |
 | What should persist when reasoning has setup costs? | [Investment and memory](docs/INVESTMENT.md), [compression theorem](Rati/Bridge/Cache.lean), [optimizer](Rati/Bridge/Investment.lean), [one-slot formula](Rati/Bridge/OneSlot.lean), [example](examples/Investment.lean) |
 | Can a timeout replace a proof or an observation? | [Deadlines and calibration](docs/DEADLINE.md), [resource bounds](Rati/Bridge/Deadline.lean), [timing memory](Rati/Bridge/TimingMemory.lean), [probe value](Rati/Bridge/ProbeValue.lean), [example](examples/Deadline.lean) |

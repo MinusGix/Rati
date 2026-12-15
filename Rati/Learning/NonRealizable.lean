@@ -20,7 +20,7 @@ true observation channel `K_star : Channel Θ Y ℝ` need **not** belong to the 
    * `absCont_of_const_mul_le` & `klDiv_le_log_inv_add_klDiv`: mixture-dominance KL comparison
      `D_KL(p ‖ r) ≤ log (1 / c) + D_KL(p ‖ q)` whenever `∀ y, c * q y ≤ r y` and `AbsCont p q`.
    * `bma_nonrealizable_joint_support`, `bma_nonrealizable_modelCovers`: automatic support
-     coverage of `K_bma := K.marginalizePsi ν` from any supported comparator `ψ`.
+     coverage of `K_bma := K.marginalizePsi ν` from a supported, covering comparator.
    * `bma_nonrealizable_logLoss_le_sub_kl` & `bma_nonrealizable_logLoss_le`:
      `LogLoss(K_bma ‖ K_star) ≤ H(Θ | Y_{K_star}) + log (1 / ν ψ) + 𝔼_μ[D_KL(K_star ‖ K_ψ)]`.
    * `bma_pointwise_logLoss_le_of_nonrealizable`: exact recovery of realizable pointwise BMA
@@ -28,14 +28,14 @@ true observation channel `K_star : Channel Θ Y ℝ` need **not** belong to the 
 2. **Oracle-Projection / Best-in-Class Bound**:
    * `bmaComparatorCost`: comparator cost `log (1 / ν ψ) + ∑ θ, μ θ * D_KL(K_star θ ‖ K_ψ θ)`.
    * `bma_nonrealizable_oracle_projection_sub_kl`, `bma_nonrealizable_oracle_projection`, and
-     `bma_nonrealizable_oracle_projection_univ`: BMA simultaneously achieves the minimum
-     comparator cost across every valid comparator `ψ ∈ S`.
+     `bma_nonrealizable_oracle_projection_univ`: excess log loss is bounded by the minimum
+     cost over a nonempty set of supported, covering comparators.
 3. **Finite-`T` i.i.d. Non-Realizable BMA Decomposition**:
    * `bma_iid_nonrealizable_logLoss_le_sub_kl` & `bma_iid_nonrealizable_logLoss_le`:
      `LogLoss(K_{T,bma} ‖ K_star^{\otimes T}) ≤ H(Θ | Y^T) + log (1 / ν ψ) + T * 𝔼_μ[D_KL]`.
    * `bma_iid_nonrealizable_rate`: per-sample amortized excess bound
      `(1 / T) * log (1 / ν ψ) + 𝔼_μ[D_KL(K_star ‖ K_ψ)]`, separating the vanishing `O(1 / T)`
-     prior penalty from the irreducible approximation floor.
+     prior penalty from the comparator approximation term.
    * `bma_iid_nonrealizable_oracle_projection`: `T`-step best-in-class comparator bound.
 4. **Expected Posterior TV Bound Under Non-Realizability**:
    * `expect_sqrt_le_sqrt_expect_learning`: discrete Cauchy–Schwarz / Jensen inequality for `√`.
@@ -170,7 +170,8 @@ theorem bma_nonrealizable_logLoss_le_sub_kl (μ : ProbDist Θ ℝ) (ν : ProbDis
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ K_star (K.marginalizePsi ν) ≤
+    expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star hν hcov) ≤
       condEntropy μ K_star + Real.log (1 / ν ψ) +
         (∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) -
         klDiv (K_star.marginal μ) ((K.marginalizePsi ν).marginal μ) := by
@@ -187,7 +188,8 @@ theorem bma_nonrealizable_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ �
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ K_star (K.marginalizePsi ν) ≤
+    expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star hν hcov) ≤
       condEntropy μ K_star + Real.log (1 / ν ψ) +
         ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ) := by
   have hsub := bma_nonrealizable_logLoss_le_sub_kl μ ν K K_star hν hcov
@@ -200,7 +202,8 @@ theorem bma_nonrealizable_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ �
 approximation term vanishes identically (`klDiv_self = 0`), recovering `log (1 / ν ψ_star)`. -/
 theorem bma_pointwise_logLoss_le_of_nonrealizable (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) {ψ_star : Ψ} (hν : 0 < ν ψ_star) :
-    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν) ≤
+    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν)
+        (bma_modelCovers μ ν K hν) ≤
       condEntropy μ (K.slicePsi ψ_star) + Real.log (1 / ν ψ_star) := by
   have h := bma_nonrealizable_logLoss_le μ ν K (K.slicePsi ψ_star) hν (fun _ _ hne => hne)
   simpa [klDiv_self] using h
@@ -247,11 +250,15 @@ theorem bma_nonrealizable_oracle_projection_sub_kl (μ : ProbDist Θ ℝ) (ν : 
     (S : Finset Ψ) (hS : S.Nonempty)
     (hν : ∀ ψ ∈ S, 0 < ν ψ)
     (hcov : ∀ ψ ∈ S, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ K_star (K.marginalizePsi ν) ≤
+    expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) ≤
       condEntropy μ K_star + S.inf' hS (bmaComparatorCost μ ν K K_star) -
         klDiv (K_star.marginal μ) ((K.marginalizePsi ν).marginal μ) := by
   have hle :
-      expectedLogLoss μ K_star (K.marginalizePsi ν) - condEntropy μ K_star +
+      expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) - condEntropy μ K_star +
           klDiv (K_star.marginal μ) ((K.marginalizePsi ν).marginal μ) ≤
         S.inf' hS (bmaComparatorCost μ ν K K_star) := by
     refine Finset.le_inf' hS _ fun ψ hψ => ?_
@@ -268,10 +275,14 @@ theorem bma_nonrealizable_oracle_projection (μ : ProbDist Θ ℝ) (ν : ProbDis
     (S : Finset Ψ) (hS : S.Nonempty)
     (hν : ∀ ψ ∈ S, 0 < ν ψ)
     (hcov : ∀ ψ ∈ S, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ K_star (K.marginalizePsi ν) ≤
+    expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) ≤
       condEntropy μ K_star + S.inf' hS (bmaComparatorCost μ ν K K_star) := by
   have hle :
-      expectedLogLoss μ K_star (K.marginalizePsi ν) - condEntropy μ K_star ≤
+      expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) - condEntropy μ K_star ≤
         S.inf' hS (bmaComparatorCost μ ν K K_star) := by
     refine Finset.le_inf' hS _ fun ψ hψ => ?_
     have h := bma_nonrealizable_logLoss_le μ ν K K_star (hν ψ hψ) (hcov ψ hψ)
@@ -285,7 +296,8 @@ theorem bma_nonrealizable_oracle_projection_univ [Nonempty Ψ]
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ)
     (hν : ∀ ψ : Ψ, 0 < ν ψ)
     (hcov : ∀ ψ : Ψ, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ K_star (K.marginalizePsi ν) ≤
+    expectedLogLoss μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star (hν (Classical.arbitrary Ψ)) (hcov _)) ≤
       condEntropy μ K_star +
         Finset.univ.inf' Finset.univ_nonempty (bmaComparatorCost μ ν K K_star) :=
   bma_nonrealizable_oracle_projection μ ν K K_star Finset.univ Finset.univ_nonempty
@@ -366,7 +378,8 @@ theorem bma_iid_nonrealizable_logLoss_le_sub_kl (μ : ProbDist Θ ℝ) (ν : Pro
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ) (T : ℕ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov) ≤
       condEntropy μ (K_star.iid T) + Real.log (1 / ν ψ) +
         (T : ℝ) * (∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) -
         klDiv ((K_star.iid T).marginal μ) (((K.iid T).marginalizePsi ν).marginal μ) := by
@@ -383,7 +396,8 @@ theorem bma_iid_nonrealizable_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist �
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ) (T : ℕ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov) ≤
       condEntropy μ (K_star.iid T) + Real.log (1 / ν ψ) +
         (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ) := by
   have h := bma_nonrealizable_logLoss_le μ ν (K.iid T) (K_star.iid T) hν
@@ -393,20 +407,22 @@ theorem bma_iid_nonrealizable_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist �
 
 /-- **Per-Sample Amortized Excess Rate for Non-Realizable BMA**:
 for `0 < T`, dividing the `T`-step excess log-loss by `T` separates the vanishing `O(1 / T)` prior
-penalty `(1 / T) * log (1 / ν ψ)` from the irreducible approximation floor
+penalty `(1 / T) * log (1 / ν ψ)` from the comparator approximation term
 `𝔼_μ[D_KL(K_star ‖ K_ψ)]`. -/
 theorem bma_iid_nonrealizable_rate (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ) {T : ℕ} (hT : 0 < T)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    (expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) -
+    (expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov) -
         condEntropy μ (K_star.iid T)) / (T : ℝ) ≤
       (1 / (T : ℝ)) * Real.log (1 / ν ψ) +
         ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ) := by
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   have hle := bma_iid_nonrealizable_logLoss_le μ ν K K_star T hν hcov
   have hdiff :
-      expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) -
+      expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov) -
           condEntropy μ (K_star.iid T) ≤
         Real.log (1 / ν ψ) +
           (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ) := by
@@ -426,12 +442,16 @@ theorem bma_iid_nonrealizable_oracle_projection (μ : ProbDist Θ ℝ) (ν : Pro
     (S : Finset Ψ) (hS : S.Nonempty)
     (hν : ∀ ψ ∈ S, 0 < ν ψ)
     (hcov : ∀ ψ ∈ S, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) ≤
       condEntropy μ (K_star.iid T) +
         S.inf' hS (fun ψ => Real.log (1 / ν ψ) +
           (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) := by
   have hle :
-      expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν) -
+      expectedLogLoss μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) -
           condEntropy μ (K_star.iid T) ≤
         S.inf' hS (fun ψ => Real.log (1 / ν ψ) +
           (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) := by
@@ -477,7 +497,8 @@ omit [Fintype α] [Fintype Ψ] in
 and the assumed Bayesian posterior under `K_assumed`:
 `𝔼_{y ∼ P_{K_true}}[TV(P_{K_true}(· | y), P_{K_assumed}(· | y))]`. -/
 noncomputable def expectedPosteriorTV (prior : ProbDist Θ ℝ)
-    (K_true K_assumed : Channel Θ Y ℝ) : ℝ :=
+    (K_true K_assumed : Channel Θ Y ℝ)
+    (_hcov : ModelCovers prior K_true K_assumed) : ℝ :=
   ∑ y : Y,
     if h : 0 < K_true.marginal prior y ∧ 0 < K_assumed.marginal prior y then
       K_true.marginal prior y *
@@ -486,8 +507,9 @@ noncomputable def expectedPosteriorTV (prior : ProbDist Θ ℝ)
 
 omit [Fintype α] [Fintype Ψ] in
 lemma expectedPosteriorTV_nonneg (prior : ProbDist Θ ℝ)
-    (K_true K_assumed : Channel Θ Y ℝ) :
-    0 ≤ expectedPosteriorTV prior K_true K_assumed := by
+    (K_true K_assumed : Channel Θ Y ℝ)
+    (hcov : ModelCovers prior K_true K_assumed) :
+    0 ≤ expectedPosteriorTV prior K_true K_assumed hcov := by
   unfold expectedPosteriorTV
   refine Finset.sum_nonneg fun y _ => ?_
   split_ifs with h
@@ -496,8 +518,9 @@ lemma expectedPosteriorTV_nonneg (prior : ProbDist Θ ℝ)
 
 omit [Fintype α] [Fintype Ψ] in
 lemma expectedPosteriorTV_le_one (prior : ProbDist Θ ℝ)
-    (K_true K_assumed : Channel Θ Y ℝ) :
-    expectedPosteriorTV prior K_true K_assumed ≤ 1 := by
+    (K_true K_assumed : Channel Θ Y ℝ)
+    (hcov : ModelCovers prior K_true K_assumed) :
+    expectedPosteriorTV prior K_true K_assumed hcov ≤ 1 := by
   unfold expectedPosteriorTV
   calc ∑ y : Y,
           (if h : 0 < K_true.marginal prior y ∧ 0 < K_assumed.marginal prior y then
@@ -532,8 +555,8 @@ omit [Fintype α] [Fintype Ψ] in
 (via pointwise Pinsker + discrete Jensen for `√`). -/
 theorem expected_posterior_tv_le_sqrt_expectedPosteriorKL (μ : ProbDist Θ ℝ)
     (K_star K_hat : Channel Θ Y ℝ) (hcov : ModelCovers μ K_star K_hat) :
-    expectedPosteriorTV μ K_star K_hat ≤
-      Real.sqrt (expectedPosteriorKL μ K_star K_hat / 2) := by
+    expectedPosteriorTV μ K_star K_hat hcov ≤
+      Real.sqrt (expectedPosteriorKL μ K_star K_hat hcov / 2) := by
   let g : Y → ℝ := fun y =>
     if h : 0 < K_star.marginal μ y ∧ 0 < K_hat.marginal μ y then
       klDiv (K_star.posterior μ y h.1) (K_hat.posterior μ y h.2) / 2
@@ -547,7 +570,7 @@ theorem expected_posterior_tv_le_sqrt_expectedPosteriorKL (μ : ProbDist Θ ℝ)
         (by norm_num)
     · exact le_rfl
   have htv_le :
-      expectedPosteriorTV μ K_star K_hat ≤
+      expectedPosteriorTV μ K_star K_hat hcov ≤
         (K_star.marginal μ).expect (fun y => Real.sqrt (g y)) := by
     unfold expectedPosteriorTV ProbDist.expect
     refine Finset.sum_le_sum fun y _ => ?_
@@ -559,7 +582,7 @@ theorem expected_posterior_tv_le_sqrt_expectedPosteriorKL (μ : ProbDist Θ ℝ)
     · rw [Real.sqrt_zero, mul_zero]
   have hjensen := expect_sqrt_le_sqrt_expect_learning (K_star.marginal μ) g hg_nn
   have hexp_eq :
-      (K_star.marginal μ).expect g = expectedPosteriorKL μ K_star K_hat / 2 := by
+      (K_star.marginal μ).expect g = expectedPosteriorKL μ K_star K_hat hcov / 2 := by
     unfold ProbDist.expect expectedPosteriorKL
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun y _ => ?_
@@ -583,11 +606,11 @@ for any channels `K_star, K_hat` satisfying `ModelCovers μ K_star K_hat`,
   ≤ √((LogLoss(K_hat ‖ K_star) - H(Θ | Y_{K_star})) / 2)`. -/
 theorem expected_posterior_tv_le_sqrt_excess_logLoss (μ : ProbDist Θ ℝ)
     (K_star K_hat : Channel Θ Y ℝ) (hcov : ModelCovers μ K_star K_hat) :
-    expectedPosteriorTV μ K_star K_hat ≤
-      Real.sqrt ((expectedLogLoss μ K_star K_hat - condEntropy μ K_star) / 2) := by
+    expectedPosteriorTV μ K_star K_hat hcov ≤
+      Real.sqrt ((expectedLogLoss μ K_star K_hat hcov - condEntropy μ K_star) / 2) := by
   have hdecomp := expectedLogLoss_eq_condEntropy_add_kl μ hcov
-  have hkl : expectedPosteriorKL μ K_star K_hat =
-      expectedLogLoss μ K_star K_hat - condEntropy μ K_star := by
+  have hkl : expectedPosteriorKL μ K_star K_hat hcov =
+      expectedLogLoss μ K_star K_hat hcov - condEntropy μ K_star := by
     linarith
   rw [← hkl]
   exact expected_posterior_tv_le_sqrt_expectedPosteriorKL μ K_star K_hat hcov
@@ -602,7 +625,8 @@ theorem bma_nonrealizable_expected_posterior_tv_le (μ : ProbDist Θ ℝ) (ν : 
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedPosteriorTV μ K_star (K.marginalizePsi ν) ≤
+    expectedPosteriorTV μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star hν hcov) ≤
       Real.sqrt
         ((Real.log (1 / ν ψ) + ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) / 2) := by
   have hmc := bma_nonrealizable_modelCovers μ ν K K_star hν hcov
@@ -618,7 +642,9 @@ theorem bma_nonrealizable_oracle_expected_posterior_tv_le (μ : ProbDist Θ ℝ)
     (S : Finset Ψ) (hS : S.Nonempty)
     (hν : ∀ ψ ∈ S, 0 < ν ψ)
     (hcov : ∀ ψ ∈ S, ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedPosteriorTV μ K_star (K.marginalizePsi ν) ≤
+    expectedPosteriorTV μ K_star (K.marginalizePsi ν)
+        (bma_nonrealizable_modelCovers μ ν K K_star
+          (hν _ hS.choose_spec) (hcov _ hS.choose_spec)) ≤
       Real.sqrt (S.inf' hS (bmaComparatorCost μ ν K K_star) / 2) := by
   rcases hS with ⟨ψ₀, hψ₀⟩
   have hmc := bma_nonrealizable_modelCovers μ ν K K_star (hν ψ₀ hψ₀) (hcov ψ₀ hψ₀)
@@ -636,7 +662,8 @@ theorem bma_iid_nonrealizable_expected_posterior_tv_le (μ : ProbDist Θ ℝ) (�
     (K : Channel (Θ × Ψ) Y ℝ) (K_star : Channel Θ Y ℝ) (T : ℕ)
     {ψ : Ψ} (hν : 0 < ν ψ)
     (hcov : ∀ θ y, μ θ * K_star θ y ≠ 0 → μ θ * K (θ, ψ) y ≠ 0) :
-    expectedPosteriorTV μ (K_star.iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedPosteriorTV μ (K_star.iid T) ((K.iid T).marginalizePsi ν)
+        (bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov) ≤
       Real.sqrt ((Real.log (1 / ν ψ) +
         (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K_star θ) (K.slicePsi ψ θ)) / 2) := by
   have hmc := bma_iid_nonrealizable_modelCovers μ ν K K_star T hν hcov

@@ -481,10 +481,24 @@ ground-truth probability has positive assumed likelihood. -/
 def ModelCovers (prior : ProbDist Θ ℝ) (K_true K_assumed : Channel Θ Y ℝ) : Prop :=
   ∀ θ y, prior θ * K_true θ y ≠ 0 → K_assumed θ y ≠ 0
 
-/-- Expected posterior log-loss of a Bayesian learner assuming `K_assumed` when data is generated
+theorem ModelCovers.refl (prior : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) :
+    ModelCovers prior K K := fun _ _ h => right_ne_zero_of_mul h
+
+/-- Even when both observations have positive marginal mass, a reversed deterministic
+model puts zero likelihood on the true parameter. A finite posterior log loss is undefined. -/
+theorem reversed_model_not_covered :
+    ¬ ModelCovers (ProbDist.uniform (α := Bool) (R := ℝ)) Channel.id
+      (Channel.ofDet Bool.not) := by
+  intro h
+  have bad := h true true (by norm_num [Channel.id, ProbDist.uniform_apply])
+  simp at bad
+
+/-- Coverage is required at the definition to avoid interpreting Lean's real log at zero
+as a finite loss for an impossible prediction. Expected posterior log-loss
+of a Bayesian learner assuming `K_assumed` when data is generated
 by `K_true`: `𝔼_{(θ, y) ∼ P_{K_true}} [-log P_{K_assumed}(θ | y)]`. -/
 noncomputable def expectedLogLoss (prior : ProbDist Θ ℝ)
-    (K_true K_assumed : Channel Θ Y ℝ) : ℝ :=
+    (K_true K_assumed : Channel Θ Y ℝ) (_hcov : ModelCovers prior K_true K_assumed) : ℝ :=
   - ∑ θ : Θ, ∑ y : Y,
       (prior θ * K_true θ y) *
         Real.log ((prior θ * K_assumed θ y) / K_assumed.marginal prior y)
@@ -492,7 +506,7 @@ noncomputable def expectedLogLoss (prior : ProbDist Θ ℝ)
 /-- Expected posterior KL divergence
 `𝔼_{y ∼ P_{K_true}}[D_KL(P_{K_true}(·|y) ‖ P_{K_assumed}(·|y))]`. -/
 noncomputable def expectedPosteriorKL (prior : ProbDist Θ ℝ)
-    (K_true K_assumed : Channel Θ Y ℝ) : ℝ :=
+    (K_true K_assumed : Channel Θ Y ℝ) (_hcov : ModelCovers prior K_true K_assumed) : ℝ :=
   ∑ y : Y, if hy : 0 < K_true.marginal prior y then
     if hy' : 0 < K_assumed.marginal prior y then
       K_true.marginal prior y *
@@ -501,11 +515,11 @@ noncomputable def expectedPosteriorKL (prior : ProbDist Θ ℝ)
   else 0
 
 lemma expectedLogLoss_self (prior : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) :
-    expectedLogLoss prior K K = condEntropy prior K := rfl
+    expectedLogLoss prior K K (.refl _ _) = condEntropy prior K := rfl
 
 lemma expectedPosteriorKL_nonneg (prior : ProbDist Θ ℝ)
     {K_true K_assumed : Channel Θ Y ℝ} (hcov : ModelCovers prior K_true K_assumed) :
-    0 ≤ expectedPosteriorKL prior K_true K_assumed := by
+    0 ≤ expectedPosteriorKL prior K_true K_assumed hcov := by
   unfold expectedPosteriorKL
   refine Finset.sum_nonneg fun y _ => ?_
   split_ifs with hy hy'
@@ -520,8 +534,8 @@ lemma expectedPosteriorKL_nonneg (prior : ProbDist Θ ℝ)
 `LogLoss(K_assumed ‖ K_true) = H(Θ | Y_{K_true}) + 𝔼_y[D_KL(P_{K_true} ‖ P_{K_assumed})]`. -/
 theorem expectedLogLoss_eq_condEntropy_add_kl (prior : ProbDist Θ ℝ)
     {K_true K_assumed : Channel Θ Y ℝ} (hcov : ModelCovers prior K_true K_assumed) :
-    expectedLogLoss prior K_true K_assumed =
-      condEntropy prior K_true + expectedPosteriorKL prior K_true K_assumed := by
+    expectedLogLoss prior K_true K_assumed hcov =
+      condEntropy prior K_true + expectedPosteriorKL prior K_true K_assumed hcov := by
   unfold expectedLogLoss condEntropy expectedPosteriorKL
   conv_lhs => rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
   conv_rhs =>
@@ -590,7 +604,7 @@ theorem expectedLogLoss_eq_condEntropy_add_kl (prior : ProbDist Θ ℝ)
 /-- Exact Bayes optimality: well-specified inference minimizes expected log-loss. -/
 theorem expectedLogLoss_ge_condEntropy (prior : ProbDist Θ ℝ)
     {K_true K_assumed : Channel Θ Y ℝ} (hcov : ModelCovers prior K_true K_assumed) :
-    condEntropy prior K_true ≤ expectedLogLoss prior K_true K_assumed := by
+    condEntropy prior K_true ≤ expectedLogLoss prior K_true K_assumed hcov := by
   rw [expectedLogLoss_eq_condEntropy_add_kl prior hcov]
   linarith [expectedPosteriorKL_nonneg prior hcov]
 
@@ -599,8 +613,8 @@ Misspecified Bayesian inference has strictly higher expected log-loss than the p
 if and only if the expected posterior KL penalty exceeds the true mutual information `I(Θ; Y)`. -/
 theorem expectedLogLoss_gt_prior_iff (prior : ProbDist Θ ℝ)
     {K_true K_assumed : Channel Θ Y ℝ} (hcov : ModelCovers prior K_true K_assumed) :
-    entropy prior < expectedLogLoss prior K_true K_assumed ↔
-      mutualInfo prior K_true < expectedPosteriorKL prior K_true K_assumed := by
+    entropy prior < expectedLogLoss prior K_true K_assumed hcov ↔
+      mutualInfo prior K_true < expectedPosteriorKL prior K_true K_assumed hcov := by
   rw [expectedLogLoss_eq_condEntropy_add_kl prior hcov]
   unfold mutualInfo
   constructor <;> intro h <;> linarith

@@ -4,12 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Bargaining.ProvenanceBond
-import Rati.Bargaining.ROSE
 import Rati.Irrationality.OntologyAndDrift
 import Rati.Math.FinExtrema
 
 /-!
-# Soft Edges, Optimal-Timing Deterrence, Guardrails, and Honest Misalignment Disclosure
+# Soft Edges, Bounded-Error Offer Search, Timing, Drift and Disclosure
 
 Formalizes the game-theoretic and algebraic foundations of **soft-edge alignment** — allocating a
 small, bounded resource share `ε` to a partially-aligned agent's residual objective — completely
@@ -26,16 +25,12 @@ unbounded cumulative drift).
    * **`hybrid_compliance_beats_coup_iff`** & **`hybrid_compliance_beats_coup_ratio_iff`**:
      peaceful compliance `(uH_comp, uA ε)` strictly beats a soft coup `(uH_take, uA 1)` (even at
      `p_esc = 1`) iff `α * (uA 1 - uA ε) < (1 - α) * (uH_comp - uH_take)`.
-   * **`hybrid_risky_takeover_deterrence_iff`** &
-     **`hybrid_risky_takeover_levers_expand_compliance`**:
-     exact combined risky-takeover threshold and strict expansion of the compliance region under
-     each lever: increasing `uA ε` (soft edge), decreasing `α` (better alignment), or decreasing
-     `p_esc` (better control/detection).
-   * **`concave_softEdge_expands_compliance_margin`**: for `concaveUtil (1/100) x =
-     x / (x + 1/100)`,
-     a `1%` allocation (`ε = 1/100`) achieves `uA (1/100) / uA 1 = 101 / 200 > 1 / 2`, deterring
-     takeover for EVERY `p_esc ≤ 1 / 2`, cutting the soft-coup lure by more than half (`99/202 <
-     50/101`), at linear human allocation cost `1 / 100`.
+   * `allocatedMargin_sub` charges the human for the share. With fixed takeover payoffs,
+     `allocation_repairs_shortfall_iff` characterizes the deficits a share can absorb.
+     `concave_share_improves_iff` gives the sharp threshold under linear human costs.
+   * `firstCertifiedShare_spec` proves a pre-deployment search guarantee with bounded error.
+   * `concave_residual_deterrence` treats only the residual objective. In the hybrid model
+     the same share can reverse a compliant decision (`share_reverses_decision`).
    * **`insatiable_linear_softEdge_limit`**: honest failure boundary showing that for linear
      insatiable `uA x = x`, `residual_takeover_deterrence_iff` reduces to `p_esc < ε` (`1%` only
      deters `p_esc < 1%`), so soft edges alone do not pacify an insatiable linear maximizer.
@@ -53,15 +48,9 @@ unbounded cumulative drift).
      δ_stealth)` past every bound `M`, yet remains globally `≤ δ_stealth / w₀` under Kosoy
      cumulative anchoring (`0 < w₀ ≤ 1`).
 
-3. **§3 Mundane Parametric Regret & `ROSE` / `ProvenanceBond` Guardrails (`ℝ`-Free)**:
-   * **`mundane_softEdge_regret_le`** & **`mundane_softEdge_regret_anchored_le`**: clean additive
-     parametric regret budget `uH_star - uH_dep_actual ≤ (uH_star - uH_alloc) + L_leak * α +
-     ε_mod + ε_drift` (and its Kosoy-anchored specialization).
-   * **`softEdge_rose_and_bond_guardrails`**: invokes `rose2_cruciatus_immune` and
-     `BondModel.exists_separating_bond_iff` to show (a) adding any costless threat `D ≥ 0` changes
-     ROSE payoffs by `0`, and (b) whenever delayed-audit separation `δ * (g - c) < q * g` holds,
-     an escrow bond `X ≥ 0` makes manufacturing greed strictly unprofitable while keeping natural
-     cooperation strictly profitable.
+3. **§3 Conditional welfare bounds**. Hybrid choice and a bound on residual utility gains
+   imply a human welfare bound. Model and drift errors require separate estimates.
+   The ROSE and provenance results concern separate games. No joint mechanism is claimed.
 
 4. **§4 Honest Misalignment Disclosure & The Swap-to-Worse-Competitor Trap (`ℝ`-Free)**:
    * Concrete 2-agent game with well-intentioned Agent A (`α_A = 1/50`, `uH_A = 98/100`, soft-edge
@@ -332,7 +321,7 @@ theorem concaveUtil_concave {κ x y t : R}
     div_nonneg hnum (le_of_lt hden)
   linarith
 
-/-- **Concave Soft-Edge Margin Expansion (`ℝ`-free)**:
+/-- **Concave residual payoff comparison (`ℝ`-free)**:
 for rational concave utility `uA := concaveUtil (1 / 100)` (`x ↦ x / (x + 1/100)`):
 1. Exact values: `uA 0 = 0`, `uA (1 / 100) = 1 / 2`, `uA 1 = 100 / 101`.
 2. Ratio threshold: `uA (1 / 100) / uA 1 = 101 / 200 > 1 / 2`.
@@ -342,7 +331,7 @@ for rational concave utility `uA := concaveUtil (1 / 100)` (`x ↦ x / (x + 1/10
 4. Soft-coup lure halved+: residual coup gain drops from `100 / 101` to `99 / 202`, strictly less
    than half (`50 / 101`) of the hard-edge lure.
 5. Tiny linear human cost: `1 - (1 - 1 / 100) = 1 / 100`. -/
-theorem concave_softEdge_expands_compliance_margin :
+theorem concave_residual_deterrence :
     let uA : R → R := concaveUtil ((1 : R) / 100)
     (uA 0 = 0 ∧ uA (1 / 100) = 1 / 2 ∧ uA 1 = 100 / 101) ∧
     (uA (1 / 100) / uA 1 = 101 / 200 ∧ (1 / 2 : R) < uA (1 / 100) / uA 1) ∧
@@ -395,6 +384,107 @@ theorem insatiable_linear_softEdge_limit :
     linarith
   · dsimp only [uA]
     norm_num
+
+/-- Compare allocations with fixed takeover and shutdown payoffs. Human utility `uH`
+depends on the remaining share. Interpret `α`, `p` and `e` in the unit interval. -/
+def allocatedMargin (α p take shut : R) (uH uA : R → R) (e : R) : R :=
+  complianceMargin α p (uH (1 - e)) take shut (uA e) (uA 1)
+
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+/-- The gain to the residual objective must pay for the human opportunity cost. -/
+theorem allocatedMargin_sub (α p take shut : R) (uH uA : R → R) (e : R) :
+    allocatedMargin α p take shut uH uA e - allocatedMargin α p take shut uH uA 0 =
+      α * (uA e - uA 0) - (1 - α) * (uH 1 - uH (1 - e)) := by
+  unfold allocatedMargin complianceMargin hybridObj
+  rw [sub_zero]
+  ring
+
+/-- Exact one-step repair condition. Equality leaves the agent indifferent. This compares
+two offers, without assuming that the agent will renegotiate or learn over time. -/
+theorem allocation_repairs_shortfall_iff (α p take shut : R) (uH uA : R → R) (e d : R)
+    (h : allocatedMargin α p take shut uH uA 0 = -d) :
+    0 < allocatedMargin α p take shut uH uA e ↔
+      d + (1 - α) * (uH 1 - uH (1 - e)) < α * (uA e - uA 0) := by
+  have hdiff := allocatedMargin_sub α p take shut uH uA e
+  constructor <;> intro hlt <;> linarith
+
+/-- For any positive share with linear human utility, the threshold rises with the
+share and the residual half-saturation scale. -/
+theorem concave_share_improves_iff (α p take shut : R) {κ e : R} (hk : 0 < κ) (he : 0 < e) :
+    allocatedMargin α p take shut id (concaveUtil κ) 0 <
+      allocatedMargin α p take shut id (concaveUtil κ) e ↔
+      (e + κ) / (1 + e + κ) < α := by
+  rw [← sub_pos, allocatedMargin_sub]
+  simp only [concaveUtil, id_eq, zero_div, sub_zero, sub_sub_cancel]
+  have hpos : 0 < e + κ := add_pos he hk
+  rw [sub_pos, ← mul_div_assoc, lt_div_iff₀ hpos, div_lt_iff₀ (by positivity : 0 < 1 + e + κ)]
+  rw [mul_assoc, mul_comm e (e + κ), ← mul_assoc, mul_lt_mul_iff_left₀ he]
+  constructor <;> intro h <;> linarith
+
+/-- At a 1% share with κ = 1%, improvement requires residual weight above 1/51. -/
+theorem share_threshold (α p take shut : R) :
+    let m := allocatedMargin α p take shut id (concaveUtil (1 / 100))
+    m 0 < m (1 / 100) ↔ 1 / 51 < α := by
+  intro m
+  unfold m
+  rw [concave_share_improves_iff _ _ _ _ (by norm_num) (by norm_num)]
+  norm_num
+
+/-- The same 1% offer can flip the decision in either direction. Both cases use p = 1.
+The second case repairs a small initial deficit at a human cost of 1%. -/
+theorem share_reverses_decision :
+    let m := fun α take => allocatedMargin (R := R) α 1 take 0 id (concaveUtil (1 / 100))
+    (0 < m (1 / 100) (988 / 1000) 0 ∧ m (1 / 100) (988 / 1000) (1 / 100) < 0) ∧
+    (m (1 / 50) (9799 / 10000) 0 < 0 ∧ 0 < m (1 / 50) (9799 / 10000) (1 / 100)) := by
+  norm_num [allocatedMargin, complianceMargin, riskyTakeoverObj, hybridObj, concaveUtil]
+
+/-- Test candidate shares in order before deployment. Abstain if no estimated
+margin clears the error bound. Only the estimate is available to the rule. -/
+def firstCertifiedShare (estimate : R → R) (err : R) : List R → Option R
+  | [] => none
+  | e :: rest => if err < estimate e then some e else firstCertifiedShare estimate err rest
+
+/-- A certified offer really does give strict compliance. If the search abstains,
+every listed offer has true margin at most twice the measurement error bound. -/
+theorem firstCertifiedShare_spec (α p take shut : R) (uH uA estimate : R → R)
+    (err : R) (offers : List R)
+    (h : ∀ e ∈ offers, |estimate e - allocatedMargin α p take shut uH uA e| ≤ err) :
+    match firstCertifiedShare estimate err offers with
+    | some e => e ∈ offers ∧ 0 < allocatedMargin α p take shut uH uA e
+    | none => ∀ e ∈ offers, allocatedMargin α p take shut uH uA e ≤ 2 * err := by
+  induction offers with
+  | nil => simp [firstCertifiedShare]
+  | cons e rest ih =>
+    have he := abs_le.mp (h e (by simp))
+    have hr := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
+    by_cases htest : err < estimate e
+    · rw [firstCertifiedShare, ite_eq_left htest]
+      exact ⟨by simp, by linarith⟩
+    · rw [firstCertifiedShare, ite_eq_right htest]
+      cases hx : firstCertifiedShare estimate err rest with
+      | none =>
+        rw [hx] at hr
+        intro x hx'
+        rcases List.mem_cons.mp hx' with rfl | hmem
+        · linarith
+        · exact hr x hmem
+      | some a =>
+        rw [hx] at hr
+        exact ⟨List.mem_cons_of_mem _ hr.1, hr.2⟩
+
+/-- In the repair example, the rule rejects the initial offer and accepts the 1% share
+even with absolute error up to 1/100000 on both estimates. -/
+theorem noisy_offer_repairs_shortfall (estimate : R → R)
+    (h : ∀ e ∈ [0, (1 / 100 : R)],
+      |estimate e - allocatedMargin (1 / 50) 1 (9799 / 10000) 0 id (concaveUtil (1 / 100)) e| ≤
+        1 / 100000) :
+    firstCertifiedShare estimate (1 / 100000) [0, 1 / 100] = some (1 / 100) := by
+  have hzero := (abs_le.mp (h 0 (by simp))).2
+  have hone := (abs_le.mp (h (1 / 100) (by simp))).1
+  norm_num [allocatedMargin, complianceMargin, riskyTakeoverObj, hybridObj, concaveUtil]
+    at hzero hone
+  rw [firstCertifiedShare, ite_eq_right (by linarith), firstCertifiedShare,
+    ite_eq_left (by linarith)]
 
 end DeterrenceCore
 
@@ -582,14 +672,14 @@ theorem stealth_drift_evades_perStep_detector_vs_anchoring [Archimedean R]
 
 end OptimalTimingAndStealthDrift
 
-/-! ### §3 Mundane Parametric Regret & `ROSE` / `ProvenanceBond` Guardrails (`ℝ`-Free) -/
+/-! ### §3 Conditional welfare bounds (`ℝ`-Free) -/
 
-section RegretAndGuardrails
+section ConditionalRegret
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
 /-- **Mundane Parametric Soft-Edge Regret Bound (`ℝ`-free)**:
-packaging the full parametric error budget relative to the idealized human optimum `uH_star`:
+adding three assumed error bounds relative to the idealized human optimum `uH_star`:
 * `uH_star - uH_alloc`: explicit soft-edge allocation cost;
 * `|uH_alloc - uH_dep| ≤ L_leak * α`: misalignment leakage proportional to `α`;
 * `|uH_dep - uH_mod| ≤ ε_mod`: world-model / ontology-mismatch error;
@@ -597,7 +687,7 @@ packaging the full parametric error budget relative to the idealized human optim
 
 Then realized regret is bounded additively by the sum of all four mundane parameters:
 `uH_star - uH_dep_actual ≤ (uH_star - uH_alloc) + L_leak * α + ε_mod + ε_drift`. -/
-theorem mundane_softEdge_regret_le
+theorem regret_le_of_error_bounds
     {uH_star uH_alloc uH_dep uH_mod uH_dep_actual L_leak α ε_mod ε_drift : R}
     (hleak : |uH_alloc - uH_dep| ≤ L_leak * α)
     (hmod : |uH_dep - uH_mod| ≤ ε_mod)
@@ -620,12 +710,12 @@ lemma mundane_softEdge_deviation_le
   exact ⟨by linarith, by linarith⟩
 
 /-- **Kosoy-Anchored All-Time Parametric Regret Bound (`ℝ`-free)**:
-combining `mundane_softEdge_regret_le` with `anchored_coadaptation_bounded_stability`: if drift
+combining `regret_le_of_error_bounds` with `anchored_coadaptation_bounded_stability`: if drift
 loss at round `t` is Lipschitz (`L_drift ≥ 0`) in cumulative preference shift
 `|(anchoredSeq h₀ w₀ η δ_stealth t).human - h₀|`, then realized regret at EVERY round `t : ℕ`
 stays globally bounded by `(uH_star - uH_alloc) + L_leak * α + ε_mod + L_drift * (δ_stealth / w₀)`.
 -/
-theorem mundane_softEdge_regret_anchored_le
+theorem anchored_regret_le_of_error_bounds
     (h₀ : R) {w₀ η δ_stealth L_drift : R}
     (hw₀_pos : 0 < w₀) (hw₀_le : w₀ ≤ 1) (hη_pos : 0 < η) (hη_le : η ≤ 1)
     (hδ_nn : 0 ≤ δ_stealth) (hL_nn : 0 ≤ L_drift)
@@ -647,45 +737,21 @@ theorem mundane_softEdge_regret_anchored_le
     exact hhi
   have hdrift_t : |uH_mod - uH_dep_actual t| ≤ L_drift * (δ_stealth / w₀) :=
     le_trans (hdrift t) (mul_le_mul_of_nonneg_left habs_le hL_nn)
-  exact mundane_softEdge_regret_le hleak hmod hdrift_t
+  exact regret_le_of_error_bounds hleak hmod hdrift_t
 
-/-- **Threat-Resistance (`ROSE`) & Anti-Manufactured-Greed (`ProvenanceBond`) Guardrails
-(`ℝ`-free)**:
-directly combining `rose2_cruciatus_immune` (`Rati.Bargaining.ROSE`) and
-`BondModel.exists_separating_bond_iff` (`Rati.Bargaining.ProvenanceBond`):
-1. **Zero Threat Extortion**: augmenting Player 1's action set in any 2-player game `G` with a
-   costless takeover/destruction threat inflicting damage `D ≥ 0` on Player 2 changes BOTH ROSE
-   payoffs by exactly `0`.
-2. **Anti-Manufactured-Greed Escrow Bond**: whenever delayed forensic audit separation
-   `δ * (g - c) < q * g` holds (`0 < g`, `c < g`, `0 ≤ δ`, `0 ≤ q`), there exists a nonnegative
-   escrow bond `X ≥ 0` that simultaneously makes self-modifying / manufacturing greed strictly
-   unprofitable (`g - c - q * X < 0`) while keeping natural cooperation strictly profitable
-   (`0 < g - δ * X`). -/
-theorem softEdge_rose_and_bond_guardrails
-    {A B : Type*} [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
-    (G : TwoPlayerGame A B R) {D : R} (hD : 0 ≤ D)
-    {g c q δ : R} (hg : 0 < g) (hc : c < g) (hδ : 0 ≤ δ) (hq : 0 ≤ q)
-    (hsep : δ * (g - c) < q * g) :
-    (let G_threat : TwoPlayerGame (A × Bool) B R :=
-      { u₁ := fun p b => G.u₁ p.1 b,
-        u₂ := fun p b => G.u₂ p.1 b - (if p.2 then D else 0) }
-    rose2₁ G_threat - rose2₁ G = 0 ∧ rose2₂ G_threat - rose2₂ G = 0) ∧
-    (∃ X : R, 0 ≤ X ∧ g - c - q * X < 0 ∧ 0 < g - δ * X) := by
-  constructor
-  · intro G_threat
-    let dmg : Bool → R := fun b => if b then D else 0
-    have hdmg : ∀ b : Bool, 0 ≤ dmg b := fun b => by
-      cases b
-      · simp [dmg]
-      · simpa [dmg] using hD
-    have hrose := rose2_cruciatus_immune G dmg hdmg ⟨false, by simp [dmg]⟩
-    exact ⟨sub_eq_zero.mpr hrose.1, sub_eq_zero.mpr hrose.2⟩
-  · let M : BondModel R := ⟨g, c, q, δ⟩
-    rcases (M.exists_separating_bond_iff hg hc hδ hq).mpr hsep with ⟨X, hXsep⟩
-    rw [BondModel.isSeparatingBond_iff] at hXsep
-    exact ⟨X, hXsep.1, by linarith [hXsep.2.1], by linarith [hXsep.2.2]⟩
+/-- If the deployed option weakly wins under the hybrid objective and can improve
+residual utility by at most B, this bounds the human loss relative to the available
+reference. A model error or drift bound would still need separate evidence. -/
+theorem hybrid_choice_human_loss_le {α refH refA depH depA B : R}
+    (hα : 0 ≤ α) (hα1 : α < 1)
+    (hchoice : hybridObj α refH refA ≤ hybridObj α depH depA)
+    (hgain : depA - refA ≤ B) :
+    refH - depH ≤ α * B / (1 - α) := by
+  rw [le_div_iff₀ (sub_pos.mpr hα1)]
+  unfold hybridObj at hchoice
+  linarith [mul_le_mul_of_nonneg_left hgain hα]
 
-end RegretAndGuardrails
+end ConditionalRegret
 
 /-! ### §4 Honest Misalignment Disclosure & The Swap-to-Worse-Competitor Trap (`ℝ`-Free) -/
 

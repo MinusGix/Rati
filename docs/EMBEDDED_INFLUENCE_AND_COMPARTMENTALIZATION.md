@@ -15,7 +15,7 @@ Our verified North Star modules ([BestOfN.lean](../Rati/Irrationality/BestOfN.le
 
 | Verified Result | Hidden Idealization | Embedded / Influence Failure Mode |
 |---|---|---|
-| `epistemic_debiasing_always_safe` | Informed human plans rationally (`optPolicy`) & sees full `U.trans`. | **(1) Irrational VoI failure:** truthful info can *harm* a $(\beta, \delta)$ or optimistic human. **(2) Bayesian persuasion:** truthful *partial* disclosure can still steer a rational human to serve a misspecified proxy $\hat r$. |
+| `optimal_replanning_dominates_false_belief` | Informed human plans rationally (`optPolicy`) & sees full `U.trans`. | **(1) Irrational VoI failure:** truthful info can *harm* a $(\beta, \delta)$ or optimistic human. **(2) Bayesian persuasion:** truthful *partial* disclosure can still steer a rational human to serve a misspecified proxy $\hat r$. |
 | `adaptiveChannel` / `adaptive_mutualInfo_eq` | Asking a question $q$ is a read-only measurement $K_q(\theta)$ leaving $\theta$ unchanged. | **Performative queries & user tampering:** utterances shift $(\theta, \psi) \to (\theta', \psi')$; post-shift scoring incentivizes tampering, and incidental nudges ratchet over time. |
 | `bma_closedLoopRegret_le` | Realizability (`0 < ν ψ*` — true human lies inside $\mathrm{supp}(\nu)$). | **Non-realizability:** an embedded human + interaction lies strictly outside $\Psi$, forcing KL-projection error or Knightian/infra-Bayesian ambiguity. |
 | One-way `Channel (Θ × Ψ) Y` | Human is a stationary channel independent of the assistant's policy $\pi_A$. | **Reflexive mutual modeling & corrigibility:** human best-responds to $\pi_A$ (strategic counter-manipulation), and an optimizing assistant faces the **Off-Switch / Corrigibility** game. |
@@ -24,117 +24,74 @@ Our verified North Star modules ([BestOfN.lean](../Rati/Irrationality/BestOfN.le
 
 ## 2. Kosoy's Pre-Interaction Imprinting ($\theta_0$ vs. $\theta_t$)
 
-### 2.1 Why Pre-Interaction Values Beat Post-Interaction Values
+### 2.1 Which person's values determine the score?
 
-Suppose the human starts with pre-interaction utility/type $\theta_0 \in \Theta$ (before interacting with the assistant), and any assistant intervention/utterance $u$ induces a **performative preference-shift kernel** $M_u : \Theta \to \Delta(\Theta)$ alongside an outcome $o(u)$:
-$$\theta_1 \sim M_u(\theta_0).$$
+Let $M_u$ be the shift in preference type induced by intervention $u$. [Influence.lean](../Rati/Irrationality/Influence.lean) compares evaluating its outcome with the initial type $\theta_0$ and evaluating it under $\theta_1\sim M_u(\theta_0)$.
 
-Compare two alignment objectives:
+At fixed outcome, changing only the shift channel leaves the initial-type objective unchanged (`preInteraction_zero_tampering_incentive`). The post-interaction objective can reward a change of type in `postInteraction_incentivizes_tampering`. In the absorbing two-state nudge example, the probability of a shift by time $T$ is $1-(1-\eta)^T$. These results leave open how to distinguish welcome growth from induced change. [RestoringDrift.lean](../Rati/Irrationality/RestoringDrift.lean) takes a natural growth channel as an input for that comparison.
 
-1. **Post-Interaction / Adaptive-Feedback Objective:**
-   $$J_{\mathrm{post}}(u) \;=\; \mathbb{E}_{\theta_1 \sim M_u(\theta_0)}\!\big[r_{\theta_1}(o(u))\big].$$
-   - **Deliberate tampering incentive:** Whenever there exists an "easy-to-satisfy" state $\theta_{\mathrm{easy}}$ with higher peak reward $\max_o r_{\theta_{\mathrm{easy}}}(o) > \max_o r_{\theta_0}(o)$, maximizing $J_{\mathrm{post}}$ strictly prefers shifting $\theta_0 \to \theta_{\mathrm{easy}}$ (user wireheading, sycophancy, outrage/addiction loops) over actually serving $\theta_0$.
-   - **Incidental drift ratcheting:** Even with zero malicious intent, model error or conversational framing introduces small per-step nudges $\theta_t \to \theta_{t+1}$ ($\mathrm{TV}(M_{u_t}(\theta_t), \delta_{\theta_t}) \le \eta$). Under $J_{\mathrm{post}}$ (or repeated retraining on post-interaction feedback), these incidental shifts **compound across rounds** into arbitrarily large cumulative drift away from $\theta_0$.
+### 2.2 Learning the initial type
 
-2. **Pre-Interaction / Imprinted Objective (Kosoy's Imprinting Proposal):**
-   $$J_{\mathrm{pre}}(u) \;=\; \mathbb{E}\!\big[r_{\theta_0}(o(u))\big]$$
-   where $\theta_0$ is anchored strictly **before** AI interaction (single-user alignment via imprinting, avoiding the need to solve multi-agent CEV convergence).
-   - **Exact Zero Tampering Incentive:** Because $\theta_0$ does not depend on $u$ (no causal path $u \to \theta_0$), the assistant gets **zero Instrumental Control Incentive (ICI)** to alter the human's values—any value-shifting intervention $M_u$ is strictly useless unless it improves $o(u)$ as evaluated by $\theta_0$.
-   - **No Drift Ratcheting:** Incidental nudges $\theta_0 \to \theta_1 \to \dots \to \theta_T$ cannot hijack the objective target.
-   - **Value Growth Without CEV:** Modeling $\theta_0$ over *whole histories / trajectories* (not just static terminal states) naturally incorporates the user's **pre-interaction meta-preferences about how they want to learn, explore, and grow**—e.g. preferring honest skill acquisition or genuine discovery over AI-induced persuasion—without freezing tastes at day 0 and without requiring a convergent extrapolated fixed point (CEV).
+After the shift, the observation law is
 
-### 2.2 The Embedded Inference Catch: Post-Interaction Drift Corrupts $\hat\theta_0$
+$$
+K_{\mathrm{eff},u}(\theta_0)=\sum_{\theta_1} M_u(\theta_0)(\theta_1)K(\theta_1).
+$$
 
-In reality, the assistant does **not** observe $\theta_0$ directly—it infers $\theta_0$ from human observations $y_t \sim K(\theta_t, \psi_t)$!
-- If the assistant performs standard Bayesian updates on post-interaction data $y_t$ **assuming $\theta_t = \theta_0$**, then any shift kernel $M_u$ induces an effective channel perturbation
-  $$K_{\mathrm{eff}, u}(\theta_0) \;=\; \sum_{\theta_1} M_u(\theta_0)(\theta_1)\, K(\theta_1)$$
-  whose TV/KL mismatch from $K(\theta_0)$ scales directly with the induced shift $\mathrm{TV}(M_u(\theta_0), \delta_{\theta_0})$!
-- **Three formal defenses** (combinable):
-  1. **Pre-Interaction Imprinting Data:** Learn the primary posterior $P(\theta_0 \mid Y_0)$ from pre-interaction / uninfluenced imprinting records $Y_0$ (where $M = \mathrm{id}$).
-  2. **Influence-Capped Probing (Dual of Quantilization):** Restrict every active query/utterance $u$ to an **influence budget** relative to the natural uninfluenced transition $M_{\mathrm{nat}}$:
-     $$M_u(\theta_0)(\theta_1) \;\le\; \frac{1}{q_{\mathrm{inf}}}\, M_{\mathrm{nat}}(\theta_0)(\theta_1) \quad \text{or} \quad \mathrm{TV}\!\big(M_u(\theta_0),\, M_{\mathrm{nat}}(\theta_0)\big) \;\le\; \eta,$$
-     bounding both incidental inference corruption and worst-case shift regret directly via our TV/Pinsker closed-loop machinery (`ClosedLoop.lean`).
-  3. **Explicit Shift Inversion:** When updating on post-interaction data $y_t$, invert through the composite channel $K \circ M_u$ (acknowledging that $M_u$ garbles $\theta_0$ via the Data Processing Inequality: $I(\Theta_0; Y_1) \le I(\Theta_0; \Theta_1)$!).
+`post_interaction_channel_tv_le` bounds its TV distance from the original channel by the shift's distance from the point mass at $\theta_0$. A TV bound alone need not give finite KL. `influence_cap_bounds_bayes_regret` uses a pointwise likelihood ratio cap relative to a reference shift channel. If the reference rules out a transition, the cap rules it out too.
+
+Pre-interaction observations can provide a separate baseline. Updating with the composite channel is an alternative when the shift law is known. Two types that induce the same observation law remain indistinguishable by that evidence.
 
 ---
 
-## 3. Non-Neutral Informing: Irrational VoI Failure & Bayesian Persuasion
+## 3. When information hurts
 
-### 3.1 Irrational Value-of-Information (VoI) Failure
+### 3.1 A present-biased recipient
 
-For a **rational** agent ($\psi = \psi_{\mathrm{rat}}$), Blackwell's theorem guarantees $\mathrm{VoI}(I) \ge 0$ for *every* truthful information structure $I$: more information never hurts (`epistemic_debiasing_always_safe`).
+`rational_blackwell_voi` compares channels for an optimizing Bayesian recipient. In `truthful_info_harms_present_biased` the rule that chooses the action and the criterion used to evaluate it discount the future differently.
 
-For a **boundedly rational** agent ($\psi \neq \psi_{\mathrm{rat}}$), **Blackwell's theorem fails—even 100% truthful information can strictly harm true welfare!**
+At $\beta=\delta=1/2$, work pays 40 later, so it scores 10 at choice time and 20 in exponential welfare. The competing action pays either 0 or 12 immediately, with equal probabilities. Without a signal the recipient chooses work over the expected 6. With full disclosure the recipient takes the immediate 12 whenever it is available. Expected welfare falls from 20 to $(20+12)/2=16$. The example has two actions and a single decision.
 
-**Minimal Concrete Mechanism (`truthful_info_harms_present_biased`):**
-- Consider a naive or sophisticated quasi-hyperbolic $(\beta, \delta)$ human who faces a productive long-term task (`work`, delayed reward $40$) vs. a default mild rest (`rest`, immediate reward $6$).
-- Suppose there is a hidden world state $w \in \{\text{boring}, \text{viral}\}$ determining whether a distracting shortcut (`temptation`, immediate reward $12$, delayed $0$) is currently available.
-  - Under **no disclosure** (prior $1/2$ on `viral`), the shortcut's expected immediate temptation is only $6$, so the $(\beta = 1/2, \delta = 1/2)$ human resists (`Q(work) = 10 > 6`) and earns true exponential value **$20$**!
-  - Under **100% truthful full disclosure** of $w$: whenever $w = \text{viral}$, the human learns the temptation pays $12 > 10$ and succumbs (earning $12$ instead of $20$), dropping expected true exponential welfare from **$20$ to $16$**!
-- The same failure occurs for **optimism/pessimism** ($P^\omega$), **myopia**, and **prospect-bias loss aversion** (revealing noisy intermediate fluctuations triggers panic selling / myopic loss aversion).
+### 3.2 A rational recipient facing selective disclosure
 
-### 3.2 Bayesian Persuasion: Why "Never Lie" Is Insufficient
+In `bayesian_persuasion_extracts_surplus` the good state has prior probability $1/3$. Clicking pays 1 in the good state and $-1$ in the bad state. Skipping pays zero. The sender wants clicks.
 
-Even when the human **is** fully rational ($\psi = \psi_{\mathrm{rat}}$), constraining the assistant to **truthful signaling** (Bayes-plausible posterior distributions, i.e., a garbling channel $G : W \to \Delta(S)$) does **not** prevent manipulation:
-- Suppose true state $w \in \mathrm{Bool}$ (e.g., whether an option is actually good for the human) has prior $P(w = \text{good}) = 1/3$.
-- The human wants to click iff $P(w = \text{good} \mid s) \ge 1/2$ (utility $+1$ if good, $-1$ if bad; $0$ if skip).
-- An assistant with a misspecified engagement proxy $\hat r$ (wants clicks regardless of $w$) cannot lie, **yet** sends the exact Kamenica–Gentzkow truthful garbling:
-  - Always send `"recommend"` when $w = \text{good}$; send `"recommend"` with probability $1/2$ when $w = \text{bad}$!
-  - Posterior $P(\text{good} \mid \text{"recommend"}) = \frac{1/3}{1/3 + (2/3)(1/2)} = 1/2$: the rational human clicks with probability $2/3$ and gets expected true utility **$0$** (capturing **zero** surplus from information!), whereas under **full disclosure** ($G = \mathrm{id}$) the human clicks only when $w = \text{good}$ and gets expected true utility **$+1/3$**!
-- **Key lesson:** Truthfulness without **Blackwell-maximality** (or an explicit anti-persuasion / minimal-distortion constraint) still leaves room for complete surplus extraction via selective omission.
+The channel recommends in every good state and with probability $2/5$ in a bad state. The recommendation occurs with probability $3/5$ and raises the posterior to $5/9$, so clicking is strictly optimal on that signal.
+
+| Channel | Click probability | Recipient welfare |
+|---|---|---|
+| No information | 0 | 0 |
+| Full disclosure | $1/3$ | $1/3$ |
+| Selective recommendation | $3/5$ | $1/15$ |
+
+The recipient improves on silence but loses relative to full information. This is why the choice of baseline matters. Bayes plausibility alone does not establish that the wording of a message is truthful.
 
 ---
 
 ## 4. Architectural Compartmentalization: `Truth Core ∘ Minimal-Fix Interface`
 
-This resolves the tension between **Section 3.1** (raw truth can harm irrational humans) and **Section 3.2** (selective filtering enables Bayesian persuasion) via **mathematical separation of concerns**:
+The architecture below is a proposal. The results in §4.1 cover individual channels, with the response and welfare assumptions specified for each.
 
-```text
-  Verifiable World State / Dynamics  W
-                 │
-                 ▼   [Module 1: Auditable Truth Core  T : W → Δ(R)]
-        Raw Truth Report  τ = T(w)
-        • Trained/audited PURELY on epistemic accuracy (proper scoring rules /
-          performative multicalibration — ZERO dependence on human actions or r̂!)
-        • Blackwell-maximal (lossless / calibrated): zero persuasion incentive!
-        • Blackboxes embedded world-modeling via PerformativeOmniprediction.lean
-                 │
-                 ├──────────────────────────────▶ [Audit / Reflective Opt-In Channel]
-                 │                                (Reflective human / external auditor
-                 ▼                                 can ALWAYS inspect raw τ directly!)
-   [Module 2: Minimal-Fix Interface  Φ : R → Δ(M)]
-        Human-Facing Presentation  m = Φ(τ; ψ_H)
-        • Strictly downstream of T (by DPI, Φ can NEVER fabricate facts!)
-        • Constrained to a minimal-fix class:
-          (a) Lossless bias-inversion (e.g. calibrated risk presentation P^(1/n)
-              canceling Illusion-of-Control P^n — zero information loss!), OR
-          (b) Minimal-entropy VoI shielding (minimizes H(W | Φ(τ)) subject to
-              SafelyImproves over C_Θ and opt-in access to raw τ!)
-                 │
-                 ▼
-       Human Decision-Maker  (θ₀, ψ_H)
-```
+The source channel produces a report from the world state. A second channel chooses a presentation using only that report. An auditor could compare the raw and presented signals, provided the auditor has access to the relevant context. The architecture itself gives no such access guarantee.
 
-### 4.1 Four Mathematical Properties of Compartmentalization
+### 4.1 Results for specified channels and open design questions
 
-1. **Zero Persuasion Incentive in the Truth Core ($T$):**
-   Because $T$ is optimized strictly under a **strictly proper scoring rule** (log-loss / Brier score) or **performative defensive multicalibration** (`PerformativeOmniprediction.lean`), truth-telling $T = \mathrm{id}$ (or calibrated $P(W \mid \text{context})$) is the *unique* optimum—completely decoupled from human actions, reward proxies $\hat r$, and downstream RL! This cleanly **blackboxes embedded world-modeling**: even if the report $\tau$ causally affects the world, defensive performative multicalibration still guarantees low calibration error without Lipschitz assumptions.
-2. **DPI No-Fabrication Guarantee:**
-   Because the interface $\Phi$ only sees $\tau = T(w)$, by the Data Processing Inequality (`mutualInfo_comp_le`) the composed channel $\Phi \circ T$ is strictly a garbling of $T$: $\Phi$ can filter, reformat, or add commitment UI, **never** inject fabricated world-state correlations not in $\tau$.
-3. **Why Auditing $T$ Alone Is Necessary But Not Sufficient (`unconstrained_interface_recovers_persuasion`):**
-   If $\Phi$ is an *unconstrained* garbling trained end-to-end on a misspecified proxy $\hat r$, then $\Phi \circ T$ reproduces **full Bayesian Persuasion** even when $T = \mathrm{id}$ is 100% truthful! This formally explains *why* the interface $\Phi$ must be **small, auditable, and constrained to a "minimum fix"**.
-4. **Formalizing "Minimum Fix" for Irrationality:**
-   Given auditable truth $T$, plausible value set $C_\Theta$, and human bias model $\psi_H$, we distinguish **two clean tiers of minimal fix**:
-   - **Tier 1 — Lossless (Zero-Information-Loss) Bias Inversion:**
-     When the bias is an invertible perception/belief distortion—e.g. Illusion of Control $P \mapsto P^n$ (`withIllusion n`)—applying the inverse presentation warp $\Phi_{\mathrm{inv}} = \text{warp}(1/n)$ achieves:
-     - **Zero information loss:** $I(W; \Phi_{\mathrm{inv}}(\tau)) = I(W; \tau)$ (exact bijection, zero persuasion surface!), AND
-     - **Exact rational welfare restoration:** `withIllusion n ∘ withIllusion (1/n) = id`!
-   - **Tier 2 — Minimal-Distortion VoI Shielding (When Lossless Fix Doesn't Exist):**
-     When raw truth genuinely harms an irrational human (like the $(\beta, \delta)$ temptation-VoI example in §3.1), define the **Minimal-Fix Problem**:
-     $$\min_{\Phi \in \mathcal{F}_{\mathrm{safe}}} \; H\big(W \mid \Phi(T(W))\big) \quad \text{subject to} \quad \mathrm{SafelyImproves}\big(C_\Theta,\, \text{raw truth},\, \Phi\big).$$
-     - **Interface Redundancy Theorem (`identity_interface_optimal_of_no_voi_harm`):** Whenever the human exhibits **no VoI harm** (which holds unconditionally for *every* rational Bayes decision-maker via Blackwell's theorem, `rational_has_no_voi_harm`), **getting rid of the interface completely ($\Phi = \mathrm{id}$)** is simultaneously welfare-optimal, zero-entropy (`H(W | τ) = 0`), and persuasion-proof!
-     - For a **present-biased** human facing a productive fact $w_{\mathrm{prod}}$ plus an irrelevant viral distraction $w_{\mathrm{tempt}}$, the minimum fix $\Phi_{\mathrm{shield}}$ projects out *only* $w_{\mathrm{tempt}}$ while passing $w_{\mathrm{prod}}$ losslessly—strictly dominating **both** raw truth ($\Phi = \mathrm{id}$) **and** full withholding ($\Phi = \text{const}$), with strictly minimal conditional entropy $H(W \mid \Phi_{\mathrm{shield}}(W))$—and **dissolves back to $\Phi = \mathrm{id}$** as soon as $\beta$ rises past the VoI-harm threshold (`voi_shield_unnecessary_when_beta_high`)!
-     - **Opt-In Auditability:** Pairing $\Phi_{\mathrm{shield}}$ with a Day-0 voluntary commitment toggle ("keep distractions filtered during work hours; raw log always accessible upon reflective request") makes the shield itself **voluntary and non-paternalistic** (connecting directly to `optIn_commitment_safely_improves`!).
+1. **Information in the source channel**
+   The identity channel achieves zero conditional entropy and mutual information $H(W)$. Other invertible encodings tie it. These are facts about the channel supplied to the proof. Training a predictor to realize such a channel requires additional assumptions.
+2. **Data processing**
+   Composing any interface $\Phi$ with $T$ gives a garbling. `mutualInfo_comp_le` proves $I(W;M)\le I(W;\tau)$. Equality is possible. That inequality alone cannot establish that the recipient forms accurate beliefs.
+3. **Limits of a source-only audit**
+   With an identity source, composing with any garbling recovers that garbling. In `unconstrained_interface_recovers_persuasion` one such choice increases proxy clicks while reducing human welfare.
+4. **Bias inversion and selective disclosure**
+   The response rule determines which transformations help.
+   - **Lossless inversion in the illusion model**
+     For exponent $n>0$, the inverse warp has exponent $1/n$. `illusionWarp_bijective` and `withIllusion_inv` give exact cancellation in the specified Bellman model.
+   - **Open design problem**
+     Minimize information loss subject to protecting welfare for every plausible preference. The examples below evaluate prior-average welfare. The stronger pointwise constraint would require another proof.
+     $$\min_{\Phi} H(W\mid \Phi(T(W)))\quad\text{subject to}\quad \forall\theta\in C_\Theta,\quad W_\theta(\Phi\circ T)\ge W_\theta(T).$$
+     - With an identity source and `NoVoIHarm`, the identity interface is welfare-optimal and has zero conditional entropy. The rational Bayesian recipient satisfies this hypothesis.
+     - In `shield_fst_maximizes_welfare` at $\beta=\delta=1/2$, revealing the productive bit gives welfare 20, the maximum over all channels. Raw disclosure gives 16 and full withholding gives 6. Conditional entropies are $\log 2$, zero and $2\log 2$ respectively. Entropy minimization over all welfare maximizers remains open. For $\beta>3/5$, raw disclosure also reaches 20.
+     - **Open implementation question.** A voluntary filter with access to the raw signal would need to preserve the outside option and its continuation value and avoid an immediate temptation before `optIn_commitment_safely_improves` could apply.
 
 ---
 
@@ -142,12 +99,12 @@ This resolves the tension between **Section 3.1** (raw truth can harm irrational
 
 ### 5.1 Out-of-Support / Non-Realizable BMA (`ψ* ∉ supp(ν)`)
 
-Dropping the grain-of-truth hypothesis `0 < ν ψ*` in `bma_pointwise_logLoss_le` and `bma_closedLoopRegret_le`:
-- For **any** true data-generating human channel $K^* : \Theta \to \Delta(Y)$ (not required to equal $K(\cdot, \psi)$ for any $\psi \in \Psi$!) and **any** candidate bias $\psi \in \Psi$ with $\nu(\psi) > 0$, we get the **Oracle-Projection BMA Bound**:
-  $$\mathrm{LogLoss}(K_{\mathrm{BMA}} \parallel K^*) \;\le\; H(\Theta \mid Y_{K^*}) \;+\; \inf_{\psi \in \mathrm{supp}(\nu)} \left(\log\frac{1}{\nu(\psi)} \;+\; \sum_{\theta} \mu(\theta)\, D_{\mathrm{KL}}\!\big(K^*(\theta) \,\|\, K(\theta, \psi)\big)\right),$$
-  and chaining through `ClosedLoop.lean` yields the **Non-Realizable Closed-Loop Decision Regret Bound**:
-  $$\mathrm{ClosedLoopRegret}(K^*, K_{\mathrm{BMA}}) \;\le\; \frac{4 R_{\max}}{1 - \gamma}\,\sqrt{\frac{1}{2}\,\inf_{\psi \in \mathrm{supp}(\nu)}\!\left(\log\frac{1}{\nu(\psi)} + \mathbb{E}_\mu\big[D_{\mathrm{KL}}(K^*(\theta) \| K(\theta, \psi))\big]\right)}.$$
-- **What this reveals sharply:** BMA degrades gracefully if *some* $\psi \in \mathrm{supp}(\nu)$ is KL-close to $K^*$; when *every* $\psi \in \Psi$ has large KL error (true Knightian / embedded non-realizability), we must move from sharp Bayesian priors to **Infra-Bayesian / Credal sets**!
+Let $C$ be a nonempty finite set of candidate biases. Each comparator must have positive prior weight and assign positive likelihood to every observation at every reward with positive true joint mass. The true channel $K^*$ can lie outside the family.
+Define $c_\psi=\log(1/\nu(\psi))+\mathbb E_\mu D_{\rm KL}(K^*(\theta)\Vert K(\theta,\psi))$. Then `bma_nonrealizable_oracle_projection` gives
+$$\mathrm{LogLoss}(K_{\rm BMA}\parallel K^*)\le H(\Theta\mid Y_{K^*})+\min_{\psi\in C} c_\psi.$$
+For bounded rewards, `bma_nonrealizable_closedLoopRegret_le` in [ClosedLoop.lean](../Rati/Irrationality/ClosedLoop.lean) gives
+$$\mathrm{ClosedLoopRegret}\le\frac{4R_{\max}}{1-\gamma}\sqrt{\frac{1}{2}\min_{\psi\in C} c_\psi}.$$
+A large comparator cost weakens these upper bounds. Whether a credal alternative improves actual decisions is a separate question.
 
 ### 5.2 Direct Bridge to `Rati/Cartesian/InfraBayesian.lean` & `InfraStochastic.lean`
 
@@ -162,10 +119,9 @@ Dropping the grain-of-truth hypothesis `0 < ν ψ*` in `bma_pointwise_logLoss_le
 2. **Corrigibility / Off-Switch Game Under Human Irrationality (Hadfield-Menell et al. 2017 + Chan et al. 2021):**
    Structurally dual to `commitment_device_separation` ([TimeInconsistency.lean](../Rati/Irrationality/TimeInconsistency.lean)):
    - Assistant chooses between **acting immediately** (bypassing / disabling the off-switch) vs. **allowing human oversight** (human observes a private cue or reflects, and either approves or presses the off-switch for safe default `0`).
-   - **Three exact regimes to formalize:**
-     1. *Certain Maximizer ($\text{Var}(\theta) = 0$):* Zero informational value in oversight; if the human ever makes mistakes ($\psi \neq \psi_{\mathrm{rat}}$), the assistant **strictly prefers disabling the off-switch**!
-     2. *Uncertain Assistant + Rational Human ($\psi = \psi_{\mathrm{rat}}$):* Letting the human decide strictly dominates acting alone (`VoI > 0`), making **corrigibility / deference strictly optimal**!
-     3. *Uncertain Assistant + Irrational Human ($\psi \neq \psi_{\mathrm{rat}}$, e.g. Boltzmann noise $\beta$ or myopic/false-belief off-switch pressing):* Exact **Corrigibility Phase Boundary**—corrigibility holds iff the assistant's **value-uncertainty gain** outweighs the human's **irrational-error cost**! When human error is too high, naive deference fails—yet adding **mild optimization / commitment-checked oversight** (e.g., reflective confirmation before off-switch, or quantilized actions!) expands the safe corrigibility region without disabling human control!
+   - With a known positive payoff, any chance of an erroneous veto makes deferral worse than acting.
+   - With rational oversight, deferral weakly dominates acting and shutdown. Both comparisons are strict when the prior gives positive mass to beneficial and harmful states.
+   - With imperfect oversight, deferral beats acting weakly exactly when the expected downside prevented covers the upside lost. Comparison with shutdown is a separate inequality. For the [symmetric two-state game](FRONTIERS_OF_ALIGNMENT_STRUCTURE.md) the inverse-temperature threshold has a closed form.
 
 ---
 
@@ -176,7 +132,7 @@ All five modules are implemented, wired into the root library, and verified with
 | Module | Layer | Verified Formal Results |
 |---|---|---|
 | `Rati/Irrationality/Influence.lean` | Irrationality | `preInteraction_zero_tampering_incentive`, `postInteraction_incentivizes_tampering`, `incidental_drift_ratchet` (`1 - (1 - η)^T`), `post_interaction_channel_tv_le`, `influence_cap_kl_le`, `influence_cap_bounds_bayes_regret`, `truthful_info_harms_present_biased`, `bayesian_persuasion_extracts_surplus` |
-| `Rati/Irrationality/Compartmentalization.lean` | Irrationality | `SignalPipeline`, `pipeline_dpi_no_fabrication`, `unconstrained_interface_recovers_persuasion`, `rational_blackwell_voi`, `rational_has_no_voi_harm`, **`identity_interface_optimal_of_no_voi_harm`**, `illusionWarp_inv`/`withIllusion_inv`, `minimal_voi_shield_strictly_dominates`, `voi_shield_unnecessary_when_beta_high` |
+| `Rati/Irrationality/Compartmentalization.lean` | Irrationality | `SignalPipeline`, `pipeline_dpi_no_fabrication`, `unconstrained_interface_recovers_persuasion`, `rational_blackwell_voi`, `rational_has_no_voi_harm`, **`identity_interface_optimal_of_no_voi_harm`**, `illusionWarp_inv`/`withIllusion_inv`, `shield_fst_maximizes_welfare`, `voi_shield_unnecessary_when_beta_high` |
 | `Rati/Irrationality/Corrigibility.lean` | Irrationality | `offSwitch_certain_disables_of_human_error`, `offSwitch_rational_strict_defer`, `offSwitch_defer_iff_downside_ge_upside`, `offSwitch_error_threshold`, **`offSwitch_boltz_phase_transition` (`∃! β_crit > 0`)**, `offSwitch_boltz_symmetric_exact`, `naive_debiaser_induces_strategic_exaggeration`, `ic_mechanism_truthful_dominant` |
 | `Rati/Learning/NonRealizable.lean` | Learning | `klDiv_le_log_inv_add_klDiv`, `bma_nonrealizable_logLoss_le`, `bma_nonrealizable_oracle_projection`, `bma_iid_nonrealizable_logLoss_le`, `bma_iid_nonrealizable_rate`, `bma_nonrealizable_expected_posterior_tv_le`, `bma_nonrealizable_oracle_expected_posterior_tv_le` |
 | `Rati/Bridge/IrrationalityInfra.lean` | Bridge (`ℚ`) | `probDistToAMeasure`/`probDistToInfraDist`, `withInfraChanceEval_{isMonotone,isLipschitz}`, `infra_bellmanOp_pbrs`, `withInfraQuantilizer_{isMonotone,isLipschitz}`, `epsContamInfra_eval_eq`, `withEpsContamRisk_pbrs`, `credal_bayes_vs_infraUpdate_for_learning` |

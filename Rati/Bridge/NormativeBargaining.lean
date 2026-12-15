@@ -31,27 +31,25 @@ ordered field `R` (`[Field R] [LinearOrder R] [IsStrictOrderedRing R]`):
    * **`roseMeta_affine_invariance`**: exact scale- and shift-invariance under independent positive
      affine rescalings `(a₁ * u₁ + b₁, a₂ * u₂ + b₂)` (`0 < a₁, 0 < a₂`), directly via
      `roseBargaining_affine_invariance` (immune to intertheoretic scale-hacking).
-   * **`roseMeta_disagreement_invariant`**: complete invariance to arbitrary disagreement baselines
-     `d₁, d₂` (directly via `roseBargaining_disagreement_invariance` — zero dependence on esoteric
-     "counterfactual without AI" status-quo points).
+   * `roseMeta_disagreement_invariant_utopia` covers changes that preserve dictator points.
+     The fixed-anchor definition ignores disagreement. Recomputing the anchor can change
+     the answer, as `shifted_simplex_utopia` shows.
    * **`roseMeta_dominates_random_theory_dictator`**: directly via
      `roseBargaining_dominates_randomDictator` — weakly Pareto-dominates flipping a `50/50` coin
      between maximizing theory 1 and maximizing theory 2 (`coinFlipLottery`).
 
 2. **§2 Honest Three-Way Comparison: Exact Reference-Anchor Separation Witnesses**:
-   Every scale-invariant normative aggregation rule anchors intertheoretic trade-offs on *some*
-   reference feature of the feasible set. Three concrete `ℝ`-free witnesses isolate each method's
-   exact trade-off:
+   Three examples isolate sensitivities of these particular rules.
    * **Witness 1 — `rangeNorm_sensitive_to_irrelevant_bad_option`** (`finMin` anchor):
      Adding a single strictly Pareto-dominated terrible option `(-100, 0)` to a 3-action menu
      flips `normLinearMetaAgg` under uniform `50/50` credence from strictly preferring action `0`
      (`13/20 < 7/10`) to strictly preferring action `1` (`7/10 < 213/220`), whereas both ROSE
      (`(13/2, 7)`) and Nash at `(0, 0)` (`(22/3, 44/7)`) stay identically invariant.
-   * **Witness 2 — `nash_sensitive_to_disagreement_point_while_rose_invariant`** (`d` anchor):
+   * **Witness 2 — `simplex_nash_vs_fixed_anchor`** (`d` anchor):
      On the simplex `{(x, y) | 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 10}` realized by `(10, 0), (0, 10), (0, 0)`,
      shifting the disagreement baseline from `d₁ = (0, 0)` to `d₂ = (-4, 0)` shifts the unique Nash
      solution from `(5, 5)` to `(3, 7) ≠ (5, 5)` (and shifting upward to `d₃ = (4, 0)` shifts Nash
-     to `(7, 3) ≠ (5, 5)`), whereas the ROSE bargaining point stays uniquely `(5, 5)` (with both
+     to `(7, 3) ≠ (5, 5)`), whereas fixed-anchor ROSE stays at `(5, 5)` (with both
      `d₁` and `d₂` preserving the exact `IsUtopiaPoint` `(10, 10)`).
    * **Witness 3 — `rose_sensitive_to_utopia_corner`** (`finMax` / utopia anchor):
      Honest limitation of ROSE: adding a single extreme unilateral corner `(12, 0)` to the 3-action
@@ -227,29 +225,6 @@ theorem roseMeta_affine_invariance [Nonempty A] {u₁ u₂ : A → R} {p : R × 
   rw [hS, hU]
   exact roseBargaining_affine_invariance ha₁ ha₂
 
-/-- **Core Property 2 — Disagreement-Point Invariance of ROSE Meta-Aggregation
-(`roseMeta_disagreement_invariant`)**:
-For ANY two disagreement points `d₁, d₂ : R × R`, the ROSE bargaining point of
-`normativeBargainingProblem u₁ u₂ d₁` and `normativeBargainingProblem u₁ u₂ d₂` at the normative
-utopia `(finMax u₁, finMax u₂)` is completely independent of `d₁` and `d₂` (proved directly via
-`roseBargaining_disagreement_invariance` anchored at the nadir problem). -/
-theorem roseMeta_disagreement_invariant [Nonempty A]
-    (u₁ u₂ : A → R) (d₁ d₂ p : R × R) :
-    IsROSEBargainingPoint (normativeBargainingProblem u₁ u₂ d₁).S (finMax u₁, finMax u₂) p ↔
-      IsROSEBargainingPoint (normativeBargainingProblem u₁ u₂ d₂).S (finMax u₁, finMax u₂) p := by
-  let P₀ := normativeBargainingProblem u₁ u₂ (finMin u₁, finMin u₂)
-  have hU₀ : IsUtopiaPoint P₀ (finMax u₁, finMax u₂) :=
-    feasibleUtilitySet_utopia u₁ u₂ (finMin u₁, finMin u₂) le_rfl le_rfl
-  have h1 :
-      IsROSEBargainingPoint (normativeBargainingProblem u₁ u₂ d₁).S (finMax u₁, finMax u₂) p ↔
-        IsROSEBargainingPoint P₀.S (finMax u₁, finMax u₂) p :=
-    roseBargaining_disagreement_invariance rfl hU₀ hU₀
-  have h2 :
-      IsROSEBargainingPoint (normativeBargainingProblem u₁ u₂ d₂).S (finMax u₁, finMax u₂) p ↔
-        IsROSEBargainingPoint P₀.S (finMax u₁, finMax u₂) p :=
-    roseBargaining_disagreement_invariance rfl hU₀ hU₀
-  exact h1.trans h2.symm
-
 /-- Disagreement-point invariance for arbitrary IR-induced utopia points `U₁, U₂`: whenever two
 disagreement baselines `d₁, d₂` both leave the theories' dictator points individually rational,
 their bargaining utopia points `U₁, U₂` both equal `(finMax u₁, finMax u₂)` and induce the exact
@@ -291,7 +266,7 @@ lemma coinFlipLottery_expect [DecidableEq A] (a₁ a₂ : A) (f : A → R) :
   rw [ProbDist.expect_mix, ProbDist.expect_dirac, ProbDist.expect_dirac]
   ring
 
-/-- **Core Property 3 — Random-Theory-Dictator Dominance of ROSE Meta-Aggregation
+/-- **Core Property 2 — Random-Theory-Dictator Dominance of ROSE Meta-Aggregation
 (`roseMeta_dominates_random_theory_dictator`)**:
 For any theory-1 maximizer `a₁` (`u₁ a₁ = finMax u₁`) and theory-2 maximizer `a₂`
 (`u₂ a₂ = finMax u₂`), every ROSE normative meta-aggregation point `p` weakly Pareto-dominates
@@ -693,7 +668,39 @@ lemma feasibleUtilitySet_simplex_eq :
     · simp only [ProbDist.expect, Fin.sum_univ_three, π, simplexU₂]
       ring
 
-/-- **Separation Witness 2 (`nash_sensitive_to_disagreement_point_while_rose_invariant`)**:
+/-- With disagreement (4,0), the second dictator is infeasible under individual
+rationality. Recomputing utopia moves the ROSE solution off the fixed-anchor midpoint. -/
+theorem shifted_simplex_utopia :
+    let P := normativeBargainingProblem (simplexU₁ (R := R)) simplexU₂ (4, 0)
+    IsUtopiaPoint P (10, 6) ∧ IsROSEBargainingPoint P.S (10, 6) (7, 3) ∧
+    ¬ IsROSEBargainingPoint P.S (10, 6) (5, 5) := by
+  intro P
+  have hS : P.S = {q : R × R | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 10} :=
+    feasibleUtilitySet_simplex_eq
+  constructor
+  · unfold IsUtopiaPoint
+    rw [hS]
+    refine ⟨?_,
+      ⟨0, by norm_num, by norm_num [IsIndividuallyRational, P, normativeBargainingProblem]⟩,
+      ⟨4, by norm_num, by norm_num [IsIndividuallyRational, P, normativeBargainingProblem]⟩⟩
+    rintro ⟨x,y⟩ ⟨hx,hy,hs⟩ ⟨hd,_⟩
+    change 4 ≤ x at hd
+    change 0 ≤ y at hy
+    change x + y ≤ 10 at hs
+    change x ≤ 10 ∧ y ≤ 6
+    constructor <;> linarith
+  rw [hS]
+  constructor
+  · refine ⟨by norm_num, 1, 1, by norm_num, by norm_num, ?_, by norm_num⟩
+    rintro q ⟨_,_,hs⟩
+    norm_num
+    linarith
+  · rintro ⟨_,a,b,ha,hb,hmax,hbal⟩
+    have h := hmax (0,10) (by norm_num)
+    norm_num at h hbal
+    linarith
+
+/-- **Separation Witness 2 (`simplex_nash_vs_fixed_anchor`)**:
 On the convex simplex `S = {(x, y) | 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 10}` realized by
 `feasibleUtilitySet simplexU₁ simplexU₂` on `Fin 3` with pure actions `(10, 0), (0, 10), (0, 0)`:
 1. With disagreement `d₁ = (0, 0)`, the exact utopia is `(10, 10)` and the unique `IsNashSolution`
@@ -703,9 +710,9 @@ On the convex simplex `S = {(x, y) | 0 ≤ x ∧ 0 ≤ y ∧ x + y ≤ 10}` real
    identically `(10, 10)`) shifts the unique `IsNashSolution` to **`(3, 7) ≠ (5, 5)`**.
 3. Shifting disagreement upward to `d₃ = (4, 0)` shifts the unique `IsNashSolution` to
    **`(7, 3) ≠ (5, 5)`**.
-4. Whereas **ROSE** (`IsROSEMetaPoint` and `IsROSEBargainingPoint Pᵢ.S (10, 10)`) stays uniquely
-   and identically **`(5, 5)`** across all three baselines! -/
-theorem nash_sensitive_to_disagreement_point_while_rose_invariant :
+4. The fixed rule (`IsROSEMetaPoint` and `IsROSEBargainingPoint Pᵢ.S (10, 10)`) stays uniquely
+   at `(5, 5)`. For the recomputed anchor see `shifted_simplex_utopia`. -/
+theorem simplex_nash_vs_fixed_anchor :
     let P₁ := normativeBargainingProblem (simplexU₁ (R := R)) simplexU₂ (0, 0)
     let P₂ := normativeBargainingProblem (simplexU₁ (R := R)) simplexU₂ (-4, 0)
     let P₃ := normativeBargainingProblem (simplexU₁ (R := R)) simplexU₂ (4, 0)

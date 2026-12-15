@@ -8,10 +8,11 @@ import Mathlib.Data.Rat.Denumerable
 import Rati.LogicalInduction.Existence
 
 /-!
-# Stateful `ExprStrategy` Combinators & Unconditional End-to-End `LIA` over `ℚ`
+# Stateful strategies and ten properties of a rational market
 
-This module closes §2.4 of `docs/MODAL_AND_LI_DIRECTIONS.md`, uniting `Rati.LogicalInduction.Core`,
-`Features`, and `Existence` into a **single zero-hypothesis existence theorem** over `ℚ`:
+For countable claims, a nonempty limit, finite projections and bounded valuations,
+`completeEfficiencyClass` supplies the witness traders for `SatisfiesCompleteLIA`.
+The caller need not prove membership separately. Individual fields still have premises.
 
 ## Main Results
 
@@ -39,14 +40,14 @@ This module closes §2.4 of `docs/MODAL_AND_LI_DIRECTIONS.md`, uniting `Rati.Log
      `expr_nonDogmatism_pos` (`∃ c > 0, ∃ N, ∀ n ≥ N, c ≤ P n φ`) and
      `expr_nonDogmatism_lt_one` (`∃ c > 0, ∃ N, ∀ n ≥ N, P n φ ≤ 1 - c`).
 
-4. **§4 Concrete Countable `EfficiencyClass` & Unconditional End-to-End `LIA` Theorems**:
+4. **§4 Concrete Countable `EfficiencyClass` & Core `LIA` Theorems**:
    * `completeEfficiencyClass [Countable Φ]`: concrete `EfficiencyClass Φ ℚ` containing all
      rational linear-ramp short/long strategies, continuous stateful oscillation strategies, and
      continuous non-dogmatism buyer/seller strategies.
-   * `SatisfiesCompleteLIA W eval P`: bundled record of all 10 unconditional epistemic properties.
-   * **`unconditional_lia_exists_of_finiteProjection`** (for ANY `FiniteProjectionStream`),
-     **`unconditional_lia_exists_over_rat`** (for ANY Boolean `WorldStream`), and
-     **`unconditional_lia_exists_finite_worlds`** (for ANY `[Finite World]` `[0, 1]`-valued
+   * `SatisfiesCompleteLIA W eval P`: bundled record of all 10 core epistemic properties.
+   * **`core_lia_exists_of_finiteProjection`** (for ANY `FiniteProjectionStream`),
+     **`core_lia_exists_over_rat`** (for ANY Boolean `WorldStream`), and
+     **`core_lia_exists_finite_worlds`** (for ANY `[Finite World]` `[0, 1]`-valued
      stream) — zero trader-membership hypotheses, 100% `ℝ`-free over `ℚ`!
 -/
 
@@ -1206,7 +1207,7 @@ theorem expr_nonDogmatism_lt_one [Archimedean R]
 
 end ContinuousNonDogmatism
 
-/-! ## §4 Concrete Countable `EfficiencyClass` & Unconditional End-to-End `LIA` Theorems -/
+/-! ## §4 Concrete Countable `EfficiencyClass` & Core `LIA` Theorems -/
 
 section UnconditionalLIA
 
@@ -1256,7 +1257,7 @@ def completeEfficiencyClass [Countable Φ] : EfficiencyClass Φ ℚ where
     obtain ⟨k, rfl⟩ := hf idx
     exact ⟨k, rfl⟩
 
-/-- Bundled record of all 10 unconditional epistemic properties satisfied by a rational market `P`
+/-- Bundled record of all 10 core epistemic properties satisfied by a rational market `P`
 against `completeEfficiencyClass`. -/
 structure SatisfiesCompleteLIA (W : WorldStream World) (eval : World → Φ → ℚ)
     (P : Market Φ ℚ) : Prop where
@@ -1398,12 +1399,12 @@ theorem satisfiesCompleteLIA_of_isLI [Countable Φ]
     exact expr_nonDogmatism_lt_one hLI φ (fun n => (hP01 n φ).1)
       (fun w hw0 => (h01 w hw0 φ).2) hw ⟨.nonDogSell φ, rfl⟩
 
-/-- **GENERAL `FiniteProjectionStream` UNCONDITIONAL END-TO-END `LIA` THEOREM OVER `ℚ`**:
+/-- **GENERAL `FiniteProjectionStream` CORE `LIA` THEOREM OVER `ℚ`**:
 For ANY countable claim type `Φ`, ANY `[0, 1]`-valued `WorldStream W` with nonempty limit and a
 `FiniteProjectionStream W eval`, there exists a single `[0, 1]`-valued rational market
 `P : Market Φ ℚ` that is a Logical Inductor for `completeEfficiencyClass` AND satisfies all 10
 properties of `SatisfiesCompleteLIA W eval P`! -/
-theorem unconditional_lia_exists_of_finiteProjection [Countable Φ]
+theorem core_lia_exists_of_finiteProjection [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (fp : FiniteProjectionStream W eval)
     (h01 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1) :
@@ -1413,33 +1414,33 @@ theorem unconditional_lia_exists_of_finiteProjection [Countable Φ]
   obtain ⟨P, hP01, hLI⟩ := lia_exists_over_rat fp h01 (completeEfficiencyClass (Φ := Φ))
   exact ⟨P, hLI, satisfiesCompleteLIA_of_isLI hW h01 hP01 hLI⟩
 
-/-- **FLAGSHIP UNCONDITIONAL END-TO-END `LIA` THEOREM OVER `ℚ` (Boolean Worlds)**:
+/-- **CORE `LIA` THEOREM OVER `ℚ` (Boolean Worlds)**:
 For ANY countable claim type `Φ` (`[Countable Φ]`) and ANY Boolean-valued `WorldStream W` with
 nonempty limit `W.limit.Nonempty`, there exists a single `[0, 1]`-valued rational market
-`P : Market Φ ℚ` that is a Logical Inductor for `completeEfficiencyClass` AND unconditionally
+`P : Market Φ ℚ` that is a Logical Inductor for `completeEfficiencyClass` and
 satisfies all 10 epistemic properties (linear upper/lower bounds, provability, disproof, negation,
 entailment, inclusion-exclusion, counterfactual joint payoffs, Cauchy belief convergence over `ℚ`,
 AND strict eventual Non-Dogmatism floors/ceilings)! -/
-theorem unconditional_lia_exists_over_rat [Countable Φ]
+theorem core_lia_exists_over_rat [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (hbool : ∀ w ∈ W.atDay 0, ∀ φ, eval w φ = 0 ∨ eval w φ = 1) :
     ∃ P : Market Φ ℚ,
       IsLogicalInductorStream W eval ((completeEfficiencyClass (Φ := Φ)).toTraderClass P) P ∧
       SatisfiesCompleteLIA W eval P :=
-  unconditional_lia_exists_of_finiteProjection hW (FiniteProjectionStream.ofBoolean hbool)
+  core_lia_exists_of_finiteProjection hW (FiniteProjectionStream.ofBoolean hbool)
     fun w hw φ => by rcases hbool w hw φ with h0 | h1 <;> constructor <;> linarith
 
-/-- **UNCONDITIONAL END-TO-END `LIA` THEOREM OVER `ℚ` (Arbitrary Finite `[0, 1]`-Valued Worlds)**:
+/-- **CORE `LIA` THEOREM OVER `ℚ` (Arbitrary Finite `[0, 1]`-Valued Worlds)**:
 Covers arbitrary `[Finite World]` `[0, 1]`-valued (non-Boolean!) `WorldStream`s with zero
 trader-membership hypotheses! -/
-theorem unconditional_lia_exists_finite_worlds [Countable Φ] [Finite World]
+theorem core_lia_exists_finite_worlds [Countable Φ] [Finite World]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (h01 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1) :
     ∃ P : Market Φ ℚ,
       IsLogicalInductorStream W eval ((completeEfficiencyClass (Φ := Φ)).toTraderClass P) P ∧
       SatisfiesCompleteLIA W eval P := by
   have _ : Fintype World := Fintype.ofFinite World
-  exact unconditional_lia_exists_of_finiteProjection hW
+  exact core_lia_exists_of_finiteProjection hW
     (FiniteProjectionStream.ofFiniteWorld W eval) h01
 
 end UnconditionalLIA

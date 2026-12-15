@@ -7,58 +7,19 @@ import Rati.LogicalInduction.BudgetedOnline
 import Rati.LogicalInduction.Polish
 
 /-!
-# Full Unconditional Garrabrant §4 Suite inside `ExprStrategy` (`UnconditionalSuite.lean`)
+# Five additional guarantees for a supplied countable pool
 
-This module implements **#2** of the post-§2.6 roadmap, lifting the remaining Section 4 properties
-of Garrabrant et al. (`arXiv:1609.03543`) — **Kelly Feedback Unbiasedness, Calibration,
-Pseudorandom Frequency Learning, Self-Trust / No Expected Net Update, Preemptive Learning, and
-Persistence of Knowledge** — natively into continuous stateful `ExprStrategy`s over `ℚ` (zero
-`Option ℕ`, zero `decide`, zero `ℝ`) and combining them with `completeEfficiencyClass` and
-`lossBudgeted` into an **unconditional end-to-end Full-§4 Logical Induction Existence Theorem**:
+`pool_lia_exists` extends the core witness class with traders for the sequences
+and schedules in `CountableSection4Pool`. The same market satisfies all the implications
+in `SatisfiesPoolLIA`. The pool is fixed before choosing the market.
 
-## Main Results
+* Preemptive learning gives a lower bound and persistence gives an upper bound.
+* Self-trust assumes exact settlement of claims about future prices.
+* Band calibration assumes eventual feedback accuracy and divergent band weight.
+* The pseudorandom frequency lower bound assumes feedback and a weighted frequency condition.
 
-1. **§1 Continuous Kelly Feedback, Calibration, & Pseudorandom Frequencies (`ExprStrategy`)**:
-   * `kellyWealthFeat`, `kellyBetFeat`, **`ctsKellyStrategy`** & dual **`ctsKellyNegStrategy`**:
-     exact polynomial `ExpressibleFeature` realizations of `Polish.kellyTrader`
-     (`ctsKellyStrategy_toTrader_eq`, `ctsKellyNegStrategy_toTrader_eq`).
-   * **`expr_kelly_unbiasedness_lower`**, **`expr_kelly_unbiasedness_upper`**,
-     **`expr_kelly_unbiasedness`** (two-sided `|weightedBias| < δ`), **`ctsCalibBandFeat`** &
-     **`expr_calibration_from_feedback`**, and **`expr_learning_pseudorandom_frequencies_lower`**.
-
-2. **§2 Continuous Self-Trust / No Expected Net Update (`ctsSelfTrustStrategy`)**:
-   * Continuous open-stake semaphore `stStakeFeat` with
-     `open_n = ∑_{k < n, n ≤ max (f k) (reveal k)} α_k` and
-     `α_n = max 0 (1 - open_n) * ctsIndGt (ε/2) (P n (futExp n) - P n (X n)) (ε/2)`.
-   * Proves `stOpen_le_one`, universal `-2` downside safety, and
-     **`expr_no_expected_net_update_upper`**, **`expr_no_expected_net_update_lower`**, and
-     **`expr_no_expected_net_update`** (`|P n (X n) - P n (futExp n)| < ε` eventually) purely inside
-     `ExprStrategy`!
-
-3. **§3 Continuous Preemptive Learning (`ctsPreemptStrategy`)**:
-   * Continuous diagonal holding semaphore (`preemptRemFeat`) tracking open holdings `rem_j(n)`
-     across all `j < n` natively inside `ExpressibleFeature` (`∑ rem_j ≤ 1` always, universal `-1`
-     downside safety in every `[0, 1]` world).
-   * Proves **`expr_preemptive_learning_lower`** and **`expr_preemptive_learning_upper`** purely
-     inside `ExprStrategy`!
-
-4. **§4 Continuous Persistence of Knowledge (`ctsPersistStrategy`)**:
-   * Continuous greedy-fold semaphore across `k ≤ n` (`persistRemFeat`, `persistShortFold`) with
-     universal `-1` downside safety in every `[0, 1]` world.
-   * Proves **`expr_persistence_of_knowledge_upper`**, **`expr_persistence_of_knowledge_lower`**,
-     and **`expr_persistence_of_knowledge`** (`∀ m ≥ n, |P m (φ n) - p n| < ε` eventually) purely
-     inside `ExprStrategy`!
-
-5. **§5 `lossBudgeted` Safety Bridge & Unconditional Full-§4 `LIA` Existence**:
-   * `lossBudgeted_not_exploits_of_isLI`: `lossBudgeted B S` automatically stays unexploitable and
-     inherits `-B` universal downside safety.
-   * `CountableSection4Pool Φ`, **`fullSection4EfficiencyClass pool`**,
-     **`SatisfiesFullSection4LIA`**, and **`unconditional_full_section4_lia_exists`** /
-     **`unconditional_full_section4_lia_exists_boolean`**:
-     produces a SINGLE rational market `P : Market Φ ℚ` satisfying ALL 10 properties of
-     `SatisfiesCompleteLIA` PLUS Preemptive Learning, Persistence of Knowledge, Self-Trust / No
-     Expected Net Update, Kelly Feedback Unbiasedness, Calibration, and Pseudorandom Frequency
-     Learning — with ZERO trader-membership hypotheses and ZERO `ℝ`!
+This is a selection of §4 results. Neither coverage of all efficient sequences nor a
+computable market follows from countability.
 -/
 
 namespace Rati.LogicalInduction.UnconditionalSuite
@@ -2541,9 +2502,9 @@ theorem expr_persistence_of_knowledge_upper [Archimedean R]
 
 end ContinuousPersistence
 
-/-! ## §5 `lossBudgeted` Safety Bridge & Unconditional Full-§4 `LIA` Existence over `ℚ` -/
+/-! ## §5 `lossBudgeted` Safety Bridge & Pool `LIA` Existence over `ℚ` -/
 
-section FullSection4Unconditional
+section PoolExistence
 
 variable {Φ World : Type*}
 
@@ -2565,9 +2526,7 @@ theorem lossBudgeted_safe_and_unexploitable
       (h01 w (W.anti (Nat.zero_le N) hw)) N,
    hLI _ ⟨lossBudgeted B S, hmem, rfl⟩⟩
 
-/-- Countable pool of claim sequences, self-trust deferral triples, and Kelly feedback schedules
-to include unconditionally inside `fullSection4EfficiencyClass` (analogous to Garrabrant et al.'s
-countable class `𝔼𝒞` of efficiently computable sequences!). -/
+/-- Supplied sequences and schedules whose witness traders enter `poolEfficiencyClass`. -/
 structure CountableSection4Pool (Φ : Type*) where
   /-- Countable pool of claim sequences `(φ : ℕ → Φ)` for Preemptive Learning. -/
   preemptSeqs : ℕ → ℕ → Φ
@@ -2641,9 +2600,8 @@ instance [Countable Φ] : Countable (Section4WitnessIdx Φ) := by
   intro x y h
   cases x <;> cases y <;> dsimp [enc] at h <;> first | (cases h; rfl) | cases h
 
-/-- **Universal Full-§4 `EfficiencyClass` (`fullSection4EfficiencyClass`)**:
-Subsumes `completeEfficiencyClass` AND all continuous §4 witnesses over `pool`! -/
-def fullSection4EfficiencyClass [Countable Φ] (pool : CountableSection4Pool Φ) :
+/-- Core traders together with the indexed witnesses for this pool. -/
+def poolEfficiencyClass [Countable Φ] (pool : CountableSection4Pool Φ) :
     EfficiencyClass Φ ℚ where
   strategies := Set.range (Section4WitnessIdx.toStrategy pool)
   countable_cover := by
@@ -2654,11 +2612,8 @@ def fullSection4EfficiencyClass [Countable Φ] (pool : CountableSection4Pool Φ)
     obtain ⟨k, rfl⟩ := hf idx
     exact ⟨k, rfl⟩
 
-/-- **Bundled Full-§4 Unconditional `LIA` Record (`SatisfiesFullSection4LIA`)**:
-Extends `SatisfiesCompleteLIA` (all 10 core properties) with Preemptive Learning, Persistence of
-Knowledge, Self-Trust / No Expected Net Update, Band Calibration, and Pseudorandom Frequency
-Learning across the entire countable sequence pool `pool`! -/
-structure SatisfiesFullSection4LIA (W : WorldStream World) (eval : World → Φ → ℚ)
+/-- Ten core properties and five implications for this pool. -/
+structure SatisfiesPoolLIA (W : WorldStream World) (eval : World → Φ → ℚ)
     (pool : CountableSection4Pool Φ) (P : Market Φ ℚ) : Prop where
   /-- All 10 core properties of `SatisfiesCompleteLIA`. -/
   core : SatisfiesCompleteLIA W eval P
@@ -2703,20 +2658,17 @@ structure SatisfiesFullSection4LIA (W : WorldStream World) (eval : World → Φ 
             ctsIndLt (η / 2) (P (f j) (φ (f j))) (p - η / 2) * truth (f j)) →
     ∃ K : ℕ, ∀ j ≥ K, p - η < P (f j) (φ (f j))
 
-/-- **FLAGSHIP UNCONDITIONAL FULL-§4 `LIA` EXISTENCE OVER `ℚ`**:
-For ANY countable claim type `Φ`, ANY countable sequence pool `pool`, and ANY `[0, 1]`-valued
-`WorldStream` with nonempty limit and `FiniteProjectionStream W eval`, there exists a SINGLE
-rational market `P : Market Φ ℚ` satisfying ALL 15 properties of `SatisfiesFullSection4LIA` —
-ZERO trader-membership hypotheses, ZERO `ℝ`! -/
-theorem unconditional_full_section4_lia_exists [Countable Φ]
+/-- One rational market for the specified stream and pool, with trader membership
+discharged by construction. See each field for the remaining hypotheses. -/
+theorem pool_lia_exists [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (fp : FiniteProjectionStream W eval)
     (h01 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
     (pool : CountableSection4Pool Φ) :
     ∃ P : Market Φ ℚ,
-      IsLogicalInductorStream W eval ((fullSection4EfficiencyClass pool).toTraderClass P) P ∧
-      SatisfiesFullSection4LIA W eval pool P := by
-  obtain ⟨P, hP01, hLI⟩ := lia_exists_over_rat fp h01 (fullSection4EfficiencyClass pool)
+      IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P ∧
+      SatisfiesPoolLIA W eval pool P := by
+  obtain ⟨P, hP01, hLI⟩ := lia_exists_over_rat fp h01 (poolEfficiencyClass pool)
   have hLI_core :
       IsLogicalInductorStream W eval ((completeEfficiencyClass (Φ := Φ)).toTraderClass P) P := by
     rintro T ⟨S, ⟨c, rfl⟩, rfl⟩
@@ -2758,17 +2710,17 @@ theorem unconditional_full_section4_lia_exists [Countable Φ]
       hP01 hbounds htruth hfb hfreq
       ⟨.kellyPseudo idx p η, by simp [Section4WitnessIdx.toStrategy, hk]⟩
 
-/-- Automatic Boolean-world corollary of `unconditional_full_section4_lia_exists`. -/
-theorem unconditional_full_section4_lia_exists_boolean [Countable Φ]
+/-- Automatic Boolean-world corollary of `pool_lia_exists`. -/
+theorem pool_lia_exists_boolean [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (hbool : ∀ w ∈ W.atDay 0, ∀ φ, eval w φ = 0 ∨ eval w φ = 1)
     (pool : CountableSection4Pool Φ) :
     ∃ P : Market Φ ℚ,
-      IsLogicalInductorStream W eval ((fullSection4EfficiencyClass pool).toTraderClass P) P ∧
-      SatisfiesFullSection4LIA W eval pool P :=
-  unconditional_full_section4_lia_exists hW (FiniteProjectionStream.ofBoolean hbool)
+      IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P ∧
+      SatisfiesPoolLIA W eval pool P :=
+  pool_lia_exists hW (FiniteProjectionStream.ofBoolean hbool)
     (fun w hw φ => by rcases hbool w hw φ with h0 | h1 <;> constructor <;> linarith) pool
 
-end FullSection4Unconditional
+end PoolExistence
 
 end Rati.LogicalInduction.UnconditionalSuite

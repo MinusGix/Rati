@@ -268,7 +268,7 @@ KL minus the marginal observation KL:
 theorem expectedLogLoss_sub_condEntropy_eq_channelKL_sub_marginalKL
     (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hsupp : ∀ θ y, μ θ * K θ y ≠ 0 → μ θ * K_hat θ y ≠ 0) :
-    expectedLogLoss μ K K_hat - condEntropy μ K =
+    expectedLogLoss μ K K_hat (modelCovers_of_joint_support μ hsupp) - condEntropy μ K =
       (∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ)) - klDiv (K.marginal μ) (K_hat.marginal μ) := by
   unfold expectedLogLoss condEntropy klDiv
   set m := K.marginal μ
@@ -316,7 +316,7 @@ theorem expectedLogLoss_sub_condEntropy_eq_channelKL_sub_marginalKL
 theorem expectedPosteriorKL_eq_channelKL_sub_marginalKL
     (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hsupp : ∀ θ y, μ θ * K θ y ≠ 0 → μ θ * K_hat θ y ≠ 0) :
-    expectedPosteriorKL μ K K_hat =
+    expectedPosteriorKL μ K K_hat (modelCovers_of_joint_support μ hsupp) =
       (∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ)) - klDiv (K.marginal μ) (K_hat.marginal μ) := by
   have h1 := expectedLogLoss_eq_condEntropy_add_kl μ (modelCovers_of_joint_support μ hsupp)
   have h2 := expectedLogLoss_sub_condEntropy_eq_channelKL_sub_marginalKL μ K K_hat hsupp
@@ -327,27 +327,33 @@ theorem expectedPosteriorKL_eq_channelKL_sub_marginalKL
 theorem expectedLogLoss_le_condEntropy_add_channelKL
     (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hsupp : ∀ θ y, μ θ * K θ y ≠ 0 → μ θ * K_hat θ y ≠ 0) :
-    expectedLogLoss μ K K_hat ≤ condEntropy μ K + ∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ) := by
+    expectedLogLoss μ K K_hat (modelCovers_of_joint_support μ hsupp) ≤
+      condEntropy μ K + ∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ) := by
   have hEq := expectedLogLoss_sub_condEntropy_eq_channelKL_sub_marginalKL μ K K_hat hsupp
   have hkl : 0 ≤ klDiv (K.marginal μ) (K_hat.marginal μ) :=
     klDiv_nonneg (marginal_absCont_of_joint_support μ hsupp)
   linarith
+
+lemma iid_joint_support (μ : ProbDist Θ ℝ) {K K_hat : Channel Θ Y ℝ}
+    (hac : ∀ θ, AbsCont (K θ) (K_hat θ)) (T : ℕ) :
+    ∀ θ ξ, μ θ * K.iid T θ ξ ≠ 0 → μ θ * K_hat.iid T θ ξ ≠ 0 := by
+  intro θ ξ hne
+  have hμ : μ θ ≠ 0 := left_ne_zero_of_mul hne
+  have hprod : ∏ t : Fin T, K θ (ξ t) ≠ 0 := right_ne_zero_of_mul hne
+  have hprod_hat : ∏ t : Fin T, K_hat θ (ξ t) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun t ht =>
+      hac θ (ξ t) (Finset.prod_ne_zero_iff.mp hprod t ht)
+  exact mul_ne_zero hμ hprod_hat
 
 /-- `T`-step i.i.d. channel-KL upper bound: under fixed misspecification `K_hat`, the channel-KL
 bound grows linearly as `T * ∑ θ, μ(θ) D_KL(K θ ‖ K_hat θ)`. -/
 theorem expectedLogLoss_iid_le_condEntropy_add_mul_channelKL
     (μ : ProbDist Θ ℝ) (K K_hat : Channel Θ Y ℝ)
     (hac : ∀ θ, AbsCont (K θ) (K_hat θ)) (T : ℕ) :
-    expectedLogLoss μ (K.iid T) (K_hat.iid T) ≤
+    expectedLogLoss μ (K.iid T) (K_hat.iid T)
+        (modelCovers_of_joint_support μ (iid_joint_support μ hac T)) ≤
       condEntropy μ (K.iid T) + (T : ℝ) * ∑ θ : Θ, μ θ * klDiv (K θ) (K_hat θ) := by
-  have hsupp : ∀ θ ξ, μ θ * K.iid T θ ξ ≠ 0 → μ θ * K_hat.iid T θ ξ ≠ 0 := by
-    intro θ ξ hne
-    have hμ : μ θ ≠ 0 := left_ne_zero_of_mul hne
-    have hprod : ∏ t : Fin T, K θ (ξ t) ≠ 0 := right_ne_zero_of_mul hne
-    have hprod_hat : ∏ t : Fin T, K_hat θ (ξ t) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun t ht =>
-        hac θ (ξ t) (Finset.prod_ne_zero_iff.mp hprod t ht)
-    exact mul_ne_zero hμ hprod_hat
+  have hsupp := iid_joint_support μ hac T
   have hle := expectedLogLoss_le_condEntropy_add_channelKL μ (K.iid T) (K_hat.iid T) hsupp
   have hsum :
       ∑ θ : Θ, μ θ * klDiv (K.iid T θ) (K_hat.iid T θ) =
@@ -378,7 +384,7 @@ Bayesian model averaging `K_bma := K.marginalizePsi ν` never performs worse in 
 than sticking to the prior `H(μ)`. -/
 theorem bma_never_worse_than_prior (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) :
-    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) ≤ entropy μ := by
+    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) (.refl _ _) ≤ entropy μ := by
   rw [expectedLogLoss_self]
   have hmi : 0 ≤ mutualInfo μ (K.marginalizePsi ν) := mutualInfo_nonneg μ _
   unfold mutualInfo at hmi
@@ -389,7 +395,8 @@ The excess expected log-loss of BMA over the oracle who observes `ψ` equals *ex
 explaining-away conditional mutual information `I(Θ; Ψ | Y)`. -/
 theorem bma_excess_over_oracle_eq (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) :
-    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) - condEntropyGivenPsi μ ν K =
+    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) (.refl _ _) -
+      condEntropyGivenPsi μ ν K =
       condMutualInfoThetaPsiGivenY μ ν K := by
   rw [expectedLogLoss_self, ← confounding_chain_rule μ ν K]
   unfold condMutualInfoGivenPsi condEntropyGivenPsi mutualInfo
@@ -405,7 +412,7 @@ theorem bma_excess_over_oracle_eq (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
 BMA incurs at most `H(ν)` nats of excess expected log-loss over the oracle knowing `ψ`. -/
 theorem bma_excess_over_oracle_le (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) :
-    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) ≤
+    expectedLogLoss μ (K.marginalizePsi ν) (K.marginalizePsi ν) (.refl _ _) ≤
       condEntropyGivenPsi μ ν K + entropy ν := by
   have hEq := bma_excess_over_oracle_eq μ ν K
   have hchain := confounding_chain_rule μ ν K
@@ -477,7 +484,8 @@ For *any* fixed true bias `ψ*` receiving positive prior mass `0 < ν ψ*`,
 `LogLoss(K_bma ‖ K_{ψ*}) ≤ H(Θ | Y_{ψ*}) + log (1 / ν(ψ*)) - D_KL(P_{Y, ψ*} ‖ P_{Y, bma})`. -/
 theorem bma_pointwise_logLoss_le_sub_kl (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) {ψ_star : Ψ} (hν : 0 < ν ψ_star) :
-    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν) ≤
+    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν)
+        (bma_modelCovers μ ν K hν) ≤
       condEntropy μ (K.slicePsi ψ_star) + Real.log (1 / ν ψ_star) -
         klDiv ((K.slicePsi ψ_star).marginal μ) ((K.marginalizePsi ν).marginal μ) := by
   have hsupp := bma_joint_support μ ν K hν
@@ -500,7 +508,8 @@ expected log-loss relative to an oracle who knows `ψ*`:
 `LogLoss(K_bma ‖ K_{ψ*}) ≤ H(Θ | Y_{ψ*}) + log (1 / ν(ψ*))`. -/
 theorem bma_pointwise_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) {ψ_star : Ψ} (hν : 0 < ν ψ_star) :
-    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν) ≤
+    expectedLogLoss μ (K.slicePsi ψ_star) (K.marginalizePsi ν)
+        (bma_modelCovers μ ν K hν) ≤
       condEntropy μ (K.slicePsi ψ_star) + Real.log (1 / ν ψ_star) := by
   have hsub := bma_pointwise_logLoss_le_sub_kl μ ν K hν
   have hkl : 0 ≤ klDiv ((K.slicePsi ψ_star).marginal μ) ((K.marginalizePsi ν).marginal μ) :=
@@ -515,7 +524,8 @@ lemma iid_slicePsi_eq (K : Channel (Θ × Ψ) Y ℝ) (T : ℕ) (ψ : Ψ) :
 /-- Sharp `T`-step i.i.d. pointwise BMA bound with marginal-KL slack. -/
 theorem bma_iid_pointwise_logLoss_le_sub_kl (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) (T : ℕ) {ψ_star : Ψ} (hν : 0 < ν ψ_star) :
-    expectedLogLoss μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedLogLoss μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν)
+        (bma_modelCovers μ ν (K.iid T) hν) ≤
       condEntropy μ ((K.slicePsi ψ_star).iid T) + Real.log (1 / ν ψ_star) -
         klDiv (((K.slicePsi ψ_star).iid T).marginal μ)
           (((K.iid T).marginalizePsi ν).marginal μ) :=
@@ -526,7 +536,8 @@ Even over `T` i.i.d. samples from `K_T (θ, ψ) := (K.slicePsi ψ).iid T`, the e
 BMA over the `ψ*`-oracle remains bounded by the **`T`-independent** constant `log (1 / ν(ψ*))`. -/
 theorem bma_iid_pointwise_logLoss_le (μ : ProbDist Θ ℝ) (ν : ProbDist Ψ ℝ)
     (K : Channel (Θ × Ψ) Y ℝ) (T : ℕ) {ψ_star : Ψ} (hν : 0 < ν ψ_star) :
-    expectedLogLoss μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν) ≤
+    expectedLogLoss μ ((K.slicePsi ψ_star).iid T) ((K.iid T).marginalizePsi ν)
+        (bma_modelCovers μ ν (K.iid T) hν) ≤
       condEntropy μ ((K.slicePsi ψ_star).iid T) + Real.log (1 / ν ψ_star) :=
   bma_pointwise_logLoss_le μ ν (K.iid T) hν
 
@@ -558,6 +569,13 @@ lemma softmaxDist_apply [Nonempty A] (β : ℝ) (q : A → ℝ) (a : A) :
 lemma softmaxDist_pos [Nonempty A] (β : ℝ) (q : A → ℝ) (a : A) :
     0 < softmaxDist β q a :=
   div_pos (Real.exp_pos (β * q a)) (softmaxZ_pos β q)
+
+theorem softmax_modelCovers [Fintype Θ] [Nonempty A] (μ : ProbDist Θ ℝ)
+    (K : Channel Θ A ℝ) {K_hat : Channel Θ A ℝ} {β : ℝ} {q : Θ → A → ℝ}
+    (h : ∀ θ, K_hat θ = softmaxDist β (q θ)) : ModelCovers μ K K_hat := by
+  intro θ a _
+  rw [h θ]
+  exact (softmaxDist_pos _ _ _).ne'
 
 /-- Exact KL divergence formula between two softmax distributions with inverse temperatures
 `β, β'` and utility functions `q, q'`. -/
@@ -648,7 +666,8 @@ theorem expectedLogLoss_softmax_perturb_le [Fintype Θ] [Nonempty A]
     (hK : ∀ θ, K θ = softmaxDist β (q θ))
     (hKhat : ∀ θ, K_hat θ = softmaxDist β' (q θ))
     (hq : ∀ θ a, |q θ a| ≤ M) :
-    expectedLogLoss μ K K_hat ≤ condEntropy μ K + 2 * M * |β - β'| := by
+    expectedLogLoss μ K K_hat (softmax_modelCovers μ K hKhat) ≤
+      condEntropy μ K + 2 * M * |β - β'| := by
   have hsupp : ∀ θ a, μ θ * K θ a ≠ 0 → μ θ * K_hat θ a ≠ 0 := by
     intro θ a hne
     have hμ : μ θ ≠ 0 := left_ne_zero_of_mul hne

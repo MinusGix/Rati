@@ -522,7 +522,8 @@ theorem myopic_vs_boltz_worse_than_prior :
     let d_boltz := boltzSpec.fixedPointPlanner hboltz U.gamma_lt_one U
     let K_true := U.trajectoryChannel d_myopic 1 (ProbDist.dirac false)
     let K_assumed := U.trajectoryChannel d_boltz 1 (ProbDist.dirac false)
-    entropy U.prior < expectedLogLoss U.prior K_true K_assumed := by
+    ∃ hcov : ModelCovers U.prior K_true K_assumed,
+      entropy U.prior < expectedLogLoss U.prior K_true K_assumed hcov := by
   intro U ratSpec boltzSpec hboltz d_myopic d_boltz K_true K_assumed
   -- 1. Compute the myopic `h = 0` policies at `s = false`: `θ=false ↦ true`, `θ=true ↦ false`.
   have hmyopic_f : d_myopic false false = ProbDist.dirac true := by
@@ -606,6 +607,24 @@ theorem myopic_vs_boltz_worse_than_prior :
     intro θ π s a
     rw [MDP.rolloutDist_succ_cons]
     simp [MDP.rolloutDist, ProbDist.dirac_apply]
+  have hcov : ModelCovers U.prior K_true K_assumed := by
+    intro θ ξ h
+    have he : ξ = MDP.consTraj ((ξ 0).1, (ξ 0).2) Fin.elim0 := by
+      funext i
+      fin_cases i
+      rfl
+    have ht : K_true θ ξ ≠ 0 := right_ne_zero_of_mul h
+    rw [he] at ht ⊢
+    change (U.toMDP θ).rolloutDist (d_myopic θ) 1 (ProbDist.dirac false) _ ≠ 0 at ht
+    change (U.toMDP θ).rolloutDist (d_boltz θ) 1 (ProbDist.dirac false) _ ≠ 0
+    rw [h1step] at ht ⊢
+    refine mul_ne_zero (left_ne_zero_of_mul ht) ?_
+    change boltzPolicy 1 (boltzSpec.qVal (U.toMDP θ)
+      (boltzSpec.fixedPointVal hboltz U.gamma_lt_one (U.toMDP θ)) (ξ 0).1) (ξ 0).2 ≠ 0
+    rw [boltzPolicy_apply]
+    exact (div_pos (Real.exp_pos _) (Finset.sum_pos (fun _ _ => Real.exp_pos _)
+      Finset.univ_nonempty)).ne'
+  refine ⟨hcov, ?_⟩
   have hKtrue_t_f : K_true true ξ_f = 1 := by
     change ((U.toMDP true).rolloutDist (d_myopic true) 1 (ProbDist.dirac false)) ξ_f = 1
     rw [h1step, hmyopic_t]
@@ -659,7 +678,7 @@ theorem myopic_vs_boltz_worse_than_prior :
   have hloss_ge_term :
       -((U.prior true * K_true true ξ_f) *
           Real.log ((U.prior true * K_assumed true ξ_f) / K_assumed.marginal U.prior ξ_f)) ≤
-        expectedLogLoss U.prior K_true K_assumed := by
+        expectedLogLoss U.prior K_true K_assumed hcov := by
     unfold expectedLogLoss
     rw [← Finset.sum_neg_distrib]
     refine le_trans ?_ (Finset.single_le_sum (fun θ _ => by

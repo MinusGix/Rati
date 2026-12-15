@@ -9,11 +9,9 @@ import Rati.Learning.FiniteSample
 /-!
 # Best-of-`N` Sampling, Base-Prior Amplification, and Autoregressive Realizability
 
-Formalizes exact `ℝ`-free finite-space **Best-of-`N` sampling** (`N = n + 1`), proves its exact
-density-ratio safety ceiling and automatic inheritance of quantilizer variational and KL bounds,
-establishes exact **base-prior amplification** laws for both Best-of-`N` and quantilization, and
-resolves the Markov impossibility of trajectory quantilization via **autoregressive
-(history-dependent) realizability**.
+Best-of-`N` sampling (`N = n + 1`) has a score-independent event cap. Reliability
+depends on ranking. `bestOfNDist_goodSet_lower_bound` accounts for false positives
+and `reversed_score_harms_selection` gives a wrong-ranking example.
 
 ## Main definitions & results
 
@@ -38,9 +36,11 @@ resolves the Markov impossibility of trajectory quantilization via **autoregress
      and misses `G` with exact probability `(1 - b(G)) ^ (n + 1)`.
    * **`bestOfNDist_badSet_strictAnti_base`**, **`bestOfNDist_badSet_strictAnti_n`**, and
      **`bestOfNDist_base_amplification_tradeoff`**: higher base quality `b(G)` strictly shrinks
-     failure probability and allows a strictly smaller `n` to hit target reliability, tightening
+     failure probability for a strictly top-ranked set. The power improvement hypothesis
+     in the tradeoff theorem gives a smaller budget for eligible targets, tightening
      both the safety ceiling `(n + 1) * b(E_bad)` and KL cap `log (n + 1)`.
-   * **`quantilizePolicy_goodSet_eq_one`**: whenever `0 < q ≤ b(G)`, quantilization places exact
+   * **`quantilizePolicy_goodSet_eq_one`**: for a strictly top-ranked set `G` and
+     `0 < q ≤ b(G)`, quantilization places exact
      probability `1` on `G` while capping every bad event by `(1 / q) * b(E)` and KL by
      `log (1 / q)`. Choosing `q = b(G)` minimizes optimization pressure `1 / b(G)` and KL budget
      `log (1 / b(G))`.
@@ -52,6 +52,7 @@ resolves the Markov impossibility of trajectory quantilization via **autoregress
      quantilizer from `MildOptimization.lean` IS realized by an explicit autoregressive policy
      (`step0 false = 1/3, step0 true = 2/3`; `step1 false = dirac true`, `step1 true = uniform`),
      contrasting directly with `trajQuantilize_not_timeDep_markov`.
+   * `trajQuantilize_changes_initial_law` gives an unattainable target even at one step.
 -/
 
 namespace Rati.Irrationality
@@ -529,6 +530,23 @@ theorem bestOfNDist_base_amplification_tradeoff (b₁ b₂ : ProbDist A R) (m : 
           mul_lt_mul_of_pos_right hn_lt hE_pos
   exact ⟨hmlt, hrel, hceil⟩
 
+/-- A strictly top-scoring region `T` can include false positives. Penalize their base
+mass at the worst-case amplification rate. The true good set `G` can be arbitrary. -/
+theorem bestOfNDist_goodSet_lower_bound
+    (b : ProbDist A R) (n : ℕ) (r : A → R) (T G : Finset A)
+    (h : ∀ g ∈ T, ∀ a ∉ T, r a < r g) :
+    1 - (1 - ∑ a ∈ T, b a) ^ (n + 1) - ((n + 1 : ℕ) : R) * (∑ a ∈ T \ G, b a)
+      ≤ ∑ a ∈ G, bestOfNDist b n r a := by
+  let p := bestOfNDist b n r
+  have split : ∑ a ∈ T \ G, p a + ∑ a ∈ T ∩ G, p a = ∑ a ∈ T, p a :=
+    by rw [add_comm, Finset.sum_inter_add_sum_sdiff]
+  have sub : ∑ a ∈ T ∩ G, p a ≤ ∑ a ∈ G, p a :=
+    Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right (fun a _ _ => p.nonneg a)
+  rw [← bestOfNDist_goodSet_eq b n r T h]
+  have cap := bestOfNDist_event_le b n r (T \ G)
+  dsimp [p] at split sub
+  linarith
+
 end BasePriorAmplification
 
 section QuantilizeAmplification
@@ -608,10 +626,31 @@ theorem quantilizePolicy_goodSet_optimal_pressure [Nonempty A] (b : ProbDist A R
 
 end QuantilizeAmplification
 
+/-- With the true good action ranked last, four draws lower success from 1/2 to 1/16.
+The half-quantilizer never selects it. Both selectors still obey their density caps. -/
+theorem reversed_score_harms_selection :
+    let b : ProbDist Bool ℚ := ProbDist.uniform
+    let r : Bool → ℚ := fun a => if a then 0 else 1
+    bestOfNDist b 3 r true = 1/16 ∧
+    quantilizePolicy b (1/2) (by norm_num) (by norm_num) r true = 0 := by
+  intro b r
+  have hs : ∀ g ∈ ({false} : Finset Bool), ∀ a ∉ ({false} : Finset Bool), r a < r g := by
+    intro g hg a ha
+    cases g <;> cases a <;> simp_all [r]
+  have hc : ({false} : Finset Bool)ᶜ = {true} := by decide
+  have hm : ∑ a ∈ ({false} : Finset Bool), b a = 1/2 := by
+    norm_num [b, ProbDist.uniform_apply]
+  have h := bestOfNDist_badSet_eq b 3 r {false} hs
+  rw [hc, Finset.sum_singleton, hm] at h
+  exact ⟨by norm_num at h; exact h,
+    quantilizePolicy_not_mem_goodSet_eq_zero b (1/2) (by norm_num) (by norm_num) r {false}
+      hs hm.ge (by simp)⟩
+
 section BasePriorAmplificationReal
 
 /-- **Real KL Cap for Good-Set Quantilization**:
-When `0 < q ≤ b(G)`, `quantilizePolicy b q r` puts probability `1` on `G`, caps every event `E`
+For a strictly top-ranked `G` with `0 < q ≤ b(G)`, the policy puts probability `1` on `G`,
+caps every event `E`
 by `(1 / q) * b(E)`, and caps KL divergence by `Real.log (1 / q)`. Choosing `q = b(G)` achieves
 probability `1` on `G` with minimal KL budget `Real.log (1 / b(G))`. -/
 theorem quantilizePolicy_goodSet_kl_summary {A : Type*} [Fintype A] [Nonempty A]
@@ -806,6 +845,31 @@ theorem trajQuantilize_realizable_by_autoregressive {R : Type*} [Field R] [Linea
     simp only [hmem, ↓reduceIte, hbase_all, twoStepQuantilizeArPolicy,
       ProbDist.uniform_apply, Fintype.card_bool, Nat.cast_ofNat]
     norm_num
+
+/-- Even a one-step trajectory quantilizer may change the initial state law.
+There is only one action, so allowing arbitrary history cannot help. -/
+theorem trajQuantilize_changes_initial_law (M : MDP Bool Unit ℚ) (b : Policy Bool Unit ℚ) :
+    let init : ProbDist Bool ℚ := ProbDist.uniform
+    let ξ : Fin 1 → Bool × Unit := MDP.consTraj (true, ()) Fin.elim0
+    let score := fun x => if x = ξ then (1 : ℚ) else 0
+    let target := trajQuantilize M b 1 init (1 / 2) (by norm_num) (by norm_num) score
+    target ξ = 1 ∧ ∀ π : Policy Bool Unit ℚ, M.rolloutDist π 1 init ξ = 1 / 2 := by
+  intro init ξ score target
+  have half : ∀ π : Policy Bool Unit ℚ, M.rolloutDist π 1 init ξ = 1 / 2 := by
+    intro π
+    have hu := (π true).sum_eq_one
+    rw [Fintype.sum_unique] at hu
+    unfold ξ
+    rw [MDP.rolloutDist_succ_cons]
+    norm_num [MDP.rolloutDist, init, ProbDist.uniform_apply, hu]
+  refine ⟨?_, half⟩
+  have hit := quantilizePolicy_goodSet_eq_one (M.rolloutDist b 1 init) (1 / 2)
+    (by norm_num) (by norm_num) score {ξ} (by
+      intro g hg a ha
+      simp only [Finset.mem_singleton] at hg ha
+      simp [score, hg, ha]) (by rw [Finset.sum_singleton, half])
+  rw [Finset.sum_singleton] at hit
+  exact hit
 
 end AutoregressiveRealizability
 

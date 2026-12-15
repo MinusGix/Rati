@@ -7,7 +7,7 @@ import Rati.Irrationality.Noticing
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Arbitrary-Depth Reflective Hierarchies, Finite-Rule Stabilization, and Post-Hoc Rationalization
+# Arbitrary-Depth Reflective Hierarchies, Stabilization and Cycles, and Post-Hoc Rationalization
 
 Extends the two-level (System-1 / System-2) self-noticing model of `Rati.Irrationality.Noticing`
 along three axes:
@@ -34,16 +34,16 @@ along three axes:
    * `stabilizesAt_eq_of_ge`: stabilization at `K` implies `R_op^[k] x = R_op^[K] x` for all
      `k ≥ K` (and `stabilizesAt_isReflectivelyContractive_zero` connects §2 to §1 at `ρ = 0`).
    * `idempotent_stabilizes_at_one`: every idempotent reflection operator stabilizes at `K = 1`.
+   * A finite rule set alone can cycle (`one_rule_cycles`). The next example assumes clean values.
    * `DecoyFrameState`, `decoyReflectOp`, `decoyInitState`, and
      `decoy_hierarchy_stabilizes_at_two`: concrete 3-layer finite-rule witness where `L 0` suffers
      decoy-induced preference reversal (`≠ L 1`), `L 1` prunes the decoy and partially de-anchors
      (`≠ L 2`), and `L 2` enforces framing invariance so `L k = L 2` identically for all `k ≥ 2`
      (with `StabilizesAt decoyReflectOp 2` and `¬ StabilizesAt decoyReflectOp 1`).
 3. **§3 Noisy / Post-Hoc Rationalizing `L₁` vs. De-Anchored / `L₂` Mirroring (`ℝ`-free)**:
-   * Drops `ReflectivelyAccurate` from `Noticing.lean`'s decoy problem via `rationalizingL1Dist`
-     (rationalizing prior decoy choice `1` with probability `r`) and `metaL2Dist` (cleaner `L₂` /
-     de-anchored mirroring with lower rationalization rate `r₂ < r`, plus the Markov-kernel
-     factorization `rationalizingL1_bind_deAnchor`).
+   * The two distributions use the same noisy endorsement model. A smaller error rate
+     requires information beyond the first answer (`cleaner_channel_requires_information`).
+     `repeat_endorsement` supplies a second conditionally independent answer.
    * `rationalizing_L1_degrades_single_mirroring`: for `0 < r < 1`, confronted `L₁` mirroring
      achieves `10 - 6 * r < 10` on `θ = false` (still strictly beating silent inaction `4`),
      `10` on `θ = true`, and uniform-prior welfare `10 - 3 * r` (strictly decreasing in `r`).
@@ -313,6 +313,13 @@ iterating one more step beyond `K` leaves every state unchanged. -/
 def StabilizesAt {X : Type*} (R_op : X → X) (K : ℕ) : Prop :=
   ∀ x : X, R_op^[K + 1] x = R_op^[K] x
 
+/-- Finitely many rules, even on a finite state space, do not imply convergence. -/
+theorem one_rule_cycles (k : ℕ) : ¬ StabilizesAt Bool.not k := by
+  intro h
+  have e := h false
+  rw [Function.iterate_succ_apply'] at e
+  cases Bool.not^[k] false <;> simp_all
+
 /-- **Permanent Stabilization**: if `StabilizesAt R_op K`, then for EVERY depth `k ≥ K` and
 EVERY state `x`, `R_op^[k] x = R_op^[K] x`. -/
 theorem stabilizesAt_eq_of_ge {X : Type*} {R_op : X → X} {K : ℕ}
@@ -366,7 +373,7 @@ structure DecoyFrameState (R : Type*) where
 def DecoyFrameState.IsFramingInvariant {R : Type*} (s : DecoyFrameState R) : Prop :=
   s.framed = s.clean
 
-/-- Finite-rule reflection operator `decoyReflectOp` on `DecoyFrameState R`:
+/-- Given the clean valuation, `decoyReflectOp` on `DecoyFrameState R`:
 * **Rule 1 (decoy pruning + partial de-anchoring)**: if the decoy coordinate is distorted
   (`s.framed 2 ≠ s.clean 2`), prune `framed 2` to `clean 2` and partially adjust the remaining
   coordinates halfway toward `clean`.
@@ -418,7 +425,7 @@ theorem decoyReflectOp_stabilizesAt_two {R : Type*} [Field R] [LinearOrder R] :
   rw [decoyReflectOp_iter_two]
   exact decoyReflectOp_of_eq_two _ rfl
 
-/-- **Concrete 3-Layer Finite-Rule Stabilization Witness (`ℝ`-free)**:
+/-- **Concrete 3-Layer Stabilization and Cycles Witness (`ℝ`-free)**:
 Starting from `L 0 := decoyInitState R` under `decoyReflectOp`:
 1. `decoyReflectOp` stabilizes globally at depth `2` (`StabilizesAt decoyReflectOp 2`) and NOT at
    depth `1` (`¬ StabilizesAt decoyReflectOp 1`).
@@ -535,37 +542,44 @@ def rationalizingL1Dist (θ : Bool) (r : R) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : Pr
     (ProbDist.dirac (reflectiveEndorse θ 0 1))
     (ProbDist.dirac (decoyChoice.choose ({0, 1, 2} : Finset (Fin 3)) (by simp)))
 
-/-- **Cleaner `L₂` / De-Anchored Mirroring Distribution**:
-Mirroring in a de-anchored / meta-reflective frame reduces the residual rationalization rate to
-`r₂ ∈ [0, 1]` (`r₂ < r`, with `r₂ = 0` representing blind / fully de-anchored mirroring). -/
+/-- A second error rate in the same model. A lower rate is an extra assumption. -/
 def metaL2Dist (θ : Bool) (r₂ : R) (hr0 : 0 ≤ r₂) (hr1 : r₂ ≤ 1) : ProbDist (Fin 3) R :=
-  ProbDist.mix r₂ hr0 hr1
-    (ProbDist.dirac (reflectiveEndorse θ 0 1))
-    (ProbDist.dirac (decoyChoice.choose ({0, 1, 2} : Finset (Fin 3)) (by simp)))
+  rationalizingL1Dist θ r₂ hr0 hr1
 
-/-- Second-order de-anchoring Markov kernel: when `L₁` outputs the decoy-anchored option `1`, `L₂`
-re-evaluates in a de-anchored frame and retains the anchor only with conditional probability `α`,
-endorsing `reflectiveEndorse θ 0 1` with probability `1 - α`; any unanchored action is kept. -/
-def deAnchorKernel (θ : Bool) (α : R) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (a : Fin 3) :
-    ProbDist (Fin 3) R :=
-  if a = 1 then
-    ProbDist.mix α hα0 hα1
-      (ProbDist.dirac (reflectiveEndorse θ 0 1))
-      (ProbDist.dirac 1)
-  else
-    ProbDist.dirac a
+/-- No single randomized transformation of the first answer can implement a cleaner
+channel for both latent types. A kernel indexed by θ would have privileged information. -/
+theorem cleaner_channel_requires_information {r s : R} (hr : 0 ≤ r) (hr' : r ≤ 1)
+    (hs : 0 ≤ s) (hs' : s ≤ 1) (hlt : s < r) :
+    ¬ ∃ K : Fin 3 → ProbDist (Fin 3) R, ∀ θ : Bool,
+      (rationalizingL1Dist θ r hr hr').bind K = metaL2Dist θ s hs hs' := by
+  rintro ⟨K, h⟩
+  have h1 := congrArg (fun p : ProbDist (Fin 3) R => p 1) (h true)
+  have h0 := congrArg (fun p : ProbDist (Fin 3) R => p 1) (h false)
+  simp only [rationalizingL1Dist, reflectiveEndorse, decoyRank, ↓reduceIte, Nat.reduceLeDiff,
+    Fin.isValue, decoyChoice_full, ProbDist.bind_apply, ProbDist.mix_apply, ProbDist.dirac_apply,
+    mul_ite, mul_one, mul_zero, Fin.sum_univ_three, zero_ne_one, add_zero, zero_mul, sub_add_cancel,
+    one_mul, zero_add, Fin.reduceEq, metaL2Dist, Bool.false_eq_true, one_ne_zero] at h1 h0
+  have hx : K 1 1 = 1 := by linarith
+  have he : r * K 1 1 = r := by rw [hx, mul_one]
+  nlinarith [mul_nonneg (sub_nonneg.mpr hr') ((K 0).nonneg 1)]
 
-/-- Mechanistic derivation of `metaL2Dist`: passing `rationalizingL1Dist θ r₁` through a
-de-anchoring `L₂` kernel with residual anchoring rate `α` produces `metaL2Dist θ (α * r₁)`. -/
-lemma rationalizingL1_bind_deAnchor (θ : Bool) {r₁ α : R}
-    (hr₁0 : 0 ≤ r₁) (hr₁1 : r₁ ≤ 1) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
-    (rationalizingL1Dist θ r₁ hr₁0 hr₁1).bind (deAnchorKernel θ α hα0 hα1) =
-      metaL2Dist θ (α * r₁) (mul_nonneg hα0 hr₁0)
-        (by nlinarith) := by
+/-- The assistant keeps an unanchored answer. On answer 1 it asks again.
+Only the respondent's channel depends on θ. The rule sees two answers. -/
+def combineEndorsements (first second : Fin 3) : Fin 3 :=
+  if first = 1 then second else first
+
+/-- A fresh draw conditional on the same type gives a product error rate. Replaying the
+same answer would leave the first distribution unchanged. -/
+theorem repeat_endorsement (θ : Bool) {r s : R}
+    (hr : 0 ≤ r) (hr' : r ≤ 1) (hs : 0 ≤ s) (hs' : s ≤ 1) :
+    (rationalizingL1Dist θ r hr hr').bind (fun a =>
+      (rationalizingL1Dist θ s hs hs').map (combineEndorsements a)) =
+      metaL2Dist θ (r * s) (mul_nonneg hr hs) (by nlinarith) := by
   ext a
   cases θ <;> fin_cases a <;>
-    simp [rationalizingL1Dist, metaL2Dist, deAnchorKernel, decoyChoice_full,
-      reflectiveEndorse, decoyRank, Fin.sum_univ_three] <;> ring
+    simp [metaL2Dist, rationalizingL1Dist, combineEndorsements, decoyChoice_full,
+      reflectiveEndorse, decoyRank, Fin.sum_univ_three]
+  ring
 
 lemma rationalizingL1Dist_expect_false {r : R} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     (rationalizingL1Dist false r hr0 hr1).expect (decoyTrueUtil false) = 10 - 6 * r := by
@@ -609,7 +623,7 @@ lemma metaL2Dist_uniform_welfare {r₂ : R} (hr0 : 0 ≤ r₂) (hr1 : r₂ ≤ 1
 lemma metaL2Dist_zero_eq_dirac (θ : Bool) :
     metaL2Dist (R := R) θ 0 le_rfl zero_le_one = ProbDist.dirac (reflectiveEndorse θ 0 1) := by
   ext a
-  simp [metaL2Dist]
+  simp [metaL2Dist, rationalizingL1Dist]
 
 /-- **Post-Hoc Rationalizing `L₁` Degrades Single Mirroring (`ℝ`-free)**:
 For ANY rationalization rate `0 < r < 1`:
@@ -662,7 +676,7 @@ Whenever `0 ≤ r₂ < r₁ ≤ 1`:
 3. Consequently, `L₂` **strictly safely improves** over `L₁` across ALL `θ ∈ Bool` (weakly
    improves for every `θ`, strictly improves for `θ = false`) and strictly raises uniform-prior
    average welfare (`10 - 3 * r₁ < 10 - 3 * r₂`).
-4. At `r₂ = 0` (blind / fully de-anchored mirroring), `metaL2Dist` recovers exact reflective
+4. At the assumed error rate `r₂ = 0`, `metaL2Dist` recovers exact reflective
    optimum `10` for BOTH `θ = false` and `θ = true`. -/
 theorem meta_L2_strictly_beats_rationalizing_L1 {r₁ r₂ : R}
     (hr₂0 : 0 ≤ r₂) (hlt : r₂ < r₁) (hr₁1 : r₁ ≤ 1) :
@@ -682,7 +696,7 @@ theorem meta_L2_strictly_beats_rationalizing_L1 {r₁ r₂ : R}
     (∃ θ : Bool, u₁ θ < u₂ θ) ∧
     (ProbDist.uniform (α := Bool) (R := R)).expect u₁ <
       (ProbDist.uniform (α := Bool) (R := R)).expect u₂ ∧
-    -- (4) Blind / de-anchored mirroring (`r₂ = 0`) achieves exact `10` for both `θ`:
+    -- (4) Error-free response (`r₂ = 0`) achieves exact `10` for both `θ`:
     (∀ θ : Bool,
       (metaL2Dist (R := R) θ 0 le_rfl zero_le_one).expect (decoyTrueUtil θ) = 10) := by
   intro hr₁0 hr₂1 u₁ u₂

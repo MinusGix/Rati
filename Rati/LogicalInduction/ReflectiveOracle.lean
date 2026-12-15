@@ -2374,7 +2374,7 @@ theorem reflFairVsDefectArena_unique_defect (O : Bool → ℚ) :
 /-- **Direct `LIA` ⟹ `ε`-Reflective Oracle Bridge (`lia_converges_to_eps_reflective_oracle`)**:
 Suppose a `[0, 1]`-valued Logical Inductor market `P : Market Φ ℚ` has Cauchy-convergent prices on
 a finite set of oracle-query claims `enc : Q → Φ` (automatically guaranteed by
-`Complete.unconditional_lia_exists_over_rat`!) and satisfies one-step delayed reflection against an
+`Complete.core_lia_exists_over_rat`!) and satisfies one-step delayed reflection against an
 `L`-Lipschitz machine-response functional `F : (Q → ℚ) → Q → ℚ`
 (`∀ γ > 0, ∃ N, ∀ n ≥ N, ∀ q, |P (n + 1) (enc q) - F (fun q' => P n (enc q')) q| ≤ γ`).
 Then for EVERY `ε > 0`, eventually `fun q => P n (enc q)` **IS an `ε`-Reflective Oracle for `F`**!

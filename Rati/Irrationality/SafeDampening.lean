@@ -20,7 +20,7 @@ confounding):
      consistent with positive prior mass and positive observation likelihood under a joint channel
      `K : Channel (Θ × Ψ) Y R`, proved equivalent to exact Bayesian posterior support
      (`mem_consistentJoint_iff_posterior_pos`, `mem_consistentTheta_iff_marginal_posterior_pos`)
-     and monotone shrinking under additional probe channels (`consistentTheta_prod_subset_left`).
+     and weak inclusion under additional probe channels (`consistentTheta_prod_subset_left`).
    * `SafelyImproves`, `StrictlySafelyImproves`: a policy `π` safely improves over baseline `b₀`
      on a plausible reward set `C : Set Θ` if it never lowers `MDP.policyVal` for ANY `θ ∈ C` and
      ANY state `s : S`, with reflexivity (`safelyImproves_refl`), transitivity
@@ -40,8 +40,9 @@ confounding):
      `SafelyImproves`.
    * `no_strict_safe_override_myopicTrap`: in fact, NO static policy override can strictly safely
      improve over `rest` under confounding.
-3. **Universal Non-Paternalism of Epistemic Debiasing (Information Disclosure)**:
-   * `epistemic_debiasing_always_safe` & `belief_correction_safely_improves`: for ANY finite URMDP
+3. **Optimal Replanning with Correct Transitions**:
+   * `optimal_replanning_dominates_false_belief` & `belief_correction_safely_improves`
+     for a finite URMDP
      `U` and ANY false transition belief `P_hat`, disclosing the true dynamics `U.trans` (moving
      from `falseBeliefPolicy U P_hat θ` to `falseBeliefPolicy U U.trans θ = (U.toMDP θ).optPolicy`)
      weakly improves true MDP value for EVERY `θ` and EVERY state `s`.
@@ -49,11 +50,11 @@ confounding):
      `doorBeliefTrans true`, information disclosure simultaneously strictly improves BOTH
      preference types (`0 → 10` for `θ = true`, `-10 → 0` for `θ = false`) while causing zero harm
      to already-informed agents (`10 → 10` and `0 → 0`).
-4. **Universal Non-Paternalism of Voluntary Commitment Menus (`ℝ`-Free)**:
+4. **Non-Tempting Commitment Menus (`ℝ`-Free)**:
    * `optIn_commitment_safely_improves`: general `ℝ`-free theorem over ANY linearly ordered field
      `R` proving that adding a non-tempting voluntary Day-0 commitment option (`r_commit ≤ r_free`)
-     weakly improves true exponential `δ`-discounted welfare `sophQHVal` for EVERY reward function
-     and EVERY `β ∈ (0, 1]`, and strictly improves whenever the agent strictly opts in.
+     with unchanged outside option and continuation weakly improves `sophQHVal`
+     for `β ∈ (0, 1]`, strictly when the agent strictly opts in.
    * `optIn_commitment_dominates_coercion`: concrete `ℝ`-free separation on `CommitmentState`
      comparing `statusQuoCommitmentMDP`, `coerciveCommitmentMDP`, and `optInCommitmentMDP c`
      (`0 ≤ c < 2`, with `optInCommitmentMDP 1 true = commitmentMDP`): across ALL FOUR
@@ -187,6 +188,15 @@ lemma consistentTheta_prod_subset_left (μ : ProbDist Θ R) (ν : ProbDist Ψ R)
   rintro θ ⟨ψ, hμ, hν, hK⟩
   simp only [Channel.prod_apply] at hK
   exact ⟨ψ, hμ, hν, pos_left_of_mul_pos ((K₁ (θ, ψ)).nonneg y₁) hK⟩
+
+omit [IsStrictOrderedRing R] in
+/-- A single supported bias with full likelihood support keeps every prior-supported
+reward type possible, even when a long observation makes it very unlikely. -/
+theorem consistentTheta_of_full_support (μ : ProbDist Θ R) (ν : ProbDist Ψ R)
+    (K : Channel (Θ × Ψ) Y R) (ψ : Ψ) (hψ : 0 < ν ψ) (h : ∀ θ y, 0 < K (θ, ψ) y) (y : Y) :
+    ConsistentTheta μ ν K y = {θ | 0 < μ θ} := by
+  ext θ
+  exact ⟨fun ⟨_, hμ, _, _⟩ => hμ, fun hμ => ⟨ψ, hμ, hψ, h θ y⟩⟩
 
 end OrderedConsistency
 
@@ -639,7 +649,7 @@ theorem no_strict_safe_override_myopicTrap (π : Policy Bool Bool ℝ) :
 
 end PaternalisticOverreach
 
-/-! ## Part 3: Universal Non-Paternalism of Epistemic Debiasing (Information Disclosure) -/
+/-! ## Part 3: Optimal Replanning with Correct Transitions -/
 
 section EpistemicDebiasing
 
@@ -650,12 +660,12 @@ lemma falseBeliefPolicy_accurate_eq_optPolicy {S A Θ : Type*}
     (U : URMDP S A Θ ℝ) (θ : Θ) :
     falseBeliefPolicy U U.trans θ = (U.toMDP θ).optPolicy := rfl
 
-/-- **General Epistemic Debiasing Theorem (`epistemic_debiasing_always_safe`)**:
+/-- **General Epistemic Debiasing Theorem (`optimal_replanning_dominates_false_belief`)**:
 For ANY finite URMDP `U` and ANY subjective transition belief `P_hat`, correcting the agent's
 beliefs to the true dynamics `U.trans` (replacing `falseBeliefPolicy U P_hat θ` with
 `(U.toMDP θ).optPolicy`) weakly improves true MDP value for EVERY reward type `θ : Θ` and EVERY
-state `s : S` — universally non-paternalistic without knowing `θ`. -/
-theorem epistemic_debiasing_always_safe {S A Θ : Type*}
+state `s : S`. The responding policy uses `θ` and plans optimally. -/
+theorem optimal_replanning_dominates_false_belief {S A Θ : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [DecidableEq A] [Nonempty S] [Nonempty A]
     (U : URMDP S A Θ ℝ) (P_hat : S → A → ProbDist S ℝ) :
     ∀ θ : Θ, ∀ s : S,
@@ -665,7 +675,7 @@ theorem epistemic_debiasing_always_safe {S A Θ : Type*}
   rw [(U.toMDP θ).policyVal_optPolicy_eq]
   exact (U.toMDP θ).policyVal_le_optVal (falseBeliefPolicy U P_hat θ) s
 
-/-- Direct reformulation of `epistemic_debiasing_always_safe` in terms of `falseBeliefPolicy`
+/-- Reformulation of `optimal_replanning_dominates_false_belief` with `falseBeliefPolicy`
 at `U.trans`, together with zero downstream regret after belief correction. -/
 theorem belief_correction_safely_improves {S A Θ : Type*}
     [Fintype S] [Fintype A] [Fintype Θ] [DecidableEq A] [Nonempty S] [Nonempty A]
@@ -675,7 +685,7 @@ theorem belief_correction_safely_improves {S A Θ : Type*}
         (U.toMDP θ).policyVal (falseBeliefPolicy U U.trans θ) s) ∧
     (∀ θ : Θ, ∀ s : S,
       (U.toMDP θ).policyRegret (falseBeliefPolicy U U.trans θ) s = 0) :=
-  ⟨epistemic_debiasing_always_safe U P_hat,
+  ⟨optimal_replanning_dominates_false_belief U P_hat,
     fun θ s => (U.toMDP θ).policyRegret_optPolicy s⟩
 
 private lemma riskyDoor_falseBeliefPolicy_false (θ ψ : Bool) :
@@ -804,7 +814,8 @@ theorem belief_correction_strictly_improves_riskyDoor :
     intro θ
     rw [doorBeliefTrans_false]
     rfl
-  refine ⟨fun θ ψ s => epistemic_debiasing_always_safe riskyDoorURMDP (doorBeliefTrans ψ) θ s,
+  refine ⟨fun θ ψ s =>
+    optimal_replanning_dominates_false_belief riskyDoorURMDP (doorBeliefTrans ψ) θ s,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [hval true true]
   · rw [hopt_eq true]; simp [hval true false]
@@ -818,7 +829,7 @@ theorem belief_correction_strictly_improves_riskyDoor :
 
 end EpistemicDebiasing
 
-/-! ## Part 4: Universal Non-Paternalism of Voluntary Commitment Menus (`ℝ`-Free) -/
+/-! ## Part 4: Non-Tempting Commitment Menus (`ℝ`-Free) -/
 
 section VoluntaryCommitment
 

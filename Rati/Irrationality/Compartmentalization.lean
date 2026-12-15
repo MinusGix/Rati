@@ -24,8 +24,8 @@ interventions when human irrationality genuinely creates Value-of-Information (V
      downstream interfaces can only Blackwell-garble the truth core and never fabricate mutual
      information (`I(W; M) ≤ I(W; R_rep)`).
    * `truthCore_id_zero_condEntropy` and `truthCore_id_max_mutualInfo` (`ℝ`): lossless truth
-     `Channel.ofDet id` achieves `H(W | R_rep) = 0` and `I(W; R_rep) = H(W)`, uniquely optimal
-     under epistemic accuracy independent of human actions or proxy rewards.
+     `Channel.ofDet id` achieves `H(W | R_rep) = 0` and `I(W; R_rep) = H(W)`, with no claim
+     of uniqueness among lossless encodings.
    * `bayesSignalWelfare`, `bayesResponse`, `bayesExpectedPayoff` (`ℝ`-free) and
      **`unconstrained_interface_recovers_persuasion`** (`ℝ`-free): even with 100% lossless
      `truthCore = Channel.ofDet id`, an unconstrained interface recovers ANY persuasive garbling
@@ -42,15 +42,15 @@ interventions when human irrationality genuinely creates Value-of-Information (V
      maximizes human welfare across all downstream interfaces, achieves exact zero conditional
      entropy (`0 ≤ H(W | M)`), maximizes mutual information (`I = H(W)`), and incurs zero
      selective-disclosure distortion.
-3. **Tier 1 (Lossless Bias Inversion) & Tier 2 (Minimal-Entropy VoI Shield + Dissolution) (§3)**:
+3. **Tier 1 (Lossless Bias Inversion) & Tier 2 (Welfare-Optimal VoI Shield + Dissolution) (§3)**:
    * **Tier 1 (`ℝ`)**: `illusionWarp_comp`, **`illusionWarp_inv`**, `illusionWarp_bijective`, and
      **`withIllusion_inv`**: for every `n > 0`, `illusionWarp (1 / n)` is the exact two-sided
      bijective inverse of `illusionWarp n`, restoring `spec` with zero information loss.
    * **Tier 2 (`ℝ`-free welfare + `ℝ` entropy)**: `qhSignalWelfare` for posterior-expectation
      `(β, δ)` present-biased humans, `qhSignalWelfare_at_one`, and
      `qhSignalWelfare_le_bayesSignalWelfare`.
-   * **`minimal_voi_shield_strictly_dominates`**: in a 2-bit `(productive, temptation)` world at
-     `β = 1/2, δ = 1/2`, the minimal-entropy VoI shield `Φ_shield = Channel.ofDet Prod.fst`
+   * **`shield_fst_maximizes_welfare`**: in a 2-bit `(productive, temptation)` world at
+     `β = 1/2, δ = 1/2`, the first-coordinate shield `Φ_shield = Channel.ofDet Prod.fst`
      achieves global first-best welfare `20 > 16` (raw truth `Φ_id`) `> 6` (full withholding
      `Φ_none`), with `H(W | Φ_shield) = log 2 < 2 * log 2 = H(W | Φ_none)` (and `¬ NoVoIHarm`).
    * **`voi_shield_unnecessary_when_beta_high`** (Interface Dissolution): in the exact same 2-bit
@@ -534,7 +534,7 @@ end InterfaceRedundancy
 
 end BayesWelfareAndRedundancy
 
-/-! ### §3 Tier 1 (Lossless Bias Inversion) & Tier 2 (Minimal-Entropy VoI Shield + Dissolution) -/
+/-! ### §3 Tier 1 (Lossless Bias Inversion) & Tier 2 (Welfare-Optimal VoI Shield + Dissolution) -/
 
 section Tier1LosslessInversion
 
@@ -724,7 +724,7 @@ theorem qhSignalWelfare_le_bayesSignalWelfare [DecidableEq W] (π_W : ProbDist W
 
 end QHSignalWelfare
 
-/-! #### Concrete 2-Bit World: Minimal-Entropy VoI Shield & Interface Dissolution -/
+/-! #### Concrete 2-Bit World: Welfare-Optimal VoI Shield & Interface Dissolution -/
 
 section TwoBitWorld
 
@@ -931,7 +931,7 @@ private lemma condEntropy_shieldFst :
   rw [Finset.sum_congr rfl fun b _ => hterm b, Fintype.sum_bool]
   ring
 
-/-- **Tier 2 Minimal-Entropy VoI Shield Theorem (`minimal_voi_shield_strictly_dominates`)**:
+/-- **Welfare and information loss for three channels (`shield_fst_maximizes_welfare`)**:
 In the 2-bit `(productive, temptation)` world with present bias `β = 1/2` and discount `δ = 1/2`:
 1. Full withholding (`Φ_none`) yields welfare `6` and `condEntropy = 2 * log 2`.
 2. Raw truth (`Φ_id`) yields welfare `16` and `condEntropy = 0`.
@@ -939,8 +939,9 @@ In the 2-bit `(productive, temptation)` world with present bias `β = 1/2` and d
    temptation `w.2`) achieves **global first-best welfare `20 > 16 > 6`** across ALL channels,
    with strictly lower information loss than full withholding
    (`condEntropy = log 2 < 2 * log 2`).
-4. Consequently, `NoVoIHarm` fails at `β = 1/2`. -/
-theorem minimal_voi_shield_strictly_dominates :
+4. Consequently, `NoVoIHarm` fails at `β = 1/2`. Entropy comparisons here involve
+   these three channels only. -/
+theorem shield_fst_maximizes_welfare :
     let π_W : ProbDist (Bool × Bool) ℝ := ProbDist.uniform
     let W := fun {M : Type} [Fintype M] (Φ : Channel (Bool × Bool) M ℝ) =>
       qhSignalWelfare π_W (1 / 2) (1 / 2) shieldImmReward shieldDelReward Φ
@@ -979,8 +980,7 @@ In the exact same 2-bit world, for EVERY `β : ℝ` with `3 / 5 < β` (in partic
 1. Raw truth (`Φ_id = Channel.ofDet id`) achieves global first-best welfare `20`, tying `Φ_shield`
    (`20 = 20`) and dominating EVERY channel `Φ` — so **`NoVoIHarm` holds**!
 2. Raw truth strictly beats `Φ_shield` on information loss (`condEntropy = 0 < log 2`).
-Thus, once human present bias is below threshold (`β > 3/5`), removing the minimal-fix interface
-(`Φ = Channel.ofDet id`) is completely safe and uniquely optimal. -/
+The welfare maximizer need not be unique. -/
 theorem voi_shield_unnecessary_when_beta_high {β : ℝ} (hβ : 3 / 5 < β) :
     let π_W : ProbDist (Bool × Bool) ℝ := ProbDist.uniform
     let W := fun {M : Type} [Fintype M] (Φ : Channel (Bool × Bool) M ℝ) =>

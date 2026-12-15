@@ -6,7 +6,7 @@
 
 ## 1. A Mathematical Theory of "Noticing Irrationality"
 
-A central lesson of `armstrong_mindermann_nfl` and `paternalistic_debiasing_can_harm` is that behavior at a single choice point never separates genuine value ($\theta$) from cognitive error ($\psi$). Yet humans *can* notice irrationality—even in themselves, even when their immediate actions cannot escape it.
+A single choice can be compatible with both genuine preference and a cognitive error. What else can be inferred depends on restrictions on the planner, the available evidence and the assumed consistency criterion.
 
 ### 1.1 $\theta$-Free Irrationality Certificates (Coherence Violations)
 
@@ -17,11 +17,11 @@ While a single choice is always rationalizable by some $\theta$, **cross-menu, c
 
 ### 1.2 Two-Level (Akrasia / Self-Noticing) Agency & Coherence-Surfacing
 
-Modeling a human as a pair $(\pi_{\mathrm{exec}}, N)$—a first-order execution rule subject to $\psi$ (temptation, decoy effects, illusions, cognitive load) paired with a second-order *noticing / endorsement* channel $N$—splits the irrationality boundary cleanly into three regimes:
+One model separates execution from a second channel that reports what the person endorses. The following distinctions guide experiments.
 
-1. **Certified & Self-Endorsed Irrationality** (coherence violation + human recognizes it): safe to dampen.
-2. **Self-Blind Coherence Violation** (externally certified via WARP / framing reversal, human hasn't noticed): neither silent inaction nor silent override (guessing which side is "true $\theta$") is safely optimal. **Coherence-Surfacing (Mirroring)**—reflecting the certified inconsistency back through the Truth Core so the human's own noticing channel resolves it—strictly dominates both silent inaction and silent paternalistic override.
-3. **Coherent Edge-Case Boundary** (zero coherence violations, zero meta-regret): mathematically indistinguishable from genuine value $\theta$; must remain hands-off.
+1. Agreement between a coherence test and an endorsement signal gives a candidate intervention. Check welfare against a specified baseline.
+2. In the finite decoy example, surfacing the inconsistency helps because the endorsement channel carries the relevant information. [Noisy reflection](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) shows why a second description of the same answer can fail.
+3. Passing a coherence test leaves the question of genuine endorsement open.
 
 ### 1.3 Compute-Limited Resource-Rationality
 
@@ -54,25 +54,32 @@ Chan et al.'s value-reweighted human operators (`Boltz_β`, `Optimism` $P^\omega
 - Pointwise bounds: $\min q \le \mathrm{Boltz}_\beta(q) \le \max q \le \mathrm{LogSumExp}_\beta(q) \le \max q + \frac{\log |A|}{\beta}$, and $\min u \le \mathbb{E}_d[u] \le \mathbb{E}_{P^\omega}[u] \le \max u$.
 - **Value-Iteration Sandwich Theorem:** Whenever a (possibly non-monotone, non-contractive) Bellman operator $T$ satisfies $T_{\mathrm{lo}} \le T \le T_{\mathrm{hi}}$ pointwise for monotone operators $T_{\mathrm{lo}}, T_{\mathrm{hi}}$, every finite-horizon iterate $T^h V_0$ remains sandwiched between $T_{\mathrm{lo}}^h V_0$ and $T_{\mathrm{hi}}^h V_0$—bounding non-contractive human planning inside contractive fixed-point intervals.
 
-### 3.2 The "Safe Bootstrap Window" (Minimal Strong-Yet-Aligned System)
+### 3.2 When does a sampling budget meet the targets?
 
-Separating the **minimal strong-yet-aligned bootstrap system** (getting safely past the dangerous threshold) from the **asymptotic idealized design** defines a concrete multi-constraint operating envelope over $(p_G, p_{\mathrm{bad}}, N, \beta_H)$:
-1. **Capability:** $1 - (1 - p_G)^N \ge 1 - \delta_{\mathrm{cap}}$ (Best-of-$N$ reaches good set $G$),
-2. **Goodhart Safety:** $N \cdot p_{\mathrm{bad}} \le \delta_{\mathrm{safe}}$ (hard worst-case catastrophe ceiling under any proxy),
-3. **Corrigibility:** $\beta_H > \beta_{\mathrm{crit}}$ (oversight stays strictly inside the deference basin of `offSwitch_boltz_phase_transition`).
+[EnvelopesAndBootstrap.lean](../Rati/Irrationality/EnvelopesAndBootstrap.lean) defines `InSafeBootstrapWindow` by three scalar inequalities. For a positive integer $N=n+1$, they are
 
-A nonempty Safe Bootstrap Window exists whenever the base prior's **signal-to-catastrophe ratio** $p_G / p_{\mathrm{bad}}$ exceeds $\frac{\log(1/\delta_{\mathrm{cap}})}{\delta_{\mathrm{safe}}}$. A weak tabula-rasa base can have an **empty** window (impossible to be both capable and safe), while a strong pretrained LLM-like base opens a wide, strictly corrigible window at small $N$—and strengthening $p_G$ strictly expands the window without raising optimization pressure.
+$$
+(1-p_G)^N\le\delta_{\rm cap},\qquad
+Np_{\rm bad}\le\delta_{\rm safe},\qquad
+\beta_H>\frac{\log(p_{\rm unc}/(1-p_{\rm unc}))}{g}.
+$$
+
+The first gives a reliability guarantee when the score strictly ranks $G$ above its complement. The second bounds a specified bad event for every score. The third concerns a separate symmetric off-switch game with $1/2<p_{\rm unc}<1$ and $g>0$. A mass ratio alone cannot settle the third inequality or supply the required integer budget.
+
+`bootstrap_window_base_mass_example` fixes both tolerances at 0.1, bad mass at 0.01 and $(p_{\rm unc},g,\beta_H)=(0.75,1,2)$. At good mass 0.001 no budget passes. At good mass 0.5 four draws suffice. These numbers are illustrative. With other inputs fixed, higher good mass preserves feasible budgets. Strict expansion at fixed targets does not follow. `higher_base_mass_separates_single_draw_targets` chooses a target distinguishing the two masses for one draw.
+
+A coupled model would specify how search changes oversight incentives, which actions are observable and how interventions affect payoffs.
 
 ---
 
 ## 4. Aleatoric vs. Epistemic Uncertainty, Performative Truth Cores, & Choked Outputs
 
-1. **Why Logical Induction / Calibration Alone Is "Closer, Not Quite Enough":**
-   - Wrapping a black-box LLM prior in **defensive performative multicalibration** (`PerformativeOmniprediction.lean`, `PriorWrappedPredictor.lean`) guarantees worst-case online calibration and omniprediction *even when reports causally alter the world* (zero Lipschitz assumption)—formally blackboxing embedded world-modeling in `SignalPipeline.truthCore`.
+1. **Calibration and uncertainty**
+   - The online calibration and omniprediction results in `PerformativeOmniprediction.lean` and `PriorWrappedPredictor.lean` apply under their specified feedback protocols. Connecting such a predictor to a language-model interface requires a model of the observations, responses and loss.
    - However, a single calibrated probability `1/2` conflates **aleatoric uncertainty** (known fair coin—act decisively!) with **epistemic ignorance** (no idea—probe or defer!).
    - **Exact Resolution via Walley `[bid, ask]` Spread (`InfraDist.toBidAskMarket`):** Defining `epistemicSpread Θ f := Θ.upperEval f - Θ.eval f` yields `0` for every crisp point probability (including a fair coin!) and `1 > 0` for total Knightian ignorance—with exact formula `ε * (finMax f - finMin f)` for `ε`-contamination!
 2. **Choked / Deliberate Visible-Text Interfaces:**
-   Even a 1-bit output bottleneck (`Bool`) allows complete Bayesian persuasion (`unconstrained_interface_recovers_persuasion`). Thus choking visible-text bandwidth alone does not eliminate manipulation; formal guarantees require **reader-posterior faithfulness / paraphrase invariance** audited against the Truth Core.
+   A one-bit interface can implement the persuasion example. Posterior faithfulness measures one form of distortion. Even perfect faithfulness can lower welfare under present bias (`faithful_advice_can_harm`). Hidden shared context can also give the reader evidence unavailable to the auditor.
 
 ---
 
@@ -98,6 +105,6 @@ A nonempty Safe Bootstrap Window exists whenever the base prior's **signal-to-ca
 | `Rati/Irrationality/Noticing.lean` | Irrationality | `strictRationalizable_satisfies_senAlpha`, `senAlpha_violation_certifies_irrationality`, `cycle_certifies_irrationality`, `moneyPump_strict_loss`, `framing_reversal_certifies_irrationality`, `strict_dominance_violation_certifies_irrationality`, `coherence_surfacing_dominates`, `valueIter_mono_horizon`, `extra_compute_strictly_helps_without_changing_utility` | Verified |
 | `Rati/Irrationality/NormativeUncertainty.lean` | Irrationality | `scale_hacking_hijacks_linear_agg`, `rangeNorm_pos_affine_inv`, `normLinearMetaAgg_scale_inv`, `normMaxRegret_scale_inv`, `nashMetaObj_scale_shift_inv`, `philVoI_nonneg`, `reversible_dominates_lockin_iff`, `philosophical_reversibility_witness` | Verified |
 | `Rati/Irrationality/OntologyAndDrift.lean` | Irrationality | `ontology_mismatch_regret_le`, `intra_fiber_variation_regret_le`, `crack_lower_cvar_eq`, `quantilizer_protects_against_ontology_crack`, `unanchored_coadaptation_linear_spiral`, `anchored_coadaptation_bounded_stability`, `unanchored_coadaptation_spirals`, `anchored_collapse_bounded` | Verified |
-| `Rati/Irrationality/EnvelopesAndBootstrap.lean` | Irrationality | `nonmonotone_valueIter_sandwich`, `nonmonotone_fixedPt_sandwich`, `boltz_valueIter_sandwich_softMax`, `optimism_valueIter_sandwich_entropic`, `safeBootstrap_guarantees_actual_bounds`, `higher_base_prior_expands_safe_window`, `tabula_rasa_empty_vs_llm_safe_bootstrap` | Verified |
+| `Rati/Irrationality/EnvelopesAndBootstrap.lean` | Irrationality | `nonmonotone_valueIter_sandwich`, `nonmonotone_fixedPt_sandwich`, `boltz_valueIter_sandwich_softMax`, `optimism_valueIter_sandwich_entropic`, `safeBootstrap_guarantees_actual_bounds`, `higher_base_prior_expands_safe_window`, `bootstrap_window_base_mass_example` | Verified |
 | `Rati/Bridge/EpistemicCalibration.lean` | Bridge (`ℚ`) | `epistemicSpread_probDist_eq_zero`, `epsContam_epistemicSpread_eq`, `aleatoric_vs_epistemic_separation`, `fairCoin_epsContam_interpolates_spread`, `performative_truthCore_calibrated_and_omnipredictive`, `oneBit_choked_output_still_persuades`, `posterior_faithful_bounds_persuasion_loss`, `kg_faithfulness_audit_blocks_persuasion` | Verified |
 | Multi-Principal Irrationality, Boundary of the Self, Steganographic CoT | Future | Documented in §5 for next wave | Documented |

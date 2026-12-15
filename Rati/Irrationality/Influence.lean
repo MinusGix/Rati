@@ -449,6 +449,27 @@ theorem klDiv_bind_le {Θ Y : Type*} [Fintype Θ] [Fintype Y]
             ring
         simp_rw [hterm, ← Finset.sum_mul, (K θ).sum_eq_one, one_mul]
 
+lemma influence_joint_support {Θ Y : Type*} [Fintype Θ] [Fintype Y]
+    (μ : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) (M_u M_nat : Channel Θ Θ ℝ)
+    {q_inf : ℝ} (hcap : ∀ θ₀ θ₁, M_u θ₀ θ₁ ≤ (1 / q_inf) * M_nat θ₀ θ₁) :
+    ∀ θ y, μ θ * (K.comp M_u) θ y ≠ 0 → μ θ * (K.comp M_nat) θ y ≠ 0 := by
+  intro θ y hne
+  have hμ : μ θ ≠ 0 := left_ne_zero_of_mul hne
+  have hKu_pos : 0 < (K.comp M_u) θ y :=
+    lt_of_le_of_ne (((K.comp M_u) θ).nonneg y) (Ne.symm (right_ne_zero_of_mul hne))
+  have hle : (K.comp M_u) θ y ≤ (1 / q_inf) * (K.comp M_nat) θ y := by
+    simp only [Channel.comp_apply, Finset.mul_sum]
+    refine Finset.sum_le_sum fun θ₁ _ => ?_
+    have h1 := mul_le_mul_of_nonneg_right (hcap θ θ₁) ((K θ₁).nonneg y)
+    simpa [mul_assoc] using h1
+  have hKnat_pos : 0 < (K.comp M_nat) θ y := by
+    by_contra h
+    have h0 : (K.comp M_nat) θ y = 0 :=
+      le_antisymm (not_lt.mp h) (((K.comp M_nat) θ).nonneg y)
+    rw [h0, mul_zero] at hle
+    linarith
+  exact mul_ne_zero hμ (ne_of_gt hKnat_pos)
+
 /-- **Influence-Capped Probing Bounds Closed-Loop Bayes Regret**:
 suppose probing intervention `u` induces value shift `M_u` capped relative to natural evolution
 `M_nat` by `∀ θ₀ θ₁, M_u θ₀ θ₁ ≤ (1 / q_inf) * M_nat θ₀ θ₁`, and the learner infers
@@ -463,25 +484,10 @@ theorem influence_cap_bounds_bayes_regret {S A Θ Y : Type*}
     {q_inf : ℝ}
     (hcap : ∀ θ₀ θ₁, M_u θ₀ θ₁ ≤ (1 / q_inf) * M_nat θ₀ θ₁)
     {Rmax : ℝ} (hR : ∀ θ s a s', |U.reward θ s a s'| ≤ Rmax) (s : S) :
-    closedLoopRegret U μ (K.comp M_u) (K.comp M_nat) s ≤
+    closedLoopRegret U μ (K.comp M_u) (K.comp M_nat)
+        (modelCovers_of_joint_support μ (influence_joint_support μ K M_u M_nat hcap)) s ≤
       (4 * Rmax / (1 - U.gamma)) * Real.sqrt (Real.log (1 / q_inf) / 2) := by
-  have hsupp : ∀ θ y, μ θ * (K.comp M_u) θ y ≠ 0 → μ θ * (K.comp M_nat) θ y ≠ 0 := by
-    intro θ y hne
-    have hμ : μ θ ≠ 0 := left_ne_zero_of_mul hne
-    have hKu_pos : 0 < (K.comp M_u) θ y :=
-      lt_of_le_of_ne (((K.comp M_u) θ).nonneg y) (Ne.symm (right_ne_zero_of_mul hne))
-    have hle : (K.comp M_u) θ y ≤ (1 / q_inf) * (K.comp M_nat) θ y := by
-      simp only [Channel.comp_apply, Finset.mul_sum]
-      refine Finset.sum_le_sum fun θ₁ _ => ?_
-      have h1 := mul_le_mul_of_nonneg_right (hcap θ θ₁) ((K θ₁).nonneg y)
-      simpa [mul_assoc] using h1
-    have hKnat_pos : 0 < (K.comp M_nat) θ y := by
-      by_contra h
-      have h0 : (K.comp M_nat) θ y = 0 :=
-        le_antisymm (not_lt.mp h) (((K.comp M_nat) θ).nonneg y)
-      rw [h0, mul_zero] at hle
-      linarith
-    exact mul_ne_zero hμ (ne_of_gt hKnat_pos)
+  have hsupp := influence_joint_support μ K M_u M_nat hcap
   have hcl := closedLoopRegret_le_sqrt_channelKL U μ (K.comp M_u) (K.comp M_nat) hsupp hR s
   have hkl_sum :
       ∑ θ : Θ, μ θ * klDiv (K.comp M_u θ) (K.comp M_nat θ) ≤ Real.log (1 / q_inf) := by

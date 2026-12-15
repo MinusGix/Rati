@@ -27,11 +27,8 @@ Omniprediction, Computable Aumann CE, and Extensive-Form CFR frameworks into two
      context class, the per-round empirical decision regret against `h` is `≤ 2 * L * |A| * ε`!
    * **`lia_band_calibrated_is_asymptotic_omnipredictor`**: handles arbitrary rational prices
      `P t (φ t) ∈ [0, 1]` snapped to `r`-radius grid buckets with regret `≤ 2 * L * |A| * (ε + r)`.
-   * **`unconditional_lia_calibration_omniprediction_bridge`**: wires directly into
-     `UnconditionalSuite.unconditional_full_section4_lia_exists_boolean` and
-     `SatisfiesFullSection4LIA.calibration` to show that calibrated rational LIA frequencies over
-     `(m + 1)`-bucket smooth partitions unconditionally bound downstream expected decision loss
-     against EVERY swap rule `ψ : A → A` simultaneously for ALL `[0, L]`-bounded losses `ℓ`!
+   * `pool_lia_calibration_omniprediction_bridge` gives eventual bucket-weighted
+     swap regret at most `2 L ε` on pool schedules with sufficiently accurate feedback.
 
 2. **§2 Extensive-Form Correlated Equilibrium (EFCE) Bridge** (`ExtensiveCFR` + `ComputableAumann`):
    * `EFTree.neg`, `EFTree.swapPlayers`, `pureToBehav`, `prodDist`, `prodJoint`, and exact
@@ -458,12 +455,12 @@ theorem bucketWeight_sum_bounds {Φ : Type*} (P : Market Φ ℚ) (φ : ℕ → �
       _ = (S.card : ℚ) := by simp
       _ ≤ 2 := by exact_mod_cast hcard_le
 
-/-- Unconditional per-bucket eventual calibration bound from `SatisfiesFullSection4LIA.calibration`
+/-- Conditional per-bucket eventual calibration bound from `SatisfiesPoolLIA.calibration`
 (automatically handling both divergent-weight and bounded-weight buckets!). -/
 theorem lia_bucket_eventual_calibration {Φ World : Type*}
     {W : WorldStream World} {eval : World → Φ → ℚ}
     {pool : CountableSection4Pool Φ} {P : Market Φ ℚ}
-    (hLIA : SatisfiesFullSection4LIA W eval pool P)
+    (hLIA : SatisfiesPoolLIA W eval pool P)
     (hP01 : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1)
     (idx : ℕ) (truth : ℕ → ℚ) (htruth : ∀ n, 0 ≤ truth n ∧ truth n ≤ 1)
     (m : ℕ) {δ η : ℚ} (hδ : 0 < δ) (hη : 0 < η)
@@ -519,11 +516,11 @@ theorem lia_bucket_eventual_calibration {Φ World : Type*}
       mul_nonneg hδ.le hsum_nn
     linarith [hM k]
 
-/-- **FLAGSHIP UNCONDITIONAL LIA CALIBRATION ⟹ OMNIPREDICTION BRIDGE
-(`unconditional_lia_calibration_omniprediction_bridge`)**:
-Directly wires `UnconditionalSuite.unconditional_full_section4_lia_exists_boolean` into finite-grid
+/-- **POOL LIA CALIBRATION ⟹ OMNIPREDICTION BRIDGE
+(`pool_lia_calibration_omniprediction_bridge`)**:
+Directly wires `UnconditionalSuite.pool_lia_exists_boolean` into finite-grid
 decision-theoretic omniprediction! Produces a SINGLE rational Logical Inductor `P : Market Φ ℚ`
-satisfying ALL 15 properties of `SatisfiesFullSection4LIA`, such that for EVERY feedback-calibrated
+satisfying ALL 15 properties of `SatisfiesPoolLIA`, such that for EVERY feedback-calibrated
 schedule `(φ, f)` in `pool.kellySeqs` and EVERY `ε > 0`, there exist an explicit finite grid size
 `m + 1` and horizon `K₀ > 0` such that for ALL `k ≥ K₀`, simultaneously for:
 * EVERY action space `A`,
@@ -532,13 +529,13 @@ schedule `(φ, f)` in `pool.kellySeqs` and EVERY `ε > 0`, there exist an explic
 * EVERY action swap map `ψ : A → A` (in particular every constant benchmark action `a₀`),
 the average bucket-weighted expected decision regret is at most `2 * L * ε` — ZERO `ℝ`, ZERO
 trader-membership boilerplate! -/
-theorem unconditional_lia_calibration_omniprediction_bridge {Φ World : Type*} [Countable Φ]
+theorem pool_lia_calibration_omniprediction_bridge {Φ World : Type*} [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
     (hbool : ∀ w ∈ W.atDay 0, ∀ φ, eval w φ = 0 ∨ eval w φ = 1)
     (pool : CountableSection4Pool Φ) :
     ∃ P : Market Φ ℚ,
-      IsLogicalInductorStream W eval ((fullSection4EfficiencyClass pool).toTraderClass P) P ∧
-      SatisfiesFullSection4LIA W eval pool P ∧
+      IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P ∧
+      SatisfiesPoolLIA W eval pool P ∧
       ∀ (idx : ℕ) (truth : ℕ → ℚ), (∀ n, 0 ≤ truth n ∧ truth n ≤ 1) →
       ∀ {ε : ℚ}, 0 < ε →
         let ⟨φ, f, _⟩ := pool.kellySeqs idx
@@ -557,7 +554,7 @@ theorem unconditional_lia_calibration_omniprediction_bridge {Φ World : Type*} [
                     bucketWeight P φ f m j t *
                       affLoss ℓ (ψ (br (bucketCenter m j))) (truth (f t)))) / (k : ℚ) ≤
                   2 * L * ε := by
-  obtain ⟨P, hLI, hLIA⟩ := unconditional_full_section4_lia_exists_boolean hW hbool pool
+  obtain ⟨P, hLI, hLIA⟩ := pool_lia_exists_boolean hW hbool pool
   have hP01 : ∀ n χ, 0 ≤ P n χ ∧ P n χ ≤ 1 := hLIA.core.unit
   refine ⟨P, hLI, hLIA, fun idx truth htruth ε hε => ?_⟩
   rcases hk : pool.kellySeqs idx with ⟨φ, f, hf⟩

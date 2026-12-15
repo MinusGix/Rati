@@ -8,25 +8,25 @@ import Rati.LogicalInduction.Complete
 import Rati.Modal.DecidableBoundedBridge
 
 /-!
-# Unconditional End-to-End Rational `LIA` over Concrete Modal & Bounded-Löb Streams
+# Core rational `LIA` over Concrete Modal & Bounded-Löb Streams
 
-This module instantiates `Rati.LogicalInduction.Complete.unconditional_lia_exists_over_rat`
+This module instantiates `Rati.LogicalInduction.Complete.core_lia_exists_over_rat`
 directly on all three concrete modal `WorldStream`s of `Rati/Modal/`:
 
 1. **`Countable FinCofin` & `Countable DiagForm`:**
    * Explicit injective Gödel-numbering of `FinCofin` and the mutual self-referential syntax
      `DiagForm` / `OpenTmpl` / `GuardedTmpl` into `ℕ` via `Nat.pair`.
-2. **`unconditional_lia_exists_natKripke`:**
-   * Zero-hypothesis rational market `P : Market FinCofin ℚ` over `natKripkeCompactStream`
+2. **`core_lia_exists_natKripke`:**
+   * Existence of a rational market `P : Market FinCofin ℚ` over `natKripkeCompactStream`
      satisfying all 10 properties of `SatisfiesCompleteLIA` plus convergence of every finite
      consistency level `P n (boxPow (k + 1)) → 0`.
-3. **`unconditional_lia_exists_diagProof`:**
-   * Zero-hypothesis rational market `P : Market DiagForm ℚ` over `Σ₁` `diagDeductiveStream`
+3. **`core_lia_exists_diagProof`:**
+   * Existence of a rational market `P : Market DiagForm ℚ` over `Σ₁` `diagDeductiveStream`
      satisfying all 10 properties of `SatisfiesCompleteLIA`, `boundedFairBotA 40 50 → 1`,
      `boundedTake5 150 → 1`, AND **strict interior Non-Dogmatism** on `boundedFairBotA 4 4`
      (since `allBoxTrueWorld` and `trueDiagWorld` disagree on `(4, 4)` inside `limit`!).
-4. **`unconditional_lia_exists_diagDec`:**
-   * Zero-hypothesis rational market `P : Market DiagForm ℚ` over `Δ₁` `diagDecStream`
+4. **`core_lia_exists_diagDec`:**
+   * Existence of a rational market `P : Market DiagForm ℚ` over `Δ₁` `diagDecStream`
      satisfying all 10 properties of `SatisfiesCompleteLIA` AND **unconditional capability
      inversion** (`boundedFairBotA 4 4 → 0`, `boundedFairBotA 40 50 → 1`, `boundedTake10 4 → 1`,
      `boundedTake5 150 → 1`) with **ZERO trader-membership hypotheses**!
@@ -233,18 +233,18 @@ theorem finCofinEval_bool (w : Option ℕ) (a : FinCofin) :
   · by_cases h : NatKripke.standardModel.eval a.toNatKripke <;> simp [h]
   · rename_i n; by_cases h : n ∈ a.toNatKripke.toSet <;> simp [h]
 
-/-- **Unconditional Rational `LIA` over `NatKripke` (`natKripkeCompactStream`)**:
+/-- **Core rational `LIA` over `NatKripke` (`natKripkeCompactStream`)**:
 With ZERO trader-membership hypotheses, there exists a rational market `P : Market FinCofin ℚ`
 satisfying all 10 properties of `SatisfiesCompleteLIA` AND sending every finite consistency level
 `boxPow (k + 1) ⊥` to `0` (`∀ k, ∀ ε > 0, ∃ N, ∀ n ≥ N, P n (boxPow (k + 1) ⊥) < ε`)! -/
-theorem unconditional_lia_exists_natKripke :
+theorem core_lia_exists_natKripke :
     ∃ P : Market FinCofin ℚ,
       IsLogicalInductorStream natKripkeCompactStream finCofinEval
         ((completeEfficiencyClass (Φ := FinCofin)).toTraderClass P) P ∧
       SatisfiesCompleteLIA natKripkeCompactStream finCofinEval P ∧
       (∀ k : ℕ, ∀ ε : ℚ, 0 < ε →
         ∃ N : ℕ, ∀ n ≥ N, P n (boxPow (α := FinCofin) (k + 1)) < ε) := by
-  obtain ⟨P, hLI, hSat⟩ := unconditional_lia_exists_over_rat
+  obtain ⟨P, hLI, hSat⟩ := core_lia_exists_over_rat
     natKripkeCompactStream_limit_nonempty
     (eval := finCofinEval) (fun w _ a => finCofinEval_bool w a)
   refine ⟨P, hLI, hSat, fun k ε hε => ?_⟩
@@ -265,7 +265,7 @@ theorem diagEval_bool (w : DiagPropWorld) (φ : DiagForm) :
   unfold diagEval
   cases w.val φ <;> simp
 
-/-- **Unconditional Rational `LIA` over `Σ₁` `diagDeductiveStream`**:
+/-- **Core rational `LIA` over `Σ₁` `diagDeductiveStream`**:
 With ZERO trader-membership hypotheses, there exists a rational market `P : Market DiagForm ℚ`
 satisfying all 10 properties of `SatisfiesCompleteLIA` AND:
 1. `boundedFairBotA 40 50 → 1` (cooperation above threshold),
@@ -273,7 +273,7 @@ satisfying all 10 properties of `SatisfiesCompleteLIA` AND:
 3. **Strict Interior Non-Dogmatism on `boundedFairBotA 4 4`**: bounded strictly away from BOTH
    `0` AND `1` (since `allBoxTrueWorld` satisfies `(4, 4)` while `trueDiagWorld` refutes it inside
    `diagDeductiveStream.limit`)! -/
-theorem unconditional_lia_exists_diagProof :
+theorem core_lia_exists_diagProof :
     ∃ P : Market DiagForm ℚ,
       IsLogicalInductorStream diagDeductiveStream (diagEval (R := ℚ))
         ((completeEfficiencyClass (Φ := DiagForm)).toTraderClass P) P ∧
@@ -282,7 +282,7 @@ theorem unconditional_lia_exists_diagProof :
       (∀ ε : ℚ, 0 < ε → ∃ N, ∀ n ≥ N, 1 - ε < P n (boundedTake5 150)) ∧
       (∃ c₁ > 0, ∃ N₁, ∀ n ≥ N₁, c₁ ≤ P n (DiagProof.boundedFairBotA 4 4)) ∧
       (∃ c₂ > 0, ∃ N₂, ∀ n ≥ N₂, P n (DiagProof.boundedFairBotA 4 4) ≤ 1 - c₂) := by
-  obtain ⟨P, hLI, hSat⟩ := unconditional_lia_exists_over_rat
+  obtain ⟨P, hLI, hSat⟩ := core_lia_exists_over_rat
     diagDeductiveStream_limit_nonempty
     (eval := diagEval (R := ℚ)) (fun w _ φ => diagEval_bool w φ)
   refine ⟨P, hLI, hSat, ?_, ?_, ?_, ?_⟩
@@ -309,7 +309,7 @@ theorem unconditional_lia_exists_diagProof :
         (fun _ => False)
     simp [diagEval, trueDiagWorld, hdef]
 
-/-- **Unconditional Rational `LIA` & Zero-Hypothesis Capability Inversion over `Δ₁`
+/-- **Core rational `LIA` & Capability Inversion over `Δ₁`
 `diagDecStream`**:
 With ZERO trader-membership hypotheses, there exists a rational market `P : Market DiagForm ℚ`
 satisfying all 10 properties of `SatisfiesCompleteLIA` AND simultaneously forcing BOTH sides of
@@ -318,7 +318,7 @@ the capability inversion:
 2. `boundedFairBotA 40 50 → 1` (cooperation above threshold),
 3. `boundedTake10 4 → 1` (`$10` escape below threshold),
 4. `boundedTake5 150 → 1` (`$5` spurious proof above threshold)! -/
-theorem unconditional_lia_exists_diagDec :
+theorem core_lia_exists_diagDec :
     ∃ P : Market DiagForm ℚ,
       IsLogicalInductorStream diagDecStream (diagEval (R := ℚ))
         ((completeEfficiencyClass (Φ := DiagForm)).toTraderClass P) P ∧
@@ -328,7 +328,7 @@ theorem unconditional_lia_exists_diagDec :
         (∃ N₂, ∀ n ≥ N₂, 1 - ε < P n (DiagProof.boundedFairBotA 40 50)) ∧
         (∃ N₃, ∀ n ≥ N₃, 1 - ε < P n (boundedTake10 4)) ∧
         (∃ N₄, ∀ n ≥ N₄, 1 - ε < P n (boundedTake5 150))) := by
-  obtain ⟨P, hLI, hSat⟩ := unconditional_lia_exists_over_rat
+  obtain ⟨P, hLI, hSat⟩ := core_lia_exists_over_rat
     diagDecStream_limit_nonempty
     (eval := diagEval (R := ℚ)) (fun w _ φ => diagEval_bool w φ)
   refine ⟨P, hLI, hSat, fun ε hε => ⟨?_, ?_, ?_, ?_⟩⟩

@@ -7,14 +7,12 @@ import Rati.LogicalInduction.Features
 import Rati.Math.Sperner
 
 /-!
-# Constructive `ℝ`-Free Existence of a Logical Inductor over `ℚ`
+# Rational existence of a logical inductor
 
-This module closes the loop on `Rati.LogicalInduction.Construction` (`arXiv:1609.03543` §5) and
-`Rati.LogicalInduction.Features`, proving **end-to-end existence of a `[0, 1]`-valued Logical
-Inductor `P : Market Φ ℚ`** for any `EfficiencyClass Φ ℚ` and any finite-projection `WorldStream`
-(in particular, **every** Boolean-valued deductive stream `eval : World → Φ → {0, 1}` and **every**
-finite-world `[0, 1]`-valued stream) — 100% `ℝ`-free, replacing Brouwer's Fixed-Point Theorem with
-our constructive finite rational-grid Sperner theorem (`Rati.Math.Sperner.approx_brouwer_cube_rat`)!
+For a supplied `EfficiencyClass` with countable cover, a finite-projection world stream
+and evaluations in `[0, 1]`, `lia_exists_over_rat` gives a market unexploitable by
+that class. The fixed-point argument uses a finite rational grid. The market itself is
+noncomputable. `stepLIA` uses `Classical.choose` and `buildLIA` depends on it.
 
 ## Main Results
 
@@ -40,7 +38,7 @@ our constructive finite rational-grid Sperner theorem (`Rati.Math.Sperner.approx
    * `budgeterPort`: exact `arXiv:1609.03543` §5.2 continuous budgeter, proved both
      **`IsBudgeted`** (`budgeter_isBudgeted`) and **explicitly `ℚ`-Lipschitz** in today's price
      vector `V` (`budgeterPort_lipschitz`).
-4. **§4 End-to-End `ℝ`-Free Existence of `LIA` over `ℚ`**:
+4. **§4 `ℝ`-Free Existence of `LIA` over `ℚ`**:
    * **`lia_exists_over_rat`**: For any `[DecidableEq Φ]`, any `FiniteProjectionStream W eval`
      with `[0, 1]`-valued worlds, and any `EfficiencyClass Φ ℚ`, there exists a `[0, 1]`-valued
      `P : Market Φ ℚ` satisfying `IsLogicalInductorStream W eval (E.toTraderClass P) P`!
@@ -516,7 +514,7 @@ theorem approx_fixedPoint_profit_le (eval : World → Φ → ℚ)
       ≤ ∑ _φ ∈ S, (max 1 B * γ) := Finset.sum_le_sum hterm
     _ = (S.card : ℚ) * max 1 B * γ := by rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
 
-/-- **Constructive Single-Day `MarketMaker` Existence Theorem (100% `ℝ`-Free via Sperner)**:
+/-- **Single-Day `MarketMaker` Existence Theorem (100% `ℝ`-Free via Sperner)**:
 For ANY finite claim support `S : Finset Φ`, ANY bounded `L`-Lipschitz portfolio function
 `F : (Φ → ℚ) → Portfolio Φ ℚ` supported on `S`, and ANY rational tolerance `ε > 0`,
 there exists a `[0, 1]`-valued day-`n` price vector `V* : Φ → ℚ` such that `F V*` earns at most `ε`
@@ -1226,7 +1224,7 @@ theorem budgeterPort_lipschitz {W : WorldStream World} {eval : World → Φ → 
 
 end ConstructiveBudgeter
 
-/-! ## §4 End-to-End `ℝ`-Free Existence of `LIA` over `ℚ` -/
+/-! ## §4 `ℝ`-Free Existence of `LIA` over `ℚ` -/
 
 section LIAExistence
 
