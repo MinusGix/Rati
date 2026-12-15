@@ -21,13 +21,13 @@ over any Archimedean ordered field `R` (such as `ℚ`):
    * `bidAskPortfolioProfit_smul`: Positive homogeneity (`c ≥ 0`).
    * `bidAskPortfolioProfit_add_ge`: **Superadditivity** (netting opposing buy/sell orders saves
      the bid-ask spread `(ask - bid) ≥ 0`, earning at least as much as executing legs separately!).
-2. **Coherent Lower/Upper Prevision Bounds & Provability Collapse**:
+2. **Coherent Lower/Upper Prevision Bounds & Provability Containment**:
    * `bidAsk_eventually_bid_le`: If `eval w φ ≤ u` on `W.atDay n`, then eventually
      `M.bid n φ < u + ε` (cannot persistently bid above the true supremum).
    * `bidAsk_eventually_ask_ge`: If `l ≤ eval w φ` on `W.atDay n`, then eventually
      `l - ε < M.ask n φ` (cannot persistently ask below the true infimum).
-   * `bidAsk_provability_collapse`: When a claim `φ` settles to a sharp value `v` on `W.atDay n`,
-     the bid-ask spread **collapses to `v`** (`v - ε < bid ≤ ask < v + ε` eventually!).
+   * `bidAsk_provability_straddle`: When a claim `φ` settles to a sharp value `v` on `W.atDay n`,
+     eventually `bid < v + ε` and `v - ε < ask`. A wide spread can persist indefinitely.
 3. **Knightian Uncertainty / Credal Envelopes (`walley_envelope_isBidAskLI`)**:
    * For *any* nonempty credal set of worlds `W` (or shrinking `WorldStream`), the exact
      **Walley lower/upper prevision envelope** (`∀ w ∈ W, bid φ ≤ eval w φ ≤ ask φ`) is

@@ -4,6 +4,12 @@
 
 ---
 
+## Current starting point
+
+[Pattern Physics](PATTERN_PHYSICS.md) is the experimental thread connecting these areas. Begin with dynamics, observations and interventions. Introduce a player, a prior, or a utility only when a specific question calls for one. A proposed description earns its use by preserving specified predictions or choices. Population growth under a subsidy is a first test where the responding system has no policy at all.
+
+See [From observations to program choice](RESEARCH_MAP.md) for a synthesis, a worked comparison and proposed next experiments. The sections below record a longer research history. The [executable examples](../examples/Physics.lean) and [current theorem guide](PATTERN_PHYSICS.md#checked-results) track this thread separately.
+
 ## Guiding Philosophy
 
 1. **Formalization as theory discovery, not just transcription.** Much of agent foundations and decision theory is written informally, with abstractions either under-specified or over-specialized (e.g., baking Logical Induction into first-order arithmetic + poly-time Turing machines + classical $\mathbb{R}$). Lean forces us to isolate the minimal algebraic, logical, and order-theoretic structures that actually drive theorems.
@@ -212,7 +218,7 @@ Standard Kolmogorov measure theory assumes an external, complete $\sigma$-algebr
 
 ---
 
-### 6. Anthropics & Detached "Physics-Blobs" *(Exploratory / Longer-Term)*
+### 6. Anthropics and Pattern Physics *(active)*
 
 **Core Critique:**
 - Standard anthropic frameworks (**SSA** vs. **SIA**) assume reality can already be cleanly sliced into discrete "observer-moments" or reference classes—an assumption that breaks down in physical reality just like sharp agent/environment boundaries do.
@@ -223,7 +229,9 @@ Standard Kolmogorov measure theory assumes an external, complete $\sigma$-algebr
 
 ---
 
-## Proposed Bootstrapping Roadmap
+The first experiments now separate a circuit’s accessible signal, the outcome it forecasts, the scoring rule, and the intervention protocol that deploys its source. The [delay example](../Rati/Physics/Delay.lean) separates pairwise identification from uniform finite access. The [embedded circuit](PATTERN_PHYSICS.md#self-location-from-inside-a-circuit) now investigates its own wiring by deciding whether to probe. Its decision determines which locations remain possible after a reply. Further work on self-location and implementation is described in the [research questions](PATTERN_PHYSICS.md#research-questions).
+
+## Original bootstrapping roadmap
 
 1. **Phase 1 — Modal Agents & Classic UDT Core**
    - Abstract provability logic (GL) + Löbian agents + classic decision problems (Newcomb, Hitchhiker, Counterfactual Mugging, Twin PD).
