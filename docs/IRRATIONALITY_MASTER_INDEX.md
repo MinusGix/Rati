@@ -1,6 +1,6 @@
 # Human irrationality, reward learning and embedded alignment
 
-This index covers 36 Lean modules. Section 3 pairs the main results with the assumptions that limit their use. Section 4 lists proposals.
+This index covers 37 Lean modules. Section 3 pairs the main results with the assumptions that limit their use. Section 4 lists proposals.
 
 ---
 
@@ -8,17 +8,18 @@ This index covers 36 Lean modules. Section 3 pairs the main results with the ass
 
 | Document | Focus |
 |---|---|
-| [IRRATIONALITY_AND_LEARNING.md](IRRATIONALITY_AND_LEARNING.md) | Core 6-slot factored Bellman algebra, Chan–Critch–Dragan (2021) foundations, `ℝ`-free quantilization, and full 36-module directory tree. |
+| [IRRATIONALITY_AND_LEARNING.md](IRRATIONALITY_AND_LEARNING.md) | Core 6-slot factored Bellman algebra, Chan–Critch–Dragan (2021) foundations, `ℝ`-free quantilization, and full 37-module directory tree. |
 | [IRRATIONALITY_PROBING_DIRECTIONS.md](IRRATIONALITY_PROBING_DIRECTIONS.md) | 7-area literature map (PBRS/STARC, Pinsker/Le Cam/Fano, Gibbs/KL-reg & Goodhart, Armstrong–Mindermann & BMA, $(\beta, \delta)$ time-inconsistency & false beliefs, active probing, credal bridges). |
 | [Decision guarantees](NORTH_STAR_ALIGNMENT.md) | Expected regret, support, strict versus weak improvement, ranking error and which trajectory laws policies can implement. |
 | [EMBEDDED_INFLUENCE_AND_COMPARTMENTALIZATION.md](EMBEDDED_INFLUENCE_AND_COMPARTMENTALIZATION.md) | Kosoy pre-interaction $\theta_0$ imprinting, irrational VoI failure & Bayesian persuasion, `Truth Core ∘ Minimal-Fix Interface` + Interface Redundancy when no VoI harm, non-realizable BMA, infra-Bayesian bridge, and corrigibility under irrationality. |
 | [FRONTIERS_OF_ALIGNMENT_STRUCTURE.md](FRONTIERS_OF_ALIGNMENT_STRUCTURE.md) | Noticing irrationality (WARP/money-pump/akrasia/resource-rationality), normative uncertainty & reversibility, coherent Bellman envelopes & Safe Bootstrap Window, ontology cracks & RLHF spirals, and Walley `[bid, ask]` calibration bridges. |
+| [Caring about a world you will never see](WORLD_UTILITY.md) | What a record can represent, when hidden facts affect decisions, and which missing judgments matter. |
 | [When is a share enough?](PREFERENCE_STRUCTURE.md) | Absolute and relative demand, substitution between art and control, and preferences over policies. |
 | [Soft edges, reflection and bargaining](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) | Repairing a shortfall with noisy estimates, identifying fresh evidence, choosing a bargaining anchor and testing advice. |
 
 ---
 
-## 2. Selected results in 36 modules
+## 2. Selected results in 37 modules
 
 ### Pillar I — General Statistical Learning (`Rati/Learning/`, 8 modules, strictly independent of `Rati/Irrationality/`)
 1. **[Channel.lean](../Rati/Learning/Channel.lean)**: `ProbDist`, `Channel`, garbling `Channel.comp`, `BlackwellDominates`, `Identifiable`, `Channel.prod`, exact Bayes `posterior`, `slicePsi`, `marginalizePsi`.
@@ -57,10 +58,11 @@ This index covers 36 Lean modules. Section 3 pairs the main results with the ass
 32. **[RestoringDrift.lean](../Rati/Irrationality/RestoringDrift.lean)**: Natural-world grounding `α` × Kosoy anchoring (`eqDrift < b / w₀`, stable even at `w₀ = 0`), dead-zone hysteresis controller (`≤ max (δ_nat + η b) (b / w_hi)`), Boundary-of-the-Self `M_nat` attribution, and 1-bit covert-key steganographic black-box monitoring wall.
 33. **[PreferenceStructure.lean](../Rati/Irrationality/PreferenceStructure.lean)** — Peak acquisition incentives, art and control, `expect_gain_le_excessMass`, `policyUtility_event_le` and the failure of a freely chosen reference.
 
-### Cross-Pillar Bridges (`Rati/Bridge/`, 3 modules)
+### Cross-Pillar Bridges (`Rati/Bridge/`, 4 modules)
 34. **[IrrationalityInfra.lean](../Rati/Bridge/IrrationalityInfra.lean)**: `ProbDist S ℚ ↪ AMeasure S ↪ InfraDist S`, monotone 1-Lipschitz `withInfraChanceEval`, composable Knightian + quantilizer contraction, exact `ε`-contamination risk, and dynamic consistency contrast (`credal_bayes_vs_infraUpdate_for_learning`).
 35. **[EpistemicCalibration.lean](../Rati/Bridge/EpistemicCalibration.lean)**: Walley `[bid, ask]` spread separating aleatoric (`fairCoin` `0`) from epistemic (`totalIgnorance` `1`) at identical midpoint `1/2`, Performative Multicalibrated Truth Core bridge (`PerformativeOmniprediction.lean`), 1-bit choked persuasion vs. sharp constant-`1` faithfulness audit (`≤ (a_hi - a_lo) ε`).
 36. **[NormativeBargaining.lean](../Rati/Bridge/NormativeBargaining.lean)** — Convex feasible sets, weak dominance over random dictatorship, `simplex_nash_vs_fixed_anchor`, `shifted_simplex_utopia` and sensitivity to extreme options.
+37. **[WorldUtility.lean](../Rati/Bridge/WorldUtility.lean)** — Record-based payoffs, one-way assistance, maximin reversal, independent completions and shared unknown weights.
 
 ---
 
@@ -70,6 +72,7 @@ This index covers 36 Lean modules. Section 3 pairs the main results with the ass
 |---|---|---|
 | Can a near miss be cheap? | Hybrid choice bounds human loss by $\alpha B/(1-\alpha)$ for bounded residual gain $B$. | Requires a common welfare scale and an available reference. Leakage, model error and drift budgets need separate evidence. |
 | Can a concession repair it? | The offer must cover the human cost and the deficit. With estimates accurate to $\eta$, search succeeds if any listed margin exceeds $2\eta$. | A 1% offer can reverse either decision. Test whether a feasible correction remains available after deployment. |
+| Must every world have a score? | With one unknown additive weight, a comparison is independent of that weight exactly when the plans agree on the expected feature. | Allowing each world its own unknown score requires agreement on every unresolved probability instead. |
 | Will the agent keep the quantilizer? | A finite penalty above the gap between the best score and the quantile cutoff gives event caps even with approximate optimization. | The penalty vanishes if the agent can set the reference to its chosen policy. Preservation under self-modification is open. |
 | Does reflection converge? | Contractive changes give convergence over the reals. Fresh independent answers conditional on type give product error in the decoy model. | One rule can cycle. A postprocessor of one answer cannot deliver a cleaner channel for both types. |
 | Does ROSE ignore disagreement? | The fixed anchor ignores it by definition. The individually rational anchor is preserved if both dictator outcomes remain available. | Changing the baseline can move the anchor. The three rule comparisons are examples. |

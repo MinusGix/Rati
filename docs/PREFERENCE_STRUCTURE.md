@@ -8,6 +8,8 @@ There are at least three reasons it might. It might have completed its project. 
 
 [PreferenceStructure.lean](../Rati/Irrationality/PreferenceStructure.lean) proves the results identified by theorem name below, over ordered fields. The examples, proposals about training and criteria for representation are analysis. [Soft edges](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) covers the cost of an offer and how to select one with noisy estimates.
 
+The [follow-up on world utility](WORLD_UTILITY.md) considers what happens when a preference refers to a fact outside the agent’s observations, or its concepts fail on some histories.
+
 ## 1. A dozen planets versus one percent
 
 Let $R>0$ be the available endowment in a fixed unit, $x$ the agent's allocation and $0<e<1$ its guaranteed fraction. First isolate acquisition. Assume the agent can obtain every resource with certainty and ignore other effects. Write
