@@ -2,6 +2,8 @@
 
 A useful soft edge would keep small mistakes cheap and give a mechanism for repairing some of them. [SoftEdges.lean](../Rati/Irrationality/SoftEdges.lean) separates three questions. How much can a near miss cost? Which offers change the decision? Can we find one without exact knowledge of the payoffs?
 
+[When is a share enough?](PREFERENCE_STRUCTURE.md) varies the size of the endowment, compares independent and shared sources of satisfaction, and studies when the agent itself prefers a quantilized policy.
+
 ## 1. Bounding harm and repairing a shortfall
 
 An agent compares options by $(1-\alpha)H+\alpha A$, where $H$ is human utility and $A$ is residual utility. For $0\le\alpha<1$, suppose the chosen option weakly beats an available reference by this criterion and improves residual utility by at most $B$. Then `hybrid_choice_human_loss_le` gives
