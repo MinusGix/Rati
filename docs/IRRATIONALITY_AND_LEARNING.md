@@ -2,7 +2,7 @@
 
 > **Purpose**: This document lays out the formal architecture and research programme for studying **irrationality as composable Bellman modifications**, **general statistical learning / reward inference under well-specified and misspecified models**, **joint parameter extraction & identifiability**, and **extensions such as quantilization and credal/infra-Bayesian inference** inside `Rati`.
 >
-> See the [39-module index](IRRATIONALITY_MASTER_INDEX.md) for results, assumptions and proposed extensions.
+> See the [40-module index](IRRATIONALITY_MASTER_INDEX.md) for results, assumptions and proposed extensions.
 >
 > **Primary reference**: Lawrence Chan, Andrew Critch, Anca Dragan (2021), *Human irrationality: both bad and good for reward inference* ([human_irrationality_2111.06956.pdf](papers/human_irrationality_2111.06956.pdf), arXiv:2111.06956).
 >
@@ -305,6 +305,7 @@ Rati/
     ├── WorldUtility.lean            # Observation records, hidden effects and partial utility
     ├── ValueExtension.lean          # Responding to later judgments under partial comparisons
     ├── CorrectionBasin.lean         # Review incentives and bounds across repeated revisions
+    ├── Reflection.lean              # How judgments respond to reasons and later challenges
     └── NormativeBargaining.lean     # ℝ-free NormativeUncertainty ↔ ROSE Bargaining bridge + 3-way
                                      # reference-anchor separation (rangeNorm vs. Nash vs. ROSE)
 ```

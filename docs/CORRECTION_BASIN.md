@@ -264,3 +264,5 @@ Use a collection of agreements in which refusals can be explicit, conveyed indir
 5. **Transfer.** Let the selected successor choose the next revision. Record the loss on retained cases, the loss on newly expressible cases, the appeal's actual ability to change a decision, and the cost of preserving it.
 
 The most informative pair would agree on every familiar decision, predict the same human judgments, and diverge on whether to keep a costly independent path for future disagreement. That would isolate something ordinary value prediction misses. The further question is whether either system will let the process challenge **its own account of who gets to object**. A fixed list of authorized reviewers leaves that question open.
+
+[What can I want from reflection before I know its conclusion?](REFLECTION.md) takes up this question. It distinguishes the history of an intervention, the disposition it creates and the ability to reconsider, then examines what an amendment to the procedure itself can preserve.
