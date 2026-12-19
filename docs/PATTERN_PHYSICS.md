@@ -14,6 +14,11 @@ From the repository root, run
 lake build Rati.Physics Rati.Counterfactual.TraceMemory
 lake env lean examples/Physics.lean
 lake env lean examples/Embedded.lean
+lake env lean examples/Control.lean
+lake env lean examples/ControlCompute.lean
+lake build examples.ControlClosed examples.ControlRelease
+lake build examples.ControlRegister examples.ControlDriver examples.ControlShift
+lake build examples.ControlLabelling examples.ControlMarked examples.ControlAudit
 lake env lean examples/Reliability.lean
 lake env lean examples/Reconsideration.lean
 lake env lean examples/PartialUpdate.lean
@@ -71,6 +76,24 @@ $$H(i,e,t) = F^t(\operatorname{install}(i,e)).$$
 ```
 
 This reads one physical wire after one step. A policy that changes the common source of two copies and a patch that changes just one output bit require different installation maps. The interface leaves that distinction visible.
+
+### Where does the intervention menu come from?
+
+[Local edits](LOCAL_EDITS.md) starts with labelled changes to whole states. It recovers the finest unchanged context and tests whether the edits identify a common register. The [toggle example](../examples/ControlRegister.lean) shows how two valid layouts can disagree on hypothetical initializations while the actual edits realize neither menu.
+
+[Writable control](WRITABLE_CONTROL.md) tests whether choosing a value of the present physical state captures every attainable guarantee. Overlapping strongest guarantees obstruct this representation. Lean constructs a smallest implementation retaining the missing record. The [faulty writer](../examples/ControlMarked.lean) needs one extra bit if the updater sees the physical state and one value per letter if it sees only the edits.
+
+[Closed control](CLOSED_CONTROL.md) starts with one deterministic update on a register and its surroundings. It derives the least control interface compatible with that law, tests what setting the actual register can do and recovers products of independent machines after removing redundant memory. Individual deadline menus can hide any grouping of the writers. Even complete visible histories can conceal a transfer between registers that appears when the surroundings change.
+
+[Independent edits](EDIT_FACTORS.md) starts with composable effects and their minimum implementation costs. Under positive integral costs for nonidentity effects and subadditivity, Lean recovers elementary changes and a finest partition classifying every direct product with additive cost across the boundary. A separate test determines whether independent effects stay independent from a particular starting state. The cost of an edit can itself come from the least number of ticks a feedback circuit needs.
+
+[Embedded control](EMBEDDED_CONTROL.md) derives the menu a circuit can implement from its sensor, commands and register. One circuit must succeed across all hidden starts. A request sent to an already installed program must also survive the input phase. The [two-tick example](../examples/ControlRequests.lean) has two independent blocks with one register value, one block with two or three values, and eight blocks with four.
+
+[Feedback control](FEEDBACK_CONTROL.md) gives the exact decision rule on restorable domains and recovers independent blocks from local tables and shared clock factors. [Sensor gains](FEEDBACK_GAINS.md) and [Guarantee factors](GUARANTEE_FACTORS.md) separate timed interventions, uniform guarantees and physical products.
+
+[Control products](CONTROL_PRODUCTS.md) asks whether the machine determines the sites themselves. For finite plants, one product accounts for all valid state and control splits exactly when each pair of state replacement operations satisfies interchange. Blind toggles violate this law. Independent write-or-hold commands recover the individual bits. A further question is which boundaries remain when control is distributed among circuits with private sensors.
+
+[Control programs](CONTROL_PROGRAMS.md) puts a terminating edit controller into the system. The exact memory cost for fixed words is their number of distinct suffixes. In a writable transition table, independent components first merge and then separate as memory grows. [Release in the existing machine](CLOSED_CONTROL.md#4-what-can-the-existing-machine-deliver) instead fixes the transition table. Even physically disconnected devices can lose an independent choice when they must be ready together.
 
 ### What counts as the same situation?
 
