@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 368" width="816" height="368"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Which program maximizes expected payoff?</title>
+  <desc id="desc">PrudentBot wins below the two sloping lines. Above them, defect
+    if the probability of FairBot is below one third and cooperate if it is above
+    one third. All three tie at probability one third and cost one sixth.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; font-size: 18px; fill: #35475e }
+    .axis { font-weight: 600 }
+    .choice { font-size: 21px; font-weight: 700 }
+  </style>
+  <rect width="816" height="368" fill="#fbfcfe" rx="12"/>
+  <text class="axis" x="70" y="32">Extra cost per match</text>
+
+  <!-- q runs from 0 to 1 over 720 units. Each 1/12 of cost takes 80 units. -->
+  <path fill="#fcebdc" d="M70 54H310V134L70 294Z"/>
+  <path fill="#e8edfc" d="M310 54H790V294L310 134Z"/>
+  <path fill="#c5efe4" d="M70 294L310 134L790 294Z"/>
+  <path fill="none" stroke="#687b92" stroke-opacity=".32" stroke-dasharray="4 5"
+        d="M70 134H790M70 214H790M310 134V294M550 54V294"/>
+  <path fill="none" stroke="#526078" stroke-width="2" d="M310 54V134"/>
+  <path fill="none" stroke="#087563" stroke-width="4" d="M70 294L310 134L790 294"/>
+  <path fill="none" stroke="#526078" stroke-width="1.5"
+        d="M64 54H70V294H790V300M64 134H70M64 214H70M70 294V300M310 294V300M550 294V300"/>
+  <g text-anchor="end">
+    <text x="54" y="60">1/4</text>
+    <text x="54" y="140">1/6</text>
+    <text x="54" y="220">1/12</text>
+    <text x="54" y="300">0</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="70" y="321">0</text>
+    <text x="310" y="321">1/3</text>
+    <text x="550" y="321">2/3</text>
+    <text x="790" y="321">1</text>
+    <text class="axis" x="430" y="353">Probability of facing FairBot</text>
+    <text class="choice" x="183" y="105" fill="#893c0b">Always defect</text>
+    <text class="choice" x="632" y="105" fill="#304b91">Always cooperate</text>
+    <text class="choice" x="409" y="251" fill="#075e51">PrudentBot</text>
+  </g>
+  <path d="M310 134L346 98H366" stroke="#23324b" stroke-width="1.6" fill="none"/>
+  <circle cx="310" cy="134" r="7" stroke="#fbfcfe" stroke-width="3" fill="#23324b"/>
+  <text x="375" y="104">Three-way tie</text>
+</svg>

@@ -1,44 +1,112 @@
 # Rati
 
-Rati is a Lean 4 research project about rationality in a world that contains the computations doing the reasoning. It uses proofs and small executable examples to investigate which assumptions about information, agency and bargaining matter for a decision.
+*This README was written by AI.*
 
-**Start with [Pattern Physics](docs/PATTERN_PHYSICS.md).** Two circuits can produce identical signals forever and respond differently when a wire is changed. Two populations can grow identically until a subsidy is introduced. What information must a description retain to predict the consequences of an intervention?
+Rati is a Lean 4 research project about **embedded agency**. The reasoner is part of the world it studies. Its memory occupies physical space, its proofs take time, and another program can react to the code it chooses to run.
 
-**For the synthesis and next experiments, see [From observations to program choice](docs/RESEARCH_MAP.md).** A cooperative reply can leave two opponents indistinguishable. Can a planner still choose an optimal program? The [worked example](examples/ProgramChoice.lean) connects decision memory, modal agents and logical induction, then applies the same check to selection.
+**What can a reasoner afford to forget and still make the right choice?** Rati pairs small, executable experiments with proofs that explain when the answer changes.
 
-## Run the experiments
+[Run the example](#run-the-example) · [Explore the research](#explore-the-research) · [Check the library](#check-the-library)
 
-With the pinned Lean toolchain and mathlib dependencies available, check all the examples and print the program comparison from the project root.
+## Can you choose a program without identifying your opponent?
+
+You cooperate in a trial round of the Prisoner's Dilemma. Your opponent cooperates too. Now you have to install a program for a fresh match against the same opponent. The opponent has no memory of the trial.
+
+One possible opponent always cooperates. The other, **FairBot**, cooperates if it can prove that its own cooperation implies yours. Both would have cooperated in the trial. You cannot read the opponent's code, but the program you install can reason about it.
+
+The table shows your payoff, with the best result in each column in bold.
+
+| Program you install | Against FairBot | Against an unconditional cooperator |
+|:---|---:|---:|
+| Always cooperate | **3/4** | 3/4 |
+| Always defect | 1/4 | **1** |
+| PrudentBot | **3/4** | **1** |
+
+**Only PrudentBot matches the best payoff in both columns.** Before cooperating, it looks for proofs that its opponent will cooperate with it and would defect against an unconditional defector. FairBot passes both tests. The unconditional cooperator fails the second. You can leave the distinction to the program you install.
+
+### How much is that reasoning worth?
+
+Suppose the probability of facing FairBot is $q$. Against FairBot, PrudentBot gains $1/2$ over always defecting. Against the unconditional cooperator, it gains $1/4$ over always cooperating. To beat **both** fixed moves in expectation, its extra cost $c$ per match must be less than the smaller expected gain.
+
+$$
+c < \min\left(\frac{q}{2},\frac{1-q}{4}\right).
+$$
+
+![PrudentBot wins below a cost threshold that rises from zero to 1/6 at a FairBot probability of 1/3, then falls to zero. Above it, defection wins to the left and cooperation to the right.](docs/figures/program-choice.svg)
+
+The break-even price peaks at $1/6$ when $q = 1/3$. At that point all three programs earn $3/4$ in expectation. Here the cost is an assumption. The [deadline](docs/DEADLINE.md) and [investment](docs/INVESTMENT.md) experiments ask how much time and hardware it takes to match PrudentBot's payoffs.
+
+[Read the derivation](docs/RESEARCH_MAP.md) or open [ProgramChoice.lean](Rati/Bridge/ProgramChoice.lean). The theorem `modal_sound` connects the table to the rules of the [modal agents](Rati/Modal/Agents.lean), and `cost_iff` proves the price threshold.
+
+## Run the example
+
+With [elan](https://github.com/leanprover/elan) installed, run these commands from the repository root. The project pins [Lean](lean-toolchain) and [mathlib](lakefile.toml) to version 4.36.0.
 
 ```sh
-lake test
+lake exe cache get
+lake build examples/ProgramChoice.lean
 lake env lean examples/ProgramChoice.lean
-lake env lean examples/Deadline.lean
-lake env lean examples/Investment.lean
 ```
 
-For a quick iteration, use `lake build examples/ProgramChoice.lean` to check just that file and its dependencies. The examples print results and check them with Lean guards. [Partial updating](examples/PartialUpdate.lean) compares two devices that see the same echo and act differently because of their plans for the other echo. [Branch memory](examples/BranchMemory.lean) checks how many message states that distinction requires. [Decision memory](examples/DecisionMemory.lean) shows how restoring a missing premise changes what must be remembered. Use `lake build` to check the [root library](Rati.lean). Some research modules are separate targets, such as `lake build Rati.Cartesian.Structure`.
+The first command fetches prebuilt mathlib files. The last command runs the [example](examples/ProgramChoice.lean) again so you can see its output even after a cached build. The first two lines are
 
-To check every research module, including files outside the root import graph, run the same command as CI.
-
-```sh
-find Rati -name '*.lean' -print0 | xargs -0 lake build
+```text
+"Common optimal fixed moves = 0"
+"Only PrudentBot works = true"
 ```
 
-## Research map
+The last line counts optimal subsidy decisions for a population with a hidden trait. Both types produce the same headcount without a subsidy. At one generation, withholding the subsidy is optimal for either type. At two generations, the best choice depends on the type.
+
+Both experiments use the same [decision test](Rati/Physics/DecisionMemory.lean). For each possible record, **is there an action that works in every situation consistent with that record?** The [finite checker](Rati/Physics/DecisionCheck.lean) lists those actions with `options` and gives counterexamples to a proposed action with `against`.
+
+## Explore the research
+
+| Start with | A question or result |
+|:---|:---|
+| [Pattern physics](docs/PATTERN_PHYSICS.md) | Two circuits emit identical signals. Invert one input and their outputs diverge. |
+| [Decision memory](docs/DECISION_MEMORY.md) | Allow a deleted premise to be restored. The record grows from zero bits to one per conclusion. |
+| [Shared concepts](docs/CONDENSATION.md) | Each bit on one instrument is independent of each bit on the other. Yet both instruments can tell whether the other's two bits agree. |
+| [Memory over time](docs/APPROXIMATE_MEMORY.md) | Suppose the next use is worth $1/(n+1)$ after $n$ uses. Five states limit the loss on one decision to 1/10. Why does every finite memory fail to guarantee a uniform bound over [repeated purchases](docs/LIFETIME_REGRET.md#two-checked-examples)? |
+| [Time and value](docs/TIME_GRANULARITY.md) | Split the morning into two entries. Summing the recorded rates now favors a different treatment. Weighting by duration preserves the choice. |
+| [Human welfare and authority](docs/HUMAN_CARE.md) | An assistant can predict a person's informed choice perfectly. What reason does it have to leave them the final say? |
+
+The [research vision](docs/VISION.md) gives the wider context. Expand a topic below for the notes, Lean statements and worked examples.
+
+<details>
+<summary><strong>Programs, proof search and logical induction</strong></summary>
 
 | Question | Start here |
 |---|---|
-| When does a small alignment error change a decision? | [Results and limits](docs/IRRATIONALITY_MASTER_INDEX.md), [soft edges](docs/SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) |
-| Can the planner choose a program without identifying the opponent? | [Synthesis](docs/RESEARCH_MAP.md), [finite checker](Rati/Physics/DecisionCheck.lean), [market theorem](Rati/Bridge/MarketOrder.lean), [program choice](Rati/Bridge/ProgramChoice.lean) |
-| What should persist when reasoning has setup costs? | [Investment and memory](docs/INVESTMENT.md), [compression theorem](Rati/Bridge/Cache.lean), [optimizer](Rati/Bridge/Investment.lean), [one-slot formula](Rati/Bridge/OneSlot.lean), [example](examples/Investment.lean) |
+| Can the planner choose a program without identifying the opponent? | [Synthesis](docs/RESEARCH_MAP.md), [finite checker](Rati/Physics/DecisionCheck.lean), [market theorem](Rati/Bridge/MarketOrder.lean), [program choice](Rati/Bridge/ProgramChoice.lean), [example](examples/ProgramChoice.lean) |
+| How does a program reason about another program or itself? | [Modal agents and logical induction](docs/MODAL_AND_LI_DIRECTIONS.md) |
+| What can be inferred from a market that resists exploitation? | [Logical induction](Rati/LogicalInduction/Market.lean), [decision barriers](Rati/LogicalInduction/Decision.lean) |
 | Can a timeout replace a proof or an observation? | [Deadlines and calibration](docs/DEADLINE.md), [resource bounds](Rati/Bridge/Deadline.lean), [timing memory](Rati/Bridge/TimingMemory.lean), [probe value](Rati/Bridge/ProbeValue.lean), [example](examples/Deadline.lean) |
+| What should persist when reasoning has setup costs? | [Investment and memory](docs/INVESTMENT.md), [compression theorem](Rati/Bridge/Cache.lean), [optimizer](Rati/Bridge/Investment.lean), [one-slot formula](Rati/Bridge/OneSlot.lean), [example](examples/Investment.lean) |
+| When is it safe to update on an observation? | [Cartesian frames and policy choice](docs/FDT_UDT_CARTESIAN_DESIGN.md), [lossless updating](Rati/Cartesian/Structure.lean) |
+
+</details>
+
+<details>
+<summary><strong>Physical experiments, sensors and self-location</strong></summary>
+
+| Question | Start here |
+|---|---|
+| What can a circuit learn or change? | [Experiments](Rati/Physics/Experiment.lean), [forecasts](Rati/Physics/Forecast.lean), [selection](Rati/Physics/Selection.lean) |
 | Can a circuit infer its own wiring? | [Self-location from inside a circuit](docs/PATTERN_PHYSICS.md#self-location-from-inside-a-circuit), [proofs](Rati/Physics/SelfLocation.lean) |
 | Can a circuit trust its sensor? | [Sensor uncertainty](docs/PATTERN_PHYSICS.md#can-the-circuit-trust-its-sensor), [independent faults](Rati/Physics/Reliability.lean), [selective faults](Rati/Physics/SelectiveFaults.lean) |
 | When does reconsidering cost the circuit? | [Abstention and commitment](docs/PATTERN_PHYSICS.md#should-the-circuit-reconsider), [proofs](Rati/Physics/Reconsideration.lean) |
-| Can the circuit revise a reply safely? | [Partial updating](docs/PATTERN_PHYSICS.md#partial-updating-with-a-shared-fault-allowance), [proofs](Rati/Physics/PartialUpdate.lean), [warning light](Rati/Physics/Warning.lean) |
-| What must survive from an unrealized branch? | [Memory bounds](docs/PATTERN_PHYSICS.md#how-much-of-the-unseen-branch-must-survive), [exact encoders](Rati/Physics/BranchMemory.lean), [cost of forgetting](Rati/Physics/MemoryLoss.lean) |
-| Is there a unique best way to group counterfactuals? | [Decision memory](docs/DECISION_MEMORY.md), [general criterion](Rati/Physics/DecisionMemory.lean), [shared premise](Rati/Counterfactual/SharedPremise.lean) |
+| Can the circuit revise a reply safely? | [Partial updating](docs/PATTERN_PHYSICS.md#partial-updating-with-a-shared-fault-allowance), [proofs](Rati/Physics/PartialUpdate.lean), [warning light](Rati/Physics/Warning.lean), [example](examples/PartialUpdate.lean) |
+| What must survive from an unrealized branch? | [Memory bounds](docs/PATTERN_PHYSICS.md#how-much-of-the-unseen-branch-must-survive), [exact encoders](Rati/Physics/BranchMemory.lean), [cost of forgetting](Rati/Physics/MemoryLoss.lean), [example](examples/BranchMemory.lean) |
+
+</details>
+
+<details>
+<summary><strong>Counterfactuals, memory and calibration</strong></summary>
+
+| Question | Start here |
+|---|---|
+| What survives a change to a logical dependency? | [Counterfactuals](Rati/Counterfactual/README.md) |
+| Is there a unique best way to group counterfactuals? | [Decision memory](docs/DECISION_MEMORY.md), [general criterion](Rati/Physics/DecisionMemory.lean), [shared premise](Rati/Counterfactual/SharedPremise.lean), [example](examples/DecisionMemory.lean) |
 | Which bits should a circuit store when it can buy observations? | [Paid observation](docs/DECISION_MEMORY.md#paying-for-observations), [adaptive tests](Rati/Physics/Sensing.lean), [parity](Rati/Counterfactual/Parity.lean), [examples](examples/PaidObservation.lean) |
 | Can a circuit use its own hardware choices as memory? | [Sensor protection](docs/DECISION_MEMORY.md#investing-in-future-observations), [proofs](Rati/Counterfactual/Protection.lean), [examples](examples/Protection.lean) |
 | When can a later circuit recover a physical trace? | [Physical traces](docs/PHYSICAL_TRACES.md), [propagation](Rati/Physics/Propagation.lean), [decision costs](Rati/Counterfactual/TraceMemory.lean), [examples](examples/Traces.lean) |
@@ -47,11 +115,77 @@ find Rati -name '*.lean' -print0 | xargs -0 lake build
 | What if the meaning of a stored bit drifts? | [Convention drift](docs/CONVENTION_DRIFT.md), [optimal risk](Rati/Physics/ConventionRisk.lean), [detecting changes](Rati/Physics/ConventionAlarm.lean), [examples](examples/ConventionDrift.lean) |
 | Did the world change, or did the meaning of memory change? | [Self-calibration](docs/SELF_CALIBRATION.md), [memory bounds](Rati/Physics/CalibrationMemory.lean), [probabilistic diagnosis](Rati/Physics/CalibrationRisk.lean), [examples](examples/SelfCalibration.lean) |
 | What if neither memory nor the sensor is a trusted reference? | [Relative calibration](docs/RELATIVE_CALIBRATION.md), [identification](Rati/Physics/RelativeIdentification.lean), [hidden state](Rati/Physics/RelativeHidden.lean), [examples](examples/RelativeCalibration.lean) |
-| What can a circuit learn or change? | [Experiments](Rati/Physics/Experiment.lean), [forecasts](Rati/Physics/Forecast.lean), [selection](Rati/Physics/Selection.lean) |
-| How does a program reason about another program or itself? | [Modal agents and logical induction](docs/MODAL_AND_LI_DIRECTIONS.md) |
-| What can be inferred from a market that resists exploitation? | [Logical induction](Rati/LogicalInduction/Market.lean), [decision barriers](Rati/LogicalInduction/Decision.lean) |
-| When is it safe to update on an observation? | [Cartesian frames and policy choice](docs/FDT_UDT_CARTESIAN_DESIGN.md), [lossless updating](Rati/Cartesian/Structure.lean) |
-| How do timing, threats and identity affect negotiation? | [Bargaining](docs/BARGAINING_PHILOSOPHY.md) |
-| What survives a change to a logical dependency? | [Counterfactuals](Rati/Counterfactual/README.md) |
 
-[Research vision](docs/VISION.md) collects the broader programme and earlier milestones. The Lean statements specify the exact hypotheses and conclusions of each result.
+</details>
+
+<details>
+<summary><strong>Shared concepts, noisy parity and grouping</strong></summary>
+
+| Question | Start here |
+|---|---|
+| What can observers recover independently, and when does a perfect condensation exist? | [Condensation and learned concepts](docs/CONDENSATION.md), [canonical theorem](Rati/Condensation/Canonical.lean), [verified checker](Rati/Condensation/Check.lean), [examples](examples/Condensation.lean) |
+| How much decision value survives when noise destroys a shared concept? | [Noisy parity](docs/CONDENSATION.md#noisy-parity-with-the-masks-intact), [spectral gap](Rati/Condensation/ParitySpectrum.lean), [value translation](Rati/Condensation/Transfer.lean) |
+| Which shared concept minimizes the worst score excess? | [Optimal noisy parity](docs/NOISY_PARITY.md), [randomized ties](Rati/Condensation/ParityOptimum.lean), [restricted lower bound](Rati/Condensation/ParityLower.lean) |
+| When can shared concepts benefit from coordinating their errors? | [Four-bit phase diagram](docs/PARITY_PHASE.md), [symmetry and bundles](docs/PARITY_SYMMETRY.md), [optimal symmetric bit](Rati/Condensation/ParityPrice.lean), [bundle bound](Rati/Condensation/Bundle.lean) |
+| What information survives when concepts form larger groups? | [Coarse graining and decision costs](docs/PARITY_SCALE.md), [entropy decomposition](Rati/Condensation/Scale.lean), [overlap bound](Rati/Condensation/Overlap.lean) |
+| When does a second level of grouping persist? | [Critical prices and fixed points](docs/PARITY_CRITICAL.md), [Lean bounds](Rati/Condensation/Critical.lean), [finite comparisons](examples/parity_critical.py) |
+| Can optimal concepts survive a change in intensity? | [Continuum phases and decision tables](docs/PARITY_CONTINUUM.md), [parity and price bounds](Rati/Condensation/Continuum.lean), [interval checks](examples/parity_continuum.py) |
+
+</details>
+
+<details>
+<summary><strong>Dense parity, coverage and reconstruction</strong></summary>
+
+| Question | Start here |
+|---|---|
+| Does whole-word grouping return at high intensity? | [Dense splits and re-entry](docs/PARITY_DENSE.md), [marked triangle bound](Rati/Condensation/Dense.lean), [re-entry checks](examples/parity_dense.py) |
+| Can a short list cover the inputs? | [Coverage and six-way reuse](docs/PARITY_COVERAGE.md), [weighted clique proof](Rati/Condensation/Coverage.lean), [coverage checks](examples/parity_coverage.py) |
+| Can six interleaved parts work in all 15 pairings? | [A construction and its limits](docs/PARITY_REUSE.md), [rank penalty](Rati/Condensation/Reuse.lean), [reuse checks](examples/parity_reuse.py) |
+| What hierarchy would a dense winner require? | [Inverse coverage and overlap scaling](docs/PARITY_INVERSE.md), [finite inverse bounds](Rati/Condensation/Inverse.lean), [checks](examples/parity_inverse.py) |
+| Can the fragment test be iterated? | [Recursive coverage and information cost](docs/PARITY_RECURSION.md), [core extraction and decoding](Rati/Condensation/Recursion.lean), [depth checks](examples/parity_recursion.py) |
+| Can independent hierarchies share a cause? | [Joint decoding and the cost of a latent cut](docs/PARITY_LATENT.md), [point separation](Rati/Condensation/PointSeparation.lean), [information bounds](Rati/Condensation/Latent.lean), [checks](examples/parity_latent.py) |
+| Can each participant recover the same concept? | [A counterexample to local reconstruction and a fixed family with re-entry](docs/PARITY_RECONSTRUCTION.md), [parity equations](Rati/Condensation/Reconstruction.lean), [exact checks](examples/parity_reconstruction.py) |
+
+</details>
+
+<details>
+<summary><strong>Preferences, infinite histories and lifetime regret</strong></summary>
+
+| Question | Start here |
+|---|---|
+| Which choices survive when both worlds have infinite value? | [Comparing histories before counting](docs/HISTORY_ORDER.md), [order proofs](Rati/Bridge/HistoryOrder.lean), [infinite ethics, discounting and copies](docs/INFINITE_ETHICS.md), [limit proofs](Rati/Bridge/InfiniteEthics.lean) |
+| When does changing the timestep change a preference? | [Time and counting](docs/TIME_GRANULARITY.md), [proofs](Rati/Bridge/TimeGranularity.lean), [clock examples](examples/TimeGranularity.lean) |
+| How much of the past must survive to rank every continuation? | [Temporal compression](docs/TEMPORAL_COMPRESSION.md), [minimal state](Rati/Bridge/TemporalCompression.lean), [memory bounds](Rati/Bridge/PreferenceMemory.lean), [examples](examples/TemporalCompression.lean) |
+| When does finite memory keep errors small indefinitely? | [Approximate temporal compression](docs/APPROXIMATE_MEMORY.md), [regret](Rati/Bridge/ApproximateMemory.lean), [sharp bounds](Rati/Bridge/FadingMemory.lean), [examples](examples/ApproximateMemory.lean) |
+| When do choices that change future preferences admit bounded lifetime regret? | [Lifetime regret](docs/LIFETIME_REGRET.md), [potentials](Rati/Bridge/LifetimeRegret.lean), [consumption](Rati/Bridge/Consumption.lean), [fixed prices and renewal](Rati/Bridge/FixedPrice.lean), [examples](examples/LifetimeRegret.lean) |
+
+</details>
+
+<details>
+<summary><strong>Reward learning, human agency and bargaining</strong></summary>
+
+| Question | Start here |
+|---|---|
+| When does a small alignment error change a decision? | [Results and limits](docs/IRRATIONALITY_MASTER_INDEX.md), [soft edges](docs/SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) |
+| What if a decision affects something the agent can never observe? | [World utility](docs/WORLD_UTILITY.md), [extending values](docs/VALUE_EXTENSION.md) |
+| Can someone value how they come to change their mind? | [Reflection](docs/REFLECTION.md), [proofs](Rati/Bridge/Reflection.lean) |
+| Will a more accurate agent still welcome correction? | [Correction and review](docs/CORRECTION_BASIN.md), [proofs](Rati/Bridge/CorrectionBasin.lean) |
+| When does caring about someone give them the final say? | [Human welfare and deference](docs/HUMAN_CARE.md), [proofs](Rati/Bridge/HumanCare.lean) |
+| How do timing, threats and identity affect negotiation? | [Bargaining](docs/BARGAINING_PHILOSOPHY.md) |
+
+</details>
+
+## Check the library
+
+```sh
+lake build       # Build the library imported by Rati.lean
+lake test        # Check the Lean examples, including their guards
+```
+
+Some modules sit outside the [root imports](Rati.lean). To check one, run `lake build Rati.Cartesian.Structure`. To include every research module, use the [CI command](.github/workflows/lean_action_ci.yml).
+
+```sh
+find Rati -name '*.lean' -print0 | xargs -0 lake build
+```
+
+**What Lean checks.** Each theorem states its assumptions and conclusion. The notes also contain mathematical arguments on paper, interpretations and open questions. For example, [noisy parity](docs/NOISY_PARITY.md) distinguishes the bounds proved in Lean from the general argument in prose and its [numerical certificate](examples/noisy_parity_bounds.py). The Python scripts in [examples](examples/) run separately from `lake test`.
