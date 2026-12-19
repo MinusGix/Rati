@@ -74,3 +74,8 @@ import Rati.Bridge.ValueExtension
 import Rati.Bridge.CorrectionBasin
 import Rati.Bridge.Reflection
 import Rati.Bridge.HumanCare
+import Rati.Bridge.InfiniteEthics
+import Rati.Bridge.TimeGranularity
+import Rati.Bridge.PreferenceMemory
+import Rati.Bridge.FadingMemory
+import Rati.Bridge.FixedPrice

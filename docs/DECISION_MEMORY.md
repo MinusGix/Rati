@@ -16,6 +16,8 @@ lake env lean examples/Traces.lean
 
 ## The information available at decision time
 
+[Temporal compression](TEMPORAL_COMPRESSION.md) applies this setup to preferences. A query specifies a possible sequence of intervening events and two future plans. This gives the exact state cost of updating a ranking one event at a time.
+
 [DecisionMemory.lean](../Rati/Physics/DecisionMemory.lean) separates three stages.
 
 1. An encoder sees a context $e$ and writes a message $m(e)$.

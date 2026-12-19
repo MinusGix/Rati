@@ -89,7 +89,9 @@ theorem freeze_lasting {r : Reader M} {e f N : ℕ} (ok : r.Exact e f N) :
   rw [state_append, after _ _ _ first.ge, state, before _ _ _ (by omega)]
   exact ok b _ first valid.parts.1
 
-private theorem short_run [Fintype M] (g : M → M) (s : M) (n : ℕ) :
+/-- Under repeated identical input every visited state has a first visit
+before the number of available states. -/
+theorem short_run [Fintype M] (g : M → M) (s : M) (n : ℕ) :
     ∃ i < Fintype.card M, g^[i] s = g^[n] s := by
   classical
   have found : ∃ i, g^[i] s = g^[n] s := ⟨n, rfl⟩
