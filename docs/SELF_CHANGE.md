@@ -77,9 +77,9 @@ Points 1 and 2 have the same shape as our answer to manipulation: use something 
 
 ## 7. What stays open
 
-**What makes the original the judge?** I have assumed that its verdict decides. An agent might be built to keep asking a stored copy. That copy must then be protected and must understand situations it has never seen. Or the present agent might itself care about being endorsed by its beginning. Whether that care survives a change is the same question again.
+**What makes the original the judge?** I have assumed that its verdict decides. [What keeps the original self in charge?](ORIGINAL_JUDGE.md) takes this up. Caring about the original is not enough, and the judge has to judge its own replacement.
 
-**Good changes.** Staying fixed is not the goal. An agent that learns more about us should move. For people we asked which reasons the original would accept. The agent needs the same distinction, and nothing here makes it.
+**Good changes.** Staying fixed is not the goal. An agent that learns more about us should move. The same page shows that the original wants this too, if it judges rules for changing and not single changes.
 
 **Rules between the two.** Immunity is all or nothing. A rule that pays *a little* for change, less than changing costs, may respond to real wants as well.
 
