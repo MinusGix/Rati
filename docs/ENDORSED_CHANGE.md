@@ -87,6 +87,6 @@ I had suggested testing an influence by announcing it. As a definition, that is 
 
 It keeps a smaller role. For most ordinary actions, being announced changes nothing, and seeing that is reassuring. It is a cheap warning sign, to be used where the earlier person would want it. The standard is what they would endorse.
 
-## 9. What to formalize next
+## 9. The judge who knows it is being searched
 
-**The judge who knows it is being searched.** Section 6 says that one insight could replace endless vigilance. When does discounting a *search* close every hole that the search would find, without also discarding good arguments that a helpful agent looked for on our behalf? This seems the most important remaining step.
+Section 6 says that one insight could replace endless vigilance. Rejecting every search would also discard good arguments that an agent looked for on our behalf. [When someone searches for your weak points](AIMED_SEARCH.md) separates the two by asking whom the search was meant to convince.

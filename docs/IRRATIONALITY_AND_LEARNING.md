@@ -300,6 +300,7 @@ Rati/
 │   ├── Ownership.lean               # What we can settle, respectful moves, private values
 │   ├── PastValues.lean              # Past values as facts, honest evidence, steering
 │   ├── EndorsedChange.lean          # Rules for changing values, self-correction, drift, search
+│   ├── AimedSearch.lean             # All-stakes safeguards, blind and clean arguments
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action
