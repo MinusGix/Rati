@@ -30,6 +30,7 @@ import Rati.Irrationality.Pull
 import Rati.Irrationality.Distaste
 import Rati.Irrationality.InternalMarket
 import Rati.Irrationality.Ownership
+import Rati.Irrationality.PastValues
 import Rati.Irrationality.ReflectiveHierarchy
 import Rati.Irrationality.AsymmetricAgency
 import Rati.Irrationality.RestoringDrift

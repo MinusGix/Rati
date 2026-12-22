@@ -73,4 +73,4 @@ The first two need each other. Scarcity means we cannot settle *how much* we hav
 2. **Offer the redescription.** Describe the same option as removing something of ours and as acquiring something of its own. A well-built agent gives the same answer.
 3. **Keep a running total.** Judge a long series of small moves by their sum.
 
-The next question to formalize is influence: when is a change in our judgment something we would endorse? [Reflection](REFLECTION.md) and [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) already study parts of it.
+[Serving people as they were](PAST_VALUES.md) takes up influence. When is a change in our judgment something we would endorse? [Reflection](REFLECTION.md) and [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) already study parts of it.
