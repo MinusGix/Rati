@@ -150,12 +150,20 @@ So behavior alone is never a record of who moves with me. Something has to be as
 This judges the rule from outside, by its average result. It never asks what I should believe on seeing the test. What it says:
 
 * **Odd agreement is worth more.** Only the strangers who pass count against trust. If strangers answer by tossing coins, each question halves them (`chance_coins`). In a Prisoner's Dilemma where copies are one pair in a thousand, ten questions are enough (`trust_twins`). Agreeing on things everyone agrees on shows nothing.
-* **There is a floor.** No test removes those who were written separately and came out the same (`chance_ge`). They act just as I do and still do not move with me.
+* **There is a floor.** No test removes those who were written separately and came out the same (`chance_ge`). If they never look at me, they act just as I do and still do not move with me.
 * **Copies need not be exact, but there is a limit.** They must follow my change more often than not, by enough: $v(1-2s)\ge g$. Below that, certainty that the other is a copy does not help (`too_rough`). In the Prisoner's Dilemma here ($v=2$, $g=1$), copies may slip up to a quarter of the time.
+
+### Following, wherever it comes from
+
+There is a third kind of other: someone who **reads** me, and helps those they expect to help. They were written separately, and still they move with me. This may matter more between people and AIs than shared authorship does. It is also where the project's modal agents belong.
+
+> **Proved** (`follow_iff`). Take any mixture of others. For each kind, let its *following* be how much likelier it is to help if my rule helps. Helping is best exactly when $g \le v\cdot(\text{average following})$.
+
+An exact copy or a perfect reader has following 1. A copy that slips has $1-2s$. Someone who ignores me has 0. Someone who does the opposite has $-1$. The reason they follow makes no difference.
 
 **Being alike and moving together are different things.** Someone can pass every test and be a stranger. A poor likeness can still move with me often enough to matter. For decisions, only the second counts, and this gives a measure of it.
 
-I cannot test for copies by varying my own behavior with a private coin. That shows what follows the coin. What moves with my rule is what follows its *author*, and I am not the author. *Argued, not in Lean.*
+I cannot test for copies by varying my own behavior with a private coin. That shows what follows the coin. A copy follows my rule's *author*, and I am not the author. *Argued, not in Lean.*
 
 ## What comes next
 
@@ -163,7 +171,11 @@ I cannot test for copies by varying my own behavior with a private coin. That sh
 
 **2. Where do the assumptions come from?** Learning about copies starts from some weight on "this is a copy" and some idea of what strangers do. Both are given from outside so far. *Guess:* the cost of copies should say something about the first.
 
-**3. Imitators that adapt.** Above, strangers are drawn without regard to who I am. An imitator studies me first. The question is what I could show that is easy for a copy and hard for everyone else.
+**3. Imitators that adapt.** Above, strangers are drawn without regard to who I am. An imitator studies me first, and more tests do not remove them. The hub thread found the way in: hide which question is the real one.
+
+> **Proved** (`caught_but_once`). Take any rule at all, even one written after studying mine. Draw the real question evenly from $n+1$ and use the rest as tests. The chance that it passes every test and then differs on the real one is at most $1/(n+1)$.
+
+This needs no idea of what others are like. It does need the imitator to be unable to tell which question is real. High stakes or "this one counts" would give it away. So it becomes a question about records: *when does nothing that reaches the imitator record which question is real?*
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 

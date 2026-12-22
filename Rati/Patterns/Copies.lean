@@ -18,7 +18,8 @@ import Mathlib.Tactic.Ring
 A rule is a list of yes or no answers, one for each question. I meet someone, compare answers to
 some old questions `T`, and then we both face a new question `z`. They may be a copy: whatever
 wrote my rule wrote theirs too. Or they may be a stranger who agrees with me so far. The copy
-moves with me at `z` and the stranger does not.
+moves with me at `z` and the stranger does not. Someone who reads my rule may move with me too, so
+the general statement `follow_iff` asks only how the others respond, not why.
 -/
 
 @[expose] public section
@@ -58,6 +59,33 @@ theorem agreement_never_proves :
 
 /-- Helping costs me `g`, and being helped is worth `v`. -/
 def help (v g : ℚ) (me you : Bool) : ℚ := (if you then v else 0) - if me then g else 0
+
+/-- **Only following counts, wherever it comes from.** There are several kinds of others, each met
+with some weight. Kind `i` helps with probability `helps i a` if my rule answers `a`. It may be a
+copy, someone who reads me, or someone who ignores me. Helping is best exactly when what I gain
+through their responses covers the cost. -/
+theorem follow_iff {I : Type*} [Fintype I] (v g : ℚ) (weight : I → ℚ) (helps : I → Bool → ℚ) :
+    ∑ i, weight i * (helps i false * help v g false true +
+        (1 - helps i false) * help v g false false) ≤
+      ∑ i, weight i * (helps i true * help v g true true +
+        (1 - helps i true) * help v g true false) ↔
+    g * ∑ i, weight i ≤ v * ∑ i, weight i * (helps i true - helps i false) := by
+  rw [← sub_nonneg, ← sub_nonneg (b := g * _), ← sum_sub_distrib, mul_sum, mul_sum,
+    ← sum_sub_distrib]
+  refine iff_of_eq (congrArg (0 ≤ ·) (sum_congr rfl fun i _ => ?_))
+  simp only [help, Bool.false_eq_true, ite_true, ite_false]
+  ring
+
+/-- An imitator who agrees with me on every question but the real one can do so for at most one
+choice of the real one. This holds for any rule `s`, even one written after studying mine. So if
+the real question is drawn evenly from `S` and `s` cannot tell which it is, the imitator succeeds
+at most once in `S.card` times. -/
+theorem caught_but_once {A : Type*} [DecidableEq Q] [DecidableEq A] (r s : Q → A) (S : Finset Q) :
+    (S.filter fun z => s z ≠ r z ∧ ∀ q ∈ S, q ≠ z → s q = r q).card ≤ 1 := by
+  refine card_le_one.mpr fun a ha b hb => ?_
+  simp only [mem_filter] at ha hb
+  by_contra ne
+  exact ha.2.1 (hb.2.2 a ha.1 ne)
 
 variable [Fintype Q] [DecidableEq Q]
 
@@ -114,7 +142,8 @@ theorem chance_anti {μ : (Q → Bool) → ℚ} (nonneg : ∀ s, 0 ≤ μ s) {T 
     split_ifs
     exacts [nonneg s, le_rfl]
 
-/-- But no test lets through fewer than those who were written separately and came out the same. -/
+/-- But no test lets through fewer than those who were written separately and came out the same.
+In this model they do not look at my rule, so they do not move with me. -/
 theorem chance_ge {μ : (Q → Bool) → ℚ} (nonneg : ∀ s, 0 ≤ μ s) (T : Finset Q) (r : Q → Bool) :
     μ r ≤ chance μ T r := by
   have := single_le_sum (f := fun s => if ∀ q ∈ T, s q = r q then μ s else 0)
