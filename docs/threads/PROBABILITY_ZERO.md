@@ -1,6 +1,6 @@
 # What to believe about what you will never do
 
-**Status: a bet, not a result.** Nothing here is in Lean yet. Section 6 separates what is proved on paper from what is argued and what is guessed.
+**Status: a bet, not a result.** The first version of the bet was false. Section 8 gives the correction and the repaired bet. Claims A and B are not in Lean yet. Section 6 separates what is proved on paper from what is argued and what is guessed.
 
 ## 1. The example
 
@@ -32,7 +32,8 @@ A **site** is a place where the agent's choice could have come out differently: 
 
 So:
 
-* **One site gives one answer**, however the rate vanishes. We need to know *where* the wobble is, not how likely it is.
+* **One site gives one answer**, however the rate vanishes.
+* **With several sites the relative rates are the whole answer.** Nothing else is left to decide.
 * **Several sites give a set with at most that many corners.** The ignorance is about which part of the agent slipped.
 * It agrees with Bayes at positive probability. It survives merging of outcomes, and narrowing to a smaller event that every site can reach.
 
@@ -60,39 +61,68 @@ Two lessons.
 * If the agent takes both, then "had I taken one" finds the box full with probability $t$.
 * If it takes one, then "had I taken both" finds it full with probability $1-t$.
 
-Either way, taking one box is better exactly when $t > 1/1000$. At $t=0$ this is the causal answer, at $t=1$ the functional one. **The two theories are the two ends of one segment, and the position on it is a fact about how the agent could have differed.** Exactly one of the two choices is stable, except at the threshold.
+Either way, taking one box is better exactly when $t > 1/1000$. At $t=0$ this is the causal answer, at $t=1$ the functional one. **The two theories are the two ends of one segment.** Choosing a single site here *is* choosing between the theories. So sites say where the disagreement lives. They do not settle it. Exactly one of the two choices is stable, except at the threshold.
 
 **Troll Bridge is the hard case.** Crossing is worth $+10$, staying $0$. A troll destroys the bridge ($-10$) if the agent crosses by a slip and not by design. For an agent that stays, crossing looks worth $10t - 10(1-t)$, which is negative when $t<1/2$. An agent that crosses by design gets $+10$. Below one half *both* choices are stable, so an agent that begins by staying is trapped again. The trap is not always an artifact of $0/0$.
 
 ## 6. What is established
 
 * **Proved on paper, and checked in exact arithmetic on examples:** Claims A and B, the Newcomb threshold, the two stable choices at Troll Bridge.
-* **Argued:** that sites are the right extra datum for an agent.
-* **Guessed:** that physical structure usually fixes the sites, and that this carries over to logical inductors.
+* **Checked in Lean, but not in the repository:** exact prices resist every trader (section 8).
+* **Argued:** that sites are a useful way to describe the extra datum.
+* **Guessed:** that physical structure usually narrows the sites, and the repaired bet in section 8.
 
 **What is probably not new.** Claim A is close to Walley's representation invariance, and to the *representation insensitivity* of [de Cooman, Miranda and Quaeghebeur](https://bellman.ciencias.uniovi.es/~emiranda/rep-insens.pdf). I have read only summaries of that work. Limits of positive laws are how game theorists define [consistent beliefs](https://economics.uwo.ca/people/streufert_docs/characterizingconsistency.pdf) off the path of play, and [Halpern](https://arxiv.org/pdf/cs/0306106v2.pdf) compares Popper, lexicographic and non-Archimedean versions. Claim B is an easy result of that kind. [Troll Bridge](https://www.lesswrong.com/posts/5bd75cc58225bf0670375546/passing-troll-bridge) is a known problem.
 
 **What may be new.** Using A to say that an extra datum is unavoidable, B to say how little is enough, and the segment between causal and functional choice. One search found no earlier version of the segment. That is weak evidence.
 
-## 7. The bet
+## 7. What LocaleLean already says
 
-**The theorem that would make this worth having.** Suppose the part of the world that turns a wobble at site $i$ into an outcome also runs in events that do happen.
+[LocaleLean](https://github.com/MinusGix/LocaleLean) treats conditioning at zero for infinite observations, with Lean proofs. I have read its pages, not its proofs.
 
-* *With the overlap*, a market that resists traders learns $Q_i(\,\cdot\mid E)$, and so the value of an action that is never taken.
-* *Without it*, some market resists every trader and is wrong about that action forever.
+**It varies something else.** There the law is fixed and the *reports* shrink to a null region. Here the event is fixed and the *law* moves. The difference matters. If an action is one of finitely many and has probability zero, no report of positive mass shrinks to it. The approaches of `LIMITING_PRICES.md` do not exist for it, so its theorems do not apply directly to five-and-ten.
 
-The second half should follow the existing trap. The first half is the real bet. It must do more than `counterfactual_li_escapes_obstacle1`, which already learns the value of an untaken action but assumes that the counterfactual worlds report the right payoff. Here that payoff has to be *earned* from things that happened. The trap would change from "no trader can fix it" to "this much shared structure fixes it, and no less".
+**The two pictures agree on the outcome.** In its dense example every law can be imitated by some approach. That is the ignorance of Claim A, reached by another road. Its general criterion says which laws survive: those that give positive mass only to opens that meet every report in positive mass. A restriction on what is possible is what limits the answer, as in section 4.
 
-**What would prove it wrong.**
+**The random part does delete the action.** A faithful law has no nonempty null opens (`PROBABILITY_ZERO.md`), and the action is an open. This confirms the fourth hypothesis. The null regions that survive there are not opens, and they carry no law of their own. A site law $Q_i$ must therefore live on the ambient space.
 
-1. **The site is just the counterfactual renamed.** If $Q_i$ can only be written down by someone who already knows what taking the \$10 would do, nothing is gained. The test: can the $Q_i$ be learned from events of positive probability, such as other agents, past slips, or the parts of the world the agent does not control?
-2. **The sites are arbitrary.** Two equally good descriptions of one physical agent give different sets.
-3. **The set is too wide to act on.** In most problems that matter the corners disagree, as in Newcomb.
+**It asks our question.** `LIMITING_PRICES.md` ends by asking which limits survive when the ways to approach are restricted. For finitely many independent sites, Claim B answers the finite version: the mixtures of the site answers.
 
-I think the first is the most dangerous.
+## 8. The bet, corrected
+
+**The first version.** I bet that a market learns the value of an untaken action if the mechanism behind it also runs in events that do happen. **That is false.** The hub thread found the counterexample. Let the only plausible world be the actual one, and set every price equal to the truth there:
+
+```lean
+theorem exact_prices_resist {Φ : Type*} (truth : Φ → ℚ) :
+    IsLogicalInductorStream (WorldStream.const (Set.univ : Set Unit))
+      (fun _ c => truth c) Set.univ (fun _ c => truth c)
+```
+
+I compiled it too, with standard axioms only. It is not in the repository. Its proof is the one inside `obstacle1_greedy_spurious_trap`, which never uses the five-and-ten. The market prices the mechanism correctly, but "10 if I take 10" and "I take 10" both stay at $0$. The knowledge is there and the ratio does not read it.
+
+**What was missing is a bridge.** Suppose others have put 10 into the mechanism and received 10. To use this, the agent needs "if I took the \$10, that same mechanism would run on it". Call this a *bridge* from its act to the mechanism. It is not a fact about anything that happens. Two worlds can agree on every event and differ in the bridge. The market above is then the same in both, and so is any answer computed from its prices. It is wrong in one of them.
+
+So the first danger in my original list has partly come true. **What happens never determines the site by itself.** Something must be assumed.
+
+**The repaired bet.** Ask how *little* must be assumed. Let the agent start with a class of possible bridges. Each says what every action would feed into the mechanism, including the actions it does take. Events can refute some of them.
+
+> The value of an untaken action can be learned exactly when all the bridges that nothing refutes agree on it. Otherwise the belief at zero is the set of values they give.
+
+One assumption could then serve many actions, and be tested on the actions that are taken. The market half should follow from `counterfactual_li_escapes_obstacle1`, taking the unrefuted bridges as the plausible worlds. The refutations would supply the settlement that theorem assumes. That half is probably not deep. The content is in which bridges evidence can never separate.
+
+**The first test is Newcomb.** "My hand could have slipped" and "my code could have differed" agree about everything an agent that never wobbles will see. If that holds up, *no evidence available to such an agent decides between causal and functional choice*. An agent that does sometimes wobble could estimate $t$ from its record.
+
+**What would prove the repaired bet wrong, or not worth having.**
+
+1. **The class of bridges does all the work.** If a natural class is always so small that the answer was assumed, or so large that nothing is learned, the counterfactual has only been renamed.
+2. **The classes are arbitrary.** Two equally good descriptions of one physical agent give different sets.
+3. **The set is too wide to act on.** In Newcomb the corners disagree, and in most problems that matter they may.
+
+I am less confident in this than I was in the first version. The first item is still the most dangerous.
 
 ## What I now believe differently
 
-* The missing datum is *where* the choice could have wobbled. The hub's guess was the whole approach. With one site, the rest of the approach does not matter.
+* Sites locate the missing datum. They do not supply it. With one site the rest of the approach is irrelevant, but choosing that site can be the entire dispute.
+* Shared structure is not enough to learn about an untaken action. The agent also needs a bridge from its act to that structure, and nothing that happens can prove the bridge.
 * Imprecision at zero can be derived. But caution applied to it recreates the failure we wanted to cure.
 * A trap can be real. At Troll Bridge the agent's belief about slips is correct, and it is still stuck.
