@@ -94,6 +94,24 @@ Everything now rests on **who fixes the start**: when Bea never clearly owned th
 
 **What was already in Rati.** [ContactTime](../../Rati/Bargaining/ContactTime.lean), [ExtensiveContact](../../Rati/Bargaining/ExtensiveContact.lean) and [TwoSidedCarried](../../Rati/Bargaining/TwoSidedCarried.lean) have two fixed players who make costly choices before they meet. There too, a rule that ignores the past fails, and one that sees past costs can succeed. [ProvenanceBond](../../Rati/Bargaining/ProvenanceBond.lean) treats a past that is seen only with some probability. The new part is that who the parties are can itself change by a move. The two have not been joined.
 
+## Should someone be paid for what they would gladly give?
+
+A nurse loves the job and would do it for nothing. Should the nurse be paid less for that? The user raised this, and doubted whether the usual answer survives without a wider economy around it. There are three separate arguments.
+
+**1. The gladness may come with other options.** If another hospital would pay, holding back the work is worth something after all. This is a fact about the surroundings. It says the nurse is not really in the case at hand.
+
+**2. Paying less for gladness rewards losing it.** This needs no wider economy. Let holding back be worth $e$ to the holder, let the thing be worth $v$ to the other, and let the price depend on both. Nobody is paid less than their stake, nobody pays more than it is worth to them, and the trade happens whenever it can. Judge changes of wants by the wants held at the start. Then under *every* such rule (`temptations_add_up`):
+
+> what the holder can gain by wanting to give it less **+** what the other can gain by wanting it less **=** the whole gain from the trade.
+
+The holder can gain exactly the part of the gain they are not given. So a rule that pays a glad giver nothing leaves them the largest possible reason to stop being glad. An equal split, and only that, makes the larger of the two temptations as small as it can be (`half_is_least`). The same numbers hold for *pretending* to want less.
+
+This moves the temptation around and does not remove it. If a change of wants left a mark and the rule judged by the wants before it, real changes would earn nothing. Pretending still would.
+
+**3. Money must be good for something.** Both arguments count a payment as worth as much to the one who gets it as to the one who pays. If the nurse can do nothing with money, paying is waste, and argument 2 has no grip. What remains is who gets their way on what, with nothing to pay with. That is the case Garrabrant's sequence is about.
+
+The equal split has two versions. With "nobody pays to be rid of a thing" as the floor, a glad giver gets half of what it is worth to the other (`fromStart` with $s=1/2$). Without that floor the gladness itself is shared, and a nurse who loves the job enough would pay to do it. Which one is right depends on who may refuse what, so on the start again.
+
 ## Is there a baseline?
 
 A fallback supplied from outside is needed only by rules without a memory. `add_memory` takes none. Two things play its part, and neither is stipulated:
@@ -190,6 +208,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * [History.lean](../../Rati/Bargaining/History.lean): `add_memory`, `evenRule_sound`, `past_matters`, `embedded_factory`, `meeting_order_matters`.
 * [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
 * [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`, `fromStart_spec` (two outcomes only).
+* [Gladness.lean](../../Rati/Bargaining/Gladness.lean): `temptations_add_up`, `half_is_least` (one thing, one holder, one other).
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
@@ -202,10 +221,10 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 ## Next
 
-1. **Threat or honest commitment?** Asking what the mover would have done had nobody been able to give in is *not* a good enough test. Someone who slightly enjoys the damage passes it, and someone who commits to a costly punishment only to deter theft fails it. A better candidate: ask where each would be if the other had never been there. Check also what changes if the victim can bind themselves first.
-2. **Agreements that people keep only if they want to**, as moves in the same world.
-3. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
-4. **Without payable utility**, for the geometric rationality milestone.
+1. **Without payable utility**, with the geometric rationality sequence. Does the sum of temptations have a counterpart when nothing can be paid? Which results here were really about money?
+2. **Who fixes the start?** Ask where each would be if the other had never been there. Then extend `fromStart` to trees of moves. (Asking what the mover would have done had nobody been able to give in is *not* good enough: someone who slightly enjoys the damage passes, and someone who commits to a costly punishment only to deter theft fails.) Check also what changes if the victim can bind themselves first.
+3. **Agreements that people keep only if they want to**, as moves in the same world.
+4. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
 
 ## What I now believe differently
 
@@ -215,3 +234,4 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * I expected that once everything was inside the world, memory and fallback would both come out. The fallback did. The memory did not: it is a fact about the world whether the past left marks, and no rule can make up for missing ones.
 * I took "if all agree, just do it" for the mildest demand of all. With binding threats inside the world, it is what makes blackmail work.
 * I looked for the difference between a threat and a sale in the moves. In the simplest case the moves and gains are identical. The difference is where the other person started.
+* I called paying a glad giver a price to be accepted. It also has a reason in its favor: whatever they are not paid is what they could gain by becoming less glad.
