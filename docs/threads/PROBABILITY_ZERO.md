@@ -1,6 +1,6 @@
 # What to believe about what you will never do
 
-**Status: a bet, not a result.** The first version of the bet was false. Section 8 gives the correction and the repaired bet. Claims A and B are not in Lean yet. Section 6 separates what is proved on paper from what is argued and what is guessed.
+**Status: the bet has been tested twice and failed twice, usefully.** The first version was false (section 8). The repaired version fails at Newcomb (section 9), and shows what kind of question the missing datum is. Claims A and B are proved on paper only. The two theorems of section 9 are in Lean. Section 6 separates what is proved on paper from what is argued and what is guessed.
 
 ## 1. The example
 
@@ -68,9 +68,10 @@ Either way, taking one box is better exactly when $t > 1/1000$. At $t=0$ this is
 ## 6. What is established
 
 * **Proved on paper, and checked in exact arithmetic on examples:** Claims A and B, the Newcomb threshold, the two stable choices at Troll Bridge.
+* **Proved in Lean:** `bridge_price_free`, `newcomb_undecided` and `sites_agree_iff`, in [ChoiceSite.lean](../../Rati/LogicalInduction/ChoiceSite.lean).
 * **Checked in Lean, but not in the repository:** exact prices resist every trader (section 8).
 * **Argued:** that sites are a useful way to describe the extra datum.
-* **Guessed:** that physical structure usually narrows the sites, and the repaired bet in section 8.
+* **Guessed:** that physical structure usually narrows the sites.
 
 **What is probably not new.** Claim A is close to Walley's representation invariance, and to the *representation insensitivity* of [de Cooman, Miranda and Quaeghebeur](https://bellman.ciencias.uniovi.es/~emiranda/rep-insens.pdf). I have read only summaries of that work. Limits of positive laws are how game theorists define [consistent beliefs](https://economics.uwo.ca/people/streufert_docs/characterizingconsistency.pdf) off the path of play, and [Halpern](https://arxiv.org/pdf/cs/0306106v2.pdf) compares Popper, lexicographic and non-Archimedean versions. Claim B is an easy result of that kind. [Troll Bridge](https://www.lesswrong.com/posts/5bd75cc58225bf0670375546/passing-troll-bridge) is a known problem.
 
@@ -110,7 +111,7 @@ So the first danger in my original list has partly come true. **What happens nev
 
 One assumption could then serve many actions, and be tested on the actions that are taken. The market half should follow from `counterfactual_li_escapes_obstacle1`, taking the unrefuted bridges as the plausible worlds. The refutations would supply the settlement that theorem assumes. That half is probably not deep. The content is in which bridges evidence can never separate.
 
-**The first test is Newcomb.** "My hand could have slipped" and "my code could have differed" agree about everything an agent that never wobbles will see. If that holds up, *no evidence available to such an agent decides between causal and functional choice*. An agent that does sometimes wobble could estimate $t$ from its record.
+**The first test is Newcomb.** "My hand could have slipped" and "my code could have differed" agree about everything an agent that never wobbles will see. If that holds up, *no evidence available to such an agent decides between causal and functional choice*. Section 9 gives the outcome.
 
 **What would prove the repaired bet wrong, or not worth having.**
 
@@ -120,9 +121,48 @@ One assumption could then serve many actions, and be tested on the actions that 
 
 I am less confident in this than I was in the first version. The first item is still the most dangerous.
 
+## 9. The test on Newcomb
+
+I expected the two bridges to be rival hypotheses that evidence cannot separate. **They are not rivals. Both are true.**
+
+Take an agent that settles on both boxes but wobbles, and let every slip be visible. The record will show that when its hand slipped to one box, the box was empty. When its code differed, the box was full. Nobody disputes either statement, or how often each happens. A causal and a functional theorist can share one complete model of the world. They disagree about which of the two statements answers "what if *I* had taken one box?".
+
+So wobbling does not help, and I was wrong to suggest it would. Such an agent can learn $t$. That tells it what usually follows when it finds itself with one box and cannot see why. It does not say that this is the number to choose by.
+
+**No market settles it.** Take two worlds that agree on every claim about what happens, as complete a record as you like. Let them differ only on "had I taken one box, it would have been full". Hold the price of that claim at $q$, and price everything else at the truth.
+
+> `bridge_price_free`. The market resists every trader exactly when $0<q<1$.
+
+One box is recommended when $q>1/1000$. So one unexploitable market recommends one box, and another recommends both (`newcomb_undecided`). The theorem assumes that nothing in the record bears on the claim. That assumption is argued in the paragraphs above, not proved.
+
+**When does the choice of site not matter?**
+
+> `sites_agree_iff`. The hand and the code give the same answer in every case exactly when the world sees the code only through the act.
+
+In five-and-ten nobody reads the code, so the sites agree. In Newcomb and at Troll Bridge somebody does. The theorem is simple, and close to what the literature on functional decision theory calls a fair problem. It tells us where to look: *the sites disagree only because the agent has been read*.
+
+**So there are two questions, and only one is about the world.**
+
+| | What follows a wobble at this site? | Which site is mine? |
+| --- | --- | --- |
+| Kind of question | a fact about the mechanism | not a fact in the model |
+| Can evidence bear on it? | yes, if the mechanism also runs elsewhere | no |
+| Matters when | always | the agent has been read |
+
+**A way round the second question.** Step back to an earlier choice: which program to install. If the world reads the installer only through the program it installs, the theorem applies one level up and the sites agree again.
+
+* In Newcomb, both sites say to install a program that takes one box.
+* At Troll Bridge, both say to install a program that crosses by design. This also frees the agent that was stuck in section 5.
+
+This is not new. It is the case for committing in advance, and Rati already has the causal agent's wish to do so (`cdt_dynamic_inconsistency_precommit`). What the theorem adds is the exact condition. **It fails if somebody read the installer first.** Then the two sites disagree about the installation too, and stepping back again helps only if there is a choice that nobody had read.
+
+**Verdict on the repaired bet.** Its statement survives, but at Newcomb it says nothing: both bridges stay forever, because evidence was never the way to choose between them. The danger I listed first has come true there. The fine structure of probability zero has given a diagnosis so far, and not a better rule for updating.
+
 ## What I now believe differently
 
+* "Which site is mine?" is not a question about the world. Evidence cannot answer it, even for an agent that wobbles and sees every wobble.
+* It matters only when the agent has been read. Otherwise the belief at zero needs only the mechanism, and that can be learned from elsewhere.
 * Sites locate the missing datum. They do not supply it. With one site the rest of the approach is irrelevant, but choosing that site can be the entire dispute.
 * Shared structure is not enough to learn about an untaken action. The agent also needs a bridge from its act to that structure, and nothing that happens can prove the bridge.
 * Imprecision at zero can be derived. But caution applied to it recreates the failure we wanted to cure.
-* A trap can be real. At Troll Bridge the agent's belief about slips is correct, and it is still stuck.
+* A trap can be real. At Troll Bridge the agent's belief about slips is correct, and it is still stuck. It gets out by choosing what to install, not by believing something better about slips.
