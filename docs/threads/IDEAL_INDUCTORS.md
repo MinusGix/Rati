@@ -137,6 +137,11 @@ trick is to stake only a share of the free money, and only when the prices reall
 bet returns some day, so the money is free again when a later difference comes. Agreement
 survives any delay. My proof loses the finite total here, and I do not know whether it must.
 
+**Mixed questions are not covered.** The second row of the table needs *every* claim in the
+sequence to settle. The traders in the proof stake all their free money on one large difference. If
+that claim never settles, the money is gone and later disagreement goes unpunished. The first open
+problem below is about this case.
+
 **A warning about "forced".** For one fixed truth, some trader simply knows the answers. It forces
 the prices to be right *before* a prompt claim settles, and then agreement is trivial. That is why
 the theorems are stated for two explicit traders who know nothing in advance.
@@ -145,6 +150,10 @@ the theorems are stated for two explicit traders who know nothing in advance.
 agree where the world answers. Where it never does, agreement needs somebody who can hold both
 sides of a deal at once. For a human and an AI, values and untested claims are in that last
 column. So the useful question may be what could play the part of that trader.
+
+Such a trader makes the two *reports* agree. That gives no reason to think either is right. And if a
+price stands for a rate of exchange and not a belief, prices can meet while tastes stay different,
+as in ordinary trade. What a price means when the claim is a value has to be settled first.
 
 ## The ideal space for random outcomes
 
@@ -248,20 +257,29 @@ search was short, so treat that as weak evidence of novelty.
 
 Each has a statement sharp enough to try in Lean.
 
-1. **Does waiting cost the finite total?** Find markets that resist every honest trader working in
+1. **Unanswerable questions mixed in.** Suppose a fraction u of the claims never settles, and nobody
+   can tell which. How large a gap can two markets keep forever, on *all* claims, against honest
+   traders who each work in one market? *Conjecture: exactly up to u. Not in Lean.*
+   * Above u: let both traders stake a small share, and set aside only what they could lose. With gap
+     d, their joint growth per unit staked is about (1−u)d on settled claims and −u(1−d) on stuck
+     ones. The sum is d−u, whatever the answers are. A simulation of these two traders agrees.
+   * Below u: one market prices as if stuck claims were false, and the other as if they were true.
+     Their gap is u. Traders win by *possible* riches, so each price probably has to move slightly
+     inward. This half is a sketch.
+2. **Does waiting cost the finite total?** Find markets that resist every honest trader working in
    one market, on claims that all settle, where the squared differences have an infinite total. Or
    show that there are none. *Not started.*
-2. **How little trade is enough?** Arbitrage by one trader forces agreement on everything. Suppose
+3. **How little trade is enough?** Arbitrage by one trader forces agreement on everything. Suppose
    that trader may move only a limited amount, or only on some claims. Which agreement is left on
    claims that never settle? This is the question closest to the main aim. *Not started.*
-3. **Insurance beyond the alarm.** `insurance_iff` treats one alarm. State and prove it for any
+4. **Insurance beyond the alarm.** `insurance_iff` treats one alarm. State and prove it for any
    sequence of exclusive claims, and then for claims that are not exclusive. *Not started.*
-4. **The game.** For any Borel set of markets, one trader exploits all of it, or a method finds a
+5. **The game.** For any Borel set of markets, one trader exploits all of it, or a method finds a
    resisting market inside it. Mathlib seems to lack Borel determinacy, so start with closed sets
    or look for a direct proof. *Argued, not in Lean.*
-5. **Random outcomes with late answers.** The purse in `ForcedAgreement.lean` handles late money
+6. **Random outcomes with late answers.** The purse in `ForcedAgreement.lean` handles late money
    for two traders. Can it carry Theorem A to late claims? *Not started.*
-6. **Swings and deadlines.** Write down in Lean that the number of future large swings and a
+7. **Swings and deadlines.** Write down in Lean that the number of future large swings and a
    deadline can each be computed from the other. *Argued, not in Lean.*
 
 ## What I now believe differently
