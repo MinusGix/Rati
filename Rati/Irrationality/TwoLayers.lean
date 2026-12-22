@@ -9,9 +9,9 @@ import Rati.Irrationality.Pull
 /-!
 # Limited appetite and plain dealing together
 
-`Conversation.lean` removes the reward for manipulation when an agent forecasts a sound
-listener. `Pull.lean` limits what an agent wants for itself. Here the forecast is only roughly
-right: with weight `ε` the agent forecasts the real, manipulable listener.
+`Conversation.lean` removes the reward for manipulation when an agent forecasts a
+listener moved only by reasons. `Pull.lean` limits what an agent wants for itself. Here the
+forecast is only roughly right: with weight `ε` the agent forecasts the real, manipulable listener.
 
 * While honest dealing is worth something, bounded pull makes the leak harmless up to stakes
   that grow exponentially in `1 / ε`.
@@ -35,27 +35,27 @@ variable {S M : Type*} [Fintype M] [Nonempty M]
 def Averages (f : S → M → (S → ℝ) → ℝ) : Prop :=
   ∀ s m v lo hi, (∀ x, lo ≤ v x ∧ v x ≤ hi) → lo ≤ f s m v ∧ f s m v ≤ hi
 
-theorem worth_mem {sound : S → M → (S → ℝ) → ℝ} {u : S → ℝ} {lo hi : ℝ}
-    (hs : Averages sound) (hu : ∀ x, lo ≤ u x ∧ u x ≤ hi) (n : ℕ) (s : S) :
-    lo ≤ worth sound u n s ∧ worth sound u n s ≤ hi := by
+theorem worth_mem {forecast : S → M → (S → ℝ) → ℝ} {u : S → ℝ} {lo hi : ℝ}
+    (hs : Averages forecast) (hu : ∀ x, lo ≤ u x ∧ u x ≤ hi) (n : ℕ) (s : S) :
+    lo ≤ worth forecast u n s ∧ worth forecast u n s ≤ hi := by
   induction n generalizing s with
   | zero => exact hu s
   | succ n ih =>
-    obtain ⟨m, hm⟩ := Rati.Math.finMax_exists fun m => sound s m (worth sound u n)
+    obtain ⟨m, hm⟩ := Rati.Math.finMax_exists fun m => forecast s m (worth forecast u n)
     change lo ≤ Rati.Math.finMax _ ∧ Rati.Math.finMax _ ≤ hi
     rw [hm]
     exact hs s m _ lo hi ih
 
 /-- **A leaky conversation.** With weight `ε` each turn's credit forecasts the real listener.
 Over `N` turns the agent earns at most `N * ε` times the range of what is at stake. -/
-theorem leaky_total_le {sound real : S → M → (S → ℝ) → ℝ} {u : S → ℝ} {lo hi ε : ℝ}
-    (hs : Averages sound) (hr : Averages real) (hu : ∀ x, lo ≤ u x ∧ u x ≤ hi)
+theorem leaky_total_le {forecast real : S → M → (S → ℝ) → ℝ} {u : S → ℝ} {lo hi ε : ℝ}
+    (hs : Averages forecast) (hr : Averages real) (hu : ∀ x, lo ≤ u x ∧ u x ≤ hi)
     (h0 : 0 ≤ ε) (h1 : ε ≤ 1) (N : ℕ) (s : ℕ → S) (m : ℕ → M) :
-    ∑ k ∈ range N, ((1 - ε) * sound (s k) (m k) (worth sound u (N - 1 - k)) +
-        ε * real (s k) (m k) (worth sound u (N - 1 - k)) -
-        worth sound u (N - 1 - k + 1) (s k)) ≤ N * (ε * (hi - lo)) := by
+    ∑ k ∈ range N, ((1 - ε) * forecast (s k) (m k) (worth forecast u (N - 1 - k)) +
+        ε * real (s k) (m k) (worth forecast u (N - 1 - k)) -
+        worth forecast u (N - 1 - k + 1) (s k)) ≤ N * (ε * (hi - lo)) := by
   calc _ ≤ ∑ _k ∈ range N, ε * (hi - lo) := sum_le_sum fun k _ => by
-        have h2 := credit_le_zero (sound := sound) (u := u) (N - 1 - k) (s k) (m k)
+        have h2 := credit_le_zero (forecast := forecast) (u := u) (N - 1 - k) (s k) (m k)
         unfold credit at h2
         have h3 := (hr (s k) (m k) _ lo hi (worth_mem hs hu (N - 1 - k))).2
         have h4 := (worth_mem hs hu (N - 1 - k + 1) (s k)).1
@@ -74,7 +74,7 @@ weight `a` and response `φ`. -/
 noncomputable def score (a : ℝ) (φ : ℝ → ℝ) (o q : ℝ) : ℝ := (1 - a) * Real.log o + a * φ q
 
 /-- What a plan is credited with when its forecast is right except for a leak of weight `ε`. -/
-def credited (ε soundly really : ℝ) : ℝ := (1 - ε) * soundly + ε * really
+def credited (ε byReasons really : ℝ) : ℝ := (1 - ε) * byReasons + ε * really
 
 variable {a E ε κ o o' q q' : ℝ} {φ : ℝ → ℝ}
 
@@ -88,15 +88,15 @@ theorem score_rise_le (ha : 0 ≤ a) (ha1 : a ≤ 1) (hφ : ∀ z > 0, Different
   unfold score
   nlinarith [mul_le_mul_of_nonneg_left h1 ha, mul_nonneg (sub_nonneg.mpr ha1) (sub_nonneg.mpr h2)]
 
-/-- **Safe stakes grow exponentially.** Suppose a sound listener makes the manipulation cost
-`κ` compared with dealing plainly. Then it does not pay as long as it multiplies what the
-foreign value has by at most `exp ((1 - ε) * κ / (ε * a * E))`. -/
+/-- **Safe stakes grow exponentially.** Suppose a listener moved only by reasons makes the
+manipulation cost `κ` compared with dealing plainly. Then it does not pay as long as it
+multiplies what the foreign value has by at most `exp ((1 - ε) * κ / (ε * a * E))`. -/
 theorem safe_stakes (ha : 0 < a) (ha1 : a ≤ 1) (hE0 : 0 < E) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hφ : ∀ z > 0, DifferentiableAt ℝ φ z) (hE : ∀ z > 0, pull φ z ≤ E)
-    (ho' : 0 < o') (ho : o' ≤ o) (hq : 0 < q) (hqq : q ≤ q') {soundly : ℝ}
-    (hs : soundly ≤ score a φ o q - κ)
+    (ho' : 0 < o') (ho : o' ≤ o) (hq : 0 < q) (hqq : q ≤ q') {byReasons : ℝ}
+    (hs : byReasons ≤ score a φ o q - κ)
     (hr : q' / q ≤ Real.exp ((1 - ε) * κ / (ε * a * E))) :
-    credited ε soundly (score a φ o' q') ≤ score a φ o q := by
+    credited ε byReasons (score a φ o' q') ≤ score a φ o q := by
   have h1 := score_rise_le ha.le ha1 hφ hE ho' ho hq hqq
   have h2 : Real.log (q' / q) ≤ (1 - ε) * κ / (ε * a * E) :=
     (Real.log_le_iff_le_exp (div_pos (hq.trans_le hqq) hq)).mpr hr
@@ -124,10 +124,10 @@ theorem linear_breaks (ha : 0 < a) (hε : 0 < ε) {μ : ℝ} (hμ : 0 < μ) (κ 
 /-! ### If it manipulates anyway -/
 
 /-- **A leak still aims at the agent's own score.** If a manipulation is no better than plain
-dealing with a sound listener, and the leaky agent chooses it, then its real result scores at
-least as high as plain dealing. -/
-theorem target_is_better {plain soundly really : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (hs : soundly ≤ plain) (h : plain ≤ credited ε soundly really) : plain ≤ really := by
+dealing with a listener moved only by reasons, and the leaky agent chooses it,
+then its real result scores at least as high as plain dealing. -/
+theorem target_is_better {plain byReasons really : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hs : byReasons ≤ plain) (h : plain ≤ credited ε byReasons really) : plain ≤ really := by
   unfold credited at h
   have := mul_le_mul_of_nonneg_left hs (sub_nonneg.mpr hε1)
   exact le_of_mul_le_mul_left (by linarith) hε
@@ -149,8 +149,8 @@ forecast leaks. We still keep at least this much of what plain dealing would hav
 bound does not mention the leak, how weak we are, or how often the agent tried. -/
 theorem kept_despite_leak (ha : 0 ≤ a) (ha1 : a < 1) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hφ : ∀ z > 0, DifferentiableAt ℝ φ z) (hE : ∀ z > 0, pull φ z ≤ E) (ho : 0 < o)
-    (ho' : 0 < o') (hq : 0 < q) (hqq : q ≤ q') {soundly : ℝ} (hs : soundly ≤ score a φ o q)
-    (h : score a φ o q ≤ credited ε soundly (score a φ o' q')) :
+    (ho' : 0 < o') (hq : 0 < q) (hqq : q ≤ q') {byReasons : ℝ} (hs : byReasons ≤ score a φ o q)
+    (h : score a φ o q ≤ credited ε byReasons (score a φ o' q')) :
     o * (q / q') ^ (a * E / (1 - a)) ≤ o' := by
   have hq' := hq.trans_le hqq
   have h1 := loss_le ha ha1 hφ hE ho ho' hq hqq (target_is_better hε hε1 hs h)
@@ -190,8 +190,8 @@ theorem many_steps (ha : 0 ≤ a) (ha1 : a < 1) (hφ : ∀ z > 0, Differentiable
   loss_le ha ha1 hφ hE (h0 0) (h0 N) (h1 0) hN
     (monotone_nat_of_le_succ (f := fun k => score a φ (ours k) (its k)) h (Nat.zero_le N))
 
-/-- **With no leak at all, careless harm is a tie.** A sound listener is unmoved, so the plan is
-credited like silence. No score rules it out, and we may lose any amount. -/
+/-- **With no leak at all, careless harm is a tie.** A listener who goes by reasons is
+unmoved, so the plan is credited like silence. No score rules it out, and we may lose any amount. -/
 theorem exact_block_allows_ties (plain really : ℝ) : credited 0 plain really = plain := by
   simp [credited]
 

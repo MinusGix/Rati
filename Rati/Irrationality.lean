@@ -39,6 +39,7 @@ import Rati.Irrationality.WrongValues
 import Rati.Irrationality.Objections
 import Rati.Irrationality.SelfChange
 import Rati.Irrationality.OriginalJudge
+import Rati.Irrationality.Reasons
 import Rati.Irrationality.ReflectiveHierarchy
 import Rati.Irrationality.AsymmetricAgency
 import Rati.Irrationality.RestoringDrift

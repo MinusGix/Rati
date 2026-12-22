@@ -22,7 +22,7 @@ The earlier person judges the **actual history**, including parts that people to
 
 ## 2. The agent undoes its own influence
 
-Say the rule *discounts* an event if the event makes no difference to its verdict. This holds for any number of such events in any arrangement exactly when the verdict depends only on the other events (`discounts_iff`).
+Say the rule *discounts* an event if the event makes no difference to its verdict. This holds for any number of such events in any arrangement exactly when the verdict depends only on the other events (`discounts_iff`). This is the first use of an idea with [a page of its own](REASONS.md): what counts as a reason.
 
 Now suppose the agent influences us by a discounted event, on purpose or by accident, and we choose differently as a result. The target has not moved. If the endorsed choice is the unique best, **the agent does strictly better once we are back where we had reason to be** (`self_correction`).
 

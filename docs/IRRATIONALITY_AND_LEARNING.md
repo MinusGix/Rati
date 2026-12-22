@@ -301,7 +301,8 @@ Rati/
 │   ├── PastValues.lean              # Past values as facts, honest evidence, steering
 │   ├── EndorsedChange.lean          # Rules for changing values, self-correction, drift, search
 │   ├── AimedSearch.lean             # All-stakes safeguards, blind and clean arguments
-│   ├── Conversation.lean            # Per-turn credit for a sound listener, probing, harm
+│   ├── Reasons.lean                 # What counts as a reason, safe mistakes, joining views
+│   ├── Conversation.lean            # Per-turn credit by forecast, probing, harm
 │   ├── TwoLayers.lean               # Bounded pull with leaky forecasts, safe stakes, what we keep
 │   ├── WrongValues.lean             # Wrong weights and measures, credence, a reserve for us
 │   ├── Objections.lean              # Unlikely objections, their price, defaults and vetoes

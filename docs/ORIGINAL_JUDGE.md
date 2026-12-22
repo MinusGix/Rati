@@ -89,7 +89,7 @@ Learning passes this check with $r=1$. The floor forbids only neglect. The two c
 
 ## 7. What stays open
 
-**Saying what "should" be learned.** Both checks compare with what the original would want after the evidence. Someone has to work that out, in situations the original never imagined. This is the question of [the sound version of a person](CONVERSATION.md) again, and it is now where most of the weight rests.
+**Saying what "should" be learned.** Both checks compare with what the original would want after the evidence. Someone has to work that out, in situations the original never imagined. For questions of fact the evidence settles [what counts as a reason](REASONS.md). For the rest their own rule has to, and that is now where most of the weight rests.
 
 **Checking every situation.** The floor is a claim about all situations, and nobody can test them one by one. It has to follow from how the agent is built. A pinned fraction does this for *fixed* original weights, since it holds by construction. The same trick needs a trusted part that does the learning.
 

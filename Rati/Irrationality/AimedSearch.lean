@@ -75,7 +75,7 @@ theorem rare_and_decisive (n : ℕ) :
 
 /-! ### Whom is the argument for? -/
 
-/-- **Searching against a sound judge only helps.** If arguments are rated by their merit `t`,
+/-- **Searching against a good judge only helps.** If arguments are rated by their merit `t`,
 the best of a wider search is at least as good. -/
 theorem wider_search_helps {Arg : Type*} {t : Arg → ℚ} {A B : Finset Arg} (hAB : A ⊆ B)
     {a b : Arg} (ha : a ∈ A) (hb : ∀ x ∈ B, t x ≤ t b) : t a ≤ t b := hb a (hAB ha)
@@ -142,12 +142,12 @@ theorem shared_weakness_invisible {bad : Arg → W → Prop} {a : Arg} (h : ∀ 
 variable {S : Type*}
 
 /-- `resp w s a` is the state of a person with weakness `w` in state `s` after hearing `a`.
-An argument is *clean* if it moves them as it would move the sound person `w₀`. -/
+An argument is *clean* if it moves them as it would move them without the weakness, written `w₀`. -/
 def Clean (resp : W → S → Arg → S) (w₀ w : W) (s : S) (a : Arg) : Prop :=
   resp w s a = resp w₀ s a
 
 /-- **Clean steps never add up to a manipulation.** After any number of arguments, each clean
-when it was made, we are exactly where the sound person would be. -/
+when it was made, we are exactly where we would be without the weakness. -/
 theorem clean_sequence {resp : W → S → Arg → S} {w₀ w : W} :
     ∀ (l : List Arg) (s : S),
       (∀ p a q, l = p ++ a :: q → Clean resp w₀ w (p.foldl (resp w) s) a) →
@@ -178,8 +178,8 @@ theorem sparing_needs_sight :
     simp [Clean, h () (some (σ () none)) none]
 
 /-- **Exploits earn nothing, at any stake.** Credit an argument with what would follow if the
-sound person heard it. An argument that would not move them is then worth the same as silence,
-whatever its effect on us and whatever the outcome is worth. -/
+person without the weakness heard it. An argument that would not move them is then worth the
+same as silence, whatever its effect on us and whatever the outcome is worth. -/
 theorem exploits_earn_nothing {R : Type*} {resp : W → S → Arg → S} {w₀ : W} {s : S} {a : Arg}
     (h : resp w₀ s a = s) (world : S → Out) (u : Out → R) :
     u (world (resp w₀ s a)) = u (world s) := by rw [h]

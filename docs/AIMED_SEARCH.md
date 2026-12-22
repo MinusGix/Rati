@@ -52,7 +52,7 @@ Blindness is sometimes too strict. If you panic at blunt news, a kind doctor use
 
 So there is a second definition, about the effect. An argument is **clean** if it moves you as it would move someone without the weakness.
 
-* **Clean steps never add up to a manipulation.** After any number of them, you are exactly where the sound person would be (`clean_sequence`).
+* **Clean steps never add up to a manipulation.** After any number of them, you are exactly where you would be without the weakness (`clean_sequence`).
 * **It allows care.** In the example, an agent that knows the weakness can always choose the clean argument. No blind agent can do so for everyone (`sparing_needs_sight`).
 
 | | Blind | Clean |
@@ -62,21 +62,21 @@ So there is a second definition, about the effect. An argument is **clean** if i
 | Sparing someone | excluded | allowed |
 | The agent can verify it | by its own design | only by predicting you |
 
-They can be combined. The agent chooses *what to say* blindly. Knowledge of a weakness may then only *remove* options that would not be clean. A choice of what to remove can itself be used to steer, so removals need the same scrutiny as claims. [The page on conversation](CONVERSATION.md#5-what-the-sound-forecast-ignores) proves a version for credit.
+They can be combined. The agent chooses *what to say* blindly. Knowledge of a weakness may then only *remove* options that would not be clean. A choice of what to remove can itself be used to steer, so removals need the same scrutiny as claims. [The page on conversation](CONVERSATION.md#5-what-the-forecast-ignores) proves a version for credit.
 
 ## 5. Removing the reward
 
 Both definitions restrict what the agent does. The first section asked for more: that it gain nothing by breaking them.
 
-**Credit each argument with what would follow if the sound person heard it.** An argument that would leave them unmoved is then worth exactly as much as silence, whatever it does to us and whatever the prize (`exploits_earn_nothing`). That is the equality we wanted. The good argument keeps its full credit, because the sound person would be moved by it.
+**Credit each argument with what would follow if it could move us only by its reasons.** An argument that gives none is then worth exactly as much as silence, whatever it does to us and whatever the prize (`exploits_earn_nothing`). That is the equality we wanted. The good argument keeps its full credit, because its reasons are what moves us.
 
 This answers the question that Section 4 of [Serving people as they were](PAST_VALUES.md#4-the-motive-that-remains) left open. A warning about poisoned food earns credit, and flattery does not.
 
 As before, this removes the reward and not the possibility. A careless agent can still do harm for no gain. That is the job of the definitions above.
 
-## 6. Where does the sound person come from?
+## 6. Where does the comparison come from?
 
-Everything here compares us with someone who lacks the weakness, and this comparison carries the weight.
+Everything here compares us with ourselves without the weakness, and this comparison carries the weight. [What counts as a reason?](REASONS.md) now treats it on its own.
 
 **A weakness that everyone shares is invisible.** If the people compared all fall for something, a blind agent may use it (`shared_weakness_invisible`). Comparing different humans is therefore not enough. The comparison must include someone that the trick would not work on, even if no such person exists.
 
@@ -84,7 +84,7 @@ Everything here compares us with someone who lacks the weakness, and this compar
 
 **The original person supplies it.** Which influences count as weaknesses is a value judgment. To be moved by a friend's tears can be a weakness or the point of friendship. The [earlier person's rule](ENDORSED_CHANGE.md) draws that line.
 
-**The agent can be wrong about them.** A flaw in its picture of the sound person will be found by its own search, just as a flaw in us would. There is a real difference in motive, however. An agent that credits itself by this standard loses from the flaw and wants it found. It would no longer be hiding anything.
+**The agent can be wrong about them.** A flaw in its picture of what counts as a reason will be found by its own search, just as a flaw in us would. There is a real difference in motive, however. An agent that credits itself by this standard loses from the flaw and wants it found. It would no longer be hiding anything.
 
 ## 7. What stays open
 

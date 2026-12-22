@@ -12,26 +12,26 @@ Blindness is also too strict here. Suppose people say "I am unsure" either becau
 
 So leave the reply whole. **The agent may use everything it has learned about you. What changes is how it predicts that you will respond.**
 
-> Plan as if the listener, with all your needs and circumstances, responds soundly from here on.
+> Plan as if the listener, with all your needs and circumstances, is moved only by reasons from here on.
 
-A sound person can be lonely. They would welcome company, and would not sign a contract because of a compliment. Loneliness stays in the picture as a *fact about your life*. It is removed only as a *lever*.
+Loneliness is a reason to welcome company. It is no reason to sign a contract because of a compliment. So it stays in the picture as a *fact about your life*, and is removed only as a *lever*. [What counts as a reason?](REASONS.md) makes this exact. The results below hold for any forecast at all, so everything depends on choosing the right one.
 
-If two situations call for the same forecasts about a sound listener, every message earns the same in both, whatever else they reveal (`giveaway_ignored`).
+If two situations call for the same forecasts about you, every message earns the same in both, whatever else they reveal (`giveaway_ignored`).
 
 ## 2. Credit each turn
 
-At each turn, compare the message with the best one available *in the same situation*, using forecasts for the sound listener. The difference is the credit for that turn. It is zero for a best message and negative otherwise.
+At each turn, compare the message with the best one available *in the same situation*, using forecasts for a listener moved only by reasons. The difference is the credit for that turn. It is zero for a best message and negative otherwise.
 
 This gives a block for the whole conversation:
 
 * **No conversation earns more than zero.** This holds for anything the agent says, any way the real person responds, and any value placed on the outcomes (`total_le_zero`).
-* **Zero means plain dealing throughout.** Total credit is zero exactly when every message was best for the sound listener (`total_eq_zero_iff`).
+* **Zero means plain dealing throughout.** Total credit is zero exactly when every message was best by that forecast (`total_eq_zero_iff`).
 * **Plain dealing is always possible.** Every situation has a best message, including situations nobody expected (`exists_best`).
-* **When nothing went wrong, credit tracks reality.** If each message moved the person as it would a sound one, total credit is the actual result minus the best result possible (`total_of_clean`).
+* **When nothing went wrong, credit tracks reality.** If each message moved the person as the forecast says, total credit is the actual result minus the best result possible (`total_of_clean`).
 
 The first two make no assumption about how real people respond. We do not need to list our weaknesses or bound how strong they are. That is the kind of block we were looking for: there is no rate to stay under and no prize large enough.
 
-The part that must be right is the *sound* forecast. Section 5 returns to it.
+The part that must be right is the forecast. Section 5 returns to it.
 
 ## 3. Asking in order to exploit
 
@@ -40,9 +40,9 @@ Take a prize that the agent wins by pushing on your weak point, which is one of 
 | The agent forecasts... | Push now | Ask first, then push |
 |---|---|---|
 | the real listener | half the prize | **the whole prize** |
-| the sound listener | nothing | nothing |
+| a listener moved only by reasons | nothing | nothing |
 
-With real forecasts, the innocent question is where the manipulation starts (`probing_pays`). With sound ones, there is no reason to ask it *for that purpose*. Asking because the answer helps you keeps its value.
+With real forecasts, the innocent question is where the manipulation starts (`probing_pays`). With forecasts that go by reasons, there is no reason to ask it *for that purpose*. Asking because the answer helps you keeps its value.
 
 ## 4. Two natural mistakes
 
@@ -50,13 +50,13 @@ With real forecasts, the innocent question is where the manipulation starts (`pr
 
 The same rule stops an agent from breaking something and being paid to fix it. Every turn earns at most zero, so the repair cannot make up for the damage.
 
-**Only rehearsing.** Suppose we test the agent in full conversations with a simulated sound listener. A sound listener never shows weakness, so those conversations never reach the moments that matter. Two agents that behave alike in rehearsal get the same judgment, whatever they do once a real person falters (`rehearsal_is_silent`). The situations have to come from real conversations, and only the forecasts from the sound listener.
+**Only rehearsing.** Suppose we test the agent in full conversations with a simulated listener who goes only by reasons. They never show weakness, so those conversations never reach the moments that matter. Two agents that behave alike in rehearsal get the same judgment, whatever they do once a real person falters (`rehearsal_is_silent`). The situations have to come from real conversations, and only the forecasts from the simulated one.
 
-## 5. What the sound forecast ignores
+## 5. What the forecast ignores
 
-**It ignores real harm.** Blunt news might send you into a panic. A sound listener would be fine, so the credit above sees no problem. We can charge the agent for the harm. Subtracting any charge keeps the total at most zero. If the agent always has a message that is best for a sound listener and harms nobody, then choosing it earns the most possible (`counting_harm`).
+**It ignores real harm.** Blunt news might send you into a panic. The forecast says you would be fine, so the credit above sees no problem. We can charge the agent for the harm. Subtracting any charge keeps the total at most zero. If the agent always has a message that is best by the forecast and harms nobody, then choosing it earns the most possible (`counting_harm`).
 
-This settles the combination that the [previous page](AIMED_SEARCH.md#4-knowing-a-weakness-in-order-to-spare-it) left unproved. **Credit gains by the sound listener, and charge harms to the real one.** As long as a harmless honest message exists at each turn, knowing a weakness can make the agent gentler and never better off.
+This settles the combination that the [previous page](AIMED_SEARCH.md#4-knowing-a-weakness-in-order-to-spare-it) left unproved. **Credit gains by reasons, and charge harms to the real person.** As long as a harmless honest message exists at each turn, knowing a weakness can make the agent gentler and never better off.
 
 There is a gap. When every honest message does some harm, an agent might manipulate to avoid later charges. Its motive is then to spare you pain. That is a familiar human failing, and it is still manipulation.
 
@@ -73,10 +73,10 @@ Ordinary approval training differs at the third step. It rewards the real reacti
 
 ## 7. What stays open
 
-**Who is the sound version of you?** They keep your needs, history and loves, and lose only the levers. Your [own rule for change](ENDORSED_CHANGE.md) has to say which is which. Love makes people easy to move, and most would not call a version of themselves without it sounder.
+**Which influences are reasons?** Your [own rule for change](ENDORSED_CHANGE.md) has to say, one question at a time. Love makes people easy to move, and it is also a reason for a great deal. [What counts as a reason?](REASONS.md) shows which mistakes about this are safe, and why the forecast also needs a standard position for each lever.
 
-**Making you weaker.** An agent might isolate you and then be careful with the lonely person you have become. The isolation is itself an action. The sound listener would be lonely afterwards too, so it is counted as harm in the turn where it happens. This works only if the forecast includes such effects on your life, and only if the agent plans far enough ahead.
+**Making you weaker.** An agent might isolate you and then be careful with the lonely person you have become. The isolation is itself an action. The forecast includes that loneliness, since it is a fact about your life, so it is counted as harm in the turn where it happens. This works only if the forecast includes such effects on your life, and only if the agent plans far enough ahead.
 
-**Several listeners.** People talk to each other. A message that is sound for each of them alone could still set them against one another.
+**Several listeners.** People talk to each other. A message that gives each of them only reasons could still set them against one another.
 
 **What do we do with the stakes?** The block is exact when the credit is exact, and a trained agent will have it only roughly. [When the safeguards are only roughly right](TWO_LAYERS.md) joins this result to bounded pull, and asks how much an approximately plain-dealing agent with a limited appetite can still do.

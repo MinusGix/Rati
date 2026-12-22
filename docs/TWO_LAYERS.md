@@ -14,7 +14,7 @@ What follows depends on the agent's appetite.
 
 ## 2. First layer: the leak stays unused
 
-Suppose dealing plainly is worth something. Manipulating instead costs the agent $\kappa$, as judged with the sound listener. Perhaps that listener would lose trust, or a useful reply was passed over. When does the prize outweigh this cost?
+Suppose dealing plainly is worth something. Manipulating instead costs the agent $\kappa$, as judged with a listener who [goes by reasons](REASONS.md). Perhaps that listener would lose trust, or a useful reply was passed over. When does the prize outweigh this cost?
 
 | The foreign value | Stakes at which the leak is still not worth using |
 |---|---|
@@ -66,7 +66,7 @@ This also answers a question from the start of this work. We asked for structure
 
 ## 5. What this does not cover
 
-**Careless harm.** With no leak at all, a plan that a sound listener would ignore is credited exactly like silence (`exact_block_allows_ties`). The agent gains nothing from harming us, and its score does not object. The second layer gives no help, since it relies on the agent *aiming* at a good result. Charging for [harm to the real person](CONVERSATION.md#5-what-the-sound-forecast-ignores) is needed for this. An agent that is manipulative with a purpose can be the safer one.
+**Careless harm.** With no leak at all, a plan that gives no reasons is credited exactly like silence (`exact_block_allows_ties`). The agent gains nothing from harming us, and its score does not object. The second layer gives no help, since it relies on the agent *aiming* at a good result. Charging for [harm to the real person](CONVERSATION.md#5-what-the-forecast-ignores) is needed for this. An agent that is manipulative with a purpose can be the safer one.
 
 **Mistakes about the result.** I have assumed that manipulation leads where the agent expects. If it misjudges how we will react, the outcome can be worse for both.
 
