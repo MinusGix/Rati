@@ -184,8 +184,26 @@ unanswerable questions. Those beliefs can differ as much as they like, since not
 traders. If they could recognize such questions, they would skip them. The first half counts an
 answer that takes longer than a day as missing.
 
-**As a reading, not a result:** untestable questions protect disagreement on testable ones, as long
-as the two kinds cannot be told apart. Learning to tell them apart is then worth something by itself.
+#### What the gap is about
+
+**An earlier version of this page said that unanswerable questions protect disagreement on testable
+ones. That was wrong.** Take the example apart. Both markets give 0.35 to "it will be answered yes".
+The cautious one adds 0.01 for "true but never answered", and the hopeful one adds 0.29. If a
+question does get answered, both would have said 1/2. They differ only about what nobody will see.
+The price of "true" mixes the two parts, so the gap shows up on every question.
+
+**Theorem.** Let the markets also price "by tomorrow the answer is yes", and the same for no and for
+"no answer yet". These claims always settle by the next day. So two honest traders force agreement
+on them, and the squared differences have a finite total, *whatever share of questions goes
+unanswered*.
+
+So two strong reasoners who watch each other agree on what will be seen. They can keep a difference
+about what will not be seen, and a price for "true" can hide up to u of it inside a number that looks
+testable. The practical advice is about how to ask: ask for the answer you will see, and not only for
+the truth.
+
+Not proved: that both can happen at once in this richer language, with agreement on what is seen and
+a lasting gap of up to u on "true". The example suggests it.
 
 ## The ideal space for random outcomes
 
@@ -269,7 +287,7 @@ search was short, so treat that as weak evidence of novelty.
   warning (`foreknowledge`).
 * In Rati, [GapThreshold.lean](../../Rati/LogicalInduction/GapThreshold.lean): the largest lasting
   gap. Above the share: `gap_punished`, `honest_punish`, `honest_close`. Below it: `gap_survives`,
-  `gap_rivals`.
+  `gap_rivals`. What the gap is about: `quote_new`, `seen_agreement`.
 * In LocaleLean, branch `claude/ideal-inductors`, folder `LocaleLean/Game`: Theorem A
   (`ideal_eq_iSup_ran`), the slices (`fix_forecaster`, `fix_answers`, `unsure_ne_bot`,
   `unsure_no_points`), the points (`point_iff`) and Theorem B (`disagree_rich`). Rati does not
@@ -292,9 +310,8 @@ search was short, so treat that as weak evidence of novelty.
 
 Each has a statement sharp enough to try in Lean.
 
-1. **Recognizing unanswerable questions.** Suppose traders can tell, imperfectly, which questions
-   will go unanswered. How does the largest lasting gap depend on how well they can tell? For a
-   perfect test the gap on answerable questions should be zero. *Not started.*
+1. **Both at once.** Prove `gap_survives` in the language that can also speak about answers. The two
+   markets should agree exactly on what will be seen and stay g apart on "true". *Not started.*
 2. **Does waiting cost the finite total?** Find markets that resist every honest trader working in
    one market, on claims that all settle, where the squared differences have an infinite total. Or
    show that there are none. *Not started.*
@@ -325,5 +342,6 @@ Each has a statement sharp enough to try in Lean.
   where answers arrive, however late.
 * I expected "how open-minded?" to have no answer inside the criterion. For exclusive claims it has
   an exact one, once we say which schedules can be named in advance.
-* I expected a few unanswerable questions to do little harm. A share u of them protects a gap of up to
-  u on everything, and the bound is exact.
+* A share u of unanswerable questions protects a gap of up to u in the price of "true", and the bound
+  is exact. I first took this for disagreement about testable matters. It is not: the two agree on
+  every answer that will be seen.

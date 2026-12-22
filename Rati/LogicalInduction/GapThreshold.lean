@@ -19,7 +19,10 @@ in advance which. Two markets price the claims. Each trader works in one market 
   traders there is a course of events with a share `u` of unanswered claims, on which two markets
   resist the whole family and stay `g` apart every day, also on the claims that do get answered.
 
-So the largest gap that can last is the share of unanswered claims.
+So the largest gap that can last is the share of unanswered claims. But the gap is not about
+anything that will be seen. The prices of "it will be answered yes" are the same in both markets
+(`quote_new`). If the claims can speak about the arrival of answers, then honest traders force
+agreement on what will be seen, whatever the share of unanswered claims (`seen_agreement`).
 -/
 
 namespace Rati.LogicalInduction.Gap
@@ -1053,5 +1056,57 @@ theorem honest_close {v e : ℚ} (hv : 0 ≤ v) (hve : v < e) (he : e ≤ 1) :
   rw [div_lt_iff₀ (by linarith)] at hN
   have := mul_le_mul_of_nonneg_left (many N) (by linarith : 0 ≤ (v + e) / 2)
   linarith [hC N, hD N]
+
+/-! ### What the gap is about -/
+
+/-- The price of a new claim has two parts. The chance that it will be answered yes is the same in
+both markets. They differ only about claims that are never answered. -/
+theorem quote_new (u s : ℚ) (ω : ℕ → Fate) (n : ℕ) :
+    quote u s ω n n = odds u .yes + odds u .never * s := by
+  simp [quote, odds]
+
+/-- What a claim may say about question `k`: that it is true, or what becomes of it by the next
+day. -/
+inductive Claim | isTrue (k : ℕ) | seen (o : Fate) (k : ℕ)
+
+/-- A world has the true questions and what becomes of each question. -/
+abbrev Full := Set ℕ × (ℕ → Fate)
+
+def Claim.holds (v : Full) : Set Claim :=
+  {c | match c with
+    | .isTrue k => k ∈ v.1
+    | .seen o k => v.2 k = o}
+
+/-- A world is possible until something is seen that contradicts it. Answers are correct. -/
+def seeing (ω : ℕ → Fate) : WorldStream Full where
+  atDay n := {v | (∀ k < n, v.2 k = ω k) ∧ ∀ k, (v.2 k = .yes → k ∈ v.1) ∧ (v.2 k = .no → k ∉ v.1)}
+  anti _ _ h _ hv := ⟨fun k hk => hv.1 k (hk.trans_le h), hv.2⟩
+
+/-- Whether a given answer arrives is settled by the next day, also for unanswered questions. -/
+theorem seen_settles (ω : ℕ → Fate) (o : Fate) :
+    Settles (seeing ω) Claim.holds (.seen o) (· + 1) ({k | ω k = .yes}, ω) where
+  live n := ⟨fun _ _ => rfl, fun k => ⟨fun h => h, fun h h' => by
+    have h' : ω k = .yes := h'
+    exact absurd (h.symm.trans h') (by decide)⟩⟩
+  late n := n.lt_succ_self
+  settled n v hv := by
+    have : Claim.seen o n ∈ Claim.holds v ↔
+        Claim.seen o n ∈ Claim.holds ({k | ω k = .yes}, ω) := by
+      change v.2 n = o ↔ ω n = o
+      rw [hv.1 n n.lt_succ_self]
+    by_cases h : Claim.seen o n ∈ Claim.holds v
+    · simp [truth, pays, h, this.mp h]
+    · have h' : Claim.seen o n ∉ Claim.holds ({k | ω k = .yes}, ω) := fun h' => h (this.mpr h')
+      simp [truth, pays, h, h']
+
+/-- **Two strong reasoners who watch each other agree on what will be seen.** Take the claims "by
+tomorrow the answer to today's question is yes", or no, or has not come. The squared price
+differences have a finite total, for every share of unanswered questions. The two traders who
+force this are honest by `bettor_honest`. -/
+theorem seen_agreement (ω : ℕ → Fate) (o : Fate) {P : Market (Claim ⊕ Claim) ℚ} (u : Unit01 P)
+    (r : Watched (seeing ω) Claim.holds (.seen o) (· + 1) ({k | ω k = .yes}, ω)
+      (s := fun _ => .const 1) (fun _ => Nat.zero_le _) P) :
+    ∃ B, ∀ N, ∑ n ∈ range N, gap P (.seen o) n ^ 2 ≤ B :=
+  prompt_agreement (seen_settles ω o) u r
 
 end Rati.LogicalInduction.Gap
