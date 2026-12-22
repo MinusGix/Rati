@@ -9,7 +9,7 @@ Three words are used strictly here. **Proved** means checked in Lean. **Argued**
 1. **The area rests on four ideas**, listed below. Around 45 good theorems follow from them. Those theorems use 867 of the 2,910 declarations people wrote, before any simplification.
 2. **It answered a different question from the one it was started for.** The [vision page](../VISION.md) asks about patterns in a small physical world, copied approximately across space, and what makes one cutout natural and another gerrymandered. No file has space or distance in it, and none has approximate copies. The boundary of the computation is always handed over at the start.
 3. **The individual theorems are honest.** The area builds, there is no `sorry`, and all 415 Lean names cited in the docs exist. Comparing the pages with the statements, I found none that claims more than its theorem. What went wrong is direction, repetition and not knowing when to stop.
-4. **The best single result is that being able to forget makes the parts of a thing canonical.** It was buried under sensors, clocks and plants and needs none of them. I would build the new version around it.
+4. **The best single result is that being able to erase makes the parts of a thing canonical.** It was buried under sensors, clocks and plants and needs none of them. I would build the new version around it.
 
 ## The four ideas
 
@@ -40,7 +40,7 @@ The files never explain the difference in the last column. **In the first two ro
 
 The first two rows are now one theorem (`classified`). Suppose cuts are closed under complement and intersection, and under limits that only look at finitely many names. Then they are the unions of the blocks of one partition. I proved both existing classifications from it (`menu_cuts`, `word_cuts`).
 
-### 3. Being able to forget makes parts canonical
+### 3. Being able to erase makes parts canonical
 
 Here is how unnamed parts can clash. Take two bits that can only be flipped. "First bit, second bit" is a good way to cut the machine. So is "first bit, whether the two agree". Neither is better than the other, and no finer description contains both (`flips_fail`; originally `ControlTranslations`).
 
@@ -49,6 +49,10 @@ Now suppose that any two states can be *merged*: something you can do sends both
 > `interchange_of_merging`: take any set of available changes that includes doing nothing and is closed under doing one after another. If any two states can be merged, any two splits are compatible.
 
 It needs no sensors, clocks, plants or finiteness, and Lean reports that it uses no axioms at all. The original is `central_of_synchronizing`.
+
+This still assumes a lot: by definition, a split lets *any* two changes be combined across it. The hub asked how much of that the proof uses. **Very little** (`interchange_of_erasing`). Take one way of cutting the state. Suppose any two states can be merged by something you can do to either part alone, leaving the other part as it was. Then this cut is compatible with *every* operation that the available changes respect, and so with every other split. Only one of the two cuts needs this property.
+
+So the parts are canonical when each can be **erased separately**.
 
 **Why it holds.** Use one split to forget only the right half of the state. The other split must respect this operation too. So its account of the left half cannot depend on anything that was on the right.
 
@@ -154,13 +158,17 @@ My guess is that the area ends at 6,000 to 8,000 lines, down from 33,460. The do
 
 The new version needs few definitions: a set of states, a set of available changes, a view, and a split. That is enough for all four ideas.
 
-**The hard question: do parts stay canonical when the world is noisy and the splits are only approximate?**
+**The hard question: do parts stay canonical when the splits are only approximate?**
 
-*Argued, not yet in Lean.* In a finite noisy world, "merging" becomes "the two futures overlap". Suppose every two states can be brought to overlap, using changes that are available. Then exact splits still fit together. Repeated noise forgets the start in the limit, and the argument from idea 3 applies to the limit.
+In a noisy world, "merging" becomes "the two futures overlap". Let $k$ be the number of steps in which some available action, done to one part alone, makes any two states overlap substantially. Let $\varepsilon$ be how far a split is from exact at each step.
 
-*Open.* Let the splits fail by a small amount $\varepsilon$ at each step. Without forgetting, small errors can add up to anything, as `near_views_cancel` shows. With forgetting, old errors fade. My guess is that two approximate splits then agree up to about $\varepsilon$ divided by the rate of forgetting. That would give what the exact theory cannot: a criterion for a natural cutout that survives small mistakes.
+* **Exact splits** ($\varepsilon=0$, finite world). *Argued, not yet in Lean:* they still fit together. Repeating the erasure forgets that part in the limit, and the argument from idea 3 applies to the limit.
+* **Approximate splits.** *Guess:* two of them agree up to about $k\varepsilon$. Without erasure, small errors can add up to anything, as `near_views_cancel` shows.
+* **This would be the right scale.** Small $\varepsilon$ alone is not enough. The hub's example: two bits each flip with probability $p$ per step, so differences fade at rate $2p$. "First bit, second bit" is an exact cut. "First bit, whether they agree" is off by $2p(1-p)(1-2p)$ per step, which is as small as you like. Yet the two cuts disagree completely. The error is small, but not small compared with the rate.
 
-There is a tension in this that I like. **A canonical boundary wants a world that forgets. An agent with a lasting memory wants one that does not.** The interesting patterns would be those that have both. This may be where the link to zero-one laws belongs, but I have not looked at that yet.
+That would give what the exact theory cannot: a criterion for a natural cutout that survives small mistakes. **The parts of a thing are what can be erased separately, faster than they leak into each other.**
+
+This does not conflict with memory. What matters is that a part *can* be erased, not that it fades. An ordinary memory cell can be overwritten and still lasts until someone does. (An earlier version of this page said that canonical boundaries want a world that forgets. That confused the two.) A link to zero-one laws would have to come from elsewhere, and I have not looked at it yet.
 
 ## What I need from you
 

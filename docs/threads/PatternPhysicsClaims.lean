@@ -145,41 +145,45 @@ structure Split {S : Type*} (M : Set (S → S)) (d : S → S → S) : Prop where
   keeps : ∀ f ∈ M, ∀ x y, f (d x y) = d (f x) (f y)
   mix : ∀ f ∈ M, ∀ g ∈ M, (fun s => d (f s) (g s)) ∈ M
 
-/-- **Being able to forget makes the parts canonical.** No sensors, plants, clocks, finiteness. -/
+/-- **Being able to erase one part makes the parts canonical.** `e` cuts the state into two parts,
+and for any two states some available change merges them and can be done to either part alone.
+Then `e` is compatible with every operation `d` that all available changes respect. Nothing is
+assumed about combining other changes, and `d` need not be a split. -/
+theorem interchange_of_erasing {S : Type*} {M : Set (S → S)} {d e : S → S → S}
+    (keeps : ∀ f ∈ M, ∀ x y, f (d x y) = d (f x) (f y))
+    (diag : ∀ x, e x x = x) (rect : ∀ x y z w, e (e x y) (e z w) = e x w)
+    (erase : ∀ a a' b b', ∃ h : S → S, h a = h a' ∧ h b = h b' ∧
+      (fun s => e s (h s)) ∈ M ∧ (fun s => e (h s) s) ∈ M)
+    (x y z w : S) : d (e x y) (e z w) = e (d x z) (d y w) := by
+  have eL (a b c) : e (e a b) c = e a c := by
+    have := rect a b c c; rwa [diag] at this
+  have eR (a b c) : e a (e b c) = e a c := by
+    have := rect a a b c; rwa [diag] at this
+  -- changing only the second parts of the inputs changes only the second part of `d`
+  have left (a a' b b' t) (p : ∀ c, e a c = e a' c) (q : ∀ c, e b c = e b' c) :
+      e (d a b) t = e (d a' b') t := by
+    obtain ⟨h, ha, hb, k, -⟩ := erase a a' b b'
+    have k1 := keeps _ k a b; have k2 := keeps _ k a' b'
+    rw [← eL (d a b) (h (d a b)) t, k1, ha, hb, p, q, ← k2, eL]
+  have right (a a' b b' t) (p : ∀ c, e c a = e c a') (q : ∀ c, e c b = e c b') :
+      e t (d a b) = e t (d a' b') := by
+    obtain ⟨h, ha, hb, -, k⟩ := erase a a' b b'
+    have k1 := keeps _ k a b; have k2 := keeps _ k a' b'
+    rw [← eR t (h (d a b)) (d a b), k1, ha, hb, p, q, ← k2, eR]
+  rw [← diag (d (e x y) (e z w)),
+    left _ x _ z _ (eL x y) (eL z w), right _ y _ w _ (fun c => eR c x y) (fun c => eR c z w)]
+
+/-- The special case for two splits with full independent control. No sensors, plants, clocks or
+finiteness. -/
 theorem interchange_of_merging {S : Type*} {M : Set (S → S)} {d e : S → S → S}
     (hd : Split M d) (he : Split M e) (one : id ∈ M)
     (comp : ∀ f ∈ M, ∀ g ∈ M, g ∘ f ∈ M) (merge : ∀ x y, ∃ f ∈ M, f x = f y)
     (x y z w : S) : d (e x y) (e z w) = e (d x z) (d y w) := by
-  have eL (a b c) : e (e a b) c = e a c := by
-    have := he.rect a b c c; rwa [he.diag] at this
-  have eR (a b c) : e a (e b c) = e a c := by
-    have := he.rect a a b c; rwa [he.diag] at this
-  -- a pair of simultaneous merges
-  have two (a a' b b' : S) : ∃ h ∈ M, h a = h a' ∧ h b = h b' := by
-    obtain ⟨f, hf, p⟩ := merge a a'
-    obtain ⟨g, hg, q⟩ := merge (f b) (f b')
-    exact ⟨_, comp f hf g hg, congrArg g p, q⟩
-  -- changing only the second parts of the inputs changes only the second part of `d`
-  have left (a a' b b' t) (p : ∀ c, e a c = e a' c) (q : ∀ c, e b c = e b' c) :
-      e (d a b) t = e (d a' b') t := by
-    obtain ⟨h, hh, ha, hb⟩ := two a a' b b'
-    have k := hd.keeps _ (he.mix id one h hh)
-    have eq : e (d a b) (h (d a b)) = e (d a' b') (h (d a' b')) := by
-      have k1 := k a b; have k2 := k a' b'
-      simp only [id] at k1 k2
-      rw [k1, k2, ha, hb, p, q]
-    rw [← eL (d a b) (h (d a b)) t, eq, eL]
-  have right (a a' b b' t) (p : ∀ c, e c a = e c a') (q : ∀ c, e c b = e c b') :
-      e t (d a b) = e t (d a' b') := by
-    obtain ⟨h, hh, ha, hb⟩ := two a a' b b'
-    have k := hd.keeps _ (he.mix h hh id one)
-    have eq : e (h (d a b)) (d a b) = e (h (d a' b')) (d a' b') := by
-      have k1 := k a b; have k2 := k a' b'
-      simp only [id] at k1 k2
-      rw [k1, k2, ha, hb, p, q]
-    rw [← eR t (h (d a b)) (d a b), eq, eR]
-  rw [← he.diag (d (e x y) (e z w)),
-    left _ x _ z _ (eL x y) (eL z w), right _ y _ w _ (fun c => eR c x y) (fun c => eR c z w)]
+  refine interchange_of_erasing hd.keeps he.diag he.rect (fun a a' b b' => ?_) x y z w
+  obtain ⟨f, hf, p⟩ := merge a a'
+  obtain ⟨g, hg, q⟩ := merge (f b) (f b')
+  have m := comp f hf g hg
+  exact ⟨g ∘ f, congrArg g p, q, he.mix id one _ m, he.mix _ m id one⟩
 
 open Rati.Physics in
 /-- The strongest guarantees always have compatible splits: any one of them can be written over
