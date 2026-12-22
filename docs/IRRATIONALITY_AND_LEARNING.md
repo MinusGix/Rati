@@ -301,6 +301,7 @@ Rati/
 │   ├── PastValues.lean              # Past values as facts, honest evidence, steering
 │   ├── EndorsedChange.lean          # Rules for changing values, self-correction, drift, search
 │   ├── AimedSearch.lean             # All-stakes safeguards, blind and clean arguments
+│   ├── Conversation.lean            # Per-turn credit for a sound listener, probing, harm
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action

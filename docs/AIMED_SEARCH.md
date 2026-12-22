@@ -62,7 +62,7 @@ So there is a second definition, about the effect. An argument is **clean** if i
 | Sparing someone | excluded | allowed |
 | The agent can verify it | by its own design | only by predicting you |
 
-They can be combined. The agent chooses *what to say* blindly. Knowledge of a weakness may then only *remove* options that would not be clean. A choice of what to remove can itself be used to steer, so removals need the same scrutiny as claims. I have not proved anything about the combination.
+They can be combined. The agent chooses *what to say* blindly. Knowledge of a weakness may then only *remove* options that would not be clean. A choice of what to remove can itself be used to steer, so removals need the same scrutiny as claims. [The page on conversation](CONVERSATION.md#5-what-the-sound-forecast-ignores) proves a version for credit.
 
 ## 5. Removing the reward
 
@@ -94,4 +94,4 @@ Everything here compares us with someone who lacks the weakness, and this compar
 
 **Actions besides arguments.** I have written about things said. Changing someone's surroundings, friends or sleep can create a weakness that was not there. Then the *weakness* depends on the agent, and comparing with a rested version of us must mean rested as we would have been.
 
-Conversation is the case to formalize next. It is the ordinary way an agent will affect us, and the definitions above do not yet handle it.
+[Talking with someone who knows your weak points](CONVERSATION.md) takes up conversation. It keeps the reply whole and changes how the agent forecasts our response.

@@ -33,6 +33,7 @@ import Rati.Irrationality.Ownership
 import Rati.Irrationality.PastValues
 import Rati.Irrationality.EndorsedChange
 import Rati.Irrationality.AimedSearch
+import Rati.Irrationality.Conversation
 import Rati.Irrationality.ReflectiveHierarchy
 import Rati.Irrationality.AsymmetricAgency
 import Rati.Irrationality.RestoringDrift
