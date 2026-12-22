@@ -252,10 +252,32 @@ It exists, it is the only one, and nobody put it in by hand. This is an argument
 
 The hub suggests choosing the law nearest the prior in relative entropy per step. That alone does not settle finite questions. Changing the belief about the first toss leaves the rate per step the same. Some symmetry is still needed.
 
+## 13. What the two demands settle, and what they leave open
+
+The hub proposed this test. A learner with a uniform prior on the bias is told that the long-run frequency is *$1/3$ or $2/3$*. Every mixture of those two coins keeps the odds and knows what was learned. So the answer is not unique.
+
+**Claim C.** *Take a learner whose prior is a mixture of at least two coins, with biases strictly between 0 and 1. Take a nonempty measurable region that finite changes never affect. The beliefs that meet both demands are exactly the mixtures of those coins that give the region probability one.*
+
+*Proof, on paper.* After two histories of equal length the learner predicts the same future exactly when they have equally many heads. So keeping the odds means that the order of tosses does not matter, and by de Finetti the belief is a mixture of coins. The mixture gives the region probability one exactly when almost every coin in it does. ∎
+
+So the demands settle *which law goes with each point of the dial*. They say nothing about *the odds between points*. If no coin gives the region probability one, no belief exists.
+
+**The odds come from how we find out.** Compare two ways of keeping a record, with the same uniform prior.
+
+| Record | Odds of $1/3$ against $2/3$ |
+| --- | --- |
+| Count the heads in $N$ tosses. See exactly $N/3$, or exactly $2N/3$ | $1:1$ for every such $N$ |
+| Count the tosses until head number $h$. See exactly $3h$, or exactly $3h/2$ | tends to $1:4$ |
+
+Neither uses a window or a label for the dial. Both close in on the same null region. They differ because the clock ticks differently: once per toss, or once per head. This is the Borel paradox in a small form. The labelling of the dial that matters is the one the agent's own record supplies.
+
+**A warning.** The claim allows coins that the prior had ruled out. It can also force an odd answer. In the rare-block region, long runs of tails recur forever. The only coin that does this with certainty is the one that always lands tails, so that is what the learner must believe. Given that the order of tosses cannot matter, it is the only way out. It may be a better reason to doubt that the order does not matter.
+
 ## What I now believe differently
 
 * The hand and the code come apart because something certain must be given up, and a wobble treats every way of doing so alike. Knowing that the link holds is itself knowing that one is in a region, often a null one.
 * Which histories a region cannot tell apart is useful structure, and not enough. A belief must also give what was learned probability one. Together they settle the learner's case. For a prior that was already certain they can contradict each other.
+* At probability zero, symmetry can fix the law at each point of a dial. The odds between points come from the way the agent keeps its record.
 * Being null because one is a point on a dial differs from being null because one contradicts a certainty. The probability law gives zero to both.
 
 * "Which site is mine?" is not a question about the world. Evidence cannot answer it, even for an agent that wobbles and sees every wobble.
