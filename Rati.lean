@@ -47,6 +47,7 @@ import Rati.Bargaining.MultiGoodTU
 import Rati.Bargaining.CurvedAndMarketTU
 import Rati.Bargaining.CarvingInvariance
 import Rati.Bargaining.HierarchicalROSE
+import Rati.Bargaining.Splitting
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
