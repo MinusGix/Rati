@@ -9,7 +9,7 @@ There are two aims, and they need each other.
 
 The method is to build small worlds out of ordinary stuff: places, contents and a law. Then every question about bets, copies or predictions is a question about what happens in the world.
 
-This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), five short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
+This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), six short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
 
 ## Two points of view
 
@@ -133,13 +133,37 @@ The price is that "had it been different" is back, and with it the question of w
 
 For the twins, the note is a record of the wiring at every later time (`note_records`), and what the twins do is not (`play_does_not`).
 
+## Learning what moves with me
+
+I meet someone. We compare our answers to some old questions, and they agree. Now we both face a new question: help the other, at a cost, or not. Should I help those who pass the test?
+
+They may be a **copy**: whatever wrote my rule wrote theirs too, so changing my answer changes theirs. Or they may be a **stranger** who has agreed with me so far. A stranger's answer stays what it is.
+
+> **Proved.** One difference shows there was no shared author (`difference_refutes`, for exact copies). No amount of agreement shows that there was one, even on every question there is (`agreement_never_proves`).
+
+So behavior alone is never a record of who moves with me. Something has to be assumed about coincidences. Given that, the question has an exact answer. Let being helped be worth $v$ and helping cost $g$. Rough copies pass the test with some probability, and *slip* on the new question, doing the opposite of my rule, with probability $s$.
+
+> **Proved** (`trust_iff`). Helping everyone who passes is best exactly when
+>
+> $$g\cdot(\text{copies who pass}+\text{strangers who pass})\ \le\ v\,(1-2s)\cdot(\text{copies who pass}).$$
+
+This judges the rule from outside, by its average result. It never asks what I should believe on seeing the test. What it says:
+
+* **Odd agreement is worth more.** Only the strangers who pass count against trust. If strangers answer by tossing coins, each question halves them (`chance_coins`). In a Prisoner's Dilemma where copies are one pair in a thousand, ten questions are enough (`trust_twins`). Agreeing on things everyone agrees on shows nothing.
+* **There is a floor.** No test removes those who were written separately and came out the same (`chance_ge`). They act just as I do and still do not move with me.
+* **Copies need not be exact, but there is a limit.** They must follow my change more often than not, by enough: $v(1-2s)\ge g$. Below that, certainty that the other is a copy does not help (`too_rough`). In the Prisoner's Dilemma here ($v=2$, $g=1$), copies may slip up to a quarter of the time.
+
+**Being alike and moving together are different things.** Someone can pass every test and be a stranger. A poor likeness can still move with me often enough to matter. For decisions, only the second counts, and this gives a measure of it.
+
+I cannot test for copies by varying my own behavior with a private coin. That shows what follows the coin. What moves with my rule is what follows its *author*, and I am not the author. *Argued, not in Lean.*
+
 ## What comes next
 
 **1. Put the bookmaker in the world.** Above, the set of deals that can happen is given. It should follow from the law: who can reach whom, what they see, and when. Then "you would never be exploited in practice" becomes a statement about distance and time.
 
-**2. The hard question: when can something inside learn what moves with it?** Its own behavior may not be enough. Then it needs a trace of the wiring. Any difference between two laws can be written as one more bit of state, so the question is always the same: does that bit touch anything besides what *would* have happened? If it does, a record is possible. If it does not, looking cannot help. Then only assumptions about which worlds are likely, or reasoning about one's own code, could decide. The first goal is one world of each kind.
+**2. Where do the assumptions come from?** Learning about copies starts from some weight on "this is a copy" and some idea of what strangers do. Both are given from outside so far. *Guess:* the cost of copies should say something about the first.
 
-**3. Rough copies.** Real copies are never exact. The audit suggests what a part is: something you can overwrite while leaving the rest alone, faster than the rest leaks in. *Guess:* this gives boundaries that agree well enough for decisions, even if they do not agree exactly.
+**3. Imitators that adapt.** Above, strangers are drawn without regard to who I am. An imitator studies me first. The question is what I could show that is easy for a copy and hard for everyone else.
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 
@@ -164,4 +188,5 @@ lake build Rati.Patterns
 | [Tickets](../Rati/Patterns/Tickets.lean) | Bets settled by physics |
 | [Book](../Rati/Patterns/Book.lean) | Dutch books that can happen |
 | [Record](../Rati/Patterns/Record.lean) | Records, observations, and what copies cost |
+| [Copies](../Rati/Patterns/Copies.lean) | When to trust a likeness |
 | [Story](../Rati/Patterns/Story.lean) | Assumed and installed predictors, contradictions |
