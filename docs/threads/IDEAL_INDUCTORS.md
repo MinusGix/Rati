@@ -9,6 +9,10 @@ we make winning harder for traders, the ideal exists but contains only markets t
 almost everything. For *random* outcomes the ideal space does exist, and it is the space of all
 honest forecasters at once.
 
+**What replaces it.** There is no strongest reasoner, but there are things every strong enough
+reasoner must satisfy. Two of them are now exact: how cheap insurance may get, and when two
+reasoners who watch each other must agree.
+
 ## One example first: the silent alarm
 
 An alarm may ring on one day, or never. Each morning the market prices the claim "it rings
@@ -86,6 +90,62 @@ advance. Every actual sequence has some rate, which is why the space has no poin
 
 The beginning of the market is free: its first N days can be replaced by any prices, for any N.
 
+## What every strong enough market must satisfy
+
+Call a property **forced** if some countable family of continuous traders can only be resisted by
+markets that have it. Countably many forced properties are forced together, and they never
+contradict each other. Yet if uncertainty never becomes finite, every single market lacks one of
+them. So the forced properties describe the paper's space without naming any point of it.
+
+### How cheap may insurance get?
+
+The criterion says "never price a live possibility too low" and does not say how low. On the alarm
+the answer is exact.
+
+**Theorem.** Name a schedule f(n) in advance. "From some day on, the price is at least f(n)" is
+forced exactly when f has a finite total.
+
+So f(n) = 1/n² is forced as a lower bound, and so is 1/n^1.01. The schedule 1/n is not. Insurance
+must cost more than every affordable schedule, and nothing more can be demanded. Universal priors
+have a similar property: they stay above every computable schedule with a finite total, up to a
+constant factor. The class of traders decides which schedules count as "named in advance".
+
+### When must two reasoners agree?
+
+Put two markets side by side on the same claims, and let traders read both sets of prices.
+
+*Example.* One market says 1/3 that there is life on some planet nobody will ever visit. The other
+says 2/3. If a single trader can work in both, it buys at 1/3 and sells at 2/3 and gains every day,
+whatever the truth is. If every trader works in only one of them, nobody gains anything, and the
+two can go on forever.
+
+| | Claim settles by the next day | Claim settles some day | Claim never settles |
+|---|---|---|---|
+| **A trader works in both markets** | agree, finite total | agree, finite total | agree, finite total |
+| **Each trader works in one, and sees both** | agree, finite total | agree | may differ forever |
+
+"Finite total" means that the squared price differences have a finite sum. "Agree" means that the
+prices differ by any fixed amount on only finitely many days.
+
+**Who does the work in the second row?** Two traders, one in each market. Each bets toward the
+other market's price. Their two growth factors multiply to more than 1 whatever the answer is, so
+if the markets keep differing, one of the two traders becomes unboundedly rich. Neither trader
+knows anything in advance: an answer is used only after it is out.
+
+**Slow answers.** Money in open bets is not free for the next bet, so a trader has to wait. The
+trick is to stake only a share of the free money, and only when the prices really differ. Every
+bet returns some day, so the money is free again when a later difference comes. Agreement
+survives any delay. My proof loses the finite total here, and I do not know whether it must.
+
+**A warning about "forced".** For one fixed truth, some trader simply knows the answers. It forces
+the prices to be right *before* a prompt claim settles, and then agreement is trivial. That is why
+the theorems are stated for two explicit traders who know nothing in advance.
+
+**What this suggests, as a reading and not a result.** Watching each other makes two reasoners
+agree where the world answers. Where it never does, agreement needs somebody who can hold both
+sides of a deal at once. For a human and an AI, values and untested claims are in that last
+column. So the useful question may be what could play the part of that trader.
+
 ## The ideal space for random outcomes
 
 Now leave the *outcomes* open too. A **history** is a sequence of rounds. A price in [0,1] is
@@ -159,6 +219,13 @@ search was short, so treat that as weak evidence of novelty.
   (`no_market_iff`, `resists_all_iff`), that the paper's setting is always the first case
   (`neverFinite_of_finite_facts`), the truth-quoting market (`truth_resists`), the free
   beginning (`resisted_from_any_start`) and the thin set (`cheap_resisted`).
+* In Rati, [Forced.lean](../../Rati/LogicalInduction/Forced.lean): forced properties hold together
+  (`forcedBy` and its instances), each market lacks one (`avoids_forced`), the price of insurance
+  (`insurance_iff`), and what typical price sequences do (`typical_dear`).
+* In Rati, [ForcedAgreement.lean](../../Rati/LogicalInduction/ForcedAgreement.lean): the table on
+  agreement (`arbitrage_forced`, `prompt_agreement`, `late_agreement`, `agreement_forced`,
+  `never_settled`, `disagreement_allowed`), the traders' ignorance (`bettor_honest`), and the
+  warning (`foreknowledge`).
 * In LocaleLean, branch `claude/ideal-inductors`, folder `LocaleLean/Game`: Theorem A
   (`ideal_eq_iSup_ran`), the slices (`fix_forecaster`, `fix_answers`, `unsure_ne_bot`,
   `unsure_no_points`), the points (`point_iff`) and Theorem B (`disagree_rich`). Rati does not
@@ -166,7 +233,6 @@ search was short, so treat that as weak evidence of novelty.
 
 **Argued, not checked in Lean**
 
-* Typical price sequences exceed each level below 1 infinitely often.
 * For the paper's rule, take any Borel set of markets. Either one continuous trader exploits all
   of it, or there is a method that turns every continuous trader into a market in that set
   resisting it. This follows by treating trader and market as players in an infinite game and
@@ -175,8 +241,28 @@ search was short, so treat that as weak evidence of novelty.
 
 **Guessed**
 
-* Theorem A for claims that settle late. The dichotomy above does cover late claims.
+* The ideal space of random outcomes, for claims that settle late.
 * That the known results on extra price reports for random coins carry over to the ideal space.
+
+## Open problems we are tracking
+
+Each has a statement sharp enough to try in Lean.
+
+1. **Does waiting cost the finite total?** Find markets that resist every honest trader working in
+   one market, on claims that all settle, where the squared differences have an infinite total. Or
+   show that there are none. *Not started.*
+2. **How little trade is enough?** Arbitrage by one trader forces agreement on everything. Suppose
+   that trader may move only a limited amount, or only on some claims. Which agreement is left on
+   claims that never settle? This is the question closest to the main aim. *Not started.*
+3. **Insurance beyond the alarm.** `insurance_iff` treats one alarm. State and prove it for any
+   sequence of exclusive claims, and then for claims that are not exclusive. *Not started.*
+4. **The game.** For any Borel set of markets, one trader exploits all of it, or a method finds a
+   resisting market inside it. Mathlib seems to lack Borel determinacy, so start with closed sets
+   or look for a direct proof. *Argued, not in Lean.*
+5. **Random outcomes with late answers.** The purse in `ForcedAgreement.lean` handles late money
+   for two traders. Can it carry Theorem A to late claims? *Not started.*
+6. **Swings and deadlines.** Write down in Lean that the number of future large swings and a
+   deadline can each be computed from the other. *Argued, not in Lean.*
 
 ## What I now believe differently
 
@@ -188,3 +274,7 @@ search was short, so treat that as weak evidence of novelty.
   more. One choice leaves nothing and the other leaves near-omniscience.
 * I expected the paper's own space to be about typical markets. It avoids them.
 * An ideal space needs randomness in the outcomes. Ignorance about fixed facts does not supply it.
+* I expected that watching each other might be enough for agreement everywhere. It is enough only
+  where answers arrive, however late.
+* I expected "how open-minded?" to have no answer inside the criterion. For exclusive claims it has
+  an exact one, once we say which schedules can be named in advance.
