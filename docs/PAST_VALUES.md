@@ -55,7 +55,7 @@ Two limits:
 * **It removes the reward and not the effect.** The agent is indifferent to changing us and may do so by accident.
 * **It gives no credit for honest help.** Telling us that the food is poisoned also works by changing our choice.
 
-The second limit is the real question about influence. The two cases need to come apart.
+The second limit is the real question about influence. The two cases need to come apart, and Section 7 says where to look.
 
 ## 5. Will this freeze us in place?
 
@@ -82,11 +82,6 @@ Under the first rule, a conclusion the agent produced by grooming us is weak evi
 
 **Who wins?** If we have changed for good reasons, serving our past and respecting our present conflict. My suggestion is to divide the roles. Past values decide what the agent *aims for*. Present people [settle what is theirs](OWNERSHIP.md), and the agent earns nothing by talking them out of it.
 
-## 7. Telling a warning from a manipulation
+## 7. Changing on our own terms
 
-The next thing to formalize is Section 4's missing distinction. A candidate test is **disclosure**. Tell the person what the agent is doing and why, and see whether the influence still works.
-
-* "The food is poisoned, and I am telling you so that you won't eat it" survives being explained.
-* Flattery, invented urgency and grooming mostly do not.
-
-This has the same form as the respect test, with disclosure in place of our choice. The influence should give the same result whether or not it is announced first. It would let honest warnings earn credit again. It is only a candidate. A person can be too tired to resist a trick that is explained to them, and some welcome influences, such as a good film, work less well when explained.
+Section 4 left honest help without credit, and Section 5 left open which changes count as growth. Both ask how the earlier people wanted to be changed. [Letting people change on their own terms](ENDORSED_CHANGE.md) makes that rule part of the target. The motive to steer then shrinks to the changes that they would not endorse, and the agent gains by undoing its own unwelcome influence.
