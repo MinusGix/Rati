@@ -7,6 +7,7 @@ module
 public import Rati.Patterns.Copies
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -144,52 +145,112 @@ theorem frozen (look : Q → Bool → O) (s : O → A) (r : Q → A) {y z : Q} (
 /-! ## Many real questions -/
 
 open Classical in
-/-- How often an imitator can expect to fool me in `k` more rounds. In each round the real question
-is drawn evenly and afresh. One failed test ends all dealings. The imitator chooses its answers
-knowing every real question of the past. -/
-noncomputable def lifetime [Fintype Q] (r : Q → A) (s : List Q → Q → A) : ℕ → List Q → ℚ
+/-- How often an imitator can expect to fool me in `k` more rounds. In each round, `law past z v` is
+the chance that `z` is the real question and the sign `v` reaches the imitator. It may depend on
+everything that happened before, and the imitator knows all of that. One failed test ends all
+dealings. -/
+noncomputable def lifetime [Fintype Q] [Fintype V] (law : List (Q × V) → Q → V → ℚ) (r : Q → A)
+    (s : List (Q × V) → V → Q → A) : ℕ → List (Q × V) → ℚ
   | 0, _ => 0
-  | k + 1, past => (∑ z, ((if Fooled r (s past) z then 1 else 0) +
-      if ∀ q, q ≠ z → s past q = r q then lifetime r s k (z :: past) else 0)) / Fintype.card Q
+  | k + 1, past => ∑ v, ∑ z, law past z v * ((if Fooled r (s past v) z then 1 else 0) +
+      if ∀ q, q ≠ z → s past v q = r q then lifetime law r s k ((z, v) :: past) else 0)
 
-/-- **Over any number of rounds, no imitator can expect to fool me more than `1 / (n - 1)` times**,
-where `n` is the number of questions in each round. I need not notice when I am fooled. -/
-theorem lifetime_le [Fintype Q] (many : 1 < Fintype.card Q) (r : Q → A) (s : List Q → Q → A)
-    (k : ℕ) (past : List Q) : lifetime r s k past ≤ 1 / (Fintype.card Q - 1) := by
+/-- **If no sign ever makes any question real with probability above `c`, then no imitator can
+expect to fool me more than `c / (1 - c)` times, over any number of rounds.** What counts is the
+clearest sign that could appear, not how clear signs are on average. -/
+theorem lifetime_le [Fintype Q] [Fintype V] {law : List (Q × V) → Q → V → ℚ}
+    (nonneg : ∀ past z v, 0 ≤ law past z v) (total : ∀ past, ∑ v, ∑ z, law past z v = 1)
+    {c : ℚ} (c0 : 0 ≤ c) (c1 : c < 1)
+    (faint : ∀ past z v, law past z v ≤ c * ∑ y, law past y v)
+    (r : Q → A) (s : List (Q × V) → V → Q → A) (k : ℕ) (past : List (Q × V)) :
+    lifetime law r s k past ≤ c / (1 - c) := by
   classical
-  have n1 : (1 : ℚ) < Fintype.card Q := by exact_mod_cast many
-  have pos : (0 : ℚ) < Fintype.card Q - 1 := by linarith
-  have bound : (0 : ℚ) ≤ 1 / (Fintype.card Q - 1) := (div_pos one_pos pos).le
+  have pos : 0 < 1 - c := by linarith
+  have bound : 0 ≤ c / (1 - c) := div_nonneg c0 pos.le
+  have fix : c * (1 + c / (1 - c)) = c / (1 - c) := by field_simp; ring
   induction k generalizing past with
   | zero => exact bound
   | succ k ih =>
-    rw [lifetime, div_le_iff₀ (by linarith)]
-    by_cases good : ∀ q, s past q = r q
+    suffices h : ∀ v, (∑ z, law past z v * ((if Fooled r (s past v) z then 1 else 0) +
+        if ∀ q, q ≠ z → s past v q = r q then lifetime law r s k ((z, v) :: past) else 0)) ≤
+        (∑ z, law past z v) * (c / (1 - c)) by
+      rw [lifetime]
+      refine (sum_le_sum fun v _ => h v).trans ?_
+      rw [← sum_mul, total, one_mul]
+    intro v
+    by_cases good : ∀ q, s past v q = r q
     · -- it behaves in this round
-      have never (z) : ¬ Fooled r (s past) z := fun h => h.1 (good z)
-      calc _ ≤ ∑ _z : Q, (1 : ℚ) / (Fintype.card Q - 1) := sum_le_sum fun z _ => by
-            simp only [never z, ite_false, zero_add, good, implies_true, ite_true]
-            exact ih _
-        _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul, mul_comm]
+      have never (z) : ¬ Fooled r (s past v) z := fun h => h.1 (good z)
+      rw [sum_mul]
+      refine sum_le_sum fun z _ => mul_le_mul_of_nonneg_left ?_ (nonneg past z v)
+      simp only [never z, ite_false, zero_add, good, implies_true, ite_true]
+      exact ih _
     · -- it deviates somewhere, so it survives only if that was the real question
       push Not at good
       obtain ⟨d, hd⟩ := good
-      have only (z) (ne : z ≠ d) : ¬ ∀ q, q ≠ z → s past q = r q := fun h => hd (h d ne.symm)
+      have only (z) (ne : z ≠ d) : ¬ ∀ q, q ≠ z → s past v q = r q := fun h => hd (h d ne.symm)
       rw [sum_eq_single d]
-      · have one : (if Fooled r (s past) d then (1 : ℚ) else 0) ≤ 1 := by split_ifs <;> norm_num
-        have rest : (if ∀ q, q ≠ d → s past q = r q then lifetime r s k (d :: past) else 0) ≤
-            1 / (Fintype.card Q - 1) := by
+      · have one : (if Fooled r (s past v) d then (1 : ℚ) else 0) ≤ 1 := by split_ifs <;> norm_num
+        have rest : (if ∀ q, q ≠ d → s past v q = r q then
+            lifetime law r s k ((d, v) :: past) else 0) ≤ c / (1 - c) := by
           split_ifs
           exacts [ih _, bound]
-        have e : (1 : ℚ) / (Fintype.card Q - 1) * Fintype.card Q =
-            1 + 1 / (Fintype.card Q - 1) := by
-          field_simp
-          ring
-        linarith
+        calc _ ≤ law past d v * (1 + c / (1 - c)) :=
+              mul_le_mul_of_nonneg_left (add_le_add one rest) (nonneg past d v)
+          _ ≤ (c * ∑ y, law past y v) * (1 + c / (1 - c)) :=
+              mul_le_mul_of_nonneg_right (faint past d v) (by linarith)
+          _ = (∑ y, law past y v) * (c * (1 + c / (1 - c))) := by ring
+          _ = _ := by rw [fix]
       · intro z _ ne
-        have f : ¬ Fooled r (s past) z := fun h => only z ne h.2
-        rw [ite_eq_right f, ite_eq_right (only z ne), add_zero]
+        have f : ¬ Fooled r (s past v) z := fun h => only z ne h.2
+        rw [ite_eq_right f, ite_eq_right (only z ne), add_zero, mul_zero]
       · simp
+
+/-- When nothing reaches the imitator and the real question is drawn evenly from `n`, the bound is
+`1 / (n - 1)`. -/
+theorem lifetime_even [Fintype Q] (many : 1 < Fintype.card Q) (r : Q → A)
+    (s : List (Q × Unit) → Unit → Q → A) (k : ℕ) (past : List (Q × Unit)) :
+    lifetime (fun _ _ _ => 1 / Fintype.card Q) r s k past ≤ 1 / (Fintype.card Q - 1) := by
+  have n1 : (1 : ℚ) < Fintype.card Q := by exact_mod_cast many
+  have n0 : (Fintype.card Q : ℚ) ≠ 0 := by linarith
+  have m0 : (Fintype.card Q : ℚ) - 1 ≠ 0 := by linarith
+  have e : (1 : ℚ) / Fintype.card Q / (1 - 1 / Fintype.card Q) = 1 / (Fintype.card Q - 1) := by
+    field_simp
+  rw [← e]
+  refine lifetime_le (fun _ _ _ => by positivity) (fun _ => ?_) (by positivity)
+    ((div_lt_one (by linarith)).mpr n1) (fun _ _ _ => le_of_eq ?_) r s k past
+  · simp [n0]
+  · simp [n0]
+
+/-- **A clear sign breaks this, however rare it is.** Suppose that with probability `e` the sign
+names the real question, and otherwise there is none. An imitator that waits for the sign is never
+caught, and expects to fool me `k * e` times in `k` rounds. -/
+theorem clear_sign [Fintype Q] [DecidableEq Q] [Nonempty Q] [Nontrivial A] (e : ℚ) (r : Q → A) :
+    ∃ s : List (Q × Option Q) → Option Q → Q → A, ∀ k past,
+      lifetime (fun _ z v => match v with
+        | none => (1 - e) / Fintype.card Q
+        | some y => if y = z then e / Fintype.card Q else 0) r s k past = k * e := by
+  classical
+  choose other differs using fun a : A => exists_ne a
+  let s : List (Q × Option Q) → Option Q → Q → A :=
+    fun _ v q => if v = some q then other (r q) else r q
+  have n0 : (Fintype.card Q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  refine ⟨s, fun k => ?_⟩
+  induction k with
+  | zero => intro past; simp [lifetime]
+  | succ k ih =>
+    intro past
+    have quiet (z) : ¬ Fooled r (s past none) z := fun h => h.1 (by simp [s])
+    have calm (z) : ∀ q, q ≠ z → s past none q = r q := fun q _ => by simp [s]
+    have safe (z) : ∀ q, q ≠ z → s past (some z) q = r q := fun q ne => by simp [s, ne.symm]
+    have hit (z) : Fooled r (s past (some z)) z := ⟨by simp [s, differs], safe z⟩
+    rw [lifetime, Fintype.sum_option]
+    simp only [quiet, ite_false, zero_add, ite_eq_left (calm _), ih, ite_mul, zero_mul,
+      sum_ite_eq, mem_univ, ite_true, ite_eq_left (hit _), ite_eq_left (safe _), sum_const,
+      card_univ, nsmul_eq_mul]
+    push_cast
+    field_simp
+    ring
 
 /-! ## Dealing with someone unknown -/
 

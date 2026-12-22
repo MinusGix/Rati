@@ -189,11 +189,19 @@ If nothing leaks and $v\ge g$, I lose at most $v/n$ on average, *whoever they ar
 
 ### A whole lifetime of real questions
 
-There may be many rounds, each with its own real question among $n$, drawn afresh. Suppose one failed test ends all dealings for good.
+There may be many rounds, each with its own real question among $n$. Suppose one failed test ends all dealings for good.
 
-> **Proved** (`lifetime_le`). Over **any** number of rounds, no imitator can expect to fool me more than $1/(n-1)$ times.
+> **Proved** (`lifetime_even`). If nothing leaks and the real question is drawn evenly each time, no imitator can expect to fool me more than $1/(n-1)$ times over **any** number of rounds.
 
-This holds even if I never notice being fooled, and even if the imitator learns every past real question. Each attempt probably ends the game, so an imitator has little to gain however long it waits. It assumes that nothing leaks, and that "for good" means it: the same one must not come back under another name. The hub thread suggested this extension.
+Each attempt probably ends the game, so there is little to gain however long the imitator waits. This holds even if I never notice being fooled, and even if it learns every past real question. It assumes that "for good" means it: the same one must not come back under another name.
+
+Leaks change this, and what matters is not how much leaks on average.
+
+> **Proved** (`lifetime_le`). If no sign that could ever appear makes any question real with probability above $c$, the total is at most $c/(1-c)$, over any number of rounds.
+>
+> **Proved** (`clear_sign`). If a clear sign appears with probability $e$ in each round, an imitator that waits for it is never caught, and expects to fool me $k\cdot e$ times in $k$ rounds.
+
+**So over a lifetime the worst sign counts, not the average one.** Many faint hints do little harm. One clear sign in a thousand rounds defeats everything, because a patient imitator can wait for it. Differential privacy measures leaks by the worst case for a similar reason. The hub thread suggested both the extension to many rounds and this split.
 
 ### Acts that cannot wait
 
@@ -217,7 +225,7 @@ Choosing afterwards which case counts is an old idea. Cryptographers call it cut
 
 **2. Where do the assumptions come from?** Learning about copies starts from some weight on "this is a copy" and some idea of what strangers do. Both are given from outside so far. *Guess:* the cost of copies should say something about the first.
 
-**3. Leaks over a lifetime.** The bound for many rounds assumes that nothing leaks. With a small leak each round, an imitator can wait for a clear sign. How much can it gain?
+**3. Clear signs that cannot be avoided.** Some real decisions cannot be made to look like tests. What can be done about someone who may be waiting for one?
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 
