@@ -76,6 +76,12 @@ A rule sees the *present* world: the moves still open and the mark that is there
 
 If the third demand is dropped only in the world marked as made by that threat, the threat earns nothing and the rest can be kept (`marked_threat_earns_nothing`). In that world the rule hands the payment back. This shows that it is possible in one example. It is not yet a general rule for telling a threat from an honest commitment.
 
+**Small changes in wants.** The hub thread found that `fallback` jumps, with no binding at all. Let Ann be able to burn something of Bea's worth 2, and let burning be worth $e$ to Ann. If $e\le 0$ Ann gets 0. If $e$ is slightly positive, Ann gets $1+e/2$. So it can pay Ann to come to enjoy the damage a little, and no threat is ever made.
+
+This is not special to `fallback`, or to harm. *Not burning is selling*: the same world, with Bea's wants counted from another zero, is one where Ann holds a thing worth $e$ to Ann and 2 to Bea (`grudge_is_sale`). If Ann slightly dislikes the thing, both want it handed over and nobody pays. If Ann slightly likes it, it is a sale. So **any rule that yields to no blackmail and gives the holder a fixed part of the gain in every sale must jump**, however small the change in wants (`sharing_sales_jumps`).
+
+Two ways out remain, neither worked out. The holder's part of the gain could shrink to nothing as their own stake does. Or the rule could know where Bea started. The first keeps the jump away by giving up fixed shares. The second is needed anyway to tell a sale from extortion, because the moves and gains do not show it.
+
 **What was already in Rati.** [ContactTime](../../Rati/Bargaining/ContactTime.lean), [ExtensiveContact](../../Rati/Bargaining/ExtensiveContact.lean) and [TwoSidedCarried](../../Rati/Bargaining/TwoSidedCarried.lean) have two fixed players who make costly choices before they meet. There too, a rule that ignores the past fails, and one that sees past costs can succeed. [ProvenanceBond](../../Rati/Bargaining/ProvenanceBond.lean) treats a past that is seen only with some probability. The new part is that who the parties are can itself change by a move. The two have not been joined.
 
 ## Is there a baseline?
@@ -173,6 +179,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * [Splitting.lean](../../Rati/Bargaining/Splitting.lean): `one_cake`, `one_cake_error`, `factory_error`, `common_baseline`, `no_payments`, and the `baselineRule` results on waste, boundaries and the baseline.
 * [History.lean](../../Rati/Bargaining/History.lean): `add_memory`, `evenRule_sound`, `past_matters`, `embedded_factory`, `meeting_order_matters`.
 * [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
+* [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`.
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
@@ -185,7 +192,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 ## Next
 
-1. **Threat or honest commitment?** A builder who commits to a price and a blackmailer both bind themselves. A candidate test: compare with what the mover would have done had nobody been able to give in.
+1. **Threat or honest commitment?** Asking what the mover would have done had nobody been able to give in is *not* a good enough test. Someone who slightly enjoys the damage passes it, and someone who commits to a costly punishment only to deter theft fails it. A better candidate: ask where each would be if the other had never been there. Check also what changes if the victim can bind themselves first.
 2. **Agreements that people keep only if they want to**, as moves in the same world.
 3. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
 4. **Without payable utility**, for the geometric rationality milestone.
@@ -197,3 +204,4 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * I treated boundaries as one property. They are two, and only one of them is about the world.
 * I expected that once everything was inside the world, memory and fallback would both come out. The fallback did. The memory did not: it is a fact about the world whether the past left marks, and no rule can make up for missing ones.
 * I took "if all agree, just do it" for the mildest demand of all. With binding threats inside the world, it is what makes blackmail work.
+* I looked for the difference between a threat and a sale in the moves. In the simplest case the moves and gains are identical. The difference is where the other person started.

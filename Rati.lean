@@ -51,6 +51,7 @@ import Rati.Bargaining.Splitting
 import Rati.Bargaining.History
 import Rati.Bargaining.ROSESplitting
 import Rati.Bargaining.Worlds
+import Rati.Bargaining.SmallChanges
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples
