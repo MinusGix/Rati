@@ -113,8 +113,23 @@ The bound holds at every later time, so such a world has a fixed budget. Blank p
 This is close to known physics: Landauer's principle about the cost of erasing, and the idea that memories depend on the universe having started in a special state. What I find useful is what it says about our questions.
 
 * **Observers are not free.** An exact copy of an observation is a record in another place, so it uses up blanks. A finite reversible world limits how many copies there can be. *Not yet worked out:* what this does to counting in anthropics.
-* **A note cannot vouch for itself.** Trusting any note means assuming that the page was blank before. If every start is possible, so is a page that was always written on. A reasoner inside has to bring this assumption along. This is where the worry about false memories and Boltzmann brains enters.
+* **A note cannot vouch for itself.** Trusting any note means assuming something about the past, such as that the page was blank before. Whoever could write on it first can forge it. If every start is possible, so is a page that was always written on. A reasoner inside has to bring this assumption along. This is where the worry about false memories and Boltzmann brains enters.
 * **Erasing appears again.** In [the audit](threads/PATTERN_PHYSICS_AUDIT.md), being able to erase a part made it a part. Here it makes records possible.
+
+### A record can be a coincidence
+
+Two coins that happen to start out alike are records of each other in this sense. Nothing passed between them. So a record only *carries information*. To call it an **observation**, we also ask that the note **follows** the thing: had the thing alone been different, the note would have been different (`Observes`). The two halves are independent.
+
+| Case | Carries information? | Follows it? |
+|---|---|---|
+| Two coins that start out alike (`coincidence`) | Yes | No |
+| A reversible stamp on a page with unknown writing (`unknown_page`) | No | Yes |
+| Two notes with one author, each about the *other* (`common_cause`) | Yes | No |
+| Either of those notes, about the author | Yes | Yes |
+
+If the thing could have been different while all else was the same, every record of it is an observation (`Records.observes`). The limits above hold for all records, so they hold for observations.
+
+The price is that "had it been different" is back, and with it the question of who chooses the changes. It seems better to have that in sight.
 
 For the twins, the note is a record of the wiring at every later time (`note_records`), and what the twins do is not (`play_does_not`).
 
@@ -148,5 +163,5 @@ lake build Rati.Patterns
 | [World](../Rati/Patterns/World.lean) | Places, laws, changing a rule, the twins |
 | [Tickets](../Rati/Patterns/Tickets.lean) | Bets settled by physics |
 | [Book](../Rati/Patterns/Book.lean) | Dutch books that can happen |
-| [Record](../Rati/Patterns/Record.lean) | Records, and what copies cost |
+| [Record](../Rati/Patterns/Record.lean) | Records, observations, and what copies cost |
 | [Story](../Rati/Patterns/Story.lean) | Assumed and installed predictors, contradictions |

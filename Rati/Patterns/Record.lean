@@ -11,8 +11,9 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # Records
 
-When does one thing in the world count as a record of another? The definition needs no reader. It
-does need a set of possible starts, and that turns out to be the important part.
+When does one thing in the world carry information about another? The definition needs no reader. It
+does need a set of possible starts, and that turns out to be the important part. A record can still
+be a coincidence, so an observation asks for more: the note must also follow the thing.
 -/
 
 @[expose] public section
@@ -167,6 +168,51 @@ theorem overwrite_records {p : P} {N : Finset P} (h : p ∉ N) :
   rcases Finset.mem_insert.mp hi with rfl | hi
   · simpa [overwrite, h] using e
   · simpa [overwrite, hi] using e
+
+/-! ## Observation is more than coincidence -/
+
+/-- The place `n` follows `p`: had `p` alone been different, `n` would have been different. -/
+def Follows (X : Set (P → C)) (after : (P → C) → P → C) (n p : P) : Prop :=
+  ∀ x ∈ X, ∀ c d, after (Function.update x p c) n = after (Function.update x p d) n → c = d
+
+/-- An observation carries information about `p`, and does so because it follows `p`. -/
+def Observes (X : Set (P → C)) (after : (P → C) → P → C) (n p : P) : Prop :=
+  Records X after (· n) (· p) ∧ Follows X after n p
+
+/-- If `p` could have been different while all else was the same, every record is an observation. -/
+theorem Records.observes {X : Set (P → C)} {after : (P → C) → P → C} {n p : P}
+    (vary : ∀ x ∈ X, ∀ c, Function.update x p c ∈ X) (h : Records X after (· n) (· p)) :
+    Observes X after n p :=
+  ⟨h, fun x hx c d e => by simpa using h _ (vary x hx c) _ (vary x hx d) e⟩
+
+/-- Two places that merely start out alike are records of each other, and neither follows the
+other. Nothing even has to happen. -/
+theorem coincidence [Nontrivial C] {p q : P} (ne : p ≠ q) :
+    Records {x : P → C | x p = x q} id (· q) (· p) ∧
+      ¬ Follows {x : P → C | x p = x q} id q p := by
+  refine ⟨fun x hx y hy e => hx.trans (e.trans hy.symm), fun h => ?_⟩
+  obtain ⟨a, b, ab⟩ := exists_pair_ne C
+  exact ab (h (fun _ => a) rfl a b (by simp [Function.update_of_ne ne.symm]))
+
+/-- The reverse also happens. A stamp on a page whose earlier contents are unknown follows the
+original and says nothing about it. -/
+theorem unknown_page {p q : P} (ne : p ≠ q) :
+    Follows Set.univ (stamp p {q}) q p ∧ ¬ Records Set.univ (stamp p {q}) (· q) (· p) := by
+  refine ⟨fun x _ c d e => ?_, fun h => ?_⟩
+  · simpa [stamp, Function.update_of_ne ne.symm] using e
+  · have := h (fun _ => false) trivial (fun _ => true) trivial (by simp [stamp])
+    exact Bool.false_ne_true this
+
+/-- A common cause. If `r` writes both `p` and `q`, then `q` tells us what `p` now says, but it is
+an observation of `r` alone. Changing `p` does nothing to `q`. -/
+theorem common_cause [Nontrivial C] {p q r : P} (rp : r ≠ p) (rq : r ≠ q) :
+    Records Set.univ (overwrite r {p, q}) (· q) (fun x : P → C => overwrite r {p, q} x p) ∧
+    Observes (Set.univ : Set (P → C)) (overwrite r {p, q}) q r ∧
+    ¬ Follows (Set.univ : Set (P → C)) (overwrite r {p, q}) q p := by
+  refine ⟨fun x _ y _ e => by simpa [overwrite] using e, Records.observes (fun _ _ _ => trivial)
+    (overwrite_records (by simp [rp, rq]) q (by simp)), fun h => ?_⟩
+  obtain ⟨a, b, ab⟩ := exists_pair_ne C
+  exact ab (h (fun _ => a) trivial a b (by simp [overwrite, Function.update_of_ne rp]))
 
 /-! ## The twins again -/
 
