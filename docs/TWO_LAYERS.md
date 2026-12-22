@@ -70,10 +70,10 @@ This also answers a question from the start of this work. We asked for structure
 
 **Mistakes about the result.** I have assumed that manipulation leads where the agent expects. If it misjudges how we will react, the outcome can be worse for both.
 
-**A cause that breaks both layers.** Both use the agent's idea of *our share*. If it is wrong about what we value, it can keep 95% of the wrong thing for us. That is the deepest shared assumption in these pages. Fixing the target [in the past](PAST_VALUES.md) keeps manipulation from changing it. It does not make the agent's estimate correct.
+**A cause that breaks both layers.** Both use the agent's idea of *our share*. If it is wrong about what we value, it can keep 95% of the wrong thing for us (Section 6). That is the deepest shared assumption in these pages. Fixing the target [in the past](PAST_VALUES.md) keeps manipulation from changing it. It does not make the agent's estimate correct.
 
 **The weight is an assumption.** Everything needs our side to carry most of the weight. A small $a$ is a claim that training mostly succeeded.
 
-## 6. What to formalize next
+## 6. When the picture of us is wrong
 
-**Keeping the wrong thing safe.** Suppose the agent's picture of our values is itself slightly off. How much of what we *actually* value do we keep, and does its search find the difference? In [an earlier result](ENDORSED_CHANGE.md#6-how-good-does-the-rule-have-to-be) a picture that is nowhere far wrong was safe, and one that is rarely wrong was not. A product of many separate goods might do better than a single score, because losing any one of them entirely is costly.
+The third gap has a page of its own. [Keeping the right things when the picture is wrong](WRONG_VALUES.md) shows that a product of many separate goods limits what wrong weights and broken measures can cost. Forgotten goods and things we hate need more.
