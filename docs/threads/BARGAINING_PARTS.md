@@ -68,6 +68,8 @@ A rule sees the *present* world: the moves still open and the mark that is there
 * If a split leaves no mark, some split pays at least 1/2, under *every* rule that meets the three demands (`unmarked_split_pays`). Security is no longer assumed. The mark may be anything, as long as it is the same for both possible owners. So it does not help to know that *some* record was destroyed. One must know *whose*.
 * If splits leave marks, one rule that reads them meets the demands, and having the option to split is worth exactly nothing (`marks_suffice`).
 
+**This assumes that marks are true.** `marks_suffice` covers only worlds whose marks say correctly who was one party (`Marked`). Suppose instead that an owner can split and write the false mark "we were always three". If either possible owner can do this, both end in the very same world, and `unmarked_split_pays` applies: one of them gains at least 1/2. So **no rule that meets the demands can make a perfect forgery worthless**. The help has to come from the world: marks that the party who gains from them could not have written. The same goes for a mark that says where Bea started. (The hub thread raised this. The pattern physics thread studies what a trustworthy record costs.)
+
 **Taking memory out and putting it back.** A rule with a memory in a world without records is the same thing as a rule without a memory in a world that keeps full records (`memory_is_marks`). With no records and no memory, exactly the rules that ignore the past are left (`blind_iff`). So nothing is lost by moving a memory between the rule and the world. What cannot be done is to have it in neither.
 
 **Teams.** No memory makes it irrelevant who teamed up first (`first_team_matters`). If the one with the cake is with Bea, Cal gets nothing, and the other way round.
@@ -162,7 +164,7 @@ The last rule is the first one here to lose nothing except neutrality about team
 
 ## What would show the cut is wrong
 
-* **Hidden history.** If a past split cannot be seen, the factory argument returns in full (`unmarked_split_pays`).
+* **Hidden or forged history.** If a past split cannot be seen, or a false mark can be written, the factory argument returns in full (`unmarked_split_pays`).
 * **No general way to tell a threat from an honest commitment.** Then the repair for binding threats stays a list of exceptions.
 * **Agreements that do not bind.** The rules here say what everybody ends up with. They do not check that people keep to it.
 * No counterpart of `common_baseline` when utility cannot be paid across. Garrabrant's setting is of that kind, so the bet needs one.
@@ -224,7 +226,8 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 1. **Without payable utility**, with the geometric rationality sequence. Does the sum of temptations have a counterpart when nothing can be paid? Which results here were really about money?
 2. **Who fixes the start?** Ask where each would be if the other had never been there. Then extend `fromStart` to trees of moves. (Asking what the mover would have done had nobody been able to give in is *not* good enough: someone who slightly enjoys the damage passes, and someone who commits to a costly punishment only to deter theft fails.) Check also what changes if the victim can bind themselves first.
 3. **Agreements that people keep only if they want to**, as moves in the same world.
-4. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
+4. **Marks that the one who gains cannot write.** Which worlds have them, and are they enough?
+5. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
 
 ## What I now believe differently
 
