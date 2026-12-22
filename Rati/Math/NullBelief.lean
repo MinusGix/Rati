@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+import Mathlib.MeasureTheory.Measure.Regular
+import Mathlib.Topology.Metrizable.Basic
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
 
 /-!
 # Keeping the odds inside a region of probability zero
@@ -17,6 +19,8 @@ For a prior with independent observations:
 
 * `belief_eq_of_sameTails`: if all cells that meet `Z` meet it alike, this fixes every answer.
 * `tail_belief`: if `Z` is untouched by any finite change, the belief is the prior.
+* `tail_belief_exploitable`: if such a `Z` is null, that belief sells a sure win inside `Z` for
+  almost nothing. So keeping the odds is not a safe rule for updating there.
 * `always_belief`: if `Z` says that a rule never fails, the prior is restricted to the histories
   that obey the rule.
 For every prior, `bayes_keepsOdds`: Bayes' rule keeps the odds.
@@ -252,5 +256,23 @@ theorem bayes_keepsOdds (μ : Measure (ℕ → α)) {Z : Set (ℕ → α)} (hZ :
     simp only [FunLike.coe_smul, Pi.smul_apply, Measure.restrict_apply (measurableSet_cell _),
       smul_eq_mul]
     rw [cell_inter Z u, cell_inter Z v, ← huv, mul_assoc, mul_assoc, this]
+
+/-- **Keeping the odds can mean not knowing what was learned.** Let `Z` be a null region that finite
+changes never affect, under a prior with independent observations. A belief that keeps the odds
+sells, at any price `ε > 0`, a ticket that is certain to pay inside `Z`. The ticket is an open set, so
+it pays after finitely many observations. -/
+theorem tail_belief_exploitable [TopologicalSpace α] [DiscreteTopology α] [BorelSpace α]
+    {μ ν : Measure (ℕ → α)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    {Z : Set (ℕ → α)} (hμ : Independent μ) (hne : Z.Nonempty)
+    (htail : ∀ {n : ℕ} (u v : Fin n → α), tails Z u = tails Z v) (hnull : μ Z = 0)
+    (h : KeepsOdds μ Z ν) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ U, Z ⊆ U ∧ IsOpen U ∧ ν U < ε := by
+  obtain rfl := (tail_belief hμ hne htail).mp h
+  have : Countable α := Finite.to_countable
+  have : SecondCountableTopology α := inferInstance
+  have : TopologicalSpace.PseudoMetrizableSpace α := inferInstance
+  have : BorelSpace (ℕ → α) := inferInstance
+  have : ν.WeaklyRegular := inferInstance
+  exact Z.exists_isOpen_lt_of_lt ε (by rwa [hnull])
 
 end Rati.Math.NullBelief

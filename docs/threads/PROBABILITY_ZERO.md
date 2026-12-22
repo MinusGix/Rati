@@ -1,6 +1,6 @@
 # What to believe about what you will never do
 
-**Status: the bet has been tested twice and failed twice, usefully.** The first version was false (section 8). The repaired version fails at Newcomb (section 9), and shows what kind of question the missing datum is. Section 10 answers why the hand and the code come apart, and section 11 proposes a rule for updating inside null regions. Claims A and B are proved on paper only. The two theorems of section 9 are in Lean. Section 6 separates what is proved on paper from what is argued and what is guessed.
+**Status: the bet has been tested twice and failed twice, usefully.** The first version was false (section 8). The repaired version fails at Newcomb (section 9), and shows what kind of question the missing datum is. Section 10 answers why the hand and the code come apart, and section 11 proposes a rule for updating inside null regions. **Section 12 shows that this rule fails for some of them**, and what has to be added. Claims A and B are proved on paper only. The two theorems of section 9 are in Lean. Section 6 separates what is proved on paper from what is argued and what is guessed.
 
 ## 1. The example
 
@@ -176,6 +176,8 @@ This softens section 9. Evidence still does not choose the site. But an agent th
 
 ## 11. A rule for null regions: keep the odds
 
+*The third row of the table below is a correct theorem and a bad way to update. See section 12.*
+
 Suppose the link has never failed, and never will. If slips have any fixed chance each day, this has probability zero. It is a null region: the days on which code and act agree, forever. LocaleLean studies the same region for two coins, as the diagonal of a pair of streams.
 
 What should we believe inside such a region? [LocaleLean shows](https://github.com/MinusGix/LocaleLean/blob/master/docs/CONDITIONING_AT_ZERO.md) that shrinking reports can give opposite answers. Here is a principle that needs no reports.
@@ -205,20 +207,56 @@ If the region cannot tell two histories apart, learning it is no reason to favou
 **Where it falls short.**
 
 1. **It needs a clock.** It compares histories of equal length. This is the extra datum here, and section 2 says there must be one. It seems a mild one for an agent that observes step by step.
-2. **It is silent for a learner.** With an unknown bias, different histories predict different futures. Learn that the long-run frequency is exactly $1/3$. The answer should be "a coin with bias $1/3$". The principle requires only that the order of tosses not matter, which leaves every mixture of coins. This is the case that matters most for learning.
+2. **Alone, it says too little to a learner.** Section 12 repairs this. With an unknown bias, different histories predict different futures. Learn that the long-run frequency is exactly $1/3$. The answer should be "a coin with bias $1/3$". The principle requires only that the order of tosses not matter, which leaves every mixture of coins. This is the case that matters most for learning.
 3. **The belief forgets the region.** In the last row the belief gives the region probability zero, although we have just learned it. LocaleLean proves that such a region carries no law at all. So the state of belief has to be a pair: *a law, and the region we are in*.
 4. **It ignores the sizes of null parts.** If a region has a rich part after heads and a single point after tails, it says nothing about the odds between them.
 5. The theorems use sets of streams. The pointless versions are not done.
 
 **What is known already.** [Doria](https://proceedings.mlr.press/v103/doria19a.html) conditions on null events by Hausdorff measure when that is finite and positive. Otherwise she uses a finitely additive law with values 0 and 1. Regions untouched by finite changes seem to fall in the second case. [Seidenfeld, Schervish and Kadane](https://projecteuclid.org/euclid.aop/1015345764) show that conditioning on all tail events at once can give the known event probability zero, which is point 3. I have read summaries of both, not the papers. I have not found the principle itself in this form, after a short search.
 
-**What would prove it not worth having.** If the learner's case needs so much added structure that the answer is put in by hand, the principle covers only the easy cases. That is the next test.
+**What would prove it not worth having.** If the learner's case needs so much added structure that the answer is put in by hand, the principle covers only the easy cases.
+
+## 12. The rule can refuse to learn
+
+The hub thread found this. Your prior is a fair coin. You learn that *the long-run frequency of heads is $3/4$*. This has probability zero, and no finite change affects it. So keeping the odds leaves you with the fair coin. You have been told that heads comes up three times in four, and you go on betting at $1/2$ forever.
+
+Anyone who knows what you know can beat you.
+
+> `tail_belief_exploitable`. For independent observations, take a null region that finite changes never affect. A belief that keeps the odds sells, for as little as we like, a ticket that is certain to pay inside the region, after finitely many observations.
+
+So for such a prior and region, **no law both keeps the odds and knows what was learned**. Knowing it means giving the region probability one. A pair of law and region, which I suggested in section 11, records the conflict without repairing the bets.
+
+**Why the principle misleads here.** At every finite stage, one more head makes a frequency near $3/4$ slightly easier to reach. That difference vanishes in the limiting region, so the region cannot tell heads from tails. But every toss has such a difference, and together they are the whole of what was learned. As a check, require the frequency of a fair coin to stay between $0.7$ and $0.8$ from toss $N$ to toss $3N$. The chance that the *first* toss was heads is then $0.743, 0.748, 0.742, 0.732$ for $N=20,50,100,200$.
+
+**What survives.** Bayes' rule is untouched. So is "this rule never fails", where the answer does give the region probability one. What I said about the link between code and act stands. What I said about the rare-block region does not stand as advice.
+
+**The learner is helped, not hurt.** Add one demand:
+
+> **Know what you learned.** The belief gives the region probability one.
+
+Take a learner who is unsure of the bias, and tell them that the long-run frequency is $1/3$.
+
+* Two histories predict the same future only if they contain equally many heads. So keeping the odds asks only that the order of tosses not matter.
+* By de Finetti's theorem the belief is then a mixture of coins. If the frequency is certain to be $1/3$, only one mixture is left: *the coin with bias $1/3$*.
+
+It exists, it is the only one, and nobody put it in by hand. This is an argument on paper that uses a known theorem. It is not in Lean.
+
+| Prior | Keep the odds and know what you learned |
+| --- | --- |
+| Unsure of the bias | exactly one answer, the right one |
+| Certain that the coin is fair | impossible |
+
+**The two regions are null for different reasons.** For the learner, the frequency $1/3$ is one point on a dial, and every point has probability zero. For the believer in a fair coin, the news contradicts something held for certain. The conflict in the second case may be deserved: a prior that leaves no room to learn cannot be told how.
+
+**What can the certain agent do?** It must give up some of its symmetry. The fair coin is unchanged by reordering tosses and by turning one over. Keep the first, drop the second, and the answer is the $3/4$ coin. Nothing in the region itself says to choose that way. Reordering does preserve the running count of heads, by which the frequency is approached. So the approach comes back in as the missing datum.
+
+The hub suggests choosing the law nearest the prior in relative entropy per step. That alone does not settle finite questions. Changing the belief about the first toss leaves the rate per step the same. Some symmetry is still needed.
 
 ## What I now believe differently
 
 * The hand and the code come apart because something certain must be given up, and a wobble treats every way of doing so alike. Knowing that the link holds is itself knowing that one is in a region, often a null one.
-* Null regions can support a rule for updating. The useful structure is not their size. It is *which histories the region cannot tell apart*.
-* A belief at zero should be a law together with a region. The law alone can forget what was learned.
+* Which histories a region cannot tell apart is useful structure, and not enough. A belief must also give what was learned probability one. Together they settle the learner's case. For a prior that was already certain they can contradict each other.
+* Being null because one is a point on a dial differs from being null because one contradicts a certainty. The probability law gives zero to both.
 
 * "Which site is mine?" is not a question about the world. Evidence cannot answer it, even for an agent that wobbles and sees every wobble.
 * It matters only when the agent has been read. Otherwise the belief at zero needs only the mechanism, and that can be learned from elsewhere.
