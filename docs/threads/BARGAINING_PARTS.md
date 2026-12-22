@@ -144,9 +144,18 @@ Over a convex set this marks exactly the points with the largest weighted produc
 
 **Temptations.** Money makes this one as bad as it can be: every unit one side gets, the other loses. If a compromise can be nearly best for both, there is less to gain by wanting something else. The geometric rule limits it for any number of people. What somebody is missing is at most the part $1-w_i$ of what they could have hoped for (`geometric_temptation`). Here people may come to want *any* ranking of the plans. If only some changes of wants are possible, the temptation may be smaller.
 
-**Splitting.** This is where money was helping. Two parties each prefer a different project. The first splits into two, one of whom is slightly harmed by the project the first party likes less. That half refuses, and the plan moves the party's way. The second party could do the same. No plan for the unsplit parties is safe from both, so one of them gains at least 1/4. Knowing the past does not help, because the harmed half really is harmed. With money the other half would pay for that, which is what the memory rule does.
+**Splitting.** This is where money was helping. Two parties each prefer a different project. The first splits into two, one of whom is slightly harmed by the project the first party likes less. That half refuses, and the plan moves the party's way. The second party could do the same. No plan for the unsplit parties is safe from both, so one of them gains at least 1/4. Knowing the past does not help as long as each half may refuse. With money the other half would pay for that, which is what the memory rule does.
+
+The harm need not have existed before. The party as a whole gained from *both* projects. **Any** party can be cut so that one half would refuse whatever the party likes less (`cut_refuses`). An AI could do it with subagents.
 
 So one of these has to go: each part's right to refuse, or the rule that splitting never pays. If only the *original* party may refuse, splitting changes nothing, but a half can be left worse off than with no deal at all. A party that splits would have to settle that between its halves beforehand.
+
+**Without payments, everything is in the seats.** The hub thread pointed this out. Two things follow from the rules above:
+
+* A hair of interest is worth a full share. How strongly somebody wants things does not count, only what they prefer (`units`).
+* A hair of dislike is a full veto (`hair_veto`).
+
+Between people this may be right, as equal standing. It is dangerous if seats can be made at will. A split should then *divide* a seat and never create one. `copies` does that for the weight. For the right to refuse it would mean one refusal held jointly, with the terms between the halves settled when they split. Whether to accept that is a choice about who gets a seat. The mathematics does not settle it.
 
 **What money did.** It let a loss be made good, which cured splitting. It also put a price on everything, which made teams unstable and temptations as large as possible. The grudge shows both sides. Without money nobody can be paid for not burning something, and nobody can be paid *to stop*.
 
@@ -247,8 +256,8 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
 * [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`, `fromStart_spec` (two outcomes only).
 * [Gladness.lean](../../Rati/Bargaining/Gladness.lean): `temptations_add_up`, `half_is_least` (one thing, one holder, one other).
-* [Geometric.lean](../../Rati/Bargaining/Geometric.lean): `balanced_iff_best`, `proportional`, `no_team_objects`, `copies`. For one person and a soft floor, Rati already had [`keeps_fraction` and `split_best`](../GEOMETRIC_CHOICE.md).
-* [NoPayments.lean](../../Rati/Bargaining/NoPayments.lean): `temptation`, `temptations_at_most_whole`, `geometric_temptation`, `split_pays_without_payments`, `acceptable_exists`.
+* [Geometric.lean](../../Rati/Bargaining/Geometric.lean): `balanced_iff_best`, `proportional`, `no_team_objects`, `copies`, `units`. For one person and a soft floor, Rati already had [`keeps_fraction` and `split_best`](../GEOMETRIC_CHOICE.md).
+* [NoPayments.lean](../../Rati/Bargaining/NoPayments.lean): `temptation`, `temptations_at_most_whole`, `geometric_temptation`, `split_pays_without_payments`, `acceptable_exists`, `hair_veto`, `cut_refuses`.
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
@@ -261,7 +270,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 ## Next
 
-1. **Many small issues instead of money.** If parties share many decisions, giving way on one can stand in for a payment on another. How many are needed before splitting is cured again?
+1. **Many small issues instead of money.** If parties share many decisions, giving way on one can stand in for a payment on another. How many are needed before splitting is cured again? Giving way on one issue also shows how much another matters. So this may give a family of rules between the two cases: with money, strength of want counts fully and extortion grows with it; without, it counts for nothing.
 2. **Who fixes the start?** Ask where each would be if the other had never been there. Then extend `fromStart` to trees of moves. (Asking what the mover would have done had nobody been able to give in is *not* good enough: someone who slightly enjoys the damage passes, and someone who commits to a costly punishment only to deter theft fails.) Check also what changes if the victim can bind themselves first.
 3. **Agreements that people keep only if they want to**, as moves in the same world.
 4. **Marks that the one who gains cannot write.** Which worlds have them, and are they enough?

@@ -19,6 +19,7 @@ In every case the best point `u` is marked by one condition, `Balanced`: no avai
 * `proportional`: dividing one unit among bets, votes, arms or money gives each its weight.
 * `no_team_objects`: no team would do better by taking its share of the time and deciding alone.
 * `copies`: whether one person counts as one or as several identical ones makes no difference.
+* `units`: how strongly somebody wants things does not count, only what they prefer.
 -/
 
 namespace Rati.Bargaining.Geometric
@@ -160,5 +161,17 @@ theorem copies [Fintype κ] [DecidableEq κ] {w : ι → ℝ} {f : ι → κ} (h
     rwa [← hf.injective_comp_right h]
   · obtain ⟨i, rfl⟩ := hf k; exact h i
   · simp only [Set.forall_mem_image, key]
+
+/-- **Strength of want does not count.** Multiplying everything somebody gets by a positive number,
+however small, does not move the balanced point. A hair of interest counts for a full weight. -/
+theorem units {w o : ι → ℝ} (ho : ∀ i, 0 < o i) {F : Set (ι → ℝ)} {u : ι → ℝ} :
+    Balanced w ((fun v i => o i * v i) '' F) (fun i => o i * u i) ↔ Balanced w F u := by
+  have inj : ∀ v v' : ι → ℝ, (fun i => o i * v i) = (fun i => o i * v' i) → v = v' := fun v v' h =>
+    funext fun i => mul_left_cancel₀ (ho i).ne' (congrFun h i)
+  refine and_congr ⟨?_, fun h => ⟨u, h, rfl⟩⟩ (and_congr
+    (forall_congr' fun i => mul_pos_iff_of_pos_left (ho i)) ?_)
+  · rintro ⟨v, hv, h⟩
+    rwa [← inj v u h]
+  · simp only [Set.forall_mem_image, fun (v : ι → ℝ) i => mul_div_mul_left (v i) (u i) (ho i).ne']
 
 end Rati.Bargaining.Geometric

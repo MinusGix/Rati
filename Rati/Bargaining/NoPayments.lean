@@ -177,4 +177,17 @@ theorem acceptable_exists : Acceptable together (1 / 2, 1 / 2) ∧ Acceptable fi
     obtain rfl : q₁ = 1 := by linarith
     rfl
 
+/-- **A hair of dislike is a full veto.** If somebody who may refuse is harmed by the first project,
+however little, and gets nothing from the second, the first is never chosen. -/
+theorem hair_veto {ι : Type} {wants : ι → ℝ × ℝ} {p : ℝ × ℝ} (h : Acceptable wants p) {i : ι}
+    {e : ℝ} (he : 0 < e) (hi : wants i = (-e, 0)) : p.1 = 0 := by
+  have := h.2.1 i
+  simp only [hi, worth] at this
+  nlinarith [h.1.1]
+
+/-- **A split can make somebody to be harmed.** Any party, even one that gains from both projects,
+can be cut in two so that one half would refuse every plan that uses the first project. -/
+theorem cut_refuses (u : ℝ × ℝ) : ∃ h h' : ℝ × ℝ, h + h' = u ∧ ∀ p, 0 < p.1 → worth h p < 0 :=
+  ⟨(-1, 0), u - (-1, 0), by abel, fun p hp => by simp only [worth]; linarith⟩
+
 end Rati.Bargaining.NoPayments
