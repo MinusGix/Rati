@@ -85,6 +85,6 @@ This also gives a reason to end misery that exists already. It comes from those 
 
 **Unknown objections.** The rule in Section 1 covers only objections that some picture contains.
 
-## 7. What to formalize next
+## 7. When the bargain changes the bargainers
 
-**A bargain that does not pay for appetite.** Under Nash, a value that is harder to satisfy gets more (`riskAversion_penalizes_nash_share` in [CurvedAndMarketTU.lean](../Rati/Bargaining/CurvedAndMarketTU.lean) has an example). An agent facing such a rule may gain by becoming greedier. With shares fixed in advance it should not. The [chart of the agent](map/README.md) places this among the other open questions.
+Everything here takes what people want as given. Under Nash's rule an agent gains by wanting more. [When would it pay an agent to become someone else?](SELF_CHANGE.md) shows which rules avoid this, and why the shares on this page have to be fixed first.

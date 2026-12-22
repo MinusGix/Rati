@@ -18,6 +18,7 @@ This index covers 41 Lean modules. Section 3 pairs the main results with the ass
 | [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) | Accuracy on disputed cases, incentives to keep review, and a basin for repeated corrections. |
 | [What can I want from reflection before I know its conclusion?](REFLECTION.md) | Sensitivity to reasons, preserving open questions, combining perspectives and the memory cost of reconsideration. |
 | [How much does caring about people buy us?](HUMAN_CARE.md) | Informed choice, credible limits on discretion and what follows from incomplete human comparisons. |
+| [When would it pay an agent to become someone else?](SELF_CHANGE.md) | Why an exact agent stays as it is, how small tolerances add up to anything, and which bargains pay it to grow greedier. |
 | [What can an objection do?](OBJECTIONS.md) | Caution about unlikely objections, objections as bargains paid from one's share, and why the default matters. |
 | [Keeping the right things when the picture is wrong](WRONG_VALUES.md) | What wrong weights, broken measures and forgotten goods cost, and why a reserve for us covers ignorance. |
 | [When the safeguards are only roughly right](TWO_LAYERS.md) | Bounded pull and plain dealing combined, with a leak that stays unused or leaves us most of our share. |
