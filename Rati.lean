@@ -21,6 +21,7 @@ import Rati.LogicalInduction.SilentAlarm
 import Rati.LogicalInduction.Dichotomy
 import Rati.LogicalInduction.Forced
 import Rati.LogicalInduction.ForcedAgreement
+import Rati.LogicalInduction.GapThreshold
 import Rati.LogicalInduction.Decision
 import Rati.LogicalInduction.Imprecise
 import Rati.Bargaining.Axiomatic

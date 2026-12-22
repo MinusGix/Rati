@@ -139,8 +139,8 @@ survives any delay. My proof loses the finite total here, and I do not know whet
 
 **Mixed questions are not covered.** The second row of the table needs *every* claim in the
 sequence to settle. The traders in the proof stake all their free money on one large difference. If
-that claim never settles, the money is gone and later disagreement goes unpunished. The first open
-problem below is about this case.
+that claim never settles, the money is gone and later disagreement goes unpunished. The next
+section is about this case.
 
 **A warning about "forced".** For one fixed truth, some trader simply knows the answers. It forces
 the prices to be right *before* a prompt claim settles, and then agreement is trivial. That is why
@@ -154,6 +154,38 @@ column. So the useful question may be what could play the part of that trader.
 Such a trader makes the two *reports* agree. That gives no reason to think either is right. And if a
 price stands for a rate of exchange and not a belief, prices can meet while tastes stay different,
 as in ordinary trade. What a price means when the claim is a value has to be settled first.
+
+### How much disagreement can unanswerable questions protect?
+
+*Example.* Each day brings a new question. Three in ten are never answered, and nobody can tell
+which. The other questions turn out yes or no like fair coins. A cautious market treats an
+unanswerable question as probably false, and a hopeful one treats it as probably true. On a new
+question the first says 0.36 and the second 0.64. The gap of 0.28 holds every day, also on the
+questions that do get answered. No honest trader who works in one of the markets can end it.
+
+**Theorem.** Let a share u of the questions go unanswered. Traders are honest: they never use a
+future event. Each works in one market and sees both.
+
+* **A gap above u is punished.** Two fixed traders force this. For every a below e, the number of
+  days with a gap of at least e, times a, is at most the number of unanswered questions plus a
+  constant. So the gap cannot stay at any level above u.
+* **A gap below u survives.** Take any g < u and any countable family of honest traders. Some
+  course of events has a share u of unanswered questions, and on it two markets resist the whole
+  family and stay g apart on every new question.
+
+So the share of unanswerable questions is exactly the largest gap that can last.
+
+*Why.* An answered question pays the two traders the gap. An unanswered one costs them at most one
+minus the gap, because they set that much aside for good. At gap e the average is
+(1−u)e − u(1−e) = e−u. In the other direction, each market is a fair price under its own belief about
+unanswerable questions. Those beliefs can differ as much as they like, since nothing tests them.
+
+*What the theorem assumes.* In the second half, which questions go unanswered must look random to the
+traders. If they could recognize such questions, they would skip them. The first half counts an
+answer that takes longer than a day as missing.
+
+**As a reading, not a result:** untestable questions protect disagreement on testable ones, as long
+as the two kinds cannot be told apart. Learning to tell them apart is then worth something by itself.
 
 ## The ideal space for random outcomes
 
@@ -235,6 +267,9 @@ search was short, so treat that as weak evidence of novelty.
   agreement (`arbitrage_forced`, `prompt_agreement`, `late_agreement`, `agreement_forced`,
   `never_settled`, `disagreement_allowed`), the traders' ignorance (`bettor_honest`), and the
   warning (`foreknowledge`).
+* In Rati, [GapThreshold.lean](../../Rati/LogicalInduction/GapThreshold.lean): the largest lasting
+  gap. Above the share: `gap_punished`, `honest_punish`, `honest_close`. Below it: `gap_survives`,
+  `gap_rivals`.
 * In LocaleLean, branch `claude/ideal-inductors`, folder `LocaleLean/Game`: Theorem A
   (`ideal_eq_iSup_ran`), the slices (`fix_forecaster`, `fix_answers`, `unsure_ne_bot`,
   `unsure_no_points`), the points (`point_iff`) and Theorem B (`disagree_rich`). Rati does not
@@ -257,15 +292,9 @@ search was short, so treat that as weak evidence of novelty.
 
 Each has a statement sharp enough to try in Lean.
 
-1. **Unanswerable questions mixed in.** Suppose a fraction u of the claims never settles, and nobody
-   can tell which. How large a gap can two markets keep forever, on *all* claims, against honest
-   traders who each work in one market? *Conjecture: exactly up to u. Not in Lean.*
-   * Above u: let both traders stake a small share, and set aside only what they could lose. With gap
-     d, their joint growth per unit staked is about (1−u)d on settled claims and −u(1−d) on stuck
-     ones. The sum is d−u, whatever the answers are. A simulation of these two traders agrees.
-   * Below u: one market prices as if stuck claims were false, and the other as if they were true.
-     Their gap is u. Traders win by *possible* riches, so each price probably has to move slightly
-     inward. This half is a sketch.
+1. **Recognizing unanswerable questions.** Suppose traders can tell, imperfectly, which questions
+   will go unanswered. How does the largest lasting gap depend on how well they can tell? For a
+   perfect test the gap on answerable questions should be zero. *Not started.*
 2. **Does waiting cost the finite total?** Find markets that resist every honest trader working in
    one market, on claims that all settle, where the squared differences have an infinite total. Or
    show that there are none. *Not started.*
@@ -296,3 +325,5 @@ Each has a statement sharp enough to try in Lean.
   where answers arrive, however late.
 * I expected "how open-minded?" to have no answer inside the criterion. For exclusive claims it has
   an exact one, once we say which schedules can be named in advance.
+* I expected a few unanswerable questions to do little harm. A share u of them protects a gap of up to
+  u on everything, and the bound is exact.
