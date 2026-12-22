@@ -1,6 +1,6 @@
 # The parts of a fair bargain
 
-*Running page for the bargaining thread. Status: the opening bet.*
+*Running page for the bargaining thread. Status: the opening bet, revised after an objection about history.*
 
 ## One cake: why teaming up pays
 
@@ -21,25 +21,61 @@ A factory gains 1 by polluting. Its two neighbours lose 2 each. Add one more dem
 
 Treat the factory and one neighbour as one party. It has no wish to pollute (1 − 2 < 0), and the other neighbour does not want it either. By harmony nobody pays, and the pair gets 0. The same holds with the other neighbour. If splitting never paid, the factory and either neighbour would have at most 0 between them. The factory can secure 1, so each neighbour would be at −1 or lower, for a total of −1. A clean world has total 0.
 
-So **a secure rule that does not pay for threats must sometimes pay a party for appearing as several** (`factory_error`). This is free riding. ROSE pays the factory 1 and charges each neighbour 1/2, so the factory and a neighbour have 1/2 as two parties and 0 as one.
+So **a secure rule that does not pay for threats, and sees only the present, must sometimes pay a party for appearing as several** (`factory_error`). This is free riding. ROSE pays the factory 1 and charges each neighbour 1/2, so the factory and a neighbour have 1/2 as two parties and 0 as one. No weighting of ROSE's orders avoids this, even if the weights are chosen anew for each game (`weightedRose_rewards_splitting`).
 
 Weights handed out beforehand change neither result. Both examples sit inside every world where somebody has one real choice.
 
+## What history changes
+
+"Sees only the present" carries the whole factory argument. The rule meets a factory and two neighbours. It cannot tell three strangers from an owner of both the factory and a house who has just split in two. Yet they should be treated differently. What if it can tell?
+
+**Then the conflict disappears.** Take *any* rule that wastes nothing, is secure and has harmony. It can be given a memory of who was one party when the others were met (`add_memory`). The extended rule
+
+* still wastes nothing, still gives every present party what it can secure alone, and still has harmony,
+* is unchanged if nobody has split,
+* gives a party that has split, all parts together, *exactly* what it would have got as one.
+
+The construction bargains between the parties that met and then divides each one's part inside it. In the example, the split owner gets 0 in total. The factory half still gets at least the 1 it can secure, and the house half pays for it. The stranger next door pays nothing.
+
+This is not a matter of taste about what the rule may look at. A rule that meets these demands **must** treat the same present differently, depending on the past (`past_matters`).
+
+**Putting the choice inside the game is not enough.** Let the owner decide, as a move in a larger game, whether to split, and apply the rule to that larger game. If the bargain after the split is struck without a memory, one of the two possible owners gets at least 1/2 in the larger game, and 0 without the option (`embedded_factory`). The larger game faithfully passes on the mistake made later. Reasoning about the split helps only if the later bargain remembers it.
+
+**Memory does not help with teaming up.** Suppose Ann and Bea were together before they met Cal, and a group is given what it could secure when it arrived. Then somebody's payoff must depend on who met whom first (`meeting_order_matters`).
+
+So the two directions differ in kind:
+
+> **Splitting changes the description. Teaming up changes what can be done.** The first can be undone by remembering. The second is a fact about the world.
+
+A real split can also change what can be done, if the halves lose the ability to act together. The memory rule still gives them the undivided party's part, and that is always enough to cover what the halves can each secure (`sum_floor_le_merge`).
+
+The unit of bargaining is whoever was already acting as one when the others were met.
+
+## Is there a baseline?
+
+A fallback supplied from outside is needed only by rules without a memory. `add_memory` takes none. Two things play its part, and neither is stipulated:
+
+* **In the first bargain, the environment.** It fixes what each party can make sure of by its own actions.
+* **In every later bargain, the earlier one.** When the halves of a split owner divide their part, that part is what the bargaining rule gave the owner.
+
+So "baseline" is better read as a derived quantity than as one of the parts. The open point is the counterfactual inside "can make sure of". Here it means: whatever the others do. That is a strong reading. It imagines others choosing against you even at a cost to themselves.
+
 ## The bet
 
-Five parts:
+The parts, as they now stand:
 
 | Part | Question | Exact form |
 |---|---|---|
 | **Boundary** | Who counts as one party? | Which mergers must leave payoffs unchanged |
-| **Baseline** | What do we fall back on? | A lottery over outcomes, the same for everyone |
+| **Fallback** | What if we do not agree? | First, what the environment lets each secure; later, the earlier bargain |
+| **Memory** | What may the rule know of the past? | Who was one party when the others were met |
 | **Shares** | Who gets the gain over it? | An amount that adds up when parties merge |
 | **Guarantee** | What can nobody be pushed below? | The baseline, or what they can enforce alone |
 | **Response** | How far do wants move the result? | Change in payoff per unit of cost of changing |
 
-A threat is not a sixth part. It is a way of moving the baseline or the guarantee.
+A threat is not a further part. It is a way of moving the fallback or the guarantee.
 
-**Why cut here.** Ask that boundaries never matter, in either direction. That alone produces the next two parts. Suppose boundaries do not matter, and a party with no levers never falls below its worst outcome. Then for each total of wants and weights there is one public lottery, and every party receives (`common_baseline`)
+**What happens without a memory.** Ask that boundaries never matter, in either direction. That alone produces a common fallback and shares. Suppose boundaries do not matter, and a party with no levers never falls below its worst outcome. Then for each total of wants and weights there is one public lottery, and every party receives (`common_baseline`)
 
 > its expected utility under that lottery **+** a share that sees only its levers and weight.
 
@@ -55,29 +91,33 @@ Add harmony and the shares vanish. Everybody gets their expected utility under t
 | What you can secure, plus a weighted share of the rest | yes | yes | yes | **no** | **no** |
 | Public baseline, plus a weighted share of the gain | yes | **no** | yes | yes | yes, see below |
 | Best total, no payments | yes | **no** | yes | yes | yes |
+| Any sound rule, **with a memory** | yes | yes | yes | **no** | as the rule without it |
 
 The second rule came from the hub thread, another Claude session. It shows that security and "splitting never pays" are compatible once options that hurt everyone may count. Its price is threats. Let two people share an outcome worth (5, 5). Give the first an extra option worth (−1, −20), and the rule pays (17.5, −7.5).
 
-The third rule breaks harmony in one way. It shares the gain over the baseline even when all agree where to go. But adding an option that does not raise the best total changes nothing. **It gives up only security, and replaces it by a promise not to fall below the baseline.** Everything then rests on where the baseline comes from.
+The third rule breaks harmony in one way. It shares the gain over the baseline even when all agree where to go. But adding an option that does not raise the best total changes nothing. It gives up only security, and replaces it by a promise not to fall below the baseline.
+
+The last rule is the first one here to lose nothing except neutrality about teams. "Sound" means no waste, security and harmony. ROSE meets all three in its own setting. Harmony is the weakest form of threat resistance, and the example rule used to show that sound rules exist (`evenRule`) is not claimed to resist threats beyond it.
 
 ## What would show the cut is wrong
 
-* A natural weakening of security that keeps harmony and stops splitting, without a baseline from outside.
+* **Hidden history.** If a past split cannot be seen, the factory argument returns in full.
+* **Agreements that do not bind.** The memory rule assumes that what was settled at the meeting stays settled. A team formed afterwards could secure more by walking away.
 * No counterpart of `common_baseline` when utility cannot be paid across. Garrabrant's setting is of that kind, so the bet needs one.
-* A useful rule whose behaviour the five parts do not describe.
+* A useful rule whose behaviour these parts do not describe.
 
 ## The hub's hypotheses
 
 | Hypothesis | Verdict |
 |---|---|
-| 1. ROSE is strong on threats and weak on identity; geometric weights the reverse | **Right, and forced.** ROSE is secure and ignores threats, so it must sometimes reward splitting. |
-| 2. The good properties conflict unless shares come from outside | **They conflict even with outside shares**, once security is on the list. Without threat resistance, outside shares do stop splitting. |
+| 1. ROSE is strong on threats and weak on identity; geometric weights the reverse | **Right, and forced for rules without a memory.** With one, the weakness on splitting goes. |
+| 2. The good properties conflict unless shares come from outside | **They conflict even with outside shares, if the rule sees only the present.** A memory resolves it, with no outside shares. |
 | 3. ROSE with geometric weights on the orders gains invariance | **False for every weighting of the orders.** |
 | 4. There is an exact trade-off for paying for change | **Plausible and simple**, below. |
 
 **On 2.** An outside baseline with outside shares stops threats and splitting, at the cost of security. Appetite still pays. Let a thing be worth 1 to me and 2 to you, with equal weights and a baseline of nothing. You get 1. Come to want it at 1.01 and you get the thing for about 0.5, which is worth 1.5 by your old values.
 
-**On 3.** Every weighting of ROSE's orders is efficient and secure (`weightedRoseVal_pareto`, `weightedRoseVal_ge_maximin`), and none pays more than a party's best outcome (`weightedRoseVal_le_max`), which with efficiency gives harmony. So the factory rules it out. In random games with weight-ordered ROSE, splitting paid in 15 to 24% of cases for every shape tried (1,500 games each; the script runs 300). In the existing example, splitting Alice into an active and a passive half moves Bob from 5 to 35/6. Drawing the order in proportion to weight gives him 15/2, and the reverse draw 25/6.
+**On 3.** Every weighting of ROSE's orders is efficient and secure (`weightedRoseVal_pareto`, `weightedRoseVal_ge_maximin`), and none pays more than a party's best outcome (`weightedRoseVal_le_max`), which with efficiency gives harmony. So the factory rules it out, and this is now proved directly for ROSE. In random games with weight-ordered ROSE, splitting paid in 15 to 24% of cases for every shape tried (1,500 games each; the script runs 300). In the existing example, splitting Alice into an active and a passive half moves Bob from 5 to 35/6. Drawing the order in proportion to weight gives him 15/2, and the reverse draw 25/6.
 
 **On 4.** With one resource, let $s(\theta)$ be the share of someone with appetite $\theta$, and $c$ the cost of changing appetite. Changing never pays exactly when $s(\theta')-s(\theta)\le c(\theta,\theta')$ for all pairs. The response is limited by the cheapest *route*. If small steps are disproportionately cheap, nothing responsive survives, which is [drift is free](../SELF_CHANGE.md#2-small-tolerances-add-up-to-anything) again. Under Nash's rule, doubling an appetite gains at most $3-2\sqrt2\approx17\%$ of the resource.
 
@@ -100,23 +140,29 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 ## Where each claim stands
 
-**Proved** in [Splitting.lean](../../Rati/Bargaining/Splitting.lean), for payable utility: `one_cake`, `one_cake_error`, `factory_error`, `common_baseline`, `no_payments`, and the `baselineRule` results on waste, boundaries and the baseline.
+**Proved**, for payable utility and finitely many outcomes where `floor` is used:
+
+* [Splitting.lean](../../Rati/Bargaining/Splitting.lean): `one_cake`, `one_cake_error`, `factory_error`, `common_baseline`, `no_payments`, and the `baselineRule` results on waste, boundaries and the baseline.
+* [History.lean](../../Rati/Bargaining/History.lean): `add_memory`, `evenRule_sound`, `past_matters`, `embedded_factory`, `meeting_order_matters`.
+* [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
 
-**Argued:** the table of rules where it goes beyond those theorems, and the verdicts on hypotheses 2 to 4. The step from the factory to ROSE uses proved facts, but the two files define games differently and the bridge is not formalized.
+**Argued:** the table of rules where it goes beyond those theorems, and the verdicts on hypotheses 2 to 4. Applying `add_memory` to ROSE itself needs ROSE stated for parties that own several levers, which is not yet done.
 
-**Guessed:** that the five parts suffice, and that the additive result has a multiplicative twin.
+**Guessed:** that these parts suffice, and that the additive result has a multiplicative twin.
 
 **Close to known results.** If boundaries never matter, security puts the payoffs in the core, and the cake has an empty core, like the classic three-player majority game. Empty cores with externalities are the subject of [Aivazian and Callen's reply to Coase](https://www.journals.uchicago.edu/doi/10.1086/466979). Rules that survive regrouping are well studied for dividing a fixed amount by claims, for example by [Ju, Miyagawa and Sakai](https://kuwpaper.ku.edu/2003Papers/200307Ju-Miyagawa-Sakai.pdf), and `common_baseline` belongs to that family. I have not found the factory result stated, but have only searched briefly.
 
 ## Next
 
-1. **Where a baseline can come from** without rewarding anyone for making things worse. After the factory, this carries most of the weight.
-2. **The multiplicative twin.** Which rules survive regrouping when utility cannot be paid across? This is the test for the geometric rationality milestone.
+1. **Meetings as part of the world.** Let parties meet, split, team up and make promises in a sequence of moves, with promises that bind or do not. Then ask which rule for the whole sequence is consistent with itself at every later stage. The memory should come out of this, not be put in.
+2. **What "can make sure of" should mean.** Compare the worst case with what others would do for their own ends, which is ROSE's reading.
+3. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
+4. **Without payable utility**, for the geometric rationality milestone.
 
 ## What I now believe differently
 
-* I expected ROSE's weakness on splitting to be a flaw to patch. It is the price of letting people keep what they can enforce while refusing to pay for threats.
-* I first treated boundaries as one property. They are two. Teaming up pays under any secure rule. Splitting up pays only once threats are ignored as well.
-* I expected outside weights to be the missing ingredient. A shared baseline matters more.
+* I said a secure rule that ignores threats *must* reward some splits. That holds only for a rule that sees nothing but the present. I had made splitting something done to the game from outside.
+* I expected outside weights, and then an outside baseline, to be the missing ingredient. Memory does the work of both.
+* I treated boundaries as one property. They are two, and only one of them is about the world.
