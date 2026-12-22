@@ -53,6 +53,28 @@ structure Combines (holds : World → Set Φ) : Prop where
 def NeverFinite (W : WorldStream World) (holds : World → Set Φ) : Prop :=
   ∀ n, (holds '' W.atDay n).Infinite
 
+/-- **The paper's setting never becomes finite.** Worlds are sets of true atoms, and there are
+infinitely many atoms. If the facts known on each day are consistent and mention only finitely many
+atoms, then infinitely many possibilities stay open. -/
+theorem neverFinite_of_finite_facts {A : Type*} [Infinite A] {W : WorldStream (Set A)}
+    {holds : Set A → Set Φ} {atom : A → Φ} (atoms : ∀ w a, atom a ∈ holds w ↔ a ∈ w)
+    (consistent : ∀ n, (W.atDay n).Nonempty)
+    (facts : ∀ n, ∃ F : Finset A, ∀ v w, (∀ a ∈ F, a ∈ v ↔ a ∈ w) → v ∈ W.atDay n →
+      w ∈ W.atDay n) : NeverFinite W holds := by
+  intro n
+  obtain ⟨w, hw⟩ := consistent n
+  obtain ⟨F, hF⟩ := facts n
+  -- Keep `w` on the atoms in use, and make exactly one unused atom true.
+  let v (a : A) : Set A := {b | (b ∈ F ∧ b ∈ w) ∨ b = a}
+  have live : ∀ a ∈ (F : Set A)ᶜ, holds (v a) ∈ holds '' W.atDay n := fun a ha =>
+    ⟨v a, hF w _ (fun b hb => ⟨fun h => .inl ⟨hb, h⟩, fun h => h.elim And.right
+      fun e => (ha (e ▸ hb)).elim⟩) hw, rfl⟩
+  refine Set.infinite_of_injOn_mapsTo (f := fun a => holds (v a)) (fun a ha b hb e => ?_) live
+    F.finite_toSet.infinite_compl
+  have : a ∈ v b := (atoms _ _).mp (by
+    rw [← show holds (v a) = holds (v b) from e]; exact (atoms _ _).mpr (.inr rfl))
+  exact this.elim (fun h => (ha h.1).elim) id
+
 /-! ### Infinitely many possibilities give infinitely many exclusive claims -/
 
 /-- Split off a possible piece and keep infinitely many possibilities. -/

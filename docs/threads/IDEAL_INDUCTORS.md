@@ -43,8 +43,8 @@ The reason is short. With infinitely many possibilities there are infinitely man
 claims, of which at most one can be true. If one of them is cheap, buy insurance on it. If none is
 cheap, sell many of them: the income is large, and at most one has to be paid.
 
-In the paper's own setting only finitely many facts are known on any day and the language is
-infinite. So the first case always holds. No logical inductor resists all causal traders, and none
+In the paper's own setting the facts known on any day are consistent and mention finitely many
+basic statements out of infinitely many. So the first case always holds. No logical inductor resists all causal traders, and none
 resists all *continuous* traders either, since the winning orders can be written down in advance.
 
 ## Two ways to win, two failures
@@ -156,7 +156,8 @@ search was short, so treat that as weak evidence of novelty.
 * In Rati, [SilentAlarm.lean](../../Rati/LogicalInduction/SilentAlarm.lean): the alarm trader, and
   the two demands on rates.
 * In Rati, [Dichotomy.lean](../../Rati/LogicalInduction/Dichotomy.lean): the exact condition
-  (`no_market_iff`, `resists_all_iff`), the truth-quoting market (`truth_resists`), the free
+  (`no_market_iff`, `resists_all_iff`), that the paper's setting is always the first case
+  (`neverFinite_of_finite_facts`), the truth-quoting market (`truth_resists`), the free
   beginning (`resisted_from_any_start`) and the thin set (`cheap_resisted`).
 * In LocaleLean, branch `claude/ideal-inductors`, folder `LocaleLean/Game`: Theorem A
   (`ideal_eq_iSup_ran`), the slices (`fix_forecaster`, `fix_answers`, `unsure_ne_bot`,
@@ -165,7 +166,6 @@ search was short, so treat that as weak evidence of novelty.
 
 **Argued, not checked in Lean**
 
-* The paper's setting always falls in the first case.
 * Typical price sequences exceed each level below 1 infinitely often.
 * For the paper's rule, take any Borel set of markets. Either one continuous trader exploits all
   of it, or there is a method that turns every continuous trader into a market in that set
