@@ -67,8 +67,8 @@ Either way, taking one box is better exactly when $t > 1/1000$. At $t=0$ this is
 
 ## 6. What is established
 
-* **Proved on paper, and checked in exact arithmetic on examples:** Claims A and B, the Newcomb threshold, the two stable choices at Troll Bridge.
-* **Proved in Lean:** `bridge_price_free`, `newcomb_undecided` and `sites_agree_iff`, in [ChoiceSite.lean](../../Rati/LogicalInduction/ChoiceSite.lean).
+* **Proved on paper, and checked in exact arithmetic on examples:** the Newcomb threshold, the two stable choices at Troll Bridge.
+* **Proved in Lean:** Claims A and B, as `law_only_is_ignorant` and `belief_at_zero_eq_mixtures` in [NullSites.lean](../../Rati/Math/NullSites.lean). Claim B holds whatever happens when several sites wobble together. Also `bridge_price_free`, `newcomb_undecided` and `sites_agree_iff`, in [ChoiceSite.lean](../../Rati/LogicalInduction/ChoiceSite.lean).
 * **Checked in Lean, but not in the repository:** exact prices resist every trader (section 8).
 * **Argued:** that sites are a useful way to describe the extra datum.
 * **Guessed:** that physical structure usually narrows the sites.
@@ -197,10 +197,10 @@ If the region cannot tell two histories apart, learning it is no reason to favou
 * **The link.** Inside "act and code always agree", the hand slip is gone. With any prior that gives one-boxing code a chance, one box means a full box.
 * **The dense null region.** In the rare-block game of LocaleLean, some region of probability zero allows *every* law to be imitated by some approach. Finite changes do not affect it. So the principle picks one law out of all of them: the prior. Learning that rare long runs recur forever says nothing about tomorrow's toss.
 
-**On paper, not in Lean.** For finitely many outcomes a day, and a prior that gives every history a chance:
+**Is there always an answer?** Take finitely many outcomes a day, and a prior that gives every history a chance.
 
-* *There is always an answer.* Condition on the histories of length $k$ that the region allows, and let $k$ grow. Every limit keeps the odds, and compactness supplies one.
-* *Stages agree.* Learn the region, then the answer to a finite question that keeps positive belief. The result keeps the odds for the smaller region.
+* *Yes, for every nonempty region.* This is `exists_keepsOdds`, in [NullExistence.lean](../../Rati/Math/NullExistence.lean). The region need not even be measurable. Condition on the histories of length $k$ that the region allows, and let $k$ grow. Every limit keeps the odds, and compactness supplies one.
+* *Stages agree (on paper, not in Lean).* Learn the region, then the answer to a finite question that keeps positive belief. The result keeps the odds for the smaller region.
 
 **It beats a natural rival.** One can measure a null region by the cheapest cover, with a ticket of probability $p$ costing $p^s$. For a biased coin and a region untouched by finite changes, this suggests odds $p^s : q^s$. That changes the odds of the first toss although the region has nothing to do with it.
 
@@ -239,7 +239,7 @@ Take a learner who is unsure of the bias, and tell them that the long-run freque
 * Two histories predict the same future only if they contain equally many heads. So keeping the odds asks only that the order of tosses not matter.
 * By de Finetti's theorem the belief is then a mixture of coins. If the frequency is certain to be $1/3$, only one mixture is left: *the coin with bias $1/3$*.
 
-It exists, it is the only one, and nobody put it in by hand. This is an argument on paper that uses a known theorem. It is not in Lean.
+It exists, it is the only one, and nobody put it in by hand. This is `learner_forced`, in [NullLearner.lean](../../Rati/Math/NullLearner.lean). It covers dice as well as coins. The proof there avoids de Finetti: cut the stream into blocks, and average over one block for each toss we ask about.
 
 | Prior | Keep the odds and know what you learned |
 | --- | --- |
@@ -258,7 +258,7 @@ The hub proposed this test. A learner with a uniform prior on the bias is told t
 
 **Claim C.** *Take a learner whose prior is a mixture of at least two coins, with biases strictly between 0 and 1. Take a nonempty measurable region that finite changes never affect. The beliefs that meet both demands are exactly the mixtures of those coins that give the region probability one.*
 
-*Proof, on paper.* After two histories of equal length the learner predicts the same future exactly when they have equally many heads. So keeping the odds means that the order of tosses does not matter, and by de Finetti the belief is a mixture of coins. The mixture gives the region probability one exactly when almost every coin in it does. ∎
+*Proof.* This is `coin_learner_beliefs`, in [NullMixture.lean](../../Rati/Math/NullMixture.lean), which also proves de Finetti's theorem for finitely many outcomes. After two histories of equal length the learner predicts the same future exactly when they have equally many heads: more heads make the next head strictly likelier. So keeping the odds means that the order of tosses does not matter, and by de Finetti the belief is a mixture of coins. The mixture gives the region probability one exactly when almost every coin in it does. ∎
 
 So the demands settle *which law goes with each point of the dial*. They say nothing about *the odds between points*. If no coin gives the region probability one, no belief exists.
 
@@ -268,8 +268,19 @@ So the demands settle *which law goes with each point of the dial*. They say not
 | --- | --- |
 | Count the heads in $N$ tosses. See exactly $N/3$, or exactly $2N/3$ | $1:1$ for every such $N$ |
 | Count the tosses until head number $h$. See exactly $3h$, or exactly $3h/2$ | tends to $1:4$ |
+| A clock that heads move by 1 and tails by 2. See the frequency when it shows time $T$ | tends to $5:4$ |
 
 Neither uses a window or a label for the dial. Both close in on the same null region. They differ because the clock ticks differently: once per toss, or once per head. This is the Borel paradox in a small form. The labelling of the dial that matters is the one the agent's own record supplies.
+
+**What a record does, in general.** At each stage it cuts the dial into cells.
+
+> **The record supplies the ruler** (`cell_odds`). If the cells around two points shrink, the odds tend to the ratio of the prior densities, times the limit of the ratio of the cell widths.
+
+The widths are free, so any positive odds can be reached (`any_odds`). These are in [NullRecords.lean](../../Rati/Math/NullRecords.lean), with the first two rows of the table as `toss_clock_odds` and `head_clock_odds`. The third is a case of `clock_speed_odds`: if every toss moves the clock, the odds are proportional to its *speed*, the average move per toss. The theorems are about integrals over the bias. That these integrals are the chances in the table is standard, and is not itself in Lean.
+
+**A guess that failed.** I expected cell widths to explain every clock. For the third clock they give $25:16$, the square of the right answer. That clock can jump past the time $T$ without showing it, and how often it does so depends on the frequency. So a record matters in two ways: how finely it cuts the dial, and how likely it is to land on the cell at all. The clock that only heads move never jumps, so there the widths are the whole story.
+
+**What this suggests, as an argument and not a theorem.** The first and third clocks see every toss. Someone who watched either forever would know the same things. They still give different odds. So the missing datum is not *what* the agent can observe. It is *when* it stops to compare. Nothing in the region can say that.
 
 **A warning.** The claim allows coins that the prior had ruled out. It can also force an odd answer. In the rare-block region, long runs of tails recur forever. The only coin that does this with certainty is the one that always lands tails, so that is what the learner must believe. Given that the order of tosses cannot matter, it is the only way out. It may be a better reason to doubt that the order does not matter.
 
@@ -277,7 +288,7 @@ Neither uses a window or a label for the dial. Both close in on the same null re
 
 * The hand and the code come apart because something certain must be given up, and a wobble treats every way of doing so alike. Knowing that the link holds is itself knowing that one is in a region, often a null one.
 * Which histories a region cannot tell apart is useful structure, and not enough. A belief must also give what was learned probability one. Together they settle the learner's case. For a prior that was already certain they can contradict each other.
-* At probability zero, symmetry can fix the law at each point of a dial. The odds between points come from the way the agent keeps its record.
+* At probability zero, symmetry can fix the law at each point of a dial. The odds between points come from when the agent stops to compare, even between agents that see the same things.
 * Being null because one is a point on a dial differs from being null because one contradicts a certainty. The probability law gives zero to both.
 
 * "Which site is mine?" is not a question about the world. Evidence cannot answer it, even for an agent that wobbles and sees every wobble.

@@ -105,30 +105,33 @@ theorem belief_eq_of_sameTails {μ ν : Measure (ℕ → α)} [IsProbabilityMeas
         exact h.odds u v (hμ u v) (hZ u v hu (by simpa using hv))
     _ = μ (cell u) := by rw [← Finset.sum_mul, hν, one_mul]
 
-/-- Two probability laws that agree on every cell are equal. -/
-theorem ext_cell {μ ν : Measure (ℕ → α)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (h : ∀ (n : ℕ) (u : Fin n → α), μ (cell u) = ν (cell u)) : μ = ν := by
-  let C : Set (Set (ℕ → α)) := {s | s = ∅ ∨ ∃ (n : ℕ) (u : Fin n → α), s = cell u}
-  have hgen : (inferInstance : MeasurableSpace (ℕ → α)) = MeasurableSpace.generateFrom C := by
-    refine le_antisymm (iSup_le fun i => ?_) (MeasurableSpace.generateFrom_le ?_)
-    · rintro _ ⟨s, _, rfl⟩
-      have hs : (fun x : ℕ → α => x i) ⁻¹' s =
-          ⋃ u : {u : Fin (i + 1) → α // u (Fin.last i) ∈ s}, cell u.1 := by
-        ext x
-        simp only [mem_preimage, mem_iUnion, cell, mem_ofPred_eq]
-        constructor
-        · intro hx; exact ⟨⟨fun j => x j, by simpa using hx⟩, rfl⟩
-        · rintro ⟨⟨u, hu⟩, hx⟩
-          have := congrFun hx (Fin.last i)
-          simp only [Fin.val_last] at this
-          rwa [this]
-      change MeasurableSet[MeasurableSpace.generateFrom C] _
-      rw [hs]
-      exact MeasurableSet.iUnion fun u =>
-        MeasurableSpace.measurableSet_generateFrom (Or.inr ⟨_, _, rfl⟩)
-    · rintro _ (rfl | ⟨n, u, rfl⟩)
-      · exact MeasurableSet.empty
-      · exact measurableSet_cell u
+/-- The cells, with the empty set. -/
+def cells (α : Type*) : Set (Set (ℕ → α)) := {s | s = ∅ ∨ ∃ (n : ℕ) (u : Fin n → α), s = cell u}
+
+theorem generateFrom_cells :
+    (inferInstance : MeasurableSpace (ℕ → α)) = MeasurableSpace.generateFrom (cells α) := by
+  refine le_antisymm (iSup_le fun i => ?_) (MeasurableSpace.generateFrom_le ?_)
+  · rintro _ ⟨s, _, rfl⟩
+    have hs : (fun x : ℕ → α => x i) ⁻¹' s =
+        ⋃ u : {u : Fin (i + 1) → α // u (Fin.last i) ∈ s}, cell u.1 := by
+      ext x
+      simp only [mem_preimage, mem_iUnion, cell, mem_ofPred_eq]
+      constructor
+      · intro hx; exact ⟨⟨fun j => x j, by simpa using hx⟩, rfl⟩
+      · rintro ⟨⟨u, hu⟩, hx⟩
+        have := congrFun hx (Fin.last i)
+        simp only [Fin.val_last] at this
+        rwa [this]
+    change MeasurableSet[MeasurableSpace.generateFrom (cells α)] _
+    rw [hs]
+    exact MeasurableSet.iUnion fun u =>
+      MeasurableSpace.measurableSet_generateFrom (Or.inr ⟨_, _, rfl⟩)
+  · rintro _ (rfl | ⟨n, u, rfl⟩)
+    · exact MeasurableSet.empty
+    · exact measurableSet_cell u
+
+omit [MeasurableSpace α] [Fintype α] [MeasurableSingletonClass α] in
+theorem isPiSystem_cells : IsPiSystem (cells α) := by
   have key : ∀ {m n : ℕ} (u : Fin m → α) (v : Fin n → α), m ≤ n →
       cell u ∩ cell v = ∅ ∨ cell u ∩ cell v = cell v := by
     intro m n u v hmn
@@ -142,22 +145,28 @@ theorem ext_cell {μ ν : Measure (ℕ → α)} [IsProbabilityMeasure μ] [IsPro
       refine eq_empty_of_forall_notMem fun x hx => huv fun i => ?_
       rw [← congrFun (show _ = u from hx.1) i]
       exact (congrFun (show _ = v from hx.2) (Fin.castLE hmn i)).symm
-  refine ext_of_generate_finite C hgen ?_ ?_ (by simp)
-  · rintro _ (rfl | ⟨m, u, rfl⟩) _ (rfl | ⟨n, v, rfl⟩) _
-    · simp [C]
-    · simp [C]
-    · simp [C]
-    · rcases le_total m n with hmn | hmn
-      · rcases key u v hmn with e | e
-        · exact Or.inl e
-        · exact Or.inr ⟨n, v, e⟩
-      · rw [inter_comm]
-        rcases key v u hmn with e | e
-        · exact Or.inl e
-        · exact Or.inr ⟨m, u, e⟩
-  · rintro _ (rfl | ⟨n, u, rfl⟩)
-    · simp
-    · exact h n u
+  rintro _ (rfl | ⟨m, u, rfl⟩) _ (rfl | ⟨n, v, rfl⟩) _
+  · simp [cells]
+  · simp [cells]
+  · simp [cells]
+  · rcases le_total m n with hmn | hmn
+    · rcases key u v hmn with e | e
+      · exact Or.inl e
+      · exact Or.inr ⟨n, v, e⟩
+    · rw [inter_comm]
+      rcases key v u hmn with e | e
+      · exact Or.inl e
+      · exact Or.inr ⟨m, u, e⟩
+
+/-- Two finite laws that agree on every cell are equal. -/
+theorem ext_cell {μ ν : Measure (ℕ → α)} [IsFiniteMeasure μ]
+    (h : ∀ (n : ℕ) (u : Fin n → α), μ (cell u) = ν (cell u)) : μ = ν := by
+  have huniv : cell (Fin.elim0 : Fin 0 → α) = univ :=
+    eq_univ_of_forall fun x => funext fun i => i.elim0
+  refine ext_of_generate_finite _ generateFrom_cells isPiSystem_cells ?_ (huniv ▸ h 0 _)
+  rintro _ (rfl | ⟨n, u, rfl⟩)
+  · simp
+  · exact h n u
 
 /-- **Tail regions teach nothing about finite questions.** Suppose finite changes never lead into
 or out of the nonempty region `Z`. The prior is the only belief that keeps the odds. The mass of
