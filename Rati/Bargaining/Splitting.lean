@@ -19,6 +19,8 @@ merged party gets the sum, and everybody else gets what they had.
 * `one_cake`: split invariance, efficiency and the guarantee that nobody gets less than they can
   secure alone are incompatible, whatever the weights, in every world with one real choice. The
   errors in the first and third together are at least one third of the stake (`one_cake_error`).
+* `factory_error`: a secure, efficient rule that never pays for options all sides like less must
+  sometimes pay a party to split up.
 * `common_baseline`: a split-invariant rule that never leaves a bystander below their worst outcome
   is a public lottery over outcomes, the same for all, plus a share attached to levers and weight.
 * `baselineRule`: rules of this form exist, are efficient, and leave nobody below the baseline.
@@ -56,6 +58,32 @@ def SplitWithin (C : AddSubmonoid W) (R : Rule A W) (e : ℝ) : Prop :=
     P.Valid C → Function.Surjective f →
       ∀ k, |R κ (P.merge f) k - ∑ i with f i = k, R ι P i| ≤ e
 
+/-- Acting as one gains a group at most `e`. -/
+def MergingPaysAtMost (C : AddSubmonoid W) (R : Rule A W) (e : ℝ) : Prop :=
+  ∀ (ι κ : Type) [Fintype ι] [Fintype κ] [DecidableEq κ] (P : Problem A W ι) (f : ι → κ),
+    P.Valid C → Function.Surjective f →
+      ∀ k, R κ (P.merge f) k ≤ ∑ i with f i = k, R ι P i + e
+
+/-- Splitting up gains a party at most `e`. -/
+def SplittingPaysAtMost (C : AddSubmonoid W) (R : Rule A W) (e : ℝ) : Prop :=
+  ∀ (ι κ : Type) [Fintype ι] [Fintype κ] [DecidableEq κ] (P : Problem A W ι) (f : ι → κ),
+    P.Valid C → Function.Surjective f →
+      ∀ k, ∑ i with f i = k, R ι P i ≤ R κ (P.merge f) k + e
+
+theorem SplitWithin.merging {C : AddSubmonoid W} {R : Rule A W} {e : ℝ} (h : SplitWithin C R e) :
+    MergingPaysAtMost C R e := fun ι κ _ _ _ P f hv hf k => by
+  linarith [(abs_le.mp (h ι κ P f hv hf k)).2]
+
+theorem SplitWithin.splitting {C : AddSubmonoid W} {R : Rule A W} {e : ℝ}
+    (h : SplitWithin C R e) : SplittingPaysAtMost C R e := fun ι κ _ _ _ P f hv hf k => by
+  linarith [(abs_le.mp (h ι κ P f hv hf k)).1]
+
+/-- If one outcome is best for everybody at once, everybody simply gets it. Nobody is paid for
+options that all sides like less. -/
+def Harmony (C : AddSubmonoid W) (R : Rule A W) : Prop :=
+  ∀ (ι : Type) [Fintype ι] (P : Problem A W ι), P.Valid C → ∀ x₀ : ∀ l, A l,
+    (∀ i x, P.util i x ≤ P.util i x₀) → ∀ i, R ι P i = P.util i x₀
+
 /-- It does not matter where the boundaries between parties are drawn. -/
 def SplitInvariant (C : AddSubmonoid W) (R : Rule A W) : Prop := SplitWithin C R 0
 
@@ -91,10 +119,11 @@ noncomputable def cake (w : Fin 3 → W) (l : L) (a : A l) : Problem A W (Fin 3)
   weight := w
   util := ![fun _ => 0, fun x => if x l = a then 1 else 0, fun x => if x l = a then 0 else 1]
 
-/-- **One cake.** Shortfalls in security and in split invariance add up to at least a third of the
-stake for every efficient rule, whatever the weights. -/
+/-- **One cake.** For every efficient rule, the shortfall in security and the most that acting as one
+can pay add up to at least a third of the stake, whatever the weights. So secure rules reward
+cartels. -/
 theorem one_cake_error {C : AddSubmonoid W} {R : Rule A W} {s e : ℝ} (x₀ : ∀ l, A l) (l : L)
-    {a b : A l} (hab : a ≠ b) (w : Fin 3 → W) (hw : ∀ i, w i ∈ C) (hsplit : SplitWithin C R e)
+    {a b : A l} (hab : a ≠ b) (w : Fin 3 → W) (hw : ∀ i, w i ∈ C) (hsplit : MergingPaysAtMost C R e)
     (hsec : SecureWithin C R s) (heff : EfficientAt C R (∑ i, w i)) : 1 / 3 ≤ s + e := by
   classical
   set P : Problem A W (Fin 3) := cake w l a with hP
@@ -120,12 +149,12 @@ theorem one_cake_error {C : AddSubmonoid W} {R : Rule A W} {s e : ℝ} (x₀ : �
     refine hsec _ _ (hmv _) true x₀ 1 fun x _ => ?_
     by_cases h : x l = a <;>
       simp [Problem.merge, hP, cake, sum_filter, Fin.sum_univ_three, h]
-  have s01 := (abs_le.mp (hsplit _ _ P ![true, true, false] hv
-    (fun k => by cases k; exacts [⟨2, rfl⟩, ⟨0, rfl⟩]) true)).2
-  have s02 := (abs_le.mp (hsplit _ _ P ![true, false, true] hv
-    (fun k => by cases k; exacts [⟨1, rfl⟩, ⟨0, rfl⟩]) true)).2
-  have s12 := (abs_le.mp (hsplit _ _ P ![false, true, true] hv
-    (fun k => by cases k; exacts [⟨0, rfl⟩, ⟨1, rfl⟩]) true)).2
+  have s01 := (hsplit _ _ P ![true, true, false] hv
+    (fun k => by cases k; exacts [⟨2, rfl⟩, ⟨0, rfl⟩]) true)
+  have s02 := (hsplit _ _ P ![true, false, true] hv
+    (fun k => by cases k; exacts [⟨1, rfl⟩, ⟨0, rfl⟩]) true)
+  have s12 := (hsplit _ _ P ![false, true, true] hv
+    (fun k => by cases k; exacts [⟨0, rfl⟩, ⟨1, rfl⟩]) true)
   simp [sum_filter, Fin.sum_univ_three] at s01 s02 s12 htot
   linarith
 
@@ -134,8 +163,55 @@ secure alone. Weights given from outside do not help. -/
 theorem one_cake {C : AddSubmonoid W} {R : Rule A W} (x₀ : ∀ l, A l) (l : L) {a b : A l}
     (hab : a ≠ b) (w : Fin 3 → W) (hw : ∀ i, w i ∈ C) (hsplit : SplitInvariant C R)
     (hsec : Secure C R) (heff : EfficientAt C R (∑ i, w i)) : False := by
-  have := one_cake_error x₀ l hab w hw hsplit hsec heff
+  have := one_cake_error x₀ l hab w hw hsplit.merging hsec heff
   norm_num at this
+
+open Classical in
+/-- Party `0` owns every lever. Setting lever `l` to `a` gains it `1` and costs each neighbour
+`2`. -/
+noncomputable def factory (w : Fin 3 → W) (l : L) (a : A l) : Problem A W (Fin 3) where
+  owner _ := 0
+  weight := w
+  util := ![fun x => if x l = a then 1 else 0, fun x => if x l = a then -2 else 0,
+    fun x => if x l = a then -2 else 0]
+
+/-- **One factory, two neighbours.** If a rule wastes nothing and never pays for options that all
+sides like less, then the shortfall in security and twice the most that splitting up can pay add
+up to at least the whole stake, whatever the weights. -/
+theorem factory_error {C : AddSubmonoid W} {R : Rule A W} {s e : ℝ} (x₀ : ∀ l, A l) (l : L)
+    {a b : A l} (hab : a ≠ b) (w : Fin 3 → W) (hw : ∀ i, w i ∈ C)
+    (hsplit : SplittingPaysAtMost C R e) (hsec : SecureWithin C R s) (hharm : Harmony C R)
+    (heff : EfficientAt C R (∑ i, w i)) : 1 ≤ s + 2 * e := by
+  classical
+  set P : Problem A W (Fin 3) := factory w l a with hP
+  have hv : P.Valid C := hw
+  have hmv : ∀ f : Fin 3 → Bool, (P.merge f).Valid C := fun f k => by
+    change ∑ i with f i = k, w i ∈ C
+    exact C.sum_mem fun i _ => hw i
+  -- the factory alone can make sure of `1`
+  have h0 : 1 - s ≤ R _ P 0 := hsec _ _ hv 0 (Function.update x₀ l a) 1 fun x hx => by
+    have : x l = a := by simpa using hx l rfl
+    simp [hP, factory, this]
+  have htot : 0 ≤ ∑ i, R _ P i := by
+    refine (heff _ P hv rfl).2 ⟨Function.update x₀ l b, ?_⟩
+    simp [hP, factory, Fin.sum_univ_three, hab.symm]
+  -- together with either neighbour it has no reason to pollute
+  have clean : ∀ f : Fin 3 → Bool, f = ![true, true, false] ∨ f = ![true, false, true] →
+      R _ (P.merge f) true = 0 := fun f hf => by
+    have := hharm _ (P.merge f) (hmv f) (Function.update x₀ l b) (fun k x => by
+      rcases hf with rfl | rfl <;> cases k <;> by_cases h : x l = a <;>
+        simp [Problem.merge, hP, factory, sum_filter, Fin.sum_univ_three, h, hab.symm]) true
+    rw [this]
+    rcases hf with rfl | rfl <;>
+      simp [Problem.merge, hP, factory, sum_filter, Fin.sum_univ_three, hab.symm]
+  have s1 := hsplit _ _ P ![true, true, false] hv
+    (fun k => by cases k; exacts [⟨2, rfl⟩, ⟨0, rfl⟩]) true
+  have s2 := hsplit _ _ P ![true, false, true] hv
+    (fun k => by cases k; exacts [⟨1, rfl⟩, ⟨0, rfl⟩]) true
+  rw [clean _ (Or.inl rfl)] at s1
+  rw [clean _ (Or.inr rfl)] at s2
+  simp [sum_filter, Fin.sum_univ_three] at s1 s2 htot
+  linarith
 
 end Cake
 
@@ -313,6 +389,33 @@ theorem common_baseline [Fintype (∀ l, A l)] [Nonempty (∀ l, A l)] (h : Spli
   · intro ι _ P hv hT hW i
     rw [wants_and_means h P hv i, hT, hW]
     exact congrArg (· + _) (hF (P.util i))
+
+/-- **No payments.** If boundaries do not matter and nobody is paid for options all sides like
+less, then nobody is ever paid: everyone gets their expected utility under one public lottery. -/
+theorem no_payments [Fintype (∀ l, A l)] [Nonempty (∀ l, A l)] (h : SplitInvariant C R)
+    (hb : BystanderSafe C R) (hh : Harmony C R) (T : (∀ l, A l) → ℝ) {w₀ : W} (hw : w₀ ∈ C) :
+    ∃ r : (∀ l, A l) → ℝ, (∀ x, 0 ≤ r x) ∧ ∑ x, r x = 1 ∧
+      ∀ (ι : Type) [Fintype ι] (P : Problem A W ι), P.Valid C → ∑ i, P.util i = T →
+        ∑ i, P.weight i = w₀ → ∀ i, R ι P i = ∑ x, r x * P.util i x := by
+  classical
+  obtain ⟨r, m, h0, h1, hr⟩ := common_baseline h hb T hw
+  refine ⟨r, h0, h1, fun ι _ P hv hT hW i => ?_⟩
+  obtain ⟨x₀, hx₀⟩ := Finite.exists_max T
+  let Q := indifferent T w₀ {l | P.owner l = i} (P.weight i)
+  have hQ : Q.Valid C := fun k => by
+    cases k
+    · have : w₀ - P.weight i = ∑ j ∈ univ.erase i, P.weight j := by
+        rw [← hW, ← Finset.add_sum_erase univ P.weight (mem_univ i), add_sub_cancel_left]
+      change w₀ - P.weight i ∈ C
+      rw [this]
+      exact C.sum_mem fun j _ => hv j
+    · simpa [Q, indifferent] using hv i
+  have hm := hr Bool Q hQ (by simp [Q, indifferent]) (by simp [Q, indifferent]) true
+  rw [hh _ Q hQ x₀ (fun k x => by cases k <;> simp [Q, indifferent, hx₀]) true] at hm
+  have hS : {l | Q.owner l = true} = {l | P.owner l = i} := by ext; simp [Q, indifferent]
+  rw [hS] at hm
+  rw [hr ι P hv hT hW i]
+  simpa [Q, indifferent] using hm.symm
 
 end Baseline
 

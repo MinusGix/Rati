@@ -129,3 +129,41 @@ print("A",G(dict(A=1)),"B",G(dict(B=1)),"CA",G(dict(C=.8,A=.2)),"CB",G(dict(C=.8
 def bet(w,p,rho): # fraction to heads at even odds, CRRA; rho=1 is log
     a=p**(1/rho);b=(1-p)**(1/rho); return w*(a-b)/(a+b)
 for rho in(1,.5,2): print("rho",rho,"sum",round(bet(100,.6,rho)+bet(100,.1,rho),3),"merged",round(bet(200,.35,rho),3))
+
+# --- split
+import random,sys
+def table(acts,lo,hi,zero=()):
+    T={x:tuple(0 if i in zero else random.randint(lo,hi) for i in range(len(acts))) for x in product(*map(range,acts))}
+    return T
+def alpharule(acts,U,w):
+    n=len(acts); v=[alpha(acts,U,(i,)) for i in range(n)]
+    T=max(sum(U(x)) for x in product(*map(range,acts))); W=sum(w)
+    return [v[i]+F(w[i],W)*(T-sum(v)) for i in range(n)]
+rules={"alpha":alpharule,"race":lambda a,U,w:wrose(a,U,race(w)),"rev":lambda a,U,w:wrose(a,U,racelast(w)),"uniform":lambda a,U,w:wrose(a,U,uniform(len(a)))}
+for shape in ([1,2,2],[2,1,2],[2,2,1],[2,2,2],[3,1,2],[2,1,3]):
+  res={k:[0,0,0,None] for k in rules}
+  random.seed(7)
+  for t in range(300):
+    lo,hi=random.choice([(0,2),(-3,3),(0,6)])
+    T=table(shape,lo,hi); U=T.__getitem__; w=[random.choice([1,1,2,5]) for _ in range(3)]
+    A,M=merge(shape,U,[[0,1],[2]])       # players 0,1 are the halves
+    for k,R in rules.items():
+        s=R(shape,U,w); m=R(A,M,[w[0]+w[1],w[2]])
+        d=s[0]+s[1]-m[0]
+        res[k][0]+= d>0; res[k][1]+= d<0
+        if d>0 and (res[k][3] is None or sum(map(lambda u:sum(map(abs,u)),T.values()))<res[k][2]):
+            res[k][2]=sum(sum(map(abs,u)) for u in T.values()); res[k][3]=(T,w,[str(z) for z in s],[str(z) for z in m])
+  print(shape,{k:(v[0],v[1]) for k,v in res.items()})
+  if res["race"][3]: print("   race example:",res["race"][3])
+U={0:(5,5),1:(-1,-20)}; print("threat",alpharule([2,1],lambda x:U[x[0]],[1,1]))
+
+# --- factory
+f=lambda L:"("+", ".join(str(x) for x in L)+")"
+U=lambda x:(1,-2,-2) if x[0] else (0,0,0); a=[2,1,1]
+def alpharule(acts,U,w):
+    n=len(acts); v=[alpha(acts,U,(i,)) for i in range(n)]
+    T=max(sum(U(x)) for x in product(*map(range,acts))); W=sum(w)
+    return [v[i]+F(w[i],W)*(T-sum(v)) for i in range(n)]
+print("ROSE split",f(wrose(a,U,uniform(3)))," race",f(wrose(a,U,race([1,1,1])))," security+weights",f(alpharule(a,U,[1,1,1])))
+for B in([[0,1],[2]],[[0],[1,2]]):
+    A,M=merge(a,U,B); print("merged",B,"ROSE",f(wrose(A,M,uniform(2))),"security+weights",f(alpharule(A,M,[len(b) for b in B])))
