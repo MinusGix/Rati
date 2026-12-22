@@ -9,7 +9,7 @@ There are two aims, and they need each other.
 
 The method is to build small worlds out of ordinary stuff: places, contents and a law. Then every question about bets, copies or predictions is a question about what happens in the world.
 
-This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), six short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
+This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), seven short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
 
 ## Two points of view
 
@@ -165,17 +165,43 @@ An exact copy or a perfect reader has following 1. A copy that slips has $1-2s$.
 
 I cannot test for copies by varying my own behavior with a private coin. That shows what follows the coin. A copy follows my rule's *author*, and I am not the author. *Argued, not in Lean.*
 
+## Imitators
+
+An imitator studies me first. It can pass every test I would think of, and then do something else when it counts. More tests do not help if it knows which question is real. So hide that: ask several questions, and let only one of them be real.
+
+> **Proved** (`guess_of_imitator`, `imitator_of_guess`). An imitator can fool me **exactly as often as it can guess which question is real** from what reaches it.
+
+This holds for any imitator, however clever, with no assumption about what imitators are like. To pass the tests and differ only on the real question, it has to pick out the real question. That is all there is to it, in both directions. When questions come one at a time, it needs an alarm that rings at the real one and at no other (`alarm_iff`).
+
+So the question about trust has become a question about records: does anything that reaches the imitator tell it which one is real?
+
+* **If nothing does,** and the real question is drawn evenly from $n$, it fools me at most once in $n$ times.
+* **Small leaks add a small amount** (`leak_bound`). Let the *leak* be how much likelier some signs become because a question is real, on average. The chance of being fooled is at most $1/n$ plus the leak. More tests shrink the first part and never the second. An imitator that acts only on the giveaway signs can use a leak however many tests there are.
+* **Distance is a guarantee** (`out_of_reach`). If whatever settles which question is real cannot reach the imitator before it has answered, then at most one choice of the real question lets it fool me. The simplest way is to choose *after* all the answers are in. That works only for answers that can wait.
+
+### Dealing with someone unknown
+
+Suppose I help whoever passes every test, at cost $g$, and being helped is worth $v$.
+
+> **Proved** (`dealing`). My average result is $(v-g)$ times the share who pass, minus $v$ times the chance of being fooled.
+
+If nothing leaks and $v\ge g$, I lose at most $v/n$ on average, *whoever they are*. This compares helping with walking away. It does not compare it with cheating them on the real question. If I did that, I would be the imitator.
+
+### What this does not cover
+
+* A low chance of being fooled is not enough when one failure is a disaster.
+* I must know which answers to expect, and the tests must look real. High stakes that cannot be faked are themselves a leak.
+* It catches those who behave until it counts. Someone who behaves always, for bad reasons, is not caught, and in these questions does no harm.
+
+Choosing afterwards which case counts is an old idea. Cryptographers call it cut and choose. What is added here is the exact match with guessing, and that the leak is a physical matter of what reaches whom.
+
 ## What comes next
 
 **1. Put the bookmaker in the world.** Above, the set of deals that can happen is given. It should follow from the law: who can reach whom, what they see, and when. Then "you would never be exploited in practice" becomes a statement about distance and time.
 
 **2. Where do the assumptions come from?** Learning about copies starts from some weight on "this is a copy" and some idea of what strangers do. Both are given from outside so far. *Guess:* the cost of copies should say something about the first.
 
-**3. Imitators that adapt.** Above, strangers are drawn without regard to who I am. An imitator studies me first, and more tests do not remove them. The hub thread found the way in: hide which question is the real one.
-
-> **Proved** (`caught_but_once`). Take any rule at all, even one written after studying mine. Draw the real question evenly from $n+1$ and use the rest as tests. The chance that it passes every test and then differs on the real one is at most $1/(n+1)$.
-
-This needs no idea of what others are like. It does need the imitator to be unable to tell which question is real. High stakes or "this one counts" would give it away. So it becomes a question about records: *when does nothing that reaches the imitator record which question is real?*
+**3. Many real questions.** The section on imitators has one real question. In life there are many, their answers have lasting effects, and being fooled even once may be too much.
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 
@@ -201,4 +227,5 @@ lake build Rati.Patterns
 | [Book](../Rati/Patterns/Book.lean) | Dutch books that can happen |
 | [Record](../Rati/Patterns/Record.lean) | Records, observations, and what copies cost |
 | [Copies](../Rati/Patterns/Copies.lean) | When to trust a likeness |
+| [Hidden](../Rati/Patterns/Hidden.lean) | Imitators, and hiding which question is real |
 | [Story](../Rati/Patterns/Story.lean) | Assumed and installed predictors, contradictions |

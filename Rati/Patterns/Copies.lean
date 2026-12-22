@@ -76,17 +76,6 @@ theorem follow_iff {I : Type*} [Fintype I] (v g : ℚ) (weight : I → ℚ) (hel
   simp only [help, Bool.false_eq_true, ite_true, ite_false]
   ring
 
-/-- An imitator who agrees with me on every question but the real one can do so for at most one
-choice of the real one. This holds for any rule `s`, even one written after studying mine. So if
-the real question is drawn evenly from `S` and `s` cannot tell which it is, the imitator succeeds
-at most once in `S.card` times. -/
-theorem caught_but_once {A : Type*} [DecidableEq Q] [DecidableEq A] (r s : Q → A) (S : Finset Q) :
-    (S.filter fun z => s z ≠ r z ∧ ∀ q ∈ S, q ≠ z → s q = r q).card ≤ 1 := by
-  refine card_le_one.mpr fun a ha b hb => ?_
-  simp only [mem_filter] at ha hb
-  by_contra ne
-  exact ha.2.1 (hb.2.2 a ha.1 ne)
-
 variable [Fintype Q] [DecidableEq Q]
 
 /-- How often a stranger drawn from `μ` answers the old questions as `r` does. -/
