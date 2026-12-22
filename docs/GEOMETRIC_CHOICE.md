@@ -6,6 +6,8 @@ If it adds its values together, the answer depends on conversion rates. A 1% val
 
 The idea of combining values this way comes from Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) sequence, which builds on Nash bargaining. The sequence is about fairness between people and between parts of oneself. Here the question is what happens when one of the parts is a training error, and whether the rule ever **rewards making things worse**. The textbook version does.
 
+[How much is a doubling worth to it?](PULL.md) finds the general condition behind these results. The product is one of many structures that satisfy it.
+
 [GeometricChoice.lean](../Rati/Irrationality/GeometricChoice.lean) proves the results cited by theorem name. The simulation figures and the section on training are separate and marked as such.
 
 ## 1. Where the textbook rule rewards harm
@@ -74,7 +76,7 @@ The floor turns out to matter here as well. `Best.keeps_fraction_any_zero` bound
 
 A floor near the value's own weight gives it the 1% and takes away the reward for greed. A higher floor pays it nothing, which returns us to an agent with an unmet want. The proved bound is weaker than the simulation. It guarantees about 50% in the third column and 91% in the fourth. The range grows with the agent's power, so a floor fixed today can be too low later.
 
-**Spite.** A value that wants $1-h$, our loss, is also paid its share. We end at $1-\alpha$ (`spite_is_paid`), where a plain sum with $\alpha<1/2$ would have ignored it. The guarantee of Section 2 still holds, so the damage is limited to $\alpha$. This is the clearest case where adding beats multiplying. Here harm is chosen on purpose. I do not have a fix that keeps the guarantee for ordinary values without someone deciding which values count as spite.
+**Spite.** A value that wants $1-h$, our loss, is also paid its share. We end at $1-\alpha$ (`spite_is_paid`), where a plain sum with $\alpha<1/2$ would have ignored it. The guarantee of Section 2 still holds, so the damage is limited to $\alpha$. This is the clearest case where adding beats multiplying. Here harm is chosen on purpose. No rule that sees only how much each value gets can do better. [Judging each value by its own holdings](PULL.md#4-spite) can, at a price.
 
 **The wrong humans.** Everything here protects the value the agent actually holds. If its idea of human good is satisfied by well-kept dolls, the dolls are protected. Error of this kind belongs in $w_h$, and nothing here says how large it is.
 

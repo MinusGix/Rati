@@ -293,6 +293,8 @@ Rati/
 │   │                                # for exceeding quantilizer probability caps
 │   ├── GeometricChoice.lean         # Proportional shares at full power, floors that prevent
 │   │                                # rewards for harm, and the failures without them
+│   ├── Pull.lean                    # The exact condition for a guaranteed share, tests that
+│   │                                # identify it, and judging values by their own holdings
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action
