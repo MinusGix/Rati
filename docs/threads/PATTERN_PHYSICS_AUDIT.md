@@ -150,13 +150,39 @@ Besides the results above:
 | Release: `ControlRelease*`, `ControlDriverRelease` | 6 | 920 | **Remove** |
 | Checkers: `Control` + `Check`, `Compute`, `Search`, `Saturate`, `WordSearch`, `RigidCheck`, `ClosedCheck`, `ClosedCompute`, `PrepareSearch`, `Program`, `EditCheck`, `MarkCheck`, `MarkCompute`, `RecorderCheck`, `PairCheck`, `LiftCheck`, `FeedbackCheck`, `PeriodCheck`, `CellSearch`, `CellCheck`, `SingleSearch`, `ClockCheck`, `Schedules`, `Postcondition`, `LabellingCheck` | 25 | 3,489 | **Remove** |
 | Three reports: `PulseLoss`, `PulseRisk`, `FreshCoins`, `SharedCoins`, `DriftBounds`, `Convention*`, `CalibrationRisk` | 9 | 1,757 | **One example** |
-| Two-tick circuit: `Copies`, `SelfLocation`, `Reliability`, `SelectiveFaults`, `Reconsideration`, `PartialUpdate`, `Warning`, `BranchMemory`, `MemoryLoss`, `BranchConcepts` | 10 | 2,345 | **Ask first.** This is the part closest to anthropics. |
+| Two-tick circuit: `Copies`, `SelfLocation`, `Reliability`, `SelectiveFaults`, `Reconsideration`, `PartialUpdate`, `Warning`, `BranchMemory`, `MemoryLoss`, `BranchConcepts` | 10 | 2,345 | **Keep** `Copies` and `SelfLocation` as examples for the new version. Reduce the other eight to a note. |
 
 My guess is that the area ends at 6,000 to 8,000 lines, down from 33,460. The docs would shrink to match, and nothing in the other areas should need to change. Examples of removed files would go with them.
 
+## What the new version is for
+
+The aim, from the project's owner: stop assuming a boundary between agent and world. There may well be a natural notion of agent, but decision theory should work even where nothing is cleanly an agent. Anthropics should become a question about physics that also makes sense for things that are not agents. The hard part is saying what an observation is, physically.
+
+That splits into three questions, and they need different amounts of boundary.
+
+**1. What would be better? This needs no boundary.** Take a set of ways the world could be changed and a score for how it goes. "What should this thermostat do?" means "which of the changes to its rule gives the best history?" The thermostat need not want anything. An agent is then a special case: a thing that works out the answer itself.
+
+**2. Which world am I in, and how common am I? A bet settled by physics needs no observer.** A world has places, and some process pays tickets at some of them. Three things are proved in the [sketch](PhysicalBets.lean):
+
+* How you divide the world into places matters only through how many tickets each world honors (`gain_eq`). Suppose a computer is built twice as thick, and someone asks whether that makes two observers. For any bet, the answer is whether the payer pays twice.
+* The fair price is the share of honored tickets that win (`worthwhile_iff`).
+* The fair prices for all questions carry one weight per world, up to a common factor, and nothing else (`same_prices_iff`).
+
+Applied to Sleeping Beauty (one waking after heads, two after tails), the familiar answers belong to different payers:
+
+| Who gets paid | Fair price of heads |
+|---|---:|
+| Every waking | 1/3 |
+| One ticket per world | 1/2 |
+| One waking, drawn at random | 1/2 |
+
+The last two agree here. They differ once a waking can see something that only some wakings see. *My reading, not a theorem:* the dispute is about which weight to use, and a physical bet has to fix the weight. What is left over is a real question: does anything in the world single out a weight when nobody is paying?
+
+**3. Which things change together? This is where a boundary still hides.** "Change its rule" assumes we can say where the rule is. A rough copy next door may or may not count. Idea 3 gives a candidate: a part is somewhere you can overwrite while leaving the rest alone. If two ways of drawing the boundary lead to nearly the same histories for every rule, they also nearly agree on which rule is best, so a decision can survive a fuzzy boundary. It fails when they disagree about which copies move together. Then the disagreement is about the decision itself.
+
 ## What the new version could ask
 
-The new version needs few definitions: a set of states, a set of available changes, a view, and a split. That is enough for all four ideas.
+The new version needs few definitions: a set of states, a set of available changes, a view, a split, and places where a pattern can occur. The first four are enough for all four ideas. The last is new.
 
 **The hard question: do parts stay canonical when the splits are only approximate?**
 
@@ -172,12 +198,11 @@ This does not conflict with memory. What matters is that a part *can* be erased,
 
 ## What I need from you
 
-1. **Was the aim still patterns in space?** If so, the new version should soon include a world with places in it, and the noisy question is a step toward that.
-2. **Do you want to keep the two-tick circuit?** I see little general content in those ten files, but they are the only ones about self-location.
-3. **Is the table right?** I will remove nothing until you agree to the list.
+1. **Is the table right?** I will remove nothing until you agree to the list.
+2. **Should the new version start from the three questions above?** The first model would be a small world with places in it, where the same pattern can occur more than once.
 
 ## How this was checked
 
 * I read definitions and statements in full. I read proofs only where the question depended on them.
 * The dependency numbers come from Lean's own record of what each declaration uses, not from searching text. They cover `Rati.Physics` only, so uses in examples and other areas are not counted.
-* The [checks](PatternPhysicsClaims.lean) hold the Lean proofs mentioned above. They are not part of the library.
+* The [checks](PatternPhysicsClaims.lean) and the [betting sketch](PhysicalBets.lean) hold the Lean proofs mentioned above. They are not part of the library.
