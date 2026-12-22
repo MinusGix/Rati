@@ -555,34 +555,46 @@ about: Every guarantee so far is about one fixed agent. It will be able to build
 
 [option successor]
 title: It builds a successor
-studied: barely
+studied: partly
 about: The present agent judges by its present score. The successor then acts on its own.
 result: replacement_loses = An exact agent loses by replacing itself with one that chooses differently.
+result: exact_chain = Exactness passes along a chain of successors, each judged by the one before.
+result: unforeseen_is_free = A successor that differs only in situations the agent thinks impossible costs it nothing.
 result: certified_step = One step of a certificate that carries correction across successors.
 result: independent_repair = Independent review can repair mistakes that a copied judge would confirm.
+doc: SELF_CHANGE
 doc: CORRECTION_BASIN
-open: Does bounded pull stay bounded after many successors, each only nearly the same?
+open: What protects against a successor that differs only where nobody looked?
 
 [option rewrite]
 title: It edits its own values
-studied: barely
-about: By training, by reflection, or on purpose.
+studied: partly
+about: By training, by reflection, or on purpose. What matters is whether the latest version judges, or the first.
+result: exact_keeps_itself = Dividing a budget by its own score, an exact agent loses by any change of weights.
+result: some_part_gains = Every change gives some value inside it a larger share, at the expense of the whole.
+result: drift_is_free = If each version judges the next, it can reach any weights while the losses add up to almost nothing.
+result: original_keeps = If the original judges, no weight moves far, after any number of steps.
 result: Retains.comp = Commitments about how to respond to reasons survive being composed.
 result: Reflection.supports_iff = Exactly what a record must keep so that a verdict can be checked later.
 doc: REFLECTION
-open: Which edits would its earlier self endorse? The rule we use for people should apply to it as well.
+doc: SELF_CHANGE
+open: How does it keep asking its original self, and which improvements should that self accept?
 
 [option greedier]
 title: It changes itself to be paid more
-studied: barely
-about: If a bargain pays more to larger appetites or stronger dislikes, that is a reason to acquire them. The library has an example for appetite under Nash, and a fuller treatment of invented spite.
-result: riskAversion_penalizes_nash_share
+studied: partly
+about: If a bargain pays more to larger appetites or stronger dislikes, that is a reason to acquire them.
+result: nash_shares_by_pull = Under Nash, each side's amount is proportional to its pull.
+result: appetite_takes_all = Some appetite leaves the other side less than any amount we name.
+result: immune_iff_menu = A rule never pays for change exactly when everyone picks a favorite from one fixed list.
+result: one_resource = With one resource that everyone wants, such a rule must give a fixed amount.
 result: noBond_dilemma
 result: exists_separating_bond_iff
 result: no_causal_bond_when_q_zero = If no evidence of the change survives, no deposit can deter it.
 result: zero_best
+doc: SELF_CHANGE
 doc: BARGAINING_PHILOSOPHY
-open: Is there a bargaining rule under which no change to your own score helps you?
+open: Is there a rule that pays so little for change that changing is not worth it, and still responds to what people want?
 
 [option copies]
 title: It splits into many
@@ -1316,19 +1328,26 @@ about: They are the same thing inside one agent.
 result: allot_is_market
 result: spend_by_weight = The best way to spend a budget is in proportion to the weights.
 [meet limited + successor]
-verdict: unknown
-about: I expect an exact agent to keep its shape, since it judges successors by its present score. Nearly the same, repeated many times, is the open case.
+verdict: depends
+about: An exact agent keeps its shape. One that accepts small losses at each step may end up with any weights, so the bound has to be judged by the first version.
 result: replacement_loses
+result: drift_is_free
+result: original_keeps
 [meet limited + rewrite]
-verdict: unknown
-about: Small edits to a bounded pull might add up slowly, or might not.
+verdict: depends
+about: The weight on a value is its pull. Small edits cost almost nothing even when added up, so they can carry a weight anywhere unless the original judges.
+result: drift_is_free
+result: original_keeps
 [meet limited + greedier]
-verdict: unknown
-about: Alone, it should have no reason to change its appetite. Facing someone who bargains with it, it may.
-result: replacement_loses
+verdict: depends
+about: Alone, any change is a loss. Facing Nash bargaining, more appetite pays. The other side keeps its share only if everything the agent can become is bounded.
+result: exact_keeps_itself
+result: capped_appetite = If no version it can become has more than a given appetite, the other side keeps a fixed share.
 [meet nash + greedier]
 verdict: breaks
-about: Nash gives more to whoever is harder to satisfy. In the proved example, leveling off sooner costs a third of an equal share. Raising your own zero pays too.
+about: Nash gives more to whoever is harder to satisfy, without limit. Raising your own zero pays too. The other side must be able to see the change.
+result: appetite_pays = Under Nash, a larger appetite always gets more, whatever the agent wants it for.
+result: appetite_takes_all
 result: riskAversion_penalizes_nash_share = Against a linear partner, a value that levels off gets 1/3 where it would have had 1/2.
 result: zero_best
 [meet rose + greedier]
@@ -1337,8 +1356,10 @@ about: Ignoring threats is different from ignoring a change in what someone want
 result: exists_separating_bond_iff
 result: no_causal_bond_when_q_zero
 [meet market + greedier]
-verdict: unknown
-about: Shares are fixed in advance, so a larger appetite should not buy more. This may be the rule that works.
+verdict: depends
+about: A change of taste can still pay, by moving prices. It cannot take what a fixed share guarantees.
+result: taste_pays = An exact example in which a value does better, by its old tastes, after changing them.
+result: share_survives = Whatever others come to want, each does at least as well as with its share of every good.
 [meet goodwill + rewrite]
 verdict: unknown
 about: Goodwill is a correction to a score. A rewrite could drop it.
@@ -1386,13 +1407,13 @@ result: performative_defensive_multicalibration_rat
 # ================================================================ branches
 
 [branch selfmod]
-title: Does limited appetite survive self-change?
+title: What keeps the original in charge?
 central: 3
-studied: barely
+studied: partly
 parts: selfchange values bargaining
-about: Everything about power and sharing assumes one fixed agent. If a slightly greedier version is ever worth becoming, the guarantee is temporary.
-first: Alone, an exact agent keeps its shape. Prove that. Then turn the existing Nash example into a rule for which changes of appetite are paid, and by how much.
-guess: Safe alone. Unsafe under Nash, where one example already pays the larger appetite. Safe if shares are fixed in advance.
+about: A bounded agent stays bounded if its original self judges every change, and can drift anywhere if each version judges the next. Nothing yet says how the original stays the judge.
+first: Give the agent a term for being endorsed by its beginning. Ask whether that term survives the drift that it is meant to stop.
+guess: It survives exact choice. With tolerances it can fade like any other weight, so it may have to sit outside the score.
 
 [branch combined]
 title: One result for every kind of error together
@@ -1441,9 +1462,9 @@ title: Which bargaining rule?
 central: 2
 studied: partly
 parts: bargaining others selfchange
-about: Nash matches the product inside the agent and pays for appetite. ROSE resists threats. A market with fixed shares resists loud minds. None has all three.
+about: Nash matches the product inside the agent and pays for appetite. ROSE resists threats. With one resource, only fixed amounts never pay for change. With several goods, fixed shares limit what a change can cost.
 first: Put the known failures side by side, as the table on this page does, and look for an impossibility.
-guess: Resisting threats, copies and self-change at once may be impossible without fixed shares.
+guess: Resisting threats, copies and self-change at once may leave only menus with fixed shares.
 
 [branch coalition]
 title: Agents that team up
@@ -1522,7 +1543,7 @@ first: Add an option to stop to the conversation model and find when it is best.
 
 [topic Values, sharing and influence]
 joined: yes
-files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
+files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,SelfChange,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
 about: The agent on this page. Sharing at full power, what is ours, how it may talk to us, and what mistakes cost.
 result: share_guaranteed_iff = We keep a share at every scale exactly when its pull is bounded.
 result: total_le_zero = In a conversation credited by a sound listener, exploiting us earns at most nothing.
