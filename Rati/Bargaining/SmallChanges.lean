@@ -3,6 +3,8 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.Lattice
 import Rati.Bargaining.Worlds
 
 /-!
@@ -15,6 +17,10 @@ So a rule that shares the gains of every sale must jump (`sharing_sales_jumps`).
 A grudge, where `0` may burn something of `1`'s and gains `e` by it, is the same world with the
 wants of `1` counted from another zero (`grudge_is_sale`). What separates selling from extortion is
 therefore not in the moves and gains, but in where `1` started.
+
+Knowing the start does not remove the jump, since the mark is arbitrary in `sharing_sales_jumps`. But
+if one also pays for a thing its holder would gladly give away, a smooth rule exists that pays for
+harm at most what it is worth to its owner (`fromStart_spec`).
 -/
 
 namespace Rati.Bargaining.Worlds
@@ -65,5 +71,31 @@ theorem sharing_sales_jumps {V : Rule (Fin 2) ρ} (r : ρ) {s : ℝ} (hs : s ≤
   have h' : V (sale r (-ε)) 0 = 0 := by
     simpa [held, sum_filter, Fin.sum_univ_two] using h
   nlinarith [hshare ε h0 h2]
+
+/-- What the holder gets if keeping the thing leaves the other `h` below where the other started: the
+holder's own stake, and a part `s` of what is gained above that start. A sale has `h = 0`, a grudge
+has `h = 2`. -/
+noncomputable def fromStart (s e h : ℝ) : ℝ := max e 0 + s * max 0 (2 - h - max e 0)
+
+/-- **With the start known, sharing can be smooth without paying for threats.** The holder does not
+gain by acting before talking. A sale is shared in fixed parts, and a grudge earns only what the harm
+is worth to its owner. The price is the next to last line: something for a thing the holder would
+gladly give away. The last line is what is left to the other in a grudge: `e` below the start. -/
+theorem fromStart_spec {s : ℝ} (hs : 0 ≤ s) :
+    Continuous (fun p : ℝ × ℝ => fromStart s p.1 p.2) ∧ (∀ e h, e ≤ fromStart s e h) ∧
+      (∀ e, 0 ≤ e → e ≤ 2 → fromStart s e 0 = e + s * (2 - e)) ∧
+      (∀ e, fromStart s e 2 = max e 0) ∧
+      (∀ e, e ≤ 0 → fromStart s e 0 = 2 * s) ∧
+      ∀ e, 0 ≤ e → e ≤ 2 → max 0 (e - 2) - fromStart s e 2 = -e := by
+  have hg : ∀ e, fromStart s e 2 = max e 0 := fun e => by
+    have : 2 - 2 - max e 0 ≤ 0 := by linarith [le_max_right e 0]
+    rw [fromStart, max_eq_left this, mul_zero, add_zero]
+  refine ⟨by unfold fromStart; fun_prop, fun e h => ?_, fun e h0 h2 => ?_, hg, fun e h => ?_,
+    fun e h0 h2 => ?_⟩
+  · exact (le_max_left e 0).trans (le_add_of_nonneg_right (mul_nonneg hs (le_max_left _ _)))
+  · rw [fromStart, max_eq_left h0, max_eq_right (by linarith), sub_zero]
+  · rw [fromStart, max_eq_right h, max_eq_right (by norm_num)]
+    ring
+  · rw [hg, max_eq_left h0, max_eq_left (by linarith), zero_sub]
 
 end Rati.Bargaining.Worlds

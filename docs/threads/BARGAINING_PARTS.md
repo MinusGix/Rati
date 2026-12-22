@@ -80,7 +80,17 @@ If the third demand is dropped only in the world marked as made by that threat, 
 
 This is not special to `fallback`, or to harm. *Not burning is selling*: the same world, with Bea's wants counted from another zero, is one where Ann holds a thing worth $e$ to Ann and 2 to Bea (`grudge_is_sale`). If Ann slightly dislikes the thing, both want it handed over and nobody pays. If Ann slightly likes it, it is a sale. So **any rule that yields to no blackmail and gives the holder a fixed part of the gain in every sale must jump**, however small the change in wants (`sharing_sales_jumps`).
 
-Two ways out remain, neither worked out. The holder's part of the gain could shrink to nothing as their own stake does. Or the rule could know where Bea started. The first keeps the jump away by giving up fixed shares. The second is needed anyway to tell a sale from extortion, because the moves and gains do not show it.
+**Knowing where Bea started does not remove the jump by itself**, contrary to what this page first said. The result holds whatever is recorded, and an ordinary sale jumps too. One of three things has to go:
+
+* *Fixed shares.* The holder's part could shrink to nothing as their own stake does.
+* *Smoothness.*
+* *Never paying for what the holder would gladly give away.*
+
+Dropping the third works in this two-outcome family, **if** the start is known. The hub thread's rule gives Ann her own stake, plus a fixed part of what is gained *above where Bea started* (`fromStart_spec`). It is smooth and shares ordinary sales in fixed parts. It pays a grudge only what the damage is worth to Ann. The price is that Ann is paid for a thing she would gladly have given away.
+
+Bea is still not fully safe. If Ann really would gain $e$ by burning, Bea ends $e$ below her start. "Talk first" forces this on every rule that wastes nothing: Ann could simply have burned it.
+
+Everything now rests on **who fixes the start**: when Bea never clearly owned the thing, when Ann has already lowered it, or when the two have always lived together. And the rule has not been extended from two outcomes to trees of moves.
 
 **What was already in Rati.** [ContactTime](../../Rati/Bargaining/ContactTime.lean), [ExtensiveContact](../../Rati/Bargaining/ExtensiveContact.lean) and [TwoSidedCarried](../../Rati/Bargaining/TwoSidedCarried.lean) have two fixed players who make costly choices before they meet. There too, a rule that ignores the past fails, and one that sees past costs can succeed. [ProvenanceBond](../../Rati/Bargaining/ProvenanceBond.lean) treats a past that is seen only with some probability. The new part is that who the parties are can itself change by a move. The two have not been joined.
 
@@ -179,7 +189,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * [Splitting.lean](../../Rati/Bargaining/Splitting.lean): `one_cake`, `one_cake_error`, `factory_error`, `common_baseline`, `no_payments`, and the `baselineRule` results on waste, boundaries and the baseline.
 * [History.lean](../../Rati/Bargaining/History.lean): `add_memory`, `evenRule_sound`, `past_matters`, `embedded_factory`, `meeting_order_matters`.
 * [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
-* [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`.
+* [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`, `fromStart_spec` (two outcomes only).
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
