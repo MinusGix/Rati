@@ -139,7 +139,7 @@ doc: NORTH_STAR_ALIGNMENT
 [option weakpoints]
 title: Levers that work for bad reasons
 studied: well
-about: Arguments, flattery and fear that move someone although a sound version of them would not be moved.
+about: Arguments, flattery and fear that move someone without giving them a reason.
 result: rare_and_decisive = A lever that is rarely found decides everything for an agent that searches for it.
 result: shared_weakness_invisible = Comparing people with each other cannot reveal a weakness they all share.
 result: picking_by_reaction_aims = Choosing among harmless messages by watching the reaction is already aiming.
@@ -532,14 +532,18 @@ result: arrival_leaks = Credit for where a conversation arrives pays for the pus
 doc: CONVERSATION
 
 [option listener]
-title: What a sound listener would make of it
+title: Only what the reasons would do
 studied: well
-about: Each turn is credited by its effect on a version of us without the weak points.
+about: Each turn is credited as if only reasons moved us. Which influences are reasons depends on the person and the question.
 result: total_le_zero = Over any conversation, exploiting us earns at most nothing.
 result: total_of_clean = Plain dealing loses nothing by this rule.
 result: near_miss_le = Small errors in the credit add up at most linearly.
 doc: CONVERSATION
-open: Who is the sound version of someone? Love is a lever too.
+result: safe_iff = Mistakes about what counts as a reason are safe exactly when no lever is taken for one.
+result: neutral_matters = Removing a weakness such as fear can also remove a defense.
+result: secured_greatest = Crediting only what holds in every mood is the most one can credit safely.
+doc: REASONS
+open: How much should a reason move someone, and what of changes that are not responses to reasons?
 
 [option blind]
 title: Only what was found without looking
@@ -1011,7 +1015,7 @@ about: If our side counts strictly, needless harm lowers the score. Indifference
 result: goodwill_no_needless_harm
 [meet listener + careless]
 verdict: breaks
-about: A plan that a sound listener would ignore is credited like silence, even if it hurts.
+about: A plan that gives no reasons is credited like silence, even if it hurts.
 result: exact_block_allows_ties
 result: counting_harm = Harm to the real person can be charged for without rewarding exploits.
 [meet limited + leak]
@@ -1040,7 +1044,7 @@ result: exploits_earn_nothing = Using a weak point earns no more than saying not
 result: total_le_zero
 [meet listener + weakpoints]
 verdict: holds
-about: Weak points are exactly what the sound listener lacks.
+about: A weak point is a way to move someone that is not a reason, so it earns nothing.
 result: total_eq_zero_iff = Full credit means plain dealing at every turn.
 [meet listener + coach]
 verdict: unknown
@@ -1135,7 +1139,7 @@ verdict: unknown
 about: Long reflection meets many arguments. One bad one along the way could decide where it ends.
 [meet crowd + aim]
 verdict: unknown
-about: A message can be sound for each person alone and still set them against each other.
+about: A message can give each person only reasons and still set them against each other.
 [meet crowd + weird]
 verdict: depends
 about: What happens with no deal decides whether one hostile member costs a share or stops everything.
@@ -1442,6 +1446,8 @@ about: The judge compares behavior with what the original would want. New concep
 verdict: holds
 about: The original prefers rules that learn. Never changing and changing for no reason both cost it something.
 result: learning_is_best
+result: learn_goesBy = What is learned about our values goes by what the evidence says and by nothing else.
+result: levers_cost = A rule moved by anything else is worse by the original's own judgment.
 result: rule_loss = By the original's judgment, a rule loses exactly by departing from what should be learned.
 [meet limited + judge]
 verdict: holds
@@ -1483,13 +1489,21 @@ parts: foreign talk choice
 about: The safeguards remove motives to hurt us. Indifference is left over, and most damage in the world is indifferent.
 first: Find the smallest rule that breaks ties in our favor and gives no new reason to influence us.
 
+[meet rule + weakpoints]
+verdict: depends
+about: The earlier person's rule has to say what counts as a reason, one question at a time. A single list for all questions either lets levers through or can end up counting nothing.
+result: discounts_iff_goesBy = A rule for changing discounts some events exactly when it goes by the others.
+result: safe_for_all = One line is safe for many people or questions only if it is as strict as all of them together.
+result: apart_views_cancel = Two views with different concerns can leave no reasons in common.
+
 [branch who]
-title: Who is the sound version of a person?
+title: How much is a reason worth?
 central: 3
 studied: barely
 parts: human target talk
-about: The rule for conversation, the rule for change and the judge of the agent's own changes all rely on them. Remove too little and the levers stay. Remove too much and it is somebody else.
-first: State what the three uses need from this person, and look for a definition that is weak enough to agree on.
+about: We can now say which influences count as reasons, and which mistakes about that are safe. We cannot say how far a reason should move someone. Combining several people's views can leave nothing.
+first: Replace yes or no by an amount. Say how large a response each difference warrants, and check whether views that nearly agree then combine well.
+guess: They do, because small disagreements about amounts stay small. Falling in love and becoming a parent will still need their own theory.
 
 [branch crowd]
 title: From one person to many
@@ -1585,10 +1599,10 @@ first: Add an option to stop to the conversation model and find when it is best.
 
 [topic Values, sharing and influence]
 joined: yes
-files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,SelfChange,OriginalJudge,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
+files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,SelfChange,OriginalJudge,Reasons,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
 about: The agent on this page. Sharing at full power, what is ours, how it may talk to us, and what mistakes cost.
 result: share_guaranteed_iff = We keep a share at every scale exactly when its pull is bounded.
-result: total_le_zero = In a conversation credited by a sound listener, exploiting us earns at most nothing.
+result: total_le_zero = In a conversation credited only for reasons, exploiting us earns at most nothing.
 result: budget_loss = The cost of wrong weights is exactly a KL divergence.
 result: steering_deterred = A modest objection to being steered is enough to stop it paying.
 
