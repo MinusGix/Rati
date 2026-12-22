@@ -83,6 +83,6 @@ So a product with no small weights is a reasonable hedge even when we do not bel
 3. Keep several independent measures of each important good.
 4. Always leave part of the world for people to settle themselves.
 
-## 8. What to formalize next
+## 8. Things we hate
 
-**Something it likes and we cannot stand.** When does a disagreement in *sign* stay bounded? The pieces may exist already. [Goodwill](DISTASTE_AND_TRADE.md) treats liking and disliking differently in the agent. The same asymmetry could be applied to us, so that a strong objection from us, or a small credence that we would object, counts for more than a mistaken enthusiasm on our behalf.
+[What can an objection do?](OBJECTIONS.md) takes up the first gap. It separates being unsure whether anyone objects from a real disagreement between people, which is a matter for bargaining.

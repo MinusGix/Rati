@@ -304,6 +304,7 @@ Rati/
 │   ├── Conversation.lean            # Per-turn credit for a sound listener, probing, harm
 │   ├── TwoLayers.lean               # Bounded pull with leaky forecasts, safe stakes, what we keep
 │   ├── WrongValues.lean             # Wrong weights and measures, credence, a reserve for us
+│   ├── Objections.lean              # Unlikely objections, their price, defaults and vetoes
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action
