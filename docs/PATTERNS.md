@@ -9,7 +9,7 @@ There are two aims, and they need each other.
 
 The method is to build small worlds out of ordinary stuff: places, contents and a law. Then every question about bets, copies or predictions is a question about what happens in the world.
 
-This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), four short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
+This page says which claims are **proved** in Lean, and which are **guesses**. The Lean is in [`Rati/Patterns`](../Rati/Patterns.lean), five short files. The older work it replaces is described in [the audit](threads/PATTERN_PHYSICS_AUDIT.md).
 
 ## Two points of view
 
@@ -86,6 +86,38 @@ From outside we settle it by looking at the wiring (`written_run`). In that exam
 
 So here the twins' **behavior** does not reveal what moves with them. Something else might. What decides it is whether anything carries the state of the wiring to the twin, and that is limited by distance and time (`run_eq_of_reach`).
 
+## What is a record?
+
+A footprint is a record of a foot, whether or not anyone looks. So the definition should not mention a reader. It does need one other thing: a set of ways the world could have started.
+
+> **Definition** (`Records`). A note is a record of a fact if, among the possible starts, what the note says settles what the fact was.
+
+A record that lasts is one for which this stays true at later times. A shadow is a record too, but only until the thing moves.
+
+A record must also be somewhere the thing could reach, provided the thing could have been different while all else was the same (`Records.reaches`).
+
+**The surprise is how much depends on the possible starts.** Suppose the world is reversible, as basic physics seems to be: nothing is ever truly erased. And suppose nothing is ruled out at the start.
+
+> **Proved** (`no_copies`). Then no fact that varies has records in two places at once. A thing and a note about it cannot both exist.
+>
+> **Proved** (`no_evidence`). In a finite world of this kind, with all starts counted equally, there is not even slight evidence. At every later time, what is here is exactly independent of what is there.
+
+The reason is short. If two notes could say anything together, they could contradict each other. So they cannot both be reliable.
+
+Yet our world is full of footprints. Something must have been ruled out at the start, and we can say how much. A blank page is a place known to be empty.
+
+> **Proved** (`copies_cost`, `stamp_blank`). In a finite reversible world, making $k$ places surely hold the same thing takes at least $k-1$ blank places' worth of restriction on the start. For bits, that is also enough: a reversible stamp makes the copies.
+
+The bound holds at every later time, so such a world has a fixed budget. Blank pages can be moved around but never made. If overwriting is possible, copies can be made from any start (`overwrite_records`), because overwriting forgets what was on the page.
+
+This is close to known physics: Landauer's principle about the cost of erasing, and the idea that memories depend on the universe having started in a special state. What I find useful is what it says about our questions.
+
+* **Observers are not free.** An exact copy of an observation is a record in another place, so it uses up blanks. A finite reversible world limits how many copies there can be. *Not yet worked out:* what this does to counting in anthropics.
+* **A note cannot vouch for itself.** Trusting any note means assuming that the page was blank before. If every start is possible, so is a page that was always written on. A reasoner inside has to bring this assumption along. This is where the worry about false memories and Boltzmann brains enters.
+* **Erasing appears again.** In [the audit](threads/PATTERN_PHYSICS_AUDIT.md), being able to erase a part made it a part. Here it makes records possible.
+
+For the twins, the note is a record of the wiring at every later time (`note_records`), and what the twins do is not (`play_does_not`).
+
 ## What comes next
 
 **1. Put the bookmaker in the world.** Above, the set of deals that can happen is given. It should follow from the law: who can reach whom, what they see, and when. Then "you would never be exploited in practice" becomes a statement about distance and time.
@@ -98,10 +130,11 @@ So here the twins' **behavior** does not reveal what moves with them. Something 
 
 ## Where a boundary may still be hiding
 
-Three places where these files still take something as given. The hub thread pointed them out.
+Places where these files still take something as given. The hub thread pointed out most of them.
 
 * **Who can make the changes?** A rule is "changed" by us, from outside. `written_run` is a first step: the change is made by something in the world. But we still choose what it is wired to. In the end, the available changes should be what one region of the world can do to another.
-* **Who decides what gets paid?** Tickets avoid the word "observer", but choosing which places are paid is the whole dispute between 1/3 and 1/2. What is missing is a physical account of observation. The smallest case: when does one bit in the world count as a *record* of another?
+* **Who decides what gets paid?** Tickets avoid the word "observer", but choosing which places are paid is the whole dispute between 1/3 and 1/2. Records say what could be paid for. They do not say which records count.
+* **Which starts are possible?** A record is only a record relative to these. So far we choose them from outside.
 * **What makes a pattern more than a part?** Two memory cells can be erased separately, and nobody would call them agents. A proposed property should be tried on a rock, a flame, a thermostat and a copied program. Perhaps it only comes in degrees.
 
 ## Running it
@@ -115,4 +148,5 @@ lake build Rati.Patterns
 | [World](../Rati/Patterns/World.lean) | Places, laws, changing a rule, the twins |
 | [Tickets](../Rati/Patterns/Tickets.lean) | Bets settled by physics |
 | [Book](../Rati/Patterns/Book.lean) | Dutch books that can happen |
+| [Record](../Rati/Patterns/Record.lean) | Records, and what copies cost |
 | [Story](../Rati/Patterns/Story.lean) | Assumed and installed predictors, contradictions |
