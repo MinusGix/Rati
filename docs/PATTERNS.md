@@ -66,7 +66,9 @@ There is also a middle case, a world whose rules contradict each other, but not 
 
 > **Proved** (`coherent_iff`). Let each demand on the history concern finitely many places and times, with finitely many possible contents at each. If the demands cannot all be met, then some finite number of them already cannot.
 
-So a contradiction always sits somewhere in particular. Something whose whole life meets only a consistent part of the demands never runs into it. This makes sense of a partial physics that blows up eventually: its inhabitants can reason perfectly well before then.
+So a contradiction is always finite. It need not have a *place*. Suppose the first cell is 0, each cell equals the one before, and cell 1000 is 1. The clash takes 1002 demands together, and dropping any one of them removes it.
+
+*Still open:* a partial physics that blows up eventually. If the demands clash there is no complete history, so we must first say which partial history its inhabitants live in. Only then can we ask whether their reasoning is sound.
 
 ### Which things move with me?
 
@@ -76,15 +78,19 @@ So a contradiction always sits somewhere in particular. Something whose whole li
 
 So a fuzzy boundary is often harmless. But not always. Take two twins who play a Prisoner's Dilemma and both cooperate. If only my rule can be changed, defecting is best. If both change together, cooperating is best.
 
-> **Proved** (`twins_disagree`, `same_history`). In both cases the law of the actual world is the same. Add the thing that wrote the rule, wired to one twin or to both. Even then, everything that ever happens is the same in the two worlds.
+> **Proved** (`twins_disagree`, `same_history`). In both cases the law of the actual world is the same. Add the thing that wrote the rule, wired to one twin or to both. Even then, everything that happens is the same in the two worlds, and the best thing to have written is opposite.
 
-**No record inside the world can say which case it is, and the two cases call for opposite choices.** The outside question has a clear answer: look at the wiring (`written_run`). From inside, the twins need some other reason to believe that they move together. They might study how rules get written in *other* cases, or reason about their own code. This is where learning, and the work on modal agents and logical induction, should come in.
+From outside we settle it by looking at the wiring (`written_run`). In that example the wiring is part of the law, so nothing inside was given a chance to see it. In a world made only of stuff, the wiring is stuff too.
+
+> **Proved** (`note_tells`). Make the wiring ordinary state and let a note copy it. The twins still play the same forever, but the note says which case it is.
+
+So here the twins' **behavior** does not reveal what moves with them. Something else might. What decides it is whether anything carries the state of the wiring to the twin, and that is limited by distance and time (`run_eq_of_reach`).
 
 ## What comes next
 
 **1. Put the bookmaker in the world.** Above, the set of deals that can happen is given. It should follow from the law: who can reach whom, what they see, and when. Then "you would never be exploited in practice" becomes a statement about distance and time.
 
-**2. The hard question: when can something inside learn what moves with it?** The twins show that its own history is not always enough. What should be enough is a world with many writers and many rules, where wiring shows up as a pattern across cases. The first goal is a world where this can be learned, next to one where it cannot.
+**2. The hard question: when can something inside learn what moves with it?** Its own behavior may not be enough. Then it needs a trace of the wiring. Any difference between two laws can be written as one more bit of state, so the question is always the same: does that bit touch anything besides what *would* have happened? If it does, a record is possible. If it does not, looking cannot help. Then only assumptions about which worlds are likely, or reasoning about one's own code, could decide. The first goal is one world of each kind.
 
 **3. Rough copies.** Real copies are never exact. The audit suggests what a part is: something you can overwrite while leaving the rest alone, faster than the rest leaks in. *Guess:* this gives boundaries that agree well enough for decisions, even if they do not agree exactly.
 

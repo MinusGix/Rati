@@ -73,7 +73,7 @@ theorem assumed_empty_iff [Nonempty A] (hear : A → V) :
   · rintro ⟨say, right⟩ rule
     exact ⟨say rule, right rule⟩
 
-/-! ## Contradictions show up somewhere in particular -/
+/-! ## Contradictions are finite -/
 
 variable {I C J : Type*} [Finite C]
 
@@ -82,8 +82,8 @@ def Bounded (K : Set (I → C)) : Prop :=
   ∃ F : Set I, F.Finite ∧ ∀ x y, (∀ i ∈ F, x i = y i) → (x ∈ K ↔ y ∈ K)
 
 /-- If each demand is bounded, all of them can be met together exactly when every finite set of
-them can. A world that contradicts itself does so within finitely many demands. A thing whose
-whole life meets only a consistent part of them never sees the contradiction. -/
+them can. A contradiction needs only finitely many demands, but it need not have a location: in
+`x 0 = 0`, `x (i + 1) = x i` for all `i`, `x 1000 = 1`, it takes 1002 of them together. -/
 theorem coherent_iff (K : J → Set (I → C)) (bounded : ∀ j, Bounded (K j)) :
     (∃ x, ∀ j, x ∈ K j) ↔ ∀ s : Finset J, ∃ x, ∀ j ∈ s, x ∈ K j := by
   classical

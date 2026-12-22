@@ -46,6 +46,16 @@ open Classical in
 noncomputable def Law.change (L M : Law P C) (A : Set P) : Law P C :=
   fun x p => if p ∈ A then M x p else L x p
 
+/-- What is at `p` after `t` steps depends only on the places that can reach it. Two starts that
+differ only elsewhere cannot be told apart there. -/
+theorem run_eq_of_reach {near : P → Set P} {L : Law P C} (hL : L.Local near) {x y : P → C} {t : ℕ}
+    {p : P} (same : ∀ q ∈ reach near t p, x q = y q) : L.run t x p = L.run t y p := by
+  induction t generalizing p with
+  | zero => exact same p rfl
+  | succ t ih =>
+    simp only [Law.run_succ]
+    exact hL _ _ _ fun q hq => ih fun r hr => same r (Set.mem_iUnion₂.mpr ⟨q, hq, hr⟩)
+
 /-- Two ways of drawing the boundary give the same outcome at `p` if they differ only at places
 too far away to matter in the time available. -/
 theorem change_run_eq {near : P → Set P} {L M : Law P C} (hL : L.Local near) (hM : M.Local near)
@@ -118,12 +128,32 @@ theorem written_run (L : Law P C) (M : R → Law P C) (A : Set P) (t : ℕ) (r :
   | zero => rfl
   | succ t ih => rw [Function.iterate_succ_apply', ih, Law.run_succ]; rfl
 
-/-- Suppose the writer wrote "cooperate". Wired to one twin or to both, everything that ever
-happens is the same, the writer included. By `twins_disagree` the best thing to have written is
-opposite in the two cases. No record kept in the world can tell which case it is. -/
+/-- Suppose the writer wrote "cooperate". Wired to one twin or to both, everything that happens in
+these two worlds is the same, the writer included. By `twins_disagree` the best thing to have
+written is opposite in the two cases. Here the wiring is part of the law. See `note_tells` for a
+world in which it is ordinary state. -/
 theorem same_history (t : ℕ) (x : Bool → Bool) :
     (written twins always {true})^[t] (true, x) =
       (written twins always Set.univ)^[t] (true, x) := by
   rw [written_run, written_run, twins_disagree.1, twins_disagree.2.1]
+
+/-- The twins again, with the wiring as ordinary state. The parts are the wiring (`true` when the
+writer is wired to both twins), a note that copies it, what the writer wrote, and the twins. -/
+noncomputable def noted (s : Bool × Bool × Bool × (Bool → Bool)) :
+    Bool × Bool × Bool × (Bool → Bool) :=
+  (s.1, s.1, written twins always (if s.1 then Set.univ else {true}) s.2.2)
+
+/-- The twins still play the same forever in both cases, but now the note says which case it is.
+So it is their *behavior* that does not reveal the wiring. -/
+theorem note_tells (t : ℕ) (both note : Bool) (x : Bool → Bool) :
+    noted^[t + 1] (both, note, true, x) = (both, both, true, fun _ => true) := by
+  have one (note) (x : Bool → Bool) :
+      noted (both, note, true, x) = (both, both, true, fun _ => true) := by
+    cases both
+    · simp only [noted, written, Bool.false_eq_true, ite_false, twins_disagree.1]; rfl
+    · simp only [noted, written, ite_true, twins_disagree.2.1]; rfl
+  induction t with
+  | zero => exact one note x
+  | succ t ih => rw [Function.iterate_succ_apply', ih, one]
 
 end Rati.Patterns
