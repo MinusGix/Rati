@@ -284,7 +284,25 @@ The widths are free, so any positive odds can be reached (`any_odds`). These are
 
 **A warning.** The claim allows coins that the prior had ruled out. It can also force an odd answer. In the rare-block region, long runs of tails recur forever. The only coin that does this with certainty is the one that always lands tails, so that is what the learner must believe. Given that the order of tosses cannot matter, it is the only way out. It may be a better reason to doubt that the order does not matter.
 
+## 14. Two kinds of zero, and the rule is silent about one
+
+The hub objected to the direction of sections 11 to 13. *How does the null fact ever reach the agent?* No finite record says "the long-run frequency is exactly $1/3$ or $2/3$", so somebody must say it. If the message is sent only when it is true, the prior gave the message probability zero as well. The odds between $1/3$ and $2/3$ then depend on how such messages get sent, and the prior never described that.
+
+I think this is right. It separates two cases.
+
+**Facts somebody could tell me.** Only countably many finite messages exist, so a prior can give each describable possibility some weight. Then "exactly $1/3$" is not null, and Bayes is enough. Sections 11 to 13 say what is left over if one insists on a smooth prior.
+
+**What I am certain I will not do.** This stays null however open-minded the prior is about the world. Adding weight would make the certainty false. It is the question this thread began with, and here the rule fails.
+
+> `keepsOdds_of_null_cell`, in [NullExistence.lean](../../Rati/Math/NullExistence.lean). *If a finite history has probability zero, every law on it keeps the odds.*
+
+The reason is simple. The rule passes on odds that the prior already had. After an act of probability zero, every continuation has probability zero too, so there are no odds to pass on. Knowing what was learned adds only that the act was taken. The learner's coin escaped this because every *finite* history had a positive chance, and only the infinite one was null.
+
+So keeping the odds is a rule about limits of possible histories. It does not say what would follow an act I am sure I won't take. For that, this page has only sites and the bridge (sections 3 and 8), and Claim B says exactly how much they leave open.
+
 ## What I now believe differently
+
+* Being null in the limit and being null at a finite step are different problems. Symmetry of the prior helps with the first. It says nothing about the second, which is the case of my own untaken act.
 
 * The hand and the code come apart because something certain must be given up, and a wobble treats every way of doing so alike. Knowing that the link holds is itself knowing that one is in a region, often a null one.
 * Which histories a region cannot tell apart is useful structure, and not enough. A belief must also give what was learned probability one. Together they settle the learner's case. For a prior that was already certain they can contradict each other.

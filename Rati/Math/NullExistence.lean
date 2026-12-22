@@ -15,6 +15,9 @@ import Mathlib.Topology.Metrizable.CompletelyMetrizable
 let `k` grow. Every limit point keeps the odds, and compactness supplies one. The region need not
 be measurable, and may have probability zero.
 
+`keepsOdds_of_null_cell`: if the region is a single finite history of probability zero, such as an
+act the agent is sure it will not take, then every law on it keeps the odds.
+
 By `tail_belief_exploitable` such a belief need not know what was learned.
 -/
 
@@ -136,5 +139,42 @@ theorem exists_keepsOdds (μ : Measure (ℕ → α)) [IsProbabilityMeasure μ]
     refine ((hb k).odds u v hf ?_).symm
     ext t
     simp [mem_tails_stage hk, huv]
+
+omit [Fintype α] in
+/-- **The rule is silent about an act the agent is sure it will not take.** If the finite history
+`w` has probability zero, every law on it keeps the odds. All its continuations have probability
+zero too, so the prior has no odds to keep. -/
+theorem keepsOdds_of_null_cell {μ ν : Measure (ℕ → α)} {m : ℕ} (w : Fin m → α)
+    (hw : μ (cell w) = 0) (hν : ν (cell w)ᶜ = 0) : KeepsOdds μ (cell w) ν := by
+  have miss : ∀ {n : ℕ} (u : Fin n → α), tails (cell w) u = ∅ → ν (cell u) = 0 := by
+    intro n u hu
+    refine measure_mono_null (t := (cell w)ᶜ) (fun x hx (hxw : x ∈ cell w) => ?_) hν
+    have hx : (fun i : Fin n => x i) = u := hx
+    have : (fun i => x (i + n)) ∈ tails (cell w) u := by
+      have e : glue u (fun i => x (i + n)) = x := by
+        funext i
+        by_cases h : i < n
+        · simp [glue, h, ← hx]
+        · simp [glue, h, Nat.sub_add_cancel (not_lt.mp h)]
+      change glue u _ ∈ cell w
+      rwa [e]
+    simp [hu] at this
+  refine ⟨miss, fun {n} u v _ huv => ?_⟩
+  rcases (tails (cell w) u).eq_empty_or_nonempty with hu | ⟨t, ht⟩
+  · rw [miss u hu, miss v (huv ▸ hu)]; simp
+  have agree : ∀ a : Fin n → α, t ∈ tails (cell w) a →
+      ∀ (i : ℕ) (hi : i < n) (hm : i < m), a ⟨i, hi⟩ = w ⟨i, hm⟩ := by
+    intro a ha i hi hm
+    have := congrFun (show (fun i : Fin m => glue a t i) = w from ha) ⟨i, hm⟩
+    simpa [glue, hi] using this
+  rcases le_total n m with hnm | hmn
+  · have : u = v := funext fun i =>
+      (agree u ht i i.2 (i.2.trans_le hnm)).trans (agree v (huv ▸ ht) i i.2 (i.2.trans_le hnm)).symm
+    rw [this]
+  · have null : ∀ a : Fin n → α, t ∈ tails (cell w) a → μ (cell a) = 0 := fun a ha =>
+      measure_mono_null (fun x hx => funext fun i => by
+        rw [← agree a ha i (i.2.trans_le hmn) i.2]
+        exact congrFun (show (fun i : Fin n => x i) = a from hx) ⟨i, i.2.trans_le hmn⟩) hw
+    rw [null u ht, null v (huv ▸ ht)]; simp
 
 end Rati.Math.NullBelief
