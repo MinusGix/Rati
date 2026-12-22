@@ -77,7 +77,7 @@ This also gives a reason to end misery that exists already. It comes from those 
 
 ## 6. What stays open
 
-**People who do not exist yet.** Someone about to be created has no seat and no default. Letting the maker decide is the danger above. Counting them as if they existed invites making many of them in order to gain seats. I would try requiring that the maker give each new person a share *from the maker's own*, large enough for them to refuse what is done to them.
+**Who has a seat is an input.** Bargaining divides things among those taking part. It says nothing about who should. For people about to be created, animals or strangers with no power, a seat exists only if those who design the agent, or the people it serves, choose to give one. I know of no rule that settles this without putting in our own ethics. The results above hold for any list of seats, including the protection for victims in Section 5, which assumes that they are on it.
 
 **Where shares come from.** Every guarantee here is relative to them. Equal shares for present people are natural. Nothing on this page derives them.
 
@@ -87,4 +87,4 @@ This also gives a reason to end misery that exists already. It comes from those 
 
 ## 7. What to formalize next
 
-**A seat for those we create.** Which rule for new people allows neither creating victims nor creating voters? The two failures push in opposite directions, so there may be an exact answer. If each new person's share must come from their maker, making voters gains nothing, by the same argument as splitting.
+**A bargain that does not pay for appetite.** Under Nash, a value that is harder to satisfy gets more (`riskAversion_penalizes_nash_share` in [CurvedAndMarketTU.lean](../Rati/Bargaining/CurvedAndMarketTU.lean) has an example). An agent facing such a rule may gain by becoming greedier. With shares fixed in advance it should not. The [chart of the agent](map/README.md) places this among the other open questions.

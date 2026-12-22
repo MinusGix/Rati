@@ -6,6 +6,8 @@ Rati is a Lean 4 research project about rationality in a world that contains the
 
 **For the synthesis and next experiments, see [From observations to program choice](docs/RESEARCH_MAP.md).** A cooperative reply can leave two opponents indistinguishable. Can a planner still choose an optimal program? The [worked example](examples/ProgramChoice.lean) connects decision memory, modal agents and logical induction, then applies the same check to selection.
 
+**For the whole picture of the aligned agent, see the [chart](docs/map/README.md).** It shows the parts of an agent that serves people, the variants of each, what happens when they meet, and which questions are least studied.
+
 ## Run the experiments
 
 With the pinned Lean toolchain and mathlib dependencies available, check all the examples and print the program comparison from the project root.

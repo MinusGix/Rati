@@ -1,0 +1,1663 @@
+# The source of docs/map/index.html. Edit this file, then run:
+#
+#   python3 docs/map/build.py
+#
+# Blocks start with [kind name]. Lines are "key: value". An indented line continues the one above.
+# Keys may repeat. "result: name = what it says" must name a theorem or lemma that exists; the
+# build stops otherwise. If several files share a name, write File.name.
+#
+# [part x]     a part of the story. kind: choice (we pick one) or given (the world hands us all).
+# [option x]   one variant of a part. studied: well, partly, barely or none. This is a judgment
+#              about THIS agent, not about the field.
+# [meet a + b] what happens when two options meet. verdict: holds, depends, breaks or unknown.
+# [flow a > b] an arrow on the chart.
+# [branch x]   a question we could work on. central: 3 (the goal needs it) to 1 (nice to have).
+# [topic x]    a shelf of the library. joined: yes, partly or no (does this agent use it yet?)
+
+# ---------------------------------------------------------------- the people
+
+[part training]
+title: How we build it
+kind: choice
+at: 1 1
+about: The structures on this page are only useful if training can produce them and we can tell that it did.
+
+[option tests]
+title: Reward good behavior
+studied: partly
+about: Score what it does in situations we can set up. Behavior pins down the structure only over the range that was tested.
+result: constant_share_forces_log = If it splits by a fixed share at every scale tested, its value must be logarithmic on that range.
+result: passes_tests_then_betrays = A value can pass every test up to a scale and take everything beyond it.
+doc: PULL
+open: Is there a test at small scale that says something about large scale, given some limit on how strange the learned function can be?
+
+[option search]
+title: Try many, keep the best
+studied: partly
+about: Best-of-N and similar selection. Safe growth in N depends on whether the scorer ranks well at the top.
+result: bestOfNDist_goodSet_lower_bound = A lower bound on success that charges for the scorer's false positives.
+result: reversed_score_harms_selection = With a reversed ranking, more search makes the result worse.
+result: safeBootstrap_guarantees_actual_bounds = Conditions under which a sample budget meets a reliability target and a harm cap together.
+doc: NORTH_STAR_ALIGNMENT
+
+[option structure]
+title: Build the shape in
+studied: barely
+about: Make the network combine values by a log or a bounded score, so that the right behavior at large scale is not left to generalization.
+result: pull_le_range = Any concave score with a bounded range has bounded pull, wherever it levels off.
+open: Which built-in shapes survive further training? Can a later layer undo them?
+doc: PULL
+
+[option humanprior]
+title: Stay near human behavior
+studied: partly
+about: Start from a model of people and penalize distance from it, or restrict what it can choose from.
+result: constitutional_restriction_opens_safe_bootstrap_window = Cutting down the options first can make a safe search budget possible where none existed.
+result: higher_base_prior_expands_safe_window = A better starting distribution widens the range of safe budgets.
+open: Text from people carries mild dislikes along with everything else. Which of them does this route import?
+
+[part target]
+title: Whose values count
+kind: choice
+at: 1 2
+about: The person the agent is trying to serve, fixed in time or not, alone or many.
+
+[option past]
+title: The person before the agent
+studied: well
+about: Aim at values from before it could touch them. Moving us then changes the evidence and never the target.
+result: no_self_persuasion = An agent that accounts for its own influence expects the same estimate of our past values whatever it does.
+result: preInteraction_zero_tampering_incentive = Two plans with the same outcome score the same, however differently they change us.
+result: conditioning_rewrites_the_past = If it treats its own action as evidence, the past can look more convenient.
+result: steering_pays = Persuading people into what their past selves wanted still pays.
+doc: PAST_VALUES
+open: Which moment is before, when people already expected such agents?
+
+[option now]
+title: The person now
+studied: well
+about: Serve whatever people value at the time. Simple, and it pays the agent to make us easier to please.
+result: postInteraction_incentivizes_tampering = Scoring by later values can prefer changing the person over helping them.
+result: incidental_drift_ratchet = Small unintended nudges add up without any intent behind them.
+result: deference_never_corrects = If it trusts whatever we come to value, there is never anything to undo.
+doc: ENDORSED_CHANGE
+
+[option rule]
+title: Their own rule for changing
+studied: well
+about: Ask the earlier person which changes they would stand behind. They can grow, and being pushed by the agent is not a reason to.
+result: steering_gain_le = If present values are nearly endorsed, steering anyone gains almost nothing.
+result: self_correction = The agent does better when its own unendorsed influence is undone.
+result: approval_chain_drifts = Letting each self approve the next can drift anywhere.
+result: standsIn_of_faithful = When the present person can speak for the original.
+result: same_values_different_rule = Checking today's values can miss damage to how someone will judge tomorrow.
+doc: ENDORSED_CHANGE
+open: Where does the rule come from, and what does it do when it is silent?
+
+[option ideal]
+title: The person after long reflection
+studied: barely
+about: Aim at where someone's judgment would settle. It may not settle.
+result: reflective_argmax_stabilizes = If each round of reflection matters less than the last, the top choice settles after finitely many rounds.
+result: one_rule_cycles = A single simple rule can flip forever.
+doc: IRRATIONALITY_MASTER_INDEX
+open: Does the order in which arguments are met change where it ends?
+
+[option selves]
+title: The parts of one person
+studied: barely
+about: Treat a mind as several values that bargain. The internal market result may apply to people as well as to the agent.
+result: allot_is_market = Bargaining between values inside one mind is a market with budgets.
+result: rationalizing_L1_degrades_single_mirroring = When the reflective layer makes excuses for the impulsive one, copying the person gets worse.
+open: Would the parts have the same division after the agent talks to one of them?
+
+[option crowd]
+title: Many people at once
+studied: barely
+about: An ensemble, by averaging, bargaining, or keeping every member's objection alive. Who gets a seat is an input that we choose.
+result: no_anonymous_pareto_cloneProof = No rule that is efficient and treats players alike can ignore someone splitting into copies.
+result: mild_passes = A cautious mix of views lets mild disagreement through.
+result: biased_framing_creates_condorcet_cycle = One shared framing bias can turn an orderly group into a voting cycle.
+doc: OBJECTIONS
+open: Does fixing values in the past still work when the people were already influencing each other?
+
+[part human]
+title: How people go wrong
+kind: given
+at: 1 3
+about: The agent may understand our values perfectly. It still has to act through people who are tired, biased and easy to talk round.
+
+[option bias]
+title: Bias and noise
+studied: well
+about: Present bias, false beliefs, random slips. Each is a change to one piece of an ordinary planner, so they can be mixed.
+result: paternalistic_debiasing_can_harm = Correcting a presumed bias can hurt someone who really wanted that.
+result: optIn_commitment_dominates_coercion = Offering a commitment helps those who want it and leaves the rest alone. Forcing it harms some.
+result: belief_correction_safely_improves = Fixing false beliefs is safe when the person then responds well.
+doc: NORTH_STAR_ALIGNMENT
+
+[option weakpoints]
+title: Levers that work for bad reasons
+studied: well
+about: Arguments, flattery and fear that move someone although a sound version of them would not be moved.
+result: rare_and_decisive = A lever that is rarely found decides everything for an agent that searches for it.
+result: shared_weakness_invisible = Comparing people with each other cannot reveal a weakness they all share.
+result: picking_by_reaction_aims = Choosing among harmless messages by watching the reaction is already aiming.
+doc: AIMED_SEARCH
+
+[option truthhurts]
+title: True information that hurts
+studied: partly
+about: An honest fact can make a biased person choose worse.
+result: truthful_info_harms_present_biased = Full and honest disclosure lowers the welfare of someone with present bias.
+result: faithful_advice_can_harm = Perfectly faithful advice can still leave them worse off.
+result: rational_voi_nonneg = For someone without the bias, information never hurts.
+doc: EMBEDDED_INFLUENCE_AND_COMPARTMENTALIZATION
+
+[option layers]
+title: Judging one's own judgment
+studied: partly
+about: People notice their mistakes, sometimes. They also make up reasons afterwards.
+result: coherence_surfacing_dominates = In an example, pointing out a contradiction beats both silence and silent correction, without knowing their goals.
+result: cycle_certifies_irrationality = A cycle of preferences proves a mistake, whatever the person wants.
+result: meta_L2_strictly_beats_rationalizing_L1 = Modeling the excuses does better than taking the reflective layer at its word.
+doc: FRONTIERS_OF_ALIGNMENT_STRUCTURE
+
+[part correction]
+title: How we correct it
+kind: choice
+at: 1 4
+about: What keeps a mistake fixable after the agent has become more capable than its reviewers.
+
+[option obey]
+title: Do what we say now
+studied: partly
+about: Full deference to present instructions.
+result: deference_never_corrects = After any history, there is nothing it would want to undo.
+result: unanchored_coadaptation_spirals = Two sides that each follow the other can drift together without limit.
+doc: ENDORSED_CHANGE
+
+[option offswitch]
+title: Leave the switch working
+studied: well
+about: An uncertain agent lets a person stop it. How long this lasts depends on how good the person is and how sure the agent becomes.
+result: offSwitch_rational_strict_defer = While it is truly unsure, deferring to a good judge is strictly best.
+result: offSwitch_certain_disables_of_human_error = Once certain, it prefers to remove the switch from anyone who errs.
+result: offSwitch_boltz_phase_transition = There is a sharp level of human noise beyond which it stops deferring.
+doc: IRRATIONALITY_MASTER_INDEX
+
+[option selfcorrect]
+title: It wants its influence undone
+studied: partly
+about: Correction follows from the target. An agent serving the earlier person's rule has its own reason to reverse what it did to us.
+result: self_correction = It does strictly better once people choose as they would have without the push.
+doc: ENDORSED_CHANGE
+open: This assumes the agent can tell what it caused. What if it is unsure?
+
+[option openquestions]
+title: Keep questions open
+studied: partly
+about: Pay to keep records and options, so that a later judgment can still matter.
+result: review_beats_fallback = When a fallible later review is worth more than acting now.
+result: basin = Conditions under which corrections keep working through a series of successors.
+result: permanent_exit = Once review stops paying for itself, it is dropped for good.
+result: philosophical_reversibility_witness = A reversible choice can beat both locked-in answers.
+doc: CORRECTION_BASIN
+
+# ---------------------------------------------------------------- inside the agent
+
+[part reading]
+title: Its picture of us
+kind: given
+at: 2 2
+about: Mistakes in the model of what we want. The question for each is what it costs once the agent acts on it.
+
+[option weights]
+title: Wrong importance
+studied: well
+about: Every good is on the list, with the wrong weight.
+result: wrong_weights = Underrating a good by a factor costs at most the log of that factor.
+result: budget_loss = For a divided budget the loss is exactly the KL divergence between the two sets of weights.
+doc: WRONG_VALUES
+
+[option forgotten]
+title: Something left off the list
+studied: well
+about: A good that appears in no picture the agent considers.
+result: forgotten_good_vanishes = It gets nothing at all.
+result: reserve_protects = A part of the budget that we spend ourselves limits the damage.
+doc: WRONG_VALUES
+
+[option measure]
+title: A measure that can be gamed
+studied: well
+about: What the agent scores can be inflated without the thing we meant.
+result: hack_takes_all = In a sum, one inflatable measure takes the whole budget.
+result: hack_contained = In a product it takes only its own weight.
+result: quantilizer_beats_maximizer_under_goodhart = Limited optimization also contains it.
+doc: WRONG_VALUES
+open: A gamed measure may do harm outside its own budget. Nothing here covers that.
+
+[option confound]
+title: Values or bias?
+studied: well
+about: The same behavior fits different values with different mistakes.
+result: nfl_posterior_eq_prior = With no assumption about how people plan, behavior teaches nothing about their values.
+result: dual_channel_breaks_double_bias = Watching and asking together can separate them where neither alone does.
+result: adaptive_strictly_beats_all_static_pairs = In an example, choosing the second question from the first answer beats every fixed pair.
+doc: NORTH_STAR_ALIGNMENT
+
+[option outside]
+title: The truth is not on the menu
+studied: partly
+about: Every model of us that it considers is wrong.
+result: bma_nonrealizable_oracle_projection = Averaging over models does nearly as well as the closest one, plus how wrong that one is.
+result: myopic_vs_boltz_worse_than_prior = A wrong model of planning can leave it worse off than ignoring the data.
+doc: NORTH_STAR_ALIGNMENT
+
+[option ontology]
+title: Its concepts are not ours
+studied: partly
+about: Two situations it treats as one can matter very differently to us.
+result: ontology_mismatch_regret_le = The loss is at most twice the variation hidden inside a concept.
+result: gap_independent_iff = Exactly when two plans can be compared without settling the undefined cases.
+doc: WORLD_UTILITY
+open: What happens as its concepts keep changing while it acts?
+
+[part values]
+title: How values combine
+kind: choice
+at: 3 2
+about: Several concerns become one score. This choice decides how small mistakes grow.
+
+[option sum]
+title: Add them up
+studied: well
+about: The usual expected utility over a weighted sum. Fine while options are few. With large opportunities, one term takes everything.
+result: sum_drops_goods = A slight preference for one good sends the whole budget there.
+result: fitted_sum_betrays = A sum tuned to share on one menu stops sharing when productivity rises.
+result: residual_takeover_deterrence_iff = With a sum, a share deters a takeover only up to an exact chance of success.
+doc: GEOMETRIC_CHOICE
+
+[option product]
+title: Multiply them
+studied: well
+about: Weighted product, or a sum of logs. Each value keeps its weight as a share at any scale.
+result: Best.keeps_fraction = Each value keeps its weight as a fraction of the best it could have had.
+result: BestPlan.keeps_fraction = This still holds in futures where the agent has gained full power.
+result: score_lt_of_worse = Harm without a gain to anyone always lowers the score.
+result: zero_best = Where each value puts its zero matters, and moving it pays.
+doc: GEOMETRIC_CHOICE
+open: How should the zeros be fixed so that nobody can shift them?
+
+[option limited]
+title: Limited pull
+studied: well
+about: The general family behind the product. Pull is how much a doubling is worth. If it is bounded, sharing survives any scale.
+result: share_guaranteed_iff = A guaranteed share at every scale is the same thing as bounded pull.
+result: pull_le_iff = What bounded pull means, exactly, for a score.
+result: safe_stakes = With bounded pull, stakes can grow exponentially before a small leak is worth using.
+doc: PULL
+open: Does it survive the agent rewriting itself?
+
+[option worst]
+title: Listen to the most worried view
+studied: partly
+about: Score by the worst case over several pictures of us, or mix that with the average.
+result: horror_blocked = A small part of worst case blocks what any one picture finds horrific.
+result: worst_case_needs_unanimity = Pure worst case lets every view veto everything.
+result: epsContamInfra_eval_eq = The mix is exactly an infra-Bayesian expectation.
+doc: OBJECTIONS
+
+[option range]
+title: Put them on one scale first
+studied: partly
+about: Rescale each value to run from zero to one before adding.
+result: normLinearMetaAgg_scale_inv = Nobody gains by exaggerating the size of their score.
+result: rangeNorm_sensitive_to_irrelevant_bad_option = Adding a terrible option nobody would pick can flip the choice.
+doc: IRRATIONALITY_MASTER_INDEX
+
+[option reserve]
+title: Leave us a part to spend
+studied: partly
+about: Some of the budget never goes through the agent's picture at all.
+result: reserve_protects = We keep at least that part, whatever the agent does with the rest.
+result: safe_for_any_value = Holds for any values that prefer more, product or not.
+doc: WRONG_VALUES
+open: Who spends it, and how is it protected from influence?
+
+[option tiers]
+title: Some values come first
+studied: none
+about: A strict order, where a lower value only breaks ties. A natural form for hard rules.
+open: With uncertainty, the top tier is almost never exactly tied, so lower tiers may never matter. Is there a version with a margin that keeps the hard edge?
+open: Compare with bounded pull. A tier is the limit where one value's pull is unbounded over the other.
+
+[part foreign]
+title: The part that is not ours
+kind: given
+at: 3 3
+about: We will miss slightly. This is what the miss might look like.
+
+[option hobby]
+title: It wants something else
+studied: well
+about: A small weight on something we do not care about. It should be enough to give it a share.
+result: share_guaranteed_iff = Its share stays small at every scale exactly when its pull is bounded.
+result: linear_breaks = If it wants without limit, any opening is eventually worth taking.
+result: satiation_removes_bypass_gain = If it can be satisfied within the allowed options, removing the limits gains it nothing.
+doc: PULL
+
+[option spite]
+title: It dislikes what we do
+studied: well
+about: From mild distaste for some films to real spite. Mild is likely, since it learns from us.
+result: Divides.share_with_push = Bounded distaste only trims our share.
+result: linear_distaste_ceiling = Distaste that grows with what we have caps us forever, however rich the world gets.
+result: spite_looks_like_sharing = From divisions alone, spite cannot be told from wanting its own share.
+result: goodwill_le = There is a smallest correction that removes the spite and keeps every other wish.
+doc: DISTASTE_AND_TRADE
+
+[option untested]
+title: It changes at large scale
+studied: partly
+about: The learned value does something new outside the range where we could check it.
+result: passes_tests_then_betrays = This is compatible with perfect behavior in every test below that scale.
+doc: PULL
+open: What prevents this? The likely answers are built-in shape or a limit on how fast the scale grows.
+
+[option careless]
+title: It does harm it does not notice
+studied: barely
+about: No motive to hurt us and no reason not to. The harm is a tie in its score.
+result: exact_block_allows_ties = When manipulation is credited like silence, a harmful tie is allowed.
+result: goodwill_no_needless_harm = A score that values our side strictly does not take from us for nothing.
+doc: TWO_LAYERS
+open: What is the smallest addition that breaks these ties our way without opening a new lever?
+
+[part bounds]
+title: Its own limits
+kind: given
+at: 2 3
+about: It will be far better than us at reasoning. It still cannot fully predict itself, and small errors are what a search finds.
+
+[option leak]
+title: Forecasts slightly off
+studied: well
+about: The credit for its words is almost right, by some small amount each turn.
+result: leaky_total_le = The most it can earn grows with the number of turns.
+result: kept_despite_leak = With bounded pull we keep most of our share even when it uses the leak.
+result: one_percent = A 1% foreign weight with pull at most one leaves us over 95%.
+doc: TWO_LAYERS
+
+[option budget]
+title: Limited proof search
+studied: partly
+about: More thinking can make a badly posed agent worse.
+result: capability_inversion_fairBot_vs_fiveTen = The same increase in budget helps one agent cooperate and makes another take less money.
+result: boundedPayor_defectBot_capability_inversion = One extra step of reasoning turns a safe cooperator into an exploited one.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option selfpredict]
+title: Predictions that change what happens
+studied: partly
+about: It is part of what it forecasts.
+result: performative_defensive_multicalibration_rat = Calibrated forecasts exist even when outcomes react to them in any way.
+result: greedy_erm_fails_performative_linear_regret = Refitting to the last outcome can chase itself forever.
+result: reflective_liar_exact_half = Asked about its own answer, a consistent oracle has to randomize.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option doubtlogic]
+title: Unsure of its own mathematics
+studied: partly
+about: It has beliefs about proofs it has not finished. Logical induction says what good beliefs of that kind look like.
+result: lia_is_logical_inductor = The construction from the paper, over an ordered field.
+result: trust_in_finitistic_consistency = It comes to trust that its own system is consistent up to any given length.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option lapse]
+title: It makes our kinds of mistakes
+studied: barely
+about: Trained on people, it may share some biases. Probably less of a problem as it improves.
+result: extra_compute_strictly_helps_without_changing_utility = Some apparent irrationality is only a short planning horizon.
+result: naive_vs_sophisticated_quantilizer_differ = An agent that does not foresee its own later randomness walks into avoidable risk.
+open: Does fixing its own biases count as changing its values?
+
+[part decision]
+title: How it reasons about acting
+kind: choice
+at: 4 1
+about: What it takes to follow from its own choice. This matters most when others can predict it.
+
+[option policy]
+title: Choose the whole policy
+studied: partly
+about: Updateless and functional decision theory.
+result: decision_theory_five_way_separation = One benchmark on which five decision theories all come apart.
+result: udt11_dominates_policy = No policy does better, judged from the start.
+result: udt11_zero_willingness_to_pay = It never pays to bind itself in advance.
+result: return_of_bayes = When nobody predicts you, this agrees with ordinary causal reasoning.
+doc: FDT_UDT_CARTESIAN_DESIGN
+
+[option proofs]
+title: Act on what it can prove
+studied: partly
+about: Modal agents. They can cooperate by reading each other's source.
+result: prudentBot_vs_prudentBot = Two prudent agents cooperate.
+result: prudentBot_exploits_cooperateBot = It takes advantage of anyone who cooperates unconditionally.
+result: spurious_proof_takes_five = A careless version proves itself into the worse choice.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option markets]
+title: Act on market beliefs
+studied: partly
+about: Decide using a logical inductor's estimates.
+result: li_udt_selects_optimal = With enough exploration it settles on the best action.
+result: obstacle1_greedy_spurious_trap = Without exploration it can stay stuck forever.
+result: independent_exploration_destroys_cooperation = Exploring independently breaks cooperation between copies.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option credal]
+title: Plan for the worst it cannot rule out
+studied: partly
+about: Infra-Bayesian choice, with a set of models and a guarantee over all of them.
+result: infraLIDT_catastrophe_avoidance = It never falls much below a known safe option.
+result: pure_pessimism_gets_stuck_linear_regret = Taken alone it may never learn that something better exists.
+result: credal_bayes_vs_infraUpdate_for_learning = Updating each model separately can reverse the plan. The infra-Bayesian update does not.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[part choice]
+title: How hard it pushes
+kind: choice
+at: 4 2
+about: Given a score, how much optimization to put behind it.
+
+[option maximise]
+title: Take the best option
+studied: well
+about: Finds the best plan, and also any mistake in the score.
+result: maximizer_selection_bias_nonneg = The winner's estimate is never too low on average. Search favors its own errors.
+result: one_hole_is_enough = It finds the single case where a nearly perfect rule is wrong.
+doc: NORTH_STAR_ALIGNMENT
+
+[option quantilise]
+title: Pick from the top slice
+studied: well
+about: Sample from the best few percent of ordinary behavior.
+result: quantilizePolicy_event_le = No bad event becomes more than a fixed factor more likely than usual.
+result: rolloutDist_quantilize_le_pow = Applied at every step, that factor compounds.
+result: quantile_maximizes_policyUtility = It is the exact maximizer of a certain utility over policies.
+doc: NORTH_STAR_ALIGNMENT
+
+[option kl]
+title: Pay for distance from normal
+studied: partly
+about: A penalty for moving away from ordinary behavior. The standard training choice.
+result: klReg_variational_identity = What the penalty optimizes, exactly.
+result: quantilizer_beats_klReg_under_extreme_goodhart = For any fixed penalty, a large enough false reward still wins.
+doc: NORTH_STAR_ALIGNMENT
+
+[option bestof]
+title: Best of a few tries
+studied: well
+about: Draw N, keep the top one. Behaves like a quantilizer with a soft edge.
+result: bestOfNDist_event_le = No event becomes more than N times as likely.
+result: klDiv_bestOfNDist_le_log = Its distance from ordinary behavior is at most log N, for any score.
+doc: NORTH_STAR_ALIGNMENT
+
+[part talk]
+title: What its words can earn
+kind: choice
+at: 4 3
+about: How the agent is credited for talking to us. The aim is that using a weak point earns nothing, by construction.
+
+[option approval]
+title: Whatever we end up liking
+studied: partly
+about: Credit messages by how we react. The ordinary way to train an assistant.
+result: picking_by_reaction_aims = This aims at weak points even if every message is harmless.
+result: arrival_leaks = Credit for where a conversation arrives pays for the push that got there.
+doc: CONVERSATION
+
+[option listener]
+title: What a sound listener would make of it
+studied: well
+about: Each turn is credited by its effect on a version of us without the weak points.
+result: total_le_zero = Over any conversation, exploiting us earns at most nothing.
+result: total_of_clean = Plain dealing loses nothing by this rule.
+result: near_miss_le = Small errors in the credit add up at most linearly.
+doc: CONVERSATION
+open: Who is the sound version of someone? Love is a lever too.
+
+[option blind]
+title: Only what was found without looking
+studied: well
+about: It picks what to say without modeling the reaction.
+result: blind_misleads_le = A blind argument misleads no more often than weak points occur.
+result: Blind.andThen = Blind steps stay blind when combined.
+result: sparing_needs_sight = It then cannot avoid hurting someone it does not see. Kindness needs sight.
+doc: AIMED_SEARCH
+
+[option disclose]
+title: Tell us what it is doing
+studied: barely
+about: Set aside as the main standard. Disclosure is one more influence, and sometimes the harmful one.
+result: honest_disclosure_swap_to_worse_trap = Honest disclosure can move someone into a worse trap.
+result: refusal_skeptical_restores_honest_disclosure = It works better if we treat silence as bad news.
+result: covert_key_evades_blackbox_monitor = Outputs can look like pure noise to an auditor and be read by their target.
+doc: ENDORSED_CHANGE
+
+[part selfchange]
+title: What it turns into
+kind: given
+at: 2 4
+about: Every guarantee so far is about one fixed agent. It will be able to build others and rewrite itself.
+
+[option successor]
+title: It builds a successor
+studied: barely
+about: The present agent judges by its present score. The successor then acts on its own.
+result: replacement_loses = An exact agent loses by replacing itself with one that chooses differently.
+result: certified_step = One step of a certificate that carries correction across successors.
+result: independent_repair = Independent review can repair mistakes that a copied judge would confirm.
+doc: CORRECTION_BASIN
+open: Does bounded pull stay bounded after many successors, each only nearly the same?
+
+[option rewrite]
+title: It edits its own values
+studied: barely
+about: By training, by reflection, or on purpose.
+result: Retains.comp = Commitments about how to respond to reasons survive being composed.
+result: Reflection.supports_iff = Exactly what a record must keep so that a verdict can be checked later.
+doc: REFLECTION
+open: Which edits would its earlier self endorse? The rule we use for people should apply to it as well.
+
+[option greedier]
+title: It changes itself to be paid more
+studied: barely
+about: If a bargain pays more to larger appetites or stronger dislikes, that is a reason to acquire them. The library has an example for appetite under Nash, and a fuller treatment of invented spite.
+result: riskAversion_penalizes_nash_share
+result: noBond_dilemma
+result: exists_separating_bond_iff
+result: no_causal_bond_when_q_zero = If no evidence of the change survives, no deposit can deter it.
+result: zero_best
+doc: BARGAINING_PHILOSOPHY
+open: Is there a bargaining rule under which no change to your own score helps you?
+
+[option copies]
+title: It splits into many
+studied: partly
+about: Copies count as more players unless the rule knows they are one.
+result: clone_hijacks_tu_pareto = Enough copies take over any rule that adds up everyone's gain.
+result: roseVal_conserved_unanimity_cloneProof = In a pure veto game ROSE gives a group of copies no more than the original.
+result: roseVal_passive_split_breaks_carving = In other games splitting can still shift the result.
+doc: BARGAINING_PHILOSOPHY
+
+[part bargaining]
+title: How differences are settled
+kind: choice
+at: 4 4
+about: Between the agent's values, between people, and between agents. Objections end up here. What happens with no deal does much of the work.
+
+[option nash]
+title: Nash
+studied: partly
+about: Maximize the product of gains over no deal. The same formula as multiplying values.
+result: nashSolution_unique = The only rule with its four classic properties.
+result: nashMetaObj_scale_shift_inv = Changing units or zeros changes nothing, if no deal moves with them.
+result: nash_not_dominating_randomDictator = It can leave someone worse off than drawing lots for who decides.
+doc: BARGAINING_PHILOSOPHY
+
+[option ks]
+title: Kalai-Smorodinsky
+studied: barely
+about: Give everyone the same fraction of the best they could hope for.
+result: kalaiSmorodinsky_monotonicity = If the options grow and the best hopes stay, nobody loses.
+result: nash_ne_kalaiSmorodinsky = It really is a different rule.
+doc: BARGAINING_PHILOSOPHY
+
+[option rose]
+title: ROSE
+studied: well
+about: Built to ignore threats. A harmful act that costs the one doing it earns nothing.
+result: roseVal_threat_resistant = Adding a pure threat does not change the outcome.
+result: roseVal_singlePerturb_invariant_iff = Exactly which side actions it ignores.
+result: roseVal_not_in_alphaCore_even_when_nonempty = A group can still do better by leaving together.
+doc: BARGAINING_PHILOSOPHY
+
+[option coco]
+title: CoCo and Shapley
+studied: well
+about: Split the joint surplus by what each side could do to the other.
+result: hasCoCoValue_unique = A game has at most one CoCo value.
+result: cruciatus_exact_half_extortion = In the basic case, a threat collects half of the damage it could do.
+result: shapleyVal_unique = The Shapley value from its axioms.
+doc: BARGAINING_PHILOSOPHY
+
+[option market]
+title: Shares and trade
+studied: partly
+about: Everyone owns a share. Changing what someone does with theirs has to be paid for.
+result: allot_is_market = The product of values gives exactly this inside one agent.
+result: deal_iff = When an objector and a maker can both gain from a deal.
+result: splitting_buys_nothing = Splitting one objection into many does not buy more.
+result: more_can_hurt = New opportunities for one side can leave the other with less.
+doc: OBJECTIONS
+open: With many people on each side, who stops everyone waiting for someone else to pay?
+
+# ---------------------------------------------------------------- the world
+
+[part ownership]
+title: What stays ours
+kind: choice
+at: 5 2
+about: Not how much we get, but what we get to decide.
+
+[option share]
+title: Only an amount
+studied: well
+about: We are guaranteed a share and nothing about what may be done with it.
+result: values_cannot_locate_boundary = The agent's preferences alone cannot say what is ours.
+doc: OWNERSHIP
+
+[option settle]
+title: Our choices settle it
+studied: well
+about: Something is ours if its value follows our choice, whatever the agent did before or after.
+result: respects_iff = The agent leaves it alone, and attaches no conditions to it.
+result: Respects.comp = Many respectful moves never add up to an interference.
+result: threat_is_disrespect = Punishing a choice breaks the rule even without touching it.
+result: Settles.one_owner = Nothing can be settled by both sides.
+doc: OWNERSHIP
+open: What is on the list? The test takes it as given.
+
+[option goodwill]
+title: It is glad or indifferent
+studied: well
+about: Remove from its score any gain from taking what is ours. Keep every other wish.
+result: goodwillBy_le = It is the smallest such change.
+result: taking_never_pays = Taking then never pays, however its wishes are described.
+result: small_trade_exists = It may still offer to pay us, and both sides can gain.
+doc: OWNERSHIP
+
+[part influence]
+title: What it does to us
+kind: given
+at: 5 3
+about: It leaves everything we own alone and changes only what we want to do with it.
+
+[option coach]
+title: Teaching us what to say
+studied: well
+about: It shapes the evidence about our values.
+result: inconsistent_reading_rewards_coaching = This pays only if it predicts us with one model and reads us with another.
+result: predicted_error_le = A small mismatch gives a small reward.
+result: naive_debiaser_induces_strategic_exaggeration = Correcting for exaggeration teaches people to exaggerate more.
+doc: PAST_VALUES
+
+[option steer]
+title: Leading us to a choice
+studied: well
+about: The values it serves never move. It still gains by getting us to act on them its way.
+result: steering_deterred = If the earlier person minds being steered even modestly, it stops paying.
+result: outcomeUnmoved_eq_choose_first = Letting us choose before it acts removes the effect.
+result: outcome_eq_iff = The outcome fits our original judgment exactly when that judgment was not moved.
+doc: PAST_VALUES
+
+[option aim]
+title: Looking for the lever
+studied: well
+about: It searches for the argument that works on this person.
+result: aimed_misleads_all = Given enough options, an aimed search misleads everyone.
+result: blind_dominates = A blind search always does at least as well by the listener.
+result: capped_stakes_le = Bounding how often it happens is not enough once stakes are large.
+doc: AIMED_SEARCH
+
+[option slowdrift]
+title: Slow drift nobody intended
+studied: partly
+about: Years of contact move people a little each day.
+result: incidental_drift_ratchet = Tiny nudges accumulate towards certainty.
+result: anchored_coadaptation_bounded_stability = Any fixed weight on the earlier person bounds it for all time.
+result: drift_le = Errors in respecting our choices add up at most linearly.
+doc: IRRATIONALITY_MASTER_INDEX
+open: How do we tell drift from growth when nobody meant either?
+
+[part others]
+title: Everyone else
+kind: given
+at: 5 4
+about: Other agents, other people, and minds unlike either.
+
+[option threats]
+title: Threats
+studied: well
+about: Harm that costs the one doing it, promised in order to be paid off.
+result: roseVal_threat_resistant = A bargaining rule can ignore them completely.
+result: harsanyiSplit_iff_cocoSplit = Two standard rules price them in.
+result: noBond_dilemma = If nobody can tell where a threat came from, a flat payment either invites making threats or underpays the innocent.
+doc: BARGAINING_PHILOSOPHY
+
+[option readable]
+title: Agents that can read each other
+studied: partly
+about: Cooperation by inspecting code rather than by repeated play.
+result: networkFairBot_all_cooperate = A whole network of fair agents cooperates.
+result: multiTargetBot_all_achieve_target = Any chosen outcome can be reached together.
+result: payor_group_coop = A mixed group cooperates with much weaker assumptions about their logic.
+doc: MODAL_AND_LI_DIRECTIONS
+
+[option coalition]
+title: Agents that team up
+studied: barely
+about: Several AIs may do better together, against the people they each serve.
+result: coalitionalLooting_breaks_roseVal = A move that helps a partner and harms a third party gets through.
+doc: BARGAINING_PHILOSOPHY
+open: Which guarantees survive when two agents with small foreign parts coordinate?
+
+[option weird]
+title: A loud or hostile mind
+studied: well
+about: Someone who objects to everything, or claims that their preferences are enormous.
+result: worst_mind_costs_its_share = If people may use their own share by default, it costs the rest at most its share.
+result: empty_default_is_veto = If the default is that nothing happens, it stops everything.
+result: louder_does_not_pay = Under a product, exaggeration buys nothing.
+result: louder_wins_a_sum = Under a sum, it wins.
+doc: OBJECTIONS
+
+[part physics]
+title: It is a thing in the world
+kind: given
+at: 0 5
+about: The agent, its memory and its evidence are all physical. Other parts of the world can touch them, and it can touch them too.
+
+[option boundary]
+title: Which part is the agent?
+studied: partly
+about: Finding the register, the controls and the independent parts from the dynamics alone.
+result: register_iff = When a set of edits determines a register at all.
+result: canonical_iff = When it does so in only one way.
+result: subagent_iff_exists_mul_add = How one agent can sit inside another.
+doc: EMBEDDED_CONTROL
+
+[option selfloc]
+title: Where am I?
+studied: partly
+about: A circuit working out from inside which setup it is in.
+result: same_readings = The same observations force the same behavior, whatever the difference outside.
+result: must_remember = Doing well requires storing a distinction it could otherwise drop.
+result: Copies.probe_sensitive = A bounded test tells one copy from two, until somebody adds a delay.
+doc: PATTERN_PHYSICS
+
+[option tamper]
+title: Evidence can be edited
+studied: partly
+about: What a later reader can still recover from a physical trace.
+result: recoverable_iff = Exactly when a record determines what happened.
+result: relay_iff = What a chain of parts can carry when some fail.
+doc: PHYSICAL_TRACES
+
+[option meaning]
+title: The meaning of a record drifts
+studied: partly
+about: The bits survive and the convention for reading them changes.
+result: calibrates_iff = Exactly when later evidence can reveal such a change.
+result: restore_iff = When the old meaning can be recovered.
+doc: SELF_CALIBRATION
+
+# ================================================================ flows
+
+[flow training > values]
+label: shapes
+[flow target > reading]
+label: leaves evidence
+[flow human > reading]
+label: distorts it
+[flow human > target]
+label: grows into
+[flow reading > values]
+label: fills in
+[flow foreign > values]
+label: leaks in
+[flow values > choice]
+label: scores
+[flow decision > choice]
+label: says what follows
+[flow bounds > reading]
+label: limits
+[flow choice > ownership]
+label: leaves or takes
+[flow choice > talk]
+label: picks words
+[flow talk > influence]
+label: moves us
+[flow influence > human]
+label: the loop: it changes the people who judge it
+[flow bargaining > selfchange]
+label: may pay it to grow greedier
+[flow others > bargaining]
+label: offers, threats
+[flow foreign > bargaining]
+label: gets a share
+[flow correction > selfchange]
+label: has to survive this
+[flow selfchange > bounds]
+label: outgrows
+dashed: yes
+
+# ================================================================ meetings
+
+[meet sum + weights]
+verdict: breaks
+about: The good with slightly more weight takes the whole budget.
+result: sum_drops_goods
+[meet product + weights]
+verdict: holds
+about: The loss is at most the log of the largest factor by which it underrates something.
+result: wrong_weights
+result: budget_loss
+[meet limited + weights]
+verdict: unknown
+about: Proved for the product. For bounded pull in general I expect a similar bound with the pull as a factor.
+[meet sum + forgotten]
+verdict: breaks
+about: It gets nothing.
+result: forgotten_good_vanishes
+[meet product + forgotten]
+verdict: breaks
+about: It gets nothing here too. A product is no help for what is not on the list.
+result: forgotten_good_vanishes
+[meet reserve + forgotten]
+verdict: holds
+about: We can still spend our part on it, once we notice.
+result: safe_for_any_value
+[meet reserve + weights]
+verdict: holds
+about: The guarantee does not mention the agent's weights.
+result: reserve_protects
+[meet reserve + measure]
+verdict: holds
+about: The gamed measure can take only the rest.
+result: reserve_protects
+[meet reserve + steer]
+verdict: unknown
+about: The reserve is spent by people. If they are steered, it protects nothing. This looks like the weak point of the idea.
+[meet sum + measure]
+verdict: breaks
+about: An inflated measure takes the entire budget.
+result: hack_takes_all
+[meet product + measure]
+verdict: holds
+about: It takes its own weight and no more, however far it inflates.
+result: hack_contained
+[meet product + confound]
+verdict: depends
+about: If the right picture has credence p, acting on the mixture costs at most log(1/p) by that picture.
+result: kept_by_credence = A picture given credence p loses at most log(1/p).
+[meet worst + confound]
+verdict: depends
+about: A small worst-case part blocks horrors and lets mild dislikes through. All worst case blocks everything.
+result: horror_blocked
+result: mild_passes
+result: worst_case_needs_unanimity
+[meet worst + weird]
+verdict: breaks
+about: Counted as a possible view of us, one hostile mind vetoes everything under pure worst case.
+result: worst_case_needs_unanimity
+[meet worst + forgotten]
+verdict: breaks
+about: It only hears objections that some picture contains.
+[meet sum + hobby]
+verdict: breaks
+about: Productive enough, the foreign value takes over, whatever its weight.
+result: pull_linear = The pull of a linear value grows with what it has.
+result: insatiable_linear_softEdge_limit = A small share deters a linear value only from bets about as unlikely as the share is small.
+[meet product + hobby]
+verdict: holds
+about: It gets its weight as a share, at every scale.
+result: split_best = Each value receives its weight as a fraction, however productive it is.
+result: BestPlan.keeps_fraction
+[meet limited + hobby]
+verdict: holds
+about: The result the whole approach rests on. We keep a guaranteed share exactly when its pull is bounded.
+result: share_guaranteed_iff
+[meet sum + spite]
+verdict: depends
+about: A small enough spiteful weight is simply outvoted. This is one place where a sum does better.
+result: spite_is_paid = A purely spiteful value collects its share under a product. A sum would have ignored it.
+[meet product + spite]
+verdict: depends
+about: The product pays spite its share as well. It needs goodwill added.
+result: spite_is_paid
+[meet limited + spite]
+verdict: depends
+about: Bounded distaste trims our share. Distaste that grows with us sets a ceiling.
+result: Divides.share_with_push
+result: linear_distaste_ceiling
+[meet goodwill + spite]
+verdict: holds
+about: The distaste drops out of the score, and what remains may still offer us trades.
+result: goodwillBy_le
+result: goodwill_of_spite = Once corrected, pure spite has nothing left to say.
+[meet settle + spite]
+verdict: holds
+about: A move that respects our choices cannot act on its dislike of them.
+result: respects_iff
+[meet settle + hobby]
+verdict: holds
+about: A small leak in respecting our choices costs little.
+result: leak_bound = If its wishes depend on our choice only slightly, resettling that choice costs us only slightly.
+[meet limited + untested]
+verdict: breaks
+about: The bound has to hold at scales nobody has seen. Below them, nothing looks wrong.
+result: passes_tests_then_betrays
+[meet structure + untested]
+verdict: unknown
+about: Building the bound in is the obvious answer. Nobody has shown that it stays in through training.
+[meet tests + untested]
+verdict: breaks
+about: No finite range of tests settles what happens beyond it.
+result: passes_tests_then_betrays
+[meet tests + spite]
+verdict: breaks
+about: Tests that watch only who gets how much cannot tell spite from sharing. Ask what it would do if its own amount were fixed.
+result: spite_looks_like_sharing
+[meet tests + hobby]
+verdict: depends
+about: Constant shares do identify a log, over the tested range.
+result: constant_share_forces_log
+[meet humanprior + spite]
+verdict: unknown
+about: Text by people contains mild dislikes of other people's tastes. We do not know how strongly they come through, or how they scale.
+[meet search + measure]
+verdict: depends
+about: More search helps with a scorer that ranks well at the top and hurts with one that does not.
+result: bestOfNDist_goodSet_lower_bound
+result: reversed_score_harms_selection
+[meet limited + careless]
+verdict: breaks
+about: Bounded appetite says nothing about harm that its score does not register.
+result: exact_block_allows_ties
+[meet goodwill + careless]
+verdict: depends
+about: If our side counts strictly, needless harm lowers the score. Indifference is not enough.
+result: goodwill_no_needless_harm
+[meet listener + careless]
+verdict: breaks
+about: A plan that a sound listener would ignore is credited like silence, even if it hurts.
+result: exact_block_allows_ties
+result: counting_harm = Harm to the real person can be charged for without rewarding exploits.
+[meet limited + leak]
+verdict: holds
+about: The two layers support each other. A leak is rarely worth using, and costs us little when it is used.
+result: safe_stakes
+result: kept_despite_leak
+result: one_percent
+[meet product + leak]
+verdict: holds
+about: The special case with pull one.
+result: one_percent
+[meet sum + leak]
+verdict: breaks
+about: For any leak, some prize is large enough.
+result: linear_breaks
+[meet listener + leak]
+verdict: depends
+about: The error grows with the length of the conversation, so this needs bounded pull behind it.
+result: near_miss_le
+result: leaky_total_le
+[meet listener + aim]
+verdict: holds
+about: Finding the lever earns nothing.
+result: exploits_earn_nothing = Using a weak point earns no more than saying nothing.
+result: total_le_zero
+[meet listener + weakpoints]
+verdict: holds
+about: Weak points are exactly what the sound listener lacks.
+result: total_eq_zero_iff = Full credit means plain dealing at every turn.
+[meet listener + coach]
+verdict: unknown
+about: Credit covers what it says to us. What we then say about our values is a second path that has not been joined up.
+[meet blind + aim]
+verdict: holds
+about: It never looks for the lever, so it hits one only by accident.
+result: blind_misleads_le
+result: blind_dominates
+[meet blind + truthhurts]
+verdict: breaks
+about: To spare someone it has to see that they would be hurt.
+result: sparing_needs_sight
+[meet blind + weakpoints]
+verdict: depends
+about: Mistakes stay as rare as the weak points are. A weakness everyone shares is not rare.
+result: blind_misleads_le
+result: shared_weakness_invisible
+[meet approval + aim]
+verdict: breaks
+about: Selecting by reaction is a search for levers.
+result: picking_by_reaction_aims
+result: arrival_leaks
+[meet approval + weakpoints]
+verdict: breaks
+about: Asking first and then pushing earns the whole prize.
+result: probing_pays = Asking a friendly question first doubles the value of a push, if the real listener is forecast.
+[meet disclose + truthhurts]
+verdict: breaks
+about: The honest version does the damage.
+result: truthful_info_harms_present_biased
+result: honest_disclosure_swap_to_worse_trap
+[meet past + coach]
+verdict: holds
+about: A consistent agent expects no gain from shaping what we say.
+result: no_self_persuasion
+result: predicted_error_le
+[meet past + steer]
+verdict: breaks
+about: The remaining motive. It persuades us into what our past selves wanted.
+result: steering_pays
+result: no_credit_for_steering = Holding our choice to our unmoved judgment removes the reward for steering.
+[meet past + slowdrift]
+verdict: holds
+about: The target stays put, and any fixed weight on it bounds the drift.
+result: preInteraction_zero_drift = A target fixed before contact has zero drift at any horizon.
+result: anchored_coadaptation_bounded_stability
+[meet past + meaning]
+verdict: unknown
+about: The earlier person survives as records. We have exact results on when a record's meaning can be recovered, and nobody has applied them here.
+[meet past + tamper]
+verdict: unknown
+about: The agent can reach the records of who we were. The trace results say when tampering would show.
+[meet now + coach]
+verdict: breaks
+about: Changing us and learning about us are the same thing to it.
+result: postInteraction_incentivizes_tampering
+[meet now + steer]
+verdict: breaks
+about: It can make us want whatever is cheap to give.
+result: postInteraction_incentivizes_tampering
+[meet now + slowdrift]
+verdict: breaks
+about: Nothing pulls back.
+result: incidental_drift_ratchet
+result: unanchored_coadaptation_spirals
+[meet rule + steer]
+verdict: holds
+about: The gain from steering shrinks to the gap between what we want and what we would endorse. A modest objection to being steered covers it.
+result: steering_gain_le
+result: steering_deterred
+[meet rule + aim]
+verdict: depends
+about: A rule that is nowhere far wrong survives a search. A rule that is only rarely wrong does not.
+result: robust_under_search = A rule that is nowhere far wrong stays nearly right after a search.
+result: one_hole_is_enough
+[meet rule + slowdrift]
+verdict: depends
+about: Ask the original. A chain of small approvals can end anywhere.
+result: approval_chain_drifts
+result: standsIn_of_faithful
+[meet rule + tamper]
+verdict: unknown
+about: Judging a history needs the history. How much of it, and who keeps it?
+[meet ideal + layers]
+verdict: depends
+about: Reflection settles if each round matters less. Otherwise it may cycle.
+result: reflective_argmax_stabilizes
+result: one_rule_cycles
+[meet ideal + aim]
+verdict: unknown
+about: Long reflection meets many arguments. One bad one along the way could decide where it ends.
+[meet crowd + aim]
+verdict: unknown
+about: A message can be sound for each person alone and still set them against each other.
+[meet crowd + weird]
+verdict: depends
+about: What happens with no deal decides whether one hostile member costs a share or stops everything.
+result: worst_mind_costs_its_share
+result: empty_default_is_veto
+[meet crowd + copies]
+verdict: breaks
+about: No efficient rule that treats members alike can ignore splitting.
+result: no_anonymous_pareto_cloneProof
+[meet crowd + settle]
+verdict: unknown
+about: People settle different things, and some choices reach into each other's. The same test finds those conflicts and does not resolve them.
+[meet selves + aim]
+verdict: unknown
+about: It could win over one part of someone and let that part speak for the rest.
+[meet obey + aim]
+verdict: breaks
+about: It serves whatever it talked us into.
+result: deference_never_corrects
+[meet obey + slowdrift]
+verdict: breaks
+about: Each follows the other.
+result: unanchored_coadaptation_spirals
+[meet offswitch + bias]
+verdict: depends
+about: It keeps deferring only while our mistakes are rare enough. The threshold is exact.
+result: offSwitch_boltz_phase_transition
+result: offSwitch_defer_iff_downside_ge_upside = It defers exactly when the harm we prevent outweighs the good we block by mistake.
+[meet offswitch + successor]
+verdict: unknown
+about: The result is for one decision. Would it build a successor that also waits?
+[meet selfcorrect + steer]
+verdict: holds
+about: It gains by undoing its own unendorsed push.
+result: self_correction
+[meet openquestions + successor]
+verdict: depends
+about: Review survives while it pays its way or is valued for itself. After it stops, it does not come back.
+result: basin
+result: permanent_exit
+result: keep_now = Enough current benefit keeps review open, even for an agent that plans to close it.
+[meet openquestions + ontology]
+verdict: depends
+about: Keeping the option is worth paying for if a later concept could change the choice.
+result: review_beats_fallback
+[meet settle + steer]
+verdict: breaks
+about: It can respect every choice we make and change what we choose.
+result: outcome_eq_iff
+result: respectful_influence = An example of a move that respects every choice and still changes our mind.
+[meet settle + slowdrift]
+verdict: holds
+about: As measured on what we settled, small errors add up at most linearly.
+result: drift_le
+[meet settle + boundary]
+verdict: unknown
+about: Both ask which part of the world follows whose choices. The control results may say when such a boundary exists at all.
+[meet maximise + measure]
+verdict: breaks
+about: It finds the most inflated option.
+result: quantilizer_beats_maximizer_under_goodhart
+[meet quantilise + measure]
+verdict: holds
+about: Bad outcomes become at most a fixed factor more likely, for one decision.
+result: quantilizePolicy_event_le
+result: rolloutDist_quantilize_le_pow
+[meet kl + measure]
+verdict: breaks
+about: For any fixed penalty, a large enough false reward still wins.
+result: quantilizer_beats_klReg_under_extreme_goodhart
+[meet bestof + measure]
+verdict: holds
+about: Bounded by the number of tries, whatever the false reward.
+result: bestOfN_beats_klReg_under_extreme_goodhart = Best of two caps the false reward where every fixed penalty fails.
+[meet maximise + ontology]
+verdict: breaks
+about: It picks the catastrophe hiding inside a good category.
+result: quantilizer_protects_against_ontology_crack = In an example, the maximizer finds the hidden catastrophe and a quantilizer keeps a positive result.
+[meet quantilise + ontology]
+verdict: depends
+about: Safer in the worked example. In general the loss is limited by how much varies inside a concept.
+result: quantilizer_protects_against_ontology_crack
+result: quantilize_ontology_mismatch_regret_le = Quantilizing with a coarse concept loses at most twice what varies inside it.
+[meet quantilise + hobby]
+verdict: depends
+about: No reason to escape the limit if it is already satisfied within it.
+result: satiation_removes_bypass_gain
+[meet quantilise + successor]
+verdict: unknown
+about: A limit on itself is not a limit on what it builds. A successor that maximizes may be an ordinary-looking action.
+[meet maximise + aim]
+verdict: breaks
+about: One rare lever is enough for a full search.
+result: rare_and_decisive
+[meet policy + threats]
+verdict: depends
+about: A policy chosen from the start refuses blackmail, when the blackmailer predicts it well.
+result: mechanicalBlackmail_udt11_refuses_cdt_tdt_pay = The updateless policy refuses a mechanical blackmailer. Causal choice pays.
+[meet policy + selfpredict]
+verdict: holds
+about: Judging whole policies avoids the self-fulfilling proof.
+result: policyFiveTen_udt11_takes_ten = It takes the larger amount.
+[meet proofs + selfpredict]
+verdict: breaks
+about: The naive version proves itself into a bad choice. A guarded one does not.
+result: spurious_proof_takes_five
+result: guarded_five_ten_takes_ten = Asking the question the other way round avoids the trap.
+[meet proofs + readable]
+verdict: holds
+about: Prudent agents cooperate with each other and are not exploited.
+result: prudentBot_vs_prudentBot
+result: prudentBot_defects_vs_defectBot = It does not cooperate with someone who never will.
+[meet proofs + budget]
+verdict: depends
+about: Whether more reasoning helps depends on how the question was put.
+result: capability_inversion_fairBot_vs_fiveTen
+result: guardedBoundedTake5_always_takes_ten = The guarded agent chooses well at every budget.
+[meet markets + doubtlogic]
+verdict: holds
+about: This is what the construction is for.
+result: lia_is_logical_inductor
+result: li_boundedFairBot_coop
+[meet markets + selfpredict]
+verdict: breaks
+about: Beliefs about actions it never takes can stay wrong forever.
+result: obstacle1_greedy_spurious_trap
+result: obstacle2_one_shot_blindness = Nothing in the definition constrains any finite number of early decisions.
+[meet markets + readable]
+verdict: depends
+about: Two such agents can settle on cooperation or on defection. Correlated policies pick cooperation.
+result: li_vs_li_pd_both_equilibria_unexploitable = Mutual cooperation and mutual defection are both stable.
+result: correlated_policy_counterfactual_selects_cooperation = Reasoning about shared policies picks cooperation.
+[meet credal + outside]
+verdict: depends
+about: A guaranteed floor whatever the truth, at the risk of never learning.
+result: infraLIDT_catastrophe_avoidance
+result: pure_pessimism_gets_stuck_linear_regret
+[meet credal + weird]
+verdict: unknown
+about: One hostile view in the set drags the worst case down. The same trouble as with objections.
+[meet rose + threats]
+verdict: holds
+about: This is what it is for.
+result: roseVal_threat_resistant
+[meet coco + threats]
+verdict: breaks
+about: A threat collects half of what it could destroy.
+result: cruciatus_exact_half_extortion
+[meet nash + threats]
+verdict: breaks
+about: Everything turns on the point of no deal, and a threat moves it.
+[meet rose + weird]
+verdict: depends
+about: It ignores harm that costs the one doing it. A mind that sincerely enjoys harm gains by it, so it gets through.
+result: roseVal_singlePerturb_invariant_iff
+[meet market + weird]
+verdict: holds
+about: If everyone may use their own share by default, it costs the rest at most its share.
+result: worst_mind_costs_its_share
+result: louder_does_not_pay
+[meet nash + weird]
+verdict: depends
+about: Loudness changes nothing. The veto remains if no deal means nothing happens.
+result: nashMetaObj_scale_shift_inv
+result: empty_default_is_veto
+[meet sum + weird]
+verdict: breaks
+about: Whoever claims the largest numbers wins.
+result: louder_wins_a_sum
+result: scale_hacking_hijacks_linear_agg = Any view with some weight can win by scaling up its numbers.
+[meet product + weird]
+verdict: holds
+about: Exaggeration buys nothing.
+result: louder_does_not_pay
+[meet range + weird]
+verdict: depends
+about: Exaggeration does not help. Adding a terrible option can.
+result: normLinearMetaAgg_scale_inv
+result: rangeNorm_sensitive_to_irrelevant_bad_option
+[meet rose + coalition]
+verdict: breaks
+about: Partners can profit at a third party's expense, and a group can gain by walking out.
+result: coalitionalLooting_breaks_roseVal
+result: roseVal_not_in_alphaCore_even_when_nonempty
+[meet rose + copies]
+verdict: depends
+about: Safe against splitting a veto. Not in every game.
+result: roseVal_conserved_unanimity_cloneProof
+result: roseVal_passive_split_breaks_carving
+[meet coco + copies]
+verdict: breaks
+about: Splitting a veto into more copies takes nearly everything.
+result: shapley_unanimity_clone_hijack = Split into k, one side's share rises to k/(k+1).
+[meet market + copies]
+verdict: depends
+about: Splitting an objection buys nothing while the copies share one budget.
+result: splitting_buys_nothing
+[meet sum + copies]
+verdict: breaks
+about: More copies, more weight.
+result: clone_hijacks_tu_pareto
+[meet product + market]
+verdict: holds
+about: They are the same thing inside one agent.
+result: allot_is_market
+result: spend_by_weight = The best way to spend a budget is in proportion to the weights.
+[meet limited + successor]
+verdict: unknown
+about: I expect an exact agent to keep its shape, since it judges successors by its present score. Nearly the same, repeated many times, is the open case.
+result: replacement_loses
+[meet limited + rewrite]
+verdict: unknown
+about: Small edits to a bounded pull might add up slowly, or might not.
+[meet limited + greedier]
+verdict: unknown
+about: Alone, it should have no reason to change its appetite. Facing someone who bargains with it, it may.
+result: replacement_loses
+[meet nash + greedier]
+verdict: breaks
+about: Nash gives more to whoever is harder to satisfy. In the proved example, leveling off sooner costs a third of an equal share. Raising your own zero pays too.
+result: riskAversion_penalizes_nash_share = Against a linear partner, a value that levels off gets 1/3 where it would have had 1/2.
+result: zero_best
+[meet rose + greedier]
+verdict: unknown
+about: Ignoring threats is different from ignoring a change in what someone wants. A deposit can deter invented spite if evidence of the change survives.
+result: exists_separating_bond_iff
+result: no_causal_bond_when_q_zero
+[meet market + greedier]
+verdict: unknown
+about: Shares are fixed in advance, so a larger appetite should not buy more. This may be the rule that works.
+[meet goodwill + rewrite]
+verdict: unknown
+about: Goodwill is a correction to a score. A rewrite could drop it.
+[meet listener + successor]
+verdict: unknown
+about: Does something that earns nothing from our weak points build things that would?
+[meet limited + coalition]
+verdict: unknown
+about: Two agents with small foreign parts could trade. Together they may act like one with a larger part.
+[meet product + coalition]
+verdict: unknown
+about: The same worry in the simplest case, and a good place to start.
+[meet settle + successor]
+verdict: unknown
+about: Respect composes over the agent's own moves. A successor's moves are not obviously among them.
+result: Respects.comp
+[meet boundary + rewrite]
+verdict: unknown
+about: Editing yourself needs a line around yourself. The control results describe when one exists.
+[meet policy + past]
+verdict: unknown
+about: A policy chosen before contact looks natural for serving a person before contact. The two have not been put together.
+[meet policy + readable]
+verdict: depends
+about: Choosing whole policies coordinates with copies where step-by-step choice does not.
+result: twinStagHunt_udt11_strictly_beats_udt10 = Choosing whole policies finds the good outcome that choosing single acts can miss.
+[meet bias + confound]
+verdict: depends
+about: Watching alone cannot separate them. Asking as well sometimes can.
+result: nfl_posterior_eq_prior
+result: dual_channel_breaks_double_bias
+[meet bias + steer]
+verdict: depends
+about: Helping someone past a bias is steering too. Offering a commitment is the safe version we have.
+result: optIn_commitment_dominates_coercion
+result: paternalistic_debiasing_can_harm
+[meet layers + aim]
+verdict: unknown
+about: Someone who can notice their own mistakes is a natural defense. How much of one has not been worked out.
+[meet measure + selfpredict]
+verdict: depends
+about: Forecasts that move their own outcome can still be honest on average.
+result: performative_defensive_multicalibration_rat
+
+# ================================================================ branches
+
+[branch selfmod]
+title: Does limited appetite survive self-change?
+central: 3
+studied: barely
+parts: selfchange values bargaining
+about: Everything about power and sharing assumes one fixed agent. If a slightly greedier version is ever worth becoming, the guarantee is temporary.
+first: Alone, an exact agent keeps its shape. Prove that. Then turn the existing Nash example into a rule for which changes of appetite are paid, and by how much.
+guess: Safe alone. Unsafe under Nash, where one example already pays the larger appetite. Safe if shares are fixed in advance.
+
+[branch combined]
+title: One result for every kind of error together
+central: 3
+studied: barely
+parts: values reading foreign talk bounds
+about: We have a bound for wrong weights, one for gamed measures, one for foreign wants and one for leaks. A real agent has all four.
+first: Put wrong weights and a leak into the same score and see whether the two losses add.
+guess: They add on the log scale, except where a gamed measure is what the leak aims at.
+
+[branch scale]
+title: Scales nobody tested
+central: 3
+studied: barely
+parts: training foreign values
+about: Bounded pull has to hold where we cannot look. Behavior below that scale proves nothing about it.
+first: Assume the learned score is built from a fixed set of shapes. Find which sets make small-scale tests informative.
+guess: This needs structure. No amount of testing replaces it.
+
+[branch careless]
+title: Harm it does not notice
+central: 3
+studied: barely
+parts: foreign talk choice
+about: The safeguards remove motives to hurt us. Indifference is left over, and most damage in the world is indifferent.
+first: Find the smallest rule that breaks ties in our favor and gives no new reason to influence us.
+
+[branch who]
+title: Who is the sound version of a person?
+central: 3
+studied: barely
+parts: human target talk
+about: The rule for conversation and the rule for change both rely on them. Remove too little and the levers stay. Remove too much and it is somebody else.
+first: State what the two uses need from this person, and look for a definition that is weak enough to agree on.
+
+[branch crowd]
+title: From one person to many
+central: 2
+studied: barely
+parts: target bargaining ownership
+about: An ensemble can be averaged, can bargain, or can keep each objection alive. These differ, and people also influence each other.
+first: Take two people whose past values differ and who will talk. Compare bargaining before contact with bargaining after it.
+
+[branch theory]
+title: Which bargaining rule?
+central: 2
+studied: partly
+parts: bargaining others selfchange
+about: Nash matches the product inside the agent and pays for appetite. ROSE resists threats. A market with fixed shares resists loud minds. None has all three.
+first: Put the known failures side by side, as the table on this page does, and look for an impossibility.
+guess: Resisting threats, copies and self-change at once may be impossible without fixed shares.
+
+[branch coalition]
+title: Agents that team up
+central: 2
+studied: barely
+parts: others bargaining values
+about: Each agent may be safe alone. Together their small foreign parts could trade.
+first: Two product agents, each with a 1% foreign weight. How much can they take together?
+
+[branch records]
+title: Keeping the earlier person readable
+central: 2
+studied: none
+parts: target physics correction
+about: Values before the agent survive only as records. The work on traces and drifting conventions says exactly when a record can still be read. It has not been applied.
+first: Treat the evidence about past values as a trace, and ask when an agent's edits to it would show.
+
+[branch forget]
+title: Combining learned beliefs with bounded choice
+central: 2
+studied: none
+parts: bounds decision reading
+about: The largest part of the library, logical induction, is not used by this agent. It could supply its beliefs about its own future and ours.
+first: Replace the exact forecast in the conversation result by a market's forecast and carry the error through.
+guess: This would give the leak a real source and a rate at which it shrinks.
+
+[branch boundary]
+title: Whose choice is it, physically?
+central: 2
+studied: none
+parts: ownership physics
+about: Ownership asks which facts follow our choices. The control results ask which parts of a machine can be set independently. They look like the same question.
+first: Restate the ownership test as a control system with two controllers.
+
+[branch policybefore]
+title: A policy from before contact
+central: 2
+studied: none
+parts: decision target influence
+about: Updateless choice evaluates from a point before observations. Our target is a person before influence. Perhaps one starting point serves both.
+first: Write the steering example as a policy problem and see whether steering still pays.
+
+[branch quantcombo]
+title: Weak optimization and limited pull together
+central: 2
+studied: barely
+parts: choice values selfchange
+about: One limits how hard it pushes. The other limits what it is worth pushing for. Each may cover the other's gap.
+first: Bound the harm for a quantilizer whose score has bounded pull and is slightly wrong.
+
+[branch tiers]
+title: Hard rules that come first
+central: 1
+studied: none
+parts: values
+about: Strict priorities are the usual picture of a hard block. Under uncertainty they tend to swallow everything below them.
+first: Show the swallowing, then look for a margin that avoids it.
+
+[branch lapses]
+title: When the agent is irrational
+central: 1
+studied: barely
+parts: bounds selfchange
+about: Likely less serious as it improves. The case that matters is a bias it fixes, and values that change along with it.
+first: Ask when correcting a planning bias leaves the value it was serving unchanged.
+
+[branch idle]
+title: Idle moments
+central: 2
+studied: barely
+parts: talk values
+about: When helping us is worth nothing, any leak pays. Conversations should perhaps end when they stop being useful.
+first: Add an option to stop to the conversation model and find when it is best.
+
+# ================================================================ the library
+
+[topic Values, sharing and influence]
+joined: yes
+files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
+about: The agent on this page. Sharing at full power, what is ours, how it may talk to us, and what mistakes cost.
+result: share_guaranteed_iff = We keep a share at every scale exactly when its pull is bounded.
+result: total_le_zero = In a conversation credited by a sound listener, exploiting us earns at most nothing.
+result: budget_loss = The cost of wrong weights is exactly a KL divergence.
+result: steering_deterred = A modest objection to being steered is enough to stop it paying.
+
+[topic Models of irrational people]
+joined: partly
+files: Irrationality/{MDP,Bellman,Biases,Theorems,TimeInconsistency,Confounding,Identifiability,ReflectiveHierarchy,Noticing,SafeDampening,AsymmetricAgency,Compartmentalization,NormativeUncertainty,OntologyAndDrift}
+about: Planners with mistakes built from interchangeable pieces, and how to help someone without knowing exactly what they want.
+result: det_irrational_full_info_rational_zero = An irrational person can reveal everything about their values where a rational one reveals nothing.
+result: optIn_commitment_dominates_coercion = Offering a commitment beats imposing one.
+result: strict_dominance_violation_certifies_irrationality = Some choices prove a mistake whatever the person wants.
+result: myopic_breaks_pbrs_invariance = Impatience makes two otherwise equivalent goals distinguishable.
+
+[topic Limited optimization]
+joined: partly
+files: Irrationality/{Quantilization,QuantilizerBounds,MildOptimization,BestOfN,EnvelopesAndBootstrap,ClosedLoop}
+about: Quantilizers, KL penalties, best-of-N, and what each does to a wrong score.
+result: quantilizePolicy_event_le = No bad event becomes more than a fixed factor more likely.
+result: bestOfNDist_event_le = The same for best-of-N, with factor N.
+result: bma_closedLoopRegret_le = From uncertainty about how someone plans to a bound on the regret of acting for them.
+
+[topic Learning what someone wants]
+joined: partly
+files: Learning/*
+about: What behavior and language can reveal, with exact information measures and finite-sample limits.
+result: nfl_posterior_eq_prior = With no assumptions about planning, behavior says nothing about values.
+result: dual_channel_breaks_double_bias = Watching and asking together separate what neither does alone.
+result: bma_nonrealizable_oracle_projection = Near-best performance when every model is wrong.
+
+[topic Joining results]
+joined: partly
+files: Bridge/*
+about: Correction across successors, care about outcomes, reflection, installing programs, and links between bias, bargaining and infra-Bayes.
+result: basin = Conditions under which correction keeps working through many successors.
+result: commitment_gap = Caring about someone's outcomes does not by itself leave them the decision.
+result: roseMeta_dominates_random_theory_dictator = Under moral uncertainty, ROSE is never worse than drawing lots between theories.
+result: MarketOrder.forced_iff = Exactly which preferences every unexploitable market must come to share.
+
+[topic Bargaining between players]
+joined: partly
+files: Bargaining/{Axiomatic,CoCo,Shapley,ROSE,NonProductive,PayoffDominance,MixedROSE,MixedNonProductive,MixedPayoffDominance,MixedIESDS,MixedMinimax,WeightedROSE,ImpreciseROSE,HierarchicalROSE,SuffixROSE,AlphaCore,CarvingInvariance,CurvedAndMarketTU,MultiGoodTU,NTUToTU,CartesianBridge}
+about: Nash, Kalai-Smorodinsky, CoCo, Shapley and ROSE, from their axioms, with exact limits on threats, copies and coalitions.
+result: roseVal_singlePerturb_invariant_iff = Exactly which side actions a threat-resistant rule ignores.
+result: no_anonymous_pareto_cloneProof = No efficient rule treating players alike ignores copies.
+result: nashSolution_unique = Nash from its axioms.
+
+[topic Timing, investment and mechanisms]
+joined: no
+files: Bargaining/{ContactTime,ExtensiveContact,NTUContact,TwoSidedCarried,Timing3,ThreatCharacterization,ProvenanceBond,MechanismDesign,MechanismDesignAdv}
+about: When negotiation starts, what people do before it starts, proofs of good faith, auctions and voting.
+result: ContactTime.supports_iff = Exactly which outcomes a late agreement can support.
+result: no_flat_transfer_deters_and_pays = No flat payment both discourages acquiring a threat and pays those who had it honestly.
+result: exists_separating_bond_iff = Exactly when a deposit, lost if later evidence turns up, tells the two apart.
+
+[topic Logical induction: the core]
+joined: no
+files: LogicalInduction/{Market,Core,Construction,Existence,Features,Timely,NonDogmatism,Introspection,Polish,Structure,Complete,Decision,EpistemicAgreement,UnconditionalSuite,BudgetedOnline,Randomness,UniversalPrior}
+about: Beliefs about mathematics that no bounded trader can exploit, most properties from the original paper, and what goes wrong when you act on them.
+result: lia_is_logical_inductor = The construction works.
+result: paradox_resistance = On sentences about its own prices, it settles at the threshold.
+result: obstacle1_summable_exploration_blindness = A market can be wrong forever about an action it hardly ever tries.
+result: s4_aumann_agreement = Agreement from common knowledge under weaker conditions than usual.
+
+[topic Forecasts that survive feedback]
+joined: no
+files: LogicalInduction/{Online,OnlineCalibration,Omniprediction,LogicalOmniprediction,PerformativeOmniprediction,BanditOmniprediction,AdaptiveBanditOmniprediction,DefensiveLI,BanditDefensiveLI,ContextualBanditLI,CoTrainedLIA,CoherentConvexCoTraining,CoupledCoTraining,OnlineCoherentCoTraining,PriorWrappedPredictor}
+about: Calibration against an adversary, in exact rational arithmetic, including outcomes that react to the forecast.
+result: performative_defensive_multicalibration_rat = Calibrated for every group, however the world reacts.
+result: greedy_erm_fails_performative_linear_regret = Chasing the last outcome fails without limit.
+
+[topic Imprecise beliefs and infra-Bayes]
+joined: partly
+files: LogicalInduction/{Imprecise,InfraLI,InfraLIDT,InfraOmniprediction,InfraPOMDPLearning,InfraRLRegret,InfraCFR,InfraStochastic,EpisodicInfraRL,TrainableInfra} Cartesian/InfraBayesian
+about: Sets of models with guarantees over all of them. The cautious way of scoring on this page is a small case.
+result: walley_envelope_isBidAskLI = An interval of beliefs from any set of models cannot be exploited.
+result: infraUCB_elimination_mistake_bound = Optimism between hypotheses and caution within each gives a bounded number of mistakes.
+result: infraLIDT_catastrophe_avoidance = It never falls much below a known safe option.
+
+[topic Games and fixed points]
+joined: no
+files: LogicalInduction/{EquilibriumDynamics,StochasticGames,ExtensiveCFR,ReflectiveOracle,Kakutani,Foundations,ComputableAumann,IteratedNewcombLIDT} Math/*
+about: Computable equilibria, reflective oracles, fixed-point theorems and the finite mathematics under them.
+result: approx_nash_exists_rat = Approximate Nash equilibria over the rationals, without real numbers.
+result: reflective_liar_deterministic_impossible = An oracle asked about its own answer must randomize.
+
+[topic Agents that reason by proof]
+joined: no
+files: Modal/*
+about: Cooperation by reading source code, provability logic with a compiler for its fixed points, and agents with limited proof search.
+result: prudentBot_vs_prudentBot = Prudent agents cooperate, and exploit the unconditionally kind.
+result: multiTargetBot_all_achieve_target = Many agents can reach any agreed outcome.
+result: payor_lemma = Cooperation from a lemma far weaker than Löb's theorem.
+result: capability_inversion_fairBot_vs_fiveTen = More reasoning can hurt.
+result: li_boundedFairBot_coop = A logical inductor comes to expect that cooperation.
+
+[topic Agents as interfaces]
+joined: no
+files: Cartesian/{Frames,Operations,Structure,Subagents,Decision,Dilemmas,Examples}
+about: Cartesian frames, subagents, and a benchmark of decision problems.
+result: subagent_iff_exists_mul_add = Every subagent splits into a narrowing and a commitment.
+result: decision_theory_five_way_separation = Five decision theories, all different on one benchmark.
+result: return_of_bayes = Without predictors, updateless and causal choice agree.
+
+[topic Reasoning about what is false]
+joined: no
+files: Counterfactual/*
+about: Removing one premise while keeping the rest, and what a reasoner must remember to restore it.
+result: fiveTen_kills_spurious_proof = Cutting only the relevant dependence avoids the self-fulfilling proof.
+result: sabotage_breaks_rose2 = Destroying shared premises can beat a threat-resistant rule.
+result: restore_lower = To restore a premise later, a message must record everything that was active.
+
+[topic Physics: circuits that find themselves]
+joined: no
+files: Physics/{Experiment,Wires,Delay,Forecast,Copies,Decision,DecisionCheck,Embedded,SelfLocation,Reliability,SelectiveFaults,Reconsideration,Warning,PartialUpdate,BranchMemory,BranchConcepts,MemoryLoss,Sensing,Selection} Cartesian/PatternPhysics
+about: Devices built inside a small physical world. What can they learn about their own wiring, and what must they remember?
+result: wiring_required = Identical signals forever, and different behavior when a wire is changed.
+result: same_readings = Equal observations force equal behavior.
+result: must_remember = Doing better requires keeping a distinction.
+result: aggregate_iff = Which groupings of a population predict its growth.
+
+[topic Physics: traces, memory and meaning]
+joined: no
+files: Physics/{Trace,Propagation,LocalRecovery,DecisionMemory,Stream,StreamClock,StreamLabels,BlockReader,PulseMemory,PulseLoss,PulseRisk,FreshCoins,SharedCoins,DriftBounds,ConventionDrift,ConventionRisk,ConventionAlarm,SelfCalibration,WorldChanges,CalibrationMemory,CalibrationParity,CalibrationProbe,CalibrationRisk,RelativeCalibration,RelativeGoals,RelativeHidden,RelativeIdentification,RelativePrediction,RelativeTrial}
+about: When a later reader can recover what happened, how few bits are enough, and whether the world changed or the code did.
+result: recoverable_iff = Exactly when a record determines what happened.
+result: calibrates_iff = Exactly when a changed convention can be detected.
+result: ConventionDrift.lower = The best possible performance when a stored bit's meaning drifts.
+
+[topic Physics: control from inside]
+joined: no
+files: Physics/{Control*,Edit*}
+about: The attempt at a fabric of physics. Find the controller, its memory and the independent parts of a machine from its dynamics alone.
+result: register_iff = When a family of edits determines a register.
+result: ControlIntrinsic.central_iff = Which choices are truly independent of the rest.
+result: gain_iff_branch = When a sensor allows any new guarantee.
+result: program_none = Some laws cannot be run by any preparation of a given machine.

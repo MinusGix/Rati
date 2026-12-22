@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart of the agent</title>
+<meta name="claude:search" content="An interactive research map drawn like a nautical chart. It shows the parts of an agent that serves people, the variants of each part, what happens when two variants meet, which questions are least studied, and the Lean theorems behind each claim. Readers can click parts, assemble a variant of the agent and see what breaks, and browse a results library.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,800;1,400;1,500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c1213);--ink:light-dark(#17242a,#e3ebe8);--soft:light-dark(#4b5b62,#a3b3b2);--line:light-dark(#b9c7cb,#33464a);
+--sea:light-dark(#a9d8e8,#12363f);--shoal:light-dark(#d3ecf4,#0f282f);--card:light-dark(#fff,#101a1c);
+--l1:light-dark(#fbf3d4,#2f2a17);--l2:light-dark(#f0d88c,#5b4a1c);--l3:light-dark(#d6a93b,#8a6a1f);
+--mag:light-dark(#a3135b,#f58abf);--magbg:light-dark(#a3135b,#8d1a55);--ok:light-dark(#0c6a58,#7fd6c0);--okbg:light-dark(#0c6a58,#125b4d);--mid:light-dark(#dfe5e6,#2b3a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Gill Sans",Candara,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.08;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(27px,3.2vw,36px)}h3{font-size:21px}
+a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}
+button,select{font:inherit;font-size:16px;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding:0 20px}
+.sea{background:var(--sea)}.shoal{background:var(--shoal)}
+section.w,section>.w{padding-block:52px}
+.lead{max-width:68ch;margin-top:10px}.note{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+/* chart */
+.top{padding-block:28px 22px}.top .lead{font-size:18px}
+#chart{display:block;width:100%;min-width:940px;height:auto}
+#chart text{fill:var(--ink);font-size:16px}
+#chart .n rect{stroke:var(--ink);stroke-width:1.4}
+#chart .n{cursor:pointer}#chart .n text{font-weight:800;font-size:17.5px;text-anchor:middle}
+#chart .n .s{font-weight:400;font-size:14.5px}
+#chart .n.f0 text:first-of-type{font-style:italic}
+#chart .n.on rect{stroke:var(--mag);stroke-width:4}
+#chart .n:hover rect{stroke-width:3}
+#chart .e{fill:none;stroke:var(--ink);stroke-width:1.5}#chart .e.d{stroke-dasharray:3 6}
+#chart .e.loop,#chart .lab.loop{stroke:var(--mag)}#chart .e.loop{stroke-width:3}
+#chart .lab{font-style:italic;font-size:14.5px;text-anchor:middle;paint-order:stroke;stroke:var(--sea);stroke-width:5;stroke-linejoin:round}
+#chart .lab.loop{fill:var(--mag);stroke:var(--sea);font-weight:500;font-size:16px}
+#chart .zone{fill:none;stroke:var(--ink);stroke-opacity:.35;stroke-dasharray:1 7;stroke-width:2.5;stroke-linecap:round}
+#chart .zt{font-size:19px;font-style:italic;fill:var(--soft)}
+.f0{fill:var(--bg)}.f1{fill:var(--l1)}.f2{fill:var(--l2)}.f3{fill:var(--l3)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:15px;padding-top:8px}
+.key i,.lv{display:inline-block;width:26px;height:15px;border:1.3px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-inline-end:6px;flex:none}
+.b0{background:var(--bg);border-style:dashed!important}.b1{background:var(--l1)}.b2{background:var(--l2)}.b3{background:var(--l3)}
+/* part panel */
+#part{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:14px 44px}
+#part .side{position:sticky;top:18px;align-self:start}
+.opt{border-top:1px solid var(--line);padding:16px 0}.opt:first-child{border:0;padding-top:0}
+.opt>p{max-width:70ch;margin-top:4px}
+.res{list-style:none;padding:0;margin-top:8px;font-size:16px}.res li{padding:3px 0 3px 15px;position:relative;max-width:78ch}
+.res li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.res a{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.ask{margin-top:8px!important;font-style:italic}.ask b{font-style:normal;color:var(--mag)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{min-height:44px;padding:6px 13px;border:1.3px solid var(--ink);border-radius:22px;background:var(--card);line-height:1.15;text-align:start}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* builder */
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px;margin-top:20px}
+#pick label{font-size:15px;font-weight:500}
+select{display:block;width:100%;height:46px;margin-top:3px;padding:0 10px;border:1.3px solid var(--ink);border-radius:6px;background:var(--card)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:24px 0 8px}
+.sum div{padding:10px 14px;border-radius:4px;font-size:16px;line-height:1.2}.sum b{display:block;font-size:34px;line-height:1.05}
+.v-breaks{background:var(--magbg);color:#fff}.v-holds{background:var(--okbg);color:#fff}.v-depends{background:var(--mid)}.v-unknown,.v-none{background:var(--bg);outline:1.4px dashed var(--soft);outline-offset:-2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 44px;margin-top:20px}
+.m{padding:12px 0;border-top:1px solid var(--line)}.m p{margin-top:3px}
+.tag{display:inline-block;padding:1px 9px;border-radius:3px;font-size:14px;font-weight:500;margin-inline-end:7px}
+/* tables */
+table{border-collapse:separate;border-spacing:3px;font-size:15px}
+th{font-weight:500;text-align:start;padding:4px 8px;line-height:1.15}
+#stress thead th{vertical-align:bottom;min-width:72px;padding:4px 3px}#stress tbody th{min-width:132px;max-width:170px;font-size:16px;position:sticky;left:0;background:var(--bg)}
+td{padding:0}td button{width:100%;min-width:44px;height:44px;border:0;border-radius:3px;font-size:14px;font-weight:500;padding:0 4px}
+td button.v-none{outline:0;background:transparent;color:var(--soft)}
+#pairs th.c{height:150px;vertical-align:bottom;padding:0}#pairs th.c span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+#pairs tbody th{white-space:nowrap}#pairs td button{height:38px;width:44px;font-size:15px;border:1px solid var(--line)}
+#pairs td button.b3{color:light-dark(#17242a,#fff)}
+td button.on{outline:3px solid var(--mag)!important;outline-offset:0}
+.out{margin-top:18px;min-height:80px}
+/* board */
+#board{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;margin:22px 0 30px}
+#board>*{padding:10px 12px}#board .h{font-weight:500;font-size:15px;align-self:end}
+#board .cell{background:var(--card);border-radius:4px;min-height:74px}
+#board .cell.hot{box-shadow:inset 0 0 0 3px var(--mag)}
+#board a{display:block;padding:5px 0;line-height:1.2;font-weight:500}
+.br{border-top:1px solid var(--line);padding:18px 0;scroll-margin-top:12px}.br p{margin-top:5px;max-width:72ch}
+.br:target{background:var(--l1);box-shadow:0 0 0 12px var(--l1)}
+/* library */
+.tp{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:4px 44px;border-top:1px solid var(--line);padding:18px 0}
+.bar{height:12px;border-radius:0 4px 4px 0;background:var(--l3);margin:8px 0 5px;min-width:3px}
+.bar.no{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}.bar.partly{background:var(--l2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bar.yes{box-shadow:inset 0 0 0 1.5px var(--ink)}
+pre{margin:14px 0 0;padding:14px 16px;background:var(--card);border-radius:4px;overflow-x:auto;font-size:14px;line-height:1.5}
+@media(max-width:760px){#part,.cols,.tp{grid-template-columns:minmax(0,1fr)}#part .side{position:static}section.w,section>.w{padding-block:38px}
+.sum{grid-template-columns:repeat(2,minmax(0,1fr))}#board{grid-template-columns:minmax(0,1fr)}#board .h.c{display:none}#board .h.r{padding:14px 0 0;font-size:17px;font-weight:800}#board .cell::before{content:attr(data-l);font-size:14px;color:var(--soft)}#board .cell:empty,#board .cell.none{display:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="sea"><div class="w top">
+<h1>The agent, and how much of it is charted</h1>
+<p class="lead" id="lead"></p>
+<div class="key" id="key"></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 1200 700" role="group" aria-label="Parts of the agent and the effects between them"></svg></div>
+</div></header>
+
+<section class="w" id="parts-section"><div id="part" aria-live="polite"></div></section>
+
+<section class="shoal"><div class="w">
+<h2>Put an agent together</h2>
+<p class="lead">Pick one variant for each thing we decide. The rest of the chart is what the world hands us, and all of it applies at once. Below is everything known about how your picks do.</p>
+<div class="chips" id="presets"></div>
+<div id="pick"></div>
+<div class="sum" id="sum" aria-live="polite"></div>
+<div id="verdicts"></div>
+</div></section>
+
+<section class="w">
+<h2>One decision under every kind of trouble</h2>
+<p class="lead">Each row is a variant we could pick, each column something that goes wrong. A dot means nobody has looked. Select a cell for the reason.</p>
+<div class="chips" id="which"></div>
+<div class="scroll" style="margin-top:16px"><table id="stress"></table></div>
+<div class="out" id="stressOut" aria-live="polite"></div>
+</section>
+
+<section class="sea"><div class="w">
+<h2 id="pairsTitle"></h2>
+<p class="lead">Numbers count the settled meetings between two parts, where a result says what happens. A question mark is a meeting that looks important and has no answer. Empty means that nobody has raised it, which may be fine.</p>
+<div class="scroll" style="margin-top:16px"><table id="pairs"></table></div>
+<div class="out" id="pairsOut" aria-live="polite"></div>
+</div></section>
+
+<section class="w">
+<h2>Where to go next</h2>
+<p class="lead">Both scales are a judgment, set in the source file. The outlined box holds what the goal needs most and where we know little.</p>
+<div id="board"></div>
+<div id="branches"></div>
+</section>
+
+<section class="shoal"><div class="w">
+<h2>Everything proved so far</h2>
+<p class="lead" id="libLead"></p>
+<div id="library" style="margin-top:22px"></div>
+</div></section>
+
+<section class="w">
+<h2>Changing this chart</h2>
+<p class="lead">The page is generated from one text file, <a id="src">docs/map/agent.map</a>. Edit it and run the script. It stops if a theorem you cite does not exist, if two entries disagree about a name, or if a Lean file is on no shelf.</p>
+<pre>python3 docs/map/build.py</pre>
+<pre>[meet limited + greedier]
+verdict: unknown
+about: Alone, it should have no reason to change its appetite.
+result: replacement_loses</pre>
+<p class="lead note">Every result holds in its own finite or idealized model. A meeting marked “holds” says that the model behaves, and leaves open whether a trained system fits it. “How studied” is about this agent, not about the wider field.</p>
+</section>
+
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('en-US');
+const LV=['Not started','Barely studied','Partly studied','Well studied'];
+const VN={breaks:'Breaks',depends:'Depends',holds:'Holds',unknown:'No answer yet'};
+const P=Object.fromEntries(D.parts.map(p=>[p.id,p])),O={},own={};
+for(const p of D.parts)for(const o of p.options){O[o.id]=o;own[o.id]=p.id}
+const M={};for(const m of D.meets)M[m.a+' '+m.b]=M[m.b+' '+m.a]=m;
+const pk=(a,b)=>a<b?a+' '+b:b+' '+a,PM={};
+for(const m of D.meets)(PM[pk(own[m.a],own[m.b])]??=[]).push(m);
+const level=p=>Math.round(p.options.reduce((s,o)=>s+o.studied,0)/p.options.length);
+const res=rs=>rs.length?`<ul class="res">${rs.map(r=>`<li>${esc(r.s)} <a href="${D.base}/Rati/${r.f}.lean#L${r.l}">${esc(r.n)}</a></li>`).join('')}</ul>`:'';
+const low=s=>/^(Nash|Kalai|ROSE|CoCo)/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+const lv=n=>`<span class="lv b${n}"></span>${LV[n]}`;
+const meet=(m,first)=>{let a=m.a,b=m.b;if(first&&own[b]===first)[a,b]=[b,a];
+ return `<div class="m"><h3><span class="tag v-${m.verdict}">${VN[m.verdict]}</span>${esc(O[a].title)} + ${esc(low(O[b].title))}</h3><p>${esc(m.about)}</p>${m.argued?'<p class="note">Argued, not proved.</p>':''}${res(m.results)}</div>`};
+
+/* opening */
+const joined=D.topics.filter(t=>t.joined==='yes').reduce((s,t)=>s+t.theorems,0),none=D.topics.filter(t=>t.joined==='no').reduce((s,t)=>s+t.theorems,0);
+const open=D.meets.filter(m=>m.verdict==='unknown').length;
+$('lead').textContent=`${D.parts.length} parts, ${Object.keys(O).length} variants, and ${D.meets.length} ways they meet, ${open} of them with no answer yet. Solid ground is what we have studied for this agent. Of the library’s ${num(D.theorems)} theorems, ${num(none)} are on shelves this agent does not use yet.`;
+$('key').innerHTML=[3,2,1,0].map(n=>`<span><i class="b${n}"></i>${LV[n]}</span>`).join('')+'<span class="note">A part takes the average of its variants. The dashed arrow has no results yet. Select a part to read it.</span>';
+
+/* chart */
+const X=[0,112,372,600,828,1088],Y=[0,58,196,342,508],BW=184,BH=72;
+const box=p=>p.at[1]===5?{x:600,y:652,w:1160,h:56}:{x:X[p.at[0]],y:Y[p.at[1]],w:BW,h:BH};
+const wrap=s=>{if(s.length<19)return[s];const w=s.split(' ');let best=[s],d=99;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),k=Math.max(a.length,b.length);if(k<d){d=k;best=[a,b]}}return best};
+const side=(b,s)=>({l:[b.x-b.w/2,b.y],r:[b.x+b.w/2,b.y],t:[b.x,b.y-b.h/2],b:[b.x,b.y+b.h/2]})[s];
+/* start side, end side, label x, label y */
+const R={'training>values':['r','t',470,48],'target>reading':['r','l',242,186],'human>reading':['r','l',242,262],'human>target':['t','b',112,274],'reading>values':['r','l',486,186],'foreign>values':['t','b',600,274],'values>choice':['r','l',714,186],'decision>choice':['b','t',828,132],'bounds>reading':['t','b',372,274],'choice>ownership':['r','l',958,186],'choice>talk':['b','t',828,274],'talk>influence':['r','l',958,332],'influence>human':['b','b',600,421],'bargaining>selfchange':['l','r',600,498],'others>bargaining':['l','r',958,498],'foreign>bargaining':['b','t',742,392],'correction>selfchange':['r','l',242,498],'selfchange>bounds':['t','b',372,452]};
+const path=(f,k)=>{const[s,e]=R[k],a=side(box(P[f.a]),s),b=side(box(P[f.b]),e);
+ if(k==='training>values')return`M${a}H590Q600 58 600 68V${b[1]-2}`;
+ if(k==='influence>human')return`M${a}V416Q1088 428 1076 428H124Q112 428 112 416V${b[1]+2}`;
+ return`M${a}L${b}`};
+$('chart').innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect class="zone" x="252" y="8" width="696" height="556" rx="26"/><text class="zt" x="272" y="${598-10}">The agent</text><text class="zt" x="20" y="588">The people</text><text class="zt" x="1000" y="588">The world</text>`
++D.flows.map(f=>{const k=f.a+'>'+f.b;return`<path class="e ${f.dashed?'d':''} ${k==='influence>human'?'loop':''}" d="${path(f,k)}" marker-end="url(#ar)"/>`}).join('')
++D.parts.map(p=>{const b=box(p),t=b.w>400?[p.title]:wrap(p.title),n=level(p),h=t.length===1?-4:-13;
+ return`<g class="n f${n}" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.title)}, ${LV[n].toLowerCase()}"><rect x="${b.x-b.w/2}" y="${b.y-b.h/2}" width="${b.w}" height="${b.h}" rx="${n?14:14}" ${n?'':'stroke-dasharray="6 5"'}/>${t.map((s,i)=>`<text x="${b.x}" y="${b.y+h+i*18}">${esc(s)}</text>`).join('')}<text class="s" x="${b.x}" y="${b.y+h+t.length*18+1}">${p.options.length} ${p.kind==='choice'?'variants':'troubles'}</text></g>`}).join('')
++D.flows.map(f=>{const k=f.a+'>'+f.b,r=R[k];const w=f.label.split(' ');const two=['choice>ownership','bargaining>selfchange','target>reading','correction>selfchange','others>bargaining'].includes(k)&&w.length>1&&f.label.length>10;const h=Math.ceil(w.length/2);
+ const ls=two?[w.slice(0,h).join(' '),w.slice(h).join(' ')]:[f.label];return ls.map((s,i)=>`<text class="lab ${k==='influence>human'?'loop':''}" x="${r[2]}" y="${r[3]+(two?(i?28:0):0)}">${esc(s)}</text>`).join('')}).join('');
+const show=(id,go)=>{const p=P[id];document.querySelectorAll('#chart .n').forEach(n=>n.classList.toggle('on',n.dataset.p===id));
+ const ms=D.meets.filter(m=>own[m.a]===id||own[m.b]===id),q=ms.filter(m=>m.verdict==='unknown');
+ $('part').innerHTML=`<div class="side"><h2>${esc(p.title)}</h2><p class="lead">${esc(p.about)}</p><p class="note" style="margin-top:12px">${p.kind==='choice'?'We decide this one.':'The world hands us these, all at once.'} ${ms.length} meetings with other parts, ${q.length} unanswered.</p></div>
+ <div>${p.options.map(o=>`<div class="opt"><h3>${esc(o.title)}</h3><p class="note">${lv(o.studied)}</p><p>${esc(o.about)}</p>${res(o.results)}${o.open.map(x=>`<p class="ask"><b>Open.</b> ${esc(x)}</p>`).join('')}${o.doc?`<p class="note" style="margin-top:6px">Notes: <a href="${D.base}/docs/${o.doc}.md">${o.doc.toLowerCase().replace(/_/g,' ')}</a></p>`:''}</div>`).join('')}</div>`;
+ if(go)$('parts-section').scrollIntoView()};
+for(const n of document.querySelectorAll('#chart .n')){n.addEventListener('click',()=>show(n.dataset.p,1));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(n.dataset.p,1)}})}
+show('values');
+
+/* builder */
+const choices=D.parts.filter(p=>p.kind==='choice'),givens=D.parts.filter(p=>p.kind==='given').flatMap(p=>p.options);
+const PRE={'Where the work points':{training:'structure',target:'rule',values:'limited',choice:'quantilise',talk:'listener',decision:'policy',bargaining:'market',ownership:'settle',correction:'openquestions'},
+'A plain maximizer':{training:'tests',target:'now',values:'sum',choice:'maximise',talk:'approval',decision:'markets',bargaining:'coco',ownership:'share',correction:'offswitch'},
+'A trained assistant':{training:'humanprior',target:'now',values:'sum',choice:'kl',talk:'approval',decision:'policy',bargaining:'nash',ownership:'share',correction:'obey'},
+'Cautious and slow':{training:'search',target:'past',values:'worst',choice:'bestof',talk:'blind',decision:'credal',bargaining:'rose',ownership:'goodwill',correction:'openquestions'}};
+let pick={...PRE['Where the work points']};
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('pick').innerHTML=choices.map(p=>`<label for="s-${p.id}">${esc(p.title)}<select id="s-${p.id}" data-p="${p.id}">${p.options.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select></label>`).join('');
+const judge=()=>{for(const p of choices)$('s-'+p.id).value=pick[p.id];
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',Object.entries(PRE[b.dataset.k]).every(([k,v])=>pick[k]===v));
+ const mine=Object.values(pick),got={breaks:[],depends:[],unknown:[],holds:[]};
+ for(const m of D.meets){const c=[m.a,m.b].map(x=>P[own[x]].kind==='choice'?mine.includes(x):true);if(c[0]&&c[1]&&(mine.includes(m.a)||mine.includes(m.b)))got[m.verdict].push(m)}
+ const seen=new Set(D.meets.flatMap(m=>[mine.includes(m.a)&&m.b,mine.includes(m.b)&&m.a]).filter(Boolean)),blank=givens.filter(o=>!seen.has(o.id));
+ $('sum').innerHTML=Object.entries(got).map(([k,v])=>`<div class="v-${k}"><b>${v.length}</b>${{breaks:'break',depends:'depend on something',unknown:'have no answer yet',holds:'hold'}[k]}</div>`).join('');
+ $('verdicts').innerHTML=`<p class="note">${blank.length?`No result says how these picks cope with: ${blank.map(o=>esc(low(o.title))).join('; ')}.`:'Every trouble on the chart has been looked at for at least one of these picks.'} A break in one place may be covered by another pick. Nobody has added these up.</p><div class="cols">${Object.values(got).flat().map(m=>meet(m,mine.includes(m.a)?own[m.a]:own[m.b])).join('')}</div>`};
+$('pick').addEventListener('change',e=>{pick[e.target.dataset.p]=e.target.value;judge()});
+$('presets').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){pick={...PRE[k]};judge()}});
+judge();
+
+/* stress */
+const stress=id=>{const p=P[id];for(const b of $('which').children)b.setAttribute('aria-pressed',b.dataset.p===id);
+ const cols=[...new Set(D.meets.flatMap(m=>own[m.a]===id&&own[m.b]!==id?[m.b]:own[m.b]===id&&own[m.a]!==id?[m.a]:[]))].filter(x=>P[own[x]].kind==='given');
+ const ord=givens.map(o=>o.id);cols.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+ $('stress').innerHTML=`<thead><tr><td></td>${cols.map(c=>`<th scope="col">${esc(O[c].title)}</th>`).join('')}</tr></thead><tbody>${p.options.map(o=>`<tr><th scope="row">${esc(o.title)}</th>${cols.map(c=>{const m=M[o.id+' '+c];return`<td>${m?`<button class="v-${m.verdict}" data-m="${o.id} ${c}">${{breaks:'breaks',depends:'depends',holds:'holds',unknown:'?'}[m.verdict]}</button>`:'<button class="v-none" disabled aria-label="nobody has looked">·</button>'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ const f=$('stress').querySelector('[data-m]');if(f)f.click();else $('stressOut').innerHTML=''};
+$('which').innerHTML=choices.map(p=>`<button data-p="${p.id}">${esc(p.title)}</button>`).join('');
+$('which').addEventListener('click',e=>e.target.dataset.p&&stress(e.target.dataset.p));
+$('stress').addEventListener('click',e=>{const k=e.target.dataset.m;if(!k)return;$('stress').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));e.target.classList.add('on');$('stressOut').innerHTML=meet(M[k],own[k.split(' ')[0]])});
+stress('values');
+
+/* pairs */
+const all=D.parts.length*(D.parts.length-1)/2,touched=Object.keys(PM).filter(k=>k.split(' ')[0]!==k.split(' ')[1]),settled=touched.filter(k=>PM[k].some(m=>m.verdict!=='unknown'));
+$('pairsTitle').textContent=`Of ${all} pairs of parts, ${settled.length} have a result about both`;
+$('pairs').innerHTML=`<thead><tr><td></td>${D.parts.slice(0,-1).map(p=>`<th class="c" scope="col"><span>${esc(p.title)}</span></th>`).join('')}</tr></thead><tbody>${D.parts.slice(1).map((r,i)=>`<tr><th scope="row">${esc(r.title)}</th>${D.parts.slice(0,i+1).map(c=>{const ms=PM[pk(r.id,c.id)]||[],n=ms.filter(m=>m.verdict!=='unknown').length,q=ms.length-n;
+ return`<td><button class="b${n>4?3:n>1?2:n?1:0}" style="${ms.length?'':'border-color:transparent;background:transparent'}" ${ms.length?`data-k="${pk(r.id,c.id)}"`:'disabled'} aria-label="${esc(r.title)} and ${esc(c.title)}: ${n} settled, ${q} open">${n||''}${q?'?':''}</button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+$('pairs').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;$('pairs').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));e.target.classList.add('on');$('pairsOut').innerHTML=`<div class="cols">${PM[k].map(m=>meet(m)).join('')}</div>`});
+$('pairs').querySelector(`[data-k="${pk('values','selfchange')}"]`)?.click();
+
+/* branches */
+const CN={3:'The goal needs it',2:'It would help',1:'Nice to have'};
+$('board').innerHTML='<div class="h c"></div>'+[0,1,2].map(s=>`<div class="h c">${LV[s]}</div>`).join('')+[3,2,1].map(c=>`<div class="h r">${CN[c]}</div>`+[0,1,2].map(s=>{const b=D.branches.filter(b=>b.central===c&&b.studied===s);return`<div class="cell ${c===3&&s<2&&b.length?'hot':''} ${b.length?'':'none'}" data-l="${LV[s]}">${b.map(b=>`<a href="#${b.id}">${esc(b.title)}</a>`).join('')}</div>`}).join('')).join('');
+$('branches').innerHTML=[...D.branches].sort((a,b)=>b.central-a.central||a.studied-b.studied).map(b=>`<article class="br" id="${b.id}"><h3>${esc(b.title)}</h3><p class="note">${lv(b.studied)} · ${CN[b.central]} · Touches ${b.parts.map(x=>esc(P[x].title.toLowerCase())).join(', ')}</p><p>${esc(b.about)}</p><p><b>First step.</b> ${esc(b.first)}</p>${b.guess?`<p class="ask"><b>My guess.</b> ${esc(b.guess)}</p>`:''}</article>`).join('');
+
+/* library */
+const big=Math.max(...D.topics.map(t=>t.theorems)),JN={yes:'Used by this agent',partly:'Partly used',no:'Not used yet'};
+$('libLead').textContent=`${num(D.theorems)} theorems and lemmas in ${D.files} Lean files, all checked by machine. ${num(joined)} are about this agent directly. Filled bars are used by it, outlined bars wait for a use. Counts include helper lemmas, so they measure effort more than insight.`;
+$('library').innerHTML=D.topics.map(t=>`<div class="tp"><div><h3>${esc(t.title)}</h3><div class="bar ${t.joined}" style="width:${100*t.theorems/big}%"></div><p class="note">${num(t.theorems)} theorems, ${t.files} files. ${JN[t.joined]}.</p></div><div><p>${esc(t.about)}</p>${res(t.results)}</div></div>`).join('');
+$('src').href=D.base.replace(/[0-9a-f]{40}$/,'claude/pensive-planck-rpxnm7')+'/docs/map/agent.map';
+}
+</script>
+</body>
+</html>
