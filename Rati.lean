@@ -1,6 +1,7 @@
 import Rati.Math.FinExtrema
 import Rati.Math.CompactExtrema
 import Rati.Math.Mobius
+import Rati.Math.NullBelief
 import Rati.Math.OrderedField
 import Rati.Modal.ProvabilityAlgebra
 import Rati.Modal.FixedPoint

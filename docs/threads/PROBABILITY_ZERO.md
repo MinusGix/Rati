@@ -1,6 +1,6 @@
 # What to believe about what you will never do
 
-**Status: the bet has been tested twice and failed twice, usefully.** The first version was false (section 8). The repaired version fails at Newcomb (section 9), and shows what kind of question the missing datum is. Claims A and B are proved on paper only. The two theorems of section 9 are in Lean. Section 6 separates what is proved on paper from what is argued and what is guessed.
+**Status: the bet has been tested twice and failed twice, usefully.** The first version was false (section 8). The repaired version fails at Newcomb (section 9), and shows what kind of question the missing datum is. Section 10 answers why the hand and the code come apart, and section 11 proposes a rule for updating inside null regions. Claims A and B are proved on paper only. The two theorems of section 9 are in Lean. Section 6 separates what is proved on paper from what is argued and what is guessed.
 
 ## 1. The example
 
@@ -156,9 +156,69 @@ In five-and-ten nobody reads the code, so the sites agree. In Newcomb and at Tro
 
 This is not new. It is the case for committing in advance, and Rati already has the causal agent's wish to do so (`cdt_dynamic_inconsistency_precommit`). What the theorem adds is the exact condition. **It fails if somebody read the installer first.** Then the two sites disagree about the installation too, and stepping back again helps only if there is a choice that nobody had read.
 
-**Verdict on the repaired bet.** Its statement survives, but at Newcomb it says nothing: both bridges stay forever, because evidence was never the way to choose between them. The danger I listed first has come true there. The fine structure of probability zero has given a diagnosis so far, and not a better rule for updating.
+**Verdict on the repaired bet.** Its statement survives, but at Newcomb it says nothing: both bridges stay forever, because evidence was never the way to choose between them. The danger I listed first has come true there. At this point the fine structure of probability zero had given a diagnosis, and not a better rule for updating. Section 11 tries again.
+
+## 10. Why do the hand and the code come apart?
+
+Partly because I modelled them that way. Three things are held to be certain.
+
+1. My code is what it is.
+2. My act is what my code outputs.
+3. I take both boxes.
+
+"What if I took one?" denies the third, so one of the others must go. A slip of the hand gives up the second. Different code gives up the first. **At probability zero we choose what to give up, and the law does not say.**
+
+The causal theorist *does* believe in the link between code and act. They let it break in the counterfactual, because they hold the past fixed, and the box was filled in the past. The functional theorist holds the link fixed, and lets go of what the past contained.
+
+**The wobble treats the two as equals, and they are not.** A slip is something that happens to an agent. It is not a way of choosing. While the agent is still working out what to do, it has not yet concluded that it takes both boxes. The output of its code is unknown, the link is intact, and "I take one" has positive probability. The box is then full if it takes one. The $0/0$ appears only when the agent treats its own decision as already settled.
+
+This softens section 9. Evidence still does not choose the site. But an agent that keeps "my act is what my code outputs" as part of what it knows has only one site left. A causal theorist can still refuse, and say that what I know now need not be kept when I ask what would have been.
+
+## 11. A rule for null regions: keep the odds
+
+Suppose the link has never failed, and never will. If slips have any fixed chance each day, this has probability zero. It is a null region: the days on which code and act agree, forever. LocaleLean studies the same region for two coins, as the diagonal of a pair of streams.
+
+What should we believe inside such a region? [LocaleLean shows](https://github.com/MinusGix/LocaleLean/blob/master/docs/CONDITIONING_AT_ZERO.md) that shrinking reports can give opposite answers. Here is a principle that needs no reports.
+
+> **Keep the odds.** Take two histories of the same length. Suppose the prior predicts the same future after both, and that the region allows the same continuations after both. Then learning the region does not change the odds between them. A history that the region rules out gets zero.
+
+If the region cannot tell two histories apart, learning it is no reason to favour one.
+
+**What it gives.** The first row holds for every prior. The others are for a prior with independent observations.
+
+| Region | Belief | Lean, in [NullBelief.lean](../../Rati/Math/NullBelief.lean) |
+| --- | --- | --- |
+| Positive probability | Bayes' rule satisfies the principle | `bayes_keepsOdds` |
+| "This rule never fails" | exactly the prior restricted, day by day, to histories that obey the rule | `always_belief` |
+| Untouched by any finite change | exactly the prior | `tail_belief` |
+
+* **The link.** Inside "act and code always agree", the hand slip is gone. With any prior that gives one-boxing code a chance, one box means a full box.
+* **The dense null region.** In the rare-block game of LocaleLean, some region of probability zero allows *every* law to be imitated by some approach. Finite changes do not affect it. So the principle picks one law out of all of them: the prior. Learning that rare long runs recur forever says nothing about tomorrow's toss.
+
+**On paper, not in Lean.** For finitely many outcomes a day, and a prior that gives every history a chance:
+
+* *There is always an answer.* Condition on the histories of length $k$ that the region allows, and let $k$ grow. Every limit keeps the odds, and compactness supplies one.
+* *Stages agree.* Learn the region, then the answer to a finite question that keeps positive belief. The result keeps the odds for the smaller region.
+
+**It beats a natural rival.** One can measure a null region by the cheapest cover, with a ticket of probability $p$ costing $p^s$. For a biased coin and a region untouched by finite changes, this suggests odds $p^s : q^s$. That changes the odds of the first toss although the region has nothing to do with it.
+
+**Where it falls short.**
+
+1. **It needs a clock.** It compares histories of equal length. This is the extra datum here, and section 2 says there must be one. It seems a mild one for an agent that observes step by step.
+2. **It is silent for a learner.** With an unknown bias, different histories predict different futures. Learn that the long-run frequency is exactly $1/3$. The answer should be "a coin with bias $1/3$". The principle requires only that the order of tosses not matter, which leaves every mixture of coins. This is the case that matters most for learning.
+3. **The belief forgets the region.** In the last row the belief gives the region probability zero, although we have just learned it. LocaleLean proves that such a region carries no law at all. So the state of belief has to be a pair: *a law, and the region we are in*.
+4. **It ignores the sizes of null parts.** If a region has a rich part after heads and a single point after tails, it says nothing about the odds between them.
+5. The theorems use sets of streams. The pointless versions are not done.
+
+**What is known already.** [Doria](https://proceedings.mlr.press/v103/doria19a.html) conditions on null events by Hausdorff measure when that is finite and positive. Otherwise she uses a finitely additive law with values 0 and 1. Regions untouched by finite changes seem to fall in the second case. [Seidenfeld, Schervish and Kadane](https://projecteuclid.org/euclid.aop/1015345764) show that conditioning on all tail events at once can give the known event probability zero, which is point 3. I have read summaries of both, not the papers. I have not found the principle itself in this form, after a short search.
+
+**What would prove it not worth having.** If the learner's case needs so much added structure that the answer is put in by hand, the principle covers only the easy cases. That is the next test.
 
 ## What I now believe differently
+
+* The hand and the code come apart because something certain must be given up, and a wobble treats every way of doing so alike. Knowing that the link holds is itself knowing that one is in a region, often a null one.
+* Null regions can support a rule for updating. The useful structure is not their size. It is *which histories the region cannot tell apart*.
+* A belief at zero should be a law together with a region. The law alone can forget what was learned.
 
 * "Which site is mine?" is not a question about the world. Evidence cannot answer it, even for an agent that wobbles and sees every wobble.
 * It matters only when the agent has been read. Otherwise the belief at zero needs only the mechanism, and that can be learned from elsewhere.
