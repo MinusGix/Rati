@@ -90,6 +90,14 @@ So a fuzzy boundary is often harmless. But not always. Take two twins who play a
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 
+## Where a boundary may still be hiding
+
+Three places where these files still take something as given. The hub thread pointed them out.
+
+* **Who can make the changes?** A rule is "changed" by us, from outside. `written_run` is a first step: the change is made by something in the world. But we still choose what it is wired to. In the end, the available changes should be what one region of the world can do to another.
+* **Who decides what gets paid?** Tickets avoid the word "observer", but choosing which places are paid is the whole dispute between 1/3 and 1/2. What is missing is a physical account of observation. The smallest case: when does one bit in the world count as a *record* of another?
+* **What makes a pattern more than a part?** Two memory cells can be erased separately, and nobody would call them agents. A proposed property should be tried on a rock, a flame, a thermostat and a copied program. Perhaps it only comes in degrees.
+
 ## Running it
 
 ```sh
