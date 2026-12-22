@@ -210,7 +210,7 @@ show('values');
 
 /* builder */
 const choices=D.parts.filter(p=>p.kind==='choice'),givens=D.parts.filter(p=>p.kind==='given').flatMap(p=>p.options);
-const PRE={'Where the work points':{training:'structure',target:'rule',values:'limited',choice:'quantilise',talk:'listener',decision:'policy',bargaining:'market',ownership:'settle',correction:'openquestions'},
+const PRE={'Where the work points':{training:'structure',target:'rule',values:'limited',choice:'quantilise',talk:'listener',decision:'policy',bargaining:'market',ownership:'settle',correction:'judge'},
 'A plain maximizer':{training:'tests',target:'now',values:'sum',choice:'maximise',talk:'approval',decision:'markets',bargaining:'coco',ownership:'share',correction:'offswitch'},
 'A trained assistant':{training:'humanprior',target:'now',values:'sum',choice:'kl',talk:'approval',decision:'policy',bargaining:'nash',ownership:'share',correction:'obey'},
 'Cautious and slow':{training:'search',target:'past',values:'worst',choice:'bestof',talk:'blind',decision:'credal',bargaining:'rose',ownership:'goodwill',correction:'openquestions'}};

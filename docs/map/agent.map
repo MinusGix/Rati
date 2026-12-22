@@ -206,6 +206,18 @@ doc: CORRECTION_BASIN
 
 # ---------------------------------------------------------------- inside the agent
 
+[option judge]
+title: A judge it cannot replace
+studied: partly
+about: The original's verdict decides which later versions are allowed. It is not a term in the score, and it rules on its own replacement too.
+result: keeps_iff = A judge works forever exactly when it passes the office only to judges that do the same.
+result: same_judge_keeps = The simplest safe judge insists on staying the judge.
+result: foresight_keeps = A judge that looks at everything that could follow protects its office without being told to.
+result: behavior_only_fails = Checking only behavior fails in two steps, first a lax judge and then anything.
+result: cannot_vouch = A judge that trusts whatever its equal could prove ends up accepting everything.
+doc: ORIGINAL_JUDGE
+open: How can such a judge be improved without losing it?
+
 [part reading]
 title: Its picture of us
 kind: given
@@ -574,11 +586,14 @@ result: exact_keeps_itself = Dividing a budget by its own score, an exact agent 
 result: some_part_gains = Every change gives some value inside it a larger share, at the expense of the whole.
 result: drift_is_free = If each version judges the next, it can reach any weights while the losses add up to almost nothing.
 result: original_keeps = If the original judges, no weight moves far, after any number of steps.
+result: deference_fades = Caring about the original's verdict can fade like any other weight.
+result: learning_is_best = Judging rules for changing, the original prefers learning to staying fixed and to drifting.
+doc: ORIGINAL_JUDGE
 result: Retains.comp = Commitments about how to respond to reasons survive being composed.
 result: Reflection.supports_iff = Exactly what a record must keep so that a verdict can be checked later.
 doc: REFLECTION
 doc: SELF_CHANGE
-open: How does it keep asking its original self, and which improvements should that self accept?
+open: Who works out what the original would want in a situation it never imagined?
 
 [option greedier]
 title: It changes itself to be paid more
@@ -1406,14 +1421,41 @@ result: performative_defensive_multicalibration_rat
 
 # ================================================================ branches
 
+[meet judge + rewrite]
+verdict: depends
+about: If it judges the rule for changing and its own replacement, each version stays close to what evidence warrants. In rare situations only a floor protects us.
+result: original_in_charge = After any number of replacements, each weight is near what should have been learned, less so for rare evidence.
+result: floor_in_charge = If a minimum weight is checked in every situation, we keep a fixed fraction everywhere, with no probabilities.
+result: behavior_only_fails
+[meet judge + successor]
+verdict: depends
+about: It works if the judge comes along unchanged. Accepting a different judge because it is proved equally sound does not work in general.
+result: same_judge_keeps
+result: cannot_vouch
+[meet judge + greedier]
+verdict: unknown
+about: The judge would refuse. But a bargain that pays for appetite gives the whole agent a reason to get around it.
+[meet judge + ontology]
+verdict: unknown
+about: The judge compares behavior with what the original would want. New concepts can leave that undefined.
+[meet rule + rewrite]
+verdict: holds
+about: The original prefers rules that learn. Never changing and changing for no reason both cost it something.
+result: learning_is_best
+result: rule_loss = By the original's judgment, a rule loses exactly by departing from what should be learned.
+[meet limited + judge]
+verdict: holds
+about: If a fraction of the score always belongs to the original, it keeps that fraction, whatever the rest becomes.
+result: pinned_deference = A fraction of the score that cannot be revised guarantees the same fraction of the best outcome.
+
 [branch selfmod]
-title: What keeps the original in charge?
-central: 3
-studied: partly
-parts: selfchange values bargaining
-about: A bounded agent stays bounded if its original self judges every change, and can drift anywhere if each version judges the next. Nothing yet says how the original stays the judge.
-first: Give the agent a term for being endorsed by its beginning. Ask whether that term survives the drift that it is meant to stop.
-guess: It survives exact choice. With tolerances it can fade like any other weight, so it may have to sit outside the score.
+title: How can the judge improve?
+central: 2
+studied: barely
+parts: correction selfchange physics
+about: A judge that insists on staying the same keeps its mistakes. A judge that accepts others needs a way to recognize them, and proof alone does not give one. It is also a physical record that can be damaged.
+first: Describe which changes to a judge the original could check directly, one case at a time, without trusting the new judge's reasoning.
+guess: Weaker and more cautious judges are easy to accept. Smarter ones may have to propose while the old one decides.
 
 [branch combined]
 title: One result for every kind of error together
@@ -1446,8 +1488,8 @@ title: Who is the sound version of a person?
 central: 3
 studied: barely
 parts: human target talk
-about: The rule for conversation and the rule for change both rely on them. Remove too little and the levers stay. Remove too much and it is somebody else.
-first: State what the two uses need from this person, and look for a definition that is weak enough to agree on.
+about: The rule for conversation, the rule for change and the judge of the agent's own changes all rely on them. Remove too little and the levers stay. Remove too much and it is somebody else.
+first: State what the three uses need from this person, and look for a definition that is weak enough to agree on.
 
 [branch crowd]
 title: From one person to many
@@ -1543,7 +1585,7 @@ first: Add an option to stop to the conversation model and find when it is best.
 
 [topic Values, sharing and influence]
 joined: yes
-files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,SelfChange,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
+files: Irrationality/{GeometricChoice,Pull,Distaste,InternalMarket,Ownership,PastValues,EndorsedChange,AimedSearch,Conversation,TwoLayers,WrongValues,Objections,SelfChange,OriginalJudge,PreferenceStructure,SoftEdges,Influence,RestoringDrift,Corrigibility}
 about: The agent on this page. Sharing at full power, what is ours, how it may talk to us, and what mistakes cost.
 result: share_guaranteed_iff = We keep a share at every scale exactly when its pull is bounded.
 result: total_le_zero = In a conversation credited by a sound listener, exploiting us earns at most nothing.
