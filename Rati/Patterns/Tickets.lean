@@ -1,21 +1,30 @@
-import Mathlib.Algebra.BigOperators.Field
+/-
+Copyright (c) 2026 Rati Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Bets settled by physics
 
-A sketch for the rebuild of pattern physics, not part of the library. There are worlds with
-probabilities, places in them, and a rule for paying tickets. Nothing is called an observer.
-Run it with `lake env lean docs/threads/PhysicalBets.lean`.
+There are worlds with probabilities, places in them, and a rule for paying tickets. Nothing is
+called an observer.
 -/
-namespace PhysicalBets
+
+@[expose] public section
+
+namespace Rati.Patterns
 open Finset
 
 variable {W S : Type*} [Fintype W] [Fintype S]
@@ -49,9 +58,10 @@ theorem worthwhile_iff (prob : W → ℚ) (paid : W → S → ℚ) (A : W → Pr
 
 /-- Fair prices for all questions carry exactly this information: one weight for each world,
 up to a common factor. -/
-theorem same_prices_iff [DecidableEq W] (q r : W → ℚ) (hq : 0 < ∑ w, q w) (hr : 0 < ∑ w, r w) :
+theorem same_prices_iff (q r : W → ℚ) (hq : 0 < ∑ w, q w) (hr : 0 < ∑ w, r w) :
     (∀ (A : W → Prop) [DecidablePred A], share q A = share r A) ↔
       ∃ k > 0, ∀ w, r w = k * q w := by
+  classical
   constructor
   · intro h
     refine ⟨(∑ w, r w) / ∑ w, q w, div_pos hr hq, fun w => ?_⟩
@@ -84,4 +94,4 @@ theorem heads_once : share (weight coin once) (· = true) = 1/2 := by
 theorem heads_drawn : share (weight coin drawn) (· = true) = 1/2 := by
   norm_num [share, weight, coin, drawn, Fin.sum_univ_two]
 
-end PhysicalBets
+end Rati.Patterns

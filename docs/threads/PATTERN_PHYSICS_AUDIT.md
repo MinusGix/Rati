@@ -162,7 +162,7 @@ That splits into three questions, and they need different amounts of boundary.
 
 **1. What would be better? This needs no boundary.** Take a set of ways the world could be changed and a score for how it goes. "What should this thermostat do?" means "which of the changes to its rule gives the best history?" The thermostat need not want anything. An agent is then a special case: a thing that works out the answer itself.
 
-**2. Which world am I in, and how common am I? A bet settled by physics needs no observer.** A world has places, and some process pays tickets at some of them. Three things are proved in the [sketch](PhysicalBets.lean):
+**2. Which world am I in, and how common am I? A bet settled by physics needs no observer.** A world has places, and some process pays tickets at some of them. Three things are proved in [Tickets](../../Rati/Patterns/Tickets.lean):
 
 * How you divide the world into places matters only through how many tickets each world honors (`gain_eq`). Suppose a computer is built twice as thick, and someone asks whether that makes two observers. For any bet, the answer is whether the payer pays twice.
 * The fair price is the share of honored tickets that win (`worthwhile_iff`).
@@ -199,10 +199,11 @@ This does not conflict with memory. What matters is that a part *can* be erased,
 ## What I need from you
 
 1. **Is the table right?** I will remove nothing until you agree to the list.
-2. **Should the new version start from the three questions above?** The first model would be a small world with places in it, where the same pattern can occur more than once.
+
+The rebuild has started, in new files. Its aim and first results are in [Reasoning without a boundary](../PATTERNS.md).
 
 ## How this was checked
 
 * I read definitions and statements in full. I read proofs only where the question depended on them.
 * The dependency numbers come from Lean's own record of what each declaration uses, not from searching text. They cover `Rati.Physics` only, so uses in examples and other areas are not counted.
-* The [checks](PatternPhysicsClaims.lean) and the [betting sketch](PhysicalBets.lean) hold the Lean proofs mentioned above. They are not part of the library.
+* The [checks](PatternPhysicsClaims.lean) hold Lean proofs mentioned above and are not part of the library. The betting results are in the new [Rati/Patterns](../../Rati/Patterns.lean).
