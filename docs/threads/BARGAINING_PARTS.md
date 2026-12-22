@@ -1,6 +1,6 @@
 # The parts of a fair bargain
 
-*Running page for the bargaining thread. Status: the opening bet, revised after an objection about history.*
+*Running page for the bargaining thread. Status: the opening bet, revised twice: once for history, once for putting everything inside one world.*
 
 ## One cake: why teaming up pays
 
@@ -51,6 +51,33 @@ A real split can also change what can be done, if the halves lose the ability to
 
 The unit of bargaining is whoever was already acting as one when the others were met.
 
+## One world: splits, teams and threats as moves
+
+Above, the past is handed to the rule from outside. In [Worlds.lean](../../Rati/Bargaining/Worlds.lean) nothing is outside. A world is a tree of moves. A move may lead to a world where different people act as one, where a different mark is found, or where somebody else must now choose. So splitting, teaming up, leaving or destroying a trace, and binding oneself are all ordinary options.
+
+A rule sees the *present* world: the moves still open and the mark that is there. Three demands, none of which mentions a fallback:
+
+* **No waste.**
+* **Talk first.** The party whose move it is does not gain by acting before talking, given that the same rule is used afterwards.
+* **No blackmail at the last move.** If one last option is best for every present party, everybody simply gets it.
+
+**The fallback comes out.** Such rules exist (`fallback_rule`). If talks failed, the mover would take its favourite option and the rule would go on from there. Start from that point and divide what can still be gained. The rule is told only how to divide gains.
+
+**History is information that is there, or it is not.**
+
+* If a split leaves no mark, some split pays at least 1/2, under *every* rule that meets the three demands (`unmarked_split_pays`). Security is no longer assumed. The mark may be anything, as long as it is the same for both possible owners. So it does not help to know that *some* record was destroyed. One must know *whose*.
+* If splits leave marks, one rule that reads them meets the demands, and having the option to split is worth exactly nothing (`marks_suffice`).
+
+**Taking memory out and putting it back.** A rule with a memory in a world without records is the same thing as a rule without a memory in a world that keeps full records (`memory_is_marks`). With no records and no memory, exactly the rules that ignore the past are left (`blind_iff`). So nothing is lost by moving a memory between the rule and the world. What cannot be done is to have it in neither.
+
+**Teams.** No memory makes it irrelevant who teamed up first (`first_team_matters`). If the one with the cake is with Bea, Cal gets nothing, and the other way round.
+
+**Binding threats.** This is new, and it goes against the demands. Ann can bind herself: *pay me 1, or I burn something that costs me 1 and you 2.* Once she is bound, both prefer that Bea pays. By the third demand, that settles it. By the second, Ann must then get at least 1 at the start. So **every rule that meets the demands pays Ann for being able to threaten, whatever is recorded** (`binding_threat_pays`). The third demand looks harmless and is the culprit: it takes the present agreement at face value, even when a threat produced it.
+
+If the third demand is dropped only in the world marked as made by that threat, the threat earns nothing and the rest can be kept (`marked_threat_earns_nothing`). In that world the rule hands the payment back. This shows that it is possible in one example. It is not yet a general rule for telling a threat from an honest commitment.
+
+**What was already in Rati.** [ContactTime](../../Rati/Bargaining/ContactTime.lean), [ExtensiveContact](../../Rati/Bargaining/ExtensiveContact.lean) and [TwoSidedCarried](../../Rati/Bargaining/TwoSidedCarried.lean) have two fixed players who make costly choices before they meet. There too, a rule that ignores the past fails, and one that sees past costs can succeed. [ProvenanceBond](../../Rati/Bargaining/ProvenanceBond.lean) treats a past that is seen only with some probability. The new part is that who the parties are can itself change by a move. The two have not been joined.
+
 ## Is there a baseline?
 
 A fallback supplied from outside is needed only by rules without a memory. `add_memory` takes none. Two things play its part, and neither is stipulated:
@@ -58,7 +85,7 @@ A fallback supplied from outside is needed only by rules without a memory. `add_
 * **In the first bargain, the environment.** It fixes what each party can make sure of by its own actions.
 * **In every later bargain, the earlier one.** When the halves of a split owner divide their part, that part is what the bargaining rule gave the owner.
 
-So "baseline" is better read as a derived quantity than as one of the parts. The open point is the counterfactual inside "can make sure of". Here it means: whatever the others do. That is a strong reading. It imagines others choosing against you even at a cost to themselves.
+So "baseline" is better read as a derived quantity than as one of the parts. In one world the two become a single thing: what would follow if the mover acted now, with the same rule used afterwards. That also softens the counterfactual. "Can make sure of" imagined others choosing against you even at a cost to themselves. "Talk first" asks only what the rule itself would give next.
 
 ## The bet
 
@@ -68,7 +95,7 @@ The parts, as they now stand:
 |---|---|---|
 | **Boundary** | Who counts as one party? | Which mergers must leave payoffs unchanged |
 | **Fallback** | What if we do not agree? | First, what the environment lets each secure; later, the earlier bargain |
-| **Memory** | What may the rule know of the past? | Who was one party when the others were met |
+| **Memory** | What may the rule know of the past? | Marks in the present world: who was one party, and which threats were made |
 | **Shares** | Who gets the gain over it? | An amount that adds up when parties merge |
 | **Guarantee** | What can nobody be pushed below? | The baseline, or what they can enforce alone |
 | **Response** | How far do wants move the result? | Change in payoff per unit of cost of changing |
@@ -101,8 +128,9 @@ The last rule is the first one here to lose nothing except neutrality about team
 
 ## What would show the cut is wrong
 
-* **Hidden history.** If a past split cannot be seen, the factory argument returns in full.
-* **Agreements that do not bind.** The memory rule assumes that what was settled at the meeting stays settled. A team formed afterwards could secure more by walking away.
+* **Hidden history.** If a past split cannot be seen, the factory argument returns in full (`unmarked_split_pays`).
+* **No general way to tell a threat from an honest commitment.** Then the repair for binding threats stays a list of exceptions.
+* **Agreements that do not bind.** The rules here say what everybody ends up with. They do not check that people keep to it.
 * No counterpart of `common_baseline` when utility cannot be paid across. Garrabrant's setting is of that kind, so the bet needs one.
 * A useful rule whose behaviour these parts do not describe.
 
@@ -144,6 +172,7 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 * [Splitting.lean](../../Rati/Bargaining/Splitting.lean): `one_cake`, `one_cake_error`, `factory_error`, `common_baseline`, `no_payments`, and the `baselineRule` results on waste, boundaries and the baseline.
 * [History.lean](../../Rati/Bargaining/History.lean): `add_memory`, `evenRule_sound`, `past_matters`, `embedded_factory`, `meeting_order_matters`.
+* [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
@@ -156,8 +185,8 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 
 ## Next
 
-1. **Meetings as part of the world.** Let parties meet, split, team up and make promises in a sequence of moves, with promises that bind or do not. Then ask which rule for the whole sequence is consistent with itself at every later stage. The memory should come out of this, not be put in.
-2. **What "can make sure of" should mean.** Compare the worst case with what others would do for their own ends, which is ROSE's reading.
+1. **Threat or honest commitment?** A builder who commits to a price and a blackmailer both bind themselves. A candidate test: compare with what the mover would have done had nobody been able to give in.
+2. **Agreements that people keep only if they want to**, as moves in the same world.
 3. **Partly visible history.** How much does splitting pay when a past split is noticed with probability $p$?
 4. **Without payable utility**, for the geometric rationality milestone.
 
@@ -166,3 +195,5 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * I said a secure rule that ignores threats *must* reward some splits. That holds only for a rule that sees nothing but the present. I had made splitting something done to the game from outside.
 * I expected outside weights, and then an outside baseline, to be the missing ingredient. Memory does the work of both.
 * I treated boundaries as one property. They are two, and only one of them is about the world.
+* I expected that once everything was inside the world, memory and fallback would both come out. The fallback did. The memory did not: it is a fact about the world whether the past left marks, and no rule can make up for missing ones.
+* I took "if all agree, just do it" for the mildest demand of all. With binding threats inside the world, it is what makes blackmail work.
