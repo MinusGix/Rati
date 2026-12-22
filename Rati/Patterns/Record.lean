@@ -19,7 +19,8 @@ does need a set of possible starts, and that turns out to be the important part.
 
 namespace Rati.Patterns
 
-/-- Among the starts in `X`, what the note says `after` some time settles the fact about the start. -/
+/-- Among the starts in `X`, what the note says `after` some time settles the fact about the
+start. -/
 def Records {S N A : Type*} (X : Set S) (after : S → S) (note : S → N) (fact : S → A) :
     Prop :=
   ∀ x ∈ X, ∀ y ∈ X, note (after x) = note (after y) → fact x = fact y
@@ -66,10 +67,10 @@ theorem no_copies {A : Type*} {after : (P → C) → P → C}
 
 variable [Fintype P] [Fintype C]
 
-/-- Nor is there even slight evidence. If the world is reversible and all starts count equally,
-then at every later time what is at `p` is exactly independent of what is at `q`. -/
-theorem no_evidence [DecidableEq P] [DecidableEq C] (after : Equiv.Perm (P → C)) {p q : P} (ne : p ≠ q)
-    (G H : Finset C) :
+/-- Nor is there even slight evidence. If the world is reversible and all starts count
+equally, then at every later time what is at `p` is exactly independent of what is at `q`. -/
+theorem no_evidence [DecidableEq P] [DecidableEq C] (after : Equiv.Perm (P → C)) {p q : P}
+    (ne : p ≠ q) (G H : Finset C) :
     (Finset.univ.filter fun x => after x p ∈ G ∧ after x q ∈ H).card * Fintype.card (P → C) =
       (Finset.univ.filter fun x => after x p ∈ G).card *
       (Finset.univ.filter fun x => after x q ∈ H).card := by
