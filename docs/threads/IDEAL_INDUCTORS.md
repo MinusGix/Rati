@@ -1,7 +1,33 @@
 # Is there an ideal logical inductor?
 
 *Status: a bet, for the user to accept, change or refuse. The alarm results are proved in Lean.
-The main definition and its theorems are not.*
+The main definition and its theorems are not. A later objection, next, limits the bet to random
+outcomes. I no longer recommend it as an account of logic.*
+
+## Correction: over one fixed truth, the banked ideal has no pointless part
+
+Raised by the hub thread, checked by hand, not in Lean. Mathematics has one true sequence of
+answers. "Always bet on the true answer" is a causal rule, so it is one of the traders below. It
+catches every history over that truth with infinite surprise. No history with finite surprise is
+caught. So over a fixed truth the ideal space is spanned by its points: markets that already knew
+almost everything. The pointless part of Theorem A comes from leaving the *outcomes* open. That is
+randomness of the world, not uncertainty about logic.
+
+**Restricting the traders does not help.** A market that always quotes the true answer gives
+nobody a banked profit in the true world. It resists every class of traders, so over a fixed truth
+the banked ideal always has a point. This also covers asking a trader to act the same on every
+truth not yet excluded, since a rule that always bets on one fixed sequence already does that.
+
+Together with the alarm this gives two horns, for all causal traders and one fixed truth:
+
+| Win condition | What survives |
+|---|---|
+| banked riches | only markets that knew almost everything |
+| possible riches, with infinitely many possibilities live | nothing |
+
+Neither is an ideal *reasoner*. With possible riches and only the *continuous* traders, the silent
+alarm does have the wanted pattern over a fixed truth: each countable family is resisted, and all
+together are not. Whether that space forces anything beyond density is open.
 
 ## One example first: the silent alarm
 
@@ -69,7 +95,7 @@ that is, where the product of the prices given to what actually happened is posi
 
 In words: *a single history resists every trader only if its market already knew almost
 everything.* If prices stay between 1/10 and 9/10, every single history is caught, and yet the
-space of them is not empty. That is the object you asked for. On the silent alarm, the points are
+space of them is not empty. This needs open outcomes, as the correction explains. On the silent alarm, the points are
 exactly the price sequences with a finite total.
 
 **Theorem B, to prove.** Put two markets side by side on the same outcomes, with traders who see
@@ -87,7 +113,8 @@ a countable union of caught sets is caught.
 1. **It is redundant.** If everything true on the ideal space only restates "for each forecaster,
    almost surely", the space is a name and not an insight. Theorem B and the deadline question
    are the tests. This is the risk I take most seriously.
-2. **It does not reach logic.** Here every claim is settled the same day. In logical induction,
+2. **It does not reach logic.** *This has happened, for the reason in the correction.* A second
+   worry was timing. Here every claim is settled the same day. In logical induction,
    claims stay open for a long time and are priced together. If the match between traders and
    forecasters fails there, the ideal is about coin tosses and not about reasoning.
 3. **The points are wrong**: some history with infinite surprise that no trader catches.
@@ -138,7 +165,7 @@ its consequences. The two engines are Vovk's.
 
 **Guessed:** Theorem A for claims that settle late. The transfer of the deadline results.
 
-## Order of work if the bet is accepted
+## Order of work if the bet is accepted as a theory of random outcomes
 
 1. Theorem A for the one-step game, starting with its points.
 2. Late-settling claims, on the smallest case: one claim, two days. This is the likeliest failure,
@@ -150,8 +177,9 @@ its consequences. The two engines are Vovk's.
 * I expected causality to be the hard condition. It is not enough. One causal trader, knowing
   nothing about the truth, beats every market under the standard criterion.
 * I expected the ideal to be "all traders" in place of "countably many". The win condition matters
-  more. Counting possible riches makes a parameter unavoidable. Counting banked riches seems
-  to remove it.
+  more. Counting possible riches makes a parameter unavoidable. I then thought that banked riches
+  removed it. Over a fixed truth they leave only near-omniscience, so the parameter returns as
+  what traders, and markets, can know.
 * Hypothesis 2 was right. For the standard criterion, density comes free and means little.
 * "No deadline" is not only a gap in our knowledge. On the alarm, traders actively punish any rate
   of convergence announced in advance.
