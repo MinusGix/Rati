@@ -18,6 +18,7 @@ This index covers 41 Lean modules. Section 3 pairs the main results with the ass
 | [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) | Accuracy on disputed cases, incentives to keep review, and a basin for repeated corrections. |
 | [What can I want from reflection before I know its conclusion?](REFLECTION.md) | Sensitivity to reasons, preserving open questions, combining perspectives and the memory cost of reconsideration. |
 | [How much does caring about people buy us?](HUMAN_CARE.md) | Informed choice, credible limits on discretion and what follows from incomplete human comparisons. |
+| [When the safeguards are only roughly right](TWO_LAYERS.md) | Bounded pull and plain dealing combined, with a leak that stays unused or leaves us most of our share. |
 | [Talking with someone who knows your weak points](CONVERSATION.md) | Credit by the turn for a sound listener, so that no conversation rewards exploiting what replies reveal. |
 | [When someone searches for your weak points](AIMED_SEARCH.md) | Blocks that hold at every stake, aiming versus accident, and crediting an argument by a sound listener. |
 | [Letting people change on their own terms](ENDORSED_CHANGE.md) | Which changes earlier selves endorse, why an agent undoes its influence, and how good the rule must be. |

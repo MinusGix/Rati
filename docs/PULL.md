@@ -78,4 +78,6 @@ It has costs.
 
 ## 5. What to formalize next
 
+Bounded pull also limits the damage when other safeguards fail, as [When the safeguards are only roughly right](TWO_LAYERS.md) shows for manipulation. One question about pull itself is still open.
+
 **Pull under self-modification.** The agent keeps its present scoring when it judges successors by it. Whether *approximately* bounded pull stays bounded over many small revisions is the question of the [correction basin](CORRECTION_BASIN.md), now with a specific quantity to track.

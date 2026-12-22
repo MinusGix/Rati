@@ -79,4 +79,4 @@ Ordinary approval training differs at the third step. It rewards the real reacti
 
 **Several listeners.** People talk to each other. A message that is sound for each of them alone could still set them against one another.
 
-**What do we do with the stakes?** The block is exact when the credit is exact, and a trained agent will have it only roughly. The remaining step is to join this result to bounded pull, and ask how much an approximately plain-dealing agent with a limited appetite can still do.
+**What do we do with the stakes?** The block is exact when the credit is exact, and a trained agent will have it only roughly. [When the safeguards are only roughly right](TWO_LAYERS.md) joins this result to bounded pull, and asks how much an approximately plain-dealing agent with a limited appetite can still do.

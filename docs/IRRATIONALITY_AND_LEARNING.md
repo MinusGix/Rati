@@ -302,6 +302,7 @@ Rati/
 │   ├── EndorsedChange.lean          # Rules for changing values, self-correction, drift, search
 │   ├── AimedSearch.lean             # All-stakes safeguards, blind and clean arguments
 │   ├── Conversation.lean            # Per-turn credit for a sound listener, probing, harm
+│   ├── TwoLayers.lean               # Bounded pull with leaky forecasts, safe stakes, what we keep
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action
