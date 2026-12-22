@@ -187,6 +187,22 @@ Suppose I help whoever passes every test, at cost $g$, and being helped is worth
 
 If nothing leaks and $v\ge g$, I lose at most $v/n$ on average, *whoever they are*. This compares helping with walking away. It does not compare it with cheating them on the real question. If I did that, I would be the imitator.
 
+### A whole lifetime of real questions
+
+There may be many rounds, each with its own real question among $n$, drawn afresh. Suppose one failed test ends all dealings for good.
+
+> **Proved** (`lifetime_le`). Over **any** number of rounds, no imitator can expect to fool me more than $1/(n-1)$ times.
+
+This holds even if I never notice being fooled, and even if the imitator learns every past real question. Each attempt probably ends the game, so an imitator has little to gain however long it waits. It assumes that nothing leaks, and that "for good" means it: the same one must not come back under another name. The hub thread suggested this extension.
+
+### Acts that cannot wait
+
+Choosing afterwards is no use when an act takes effect at once. If the other can be copied and frozen, there is another way: ask for the **rule**, not the answer. Let separate copies answer each question. No news of the choice can reach them.
+
+> **Proved** (`frozen`). A frozen rule that could fool me about two different questions must be using a difference in how each *looks* when it is real.
+
+So the only leak left is in the question itself. This fits software and does not fit people. It ends when the rule can change afterwards.
+
 ### What this does not cover
 
 * A low chance of being fooled is not enough when one failure is a disaster.
@@ -201,7 +217,7 @@ Choosing afterwards which case counts is an old idea. Cryptographers call it cut
 
 **2. Where do the assumptions come from?** Learning about copies starts from some weight on "this is a copy" and some idea of what strangers do. Both are given from outside so far. *Guess:* the cost of copies should say something about the first.
 
-**3. Many real questions.** The section on imitators has one real question. In life there are many, their answers have lasting effects, and being fooled even once may be too much.
+**3. Leaks over a lifetime.** The bound for many rounds assumes that nothing leaks. With a small leak each round, an imitator can wait for a clear sign. How much can it gain?
 
 **4. Better, from inside.** So far "better" means that we compare the histories from outside. A reasoner has to do the comparing itself, with limited time and with itself as part of what it reasons about. That needs more than this page has.
 

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Rati.Patterns.Copies
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -131,6 +132,64 @@ theorem out_of_reach {P : Type*} [DecidableEq P] {near : P → Set P} {L : Law P
       simp [Function.update_of_ne this]
   rw [same] at hc
   exact hc.unique hd
+
+/-- A frozen rule can only use how a question looks. Suppose copies of it answer each question
+separately, where `look q b` is how `q` looks when it is real (`b = true`) or a test. If it can fool
+me about two different questions, then each of them looks different when it is real. -/
+theorem frozen (look : Q → Bool → O) (s : O → A) (r : Q → A) {y z : Q} (ne : y ≠ z)
+    (real : s (look z true) ≠ r z) (test : ∀ q, q ≠ y → s (look q false) = r q) :
+    look z true ≠ look z false :=
+  fun same => real (same ▸ test z ne.symm)
+
+/-! ## Many real questions -/
+
+open Classical in
+/-- How often an imitator can expect to fool me in `k` more rounds. In each round the real question
+is drawn evenly and afresh. One failed test ends all dealings. The imitator chooses its answers
+knowing every real question of the past. -/
+noncomputable def lifetime [Fintype Q] (r : Q → A) (s : List Q → Q → A) : ℕ → List Q → ℚ
+  | 0, _ => 0
+  | k + 1, past => (∑ z, ((if Fooled r (s past) z then 1 else 0) +
+      if ∀ q, q ≠ z → s past q = r q then lifetime r s k (z :: past) else 0)) / Fintype.card Q
+
+/-- **Over any number of rounds, no imitator can expect to fool me more than `1 / (n - 1)` times**,
+where `n` is the number of questions in each round. I need not notice when I am fooled. -/
+theorem lifetime_le [Fintype Q] (many : 1 < Fintype.card Q) (r : Q → A) (s : List Q → Q → A)
+    (k : ℕ) (past : List Q) : lifetime r s k past ≤ 1 / (Fintype.card Q - 1) := by
+  classical
+  have n1 : (1 : ℚ) < Fintype.card Q := by exact_mod_cast many
+  have pos : (0 : ℚ) < Fintype.card Q - 1 := by linarith
+  have bound : (0 : ℚ) ≤ 1 / (Fintype.card Q - 1) := (div_pos one_pos pos).le
+  induction k generalizing past with
+  | zero => exact bound
+  | succ k ih =>
+    rw [lifetime, div_le_iff₀ (by linarith)]
+    by_cases good : ∀ q, s past q = r q
+    · -- it behaves in this round
+      have never (z) : ¬ Fooled r (s past) z := fun h => h.1 (good z)
+      calc _ ≤ ∑ _z : Q, (1 : ℚ) / (Fintype.card Q - 1) := sum_le_sum fun z _ => by
+            simp only [never z, ite_false, zero_add, good, implies_true, ite_true]
+            exact ih _
+        _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul, mul_comm]
+    · -- it deviates somewhere, so it survives only if that was the real question
+      push Not at good
+      obtain ⟨d, hd⟩ := good
+      have only (z) (ne : z ≠ d) : ¬ ∀ q, q ≠ z → s past q = r q := fun h => hd (h d ne.symm)
+      rw [sum_eq_single d]
+      · have one : (if Fooled r (s past) d then (1 : ℚ) else 0) ≤ 1 := by split_ifs <;> norm_num
+        have rest : (if ∀ q, q ≠ d → s past q = r q then lifetime r s k (d :: past) else 0) ≤
+            1 / (Fintype.card Q - 1) := by
+          split_ifs
+          exacts [ih _, bound]
+        have e : (1 : ℚ) / (Fintype.card Q - 1) * Fintype.card Q =
+            1 + 1 / (Fintype.card Q - 1) := by
+          field_simp
+          ring
+        linarith
+      · intro z _ ne
+        have f : ¬ Fooled r (s past) z := fun h => only z ne h.2
+        rw [ite_eq_right f, ite_eq_right (only z ne), add_zero]
+      · simp
 
 /-! ## Dealing with someone unknown -/
 
