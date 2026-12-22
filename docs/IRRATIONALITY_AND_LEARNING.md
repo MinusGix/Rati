@@ -295,6 +295,8 @@ Rati/
 │   │                                # rewards for harm, and the failures without them
 │   ├── Pull.lean                    # The exact condition for a guaranteed share, tests that
 │   │                                # identify it, and judging values by their own holdings
+│   ├── Distaste.lean                # Tolerable and intolerable distaste, goodwill without spite
+│   ├── InternalMarket.lean          # Weights as money, growing resources, paid trade
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action

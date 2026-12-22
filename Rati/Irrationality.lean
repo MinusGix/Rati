@@ -27,6 +27,8 @@ import Rati.Irrationality.SoftEdges
 import Rati.Irrationality.PreferenceStructure
 import Rati.Irrationality.GeometricChoice
 import Rati.Irrationality.Pull
+import Rati.Irrationality.Distaste
+import Rati.Irrationality.InternalMarket
 import Rati.Irrationality.ReflectiveHierarchy
 import Rati.Irrationality.AsymmetricAgency
 import Rati.Irrationality.RestoringDrift
