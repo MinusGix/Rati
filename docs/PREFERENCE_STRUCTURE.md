@@ -8,6 +8,8 @@ There are at least three reasons it might. It might have completed its project. 
 
 [PreferenceStructure.lean](../Rati/Irrationality/PreferenceStructure.lean) proves the results identified by theorem name below, over ordered fields. The examples, proposals about training and criteria for representation are analysis. [Soft edges](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) covers the cost of an offer and how to select one with noisy estimates.
 
+[Values that share without being made to](GEOMETRIC_CHOICE.md) replaces the weighted sum of motives used here with a weighted product.
+
 The [follow-up on world utility](WORLD_UTILITY.md) considers what happens when a preference refers to a fact outside the agent’s observations, or its concepts fail on some histories.
 
 ## 1. A dozen planets versus one percent

@@ -291,6 +291,8 @@ Rati/
 │   │                                # drift, conditional regret and disclosure games
 │   ├── PreferenceStructure.lean     # Resource scaling, control incentives and a finite penalty
 │   │                                # for exceeding quantilizer probability caps
+│   ├── GeometricChoice.lean         # Proportional shares at full power, floors that prevent
+│   │                                # rewards for harm, and the failures without them
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action

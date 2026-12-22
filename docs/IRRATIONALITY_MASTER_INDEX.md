@@ -18,6 +18,7 @@ This index covers 41 Lean modules. Section 3 pairs the main results with the ass
 | [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) | Accuracy on disputed cases, incentives to keep review, and a basin for repeated corrections. |
 | [What can I want from reflection before I know its conclusion?](REFLECTION.md) | Sensitivity to reasons, preserving open questions, combining perspectives and the memory cost of reconsideration. |
 | [How much does caring about people buy us?](HUMAN_CARE.md) | Informed choice, credible limits on discretion and what follows from incomplete human comparisons. |
+| [Values that share without being made to](GEOMETRIC_CHOICE.md) | Geometric combination of values, what survives full power, and every place it could reward harm. |
 | [When is a share enough?](PREFERENCE_STRUCTURE.md) | Absolute and relative demand, substitution between art and control, and preferences over policies. |
 | [Soft edges, reflection and bargaining](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) | Repairing a shortfall with noisy estimates, identifying fresh evidence, choosing a bargaining anchor and testing advice. |
 

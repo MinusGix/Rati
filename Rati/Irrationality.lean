@@ -25,6 +25,7 @@ import Rati.Irrationality.OntologyAndDrift
 import Rati.Irrationality.EnvelopesAndBootstrap
 import Rati.Irrationality.SoftEdges
 import Rati.Irrationality.PreferenceStructure
+import Rati.Irrationality.GeometricChoice
 import Rati.Irrationality.ReflectiveHierarchy
 import Rati.Irrationality.AsymmetricAgency
 import Rati.Irrationality.RestoringDrift
