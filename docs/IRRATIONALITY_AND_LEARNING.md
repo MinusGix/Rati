@@ -297,6 +297,7 @@ Rati/
 │   │                                # identify it, and judging values by their own holdings
 │   ├── Distaste.lean                # Tolerable and intolerable distaste, goodwill without spite
 │   ├── InternalMarket.lean          # Weights as money, growing resources, paid trade
+│   ├── Ownership.lean               # What we can settle, respectful moves, private values
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action

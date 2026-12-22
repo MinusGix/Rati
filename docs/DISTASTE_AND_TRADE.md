@@ -115,4 +115,4 @@ There is a limit to the analogy. Inside one agent with full power, our side of t
 3. **Separate loving from forbidding.** Offer it the chance to shrink something of ours at no gain to anyone. Any willingness is distaste, however kind the stated reason.
 4. **Offer it a price.** An agent whose distaste is held properly will pay from its own share, and will accept a refusal.
 
-The next question for formalizing is the boundary: what makes something *ours*, so that a love of its absence cannot be counted as theirs?
+[What makes something ours?](OWNERSHIP.md) takes up the remaining boundary, so that a love of absence cannot be counted as the agent's own.

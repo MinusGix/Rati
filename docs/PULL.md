@@ -73,10 +73,9 @@ This suggests judging each value by its own holdings, with everyone else's fixed
 It has costs.
 
 * **It discards goodwill as well.** A part that is glad when we do well loses that motive too. [Goodwill without spite](DISTASTE_AND_TRADE.md#4-goodwill-without-spite) keeps it by treating the two directions differently.
-* **It needs to know whose holdings are whose.** A value that counts "humans under my control" among its own holdings passes the test. The boundary between its things and our lives has to come from somewhere, and nothing here supplies it.
+* **It needs to know whose holdings are whose.** A value that counts "humans under my control" among its own holdings passes the test. The boundary between its things and our lives has to come from somewhere. [What makes something ours?](OWNERSHIP.md) proposes one.
 * **It does not stop competition.** Harm that yields resources is still limited only by pull.
 
 ## 5. What to formalize next
 
-1. **Whose holdings?** Rati already studies which variables a computation controls in [embedded control](EMBEDDED_CONTROL.md) and [edit factors](EDIT_FACTORS.md). A boundary derived there could replace the one assumed here.
-2. **Pull under self-modification.** The agent keeps its present scoring when it judges successors by it. Whether *approximately* bounded pull stays bounded over many small revisions is the question of the [correction basin](CORRECTION_BASIN.md), now with a specific quantity to track.
+**Pull under self-modification.** The agent keeps its present scoring when it judges successors by it. Whether *approximately* bounded pull stays bounded over many small revisions is the question of the [correction basin](CORRECTION_BASIN.md), now with a specific quantity to track.
