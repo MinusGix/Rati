@@ -53,6 +53,8 @@ import Rati.Bargaining.ROSESplitting
 import Rati.Bargaining.Worlds
 import Rati.Bargaining.SmallChanges
 import Rati.Bargaining.Gladness
+import Rati.Bargaining.Geometric
+import Rati.Bargaining.NoPayments
 import Rati.Counterfactual.Cloth
 import Rati.Counterfactual.Bargaining
 import Rati.Counterfactual.Examples

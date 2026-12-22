@@ -114,6 +114,42 @@ This moves the temptation around and does not remove it. If a change of wants le
 
 The equal split has two versions. With "nobody pays to be rid of a thing" as the floor, a glad giver gets half of what it is worth to the other (`fromStart` with $s=1/2$). Without that floor the gladness itself is shared, and a nurse who loves the job enough would pay to do it. Which one is right depends on who may refuse what, so on the start again.
 
+## Without payments
+
+Suppose nobody can pay anybody. A plan is chosen, with mixtures allowed (a share of the time, or a chance), and everybody gets what the plan gives them.
+
+### The one condition behind geometric rationality
+
+Garrabrant's sequence maximizes a weighted product in Nash bargaining, Kelly betting and Thompson sampling. What they share is one condition on the chosen point $u$ (`Balanced`):
+
+> No available $v$ is better **on average, in ratio**: $\;\sum_i w_i\,v_i/u_i\le 1$.
+
+Over a convex set this marks exactly the points with the largest weighted product (`balanced_iff_best`). What changes from case to case is what $i$ ranges over: people, horses that may win, or hypotheses that may be true. Dividing one unit among bets, votes, arms or money gives each option the total weight of the cases it serves, whatever the odds or units of satisfaction (`proportional`). The fixed shares of the money rules above are this rule applied to money.
+
+**Where the likeness stops.**
+
+* *The zero.* A bettor's zero is ruin, and in sampling it is no chance at all. Between people the zero is where each started, and the condition does not supply it.
+* *The weights.* For bets and hypotheses they are beliefs, and evidence can correct them. Between people nothing in the world makes a weight right or wrong.
+* *Mixing.* The condition needs a convex set. A single choice that cannot be mixed is outside it.
+
+### The same questions again
+
+| Question | With money | Without |
+|---|---|---|
+| **Does teaming up pay?** | Yes, for some team, under any secure efficient rule (`one_cake`) | Not under the geometric rule, if a team's power is its share of the time (`no_team_objects`) |
+| **Is there a reason to want something else?** | Yes. The two temptations add up to the whole gain (`temptations_add_up`) | Yes, up to everything the other would put up with (`temptation`). As parts of what each could hope for, they add up to **at most** the whole (`temptations_at_most_whole`) |
+| **Does splitting pay?** | Yes without a memory, no with one (`add_memory`) | **Yes, even with a memory**, if the parts may each refuse (`split_pays_without_payments`) |
+
+**Teams.** The money result concerned teams that hold particular levers. Here a team decides alone for a part of the time equal to its weight. So this is a different kind of power as well as a world without payments. In the cake example itself, Ann does not care who gets the cake. Without a payment she gains nothing by teaming up.
+
+**Temptations.** Money makes this one as bad as it can be: every unit one side gets, the other loses. If a compromise can be nearly best for both, there is less to gain by wanting something else. The geometric rule limits it for any number of people. What somebody is missing is at most the part $1-w_i$ of what they could have hoped for (`geometric_temptation`). Here people may come to want *any* ranking of the plans. If only some changes of wants are possible, the temptation may be smaller.
+
+**Splitting.** This is where money was helping. Two parties each prefer a different project. The first splits into two, one of whom is slightly harmed by the project the first party likes less. That half refuses, and the plan moves the party's way. The second party could do the same. No plan for the unsplit parties is safe from both, so one of them gains at least 1/4. Knowing the past does not help, because the harmed half really is harmed. With money the other half would pay for that, which is what the memory rule does.
+
+So one of these has to go: each part's right to refuse, or the rule that splitting never pays. If only the *original* party may refuse, splitting changes nothing, but a half can be left worse off than with no deal at all. A party that splits would have to settle that between its halves beforehand.
+
+**What money did.** It let a loss be made good, which cured splitting. It also put a price on everything, which made teams unstable and temptations as large as possible. The grudge shows both sides. Without money nobody can be paid for not burning something, and nobody can be paid *to stop*.
+
 ## Is there a baseline?
 
 A fallback supplied from outside is needed only by rules without a memory. `add_memory` takes none. Two things play its part, and neither is stipulated:
@@ -211,19 +247,21 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * [Worlds.lean](../../Rati/Bargaining/Worlds.lean): `fallback_rule`, `unmarked_split_pays`, `marks_suffice`, `memory_is_marks`, `blind_iff`, `binding_threat_pays`, `marked_threat_earns_nothing`, `first_team_matters`. One party moves at a time, and there is no chance.
 * [SmallChanges.lean](../../Rati/Bargaining/SmallChanges.lean): `grudge_is_sale` (for rules that do not care where wants are counted from), `sharing_sales_jumps`, `fromStart_spec` (two outcomes only).
 * [Gladness.lean](../../Rati/Bargaining/Gladness.lean): `temptations_add_up`, `half_is_least` (one thing, one holder, one other).
+* [Geometric.lean](../../Rati/Bargaining/Geometric.lean): `balanced_iff_best`, `proportional`, `no_team_objects`, `copies`. For one person and a soft floor, Rati already had [`keeps_fraction` and `split_best`](../GEOMETRIC_CHOICE.md).
+* [NoPayments.lean](../../Rati/Bargaining/NoPayments.lean): `temptation`, `temptations_at_most_whole`, `geometric_temptation`, `split_pays_without_payments`, `acceptable_exists`.
 * [ROSESplitting.lean](../../Rati/Bargaining/ROSESplitting.lean): `weightedRose_rewards_splitting`.
 
 **Computed, not proved in Lean:** the order weightings, the lineage comparison, the random games, the betting and time-allocation figures. The [script](bargaining_parts.py) reproduces the values already proved for ROSE.
 
-**Argued:** the table of rules where it goes beyond those theorems, and the verdicts on hypotheses 2 to 4. Applying `add_memory` to ROSE itself needs ROSE stated for parties that own several levers, which is not yet done.
+**Argued:** where the likeness between Nash, Kelly and Thompson stops, what happens to the cake and the grudge without money, the table of rules where it goes beyond those theorems, and the verdicts on hypotheses 2 to 4. Applying `add_memory` to ROSE itself needs ROSE stated for parties that own several levers, which is not yet done.
 
-**Guessed:** that these parts suffice, and that the additive result has a multiplicative twin.
+**Guessed:** that these parts suffice, and that `common_baseline` has a multiplicative twin.
 
-**Close to known results.** If boundaries never matter, security puts the payoffs in the core, and the cake has an empty core, like the classic three-player majority game. Empty cores with externalities are the subject of [Aivazian and Callen's reply to Coase](https://www.journals.uchicago.edu/doi/10.1086/466979). Rules that survive regrouping are well studied for dividing a fixed amount by claims, for example by [Ju, Miyagawa and Sakai](https://kuwpaper.ku.edu/2003Papers/200307Ju-Miyagawa-Sakai.pdf), and `common_baseline` belongs to that family. I have not found the factory result stated, but have only searched briefly.
+**Close to known results.** The ratio condition is standard: it is the optimality condition for growth-optimal portfolios, and appears as proportional fairness in network sharing. The team result is the usual argument that proportionally fair outcomes lie in a core. This is from memory, not from a new search. If boundaries never matter, security puts the payoffs in the core, and the cake has an empty core, like the classic three-player majority game. Empty cores with externalities are the subject of [Aivazian and Callen's reply to Coase](https://www.journals.uchicago.edu/doi/10.1086/466979). Rules that survive regrouping are well studied for dividing a fixed amount by claims, for example by [Ju, Miyagawa and Sakai](https://kuwpaper.ku.edu/2003Papers/200307Ju-Miyagawa-Sakai.pdf), and `common_baseline` belongs to that family. I have not found the factory result stated, but have only searched briefly.
 
 ## Next
 
-1. **Without payable utility**, with the geometric rationality sequence. Does the sum of temptations have a counterpart when nothing can be paid? Which results here were really about money?
+1. **Many small issues instead of money.** If parties share many decisions, giving way on one can stand in for a payment on another. How many are needed before splitting is cured again?
 2. **Who fixes the start?** Ask where each would be if the other had never been there. Then extend `fromStart` to trees of moves. (Asking what the mover would have done had nobody been able to give in is *not* good enough: someone who slightly enjoys the damage passes, and someone who commits to a costly punishment only to deter theft fails.) Check also what changes if the victim can bind themselves first.
 3. **Agreements that people keep only if they want to**, as moves in the same world.
 4. **Marks that the one who gains cannot write.** Which worlds have them, and are they enough?
@@ -238,3 +276,4 @@ Both are right about their own cases. Two Kelly bettors at even odds bet, on net
 * I took "if all agree, just do it" for the mildest demand of all. With binding threats inside the world, it is what makes blackmail work.
 * I looked for the difference between a threat and a sale in the moves. In the simplest case the moves and gains are identical. The difference is where the other person started.
 * I called paying a glad giver a price to be accepted. It also has a reason in its favor: whatever they are not paid is what they could gain by becoming less glad.
+* I expected payments to be the source of most of the trouble. They are for teams and temptations. For splitting they were the cure.
