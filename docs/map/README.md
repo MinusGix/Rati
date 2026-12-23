@@ -11,6 +11,21 @@ python3 docs/map/build.py          # rebuild the page
 python3 docs/map/build.py --check  # only check the source
 ```
 
-The build stops if a cited theorem or document does not exist, or if a Lean file is on no shelf. It does **not** check that the sentence beside a theorem describes it fairly.
+The build stops if a cited theorem or document does not exist, if a cited theorem has no grade, or if a Lean file is on no shelf. It does **not** check that the sentence beside a theorem describes it fairly.
 
-Three things in the source are judgments and should be argued with: how well studied each variant is, how central each open question is, and whether a meeting *holds*, *breaks* or *depends*. "Unknown" means that I found no result about the pair in the library. There may be one I missed.
+## How to read it
+
+Nothing here is marked as well understood. Each cited theorem has a grade for how far it reaches:
+
+| Grade | Meaning |
+| --- | --- |
+| `restates` | It follows almost at once from how we defined things. |
+| `example` | One worked situation, or a few. |
+| `model` | Every case of one chosen formula, rule or mechanism. |
+| `broad` | Anything that meets a stated condition. It can still answer a narrow question. |
+
+An example is enough to show that something breaks. It is not enough to show that something holds, and the page says so where a "holds" has nothing better behind it.
+
+Each variant also says what its results take for granted, and asks a question that nobody here has raised. Two sections look past the parts of an agent. One lists the six questions that everything rests on, such as what counts as one party. The other lists gaps that only show up when three things meet.
+
+These are judgments and should be argued with: the grades, what is taken for granted, how central each open question is, and whether a meeting *holds*, *breaks* or *depends*. "Unknown" and "not asked yet" mean that I found nothing in the library. There may be something I missed.

@@ -17,7 +17,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-LEVELS = ["none", "barely", "partly", "well"]
+BEGUN = ["none", "barely", "partly"]
+REACH = ["restates", "example", "model", "broad"]
 VERDICTS = ["breaks", "depends", "holds", "unknown"]
 errors = []
 
@@ -70,8 +71,18 @@ def expand(pattern):
     return [pattern[:m.start()] + x + pattern[m.end():] for x in m[1].split(",")]
 
 
+blocks = parse(HERE / "agent.map")
 names, counts = index_library()
-said = {}
+said, cited, reach = {}, set(), {}
+for kind, name, line, d in blocks:
+    if kind == "reach":
+        if name not in REACH:
+            fail(line, f"reach must be one of {', '.join(REACH)}, not {name}")
+            continue
+        for ref in " ".join(d["results"]).split():
+            if ref in reach:
+                fail(line, f"{ref} is on two [reach] lists")
+            reach[ref] = REACH.index(name)
 
 
 def result(text, line):
@@ -87,7 +98,10 @@ def result(text, line):
         return None
     if gloss:
         said.setdefault(ref, gloss)
-    return {"n": ref, "f": places[0][0], "l": places[0][1], "s": gloss}
+    if ref not in reach:
+        fail(line, f"{ref} is on no [reach] list")
+    cited.add(ref)
+    return {"n": ref, "f": places[0][0], "l": places[0][1], "s": gloss, "r": reach.get(ref, 0)}
 
 
 def one(d, key, line, allowed=None, default=None):
@@ -103,9 +117,11 @@ def rows(d, line):
     return [r for r in (result(t, line) for t in d["result"]) if r]
 
 
-out = {k: [] for k in ("parts", "flows", "meets", "branches", "topics")}
+out = {k: [] for k in ("parts", "flows", "meets", "branches", "topics", "grounds", "gaps")}
 parts, options, covered = {}, {}, {}
-for kind, name, line, d in parse(HERE / "agent.map"):
+for kind, name, line, d in blocks:
+    if kind == "reach":
+        continue
     if kind == "part":
         part = {"id": name, "title": one(d, "title", line), "about": one(d, "about", line),
                 "kind": one(d, "kind", line, ["choice", "given"]), "options": [],
@@ -121,8 +137,16 @@ for kind, name, line, d in parse(HERE / "agent.map"):
         options[name] = part["id"]
         part["options"].append({
             "id": name, "title": one(d, "title", line), "about": one(d, "about", line), "doc": doc,
-            "studied": LEVELS.index(one(d, "studied", line, LEVELS)),
-            "results": rows(d, line), "open": d["open"]})
+            "rests": one(d, "rests", line).split(), "takes": one(d, "takes", line),
+            "results": rows(d, line), "open": d["open"], "unasked": d["unasked"], "line": line})
+        if not d["unasked"]:
+            fail(line, "missing unasked")
+    elif kind == "ground":
+        out["grounds"].append({"id": name, "title": one(d, "title", line), "short": one(d, "short", line), "about": one(d, "about", line),
+                               "results": rows(d, line), "ask": d["ask"]})
+    elif kind == "gap":
+        out["gaps"].append({"of": name.split(" + "), "title": one(d, "title", line),
+                            "about": one(d, "about", line), "ask": d["ask"], "line": line})
     elif kind == "flow":
         a, b = name.split(" > ")
         out["flows"].append({"a": a, "b": b, "label": one(d, "label", line), "dashed": bool(d["dashed"]), "line": line})
@@ -135,7 +159,7 @@ for kind, name, line, d in parse(HERE / "agent.map"):
             "id": name, "title": one(d, "title", line), "about": one(d, "about", line),
             "first": one(d, "first", line), "guess": one(d, "guess", line, default=""),
             "central": int(one(d, "central", line, ["1", "2", "3"])),
-            "studied": LEVELS.index(one(d, "studied", line, LEVELS)),
+            "begun": BEGUN.index(one(d, "begun", line, BEGUN)),
             "parts": one(d, "parts", line).split(), "line": line})
     elif kind == "topic":
         files = []
@@ -171,9 +195,24 @@ for f in out["flows"] + out["branches"]:
     for x in f.get("parts", [f.get("a"), f.get("b")]):
         if x not in parts:
             fail(line, f"no part called {x}")
+for g in out["gaps"]:
+    line = g.pop("line")
+    if len(g["of"]) < 3:
+        fail(line, "a gap needs at least three options; use a [meet] for two")
+    for x in g["of"]:
+        if x not in options:
+            fail(line, f"no option called {x}")
+grounds = {g["id"] for g in out["grounds"]}
+for o in (o for p in out["parts"] for o in p["options"]):
+    line = o.pop("line")
+    for x in o["rests"]:
+        if x not in grounds:
+            fail(line, f"no ground called {x}")
+for ref in sorted(set(reach) - cited):
+    fail(0, f"{ref} is on a [reach] list and cited nowhere")
 for f in sorted(set(counts) - set(covered)):
     fail(0, f"Rati/{f}.lean is on no shelf; add it to a [topic]")
-for group in [o for p in out["parts"] for o in p["options"]] + out["meets"] + out["topics"]:
+for group in [o for p in out["parts"] for o in p["options"]] + out["meets"] + out["topics"] + out["grounds"]:
     for r in group["results"]:
         r["s"] = r["s"] or said.get(r["n"], "")
         if not r["s"]:
@@ -183,8 +222,9 @@ if errors:
     sys.exit("\n".join(errors))
 
 out["files"], out["theorems"] = len(counts), sum(counts.values())
+out["reach"] = [sum(reach[x] == k for x in cited) for k in range(len(REACH))]
 print(f"{len(parts)} parts, {len(options)} options, {len(seen)} meetings, {len(out['branches'])} branches, "
-      f"{len(said)} results explained; {out['theorems']} theorems in {out['files']} files")
+      f"{len(out['grounds'])} foundations, {len(out['gaps'])} gaps, {len(said)} results explained; {out['theorems']} theorems in {out['files']} files")
 if "--check" not in sys.argv:
     git = lambda *a: subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True).stdout.strip()
     # Pin links to the last commit that touched the Lean sources, so line numbers stay right.
