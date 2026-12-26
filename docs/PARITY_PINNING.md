@@ -8,6 +8,8 @@ This criterion is necessary and sufficient for priority optimality from the [fir
 
 **How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $1/5<p<1/2$ it gives an attainable upper bound and the **exact** minimum within the priority family. The unrestricted equality there remains open. The endpoint $1/5$ is where the check stops. It has no known significance as a transition.
 
+Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Lean also bounds the gap at every $p\ge31/64$ without a table check.
+
 ## One inverse, used twice
 
 As in [Independent private masks](PARITY_MASKS.md), $X$ sees a fair bit and $Y$ sees its copy flipped with probability $p$. Each also sees its own independent private mask. Announce the first reader with a marked mask and a positive bit, or **neither** if neither qualifies. Keep the private reports intact.

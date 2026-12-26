@@ -18,6 +18,7 @@ import Rati.Condensation.ParityPriorityBound
 import Rati.Condensation.ParityThreshold
 import Rati.Condensation.ParityMaskMinimum
 import Rati.Condensation.ParityPinnedMinimum
+import Rati.Condensation.ParitySavingsLimit
 import Rati.Condensation.ParityPinningPrices
 import Rati.Condensation.ParityCells
 import Rati.Condensation.ParityInterpolation

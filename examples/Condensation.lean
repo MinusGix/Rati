@@ -425,6 +425,39 @@ example (low : Masks.FourReportBound)
     Masks.optimum n = pinScore n :=
   (Masks.pinScore_sharp_iff (stop := 1/5) (by linarith [star.hp.2])).mpr ⟨low,high⟩ n hi
 
+open Masks.Weak
+
+/-- Near independence there is a purely analytic two-sided bound.
+It includes the optimum over all finite mask laws and random extensions. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    let I := information n
+    let r := scale n
+    2 * I * r * (1 - 3 * r) ≤ I - Masks.optimum n ∧
+      I - Masks.optimum n ≤ 2 * I * r * (1 + 64 * r) :=
+  ⟨saving_lower n high, saving_upper n high⟩
+
+/-- The cost of two identical binary masks compared to the unrestricted
+minimum is at most 134 I r², without fitting a pair of biases. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    ∃ m : Law Bool, worst (Masks.law n m m) Masks.obs (raw Masks.obs (Masks.priority id id)) -
+      Masks.optimum n ≤ 134 * information n * scale n ^ 2 := by
+  have h := equalMark_mem n ((scale_small n high).trans (by norm_num))
+  let m := Masks.coin (equalMark n) h.1 h.2
+  refine ⟨m,?_⟩
+  rw [worst_eq,m.push_id]
+  exact equalMark_gap n high
+
+open Filter Topology in
+/-- The first three terms of the reciprocal saving hold without either
+finite table check. Replace optimum_inBand by pin_inBand or equalMark_inBand
+to get the same limit for those explicit choices. -/
+example {q : ℕ → Noise} (hp : Tendsto (fun i => (q i).p) atTop (𝓝 (1 / 2 : ℝ))) :
+    Tendsto (fun i =>
+      let I := information (q i)
+      let L := -Real.log I
+      2 * I^2 / (I - Masks.optimum (q i)) - L - Real.log L) atTop (𝓝 1) := by
+  simpa only [saving,sub_neg_eq_add] using optimum_inBand.expansion hp
+
 end CondensationExamples.PrivateMasks
 
 namespace CondensationExamples.Symmetry

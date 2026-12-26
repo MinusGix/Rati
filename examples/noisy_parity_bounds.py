@@ -24,20 +24,21 @@ class Interval:
         return Interval(min(a, b), max(a, b))
 
 
-def series(x):
-    """Enclose log(x) for 1 <= x <= 2 by 16 terms and a geometric tail."""
+def series(x, terms=16):
+    """Enclose log(x) for 1 <= x <= 2 with a geometric tail bound."""
     if not 1 <= x <= 2:
         raise ValueError(x)
     z = (x - 1) / (x + 1)
-    lo = 2 * sum(z**i / i for i in range(1, 32, 2))
-    return Interval(lo, lo + 2 * z**33 / (33 * (1 - z*z)))
+    end = 2 * terms + 1
+    lo = 2 * sum(z**i / i for i in range(1, end, 2))
+    return Interval(lo, lo + 2 * z**end / (end * (1 - z*z)))
 
 
 L = series(Q(2))
 ZERO = Interval(Q(0), Q(0))
 
 
-def log(x):
+def log(x, terms=16):
     x = Q(x)
     if x <= 0:
         raise ValueError(x)
@@ -48,7 +49,8 @@ def log(x):
     while x > 2:
         x /= 2
         exponent += 1
-    return series(x) + exponent * L
+    log_two = L if terms == 16 else series(Q(2), terms)
+    return series(x, terms) + exponent * log_two
 
 
 def F(x):

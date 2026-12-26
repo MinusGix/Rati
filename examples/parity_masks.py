@@ -11,7 +11,7 @@ from itertools import product
 from noisy_parity_bounds import Interval, L, ZERO, h, log
 
 
-def table_costs(p, left, right, shared):
+def table_costs(p, left, right, shared, *, logarithm=log):
     """Compute all three excesses from the joint law with raw private reports."""
     if not 0 < p < Q(1, 2):
         raise ValueError("Expected 0 < p < 1/2")
@@ -27,7 +27,7 @@ def table_costs(p, left, right, shared):
     if any(sum(table.values()) != 1 for table in masses):
         raise ArithmeticError("Incorrect normalization")
     hx, hy, hs, hxs, hys, hxy = (
-        sum((-m * log(m) for m in table.values()), ZERO) for table in masses
+        sum((-m * logarithm(m) for m in table.values()), ZERO) for table in masses
     )
     return hxs - hx, hys - hy, hxs + hys - hs - hxy
 
