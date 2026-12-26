@@ -42,7 +42,7 @@ theorem log_near_one {δ : ℝ} (hx : 1 / 2 ≤ x) (hd : |x - 1| ≤ δ) : |log 
       (δ := 2*δ) (by linarith)
 
 namespace Close
-variable (hx : Close n x) (h : High n)
+variable (hx : Close n x) (h : VeryHigh n)
 include hx h
 
 theorem scaled (hb : b ∈ Icc (1 - corr n) (1 + corr n)) :
@@ -93,7 +93,7 @@ def unitCost (n : Noise) (x : ℝ) := binEntropy ((1-n.p)*(2*x)) / x
 on the correlation in the leading logarithmic term. -/
 def center (n : Noise) := (1+corr n) * (1+depth n-log (1+corr n))
 
-theorem center_mem (h : High n) : center n ∈ Icc (depth n) (5/4 * depth n) := by
+theorem center_mem (h : VeryHigh n) : center n ∈ Icc (depth n) (5/4 * depth n) := by
   have k := corr_pos n
   have a := log_nonneg (show 1 ≤ 1+corr n by linarith)
   have b := log_le_sub_one_of_pos (show 0 < 1+corr n by linarith)
@@ -104,7 +104,7 @@ theorem center_mem (h : High n) : center n ∈ Icc (depth n) (5/4 * depth n) := 
       a,mul_nonneg k.le a]⟩
 
 namespace Close
-variable (hx : Close n x) (h : High n)
+variable (hx : Close n x) (h : VeryHigh n)
 include hx h
 
 theorem unit_bound : |unitCost n x - center n| ≤ 1 / 64 := by

@@ -2,6 +2,7 @@
 // g++ -std=c++20 -O3 -fopenmp examples/parity_threshold.cpp -o /tmp/parity_threshold
 // OMP_NUM_THREADS=8 /tmp/parity_threshold
 // OMP_NUM_THREADS=8 /tmp/parity_threshold --pinning
+// OMP_NUM_THREADS=8 /tmp/parity_threshold --middle
 // OpenMP is optional. All arithmetic is integer, including branch selection.
 
 #include <algorithm>
@@ -86,8 +87,15 @@ Interval normalized_log(Integer x) {
 const Interval log_two = normalized_log(2 * scale);
 Interval point_log(Integer x) {
     check(0 < x && x <= scale, "log domain");
-    int n = bits + 1 - std::bit_width(static_cast<std::uint64_t>(x));
-    return normalized_log(x << n) - Interval(n * log_two.lo, n * log_two.hi);
+    struct Entry { Integer key; Interval value; };
+    static thread_local Entry memo[16384];
+    auto& slot = memo[(static_cast<std::uint64_t>(x) * 0x9e3779b97f4a7c15ULL) >> 50];
+    if (slot.key != x) {
+        int n = bits + 1 - std::bit_width(static_cast<std::uint64_t>(x));
+        slot.value = normalized_log(x << n) - Interval(n * log_two.lo, n * log_two.hi);
+        slot.key = x;
+    }
+    return slot.value;
 }
 Interval ln(Interval x) {
     return {point_log(x.lo).lo, point_log(x.hi).hi};
@@ -120,6 +128,7 @@ using Pair = array<Interval, 2>;
 struct Band {
     Pair noises, Q, R, prices;
     Pair target{}, base{};
+    bool middle = false;
     Pair factor_log[2] = {{log_two + ln(one - noises[0]), log_two + ln(noises[0])},
                           {log_two + ln(one - noises[1]), log_two + ln(noises[1])}};
 };
@@ -156,11 +165,15 @@ template <class Entry> Spare classify(Entry entry, bool opposite) {
 }
 
 // Local check. At an extreme relative weight a spare is absent or
-// takes 60% of its role for copies and 10% for all other assignments.
-Weights split(Interval q, Spare extra, bool present) {
+// takes 60% of its role for copies and either 5% or 10% otherwise.
+// The global containment test uses the identical share.
+int denominator(const Band& band, Spare extra) {
+    return band.middle && extra.role != 1 ? 20 : 10;
+}
+Weights split(const Band& band, Interval q, Spare extra, bool present) {
     Weights x{one - q, q, one, {}};
     if (present) {
-        x[3] = x[extra.role] * (extra.copy ? ratio(6, 10) : ratio(1, 10));
+        x[3] = x[extra.role] * (extra.copy ? ratio(6, 10) : ratio(1, denominator(band, extra)));
         x[extra.role] = x[extra.role] - x[3];
     }
     return x;
@@ -264,8 +277,8 @@ void check_local(const Band& band) {
                             for (Interval q : band.Q)
                                 for (Interval r : band.R)
                                     check_prices(band,
-                                                 local_corner(band, f, b, c, e, split(q, x, u),
-                                                              split(r, y, v)));
+                                                 local_corner(band, f, b, c, e, split(band, q, x, u),
+                                                              split(band, r, y, v)));
                         ++tested;
                     }
             }
@@ -420,13 +433,15 @@ Bound corner(const Band& band, const Bits& b, const Bits& c, const Vertex& x, co
 // A sufficient test for containment in the domain of the local proof.
 // All constraints here are linear in the weights. Check every vertex.
 using Order = array<int, 4>;
-bool fits(Triangle axis, Order order, Spare spare, const Pair& range) {
+bool fits(const Band& band, Triangle axis, Order order, Spare spare, const Pair& range) {
     for (auto v : axis) {
         Interval extra = v->weight[order[3]], main = v->weight[order[spare.role]];
         Interval q = v->weight[order[1]];
         if (spare.role == 1) q = q + extra;
         if (q.lo < range[0].hi || q.hi > range[1].lo) return false;
-        if (spare.copy ? 2 * extra.hi > 3 * main.lo : 9 * extra.hi > main.lo) return false;
+        if (spare.copy ? 2 * extra.hi > 3 * main.lo
+                       : (denominator(band, spare) - 1) * extra.hi > main.lo)
+            return false;
     }
     return true;
 }
@@ -451,8 +466,8 @@ bool local(const Band& band, const Bits& b, const Bits& c, Triangle x, Triangle 
             // Unknown cells are necessarily nonzero. They may determine a
             // role, but cannot certify that a spare is an exact copy.
             auto reverse = [&](int i, int j) { return entry(j, i); };
-            if (fits(x, u, classify(entry, b[u[3]] != bit), band.Q) &&
-                fits(y, v, classify(reverse, c[v[3]] != bit), band.R))
+            if (fits(band, x, u, classify(entry, b[u[3]] != bit), band.Q) &&
+                fits(band, y, v, classify(reverse, c[v[3]] != bit), band.R))
                 return true;
         } while (std::next_permutation(v.begin(), v.end()));
     } while (std::next_permutation(u.begin(), u.end()));
@@ -461,7 +476,7 @@ bool local(const Band& band, const Bits& b, const Bits& c, Triangle x, Triangle 
 
 // Any fixed nonnegative weights work, provided the same ones give a
 // nonnegative result at all 18 corners. The list affects search time only.
-bool separated(const array<Bound, 18>& values) {
+bool separated(const Band& band, const array<Bound, 18>& values) {
     constexpr Bound tests[] = {{1, 0, 0, 0},
                                {0, 1, 0, 0},
                                {0, 0, 1, 0},
@@ -483,6 +498,15 @@ bool separated(const array<Bound, 18>& values) {
     for (auto w : tests)
         if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) >= 0; }))
             return true;
+    if (band.middle) {
+        // In the middle bands the useful singleton prices are much smaller.
+        for (Integer a : {band.prices[0].lo, band.prices[1].hi, Integer(0)})
+            for (Integer b : {band.prices[0].lo, band.prices[1].hi, Integer(0)}) {
+                const Bound w{a, b, scale, 0};
+                if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) >= 0; }))
+                    return true;
+            }
+    }
     return false;
 }
 
@@ -590,7 +614,7 @@ struct Search {
                     values[k] = corner(band, b, c, *x[i], *y[j], pattern, e);
                     if (values[k].largest() < 0) hit = k;
                 }
-        bool done = hit < 0 && separated(values);
+        bool done = hit < 0 && separated(band, values);
         if (!done && count >= 2 &&
             (local(band, b, c, x, y, f, false) || local(band, c, b, y, x, f, true))) {
             ++near;
@@ -676,7 +700,29 @@ void check_tables(const Band& band) {
 Interval left_cost(Interval p, Interval q, Interval r) {
     return half * (h(p * r) + (one - q) * h((one - p) * r));
 }
-Interval trial(Interval p) {
+// Trial marks and prices near the moving solution on [1/5, 3/10].
+// Coefficients in trillionths, rounded from degree-eight fits in
+// 20*p - 5. No accuracy or monotonicity assumption about these fits is
+// used. The checks below justify the chosen boxes and margins.
+Interval propose(Interval p, int index) {
+    static constexpr Integer coeff[4][9] = {
+        {-57769, 290651, -1200999, 3784118, 4833648, -349881039, 5038430521,
+         -28797489039, 55576415234},
+        {65740, -445797, 2852308, -19417745, 128801937, -902152401, 6808463721,
+         -32230293650, 58529790334},
+        {1249032, -5546984, 21785613, -96411837, 424553155, -1844422185, 8039129317,
+         -27065608595, 41776076426},
+        {883535, -4137619, 17380973, -81276406, 377171514, -1721109682, 7795776046,
+         -26752519690, 41584008583}};
+    const Interval v = ratio(20, 1) * p - ratio(5, 1);
+    Interval z;
+    for (auto a : coeff[index]) {
+        Interval c = ratio(std::abs(a), 1000000000000);
+        z = v * z + (a < 0 ? Interval{} - c : c);
+    }
+    return z;
+}
+Interval trial(Interval p, bool middle) {
     Interval u = ratio(18, 100) - p;
     Interval q = ratio(10671348, 100000000) +
                  u * (ratio(897669, 1000000) +
@@ -684,6 +730,10 @@ Interval trial(Interval p) {
     Interval r = ratio(12009875, 100000000) +
                  u * (ratio(1170129, 1000000) +
                       u * (ratio(515, 100) + u * (ratio(181, 10) + u * ratio(68, 1))));
+    if (middle) {
+        q = propose(p, 0);
+        r = propose(p, 1);
+    }
     check(q.lo > 0 && q.hi < scale && r.lo > 0 && r.hi < scale, "trial probabilities");
     Interval a = left_cost(p, q, r), b = left_cost(p, {}, q);
     Interval s = half * q, v = half * r * (one - (one - p) * q);
@@ -704,14 +754,14 @@ template <int cells> Interval unit_cell(int i) {
 void enclose(Band& band) {
     for (int i : {0, 1}) {
         Interval p = band.noises[i];
-        Integer top = trial(p).hi;
+        Integer top = trial(p, band.middle).hi;
         band.target[i] = {top, top};
         band.base[i] = log_two - h(p) - band.target[i];
     }
     constexpr int cells = 16384;
     Integer lift = 0, drop = 0;
     for (int i = 0; i < cells; ++i) {
-        Interval u = unit_cell<cells>(i), p = affine(band.noises, u), t = trial(p);
+        Interval u = unit_cell<cells>(i), p = affine(band.noises, u), t = trial(p, band.middle);
         lift = max(lift, t.hi - affine(band.target, u).lo);
         drop = max(drop, affine(band.base, u).hi - (log_two - h(p) - t).lo);
         check(left_cost(p, {}, band.Q[0]).hi < t.lo && t.hi < left_cost(p, {}, band.Q[1]).lo &&
@@ -790,6 +840,33 @@ void pinning() {
         start = stop;
     }
 }
+
+// Continue pinning from exactly one fifth to three tenths. Narrower
+// noise bands keep the affine relaxation below the local margins.
+void middle() {
+    constexpr int start = 2000, stop = 3000;
+    int p = start;
+    while (p < stop) {
+        const int width = p < 2400 ? 50 : p < 2600 ? 40 : p < 2800 ? 25 : 20;
+        int next = p + width;
+        check(next <= stop, "middle noise coverage");
+        Interval a = ratio(p, 10000), b = ratio(next, 10000);
+        auto marks = [&](int i) {
+            return Pair{propose(b, i) * ratio(978, 1000), propose(a, i) * ratio(1022, 1000)};
+        };
+        Pair prices{propose(b, 3) * ratio(982, 1000), propose(a, 2) * ratio(1018, 1000)};
+        Band band{{a, b}, marks(0), marks(1), prices};
+        band.middle = true;
+        for (const auto& pair : {band.noises, band.Q, band.R, band.prices})
+            check(0 < pair[0].lo && pair[0].hi < pair[1].lo && pair[1].hi < scale, "middle box");
+        std::printf("Pinning from p = %d/10000 through %d/10000\n", p, next);
+        enclose(band);
+        check_moving(band);
+        check_tables(band);
+        p = next;
+    }
+    check(p == stop, "middle endpoint");
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -799,8 +876,10 @@ int main(int argc, char** argv) {
         check_tables(band);
     } else if (argc == 2 && std::string_view(argv[1]) == "--pinning") {
         pinning();
+    } else if (argc == 2 && std::string_view(argv[1]) == "--middle") {
+        middle();
     } else {
-        std::fputs("Usage: parity_threshold [--pinning]\n", stderr);
+        std::fputs("Usage: parity_threshold [--pinning|--middle]\n", stderr);
         return 2;
     }
     std::puts("All regions certified.");

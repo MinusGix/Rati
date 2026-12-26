@@ -24,7 +24,7 @@ variable {n : Noise} {I J : Type} [Fintype I] [Fintype J] (E : RareEvent n I J)
 def tilt (w : I × J) :=
   E.ratio w * (1 - E.ideal.mass) / ((1 - E.chance w.1) * (1 - E.swap.chance w.2))
 
-variable (h : High n) (hx : Close n E.size) (hy : Close n E.swap.size)
+variable (h : VeryHigh n) (hx : Close n E.size) (hy : Close n E.swap.size)
 include h hx hy
 
 theorem tilt_close (w : I × J) : |E.tilt w - 1| ≤ 1/30 := by

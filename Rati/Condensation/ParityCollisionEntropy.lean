@@ -102,7 +102,7 @@ private theorem residual {u : ℝ} (hp : 0 < p) (le : p ≤ u)
 /-- Chord estimate in a flagged row. Probability p is the conditional
 column-flag frequency, t the part charged to this reader, and r the
 charged fraction measured with the original column marginal. -/
-theorem collision_chord (h : High n) (hy : Close n y) (hr : r ∈ Icc (0 : ℝ) 1)
+theorem collision_chord (h : VeryHigh n) (hy : Close n y) (hr : r ∈ Icc (0 : ℝ) 1)
     (hp : p ∈ Icc ((1 - corr n) * y) ((1 + corr n) * y))
     (lo : (1 - corr n) * (y * r) ≤ t)
     (lo' : (1 - corr n) * (y * (1 - r)) ≤ p - t)

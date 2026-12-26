@@ -21,7 +21,7 @@ namespace Labeling
 
 variable {n : Noise} {I J S : Type} [Fintype I] [Fintype J] (T : Labeling n I J S)
 
-private def part (i : I) :=
+def part (i : I) :=
   (T.E.cond i).expect (fun j => T.E.swap.majority j * T.pay i j)
 
 private theorem part_le (i : I) : T.part i ≤ T.E.chance i :=
@@ -60,15 +60,13 @@ private theorem drift (i : I) (f : J → ℝ) (hf : ∀ j, 0 ≤ f j) :
   · linarith only [mul_le_mul_of_nonneg_left (T.E.ratio_mem (i,j)).2
       (mul_nonneg (T.y.marginal.p.nonneg j) (hf j))]
 
-variable (h : High n) (hy : Close n T.E.swap.size)
-include h hy
-
-private theorem flagged (i : I) :
-    binEntropy (T.E.chance i) -
-        (1-T.fraction i) * (T.E.swap.size * unitCost n T.E.swap.size) +
-        5 * T.E.swap.size * T.fraction i * (1-T.fraction i) / 8 ≤
-      (T.cond i).H (T.label i) := by
-  have p : T.E.chance i ≤ 1/2 := (T.E.chance_upper h hy i).trans (by norm_num)
+/-- Collision probabilities with respect to both the conditional and
+the marginal law. -/
+theorem part_bounds (i : I) (p : T.E.chance i ≤ 1 / 2) :
+    (1-corr n)*(T.E.swap.size*T.fraction i) ≤ T.part i ∧
+    (1-corr n)*(T.E.swap.size*(1-T.fraction i)) ≤ T.E.chance i - T.part i ∧
+    T.E.chance i - T.part i ≤ (1+corr n)*(T.E.swap.size*(1-T.fraction i)) ∧
+    binEntropy (T.part i) ≤ (T.cond i).H (T.label i) := by
   have a := T.drift i (fun j => T.E.swap.majority j * T.pay i j)
     (fun j => mul_nonneg (T.E.swap.majority_mem j).1 (T.pay_mem i j).1)
   have b := T.drift i (fun j => T.E.swap.majority j * (1-T.pay i j))
@@ -82,17 +80,33 @@ private theorem flagged (i : I) :
       ((1+corr n)*(T.E.swap.size*(1-T.fraction i))) := by
     simp only [mul_sub,mul_one]
     exact b
-  exact (collision_chord h hy (T.fraction_mem i) (T.E.chance_mem i) a.1 o.1 o.2).trans
-    (entropy_floor (T.cond i) (T.label i) ⟨T.part_nonneg i,(T.part_le i).trans p⟩ (T.cap i p))
+  exact ⟨a.1,o.1,o.2,entropy_floor (T.cond i) (T.label i)
+    ⟨T.part_nonneg i,(T.part_le i).trans p⟩ (T.cap i p)⟩
 
-private theorem unflagged (i : I) (off : T.E.freq i < 1 / 2) :
-    binEntropy (T.E.chance i) - 4*depth n*T.E.localError i ≤ (T.cond i).H (T.label i) := by
+theorem row_binary (i : I) : binEntropy (T.E.freq i) ≤ (T.cond i).H (T.label i) := by
   classical
   let u := fun j => decide (T.label i j = T.z)
   have e : (T.cond i).mass u true = T.prob i T.z := by simp [u,prob,Law.mass]
   have a : (T.cond i).H u ≤ (T.cond i).H (T.label i) :=
     (T.cond i).H_mono (fun _ _ eq => by simp [u,eq])
   rw [Law.H_binary,e,T.prob_z,binEntropy_one_sub] at a
+  exact a
+
+variable (h : VeryHigh n) (hy : Close n T.E.swap.size)
+include h hy
+
+private theorem flagged (i : I) :
+    binEntropy (T.E.chance i) -
+        (1-T.fraction i) * (T.E.swap.size * unitCost n T.E.swap.size) +
+        5 * T.E.swap.size * T.fraction i * (1-T.fraction i) / 8 ≤
+      (T.cond i).H (T.label i) := by
+  have p : T.E.chance i ≤ 1/2 := (T.E.chance_upper h hy i).trans (by norm_num)
+  obtain ⟨a,b,c,d⟩ := T.part_bounds i p
+  exact (collision_chord h hy (T.fraction_mem i) (T.E.chance_mem i) a b c).trans d
+
+private theorem unflagged (i : I) (off : T.E.freq i < 1 / 2) :
+    binEntropy (T.E.chance i) - 4*depth n*T.E.localError i ≤ (T.cond i).H (T.label i) := by
+  have a := T.row_binary i
   have r := T.E.chance_mem i
   have pos := hy.pos
   let q := T.E.chance i / T.E.swap.size

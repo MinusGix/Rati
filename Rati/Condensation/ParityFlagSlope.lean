@@ -46,7 +46,7 @@ private theorem slope_identity (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 :
   unfold corr
   ring
 
-private theorem offset_bound (h : High n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
+private theorem offset_bound (h : VeryHigh n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
     (hr : r ∈ Icc (0 : ℝ) (4 * scale n)) (f : ℝ)
     (hf : f = n.p ∨ f = 1 - n.p) : |offset n q r f| ≤ 8 * corr n * scale n := by
   have d : 0 < 1-n.p := by linarith [n.small]
@@ -79,7 +79,7 @@ private def shift (n : Noise) (q r f : ℝ) :=
 /-- The log ratio differs from the difference of its arguments by a
 second-order term. Multiplying the logarithm by either argument brackets
 that difference. -/
-private theorem offset_shift (h : High n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
+private theorem offset_shift (h : VeryHigh n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
     (hr : r ∈ Icc (0 : ℝ) (4 * scale n)) (f : ℝ)
     (hf : f = n.p ∨ f = 1 - n.p) :
     |offset n q r f - shift n q r f| ≤ corr n ^ 2 * scale n := by
@@ -119,7 +119,7 @@ private theorem offset_shift (h : High n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n
 
 /-- The linear terms of the two offsets cancel against the removed
 column. This is why the error is quadratic in the correlation. -/
-private theorem shift_avg (h : High n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
+private theorem shift_avg (h : VeryHigh n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
     (hr : r ∈ Icc (0 : ℝ) (4 * scale n)) :
     |q*(1-n.p)*log (1+corr n) + n.p * shift n q r n.p +
       (1-q)*(1-n.p) * shift n q r (1-n.p)| ≤ 6 * corr n ^ 2 * scale n := by
@@ -155,7 +155,7 @@ private theorem shift_avg (h : High n) (hq : q ∈ Icc (0 : ℝ) (4 * scale n))
     mul_le_mul_of_nonneg_right g pos.le,mul_nonneg (mul_nonneg a pos.le) hq.1,
     mul_nonneg (mul_nonneg e.1 pos.le) hr.1,mul_nonneg (sq_nonneg k) rp.le]
 
-theorem joint_slope (h : High n) (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
+theorem joint_slope (h : VeryHigh n) (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
     (uq : q ≤ 4 * scale n) (ur : r ≤ 4 * scale n) :
     |slopeR n 0 q r + information n| ≤ 8 * corr n ^ 2 * price n := by
   have d : 0 < 1-n.p := by linarith [n.small]
@@ -171,7 +171,7 @@ theorem joint_slope (h : High n) (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0
     mul_le_mul_of_nonneg_left a.1 n.pos.le,mul_le_mul_of_nonneg_left a.2 n.pos.le,
     mul_le_mul_of_nonneg_left b.1 c,mul_le_mul_of_nonneg_left b.2 c]
 
-private theorem swap_zero (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1) :
+theorem slopeQ_swap (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1) :
     slopeQ n 0 0 q r = slopeR n 0 r q := by
   have e : (fun x => weighted n 0 0 x r) = weighted n 0 0 r := by
     funext x
@@ -186,7 +186,7 @@ def Priced (n : Noise) (α : ℝ) := |α * depth n - information n| ≤ price n 
 
 variable {α β x y : ℝ}
 
-theorem Priced.range (a : Priced n α) (h : High n) :
+theorem Priced.range (a : Priced n α) (h : VeryHigh n) :
     63/64 * price n ≤ α ∧ α ≤ 65/64 * price n := by
   have p := price_pos n
   have k := mul_le_mul_of_nonneg_right h.deep p.le
@@ -195,10 +195,10 @@ theorem Priced.range (a : Priced n α) (h : High n) :
   constructor <;> apply le_of_mul_le_mul_right _ (depth_pos n) <;>
     linarith only [p,k,l,u,price_depth n]
 
-theorem Priced.pos (a : Priced n α) (h : High n) : 0 < α :=
+theorem Priced.pos (a : Priced n α) (h : VeryHigh n) : 0 < α :=
   (mul_pos (by norm_num) (price_pos n)).trans_le (a.range h).1
 
-private theorem approx {u v w : ℝ} (h : High n) (a : Priced n α) (b : Priced n β)
+private theorem approx {u v w : ℝ} (h : VeryHigh n) (a : Priced n α) (b : Priced n β)
     (hu : |u + information n| ≤ 8 * corr n ^ 2 * price n)
     (hv : |v - depth n| ≤ corr n) (hw : |w| ≤ 3 * corr n ^ 2) :
     |u + α*v - β*w - (α*depth n - information n)| ≤ price n / 16 := by
@@ -215,7 +215,7 @@ private theorem approx {u v w : ℝ} (h : High n) (a : Priced n α) (b : Priced 
     mul_le_mul_of_nonneg_right h.weak p,
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h.weak k) p,p]
 
-theorem approx_right (h : High n) (a : Priced n α) (hq : q ∈ Ioo (0 : ℝ) 1)
+theorem approx_right (h : VeryHigh n) (a : Priced n α) (hq : q ∈ Ioo (0 : ℝ) 1)
     (uq : q ≤ 4 * scale n) (hy : Close n y) :
     |slopeR n α q (2*y) - (α*depth n - information n)| ≤ price n / 16 := by
   have k := approx h a a (joint_slope h hq (hy.mark h) uq (by linarith only [hy.upper]))
@@ -228,13 +228,13 @@ theorem approx_right (h : High n) (a : Priced n α) (hq : q ∈ Ioo (0 : ℝ) 1)
   rw [e]
   exact k
 
-theorem approx_left (h : High n) (a : Priced n α) (b : Priced n β)
+theorem approx_left (h : VeryHigh n) (a : Priced n α) (b : Priced n β)
     (hx : Close n x) (hy : Close n y) :
     |slopeQ n α β (2*x) (2*y) - (β*depth n - information n)| ≤ price n / 16 := by
   have k := approx h b a (joint_slope h (hy.mark h) (hx.mark h)
     (by linarith only [hy.upper]) (by linarith only [hx.upper]))
     (hx.singleton_slope h (le_refl 0) (by linarith only [(scale_mem n).1])) (hy.charge_abs h)
-  rw [← swap_zero (hx.mark h) (hy.mark h)] at k
+  rw [← slopeQ_swap (hx.mark h) (hy.mark h)] at k
   have e : slopeQ n α β (2*x) (2*y) = slopeQ n 0 0 (2*x) (2*y) +
       β * (n.p*binSlope (n.p*(2*x)) + (1-0)*(1-n.p)*binSlope ((1-n.p)*(2*x))) -
       α * binEntropy ((1-n.p)*(2*y)) := by

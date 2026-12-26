@@ -117,12 +117,9 @@ theorem joint_le [Finite S] :
 
 /-- A table better than the constant has an overwhelmingly frequent
 label. This statement is uniform in the report and message alphabets. -/
-theorem frequent (weak : corr n ≤ 1 / 32) (cheap : Axis.cost n x y s < information n) :
+theorem frequent_of_info (le : 2 * information n ≤ binEntropy n.p)
+    (cheap : Axis.cost n x y s < information n) :
     ∃ a, (away n x y s a).mass ≤ 2 * information n := by
-  have le : 2 * information n ≤ binEntropy n.p := by
-    have h := info_small weak
-    unfold information at *
-    linarith [one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)]
   obtain ⟨U,V,_,_,μ,ν,f,h,mass,_⟩ := Axis.to_masks n x y s
   have lt := h.trans_lt cheap
   rw [objective, max_lt_iff, max_lt_iff] at lt
@@ -131,6 +128,13 @@ theorem frequent (weak : corr n ≤ 1 / 32) (cheap : Axis.cost n x y s < informa
   refine ⟨f e,?_⟩
   rw [away_mass, ← mass]
   linarith only [h, log_le_sub_one_of_pos ((law n μ ν).mass_pos f e)]
+
+theorem frequent (weak : corr n ≤ 1 / 32) (cheap : Axis.cost n x y s < information n) :
+    ∃ a, (away n x y s a).mass ≤ 2 * information n := by
+  refine frequent_of_info n x y s ?_ cheap
+  have h := info_small weak
+  unfold information at *
+  linarith [one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)]
 
 theorem table_stability [Finite S] (weak : corr n ≤ 1 / 32)
     (cheap : Axis.cost n x y s < information n) :

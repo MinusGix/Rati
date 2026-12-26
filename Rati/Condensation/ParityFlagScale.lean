@@ -17,7 +17,7 @@ namespace Rati.Condensation.NoisyParity.Masks.Weak
 open Real Set
 
 /-- A sufficient high-noise range for the exact comparison. -/
-def High (n : Noise) := corr n ≤ 1 / 32
+def VeryHigh (n : Noise) := corr n ≤ 1 / 32
 
 /-- Logarithm of the inverse flag scale. -/
 def depth (n : Noise) := -log (scale n)
@@ -45,8 +45,8 @@ theorem scale_price (n : Noise) : scale n ≤ price n := by
   rw [price,le_div_iff₀ (depth_pos n),info_depth n]
   linarith only [(scale_mem n).1]
 
-namespace High
-variable (h : High n)
+namespace VeryHigh
+variable (h : VeryHigh n)
 include h
 
 theorem weak : corr n ≤ 1 / 32 := h
@@ -89,7 +89,7 @@ theorem small : scale n ≤ 1 / 9216 := by linarith only [h.scale_corr,h.weak]
 theorem price_info : price n ≤ information n :=
   div_le_self (info_pos n).le (by linarith [h.deep])
 
-end High
+end VeryHigh
 
 namespace Close
 variable (hx : Close n x)
@@ -106,11 +106,11 @@ theorem upper : x ≤ 2 * scale n :=
   hx.range.2.trans (by linarith only [(scale_mem n).1,
     mul_le_mul_of_nonneg_left (corr_lt n).le (scale_mem n).1.le])
 
-theorem lower (h : High n) : scale n / 2 ≤ x :=
+theorem lower (h : VeryHigh n) : scale n / 2 ≤ x :=
   le_trans (by linarith only [(scale_mem n).1,
     mul_le_mul_of_nonneg_left h.weak (scale_mem n).1.le]) hx.range.1
 
-theorem mark (h : High n) : 2*x ∈ Ioo (0 : ℝ) 1 :=
+theorem mark (h : VeryHigh n) : 2*x ∈ Ioo (0 : ℝ) 1 :=
   ⟨by linarith only [hx.pos], by linarith only [hx.upper,h.small]⟩
 
 end Close

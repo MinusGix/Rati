@@ -21,7 +21,7 @@ namespace RareEvent
 variable {n : Noise} {I J : Type} [Fintype I] [Fintype J] (E : RareEvent n I J)
 
 /-- Matching priority forces both flag sizes close to the same scale. -/
-theorem locate (h : High n) (m : E.mass ≤ 2 * information n)
+theorem locate (h : VeryHigh n) (m : E.mass ≤ 2 * information n)
     (a : E.singleton ≤ information n) (b : E.swap.singleton ≤ information n)
     (c : contribution E.retained ≤ Priority.pinScore n) :
     Close n E.size ∧ Close n E.swap.size := by
@@ -61,7 +61,7 @@ theorem locate (h : High n) (m : E.mass ≤ 2 * information n)
     linarith only [total,top,r,l,cap,sq_nonneg (scale n)]
 
 theorem locate_table {S : Type} [Finite S] (n : Noise) (x : Axis I) (y : Axis J)
-    (s : I × J → S) (h : High n) (cheap : Axis.cost n x y s ≤ Priority.pinScore n) :
+    (s : I × J → S) (h : VeryHigh n) (cheap : Axis.cost n x y s ≤ Priority.pinScore n) :
     ∃ z, let D := away n x y s z
          D.mass ≤ 2 * information n ∧ Close n D.size ∧ Close n D.swap.size := by
   have i := info_pos n

@@ -20,7 +20,7 @@ open Real Set
 open Priority
 variable {n : Noise} {x y t α β a b u z v w e A B J : ℝ}
 
-private theorem exchange (h : High n) (hx : Close n x) (hy : Close n y)
+private theorem exchange (h : VeryHigh n) (hx : Close n x) (hy : Close n y)
     (l : Priced n α) (r : Priced n β) (ha : 0 ≤ a) (hu : 0 ≤ u) (hz : 0 ≤ z)
     (hv : 0 ≤ v) (hw : 0 ≤ w) (he : 0 ≤ e)
     (total : a + b = x * y + u - z) (balance : a ≤ 2 * (v + w) + 3 * u + 2 * z) :
@@ -46,7 +46,7 @@ private theorem exchange (h : High n) (hx : Close n x) (hy : Close n y)
 
 /-- Nonzero errors, missed charges or mixed assignments are costly even
 for a competitor arbitrarily close to the optimum. -/
-theorem comparison (h : High n) (root : Pinned n t) (hx : Close n x) (hy : Close n y)
+theorem comparison (h : VeryHigh n) (root : Pinned n t) (hx : Close n x) (hy : Close n y)
     (ha : 0 ≤ a) (hu : 0 ≤ u) (hz : 0 ≤ z) (hv : 0 ≤ v) (hw : 0 ≤ w) (he : 0 ≤ e)
     (total : a + b = x * y + u - z) (balance : a ≤ 2 * (v + w) + 3 * u + 2 * z)
     (left : side n.p (2 * y) - (x * y - a) * unitCost n y + 5 * v / 8 - 4 * depth n * e ≤ A)

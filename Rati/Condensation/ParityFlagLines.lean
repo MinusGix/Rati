@@ -32,7 +32,7 @@ private theorem active_factor (err : T.E.error = 0) (i : I) :
   generalize T.active i j = b, T.active i l = c at e ⊢
   cases b <;> cases c <;> simp_all
 
-private theorem active_cost (h : High n) (hy : Close n T.E.swap.size) (i : I) :
+private theorem active_cost (h : High n) (hy : Near n T.E.swap.size) (i : I) :
     binEntropy (T.E.chance i) - T.E.majority i * binEntropy ((1-n.p)*(2*T.E.swap.size)) ≤
       (T.cond i).H (T.active i) := by
   rw [T.E.majority_eq]
@@ -45,7 +45,7 @@ private theorem active_cost (h : High n) (hy : Close n T.E.swap.size) (i : I) :
     rw [show T.active i = fun _ => true by funext j; simp [active,a],Law.H_const,
       ite_eq_left rfl,one_mul,sub_nonpos]
     have hi : (1-n.p)*(2*T.E.swap.size) ≤ 2⁻¹ := by
-      linarith only [hy.upper,h.small,mul_nonneg n.pos.le T.posY.le]
+      linarith only [hy.small h,mul_nonneg n.pos.le T.posY.le]
     have le : T.E.chance i ≤ (1-n.p)*(2*T.E.swap.size) := by
       have e := (T.E.chance_mem i).2
       unfold corr at e
@@ -53,7 +53,7 @@ private theorem active_cost (h : High n) (hy : Close n T.E.swap.size) (i : I) :
     have pos := T.E.chance_nonneg i
     exact binEntropy_strictMonoOn.monotoneOn ⟨pos,le.trans hi⟩ ⟨pos.trans le,hi⟩ le
 
-variable [Finite S] (h : High n) (hy : Close n T.E.swap.size)
+variable [Finite S] (h : High n) (hy : Near n T.E.swap.size)
 include h hy
 
 /-- Priority rows announce one label in the whole row. In all other rows
@@ -63,7 +63,7 @@ theorem first_rows (eq : T.Saturated) (i : I) (j l : J) :
       (T.E.marked i || T.E.swap.marked j) = (T.E.marked i || T.E.swap.marked l) := by
   have k := T.x.marginal.p.expect_mono (T.active_cost h hy)
   rw [ProbDist.expect_sub,ProbDist.expect_mul_const] at k
-  have s := T.E.flag_singleton h hy
+  have s := T.E.chance_entropy ((hy.small h).trans (by norm_num))
   rw [show T.E.x = T.x from rfl] at s
   have t := eq.first
   rw [T.given_eq,Priority.left] at t
@@ -82,7 +82,7 @@ theorem second_rows (err : T.E.error = 0) (all : T.charged = T.E.size * T.E.swap
     T.label i j = T.label i l ↔ T.E.swap.marked j = T.E.swap.marked l := by
   have sm (a : I) : (T.cond a).mass T.E.swap.marked true < 1 / 2 := by
     rw [T.marked_mass]
-    exact (T.E.chance_upper h hy a).trans_lt (by norm_num)
+    linarith only [T.E.chance_le a,hy.small h]
   have b (a : I) : binEntropy (T.E.chance a) ≤ (T.cond a).H (T.label a) := by
     rw [← T.marked_mass]
     by_contra! lt
@@ -91,7 +91,7 @@ theorem second_rows (err : T.E.error = 0) (all : T.charged = T.E.size * T.E.swap
     exact lt.ne (((T.cond a).H_congr eq).trans ((T.cond a).H_binary _))
   rw [T.given_eq] at cost
   have e := expect_tight T.x.marginal.p b
-    (cost.trans_le (T.E.flag_singleton h hy)) (T.x.marginal.pos i)
+    (cost.trans_le (T.E.chance_entropy ((hy.small h).trans (by norm_num)))) (T.x.marginal.pos i)
   exact paid_partition (T.cond i) (T.label i) T.E.swap.marked (sm i)
     (T.pays_flag err all i) (by rw [T.marked_mass,e]) j l
 

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParityCollisionRow
+import Rati.Condensation.ParityPinRegret
 import Rati.Condensation.ParityCollisionJoint
 import Rati.Condensation.ParityFlagComparison
 
 /-!
-# Exact pinning near independence
+# Exact pinning for correlations up to two fifths
 
 No assumption about the shape, number or names of the shared labels is
 needed. Choose the priority order from the two collision charges, then
@@ -22,13 +22,14 @@ namespace Labeling
 
 variable {n : Noise} {I J S : Type} [Fintype I] [Fintype J] (T : Labeling n I J S)
 
-variable (h : High n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
+variable (h : VeryHigh n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
     (m : T.E.mass ≤ 2 * information n)
 
 open Priority
 include h hx hy m
 
-/-- The quantitative comparison in the selected order. -/
+/-- A second quantitative comparison near independence. This one is
+centered at the elementary entropy scale instead of the exact pin. -/
 theorem regret [Finite S] {t : ℝ} (root : Pinned n t) (order : T.charged ≤ T.swap.charged) :
     t + T.E.error/128 + T.missed/4 +
         price n * (T.variation+T.swap.variation+T.twice)/32 ≤ Axis.cost n T.x T.y T.s := by
@@ -55,19 +56,14 @@ end Labeling
 open Priority TwoReader
 variable {n : Noise}
 
-theorem High.pin (h : High n) : Pinned n (pinScore n) := by
-  have v := h.weak
-  unfold corr at v
-  exact pinScore_pinned n (star.hp.2.trans (by linarith))
-
 /-- Every finite deterministic labeling costs at least the pin. -/
 theorem High.table_lower (h : High n) {I J S : Type} [Fintype I] [Fintype J] [Finite S]
     (x : Axis I) (y : Axis J) (s : I × J → S) : pinScore n ≤ Axis.cost n x y s := by
   rcases le_total (pinScore n) (Axis.cost n x y s) with le|le
   · exact le
-  obtain ⟨z,m,hx,hy⟩ := RareEvent.locate_table n x y s h le
-  let T : Labeling n I J S := ⟨x,y,s,z,hx.pos,hy.pos⟩
-  exact T.lower h hx hy m h.pin
+  obtain ⟨z,m,hx,hy⟩ := RareEvent.near_table n x y s h le
+  let T : Labeling n I J S := ⟨x,y,s,z,hx.pos h,hy.pos h⟩
+  exact T.pin_lower h hx hy m
 
 /-- Unrestricted converse, including all finite extensions of the mask
 law and any decodable system of private and shared slots. -/
@@ -86,7 +82,7 @@ theorem High.exact (h : High n) : optimum n = pinScore n := by
 
 /-- A sufficient explicit interval for the exact formula. No table
 certificate or assumption on the shared partition is used. -/
-theorem optimum_eq_pinScore (n : Noise) (hp : 31 / 64 ≤ n.p) :
+theorem optimum_eq_pinScore (n : Noise) (hp : 3 / 10 ≤ n.p) :
     optimum n = pinScore n :=
   High.exact (by unfold High corr; linarith)
 

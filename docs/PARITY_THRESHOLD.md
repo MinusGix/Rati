@@ -10,7 +10,7 @@
 
 The threshold concerns the **first possible improvement**. A particular mask law can still have the old minimum above this point. The [fair-mask crossover](NOISY_PARITY.md) near $0.17395$ is a different number.
 
-There is a genuine minimum over all mask laws at every $p$. [Lean proves](../Rati/Condensation/ParityMaskMinimum.lean) it is attained with **at most three mask values per reader**, at most sixteen shared labels and no hidden randomness. The [pinning formula](PARITY_PINNING.md) gives its exact value through $p=1/5$ by combining Lean and an external check. Lean proves [the same formula for $31/64\le p<1/2$](PARITY_EXACT_FLAGS.md) and [sharp asymptotics near independence](PARITY_HIGH_NOISE.md). The exact unrestricted value in $1/5<p<31/64$ and a classification of ties at the threshold remain open.
+There is a genuine minimum over all mask laws at every $p$. [Lean proves](../Rati/Condensation/ParityMaskMinimum.lean) it is attained with **at most three mask values per reader**, at most sixteen shared labels and no hidden randomness. The [pinning formula](PARITY_PINNING.md) determines the exact minimum for every $p$ by combining Lean with a separate interval proof on $0.11<p<0.30$. In particular two biased binary masks and at most three labels suffice. Lean proves [the unrestricted formula and all ties for $3/10\le p<1/2$](PARITY_EXACT_FLAGS.md) and [sharp asymptotics near independence](PARITY_HIGH_NOISE.md). A full classification of ties at the crossing remains open.
 
 **Lean proves the exact threshold for priority rules.** It also proves the unrestricted improvement above it and the unrestricted low-noise result through $0.11$. For the remaining converse, Lean reduces *every* candidate to a table of at most four reports per reader and proves the estimates used to check these tables. The [finite enumeration](../examples/parity_threshold.cpp) uses outward-rounded integer intervals outside Lean. The unrestricted lower bound in the intervening range is a **computer-assisted proof**. [`FourReportBound`](../Rati/Condensation/ParityThreshold.lean) records exactly the hypothesis still needed in Lean. The theorem `sharp_iff` proves that this hypothesis is equivalent to the claimed unrestricted threshold. No checker output is imported into the proofs.
 
@@ -183,7 +183,7 @@ g++ -std=c++20 -O3 -fopenmp examples/parity_threshold.cpp -o /tmp/parity_thresho
 OMP_NUM_THREADS=8 /tmp/parity_threshold
 ```
 
-Omit `-fopenmp` for a serial run. The separate [`--pinning` mode](PARITY_PINNING.md#reproduction) covers the optimum from the threshold through $1/5$. The Python table check uses only the standard library. Neither external check is run by Lake.
+Omit `-fopenmp` for a serial run. The [two moving-value modes](PARITY_PINNING.md#reproduction) `--pinning` and `--middle` cover the optimum from the threshold through $1/5$ and from $1/5$ through $3/10$, respectively. The Python table check uses only the standard library. Neither external check is run by Lake.
 
 The C++ checker uses integer intervals in units of $2^{-50}$, including intervals for all three crossing coordinates. After reducing a logarithm to $1\le x\le2$, put $v=(x-1)/(x+1)$. Use the first sixteen terms of $2\sum_{k\ge0} v^{2k+1}/(2k+1)$ with an upper remainder $2v^{33}/(1-v^2)<2^{-50}$. Products round down and up, and $F(0)=0$ is handled directly. Prices in the global search are scaled to integer vectors. All exclusions use lower endpoints. There is no tolerance for a negative margin.
 

@@ -21,6 +21,7 @@ import Rati.Condensation.ParityPinnedMinimum
 import Rati.Condensation.ParityLocalRule
 import Rati.Condensation.ParitySavingsLimit
 import Rati.Condensation.ParityExactFlags
+import Rati.Condensation.ParityPinFormula
 import Rati.Condensation.ParityCommonMask
 import Rati.Condensation.ParityFlagCount
 import Rati.Condensation.ParityPinningPrices

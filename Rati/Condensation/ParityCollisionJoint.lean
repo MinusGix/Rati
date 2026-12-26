@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityCollisionTable
 import Rati.Condensation.ParityFlagRectangle
+import Rati.Condensation.ParityCorrelation
 
 /-!
 # The joint charge for a missed intersection
@@ -72,9 +73,12 @@ private theorem defect_nn (l : S) (w : I × J) : 0 ≤ T.defect l w := by
   unfold p at *
   linarith only [le]
 
+variable {K D : ℝ}
+
 private theorem large_ref {l : S} (w : I × J) (hl : T.s w = l) (other : l ≠ T.z)
-    (a : 1 / 2 < T.prob w.1 l) (b : 1 / 2 < T.swap.prob w.2 l) (small : T.E.mass ≤ 1 / 32) :
-    8 * (T.x.marginal.p w.1 * T.y.marginal.p w.2) ≤ reference (piece T.law T.s l) w := by
+    (a : 1 / 2 < T.prob w.1 l) (b : 1 / 2 < T.swap.prob w.2 l) (small : K * T.E.mass ≤ 1 / 4)
+    (pos : 0 ≤ K) :
+    K * (T.x.marginal.p w.1 * T.y.marginal.p w.2) ≤ reference (piece T.law T.s l) w := by
   have u := T.x.marginal.pos w.1
   have v := T.y.marginal.pos w.2
   have m : T.law.mass T.s l ≤ T.E.mass := by
@@ -90,33 +94,36 @@ private theorem large_ref {l : S} (w : I × J) (hl : T.s w = l) (other : l ≠ T
   rw [le_div_iff₀ r]
   have k := mul_le_mul_of_nonneg_left (mul_le_mul a.le b.le (by norm_num) (by linarith))
     (mul_pos u v).le
-  linarith only [k,mul_le_mul_of_nonneg_left (m.trans small) (mul_pos u v).le]
+  linarith only [k,mul_le_mul_of_nonneg_left
+    ((mul_le_mul_of_nonneg_left m pos).trans small) (mul_pos u v).le]
 
 private theorem large_defect (w : I × J) (other : T.s w ≠ T.z)
     (a : 1 / 2 < T.prob w.1 (T.s w)) (b : 1 / 2 < T.swap.prob w.2 (T.s w))
-    (small : T.E.mass ≤ 1 / 32) :
-    T.x.marginal.p w.1 * T.y.marginal.p w.2 ≤ T.defect (T.s w) w := by
+    (small : K * T.E.mass ≤ 1 / 4) (pos : 0 < K)
+    (margin : D ≤ K / 2 - 0.6932 * (1 + corr n)) :
+    D * T.x.marginal.p w.1 * T.y.marginal.p w.2 ≤ T.defect (T.s w) w := by
   let p := piece T.law T.s (T.s w)
   let q := reference p w
   let m := T.x.marginal.p w.1 * T.y.marginal.p w.2
-  have c : 8*m ≤ q := T.large_ref w rfl other a b small
+  have c : K*m ≤ q := T.large_ref w rfl other a b small pos.le
   have m0 : 0 < m := mul_pos (T.x.marginal.pos _) (T.y.marginal.pos _)
   have d : p w = T.law.p w := by simp [p,piece]
-  have z : p w ≤ 2*m := by
-    rw [d,show T.law.p w = m * T.E.ratio w from rfl]
-    linarith only [mul_le_mul_of_nonneg_left
-      ((T.E.ratio_mem w).2.trans (by linarith [corr_lt n] : 1+corr n ≤ 2)) m0.le]
+  have z : p w ≤ (1+corr n)*m := by
+    rw [d,show T.law.p w = m * T.E.ratio w from rfl,mul_comm m]
+    exact mul_le_mul_of_nonneg_right (T.E.ratio_mem w).2 m0.le
   have hp : 0 < p w := d.trans_gt (T.law.pos w)
-  have hq : 0 < q := by linarith only [m0,c]
+  have hq : 0 < q := (mul_pos pos m0).trans_le c
   have k := sub_le_mul_log_div hp.le (half_pos hq).le (fun _ => (half_pos hq).ne')
   rw [log_div hp.ne' (half_pos hq).ne',log_div hq.ne' two_ne_zero] at k
-  change m ≤ p w * log (p w / q) + (q - p w)
+  rw [mul_assoc D]
+  change D*m ≤ p w * log (p w / q) + (q - p w)
   rw [log_div hp.ne' hq.ne']
-  linarith only [k,z,c,m0,mul_le_mul_of_nonneg_left
-    (log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)) hp.le]
+  linarith only [k,z,c,mul_le_mul_of_nonneg_left ln_two.2 hp.le,
+    mul_le_mul_of_nonneg_right margin m0.le]
 
-private theorem defect_lower [Fintype S] (small : T.E.mass ≤ 1 / 32) (w : I × J) :
-    T.defect T.z w + T.unpaid w ≤ ∑ l, T.defect l w := by
+private theorem defect_lower [Fintype S] (small : K * T.E.mass ≤ 1 / 4) (pos : 0 < K)
+    (margin : D ≤ K / 2 - 0.6932 * (1 + corr n)) (w : I × J) :
+    T.defect T.z w + D * T.unpaid w ≤ ∑ l, T.defect l w := by
   classical
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ T.z)]
   apply add_le_add_right
@@ -141,23 +148,32 @@ private theorem defect_lower [Fintype S] (small : T.E.mass ≤ 1 / 32) (w : I ×
     linarith
   have e : T.pay w.1 w.2 = 0 := ite_eq_right a
   have f : T.swap.pay w.2 w.1 = 0 := ite_eq_right b
-  simp only [unpaid,x,y,e,f,sub_zero,mul_one]
-  exact (T.large_defect w other (not_le.mp a) (not_le.mp b) small).trans
+  simp only [unpaid,x,y,e,f,sub_zero,mul_one,← mul_assoc]
+  exact (T.large_defect w other (not_le.mp a) (not_le.mp b) small pos margin).trans
     (Finset.single_le_sum (f := fun l => T.defect l w)
       (fun l _ => T.defect_nn l w) (Finset.mem_erase.mpr ⟨other,Finset.mem_univ _⟩))
 
-theorem joint_lower [Finite S] (h : High n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
+/-- Unpaid collisions force a joint cost on top of the cost of the
+frequent label. K is a lower bound on the product reference density. -/
+theorem rare_charge [Finite S] (small : K * T.E.mass ≤ 1 / 4) (pos : 0 < K)
+    (margin : D ≤ K / 2 - 0.6932 * (1 + corr n)) :
+    contribution T.E.retained + D * T.missed ≤
+      information n + T.law.given T.s Prod.fst + T.law.given T.s Prod.snd - T.law.H T.s := by
+  let := Fintype.ofFinite S
+  have h₂ := Finset.sum_le_sum (s := Finset.univ) (fun w _ =>
+    T.defect_lower small pos margin w)
+  rw [Finset.sum_add_distrib,← Finset.mul_sum,unpaid_sum,defect_sum,Finset.sum_comm] at h₂
+  simp_rw [defect_sum] at h₂
+  rw [E,RareEvent.away_retained]
+  exact h₂.trans_eq (Cells.joint T.s n T.x T.y)
+
+theorem joint_lower [Finite S] (h : VeryHigh n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
     (small : T.E.mass ≤ 2 * information n) :
     Priority.joint n.p (2*T.E.size) (2*T.E.swap.size) + T.E.error/32 + T.missed ≤
       information n + T.law.given T.s Prod.fst + T.law.given T.s Prod.snd - T.law.H T.s := by
-  let := Fintype.ofFinite S
-  have h₁ := T.E.rectangle_lower h hx hy small
-  rw [E,RareEvent.away_retained] at h₁
-  have h₂ := Finset.sum_le_sum (s := Finset.univ) (fun w _ =>
-    T.defect_lower (by linarith only [small,h.tiny]) w)
-  rw [Finset.sum_add_distrib,unpaid_sum,defect_sum,Finset.sum_comm] at h₂
-  simp_rw [defect_sum] at h₂
-  exact (add_le_add_left h₁ T.missed).trans (h₂.trans_eq (Cells.joint T.s n T.x T.y))
+  have a := T.rare_charge (K := 8) (D := 1) (by linarith only [small,h.tiny])
+    (by norm_num) (by linarith only [h.weak])
+  linarith only [a,T.E.rectangle_lower h hx hy small]
 
 end Labeling
 end Rati.Condensation.NoisyParity.Masks.Weak

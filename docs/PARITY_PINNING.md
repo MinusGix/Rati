@@ -6,7 +6,7 @@ $$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
 
 This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
 
-**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $31/64\le p<1/2$, [Lean proves unrestricted equality](PARITY_EXACT_FLAGS.md) directly. On the remaining interval $1/5<p<31/64$ it gives an attainable upper bound and the **exact** minimum among [all local flag rules](#which-bit-should-the-readers-flag). Neither cutoff is a known transition.
+**The formula gives the unrestricted minimum for every $0<p<1/2$.** This is a computer-assisted result over all finite independent mask laws, all decodable private and shared records and all finite extensions. Lean proves the upper bound everywhere and the converse for $p\le0.11$ and [for $p\ge0.30$](PARITY_EXACT_FLAGS.md). The [remaining open interval in the Lean proof](#the-unrestricted-converse) is covered by a separate integer interval checker. Neither endpoint is a change of optimizer.
 
 Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Even two identically distributed binary masks achieve the same expansion.
 
@@ -47,8 +47,12 @@ At $p=0.16$, marking one in eight and one in seven already beats the old score. 
 | 0.175 | 0.111265406562 | 0.126080484933 | 0.201321874455 |
 | 0.180 | 0.106713485746 | 0.120098740337 | 0.195834687927 |
 | 0.200 | 0.089761715893 | 0.098622283680 | 0.174126776670 |
+| 0.250 | 0.055576415234 | 0.058529790334 | 0.123233307716 |
+| 0.300 | 0.031475125360 | 0.032317664415 | 0.079635725930 |
+| 0.400 | 0.005880723204 | 0.005904561849 | 0.020016678011 |
+| 0.490 | 0.000033328815 | 0.000033329432 | 0.000200006669 |
 
-Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities. For $31/64\le p<1/2$ this becomes an [if-and-only-if test on the two laws](PARITY_EXACT_FLAGS.md#which-mask-laws-can-attain-the-minimum). Every optimizer uses all three shared labels. A common binary mask law cannot attain the pin.
+Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities. For $3/10\le p<1/2$ this becomes an [if-and-only-if test on the two laws](PARITY_EXACT_FLAGS.md#which-mask-laws-can-attain-the-minimum). Every optimizer uses all three shared labels. A common binary mask law cannot attain the pin.
 
 ## Why a scalar equation works
 
@@ -161,14 +165,21 @@ $$
 
 The [previously certified root](PARITY_THRESHOLD.md#the-priority-threshold-in-lean) is therefore the only one. In particular $|h(p)-h(p_\star)|\le 2|G(p)|$. This gives a check on threshold error independent of the score error bound above.
 
-## The unrestricted converse through one fifth
+## The unrestricted converse
 
-[ParityPinnedMinimum](../Rati/Condensation/ParityPinnedMinimum.lean) proves `optimum_le_pinScore` for **all** $0<p<1/2$. Its theorem `pinScore_sharp_iff` shows that unrestricted equality through any endpoint $b\ge p_\star$ is equivalent to two claims.
+[ParityPinFormula](../Rati/Condensation/ParityPinFormula.lean) separates the analytic results from the interval check. The theorem `pinScore_binary` realizes $V(p)$ with two independent binary masks for **every** $p$. Use AND below $p_\star$ and the pinned rule from the crossing onward. The unrestricted lower bound is proved in Lean when $h(p)\le(\log 2)/2$ (in particular $p\le0.11$) and when $3/10\le p<1/2$. The latter proof [also classifies every tie](PARITY_EXACT_FLAGS.md).
 
-1. `FourReportBound` on $[0.11,p_\star]$, the [original threshold check](PARITY_THRESHOLD.md#checking-all-tables-in-the-remaining-interval).
-2. `PinnedTableBound` at $t=V(p)$ for $p_\star<p\le b$. For every table of at most four reports on each side with at most sixteen labels, if one label has positive mass and surprise below $2t$, its worst cost is at least $t$.
+The single remaining condition is a finite table inequality. Write $\mathcal T(p,t)$ for `PinnedTableBound`. For every deterministic label table with at most four reports on each side and at most sixteen labels, if one label has positive mass and surprise below $2t$, require $\max(A,B,J)\ge t$. Lean proves the following equivalence in `pinScore_formula_iff`.
 
-The second claim uses the same [four-report reduction](PARITY_THRESHOLD.md#why-four-reports-per-reader-suffice). For a cheaper table the two singleton costs sum to less than $2t\le h(p)$. [The concentration lemma](../Rati/Condensation/ParityConcentration.lean) now works at **every** budget up to $h(p)$ and gives the required frequent label. The separate program [parity_threshold.cpp](../examples/parity_threshold.cpp) checks the second claim through $b=1/5$ with `--pinning`. Both checks include the exact crossing.
+$$
+\boxed{\quad
+(\forall p\in(0,1/2),\ \operatorname{optimum}(p)=V(p))
+\iff (\forall p\in(0.11,0.30),\ \mathcal T(p,V(p))).\quad}
+$$
+
+Indeed the [four-report reduction](PARITY_THRESHOLD.md#why-four-reports-per-reader-suffice) applies to any cheaper model. The two singleton costs sum to less than $2t\le h(p)$, so [concentration](../Rati/Condensation/ParityConcentration.lean) supplies the required frequent label. Conversely every table can be realized with independent private masks at no higher cost. [ParityPinnedMinimum](../Rati/Condensation/ParityPinnedMinimum.lean) proves both directions of this reduction.
+
+The theorem `pinScore_all_iff` expresses the same boundary in the form used by [the checker](../examples/parity_threshold.cpp). The default mode proves `FourReportBound` on $[0.11,p_\star]$ by the [original threshold check](PARITY_THRESHOLD.md#checking-all-tables-in-the-remaining-interval). The other two modes check $\mathcal T(p,V(p))$ on $[p_\star,1/5]$ and $[1/5,3/10]$. They cover closed intervals, including the exact crossing.
 
 ### Following the value between noise endpoints
 
@@ -217,17 +228,28 @@ The following counts are for the default $2^{-50}$ interval arithmetic. Each row
 | 0.195 | [0.090, 0.101] | [0.100, 0.112] | 0.080, 0.094 | 5,334,857 | 343,467 |
 | 0.200 | [0.086, 0.097] | [0.095, 0.107] | 0.075, 0.088 | 6,066,570 | 426,220 |
 
+The eight bands above use `--pinning`. Their total is 42,464,578 regions, including 2,950,845 local ones. The `--middle` run continues from the exact rational endpoint $1/5$. Here the marks shrink faster relative to their size. The checker uses narrower bands and proposes boxes and prices from four degree-eight polynomials in $20p-5$. It verifies enclosure and all derivative signs afresh. For an extra report that differs from its group, the share limit is $0.10$ in a marked group and $0.05$ otherwise, in both the extreme-share check and the containment test. Copies still use $0.60$. The search also tries zero and the two endpoint prices on each singleton, with joint price one.
+
+| Interval | Width | Bands | Regions | Local |
+|---|---:|---:|---:|---:|
+| $[0.20,0.24]$ | 0.005 | 8 | 78,011,475 | 8,861,899 |
+| $[0.24,0.26]$ | 0.004 | 5 | 51,852,707 | 5,797,629 |
+| $[0.26,0.28]$ | 0.0025 | 8 | 83,754,721 | 9,369,956 |
+| $[0.28,0.30]$ | 0.002 | 10 | 122,444,439 | 13,721,874 |
+| **Total** | | **31** | **336,063,342** | **37,751,358** |
+
 ### Reproduction
 
-The [Lean example](../examples/Condensation.lean) uses the two table bounds as explicit inputs for the unrestricted formula through $1/5$. Its high-noise example is unconditional. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
+The [Lean example](../examples/Condensation.lean) states the open-interval hypothesis and gives unconditional examples on both sides. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
 
 ```sh
-lake build Rati.Condensation.ParityPinnedMinimum Rati.Condensation.ParityPinningPrices \
+lake build Rati.Condensation.ParityPinFormula Rati.Condensation.ParityPinningPrices \
   examples/Condensation.lean
 python3 -B examples/parity_pinning.py
 g++ -std=c++20 -O3 -fopenmp examples/parity_threshold.cpp -o /tmp/parity_threshold
 OMP_NUM_THREADS=8 /tmp/parity_threshold
 OMP_NUM_THREADS=8 /tmp/parity_threshold --pinning
+OMP_NUM_THREADS=8 /tmp/parity_threshold --middle
 ```
 
-Run both modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. These interval checks leave open the classification of unrestricted ties in their range.
+Run all three modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. These interval checks leave open the classification of unrestricted ties in their range.

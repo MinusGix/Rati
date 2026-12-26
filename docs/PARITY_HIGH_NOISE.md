@@ -11,7 +11,7 @@ $$
 
 Even **two copies of the same binary mask**, drawn independently, give this expansion. The leading constant two comes from spending both singleton budgets. The extra logarithm and the constant one come from the entropy of a rare announcement.
 
-[ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the leading limit and the expansion in Lean. The unrestricted proof uses no interval search. A [further Lean proof](PARITY_EXACT_FLAGS.md) uses these estimates to show that the [pinned priority score](PARITY_PINNING.md) is **exactly** the unrestricted optimum throughout $31/64\le p<1/2$.
+[ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the leading limit and the expansion in Lean. The unrestricted proof uses no interval search. A [separate Lean proof](PARITY_EXACT_FLAGS.md) shows that the [pinned priority score](PARITY_PINNING.md) is **exactly** the unrestricted optimum throughout $3/10\le p<1/2$.
 
 ## One inverse and identical marks
 

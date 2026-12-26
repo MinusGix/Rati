@@ -42,6 +42,33 @@ theorem pinned_of_prices {n : Noise} {t : ℝ} (cap : 2 * t ≤ -log (1 - 0.356)
   obtain ⟨w,u,v,hu,hv,ok⟩ := cover x y s hi hj z rare
   exact w.exclude_adjusted n x y s z hu hv rare ok
 
+theorem Axis.frequent_below {n : Noise} {t : ℝ} (cap : 2 * t ≤ binEntropy n.p)
+    {I J S : Type} [Fintype I] [Fintype J]
+    {x : Axis I} {y : Axis J} {s : I × J → S} (cheap : Axis.cost n x y s < t) :
+    ∃ z, 0 < (Axis.table n x y).mass s z ∧ -log ((Axis.table n x y).mass s z) < 2*t := by
+  obtain ⟨U,V,_,_,μ,ν,f,le,mass,_⟩ := Axis.to_masks n x y s
+  have lt := le.trans_lt cheap
+  rw [objective,max_lt_iff,max_lt_iff] at lt
+  obtain ⟨e,h⟩ := common_label_of_le (law n μ ν).push_id f cap
+    (by simp only [Function.comp_id]; linarith only [lt.1.1,lt.1.2])
+  exact ⟨f e,by rw [← mass]; exact ⟨(law n μ ν).mass_pos f e,h⟩⟩
+
+/-- Any attainable upper bound within the AND budget is sharp exactly
+when the frequent-label table bound holds at this score. -/
+theorem optimum_eq_iff_table {n : Noise} {t : ℝ} (upper : optimum n ≤ t)
+    (cap : 2 * t ≤ binEntropy n.p) : optimum n = t ↔ PinnedTableBound n t := by
+  constructor
+  · intro eq I J _ _ x y s hi hj _
+    rw [← eq]
+    exact csInf_le (Padded.compact_scores n).bddBelow ((Padded.mem_scores n).mpr
+      ⟨I,J,inferInstance,inferInstance,x,y,s,hi,hj,rfl⟩)
+  · intro bound
+    refine le_antisymm upper ?_
+    obtain ⟨U,V,_,_,μ,ν,f,_,_,dec,eq⟩ := optimum_attained n
+    obtain ⟨I,J,_,_,x,y,s,hi,hj,le⟩ := Axis.reduce_model (law n μ ν).push_id dec
+    apply le_trans _ (le.trans_eq eq)
+    exact le_of_not_gt (fun lt => lt.not_ge (bound x y s hi hj (Axis.frequent_below cap lt)))
+
 namespace Priority.Pinned
 variable {n : Noise} {t : ℝ} (root : Pinned n t)
 include root
@@ -52,29 +79,13 @@ theorem upper : optimum n ≤ t := by
 
 theorem frequent {I J S : Type} [Fintype I] [Fintype J]
     {x : Axis I} {y : Axis J} {s : I × J → S} (cheap : Axis.cost n x y s < t) :
-    ∃ z, 0 < (Axis.table n x y).mass s z ∧ -log ((Axis.table n x y).mass s z) < 2*t := by
-  obtain ⟨U,V,_,_,μ,ν,f,le,mass,_⟩ := Axis.to_masks n x y s
-  have lt := le.trans_lt cheap
-  rw [objective,max_lt_iff,max_lt_iff] at lt
-  obtain ⟨e,h⟩ := common_label_of_le (law n μ ν).push_id f
-    (show 2*t ≤ binEntropy n.p by linarith only [root.1.2])
-    (by simp only [Function.comp_id]; linarith only [lt.1.1,lt.1.2])
-  exact ⟨f e,by rw [← mass]; exact ⟨(law n μ ν).mass_pos f e,h⟩⟩
+    ∃ z, 0 < (Axis.table n x y).mass s z ∧ -log ((Axis.table n x y).mass s z) < 2*t :=
+  Axis.frequent_below (by linarith only [root.1.2]) cheap
 
 /-- Exact gap between the unconditional priority result and its
 unrestricted counterpart, allowing arbitrary finite extensions. -/
-theorem optimum_eq_iff : optimum n = t ↔ PinnedTableBound n t := by
-  constructor
-  · intro eq I J _ _ x y s hi hj _
-    rw [← eq]
-    exact csInf_le (Padded.compact_scores n).bddBelow ((Padded.mem_scores n).mpr
-      ⟨I,J,inferInstance,inferInstance,x,y,s,hi,hj,rfl⟩)
-  · intro bound
-    refine le_antisymm root.upper ?_
-    obtain ⟨U,V,_,_,μ,ν,f,_,_,dec,eq⟩ := optimum_attained n
-    obtain ⟨I,J,_,_,x,y,s,hi,hj,le⟩ := Axis.reduce_model (law n μ ν).push_id dec
-    apply le_trans _ (le.trans_eq eq)
-    exact le_of_not_gt (fun lt => lt.not_ge (bound x y s hi hj (root.frequent lt)))
+theorem optimum_eq_iff : optimum n = t ↔ PinnedTableBound n t :=
+  optimum_eq_iff_table root.upper (by linarith only [root.1.2])
 
 end Priority.Pinned
 

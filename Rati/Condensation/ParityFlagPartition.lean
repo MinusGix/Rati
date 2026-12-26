@@ -78,7 +78,7 @@ private theorem assemble (u : I → Bool) (v : J → Bool)
 namespace Labeling
 variable (T : Labeling n I J S) [Finite S]
 
-theorem in_order (h : High n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
+theorem in_order (h : High n) (hx : Near n T.E.size) (hy : Near n T.E.swap.size)
     (sat : T.Saturated) (cheap : Axis.cost n T.x T.y T.s ≤ pinScore n) : InOrder n T.x T.y T.s := by
   have cols := T.swap.second_rows h hx (T.E.error_swap.trans sat.exact_union)
     (sat.paid.trans (mul_comm _ _)) (T.swap_given.trans sat.second)

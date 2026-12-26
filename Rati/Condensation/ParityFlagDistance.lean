@@ -64,7 +64,7 @@ private theorem test_bound {A : Type} [Fintype A] (p q f : A → ℝ)
 
 namespace RareEvent
 variable {n : Noise} (E : RareEvent n I J)
-    (h : High n) (hx : Close n E.size) (hy : Close n E.swap.size)
+    (h : VeryHigh n) (hx : Close n E.size) (hy : Close n E.swap.size)
 include h hx hy
 
 theorem product_tilt :

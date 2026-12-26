@@ -19,7 +19,8 @@ open Real Set
 open Priority
 variable {n : Noise} {α β x y t : ℝ}
 
-theorem High.first_small (h : High n) (root : Pinned n t) : firstMark n t ≤ 4 * scale n := by
+theorem VeryHigh.first_small (h : VeryHigh n) (root : Pinned n t) :
+    firstMark n t ≤ 4 * scale n := by
   have r := (scale_mem n).1
   have pos : 0 < 3/2 * scale n := by positivity
   have b := (entropy_bounds (x := 3/2*scale n) ⟨pos.le,by linarith [h.small]⟩).1
@@ -75,7 +76,7 @@ private theorem select (n : Noise) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
     refine ⟨a,ok,Or.inr ⟨_,hu,le_rfl,e,?_⟩⟩
     linarith only [(abs_le.mp (control a ok)).1,eq]
 
-theorem prices (h : High n) (root : Pinned n t) (hx : Close n x) (hy : Close n y) :
+theorem prices (h : VeryHigh n) (root : Pinned n t) (hx : Close n x) (hy : Close n y) :
     ∃ α β, Priced n α ∧ Priced n β ∧
       0 ≤ joint n.p (2*x) (2*y) - t + α * (Priority.left n.p (2*x) (2*y) - t) +
         β * (side n.p (2*x) - t) := by
@@ -88,7 +89,7 @@ theorem prices (h : High n) (root : Pinned n t) (hx : Close n x) (hy : Close n y
   exact ⟨α,β,a,b,root.weighted_lower (a.pos h).le (b.pos h).le (hx.mark h) (hy.mark h) l r⟩
 
 namespace Priced
-variable (a : Priced n α) (h : High n)
+variable (a : Priced n α) (h : VeryHigh n)
 include a h
 
 theorem charge (hx : Close n x) :

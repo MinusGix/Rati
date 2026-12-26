@@ -72,7 +72,7 @@ def checked_row(p):
     # Verify rounding of the optimum and both exact inverse marks.
     t0, q0, r0 = (Q(f"{z:.12f}") for z in (t, x, y))
     d = Q(1, 2 * 10**12)
-    radius = Q(1, 10**14)
+    radius = Q(1, 10**15)
     if max(abs(q-q0), abs(r-r0)) + radius >= d:
         raise ArithmeticError("Mark interval straddles a rounding boundary")
     a, b, _ = costs(p, q-radius, r-radius)
@@ -92,7 +92,7 @@ def check():
         raise ArithmeticError("Crossing outside the Lean bracket")
     print(f"Numerical crossing  {crossing:.15f}")
     print("p      first mark      second mark     priority minimum (nats)")
-    for text in (".16", ".17", ".175", ".18", ".20", ".25", ".40"):
+    for text in (".16", ".17", ".175", ".18", ".20", ".25", ".30", ".40", ".49"):
         checked_row(Q(text))
 
 

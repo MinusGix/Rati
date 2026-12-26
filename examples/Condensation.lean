@@ -431,25 +431,35 @@ example (n : Noise) :
       (n.p < star.p → ∀ z ∈ Masks.Local.attainable n, n.target < z) :=
   Masks.Local.minimum n
 
-/-- For the unrestricted value through 1/5 the two finite checks are explicit hypotheses.
-The first covers the low side and the second follows the moving pin. -/
-example (low : Masks.FourReportBound)
-    (high : ∀ n : Noise, star.p < n.p → n.p ≤ 1/5 →
-      Masks.PinnedTableBound n (pinScore n)) (n : Noise) (hi : n.p ≤ 1/5) :
+/-- One formula for all noise levels. Its only external input is the
+four-report inequality on the open middle interval. -/
+example (tables : ∀ n : Noise, 0.11 < n.p → n.p < 3 / 10 →
+    Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
     Masks.optimum n = pinScore n :=
-  (Masks.pinScore_sharp_iff (stop := 1/5) (by linarith [star.hp.2])).mpr ⟨low,high⟩ n hi
+  Masks.pinScore_formula_iff.mpr tables n
+
+/-- Equivalently, use the threshold check and both moving-pin runs.
+Binary masks always suffice to realize this value. -/
+example (low : Masks.FourReportBound)
+    (moving : ∀ n : Noise, star.p < n.p → n.p < 3 / 10 →
+      Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
+    ∃ (μ ν : Law Bool) (s : Masks.World Bool Bool → Bool × Bool),
+      Decodes Masks.obs (raw Masks.obs s) ∧
+      worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) = Masks.optimum n := by
+  rw [Masks.pinScore_all_iff.mpr ⟨low,moving⟩ n]
+  exact Masks.pinScore_binary n
 
 open Masks.Weak
 
 /-- The high-noise equality needs no table certificate. Even with hidden
 randomness and arbitrary finite masks, the optimal priority rule is exact. -/
-example (n : Noise) (high : 31 / 64 ≤ n.p) :
+example (n : Noise) (high : 3 / 10 ≤ n.p) :
     Masks.optimum n = pinScore n :=
   optimum_eq_pinScore n high
 
 /-- In any optimizer even a recoded shared label must have the same
 information with each report as the two reports have with one another. -/
-example {n : Noise} (high : 31 / 64 ≤ n.p)
+example {n : Noise} (high : 3 / 10 ≤ n.p)
     {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
     {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
@@ -461,7 +471,7 @@ example {n : Noise} (high : 31 / 64 ≤ n.p)
 
 /-- For a fixed pair of mask laws the entire test is for two events,
 one of each pinned probability, in either order. -/
-example {n : Noise} (high : 31 / 64 ≤ n.p)
+example {n : Noise} (high : 3 / 10 ≤ n.p)
     {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
     let q := firstMark n (pinScore n)
     let r := secondMark n (pinScore n)
@@ -470,7 +480,7 @@ example {n : Noise} (high : 31 / 64 ≤ n.p)
 
 /-- Different biased bits suffice. For identically distributed masks
 the smallest possible common alphabet has three values. -/
-example (n : Noise) (high : 31 / 64 ≤ n.p) :
+example (n : Noise) (high : 3 / 10 ≤ n.p) :
     (∃ μ ν : Law Bool, Attains n μ ν ∧ μ ≠ ν) ∧
     (∃ μ : Law (Option Bool), Attains n μ μ) ∧
     (∀ μ : Law Bool, ¬ Attains n μ μ) := by

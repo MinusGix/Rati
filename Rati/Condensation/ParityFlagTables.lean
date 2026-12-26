@@ -78,8 +78,8 @@ theorem AtPin.swap (e : AtPin n y x (s ∘ Prod.swap)) : AtPin n x y s := by
     ((Axis.swap n y x).H s).symm.trans e.entropy⟩
 
 theorem Labeling.atPin [Finite S] (T : Labeling n I J S)
-    (h : High n) (hx : Close n T.E.size) (hy : Close n T.E.swap.size)
-    (m : T.E.mass ≤ 2 * information n) (order : T.charged ≤ T.swap.charged)
+    (h : High n) (hx : Near n T.E.size) (hy : Near n T.E.swap.size)
+    (m : T.E.mass ≤ 1 / 12) (order : T.charged ≤ T.swap.charged)
     (cheap : Axis.cost n T.x T.y T.s ≤ pinScore n) : AtPin n T.x T.y T.s := by
   have e := T.saturated h hx hy m order cheap
   refine ⟨Or.inl (T.in_order h hx hy e cheap),e.first_pin,e.second_pin,?_⟩
@@ -88,8 +88,8 @@ theorem Labeling.atPin [Finite S] (T : Labeling n I J S)
 
 private theorem classify_finite [Finite S] (h : High n)
     (cheap : Axis.cost n x y s ≤ pinScore n) : AtPin n x y s := by
-  obtain ⟨z,m,hx,hy⟩ := RareEvent.locate_table n x y s h cheap
-  let T : Labeling n I J S := ⟨x,y,s,z,hx.pos,hy.pos⟩
+  obtain ⟨z,m,hx,hy⟩ := RareEvent.near_table n x y s h cheap
+  let T : Labeling n I J S := ⟨x,y,s,z,hx.pos h,hy.pos h⟩
   rcases le_total T.charged T.swap.charged with le|le
   · exact T.atPin h hx hy m le cheap
   · exact AtPin.swap (T.swap.atPin h hy hx (T.E.mass_swap.trans_le m) le

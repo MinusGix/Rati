@@ -49,26 +49,23 @@ private theorem survive_eq (i : I) :
   rw [chance_eq,survive,Local.mix_compl,Local.mix_compl]
   cases E.x.bit i <;> rfl
 
-private theorem survive_pos (h : High n) (hx : Close n E.size) (b : Bool) :
+private theorem survive_pos (hx : E.size < 1 / 2) (b : Bool) :
     0 < E.survive b := by
   have m (i j : Bool) (e : E.rate i + E.rate j = 2*E.size) :
       0 < Local.mix n.p (1-E.rate i) (1-E.rate j) := by
-    have x : 0 < 1-E.rate i := by linarith only [e,E.rate_pos j,hx.upper,h.small]
-    have y : 0 < 1-E.rate j := by linarith only [e,E.rate_pos i,hx.upper,h.small]
+    have x : 0 < 1-E.rate i := by linarith only [e,E.rate_pos j,hx]
+    have y : 0 < 1-E.rate j := by linarith only [e,E.rate_pos i,hx]
     exact add_pos (mul_pos (by linarith [n.small]) x) (mul_pos n.pos y)
   cases b
   · exact m false true E.rates
   · exact m true false (by rw [add_comm,E.rates])
 
-variable (h : High n) (hx : Close n E.size) (hy : Close n E.swap.size)
-include h hx hy
-
-theorem ideal_log :
+theorem ideal_log_of_small (hx : E.size < 1 / 2) (hy : E.swap.size < 1 / 2) :
     (∑ w, E.ideal.retained w * log (E.tilt w)) =
       Local.rect n.p (1-E.rate false) (1-E.rate true)
         (1-E.swap.rate false) (1-E.swap.rate true) := by
   have pos : 0 < 1-E.ideal.mass := by
-    linarith only [E.ideal_small,hx.upper,hy.upper,h.small]
+    linarith only [E.ideal_small,hx,hy]
   let f (i j : Bool) :=
     log (4 * cell n i j * (1-E.ideal.mass) / (E.swap.survive i * E.survive j))
   have eq (w : I × J) : log (E.tilt w) = f (E.x.bit w.1) (E.y.bit w.2) := by
@@ -79,20 +76,59 @@ theorem ideal_log :
   rw [E.ideal_integrate]
   have l := Local.rect_log n (a := 1-E.rate false) (b := 1-E.rate true)
     (c := 1-E.swap.rate false) (d := 1-E.swap.rate true)
-    (E.survive_pos h hx false) (E.survive_pos h hx true)
-    (E.swap.survive_pos h hy false) (E.swap.survive_pos h hy true) (E.ideal_mass.trans_gt pos)
+    (E.survive_pos hx false) (E.survive_pos hx true)
+    (E.swap.survive_pos hy false) (E.swap.survive_pos hy true) (E.ideal_mass.trans_gt pos)
   rw [E.ideal_mass] at l
   exact l
+
+/-- Exact joint cost on the silent rectangle. Here the values of the
+likelihood ratio on removed cells do not matter. -/
+theorem ideal_contribution :
+    contribution E.ideal.retained = ∑ w, E.ideal.retained w * log (E.tilt w) := by
+  apply Finset.sum_congr rfl
+  intro w _
+  rcases E.majority_binary w.1 with a | a <;> rcases E.swap.majority_binary w.2 with b | b
+  · have d : E.ideal.d w = 0 := by change E.union w = 0; simp [union,a,b]
+    rw [reference,retained_row,retained_col,retained_total,← E.ideal_swap,
+      ideal_miss,ideal_miss,a,b,sub_zero,one_mul,one_mul]
+    rw [retained,d,sub_zero,mul_one]
+    congr 2
+    change E.P w / (E.x.marginal.p w.1 * (1-E.chance w.1) *
+      (E.y.marginal.p w.2 * (1-E.swap.chance w.2)) / (1-E.ideal.mass)) = _
+    have l := (E.x.marginal.pos w.1).ne'
+    have r := (E.y.marginal.pos w.2).ne'
+    rw [P_eq,tilt,div_div_eq_mul_div,show E.x.marginal.p w.1 * (1-E.chance w.1) *
+        (E.y.marginal.p w.2 * (1-E.swap.chance w.2)) =
+      (E.x.marginal.p w.1 * E.y.marginal.p w.2) *
+        ((1-E.chance w.1) * (1-E.swap.chance w.2)) by ring,
+      mul_assoc (_ * E.y.marginal.p _),mul_div_mul_left _ _ (mul_ne_zero l r)]
+  all_goals
+    have d : E.ideal.d w = 1 := by change E.union w = 1; simp [union,a,b]
+    simp [retained,d]
+
+theorem ideal_joint (hx : E.size < 1 / 2) (hy : E.swap.size < 1 / 2) :
+    Priority.joint n.p (2 * E.size) (2 * E.swap.size) ≤ contribution E.ideal.retained := by
+  rw [ideal_contribution,E.ideal_log_of_small hx hy]
+  have s := Local.rect_minimum n (E.rate_pos false) (E.rate_pos true)
+    (by rw [rates]; linarith only [hx]) (E.swap.rate_pos false) (E.swap.rate_pos true)
+    (by rw [rates]; linarith only [hy])
+  rwa [E.rates,E.swap.rates] at s
+
+variable (h : VeryHigh n) (hx : Close n E.size) (hy : Close n E.swap.size)
+include h hx hy
+
+theorem ideal_log :
+    (∑ w, E.ideal.retained w * log (E.tilt w)) =
+      Local.rect n.p (1-E.rate false) (1-E.rate true)
+        (1-E.swap.rate false) (1-E.swap.rate true) :=
+  E.ideal_log_of_small (by linarith only [hx.upper,h.small]) (by linarith only [hy.upper,h.small])
 
 theorem rectangle_lower (small : E.mass ≤ 2 * information n) :
     Priority.joint n.p (2*E.size) (2*E.swap.size) + E.error/32 ≤ contribution E.retained := by
   have t := E.tilt_lower h hx hy small
-  rw [E.ideal_log h hx hy] at t
-  have s := Local.rect_minimum n (E.rate_pos false) (E.rate_pos true)
-    (by rw [rates]; exact (hx.mark h).2.le) (E.swap.rate_pos false) (E.swap.rate_pos true)
-    (by rw [rates]; exact (hy.mark h).2.le)
-  rw [E.rates,E.swap.rates] at s
-  exact (add_le_add_left s _).trans t
+  rw [← E.ideal_contribution] at t
+  exact (add_le_add_left (E.ideal_joint (by linarith only [hx.upper,h.small])
+    (by linarith only [hy.upper,h.small])) _).trans t
 
 end RareEvent
 end Rati.Condensation.NoisyParity.Masks.Weak

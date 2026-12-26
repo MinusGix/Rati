@@ -68,7 +68,7 @@ theorem chance_le (i : I) : E.chance i ≤ 2 * E.swap.size := E.cond_upper i
 theorem chance_nonneg (i : I) : 0 ≤ E.chance i :=
   mean_nonneg _ (fun j => (E.swap.majority_mem j).1)
 
-theorem chance_upper (h : High n) (hy : Close n E.swap.size) (i : I) :
+theorem chance_upper (h : VeryHigh n) (hy : Close n E.swap.size) (i : I) :
     E.chance i ≤ 1/2048 := by
   linarith only [E.chance_le i,hy.upper,h.small]
 
@@ -94,14 +94,18 @@ theorem chance_eq (i : I) :
   rw [← Local.chance_sum]
   simp only [chance,ProbDist.expect,cond_eq,majority_eq,mul_ite,mul_one,mul_zero,ratio]
 
-theorem flag_singleton (h : High n) (hy : Close n E.swap.size) :
+theorem chance_entropy (hy : E.swap.size ≤ 1 / 2) :
     side n.p (2 * E.swap.size) ≤ E.x.marginal.p.expect (fun i => binEntropy (E.chance i)) := by
   have step := Local.single_floor n (E.swap.rate_pos false) (E.swap.rate_pos true)
-    (by rw [E.swap.rates]; linarith only [hy.upper,h.small])
+    (by rw [E.swap.rates]; linarith only [hy])
   rw [E.swap.rates] at step
   simp only [chance_eq]
   rw [fair_mean E.x (fun b => binEntropy (Local.chance n E.y E.swap.marked b))]
   exact step
+
+theorem flag_singleton (h : VeryHigh n) (hy : Close n E.swap.size) :
+    side n.p (2 * E.swap.size) ≤ E.x.marginal.p.expect (fun i => binEntropy (E.chance i)) :=
+  E.chance_entropy (by linarith only [hy.upper,h.small])
 
 end RareEvent
 end Rati.Condensation.NoisyParity.Masks.Weak
