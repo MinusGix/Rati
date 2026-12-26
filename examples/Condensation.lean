@@ -482,6 +482,26 @@ example : Real.binEntropy star.p / 2 ∈ Set.Icc (0.2189670492 : ℝ) 0.21896704
     star.p ∈ Set.Icc (0.1589556824 : ℝ) 0.1589556836 :=
   Trial.peak_short
 
+/-- From a single set of four costs recover the peak and both marks
+locally. R measures the original costs in nats, before the update. -/
+example (n : Noise) (x y : ℝ) (h : Sweep.InBox (n.p, x, y)) :
+    let R := peakSpread n x y
+    dist (n.p, x, y) (star.p, star.q, star.r) ≤ 10/9 * R ∧
+    dist (Sweep.step (n.p, x, y)) (star.p, star.q, star.r) ≤ R/9 :=
+  Sweep.spread_bound n x y h
+
+/-- Sixteen exact updates suffice for an error of at most 5·10⁻¹⁹. -/
+example : dist (Sweep.trial 16) (star.p, star.q, star.r) ≤ 0.0000000000000000005 :=
+  (Sweep.trial_error 16).trans (by norm_num)
+
+/-- The executable version rounds at each step. Its output and
+the error against the real crossing are both kernel-checked. -/
+example : Sweep.Decimal.run 16 =
+    (0.15895568287411615723, 0.12673699299473831725, 0.14718598574409702332) ∧
+    dist (Sweep.Decimal.realPoint (Sweep.Decimal.run 16)) (star.p, star.q, star.r) <
+      0.0000000000000000009 :=
+  ⟨Sweep.Decimal.run_sixteen,Sweep.Decimal.accuracy le_rfl⟩
+
 /-- Any trial with all three costs below the gate certifies that
 independent masks can help. The converse holds globally as well. -/
 example (n : Noise) :

@@ -37,6 +37,7 @@ import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples
 import Rati.Condensation.ParityPeakCertificate
+import Rati.Condensation.ParitySweepDecimal
 import Rati.Condensation.ParityPinningPrices
 import Rati.Condensation.ParityCells
 import Rati.Condensation.ParityInterpolation

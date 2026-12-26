@@ -8,7 +8,7 @@ This criterion is necessary and sufficient for priority optimality from the [fir
 
 **Lean proves the unrestricted minimum for every $0<p<1/2$.** [ParitySolution](../Rati/Condensation/ParitySolution.lean) covers all finite independent mask laws, all decodable private and shared records and all finite extensions. The [proof guide](PARITY_SOLUTION.md) explains how checking two flag probabilities gives the [entire classification](PARITY_EQUALITY.md), including both types of optimizer at the crossing. A [single trial](#two-bounds-from-one-trial) now gives both a lower and an upper bound on the minimum without solving for the exact marks.
 
-The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\star)\approx0.218967049483$ nats. Both marks decrease continuously to zero on the priority branch. Each mark can therefore be inverted to find exactly when a fixed mask can supply it.
+The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\star)\approx0.218967049483$ nats. [Iterating a fixed matrix correction](PARITY_PEAK.md#one-evaluation-per-decimal-place) finds that crossing and both marks together. Starting at $(0.16,1/8,1/7)$, each exact step reduces the maximum error at least tenfold. Both marks decrease continuously to zero on the priority branch. Each mark can therefore be inverted to find exactly when a fixed mask can supply it.
 
 Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Even two identically distributed binary masks achieve the same expansion.
 

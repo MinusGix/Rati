@@ -47,24 +47,72 @@ Thus $p\pm R$ works without knowing $p_\star$. The exact multiplier is about $0.
 
 For a quick calculation, take $(p,x,y)=(0.158955683,0.126736993,0.147185986)$. All four costs lie in $[0.2189670492,0.2189670498]$. The peak lies there too. The width gives $0.1589556824\le p_\star\le0.1589556836$.
 
-A longer trial gives the following [Lean certificates](../Rati/Condensation/ParityPeakCertificate.lean).
+### One evaluation per decimal place
 
-| Quantity | Trial or midpoint | Certified absolute error |
+Start with the [original improvement](PARITY_MASKS.md) at $z_0=(0.16,1/8,1/7)^\top$. Write a trial as a column $z=(p,x,y)^\top$. Evaluate the same four costs once, then update all three coordinates together.
+
+$$
+\boxed{T(z)=z+\frac{1}{20}
+\begin{pmatrix}
+  1&1&8\\
+ -16&1&5\\
+ -2&-18&6
+\end{pmatrix}
+\begin{pmatrix}
+ B-a\\
+ A-a\\
+ J-a
+\end{pmatrix}}.
+$$
+
+The order matters. $B$ is the cost controlled by the **first** mark alone. $A$ also depends on the second mark. All entries use the original trial.
+
+Let $z_\star=(p_\star,q_\star,r_\star)^\top$. Use the maximum absolute error across the three coordinates. On the box
+
+$$
+[0.157,0.161]\times[0.125,0.129]\times[0.142,0.149],
+$$
+
+[Lean proves](../Rati/Condensation/ParitySweepStep.lean) that $T$ stays inside and contracts every pair of points by at least a factor of ten. At the crossing the correction vanishes. Hence
+
+$$
+\|T^k(z_0)-z_\star\|_\infty \le \frac{10^{-k}}{200}.
+$$
+
+Sixteen exact steps suffice for an absolute error of $5\cdot10^{-19}$. A first step anywhere in the larger box $[0.153,0.164]\times[0.121,0.132]\times[0.142,0.153]$ reduces the error at least fivefold and enters the smaller box.
+
+**A stopping rule.** In the smaller box the original spread $R$ already gives two certificates.
+
+$$
+\|z-z_\star\|_\infty \le \frac{10R}{9},
+\qquad
+\|T(z)-z_\star\|_\infty \le \frac{R}{9}.
+$$
+
+Indeed each correction is a difference of weighted sums of the four costs with the same total weight, at most one. Thus $\|T(z)-z\|_\infty\le R$. Sum the geometric series for the remaining steps. In the wider box the corresponding bounds are $5R/4$ and $R/4$. The restriction is important for the marks. At $(0.119,0.287,0.5)$ the second mark misses by **more than twice** the spread, as verified by `Sweep.outside_box`.
+
+**How the matrix was checked.** Its entries approximate the negative inverse of the derivative of the three discrepancies. To verify it, [bound each entropy secant](../Rati/Condensation/ParitySweepBounds.lean) between its endpoint slopes. Expand products with $xy-uv=x(y-v)+v(x-u)$. This gives [exact linear expressions](../Rati/Condensation/ParitySweepCosts.lean) for changes in the costs, with coefficients enclosed by rational intervals. Substitute $J=\log 2-2a+A+B-H_3$ before collecting terms. Each row of the resulting update has sum of absolute coefficients at most $1/10$ on the smaller box. The proof only needs these inequalities.
+
+**Rounded steps.** [ParitySweep](../Rati/Condensation/ParitySweep.lean) proves the real limit, both stopping rules and a perturbation bound. If each step has maximum error at most $\delta\le 0.001$, rounding contributes at most $10\delta/9$ to the error starting inside the smaller box. Given $z$ in the smaller box, a single rounded step $w$ with $\|w-T(z)\|_\infty\le\delta$ gives the sharper test $\|w-z_\star\|_\infty\le(\|w-z\|_\infty+10\delta)/9$.
+
+[ParitySweepDecimal](../Rati/Condensation/ParitySweepDecimal.lean) implements the iteration over rationals. It takes midpoints of entropy enclosures and rounds the coordinates to 20 decimal places after each step. The kernel checks all 16 steps and that the rounded calculation stays fixed thereafter. To certify the distance to the **real** answer, `Sweep.Decimal.precise` separately encloses all four costs at that one point.
+
+| Quantity | Computed value or midpoint | Certified absolute error |
 |---|---:|---:|
-| Noise $p_\star$ | $0.15895568287411615723$ | $10^{-18}$ |
-| First mark $q_\star$ | $0.12673699299473831725$ | $10^{-18}$ |
-| Second mark $r_\star$ | $0.14718598574409702332$ | $10^{-18}$ |
-| Peak $V_\star$ in nats | $0.21896704948339120365$ | $5\cdot10^{-19}$ |
+| Noise $p_\star$ | $0.15895568287411615723$ | $9\cdot10^{-19}$ |
+| First mark $q_\star$ | $0.12673699299473831725$ | $9\cdot10^{-19}$ |
+| Second mark $r_\star$ | $0.14718598574409702332$ | $9\cdot10^{-19}$ |
+| Peak $V_\star$ in nats | $0.21896704948339120365$ | $4\cdot10^{-19}$ |
 
-Theorems `Trial.peak_short` and `Trial.peak_precise` use just the four costs. To enclose the exact marks, `Trial.peak_marks_precise` checks the two singleton costs at two more corners. Use the highest possible noise with the lower marks and the lowest possible noise with the upper marks. Monotonicity in the noise then gives the required comparisons at the unknown crossing. The digits in the trial are proposals. The rational logarithm bounds and the comparisons are checked by the kernel.
+The four-cost interval is $[0.21896704948339120325,0.21896704948339120405]$. Its width is $8\cdot10^{-19}$, so the simultaneous stopping rule gives the three error bars. [ParityPeakCertificate](../Rati/Condensation/ParityPeakCertificate.lean) also gives an independent check using the two singleton costs at opposite corners.
 
 ```sh
-lake build Rati.Condensation.ParityPeakCertificate examples.CondensationAudit
+lake build Rati.Condensation.ParitySweepDecimal examples.CondensationAudit
 python3 -B examples/parity_peak.py
 python3 -B examples/parity_peak.py 0.16 1/8 1/7
 ```
 
-The [Python example](../examples/parity_peak.py) finds the two trials and independently checks the intervals by summing the full report tables with rational logarithm bounds. With three arguments it checks a trial of your choice.
+The [Python example](../examples/parity_peak.py) uses decimal arithmetic to propose the triple. It verifies the bounds independently by summing the full report tables with rational logarithm bounds. With three arguments it checks the supplied trial. Inside either box it also prints the bounds for both marks before and after one update.
 
 ### Why the bounds hold
 
