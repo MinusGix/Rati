@@ -10,7 +10,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 
 | Flip probability | What Lean proves |
 |---|---|
-| $0<p<1/2$ with $h(p)\le(\log 2)/2$, including $p\le0.11$ | For **every** pair of finite independent masks, the [exact minimum](#why-the-old-minimum-survives-at-low-noise) is $h(p)/2$ |
+| $0<p\le0.115$ | For **every** pair of finite independent masks, the [exact minimum](#a-sharp-bound-per-exceptional-outcome) is $h(p)/2$ |
 | $0<p<1/2$ | Some [three-label priority rule](../Rati/Condensation/ParityPriorityBound.lean) improves the minimum exactly when $p>p_\star$ |
 | $0<p<1/2$ | [Arbitrary local flag tests](PARITY_PINNING.md#which-bit-should-the-readers-flag) cannot improve on priority at a pin or beat AND below the crossing |
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
@@ -102,6 +102,31 @@ $$
 
 The middle bound uses $h(2/9)\ge3L/4$ and $h(1/3)\ge7L/8$. This would force $a+b=H(S)-G\ge h(p)$. Hence $G<I/2$ and the joint excess exceeds $I/2\ge h(p)/2$. No model can improve on AND.
 
+## A sharp bound per exceptional outcome
+
+The preceding argument prices an exception at $2I/(1-p)$. For any chosen label $z$ let $m=\Pr(S\ne z)$. The **best possible constant** for the full class of finite independent masks and extensions is
+
+$$
+\boxed{\quad G\le K(p)m,\qquad
+K(p)=\max\left\{2I,\frac{h((1-p)/2)-h(p)}{(1-p)/2}\right\}.\quad}
+$$
+
+Fix the two masks and the seed. On this square write $m_f$ for the exceptional probability. If $m_f\ge1/2$, the report information $I$ suffices. If both agreements give $z$, the gain is nonpositive. In the remaining case the exceptional set contains one agreement and nothing else. Adding even one disagreement would bring its mass to $1/2$. So the entropy is $h((1-p)/2)$ and the two changed edges cost $h(p)$ together. Average using `gain_le`. The two coefficients are attained by transmitting one bit and announcing a single agreement, respectively. See [ParityGainRate](../Rati/Condensation/ParityGainRate.lean), `gain_rate` and `square_rate_iff`.
+
+This extends the unrestricted converse to **$p\le0.115$**, including ties. Here is how the bound enters. For $0.11\le p\le0.30$ write $H=h(p)$ and $T=2V$ for twice the [pinned score](PARITY_PINNING.md). A candidate costing at most $V$ and having a [frequent label](PARITY_EQUALITY.md#why-the-gate-is-forced) must satisfy
+
+$$
+I-T/2\le G\le (1.46-2H)m,\qquad
+h(m)\le H(S)\le T+(1.46-2H)m.
+$$
+
+For the price estimate, $h((1-p)/2)\le L-p^2/2$ by the quadratic information bound. Also $L\le0.73(1-p)+pH+p^2/2$. To see this, bound $H$ below by $0.13+1.96p$ up to $0.14$ and by $0.224+1.28p$ thereafter. Concavity verifies each line at its endpoints. Complete a square on each interval.
+
+* Throughout this range, $T\le\min(H,0.438)$ by the [peak theorem](PARITY_PEAK.md). Frequency gives $m\le0.356$. The second inequality forces $m<0.31$, since $h(m)>0.438+0.584m$ on $[0.31,0.356]$.
+* Through $p=0.115$, $T\le H\le0.357$. The first inequality forces $m\ge0.211$. But $h(m)>0.357+0.746m$ throughout $[0.211,0.356]$, contradicting the second inequality.
+
+[ParityGainWindow](../Rati/Condensation/ParityGainWindow.lean) verifies the endpoint estimates using rational logarithm bounds. The [classification](../Rati/Condensation/ParityFlagReduction.lean) now follows from `TiesOnFour.of_small` because every remaining optimizer has [the agreement gate form](PARITY_EQUALITY.md#why-the-gate-is-forced). The cutoff $0.115$ belongs to the estimate. The actual change of optimizer occurs at $p_\star$.
+
 ## A converse that accounts for mask information
 
 Allow an arbitrary finite extension preserving the full report law. Let $W$ be the worst excess of **any** exactly decodable model, with shared label $S$. Measure what each reader learns about $S$ from its mask beyond its own parity by
@@ -158,7 +183,7 @@ Equality would require either $H(S)=0$, giving $W\ge I$, or $H(S)\ge L$, giving 
 
 **A minimum over all mask laws.** For each fixed $p$, [`optimum_attained` and `optimum_bounds`](../Rati/Condensation/ParityMaskMinimum.lean) show that a pair of masks with at most three values each realizes the best possible score and that it strictly exceeds $hI/(h+2I)$. The [compactness argument](PARITY_THRESHOLD.md#why-the-optimum-is-attained) rules out even a sequence of models approaching that bound.
 
-**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.11<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
+**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.115<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
 
 ## Reproducing the comparison
 

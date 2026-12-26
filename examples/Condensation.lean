@@ -431,12 +431,21 @@ example (n : Noise) :
       (n.p < star.p → ∀ z ∈ Masks.Local.attainable n, n.target < z) :=
   Masks.Local.minimum n
 
+/-- The exact price per unit probability of disagreeing with a fixed label.
+The two necessary tests are a bit and a single agreeing pair. -/
+example (n : Noise) (k : ℝ) :
+    (∀ f : Bool × Bool → Bool, Masks.gain (Masks.square n) f Prod.fst Prod.snd ≤
+      k * (1 - (Masks.square n).mass f false)) ↔
+    2 * (Real.log 2 - Real.binEntropy n.p) ≤ k ∧
+      Real.binEntropy ((1 - n.p) / 2) - Real.binEntropy n.p ≤ k * ((1 - n.p) / 2) :=
+  Masks.square_rate_iff n k
+
 /-- One formula for all noise levels. Its only external input is the
 four-report inequality on the open middle interval. -/
-example (tables : ∀ n : Noise, 0.11 < n.p → n.p < 3 / 10 →
+example (tables : ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 →
     Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
     Masks.optimum n = pinScore n :=
-  Masks.pinScore_formula_iff.mpr tables n
+  Masks.pinScore_window_iff.mpr tables n
 
 /-- Equivalently, use the threshold check and both moving-pin runs.
 Binary masks always suffice to realize this value. -/
@@ -458,10 +467,10 @@ example : (∀ n : Noise, Masks.FullSolution n) ↔ Masks.MiddleFlags :=
   Masks.allSolutions_iff
 
 /-- No table test on either tail, including the endpoints. -/
-example (n : Noise) (tail : n.p ≤ 0.11 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
+example (n : Noise) (tail : n.p ≤ 0.115 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
   apply Masks.TiesOnFour.solution
   rcases tail with lo|hi
-  · exact Masks.TiesOnFour.of_low (Masks.low_of_le lo)
+  · exact Masks.TiesOnFour.of_small lo
   exact Masks.TiesOnFour.of_high hi
 
 /-- With the middle table check, every pair of laws works through

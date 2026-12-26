@@ -6,7 +6,7 @@ $$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
 
 This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
 
-**The formula gives the unrestricted minimum for every $0<p<1/2$.** This is a computer-assisted result over all finite independent mask laws, all decodable private and shared records and all finite extensions. Lean proves the upper bound everywhere and the converse for $p\le0.11$ and [for $p\ge0.30$](PARITY_EXACT_FLAGS.md). The [remaining open interval in the Lean proof](#the-unrestricted-converse) is covered by a separate integer interval checker. Neither endpoint is a change of optimizer. The same three runs with strict separation also [classify every optimizer](PARITY_EQUALITY.md), including both types at the crossing.
+**The formula gives the unrestricted minimum for every $0<p<1/2$.** This is a computer-assisted result over all finite independent mask laws, all decodable private and shared records and all finite extensions. Lean proves the upper bound everywhere and the converse [for $p\le0.115$](PARITY_MASKS.md#a-sharp-bound-per-exceptional-outcome) and [for $p\ge0.30$](PARITY_EXACT_FLAGS.md). The [remaining open interval in the Lean proof](#the-unrestricted-converse) is covered by a separate integer interval checker. Neither endpoint is a change of optimizer. The same three runs with strict separation also [classify every optimizer](PARITY_EQUALITY.md), including both types at the crossing.
 
 The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\star)\approx0.218967049483$ nats. Both marks decrease continuously to zero on the priority branch. Each mark can therefore be inverted to find exactly when a fixed mask can supply it.
 
@@ -169,14 +169,14 @@ The [previously certified root](PARITY_THRESHOLD.md#the-priority-threshold-in-le
 
 ## The unrestricted converse
 
-[ParityPinFormula](../Rati/Condensation/ParityPinFormula.lean) separates the analytic results from the interval check. The theorem `pinScore_binary` realizes $V(p)$ with two independent binary masks for **every** $p$. Use AND below $p_\star$ and the pinned rule from the crossing onward. The unrestricted lower bound is proved in Lean when $h(p)\le(\log 2)/2$ (in particular $p\le0.11$) and when $3/10\le p<1/2$. The [low-noise classification](PARITY_EQUALITY.md#why-the-gate-is-forced) and the [high-noise classification](PARITY_EXACT_FLAGS.md) also hold directly in Lean.
+[ParityPinFormula](../Rati/Condensation/ParityPinFormula.lean) separates the analytic results from the interval check. The theorem `pinScore_binary` realizes $V(p)$ with two independent binary masks for **every** $p$. Use AND below $p_\star$ and the pinned rule from the crossing onward. The unrestricted lower bound is proved in Lean [when $p\le0.115$](PARITY_MASKS.md#a-sharp-bound-per-exceptional-outcome) and when $3/10\le p<1/2$. The [low-noise classification](PARITY_EQUALITY.md#why-the-gate-is-forced) and the [high-noise classification](PARITY_EXACT_FLAGS.md) also hold directly in Lean.
 
-The single remaining condition is a finite table inequality. Write $\mathcal T(p,t)$ for `PinnedTableBound`. For every deterministic label table with at most four reports on each side and at most sixteen labels, if one label has positive mass and surprise below $2t$, require $\max(A,B,J)\ge t$. Lean proves the following equivalence in `pinScore_formula_iff`.
+The single remaining condition is a finite table inequality. Write $\mathcal T(p,t)$ for `PinnedTableBound`. For every deterministic label table with at most four reports on each side and at most sixteen labels, if one label has positive mass and surprise below $2t$, require $\max(A,B,J)\ge t$. Lean proves the following equivalence in [`pinScore_window_iff`](../Rati/Condensation/ParityFlagReduction.lean).
 
 $$
 \boxed{\quad
 (\forall p\in(0,1/2),\ \operatorname{optimum}(p)=V(p))
-\iff (\forall p\in(0.11,0.30),\ \mathcal T(p,V(p))).\quad}
+\iff (\forall p\in(0.115,0.30),\ \mathcal T(p,V(p))).\quad}
 $$
 
 Indeed the [four-report reduction](PARITY_THRESHOLD.md#why-four-reports-per-reader-suffice) applies to any cheaper model. The two singleton costs sum to less than $2t\le h(p)$, so [concentration](../Rati/Condensation/ParityConcentration.lean) supplies the required frequent label. Conversely every table can be realized with independent private masks at no higher cost. [ParityPinnedMinimum](../Rati/Condensation/ParityPinnedMinimum.lean) proves both directions of this reduction.

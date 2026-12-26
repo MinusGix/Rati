@@ -10,7 +10,7 @@ There are **two ways to be optimal**. Only at the threshold $p_\star\approx0.158
 | $p=p_\star$ | Either the agreement gate or the ordered flags | 2 or 3 | All pairs for the gate, the event test below for the flags |
 | $p_\star<p<1/2$ | Ordered flags | 3 | Exactly the pairs passing the event test |
 
-**Verification.** This is a computer-assisted classification. Lean proves it directly when $h(p)\le(\log 2)/2$ (in particular $p\le0.11$) and [when $p\ge0.30$](PARITY_EXACT_FLAGS.md). For $0.11<p<0.30$, a [separate interval search](#what-the-checker-must-distinguish) supplies a statement about small tables. [ParityEquality](../Rati/Condensation/ParityEquality.lean) proves that the value and classification together are **equivalent** to that statement. No checker output is imported into Lean.
+**Verification.** This is a computer-assisted classification. Lean proves it directly [when $p\le0.115$](PARITY_MASKS.md#a-sharp-bound-per-exceptional-outcome) and [when $p\ge0.30$](PARITY_EXACT_FLAGS.md). For $0.115<p<0.30$, a [separate interval search](#what-the-checker-must-distinguish) supplies a statement about small tables. [ParityEquality](../Rati/Condensation/ParityEquality.lean) proves that the value and classification together are **equivalent** to that statement. No checker output is imported into Lean.
 
 ## Reading the two solutions
 
@@ -97,11 +97,11 @@ Apply this reasoning in the other orientation to recover the columns. [ParityFla
 
 [FlagsOnFour](../Rati/Condensation/ParityFlagReduction.lean) asks about deterministic tables with at most four reports on each side, at most sixteen labels and a frequent label. The report marginals have a fair bit each, and the two bits have flip probability $p$. Given the bits, sample each report independently from its own conditional law. For every such table costing at most $V$, require just **the pattern of a local priority partition in one order or the other**. The Boolean tests on rows and columns are arbitrary. Lean derives the bit choice, rates and noise restriction.
 
-[ParityEquality](../Rati/Condensation/ParityEquality.lean) proves `fullSolution_iff` for each noise level. The reverse direction samples the table with two private masks, preserving its label law at no greater cost. A gate is never frequent in its optimal range. Restricting the resulting local flags to one preimage per report gives the required pattern. The theorem `allSolutions_iff` limits the test to the open interval $0.11<p<0.30$, recorded as `MiddleFlags`.
+[ParityEquality](../Rati/Condensation/ParityEquality.lean) proves `fullSolution_iff` for each noise level. The reverse direction samples the table with two private masks, preserving its label law at no greater cost. A gate is never frequent in its optimal range. Restricting the resulting local flags to one preimage per report gives the required pattern. The theorem `allSolutions_iff` limits the test to the open interval $0.115<p<0.30$, recorded as `MiddleFlags`.
 
 ### Strict interval certificates
 
-Use [all three checker modes](PARITY_PINNING.md#reproduction). Lean proves $2V<-\log(1-0.356)$ everywhere from the [unique peak](PARITY_PEAK.md), in `pinScore_cap`. Thus even the closed surprise test forces the mass outside the frequent label to be less than $0.356$. A constant label also fails since $I>V$.
+Use [all three checker modes](PARITY_PINNING.md#reproduction). Lean proves $2V<-\log(1-0.356)$ everywhere from the [unique peak](PARITY_PEAK.md), in `pinScore_cap`. Thus even the closed surprise test forces the mass outside the frequent label to be less than $0.356$. In the middle interval [the sharp gain estimate](PARITY_MASKS.md#a-sharp-bound-per-exceptional-outcome) improves this to $m<0.31$ for a candidate costing at most $V$. The checker uses the wider bound. A constant label also fails since $I>V$.
 
 1. Outside the local boxes, `separated` in [parity_threshold.cpp](../examples/parity_threshold.cpp) requires a **strictly positive** price sum at every corner, with the same prices throughout the box. A cheap frequent table would have all four margins nonpositive.
 2. Inside a local box, fix the two group weights and $p$. Use the same prices for all four extreme choices of the two spare shares. The ideal core has nonnegative margin by [the pinning calculation](PARITY_PINNING.md#handling-an-exact-tie-at-every-noise-level). Every nonideal extreme has strictly positive margin for all the price choices.

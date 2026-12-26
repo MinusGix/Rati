@@ -88,7 +88,7 @@ theorem common_label (push : ρ.Push (law n μ ν) proj) (s : E → S)
     ∃ e, -log (ρ.mass s (s e)) < binEntropy n.p :=
   common_label_of_le push s le_rfl small
 
-private theorem price_away (α : Law F) (f : F → S) (z : S) (k : ℝ) [DecidableEq S] :
+theorem price_away (α : Law F) (f : F → S) (z : S) (k : ℝ) [DecidableEq S] :
     α.p.expect ((fun a => if a = z then 0 else k) ∘ f) = k * (1 - α.mass f z) := by
   rw [← α.p.sum_eq_one, Law.mass, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl

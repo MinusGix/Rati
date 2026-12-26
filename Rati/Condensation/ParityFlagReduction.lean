@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFlagLift
-import Rati.Condensation.ParityFrequentTie
+import Rati.Condensation.ParityGainWindow
 
 /-!
 # Four reports suffice even for a tie
@@ -37,6 +37,12 @@ theorem of_low (low : binEntropy n.p ≤ log 2 / 2) : TiesOnFour n := by
   obtain ⟨U,V,_,_,μ,ν,t,le,mass,_⟩ := Axis.to_masks n x y s
   exact (no_frequent_low (law n μ ν).push_id low (le.trans cheap)
     (freq.same (Law.SameLaw.symm mass))).elim
+
+/-- The sharp rate on a square extends the low-noise converse
+and all its equality cases past the half-bit budget. -/
+theorem of_small (low : n.p ≤ 0.115) : TiesOnFour n := by
+  rintro I J _ _ x y s _ _ cheap ⟨z,pos,freq⟩
+  exact (low.not_gt (GainWindow.table (by linarith) cheap pos freq).2).elim
 
 theorem of_high (high : 3 / 10 ≤ n.p) : TiesOnFour n := by
   intro I J _ _ x y s _ _ cheap _
@@ -139,12 +145,24 @@ theorem tiesOnFour_iff : TiesOnFour n ↔ FlagsOnFour n := by
   obtain ⟨hi,ord⟩ := r.pinned ((Axis.cost_swap n y x s).trans_le cheap)
   exact ⟨hi,Or.inr ord⟩
 
+/-- Value alone needs only non-strict comparisons on the shorter window. -/
+theorem pinScore_window_iff :
+    (∀ n : Noise, optimum n = pinScore n) ↔
+    ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 → PinnedTableBound n (pinScore n) := by
+  refine ⟨fun all n _ _ => (pinScore_table_iff n).mp (all n),?_⟩
+  intro cover n
+  rcases le_or_gt n.p 0.115 with lo|a
+  · exact TiesOnFour.value (TiesOnFour.of_small lo)
+  rcases lt_or_ge n.p (3 / 10) with b|hi
+  · exact (pinScore_table_iff n).mpr (cover n a b)
+  exact TiesOnFour.value (TiesOnFour.of_high hi)
+
 /-- The sole external condition for all the equality cases. -/
-def MiddleFlags := ∀ n : Noise, 0.11 < n.p → n.p < 3 / 10 → FlagsOnFour n
+def MiddleFlags := ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 → FlagsOnFour n
 
 theorem MiddleFlags.all (check : MiddleFlags) (n : Noise) : TiesOnFour n := by
-  rcases le_or_gt n.p 0.11 with lo|a
-  · exact TiesOnFour.of_low (low_of_le lo)
+  rcases le_or_gt n.p 0.115 with lo|a
+  · exact TiesOnFour.of_small lo
   rcases lt_or_ge n.p (3 / 10) with b|hi
   · exact tiesOnFour_iff.mpr (check n a b)
   exact TiesOnFour.of_high hi
