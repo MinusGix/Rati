@@ -10,7 +10,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 
 | Flip probability | What Lean proves |
 |---|---|
-| $0<p\le0.115$ | For **every** pair of finite independent masks, the [exact minimum](#a-sharp-bound-per-exceptional-outcome) is $h(p)/2$ |
+| $0<p\le0.157$ | For **every** pair of finite independent masks, the [exact minimum](PARITY_FLAG_BOUND.md) is $h(p)/2$ |
 | $0<p<1/2$ | Some [three-label priority rule](../Rati/Condensation/ParityPriorityBound.lean) improves the minimum exactly when $p>p_\star$ |
 | $0<p<1/2$ | [Arbitrary local flag tests](PARITY_PINNING.md#which-bit-should-the-readers-flag) cannot improve on priority at a pin or beat AND below the crossing |
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
@@ -125,7 +125,7 @@ For the price estimate, $h((1-p)/2)\le L-p^2/2$ by the quadratic information bou
 * Throughout this range, $T\le\min(H,0.438)$ by the [peak theorem](PARITY_PEAK.md). Frequency gives $m\le0.356$. The second inequality forces $m<0.31$, since $h(m)>0.438+0.584m$ on $[0.31,0.356]$.
 * Through $p=0.115$, $T\le H\le0.357$. The first inequality forces $m\ge0.211$. But $h(m)>0.357+0.746m$ throughout $[0.211,0.356]$, contradicting the second inequality.
 
-[ParityGainWindow](../Rati/Condensation/ParityGainWindow.lean) verifies the endpoint estimates using rational logarithm bounds. The [classification](../Rati/Condensation/ParityFlagReduction.lean) now follows from `TiesOnFour.of_small` because every remaining optimizer has [the agreement gate form](PARITY_EQUALITY.md#why-the-gate-is-forced). The cutoff $0.115$ belongs to the estimate. The actual change of optimizer occurs at $p_\star$.
+[ParityGainWindow](../Rati/Condensation/ParityGainWindow.lean) verifies the endpoint estimates using rational logarithm bounds. The [classification](../Rati/Condensation/ParityFlagReduction.lean) now follows from `TiesOnFour.of_small` because every remaining optimizer has [the agreement gate form](PARITY_EQUALITY.md#why-the-gate-is-forced). The [two-variable bound](PARITY_FLAG_BOUND.md) uses the same mass estimate to reach $p=0.157$. The actual change of optimizer occurs at $p_\star$.
 
 ## A converse that accounts for mask information
 
@@ -183,7 +183,7 @@ Equality would require either $H(S)=0$, giving $W\ge I$, or $H(S)\ge L$, giving 
 
 **A minimum over all mask laws.** For each fixed $p$, [`optimum_attained` and `optimum_bounds`](../Rati/Condensation/ParityMaskMinimum.lean) show that a pair of masks with at most three values each realizes the best possible score and that it strictly exceeds $hI/(h+2I)$. The [compactness argument](PARITY_THRESHOLD.md#why-the-optimum-is-attained) rules out even a sequence of models approaching that bound.
 
-**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.115<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
+**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.157<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
 
 ## Reproducing the comparison
 

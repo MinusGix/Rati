@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFlagLift
-import Rati.Condensation.ParityGainWindow
+import Rati.Condensation.ParityFlagCover
 
 /-!
 # Four reports suffice even for a tie
@@ -43,6 +43,15 @@ and all its equality cases past the half-bit budget. -/
 theorem of_small (low : n.p ≤ 0.115) : TiesOnFour n := by
   rintro I J _ _ x y s _ _ cheap ⟨z,pos,freq⟩
   exact (low.not_gt (GainWindow.table (by linarith) cheap pos freq).2).elim
+
+/-- The same classification through 0.157. Lean verifies a cover
+of the two flag probabilities for every possible table. -/
+theorem of_cover (low : n.p ≤ 0.157) : TiesOnFour n := by
+  rcases le_total n.p 0.115 with small|lo
+  · exact of_small small
+  intro I J _ _ x y s _ _ cheap freq
+  exact (FlagBound.Check.low_cover.exclude ⟨lo,low⟩ (by linarith)
+    (by constructor <;> linarith) cheap freq).elim
 
 theorem of_high (high : 3 / 10 ≤ n.p) : TiesOnFour n := by
   intro I J _ _ x y s _ _ cheap _
@@ -148,21 +157,21 @@ theorem tiesOnFour_iff : TiesOnFour n ↔ FlagsOnFour n := by
 /-- Value alone needs only non-strict comparisons on the shorter window. -/
 theorem pinScore_window_iff :
     (∀ n : Noise, optimum n = pinScore n) ↔
-    ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 → PinnedTableBound n (pinScore n) := by
+    ∀ n : Noise, 0.157 < n.p → n.p < 3 / 10 → PinnedTableBound n (pinScore n) := by
   refine ⟨fun all n _ _ => (pinScore_table_iff n).mp (all n),?_⟩
   intro cover n
-  rcases le_or_gt n.p 0.115 with lo|a
-  · exact TiesOnFour.value (TiesOnFour.of_small lo)
+  rcases le_or_gt n.p 0.157 with lo|a
+  · exact TiesOnFour.value (TiesOnFour.of_cover lo)
   rcases lt_or_ge n.p (3 / 10) with b|hi
   · exact (pinScore_table_iff n).mpr (cover n a b)
   exact TiesOnFour.value (TiesOnFour.of_high hi)
 
 /-- The sole external condition for all the equality cases. -/
-def MiddleFlags := ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 → FlagsOnFour n
+def MiddleFlags := ∀ n : Noise, 0.157 < n.p → n.p < 3 / 10 → FlagsOnFour n
 
 theorem MiddleFlags.all (check : MiddleFlags) (n : Noise) : TiesOnFour n := by
-  rcases le_or_gt n.p 0.115 with lo|a
-  · exact TiesOnFour.of_small lo
+  rcases le_or_gt n.p 0.157 with lo|a
+  · exact TiesOnFour.of_cover lo
   rcases lt_or_ge n.p (3 / 10) with b|hi
   · exact tiesOnFour_iff.mpr (check n a b)
   exact TiesOnFour.of_high hi

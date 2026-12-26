@@ -442,7 +442,7 @@ example (n : Noise) (k : ℝ) :
 
 /-- One formula for all noise levels. Its only external input is the
 four-report inequality on the open middle interval. -/
-example (tables : ∀ n : Noise, 0.115 < n.p → n.p < 3 / 10 →
+example (tables : ∀ n : Noise, 0.157 < n.p → n.p < 3 / 10 →
     Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
     Masks.optimum n = pinScore n :=
   Masks.pinScore_window_iff.mpr tables n
@@ -467,10 +467,10 @@ example : (∀ n : Noise, Masks.FullSolution n) ↔ Masks.MiddleFlags :=
   Masks.allSolutions_iff
 
 /-- No table test on either tail, including the endpoints. -/
-example (n : Noise) (tail : n.p ≤ 0.115 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
+example (n : Noise) (tail : n.p ≤ 0.157 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
   apply Masks.TiesOnFour.solution
   rcases tail with lo|hi
-  · exact Masks.TiesOnFour.of_small lo
+  · exact Masks.TiesOnFour.of_cover lo
   exact Masks.TiesOnFour.of_high hi
 
 /-- With the middle table check, every pair of laws works through

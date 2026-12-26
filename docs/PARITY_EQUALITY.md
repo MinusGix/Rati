@@ -10,7 +10,7 @@ There are **two ways to be optimal**. Only at the threshold $p_\star\approx0.158
 | $p=p_\star$ | Either the agreement gate or the ordered flags | 2 or 3 | All pairs for the gate, the event test below for the flags |
 | $p_\star<p<1/2$ | Ordered flags | 3 | Exactly the pairs passing the event test |
 
-**Verification.** This is a computer-assisted classification. Lean proves it directly [when $p\le0.115$](PARITY_MASKS.md#a-sharp-bound-per-exceptional-outcome) and [when $p\ge0.30$](PARITY_EXACT_FLAGS.md). For $0.115<p<0.30$, a [separate interval search](#what-the-checker-must-distinguish) supplies a statement about small tables. [ParityEquality](../Rati/Condensation/ParityEquality.lean) proves that the value and classification together are **equivalent** to that statement. No checker output is imported into Lean.
+**Verification.** This is a computer-assisted classification. Lean proves it directly [when $p\le0.157$](PARITY_FLAG_BOUND.md) and [when $p\ge0.30$](PARITY_EXACT_FLAGS.md). For $0.157<p<0.30$, a [separate interval search](#what-the-checker-must-distinguish) supplies a statement about small tables. [ParityEquality](../Rati/Condensation/ParityEquality.lean) proves that the value and classification together are **equivalent** to that statement. No checker output is imported into Lean.
 
 ## Reading the two solutions
 
@@ -97,7 +97,7 @@ Apply this reasoning in the other orientation to recover the columns. [ParityFla
 
 [FlagsOnFour](../Rati/Condensation/ParityFlagReduction.lean) asks about deterministic tables with at most four reports on each side, at most sixteen labels and a frequent label. The report marginals have a fair bit each, and the two bits have flip probability $p$. Given the bits, sample each report independently from its own conditional law. For every such table costing at most $V$, require just **the pattern of a local priority partition in one order or the other**. The Boolean tests on rows and columns are arbitrary. Lean derives the bit choice, rates and noise restriction.
 
-[ParityEquality](../Rati/Condensation/ParityEquality.lean) proves `fullSolution_iff` for each noise level. The reverse direction samples the table with two private masks, preserving its label law at no greater cost. A gate is never frequent in its optimal range. Restricting the resulting local flags to one preimage per report gives the required pattern. The theorem `allSolutions_iff` limits the test to the open interval $0.115<p<0.30$, recorded as `MiddleFlags`.
+[ParityEquality](../Rati/Condensation/ParityEquality.lean) proves `fullSolution_iff` for each noise level. The reverse direction samples the table with two private masks, preserving its label law at no greater cost. A gate is never frequent in its optimal range. Restricting the resulting local flags to one preimage per report gives the required pattern. The theorem `allSolutions_iff` limits the test to the open interval $0.157<p<0.30$, recorded as `MiddleFlags`.
 
 ### Strict interval certificates
 
