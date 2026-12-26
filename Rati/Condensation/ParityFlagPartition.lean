@@ -57,7 +57,7 @@ theorem PinnedTable.optimal (form : PinnedTable n x y s) (h : High n) :
 
 omit [Fintype I] [Fintype J] in
 /-- The row and column partitions determine the global partition. -/
-private theorem assemble (u : I → Bool) (v : J → Bool)
+theorem assemble (u : I → Bool) (v : J → Bool)
     (rows : ∀ i j l, s (i, j) = s (i, l) ↔ (u i || v j) = (u i || v l))
     (cols : ∀ j i k, s (i, j) = s (k, j) ↔ u i = u k) :
     ∀ a b, s a = s b ↔ Local.flags u v a = Local.flags u v b := by

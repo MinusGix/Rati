@@ -16,6 +16,7 @@ import Rati.Condensation.ParityLowNoise
 import Rati.Condensation.ParityGainRate
 import Rati.Condensation.ParityGainWindow
 import Rati.Condensation.ParityFlagCover
+import Rati.Condensation.ParityFlagSupport
 import Rati.Condensation.ParityEighth
 import Rati.Condensation.ParityPriorityBound
 import Rati.Condensation.ParityThreshold

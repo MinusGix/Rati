@@ -4,6 +4,8 @@
 
 The new step covers $[0.115,0.157]$ with **72 boxes** in the noise and two flag probabilities. No enumeration of labelings is needed. The endpoints $0.115,0.157$ indicate where different estimates work. The [actual threshold](PARITY_THRESHOLD.md) is $p_\star\approx0.158955682874116$. For $0.157<p<0.30$ the unrestricted proof still uses the [separate checker](PARITY_PINNING.md#the-unrestricted-converse).
 
+A [sharper bound for overlapping flags](PARITY_COLLISIONS.md) recovers the priority partition at equality under explicit scalar price conditions.
+
 ## What to measure
 
 Take an arbitrary deterministic table of labels $S(i,j)$ for the two reports. The [reduction to tables and lifting of ties](PARITY_EQUALITY.md#what-the-checker-must-distinguish) suffice to handle the original problem. Let $I=\log 2-h(p)$ and $t=V(p)$. Suppose each of

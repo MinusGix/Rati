@@ -47,25 +47,38 @@ private theorem coefficients (n : Noise) (y : ℝ) :
   constructor <;> ring
 
 namespace Stationary
-variable (p : Stationary n x y α β) (h : High n) (hx : Near n x) (hy : Near n y)
-include p h hy
+variable (p : Stationary n x y α β)
+include p
 
-theorem right_zero : slopeR n α (firstMark n (pinScore n)) (2*y) = 0 := by
+theorem right_zero_on (pin : pinMass n ∈ Ioc (0 : ℝ) (1 / 4))
+    (hy : y ∈ Ioc (0 : ℝ) (1 / 4)) :
+    slopeR n α (firstMark n (pinScore n)) (2*y) = 0 := by
   have a := p.right
-  rw [marginal_eq n ((Near.of_pin n).quarter h) (hy.quarter h),
-    (coefficients n y).1,(coefficients n y).2] at a
+  rw [marginal_eq n pin hy,(coefficients n y).1,(coefficients n y).2] at a
   rw [pinMass_eq]
   unfold slopeR at *
   linarith only [a]
 
-include hx
-
-theorem left_zero : slopeQ n α β (2*x) (2*y) = 0 := by
+theorem left_zero_on (hx : x ∈ Ioc (0 : ℝ) (1 / 4)) (hy : y ∈ Ioc (0 : ℝ) (1 / 4)) :
+    slopeQ n α β (2*x) (2*y) = 0 := by
   have a := p.left
-  rw [marginal_eq n (hy.quarter h) (hx.quarter h),
-    ← slopeQ_swap (hx.mark h) (hy.mark h),(coefficients n x).1,markCost_eq] at a
+  have mark {z : ℝ} (h : z ∈ Ioc (0 : ℝ) (1 / 4)) : 2*z ∈ Ioo (0 : ℝ) 1 :=
+    ⟨by linarith only [h.1],by linarith only [h.2]⟩
+  rw [marginal_eq n hy hx,← slopeQ_swap (mark hx) (mark hy),
+    (coefficients n x).1,markCost_eq] at a
   unfold slopeQ at *
   linarith only [a]
+
+variable (h : High n) (hx : Near n x) (hy : Near n y)
+include h hy
+
+theorem right_zero : slopeR n α (firstMark n (pinScore n)) (2*y) = 0 :=
+  p.right_zero_on ((Near.of_pin n).quarter h) (hy.quarter h)
+
+include hx
+
+theorem left_zero : slopeQ n α β (2*x) (2*y) = 0 :=
+  p.left_zero_on (hx.quarter h) (hy.quarter h)
 
 theorem comparison (pa : 0 ≤ α) (pb : 0 ≤ β) :
     0 ≤ joint n.p (2*x) (2*y) - pinScore n +

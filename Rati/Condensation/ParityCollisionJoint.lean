@@ -45,7 +45,7 @@ private theorem unpaid_sum : ∑ w, T.unpaid w = T.missed := by
   dsimp only
   field_simp
 
-private def defect (l : S) (w : I × J) :=
+def defect (l : S) (w : I × J) :=
   let p := piece T.law T.s l
   p w * log (p w / reference p w) + (reference p w - p w)
 
@@ -55,12 +55,12 @@ private theorem piece_nn (l : S) (w : I × J) : 0 ≤ piece T.law T.s l w := by
   · exact T.law.p.nonneg w
   · exact le_rfl
 
-private theorem defect_sum (l : S) :
+theorem defect_sum (l : S) :
     ∑ w, T.defect l w = contribution (piece T.law T.s l) := by
   simp only [defect,Finset.sum_add_distrib,Finset.sum_sub_distrib,total_ref,
     sub_self,add_zero,contribution]
 
-private theorem defect_nn (l : S) (w : I × J) : 0 ≤ T.defect l w := by
+theorem defect_nn (l : S) (w : I × J) : 0 ≤ T.defect l w := by
   let p := piece T.law T.s l
   have hr : 0 ≤ row p w.1 := Finset.sum_nonneg (fun _ _ => T.piece_nn _ _)
   have hc : 0 ≤ col p w.2 := Finset.sum_nonneg (fun _ _ => T.piece_nn _ _)
@@ -75,11 +75,12 @@ private theorem defect_nn (l : S) (w : I × J) : 0 ≤ T.defect l w := by
 
 variable {K D : ℝ}
 
-private theorem large_ref {l : S} (w : I × J) (hl : T.s w = l) (other : l ≠ T.z)
-    (a : 1 / 2 < T.prob w.1 l) (b : 1 / 2 < T.swap.prob w.2 l) (small : K * T.E.mass ≤ 1 / 4)
+private theorem large_ref {u : ℝ} (nn : 0 ≤ u) {l : S} (w : I × J)
+    (hl : T.s w = l) (other : l ≠ T.z)
+    (a : u < T.prob w.1 l) (b : u < T.swap.prob w.2 l) (small : K * T.E.mass ≤ u * u)
     (pos : 0 ≤ K) :
     K * (T.x.marginal.p w.1 * T.y.marginal.p w.2) ≤ reference (piece T.law T.s l) w := by
-  have u := T.x.marginal.pos w.1
+  have px := T.x.marginal.pos w.1
   have v := T.y.marginal.pos w.2
   have m : T.law.mass T.s l ≤ T.E.mass := by
     apply Finset.sum_le_sum
@@ -92,20 +93,20 @@ private theorem large_ref {l : S} (w : I × J) (hl : T.s w = l) (other : l ≠ T
   rw [reference,row_eq,col_eq]
   change _ ≤ _ / T.law.mass T.s l
   rw [le_div_iff₀ r]
-  have k := mul_le_mul_of_nonneg_left (mul_le_mul a.le b.le (by norm_num) (by linarith))
-    (mul_pos u v).le
+  have k := mul_le_mul_of_nonneg_left (mul_le_mul a.le b.le nn (nn.trans a.le))
+    (mul_pos px v).le
   linarith only [k,mul_le_mul_of_nonneg_left
-    ((mul_le_mul_of_nonneg_left m pos).trans small) (mul_pos u v).le]
+    ((mul_le_mul_of_nonneg_left m pos).trans small) (mul_pos px v).le]
 
-private theorem large_defect (w : I × J) (other : T.s w ≠ T.z)
-    (a : 1 / 2 < T.prob w.1 (T.s w)) (b : 1 / 2 < T.swap.prob w.2 (T.s w))
-    (small : K * T.E.mass ≤ 1 / 4) (pos : 0 < K)
+theorem large_defect {u : ℝ} (nn : 0 ≤ u) (w : I × J) (other : T.s w ≠ T.z)
+    (a : u < T.prob w.1 (T.s w)) (b : u < T.swap.prob w.2 (T.s w))
+    (small : K * T.E.mass ≤ u * u) (pos : 0 < K)
     (margin : D ≤ K / 2 - 0.6932 * (1 + corr n)) :
     D * T.x.marginal.p w.1 * T.y.marginal.p w.2 ≤ T.defect (T.s w) w := by
   let p := piece T.law T.s (T.s w)
   let q := reference p w
   let m := T.x.marginal.p w.1 * T.y.marginal.p w.2
-  have c : K*m ≤ q := T.large_ref w rfl other a b small pos.le
+  have c : K*m ≤ q := T.large_ref nn w rfl other a b small pos.le
   have m0 : 0 < m := mul_pos (T.x.marginal.pos _) (T.y.marginal.pos _)
   have d : p w = T.law.p w := by simp [p,piece]
   have z : p w ≤ (1+corr n)*m := by
@@ -149,7 +150,8 @@ private theorem defect_lower [Fintype S] (small : K * T.E.mass ≤ 1 / 4) (pos :
   have e : T.pay w.1 w.2 = 0 := ite_eq_right a
   have f : T.swap.pay w.2 w.1 = 0 := ite_eq_right b
   simp only [unpaid,x,y,e,f,sub_zero,mul_one,← mul_assoc]
-  exact (T.large_defect w other (not_le.mp a) (not_le.mp b) small pos margin).trans
+  exact (T.large_defect (by norm_num : (0:ℝ) ≤ 1/2) w other (not_le.mp a) (not_le.mp b)
+    (by linarith only [small]) pos margin).trans
     (Finset.single_le_sum (f := fun l => T.defect l w)
       (fun l _ => T.defect_nn l w) (Finset.mem_erase.mpr ⟨other,Finset.mem_univ _⟩))
 

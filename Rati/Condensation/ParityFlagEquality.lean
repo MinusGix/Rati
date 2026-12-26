@@ -44,11 +44,11 @@ private theorem heavy (le : μ.H s < log 2) : ∃ l, 1/2 < μ.mass s l := by
   rw [one_div,Real.log_inv] at a
   linarith only [a]
 
-/-- If every flagged observation carries a label of conditional mass
-at most half, meeting the binary entropy budget forces exactly the
-partition into flagged and unflagged observations. -/
-theorem paid_partition (small : μ.mass u true < 1 / 2)
-    (pay : ∀ i, u i = true → μ.mass s (s i) ≤ 1 / 2)
+/-- A flagged observation cannot carry an atom large enough to occupy
+the whole complement. Equality in the binary budget then identifies
+the partition, even for a cap strictly above one half. -/
+theorem paid_partition_of_lt (small : μ.mass u true < 1 / 2)
+    (pay : ∀ i, u i = true → μ.mass s (s i) < 1 - μ.mass u true)
     (budget : μ.H s ≤ binEntropy (μ.mass u true)) :
     ∀ i j, s i = s j ↔ u i = u j := by
   classical
@@ -60,10 +60,18 @@ theorem paid_partition (small : μ.mass u true < 1 / 2)
     apply Finset.sum_congr rfl
     intro i _
     by_cases a : s i = l <;> simp [v,a]
+  have f : Function.FactorsThrough v s := fun _ _ eq => by simp [v,eq]
+  have bound := μ.H_mono f
+  rw [μ.H_binary] at bound
+  have big : 1 - μ.mass u true ≤ μ.mass s l := by
+    by_contra! lt
+    exact (binEntropy_strictMonoOn ⟨μ.mass_nonneg u true,by linarith only [small]⟩
+      ⟨μ.mass_nonneg v true,by linarith only [miss,hl]⟩ (by linarith only [lt,miss])).not_ge
+      (bound.trans budget)
   have cmp (i : I) (_ : i ∈ Finset.univ) :
       (if u i = true then μ.p i else 0) ≤ (if v i = true then μ.p i else 0) := by
     by_cases a : u i = true
-    · have e : s i ≠ l := fun eq => hl.not_ge (eq ▸ pay i a)
+    · have e : s i ≠ l := fun eq => big.not_gt (eq ▸ pay i a)
       simp [v,a,e]
     · cases v i <;> simp [a,μ.p.nonneg]
   have mass (w : I → Bool) : μ.mass w true = ∑ i, if w i = true then μ.p i else 0 := by
@@ -73,14 +81,7 @@ theorem paid_partition (small : μ.mass u true < 1 / 2)
   have sub : μ.mass u true ≤ μ.mass v true := by
     rw [mass,mass]
     exact Finset.sum_le_sum cmp
-  have f : Function.FactorsThrough v s := fun _ _ eq => by simp [v,eq]
-  have bound := μ.H_mono f
-  rw [μ.H_binary] at bound
-  have same : μ.mass u true = μ.mass v true := by
-    apply sub.eq_or_lt.resolve_right
-    intro lt
-    exact (binEntropy_strictMonoOn ⟨μ.mass_nonneg u true,by linarith only [small]⟩
-      ⟨μ.mass_nonneg v true,by linarith only [miss,hl]⟩ lt).not_ge (bound.trans budget)
+  have same : μ.mass u true = μ.mass v true := by linarith only [sub,big,miss]
   have eq : u = v := by
     funext i
     rw [mass,mass] at same
@@ -89,5 +90,13 @@ theorem paid_partition (small : μ.mass u true < 1 / 2)
   rw [eq]
   have rev := (μ.H_eq_iff f).mp (by rw [μ.H_binary]; exact bound.antisymm (same ▸ budget))
   exact fun _ _ => ⟨fun e => f e,fun e => rev e⟩
+
+/-- A cap of one half suffices on any event smaller than one half. -/
+theorem paid_partition (small : μ.mass u true < 1 / 2)
+    (pay : ∀ i, u i = true → μ.mass s (s i) ≤ 1 / 2)
+    (budget : μ.H s ≤ binEntropy (μ.mass u true)) :
+    ∀ i j, s i = s j ↔ u i = u j :=
+  paid_partition_of_lt μ s u small
+    (fun i hi => by linarith only [small,pay i hi]) budget
 
 end Rati.Condensation.NoisyParity.Masks.Weak

@@ -104,11 +104,10 @@ theorem Bid.Valid.corners (h : X.Valid) (hp : p ∈ Icc (0 : ℝ) 1)
   refine ⟨?_,?_,?_,?_⟩ <;> apply (div_le_iff₀ pos).mpr <;> field_simp <;>
     linarith only [a,b,d,e]
 
-theorem to_ready (hp : p ∈ Icc (0 : ℝ) 1) (ht : θ ∈ Icc (0 : ℝ) 1)
-    (hx : X.Valid) (hy : Y.Valid) (a : A.Valid θ)
-    (s : Screens p θ K A Y) (c : Corners p θ A.rate X.mass X.off X.on R) :
-    Ready p θ K Y.mass (X.side A R) (Y.side B S) := by
-  refine ⟨a.1,a.2,?_,?_,hx.corners hp ht a.1 c⟩
+theorem to_quiet (hy : Y.Valid) (a : A.Valid θ)
+    (s : Screens p θ K A Y) :
+    QuietSide p θ K Y.mass (X.side A R) (Y.side B S) := by
+  refine ⟨a.1,a.2,?_,?_⟩
   · have eq : Y.mass * (2 * p) * (K + log (2 * p) + (Y.side B S).off - A.base) =
         2 * p * (Y.mass * (K + log (2 * p) - A.base) + Y.off) := by
       linarith only [congrArg (fun x => 2 * p * x) (hy.off B S)]
@@ -120,6 +119,12 @@ theorem to_ready (hp : p ∈ Icc (0 : ℝ) 1) (ht : θ ∈ Icc (0 : ℝ) 1)
     linarith only [congrArg (fun x => 2 * (1 - p) * x) (hy.on B S)]
   rw [show (X.side A R).base = A.base from rfl,eq]
   exact s.2
+
+theorem to_ready (hp : p ∈ Icc (0 : ℝ) 1) (ht : θ ∈ Icc (0 : ℝ) 1)
+    (hx : X.Valid) (hy : Y.Valid) (a : A.Valid θ)
+    (s : Screens p θ K A Y) (c : Corners p θ A.rate X.mass X.off X.on R) :
+    Ready p θ K Y.mass (X.side A R) (Y.side B S) :=
+  ⟨to_quiet hy a s, hx.corners hp ht a.1 c⟩
 
 private theorem scaled_fit {x y g u v a b t : ℝ} (e : x * u = a) (f : y * v = b)
     (h : Fits K g x y a b t) : x * y * (g * (K + log g + u + v)) < t := by

@@ -27,14 +27,17 @@ structure Side where
   on : ℝ
   lower : ℝ
 
-/-- All row conditions refer only to the mass y of marked columns. -/
-structure Ready (p θ K y : ℝ) (A B : Side) : Prop where
+/-- An unmarked row only needs the mass y of marked columns. -/
+structure QuietSide (p θ K y : ℝ) (A B : Side) : Prop where
   rate : 0 ≤ A.rate
   base : 0 ≤ residual A.rate A.base θ
   off : Quiet A.rate A.base θ (y * (2 * p))
     (y * (2 * p) * (K + log (2 * p) + B.off - A.base))
   on : Quiet A.rate A.base θ (y * (2 * (1 - p)))
     (y * (2 * (1 - p)) * (K + log (2 * (1 - p)) + B.on - A.base))
+
+/-- Include the four marked-row tests used by the binary bound. -/
+structure Ready (p θ K y : ℝ) (A B : Side) : Prop extends QuietSide p θ K y A B where
   marked : Corners p θ A.rate 1 A.off A.on A.lower
 
 variable {n : Noise} {I J : Type} [Fintype I] [Fintype J] (E : RareEvent n I J)
@@ -67,11 +70,9 @@ private theorem agreements (i : I) :
   unfold f
   cases E.x.bit i <;> norm_num [cell] <;> ring
 
-theorem marked_credit (i : I) (large : θ ≤ E.freq i)
-    (ht : θ ∈ Icc n.p (1 - n.p)) (hr : 0 ≤ A.rate)
-    (h : Corners n.p θ A.rate 1 A.off A.on A.lower) :
-    A.lower ≤ payment A.rate (E.freq i) +
-      (E.cond i).expect (fun j => E.d (i,j) * credit E A (i,j)) := by
+theorem split_credit (i : I) (A : Side) :
+    ∃ u ∈ Icc (0 : ℝ) n.p, ∃ v ∈ Icc (0 : ℝ) (1 - n.p), u + v = E.freq i ∧
+      (E.cond i).expect (fun j => E.d (i,j) * credit E A (i,j)) = u * A.off + v * A.on := by
   let g (j : J) : ℝ := if E.x.bit i = E.y.bit j then 1 else 0
   let v (j : J) := g j * E.d (i,j)
   let u (j : J) := (1 - g j) * E.d (i,j)
@@ -98,12 +99,21 @@ theorem marked_credit (i : I) (large : θ ≤ E.freq i)
     dsimp only
     split <;> ring
   simp only [eq,ProbDist.expect_add,ProbDist.expect_mul_const]
+  exact ⟨_,up,_,vp,sum,rfl⟩
+
+theorem marked_credit (i : I) (large : θ ≤ E.freq i)
+    (ht : θ ∈ Icc n.p (1 - n.p)) (hr : 0 ≤ A.rate)
+    (h : Corners n.p θ A.rate 1 A.off A.on A.lower) :
+    A.lower ≤ payment A.rate (E.freq i) +
+      (E.cond i).expect (fun j => E.d (i,j) * credit E A (i,j)) := by
+  obtain ⟨u,up,v,vp,sum,price⟩ := split_credit E i A
+  rw [price]
   have b := h.bound hr zero_le_one n.pos.le ht up vp (large.trans_eq sum.symm)
   rw [sum,one_mul] at b
   linarith only [b]
 
-theorem quiet_credit (i : I) (small : E.freq i < θ)
-    (ht : θ ∈ Icc (0 : ℝ) 1) (h : Ready n.p θ K (width E.swap θ) A B) :
+theorem QuietSide.credit_bound (i : I) (small : E.freq i < θ)
+    (ht : θ ∈ Icc (0 : ℝ) 1) (h : QuietSide n.p θ K (width E.swap θ) A B) :
     (E.cond i).expect (fun j => paid E θ K A B (i,j)) ≤ payment A.rate (E.freq i) := by
   let g (j : J) := E.ratio (i,j) * E.d (i,j)
   let v (j : J) := g j * (K + log (E.ratio (i,j)) + credit E B (i,j) - A.base)
@@ -135,6 +145,11 @@ theorem quiet_credit (i : I) (small : E.freq i < θ)
   rw [eq,residual] at b
   rw [split]
   linarith only [b]
+
+theorem quiet_credit (i : I) (small : E.freq i < θ)
+    (ht : θ ∈ Icc (0 : ℝ) 1) (h : Ready n.p θ K (width E.swap θ) A B) :
+    (E.cond i).expect (fun j => paid E θ K A B (i,j)) ≤ payment A.rate (E.freq i) :=
+  QuietSide.credit_bound E i small ht h.toQuietSide
 
 theorem row_payment (i : I) (ht : θ ∈ Icc n.p (1 - n.p))
     (h : Ready n.p θ K (width E.swap θ) A B) :

@@ -460,6 +460,16 @@ example (low : Masks.FourReportBound)
 
 open Masks.Weak
 
+/-- The stationary comparison holds even below the crossing. Here
+x and y are flag probabilities and the private biases are 2x and 2y.
+The additional scalar tests in FlagBound.Marked.support are needed
+to transfer this bound to arbitrary labels. -/
+example {n : Noise} {x y α β : ℝ} (s : Stationary n x y α β)
+    (hx : x ∈ Set.Ioc (0 : ℝ) (1 / 4)) (hy : y ∈ Set.Ioc (0 : ℝ) (1 / 4))
+    (ha : 0 ≤ α) (hb : 0 ≤ β) :
+    (1 + α + β) * pinScore n ≤ weighted n α β (2 * x) (2 * y) :=
+  FlagBound.anchor s hx hy ha hb
+
 /-- The value and every equality case reduce to one question about
 the pattern of repeated labels in small tables. MiddleFlags is the
 external part of the argument. The equivalence itself is in Lean. -/
