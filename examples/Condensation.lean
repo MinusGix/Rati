@@ -743,6 +743,38 @@ example :
   refine ⟨((table 1).winner rowCol fit.1).1,?_⟩
   exact funext (by decide +kernel)
 
+/-- Interpreting the 61 counts as a sample gives no definite decision
+at failure probability 1/32. The other examples are separate inputs. -/
+example :
+    Fit.screen 3 61 5 ((table 1).fittedNoise rowCol) = .undecided ∧
+    Fit.screen 3 20000 5 (1/5) = .helps ∧ Fit.screen 3 40000 5 (1/10) = .noGain ∧
+    Fit.screen 3 10000000 5 (159/1000) = .undecided := by decide +kernel
+
+/-- An ordered sample with two disagreements in ten draws. -/
+def ten (i : Fin 10) : Bool × Bool := (decide (i.val < 5),decide (i.val < 4 ∨ i.val = 5))
+
+#eval (Fit.fitNoise ten, Fit.assess 5 ten)
+
+example : Fit.fitNoise ten = 1/5 ∧ Fit.assess 5 ten = .undecided := by decide +kernel
+
+variable {E X : Type} [Fintype E] [Fintype X] [DecidableEq X] {μ : Law E}
+  {x : Bool → E → X} {b : E → Bool × Bool} {n : Noise}
+
+/-- The same procedure works without knowing the two bit maps. -/
+example (e : Experiment n μ x b) (N : ℕ) [NeZero N] :
+    (μ.iid N).chance (fun w => ¬ (Fit.assess 5 (reports x ∘ w)).valid n) ≤ 1/32 := by
+  have h := Fit.assess_error e 5 N
+  norm_num at h
+  exact h
+
+/-- At the exact crossing the rule abstains with high probability,
+no matter how many samples were requested. -/
+example (e : Experiment n μ x b) (atPeak : n.p = star.p) (N : ℕ) [NeZero N] :
+    15/16 ≤ Fit.frequency μ (Fit.reportTest x N 5) .undecided := by
+  have h := Fit.at_crossing (N := N) e atPeak 5
+  norm_num at h
+  exact h
+
 end CountTable
 
 /-- The old minimum is the starting budget. The fixed weight works

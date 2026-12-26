@@ -178,6 +178,10 @@ Suppose the demonstrator is indexed jointly by $(\theta, \psi) \in \Theta \times
 
 ---
 
+### 3.4 Noisy coordinate samples
+
+[Coordinate](../Rati/Learning/Coordinate.lean) considers a uniform vector of unknown binary choices. Each independent observation supplies a random index and the output of a channel applied to that bit. One [product bound](LEARNING_COORDINATES.md) controls the probability of getting every choice right, expected weighted errors and the chance of almost exact recovery. It allows randomized decisions, nonuniform sampling and zero-probability channel outputs. [Learning two noisy parity partitions](PARITY_SAMPLING.md) gives an application with matching lower and upper bounds in order.
+
 ## 4. Deep Dive: Quantilization (`Rati/Irrationality/Quantilization.lean`)
 
 Taylor's **quantilizer** with base distribution $q_0 \in \Delta(A)$ and quantile $q \in (0, 1]$ selects uniformly (weighted by $q_0$) from the top-$q$ quantile of actions ordered by $Q(s, a)$.

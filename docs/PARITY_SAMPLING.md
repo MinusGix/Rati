@@ -1,0 +1,80 @@
+# Can a sample tell us whether private masks help?
+
+A table can be the entire population or a sample from it. The [nine-cell example](PARITY_RECOVERY.md) illustrates why that distinction matters. If the original 60 counts give the exact law, the recovered noise is $1/5$ and [optimized independent masks help](PARITY_THRESHOLD.md). If we see 61 draws with one more count in the largest cell, the exact pattern fails. The fitted noise is about $0.197$. There is still too little evidence for the test below to choose a side.
+
+All sampling results here assume **a fixed number $N>0$ of independent observations** from the same finite [noisy parity experiment](../Rati/Condensation/ParityRefinement.lean). Each reader can recover its own fair bit. Their disagreement probability is $0<p<1/2$, and the full reports carry no extra mutual information. The learner sees just the two reports. In particular, the sample can miss whole rows. A good fit does not verify the population assumption.
+
+## A decision with an error guarantee
+
+Set the failure tolerance $2^{-k}$ in advance. Feed the ordered pairs to `Fit.assess k`. It maximizes signed covariance by [rational row search](../Rati/Condensation/ParityScan.lean) and returns one of three answers. The question is whether **some** choice of independent finite masks strictly improves on the fair binary minimum for **one** pair.
+
+* `helps` means $p>p_\star$.
+* `noGain` means $p\le p_\star$.
+* `undecided` makes neither claim.
+
+[`assess_error`](../Rati/Condensation/ParitySampling.lean) proves the probability of a wrong definite answer is at most $2^{-k}$. This is unconditional over samples from a fixed qualifying population. Conditioning on a definite answer can change the error probability. Picking a stopping time or a confidence level after seeing the data also needs a different guarantee.
+
+If the counted observations have already been fitted, `Fit.screen d N k pHat` takes the same decision from the fit. Here $d$ is the size of the common report alphabet for each reader. Fix it before sampling. For a valid guarantee, `pHat` must come from a maximizing assignment for those observations. The [Lean examples](../examples/Condensation.lean) check the arithmetic for $d=3$, $k=5$.
+
+| Number of observations | Fitted noise | Answer |
+|---:|---:|---|
+| 61 | $1465/7442$ | undecided |
+| 20,000 | $1/5$ | helps |
+| 40,000 | $1/10$ | no gain |
+| 10,000,000 | $159/1000$ | undecided |
+
+Each row is a separate input. Duplicating a small data set never increases the number of independent observations.
+
+Let $[L,U]$ be the [certified bracket](../Rati/Condensation/ParityPeakCertificate.lean) for $p_\star$, centered at $0.15895568287411615723$ with radius $10^{-18}$. For $2\widehat p=1-\max C_{\rm sample}$ use the two radii
+$$
+r_+=\sqrt{\frac{4(k+2)}{N}},\qquad
+r_-=\sqrt{\frac{9(2d+k+3)}{N}}.
+$$
+Give `helps` if $\widehat p-U\ge r_+$ and `noGain` if $L-\widehat p\ge r_-$. Use a radius only if it is at most one. [The executable rule](../Rati/Condensation/ParityScreen.lean) squares the comparisons and uses rational arithmetic.
+
+Why are the radii different? If the fitted noise is too high, even the true bit maps scored too low. This takes a tail bound on one fixed rule. If the fitted noise is too low, **some** rule scored too high, so we pay for the search. [ParityNoiseTail](../Rati/Condensation/ParityNoiseTail.lean) proves both estimates. When $r_-\le1$ and either $p+2r_-\le L$ or $U+2r_-\le p$, [`decisive`](../Rati/Condensation/ParitySeparate.lean) bounds the chance of *either* a wrong answer *or* abstention by $2^{-k}$. The fixed bracket leaves an extremely small interval where this last result will never apply.
+
+## Why abstention is necessary
+
+Even a randomized procedure with access to both hidden bit maps and all details of the sampled worlds faces a limit. Suppose it has error at most $\delta$ at every noise in the family obtained by varying only the disagreement probability. Then
+$$
+\Pr_p(\text{undecided})\ \ge\
+1-2\delta-2\sqrt{N}\,|p-p_\star|.
+$$
+
+[`abstain` and `at_crossing`](../Rati/Condensation/ParityAbstention.lean) give the general bound and its consequence for `assess`. At the crossing the procedure returns `undecided` at least $15/16$ of the time when $k=5$, at every finite sample size.
+
+1. [Vary the source](../Rati/Condensation/ParityVary.lean) by keeping the world law conditional on the disagreement indicator and changing just its probability. Every local report keeps its original marginal distribution. The new experiment still meets all parity assumptions.
+2. The full sample and the sequence of disagreement indicators are Blackwell equivalent **for this family with fixed bit maps**. One direction reads the indicators. The reverse direction uses the same conditional sampler at every parameter. [ChangePrior](../Rati/Condensation/ChangePrior.lean) proves this for any finite marginal and identifies the relative entropy exactly.
+3. [ParityTesting](../Rati/Condensation/ParityTesting.lean) uses [Rati's Pinsker inequality](../Rati/Learning/Minimax.lean). Changing $p$ to $q\ge p_\star$ changes acceptance probability by at most $2\sqrt N |p-q|$. At the crossing a `helps` answer is wrong. Approach it from above, where `noGain` is wrong. Both answers therefore have probability at most $\delta$ at the crossing. The same argument gives the displayed bound away from the crossing.
+
+The theorem concerns a test with uniform error control. A procedure promised in advance that $p=p_\star$ can simply return `noGain`.
+
+## Learning the two partitions
+
+Write $\rho=1-2p$ and let $s$ be the sum of the two population bit error probabilities, minimized over one simultaneous flip. If there are ties, all the upper bounds below hold for every maximizing fit at once.
+
+| Goal | Bound on probability of failure | Lean |
+|---|---|---|
+| $s<t$, with $0<t\le1$ | $5\cdot 4^d\exp(-N\rho^2t/256)$ | [fast](../Rati/Condensation/ParityFast.lean) |
+| $s<t$ and $\lvert\widehat p-p\rvert<u+\rho t/8$, with $0<u\le1$ | The preceding bound plus $4\exp(-Nu^2/4)$ | [confidence](../Rati/Condensation/ParityConfidence.lean) |
+| Every occupied label correct, if each has marginal mass at least $m$ | $20d\exp(-N\rho^2m/256)$ | [exact_minimum](../Rati/Condensation/ParityExactTail.lean) |
+
+The bounds can exceed one, in which case they give no information. No independence of the fitted labels and the data used for selection is assumed. The [deterministic total variation result](PARITY_RECOVERY.md#fitting-a-table-with-errors) is still useful when errors are systematic.
+
+**Why the $1/N$ rate for bit error?** The population covariance gap is at least $\rho s$. A competing rule differs from the truth on only a fraction at most $s$ of the worlds. Its score comparison can therefore be estimated more accurately as $s$ decreases.
+
+In detail, let $A,B$ be the two true signs, $f,g$ the proposed signs after alignment, $D$ the number of wrong bits in a draw and $m_g=\mathbb E[g]$. Use the single-observation variable
+$$
+Z=fg-AB-(f-A)m_g+\rho D/4.
+$$
+When the empirical means of $g$ and $A$ are within $\rho/8$ of their expectations, the empirical mean of $Z$ bounds the measured covariance advantage from above. [ParityContrast](../Rati/Condensation/ParityContrast.lean) proves $|Z|\le5$, $\mathbb E[Z]\le-3\rho s/4$ and $\mathbb E[Z^2]\le25s$. With tilt $\rho/64$, [an exponential moment estimate](../Rati/Condensation/SampleTail.lean) gives [the tail for a fixed candidate](../Rati/Condensation/ParityDeviation.lean). Sum over the $4^d$ choices for the two maps.
+
+**Why exact recovery can be faster than this union suggests.** Each wrong label costs its own marginal mass. Index the competing rules by the [set of reports they change](../Rati/Condensation/ParityWrongSet.lean). With $m_j$ the mass of an occupied row or column, [`exact_tail`](../Rati/Condensation/ParityExactTail.lean) gives
+$$
+\Pr(\text{some maximizing rule fails exact recovery}) \le
+5\left[\prod_{j:m_j>0}(1+\exp(-N\rho^2m_j/256))-1\right].
+$$
+For a balanced alphabet this gives sample size of order $d\log(d/\delta)/\rho^2$ for failure probability $\delta$. An unseen but possible report counts. A name absent from the population contributes nothing.
+
+[Matching lower bounds](LEARNING_COORDINATES.md) explain the logarithm for exact recovery and why the worst-case bit error cannot decay faster in $N$ without further assumptions. The constants in these results have room for improvement. The search over row assignments is exponential in $d$.

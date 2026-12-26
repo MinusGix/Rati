@@ -64,6 +64,10 @@ $$
 $$
 after a common orientation. In fact every individual report with marginal probability above $8\delta/(1-2p)$ gets the correct bit. No division by an estimated marginal is needed. The [distance proof](../Rati/Condensation/ParityScoreDistance.lean) centers one test at its mean under $P$ and the other at its mean under $Q$. The difference of scores becomes a difference of expectations of a test of range at most four. It uses [Rati's total variation bound](../Rati/Learning/Minimax.lean). [ParityEstimator](../Rati/Condensation/ParityEstimator.lean) also allows a known error in maximizing the score.
 
+## If the table is a sample
+
+For $N$ independent pairs, the same estimator has [finite-sample guarantees](PARITY_SAMPLING.md) for recovering both partitions and estimating $p$. On the 61-count input the [mask decision](../Rati/Condensation/ParitySampling.lean) returns `undecided` at failure tolerance $1/32$. The fit alone cannot rule out that the true population is on the gate side. The [lower bounds](LEARNING_COORDINATES.md) let the estimator use the full ordered sample.
+
 ## If the measurements are likelihood ratios
 
 There are two other checked guarantees.

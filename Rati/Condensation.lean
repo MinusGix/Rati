@@ -53,6 +53,8 @@ import Rati.Condensation.ParityRiskBudget
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
+import Rati.Condensation.ParitySeparate
+import Rati.Condensation.ParityErrorTail
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples

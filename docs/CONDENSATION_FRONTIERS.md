@@ -2,7 +2,7 @@
 
 A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probability $p$. Each report also contains its own independent finite mask $U_i$. Think of the bit as the parity of an instrument's two readings. The mask lets its reader tell apart readings of the same parity.
 
-Starting with a count table instead of bit labels? [Recover the bits and fit the noise](PARITY_RECOVERY.md) from nine counts. On any finite experiment [the forecast partitions](CONDENSATION_FORECASTS.md) identify which local distinctions can be discarded at fixed total correlation.
+Starting with a count table instead of bit labels? [Recover the bits and fit the noise](PARITY_RECOVERY.md) from nine counts. For a sample, [test whether private masks help](PARITY_SAMPLING.md) with control over the chance of a wrong answer. On any finite experiment [the forecast partitions](CONDENSATION_FORECASTS.md) identify which local distinctions can be discarded at fixed total correlation.
 
 Eight questions about this experiment give different answers. See the [decision guide](CONDENSATION_DECISIONS.md) for a two-row table that handles any finite additive task.
 
@@ -97,6 +97,8 @@ Even the most informative asymptotically optimal messages cannot match the gate 
 2. **Compression and source coding.** [The three excesses are tension plus one common charge](CONDENSATION_BLOCKS.md). The charge is exactly the randomness still present in the label when both reports are known. Coding many independent pairs together changes the optimum. The same equal-information condition appears again, now at the private rates $H(X\mid Y),H(Y\mid X)$. [Lean proves](CONDENSATION_BLOCKS.md#why-the-private-rates-are-pinned) that every optimizer of the limiting problem must satisfy these equalities, for **any finite pair**. The [agreement theorem](CONDENSATION_BLOCKS.md#a-positive-limit-or-a-perfect-pair) then identifies exactly when the limit vanishes.
 3. **Stability and decisions.** The [spectrum](../Rati/Condensation/ParitySpectrum.lean) singles out parity even when every exact common value has disappeared. [Transfer bounds](../Rati/Condensation/Transfer.lean) quantify loss under changes of observation. The prediction example supplies two controlled encoders for testing whether a learned representation preserves the slow distinction.
 4. **Grouping and local recovery.** The [multiplicity problem](PARITY_MULTIPLICITY.md) asks whether whole-word grouping returns at high intensity. A global grouping can require distinctions its individual participants cannot read. The same distinction between a joint encoder and a local decoder matters here. Unrestricted re-entry remains a separate open question.
+
+5. **Inference from samples.** Keep the conditional law given disagreement fixed. For learning the noise, [the disagreement bit and the whole world are Blackwell equivalent](../Rati/Condensation/ParityVary.lean). If the bit maps are unknown, [recovering every label](LEARNING_COORDINATES.md) on balanced alphabets of size $d$ can cost order $d\log d$ observations at fixed noise and confidence. Even with known maps, [a decision about the mask transition](PARITY_SAMPLING.md#why-abstention-is-necessary) must usually abstain at the crossing.
 
 ## From finite decisions to a transfer experiment
 

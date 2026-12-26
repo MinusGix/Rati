@@ -16,6 +16,8 @@ The threshold concerns the **first possible improvement**. A particular mask law
 
 **The threshold is unconditional in Lean.** `Masks.helps_iff` uses the [verified converse](PARITY_SOLUTION.md) and the explicit construction. `Masks.fourReportBound` proves the equivalent small-table condition defined in [ParityThreshold](../Rati/Condensation/ParityThreshold.lean). A [single trial pair](PARITY_PINNING.md#two-bounds-from-one-trial) can certify either side of the crossing. The [integer enumeration](#independent-check-by-table-enumeration) below gives an independent calculation.
 
+**When the population is unknown**, the [sample test](PARITY_SAMPLING.md) compares the fitted noise with a certified bracket for the crossing. At the exact crossing even an estimator that knows the bit conventions must usually abstain to keep a uniform error guarantee.
+
 ## A small example inside the gap
 
 Let $B$ be fair and let $C$ be its noisy copy. As in [Independent private masks](PARITY_MASKS.md), the reports are $X=(B,U)$ and $Y=(C,V)$, where $U,V$ are independent of each other and of $(B,C)$. Keep both raw reports in their private slots. Mark a set of left mask values of probability $q$ and a set of right mask values of probability $r$. Share one message.
