@@ -147,18 +147,18 @@ theorem wins_iff_above :
     obtain ⟨μ,ν,v,h⟩ := binary n above
     exact ⟨Bool,Bool,inferInstance,inferInstance,μ,ν,id,v,h⟩
 
-/-- The same ternary law for both readers, held fixed throughout the gap.
-The left reader marks the first atom and the right reader marks the first two. -/
-theorem fixed_ternary :
-    ∃ (μ : Law (Option Bool)) (u v : Option Bool → Bool), ∀ n : Noise, n.p ≤ 0.17 →
-      (Wins n μ μ u v ↔ star.p < n.p) := by
+/-- Two ordered event probabilities can be realized by one law on
+three points. The two marked sets are nested. -/
+theorem ternary {q r : ℝ} (hq : 0 < q) (lt : q < r) (hr : r < 1) :
+    ∃ (μ : Law (Option Bool)) (u v : Option Bool → Bool),
+      μ.mass u true = q ∧ μ.mass v true = r := by
   let w : Option Bool → ℝ
-    | none => star.q
-    | some false => star.r - star.q
-    | some true => 1 - star.r
+    | none => q
+    | some false => r - q
+    | some true => 1 - r
   have pos : ∀ i, 0 < w i := by
     rintro (_ | (_ | _)) <;> simp only [w] <;>
-      linarith [star.hq.1,star.hq.2,star.hr.1,star.hr.2]
+      linarith only [hq,lt,hr]
   let μ : Law (Option Bool) := {
     p := {
       prob := w
@@ -167,10 +167,19 @@ theorem fixed_ternary :
     pos := pos }
   let u := fun i : Option Bool => i.isNone
   let v := fun i : Option Bool => i != some true
-  have a : μ.mass u true = star.q := by
+  have a : μ.mass u true = q := by
     simp [Law.mass, u, μ, w]
-  have b : μ.mass v true = star.r := by
+  have b : μ.mass v true = r := by
     simp [Law.mass, Fintype.sum_option, v, μ, w]
+  exact ⟨μ,u,v,a,b⟩
+
+/-- The same ternary law for both readers, held fixed throughout the gap.
+The left reader marks the first atom and the right reader marks the first two. -/
+theorem fixed_ternary :
+    ∃ (μ : Law (Option Bool)) (u v : Option Bool → Bool), ∀ n : Noise, n.p ≤ 0.17 →
+      (Wins n μ μ u v ↔ star.p < n.p) := by
+  obtain ⟨μ,u,v,a,b⟩ := ternary (q := star.q) (r := star.r)
+    (by linarith [star.hq.1]) (by linarith [star.hq.2,star.hr.1]) (by linarith [star.hr.2])
   refine ⟨μ,u,v,fun n hi => ⟨fun h => (wins_iff_above n).mp
     ⟨_,_,inferInstance,inferInstance,μ,μ,u,v,h⟩,fun above => ?_⟩⟩
   rw [wins_iff, a, b, target_eq n hi]

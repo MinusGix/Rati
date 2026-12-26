@@ -38,21 +38,26 @@ private theorem unpack_push (κ : Law K) :
   · simp
 
 /-- A fresh left mask can carry all the previously hidden randomness.
-The comparison allows the two mask laws to change. -/
-private theorem reveal {ρ : Law E} {proj : E → World U V}
+Retain the map back to the extension so equality can be studied
+before either axis is compressed. The right reader is unchanged. -/
+theorem reveal {ρ : Law E} {proj : E → World U V}
     (push : ρ.Push (law n μ ν) proj) (s : E → S) :
-    ∃ (I J : Type) (_ : Fintype I) (_ : Fintype J) (x : Axis I) (y : Axis J) (t : I × J → S),
-      cost n x y t ≤ objective ρ (fun i => obs i ∘ proj) s := by
+    ∃ (I : Type) (_ : Fintype I) (x : Axis I) (e : I × (Bool × V) → E),
+      (table n x (ofMask ν)).Push ρ e ∧
+      Function.FactorsThrough ((obs false ∘ proj) ∘ e) Prod.fst ∧
+      (∀ w, (proj (e w)).2 = w.2) ∧
+      cost n x (ofMask ν) (s ∘ e) ≤ objective ρ (fun i => obs i ∘ proj) s := by
   obtain ⟨K,_,κ,read,lift,base⟩ := push.independent_seed
   let x := ofMask (μ.prod κ)
   let y := ofMask ν
   let e : World (U × K) V → E := read ∘ unpack
   have h : (table n x y).Push ρ e :=
     ((ofMask_push n (μ.prod κ) ν).comp (unpack_push κ)).comp lift
-  refine ⟨_,_,inferInstance,inferInstance,x,y,s ∘ e,?_⟩
-  have a := h.refine_given s (x := obs false ∘ proj) (y := Prod.fst) (by
+  have reads : Function.FactorsThrough ((obs false ∘ proj) ∘ e) Prod.fst := by
     intro w z eq
-    simp only [Function.comp_apply, e, base, obs, unpack, Bool.false_eq_true, ↓reduceIte, eq])
+    simp only [Function.comp_apply, e, base, obs, unpack, Bool.false_eq_true, ↓reduceIte, eq]
+  refine ⟨_,inferInstance,x,e,h,reads,fun w => by simp [e,base,unpack],?_⟩
+  have a := h.refine_given s (x := obs false ∘ proj) (y := Prod.fst) reads
   have b := h.refine_given s (x := obs true ∘ proj) (y := Prod.snd) (by
     intro w z eq
     simp only [Function.comp_apply, e, base, obs, unpack, ↓reduceIte, eq])
@@ -90,8 +95,8 @@ theorem reduce_model {ρ : Law E} {proj : E → World U V}
     ∃ (I J : Type) (_ : Fintype I) (_ : Fintype J) (x : Axis I) (y : Axis J)
       (s : I × J → Fin 16), Fintype.card I ≤ 4 ∧ Fintype.card J ≤ 4 ∧
       cost n x y s ≤ worst ρ (fun i => obs i ∘ proj) a := by
-  obtain ⟨I,J,_,_,x,y,s,h⟩ := reveal push (a Finset.univ)
-  obtain ⟨A,B,_,_,l,r,t,ha,hb,k⟩ := reduce n x y s
+  obtain ⟨I,_,x,e,_,_,_,h⟩ := reveal push (a Finset.univ)
+  obtain ⟨A,B,_,_,l,r,t,ha,hb,k⟩ := reduce n x (ofMask ν) (a Finset.univ ∘ e)
   obtain ⟨u,eq⟩ := relabel n l r t ha hb
   exact ⟨A,B,inferInstance,inferInstance,l,r,u,ha,hb,eq.trans_le (k.trans
     (h.trans (lower ρ dec)))⟩

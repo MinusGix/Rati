@@ -5,7 +5,7 @@ For a fair bit and its noisy copy, let each reader also see an independent finit
 $$\boxed{\quad 31/64\le p<1/2\quad\Longrightarrow\quad
     \operatorname{optimum}(p)=V(p).\quad}$$
 
-Two independent biased bits suffice. The shared record announces the first eligible reader, or neither. [ParityExactFlags](../Rati/Condensation/ParityExactFlags.lean) proves this without any interval check. The lower endpoint is a sufficient bound on the correlation $k=1-2p$, with no claim of a transition there.
+Two independent biased bits suffice. [Every optimizer](#all-ties) has the same form up to symmetries and choice of marking events. [Identically distributed masks](#which-mask-laws-can-attain-the-minimum) need three values for exact optimality. The shared record announces the first eligible reader, or neither. [ParityExactFlags](../Rati/Condensation/ParityExactFlags.lean) proves this without any interval check. The lower endpoint is a sufficient bound on the correlation $k=1-2p$, with no claim of a transition there.
 
 The difficulty is the overlap of the two announcements. A competitor could use many labels, alternate the priority order at different intersections, or occasionally announce nothing despite a flag. We account for all three possibilities. The key is to charge each deviation in proportion to its probability. A fixed additive error, however small, would allow arbitrarily close competitors.
 
@@ -84,10 +84,48 @@ $$
 $$
 In particular no table can beat the pin. At equality the rare event is exactly the union of the flags, and the same reader pays throughout their intersection.
 
+## All ties
+
+In this interval the following description is **necessary and sufficient**. It applies to any decodable system, even one defined on a finite extension with extra randomness.
+
+* Choose the priority order, a bit value $b$, and one event in each mask law. Write $q,r$ for the unique pinned rates in this order. The events must have probabilities $q$ and $r$, respectively.
+* A reader qualifies exactly when its bit is $b$ and its mask lies in the chosen event. The shared record must give the same partition as the first qualifying reader or neither. All [three labels occur](../Rati/Condensation/ParityFlagCount.lean). Their names are immaterial.
+* Each private record must be a function of its own report and the shared message. The decoder must still recover the report from that pair of slots. The slot indexed by the empty set is never charged and has no restriction.
+
+In particular $A=B=J=V$ and $H(S)=I+V$, so **every optimum** has $I(S;X)=I(S;Y)=I(X;Y)$. The converse needs the priority hypothesis. For example, appending a fresh independent fair bit to $S$ leaves both mutual informations unchanged while increasing both singleton costs by $\log 2$. See [ParityFlagSlots](../Rati/Condensation/ParityFlagSlots.lean) for `High.optimal_iff`, `High.strict_of_random` and `High.equal_information`.
+
+### From charges to labels
+
+In the order selected above, the vanishing penalties give $e=0$, $a=0$, $b=1$. Thus the three priority costs at $2x,2y$ are bounded above by the corresponding table costs. [Uniqueness of the pinned marks](../Rati/Condensation/ParityBalance.lean) forces $2x=q,2y=r$ and all budgets are [tight](../Rati/Condensation/ParityFlagSaturation.lean).
+
+In every row, the label determines $D$. The resulting lower bound $H(D\mid X)$ is already at least $F(y)-xG(y)$ by the unflagged-row comparison. Equality in entropy forces equality of the partitions on each row. In a flagged row the label is constant. Otherwise it distinguishes exactly the column flag.
+
+In each column, **every** flagged row pays the column charge. This follows from $b=1$ on the intersection, and from the strict majority of $z$ in an unflagged column. Let $t$ be the conditional mass of those rows. We have $0<t<1/2$, and equality forces the entropy in the column to be $h(t)$. Some label must have mass above $1/2$ since otherwise the entropy is at least $\log 2$. Its complement contains the flagged rows, so must have mass exactly $t$ by strict monotonicity. There is no entropy to distinguish labels inside the complement either. Hence each column distinguishes exactly the row flag.
+
+The two families of partitions [determine the whole table](../Rati/Condensation/ParityFlagPartition.lean). The flagged rows all give the same answer across all columns. The other rows agree with one another in each column and separate the two kinds of column. The [local flag theorem](PARITY_PINNING.md#which-bit-should-the-readers-flag) forces concentration at the same bit value. The complementary description of the second flag is excluded by its small mass.
+
+### Why hidden randomness cannot help even in a tie
+
+Give the first reader the independent seed used to draw the extension. This weakly decreases the cost, so the enlarged table is optimal too. Its first singleton still costs $V$. Equality in [conditional entropy under refinement](../Rati/Condensation/Correspondence.lean) means that given the original report, the seed and shared label are conditionally independent. Consequently a label seen at one seed must still be possible at every other seed in that row.
+
+For a priority table in **either** order, two rows sharing a label in possibly different columns must agree at the original column. If the row reader has priority, the label identifies its flag. If the column reader has priority, its wins are constant down that column and all other labels identify the row flag. Thus no seed can change a label at a fixed pair of original reports. [ParityFlagTables](../Rati/Condensation/ParityFlagTables.lean) and [ParityFlagSeed](../Rati/Condensation/ParityFlagSeed.lean) prove these steps. [TwoReader.private_cost](../Rati/Condensation/TwoReader.lean) finishes the private-slot classification.
+
+## Which mask laws can attain the minimum?
+
+For a finite mask law $\mu$ let $\mathcal E(\mu)=\{\mu(A):A\text{ is a subset of the mask alphabet}\}$. [ParityFlagMasks](../Rati/Condensation/ParityFlagMasks.lean) gives the entire test for a fixed pair of laws.
+
+$$\boxed{\quad (q,r)\in\mathcal E(\mu)\times\mathcal E(\nu)
+       \ \ \text{or}\ \ (r,q)\in\mathcal E(\mu)\times\mathcal E(\nu).\quad}$$
+
+Two differently biased binary masks attain the optimum. If the laws must coincide, **three atoms are necessary and sufficient**. Indeed $0<q<r$ and $q+r<1$. Given events of masses $q,r$, choose a point in the first, a point in the second outside the first, and a point outside both. Conversely the law $(q,r-q,1-r)$ works with the first atom and the first two atoms. Draw independently from this law. The mask events have different definitions even though the laws agree.
+
+[ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) proves the strict loss for every common binary law, including arbitrary extensions. The [identical-bit estimate](PARITY_HIGH_NOISE.md) shows how small that strict loss can be.
+
 ## Verification
 
 `High.table_lower` covers all finite tables. `High.unrestricted` applies the reduction to arbitrary extensions and decodable slots. `Weak.optimum_eq_pinScore` combines the converse with attainment. The [Lean example](../examples/Condensation.lean) states the interval explicitly.
 
 ```sh
-lake build Rati.Condensation.ParityExactFlags examples/Condensation.lean
+lake build Rati.Condensation.ParityExactFlags Rati.Condensation.ParityFlagCount \
+  examples/Condensation.lean
 ```

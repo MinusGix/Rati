@@ -30,7 +30,7 @@ $$
 }
 $$
 
-In particular, the gap between either construction and the unrestricted optimum is at most $134I\rho^2$. The cutoff $31/64$ keeps the correlation at most $1/32$ in the estimates below. It has no known significance as a transition.
+In particular, the gap between either construction and the unrestricted optimum is at most $134I\rho^2$. The cutoff $31/64$ keeps the correlation at most $1/32$ in the estimates below. It has no known significance as a transition. The gap for the equal-mark rule is [strictly positive](PARITY_EXACT_FLAGS.md#which-mask-laws-can-attain-the-minimum) throughout this interval. Three mask values are necessary and sufficient if the laws must agree and the goal is exact optimality.
 
 | $p$ | $\rho$ | $2I\rho$ | Saving with equal marks | Fraction of optimal saving, at least |
 |---:|---:|---:|---:|---:|

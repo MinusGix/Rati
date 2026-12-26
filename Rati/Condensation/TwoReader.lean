@@ -46,6 +46,44 @@ theorem accounting {Y : Finset Bool → Type} (μ : Law E)
   rw [both] at cost
   exact cost
 
+/-- A private record pays no extra entropy exactly when the observation
+and shared record together determine it. -/
+theorem private_cost {x : Bool → E → X} {a : (B : Finset Bool) → E → Y B} (μ : Law E)
+    (dec : Decodes x a) (i : Bool) :
+    μ.given (a Finset.univ) (x i) ≤ μ.score a {i} - μ.H (x i) ∧
+    (μ.given (a Finset.univ) (x i) = μ.score a {i} - μ.H (x i) ↔
+      Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, x i w))) := by
+  have h : Function.FactorsThrough (fun w => (a Finset.univ w, x i w)) (block a (cone {i})) :=
+    fun _ _ he => Prod.ext ((block_eq a).mp he _ (mem_cone.mpr (Finset.subset_univ _))) (dec i he)
+  rw [Law.given, single, Law.joint, sub_le_sub_iff_right, sub_left_inj]
+  refine ⟨μ.H_mono h, (μ.H_eq_iff h).trans ?_⟩
+  constructor
+  · exact fun k _ _ he => (block_eq a).mp (k he) {i} (mem_cone.mpr (Finset.Subset.refl _))
+  · intro k u v he
+    apply (block_eq a).mpr
+    rw [pair]
+    intro B hb
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hb
+    rcases hb with rfl | rfl
+    · exact k he
+    · exact (Prod.mk.inj he).1
+
+omit [Fintype E] in
+/-- If the shared record is deterministic on the base worlds and
+private records add no information beyond it and the local reports,
+then every nonempty slot is deterministic on those worlds. -/
+theorem fixed_slot {F : Type} {π : E → F} {a : (B : Finset Bool) → E → Y B}
+    {x : Bool → F → X} (shared : Function.FactorsThrough (a Finset.univ) π)
+    (priv : ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, x i (π w))))
+    {B : Finset Bool} (hb : B.Nonempty) : Function.FactorsThrough (a B) π := by
+  intro u v he
+  obtain ⟨i,hi⟩ := hb
+  have mem : B ∈ cone {i} := mem_cone.mpr (Finset.singleton_subset_iff.mpr hi)
+  rw [pair,Finset.mem_insert,Finset.mem_singleton] at mem
+  rcases mem with rfl | rfl
+  · exact priv i (Prod.ext (shared he) (congrArg (x i) he))
+  · exact shared he
+
 variable (μ : Law E) (x : Bool → E → X) (a : (B : Finset Bool) → E → Y B) (s : E → S)
 
 theorem canonical_single (i : Bool) : μ.score (part x) {i} = μ.H (x i) := by
@@ -66,11 +104,7 @@ def objective : ℝ :=
 
 variable {x a} in
 theorem lower (d : Decodes x a) : objective μ x (a Finset.univ) ≤ worst μ x a := by
-  have le (i : Bool) : μ.given (a Finset.univ) (x i) ≤ μ.score a {i} - μ.H (x i) := by
-    rw [Law.given, single]
-    refine sub_le_sub ?_ le_rfl
-    exact μ.H_mono (fun _ _ e => Prod.ext ((block_eq a).mp e _
-      (mem_cone.mpr (Finset.subset_univ _))) (d i e))
+  have le (i : Bool) := (private_cost μ d i).1
   unfold objective worst info
   apply max_le_max (max_le_max (le false) (le true))
   linarith only [le false, le true, accounting μ a]

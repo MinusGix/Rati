@@ -447,6 +447,37 @@ example (n : Noise) (high : 31 / 64 ≤ n.p) :
     Masks.optimum n = pinScore n :=
   optimum_eq_pinScore n high
 
+/-- In any optimizer even a recoded shared label must have the same
+information with each report as the two reports have with one another. -/
+example {n : Noise} (high : 31 / 64 ≤ n.p)
+    {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (push : ρ.Push (Masks.law n μ ν) proj) (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (opt : worst ρ (fun i => Masks.obs i ∘ proj) a = pinScore n) (i : Bool) :
+    ρ.H (a Finset.univ) - ρ.given (a Finset.univ) (Masks.obs i ∘ proj) =
+      info ρ (fun j => Masks.obs j ∘ proj) :=
+  High.equal_information (by unfold High corr; linarith) push dec opt i
+
+/-- For a fixed pair of mask laws the entire test is for two events,
+one of each pinned probability, in either order. -/
+example {n : Noise} (high : 31 / 64 ≤ n.p)
+    {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    let q := firstMark n (pinScore n)
+    let r := secondMark n (pinScore n)
+    Attains n μ ν ↔ (HasEvent μ q ∧ HasEvent ν r) ∨ (HasEvent ν q ∧ HasEvent μ r) :=
+  High.mask_iff (by unfold High corr; linarith)
+
+/-- Different biased bits suffice. For identically distributed masks
+the smallest possible common alphabet has three values. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    (∃ μ ν : Law Bool, Attains n μ ν ∧ μ ≠ ν) ∧
+    (∃ μ : Law (Option Bool), Attains n μ μ) ∧
+    (∀ μ : Law Bool, ¬ Attains n μ μ) := by
+  have h : High n := by unfold High corr; linarith
+  refine ⟨h.binary,h.identical_ternary,fun _ e => ?_⟩
+  simpa using h.identical_lower e
+
 /-- Near independence there is a purely analytic two-sided bound.
 It includes the optimum over all finite mask laws and random extensions. -/
 example (n : Noise) (high : 31 / 64 ≤ n.p) :

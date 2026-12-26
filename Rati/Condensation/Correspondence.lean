@@ -42,14 +42,28 @@ theorem Law.given_merge (s : E → S) {f : E → X} {g : E → Y} {z : E → Z}
   unfold given
   linarith
 
-theorem Law.given_le (s : E → S) {f : E → X} {g : E → Y}
-    (h : Function.FactorsThrough f g) : μ.given s g ≤ μ.given s f := by
-  have sm := (μ.submodular_iff (f := fun w => (s w, f w)) (g := g) (z := f)
-    (fun _ _ he => congrArg Prod.snd he) h).1
-  have le := μ.H_mono (f := fun w => (s w, g w)) (g := fun w => ((s w, f w), g w))
-    (fun _ _ he => Prod.ext (congrArg (fun a => a.1.1) he) (congrArg (@Prod.snd (S × X) Y) he))
+/-- Refining an observation can only reduce uncertainty. Equality means
+that, given the old observation, the target and the refinement are
+independent. The first view includes the old observation explicitly. -/
+theorem Law.given_refinement (s : E → S) {f : E → X} {g : E → Y}
+    (h : Function.FactorsThrough f g) :
+    μ.given s g ≤ μ.given s f ∧
+      (μ.given s g = μ.given s f ↔ μ.Independent (fun w => (s w, f w)) g f) := by
+  have sm := μ.submodular_iff (f := fun w => (s w, f w)) (g := g) (z := f)
+    (fun _ _ he => congrArg Prod.snd he) h
+  have same : μ.H (fun w => ((s w, f w), g w)) = μ.H (fun w => (s w, g w)) := by
+    apply μ.H_congr
+    intro u v
+    simp only [Prod.mk.injEq]
+    exact ⟨fun e => ⟨e.1.1,e.2⟩, fun e => ⟨⟨e.1,h e.2⟩,e.2⟩⟩
+  rw [same] at sm
   unfold given
-  linarith
+  rw [← sm.2]
+  exact ⟨by linarith only [sm.1],by constructor <;> intro e <;> linarith only [e]⟩
+
+theorem Law.given_le (s : E → S) {f : E → X} {g : E → Y}
+    (h : Function.FactorsThrough f g) : μ.given s g ≤ μ.given s f :=
+  (μ.given_refinement s h).1
 
 variable {I : Type} [Fintype I] [DecidableEq I]
   {O : I → Type} {L M : Finset I → Type}

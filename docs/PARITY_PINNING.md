@@ -48,7 +48,7 @@ At $p=0.16$, marking one in eight and one in seven already beats the old score. 
 | 0.180 | 0.106713485746 | 0.120098740337 | 0.195834687927 |
 | 0.200 | 0.089761715893 | 0.098622283680 | 0.174126776670 |
 
-Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities.
+Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities. For $31/64\le p<1/2$ this becomes an [if-and-only-if test on the two laws](PARITY_EXACT_FLAGS.md#which-mask-laws-can-attain-the-minimum). Every optimizer uses all three shared labels. A common binary mask law cannot attain the pin.
 
 ## Why a scalar equation works
 

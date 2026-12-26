@@ -120,28 +120,6 @@ theorem optimal_shared (push : μ.Push n.law proj)
     n.OptimalShared proj (a Finset.univ) :=
   (classify push ((lower μ dec).trans_eq opt)).2
 
-/-- A private record pays no extra entropy exactly when the observation
-and shared record together determine it. -/
-private theorem private_cost {x : Bool → E → Report} (μ : Law E)
-    (dec : Decodes x a) (i : Bool) :
-    μ.given (a Finset.univ) (x i) ≤ μ.score a {i} - μ.H (x i) ∧
-    (μ.given (a Finset.univ) (x i) = μ.score a {i} - μ.H (x i) ↔
-      Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, x i w))) := by
-  have h : Function.FactorsThrough (fun w => (a Finset.univ w, x i w)) (block a (cone {i})) :=
-    fun _ _ he => Prod.ext ((block_eq a).mp he _ (mem_cone.mpr (Finset.subset_univ _))) (dec i he)
-  rw [Law.given, single, Law.joint, sub_le_sub_iff_right, sub_left_inj]
-  refine ⟨μ.H_mono h, (μ.H_eq_iff h).trans ?_⟩
-  constructor
-  · exact fun k _ _ he => (block_eq a).mp (k he) {i} (mem_cone.mpr (Finset.Subset.refl _))
-  · intro k u v he
-    apply (block_eq a).mpr
-    rw [pair]
-    intro B hb
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hb
-    rcases hb with rfl | rfl
-    · exact k he
-    · exact (Prod.mk.inj he).1
-
 /-- Full equality case. Private coordinates can be recoded, but neither
 can carry randomness beyond its own report and the shared label. -/
 theorem optimal_iff (push : μ.Push n.law proj) (dec : Decodes (fun i => obs i ∘ proj) a) :
@@ -187,17 +165,11 @@ theorem strict_of_random (push : μ.Push n.law proj) (dec : Decodes (fun i => ob
   refine lt_of_le_of_ne (unrestricted_lower push dec) fun eq => ?_
   obtain ⟨shared, priv⟩ := (optimal_iff push dec).mp eq.symm
   apply random
+  refine fixed_slot (x := obs) ?_ priv hb
   intro u v he
-  have same : a Finset.univ u = a Finset.univ v := by
-    rcases shared with ⟨fixed, _⟩ | ⟨⟨b, cells⟩, _⟩
-    · exact fixed u v
-    · exact (cells u v).mpr (by rw [he])
-  obtain ⟨i, hi⟩ := hb
-  have mem : B ∈ cone {i} := mem_cone.mpr (Finset.singleton_subset_iff.mpr hi)
-  rw [pair, Finset.mem_insert, Finset.mem_singleton] at mem
-  rcases mem with rfl | rfl
-  · exact priv i (Prod.ext same (congrArg (obs i) he))
-  · exact same
+  rcases shared with ⟨fixed, _⟩ | ⟨⟨b, cells⟩, _⟩
+  · exact fixed u v
+  · exact (cells u v).mpr (by rw [he])
 
 /-- The minimum over all finite extensions is attained on the base table. -/
 theorem Noise.minimum (n : Noise) :
