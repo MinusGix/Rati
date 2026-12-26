@@ -109,6 +109,8 @@ Finally time-share with sending $Y$, for a sufficiently large constant times $t$
 
 ### How much private masks can save
 
+The [first length at which any saving is possible over silence](CONDENSATION_SILENCE.md) depends on the smallest report probability. Once a word beats silence, every longer word can too for fixed mask laws. At $p=0.499$ the first such length is 19 without masks and 18 with one fair private bit per reader per word.
+
 Give each reader an extra finite mask independent of both words and the other mask. Let $W_n$ be the optimum with these masks. The encoder can ignore them and store them privately. Conversely removing them can only decrease the tension of any auxiliary. [`masked_limit`](../Rati/Condensation/BlockMasks.lean) therefore gives $W_n/n\to r$ even when both alphabets and both laws change with $n$. The [general result](../Rati/Condensation/BlockRefinement.lean) allows any finer observations revealing the original reports and sharing no extra mutual information.
 
 There is a quantitative improvement. For $r>0$, put $D=H(X\mid Y)+H(Y\mid X)$. Then

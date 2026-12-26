@@ -124,6 +124,7 @@ The [research vision](docs/VISION.md) gives the wider context. Expand a topic be
 | Question | Start here |
 |---|---|
 | How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [the limit for many pairs](docs/CONDENSATION_BLOCKS.md), [when long words beat all short private masks](Rati/Condensation/BlockGap.lean), [one decision table for all finite tasks](docs/CONDENSATION_DECISIONS.md) |
+| When does it first pay to say anything? | [The rarest report and the end of silence](docs/CONDENSATION_SILENCE.md), [certified length cutoffs](Rati/Condensation/ParityWordExample.lean) |
 | How soon can longer records improve both cost and prediction? | [Two pairs at every noise](docs/CONDENSATION_TWO.md), [Lean witnesses](Rati/Condensation/ParityDoubleSolution.lean) |
 | What is the cost of better forecasts from the shared message? | [Prediction curve, finite bounds and price per mistake](docs/CONDENSATION_PREDICTION.md), [closed-form choice of error](Rati/Condensation/ParityDistortionRule.lean) |
 | What can observers recover independently, and when does a perfect condensation exist? | [Condensation and learned concepts](docs/CONDENSATION.md), [canonical theorem](Rati/Condensation/Canonical.lean), [verified checker](Rati/Condensation/Check.lean), [examples](examples/Condensation.lean) |

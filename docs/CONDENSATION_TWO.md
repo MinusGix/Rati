@@ -48,4 +48,4 @@ Increasing both marks to $s$ reduces the joint cost further. The individual cons
 
 ## What this settles
 
-Two is the **first** length at which strict improvement in both criteria is possible with optimized independent private masks. These are explicit witnesses. The exact minimum at length two, the smallest shared alphabet for this improvement, and the effect of fixing the coin laws beforehand are separate questions. The [long-word curve](CONDENSATION_PREDICTION.md) determines the limiting cost at every error budget.
+Two is the **first** length at which strict improvement in both criteria is possible with optimized independent private masks. These are explicit witnesses. The exact minimum at length two and the smallest shared alphabet for this improvement remain open. With fixed mask laws, [the first length to beat silence](CONDENSATION_SILENCE.md) is a different benchmark. The [long-word curve](CONDENSATION_PREDICTION.md) determines the limiting cost at every error budget.

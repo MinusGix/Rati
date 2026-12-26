@@ -328,6 +328,30 @@ open Masks.Priority in
 example : Distortion.cost star.p (star.p/2) ∈ Set.Ioo (0.16044187554685 : ℝ) 0.16044187554686 :=
   gate_at_star
 
+open Silence Masks.Weak
+
+/-- At the same noise, the three choices for private masks first allow
+a gain over silence at three different word lengths. -/
+example (k : ℕ) :
+    (blockValue (Masks.square demo) read k < k * information demo ↔ 19 ≤ k) ∧
+    (fairBits 1 k < k * information demo ↔ 18 ≤ k) ∧
+    (fairBits k k < k * information demo ↔ 10 ≤ k) :=
+  ⟨no_masks k,one_fair_bit k,fair_bit_per_position k⟩
+
+/-- The inexpensive test uses only the smallest report probability.
+When its first positive result is j ≥ 18, the true cutoff is j or j−1. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V) :
+    ∃ i, First n (Silence.value n α β) i ∧
+      WithinOne (fun k => normalized n k (rarest α β k)) i := by
+  obtain ⟨i,h,_⟩ := masked_first_length n α β
+  exact ⟨i,h,masked_estimate h⟩
+
+/-- The uncertainty in the unmasked transition at
+k(2ᵏ I − log 2) = 1 shrinks faster than every inverse power of k. -/
+example (d : ℕ) :
+    Tendsto (fun k : ℕ => (k:ℝ)^d * Silence.width k) atTop (𝓝 0) :=
+  width_rapid d
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation
