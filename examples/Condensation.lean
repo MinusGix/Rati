@@ -431,7 +431,7 @@ example (n : Noise) :
       (n.p < star.p → ∀ z ∈ Masks.Local.attainable n, n.target < z) :=
   Masks.Local.minimum n
 
-/-- For the unrestricted value the two finite checks are explicit hypotheses.
+/-- For the unrestricted value through 1/5 the two finite checks are explicit hypotheses.
 The first covers the low side and the second follows the moving pin. -/
 example (low : Masks.FourReportBound)
     (high : ∀ n : Noise, star.p < n.p → n.p ≤ 1/5 →
@@ -440,6 +440,12 @@ example (low : Masks.FourReportBound)
   (Masks.pinScore_sharp_iff (stop := 1/5) (by linarith [star.hp.2])).mpr ⟨low,high⟩ n hi
 
 open Masks.Weak
+
+/-- The high-noise equality needs no table certificate. Even with hidden
+randomness and arbitrary finite masks, the optimal priority rule is exact. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    Masks.optimum n = pinScore n :=
+  optimum_eq_pinScore n high
 
 /-- Near independence there is a purely analytic two-sided bound.
 It includes the optimum over all finite mask laws and random extensions. -/

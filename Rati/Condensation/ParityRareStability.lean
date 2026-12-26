@@ -65,7 +65,7 @@ theorem away_retained :
   funext w
   by_cases h : s w = z <;> simp [retained, away, piece, h, P]
 
-private theorem singleton_le :
+theorem singleton_le :
     (away n x y s z).singleton ≤ (Axis.table n x y).given s Prod.fst := by
   classical
   let f := fun w => decide (s w ≠ z)
@@ -94,12 +94,12 @@ private theorem singleton_le :
   exact le_of_eq (Finset.sum_congr rfl fun i _ => by
     rw [show μ.mass Prod.fst i = x.marginal.p i from Axis.fst n x y i]; rfl)
 
-private theorem swap_singleton_le :
+theorem swap_singleton_le :
     (away n x y s z).swap.singleton ≤ (Axis.table n x y).given s Prod.snd := by
   refine (singleton_le n y x (s ∘ Prod.swap) z).trans_eq ?_
   exact ((Axis.swap n x y).given (s ∘ Prod.swap) Prod.fst).symm
 
-private theorem joint_le [Finite S] :
+theorem joint_le [Finite S] :
     contribution (away n x y s z).retained ≤ Axis.cost n x y s := by
   let := Fintype.ofFinite S
   let μ := Axis.table n x y

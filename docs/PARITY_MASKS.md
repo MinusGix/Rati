@@ -18,6 +18,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 | $p_\star<p\le0.17$ | A [single fixed ternary law](../Rati/Condensation/ParityPriorityBound.lean) works for both readers throughout this interval |
 | $0.17\le p\le0.18$ | The **same** left event of probability $1/8$ beats the fair binary minimum for any independent right mask |
 | $0.17\le p<1/2$ | For **each** such $p$, some pair of identically distributed independent binary masks beats the fair binary minimum |
+| $31/64\le p<1/2$ | [The pin is exact](PARITY_EXACT_FLAGS.md) over all finite mask laws, records and extensions |
 | $31/64\le p<1/2$ | [Identical binary masks](PARITY_HIGH_NOISE.md) achieve the unrestricted saving up to an explicit $O(I\rho^2)$ error, where $\rho(1-\log\rho)=I$ |
 | $0<p<1/2$ | [At most three values per mask attain the optimum](../Rati/Condensation/ParityMaskMinimum.lean). It exceeds [half the fair binary minimum](#a-bound-that-depends-only-on-the-flip-probability) |
 
@@ -156,7 +157,7 @@ Equality would require either $H(S)=0$, giving $W\ge I$, or $H(S)\ge L$, giving 
 
 **A minimum over all mask laws.** For each fixed $p$, [`optimum_attained` and `optimum_bounds`](../Rati/Condensation/ParityMaskMinimum.lean) show that a pair of masks with at most three values each realizes the best possible score and that it strictly exceeds $hI/(h+2I)$. The [compactness argument](PARITY_THRESHOLD.md#why-the-optimum-is-attained) rules out even a sequence of models approaching that bound.
 
-**Open boundary.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [full classification of optimizers](NOISY_PARITY.md) still assumes fair binary masks. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws through $p=1/5$, with a separate interval proof of the unrestricted lower bound. At higher noise it gives the priority optimum and an unrestricted upper bound. Lean proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) for both optima as $p\to1/2$.
+**Open boundary.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [full classification of optimizers](NOISY_PARITY.md) still assumes fair binary masks. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws through $p=1/5$, with a separate interval proof of the unrestricted lower bound. Lean alone proves [unrestricted equality near independence](PARITY_EXACT_FLAGS.md). In $1/5<p<31/64$ it gives the priority optimum and an unrestricted upper bound. Lean proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) for both optima as $p\to1/2$.
 
 ## Reproducing the comparison
 

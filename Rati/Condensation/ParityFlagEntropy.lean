@@ -68,20 +68,20 @@ variable {n : Noise} {I J : Type} [Fintype I] [Fintype J] (E : RareEvent n I J)
 /-- Conditional entropy of the binary event given the row. -/
 def singleton := E.x.marginal.p.expect (fun i => binEntropy (E.freq i))
 
-private def chance (i : I) := (E.cond i).expect E.swap.majority
+def chance (i : I) := (E.cond i).expect E.swap.majority
 
-private def localError (i : I) := (E.cond i).expect (fun j => |E.d (i,j) - E.union (i,j)|)
+def localError (i : I) := (E.cond i).expect (fun j => |E.d (i,j) - E.union (i,j)|)
 
 private theorem mean_chance : E.x.marginal.p.expect E.chance = E.swap.size :=
   (E.mean_row (fun w => E.swap.majority w.2)).symm.trans (E.mean_snd _)
 
-private theorem chance_drift (i : I) :
+theorem chance_drift (i : I) :
     |E.chance i - E.swap.size| ≤ corr n * E.swap.size := by
   rw [chance,marked_chance,add_sub_cancel_left,abs_mul,abs_mul,unit_spin,mul_one,
     abs_of_pos (corr_pos n)]
   exact mul_le_mul_of_nonneg_left E.swap.bias_le (corr_pos n).le
 
-private theorem loss (i : I) {L : ℝ} (pos : 0 ≤ L) (p : 0 < E.chance i)
+theorem loss (i : I) {L : ℝ} (pos : 0 ≤ L) (p : 0 < E.chance i)
     (h : E.chance i ≤ 1 / 2) (upper : binEntropy (E.chance i) ≤ L * E.chance i)
     (le : E.chance i ≤ 2 * E.swap.size) :
     binEntropy (E.chance i) ≤ binEntropy (E.freq i) +

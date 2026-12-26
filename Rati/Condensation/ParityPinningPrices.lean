@@ -65,7 +65,8 @@ theorem weighted_concave_right (hq : q < 1) (ha : 0 ≤ α) :
   exact ((joint_concave_right n hq).add (a.smul ha)).add
     (concaveOn_const (β * side n.p q) (convex_Ioo _ _))
 
-private def D (x : ℝ) := log (1-x) - log x
+/-- Derivative of binary entropy on the interior of the unit interval. -/
+def binSlope (x : ℝ) := log (1-x) - log x
 
 /-- Twice the partial derivative with respect to the first mark. -/
 def slopeQ (α β q r : ℝ) :=
@@ -73,7 +74,7 @@ def slopeQ (α β q r : ℝ) :=
   let s := q/2
   let v := second n.p q r
   let z := 1-s-v
-  (1+β)*(n.p*D (n.p*q) + d*D (d*q)) - (log z-log s-d*r*(log z-log v))
+  (1+β)*(n.p*binSlope (n.p*q) + d*binSlope (d*q)) - (log z-log s-d*r*(log z-log v))
     - (1+α)*binEntropy (d*r)
 
 /-- Twice the partial derivative with respect to the second mark. -/
@@ -81,12 +82,12 @@ def slopeR (α q r : ℝ) :=
   let d := 1-n.p
   let v := second n.p q r
   let z := 1-q/2-v
-  (1+α)*(n.p*D (n.p*r) + (1-q)*d*D (d*r)) - (1-d*q)*(log z-log v)
+  (1+α)*(n.p*binSlope (n.p*r) + (1-q)*d*binSlope (d*r)) - (1-d*q)*(log z-log v)
 
 private theorem deriv_scaled {a x : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ) 1) :
-    HasDerivAt (fun z => binEntropy (a*z)) (D (a*x)*a) x := by
+    HasDerivAt (fun z => binEntropy (a*z)) (binSlope (a*x)*a) x := by
   have h : a*x < 1 := (mul_le_of_le_one_right ha.1.le hx.2.le).trans_lt ha.2
-  simpa only [D, Function.comp_def, mul_one] using
+  simpa only [binSlope, Function.comp_def, mul_one] using
     (hasDerivAt_binEntropy (mul_pos ha.1 hx.1).ne' h.ne).comp x ((hasDerivAt_id' x).const_mul a)
 
 private theorem positive (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1) :

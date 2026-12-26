@@ -11,7 +11,7 @@ $$
 
 Even **two copies of the same binary mask**, drawn independently, give this expansion. The leading constant two comes from spending both singleton budgets. The extra logarithm and the constant one come from the entropy of a rare announcement.
 
-[ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the leading limit and the expansion in Lean. The unrestricted proof uses no interval search. Whether the [pinned priority score](PARITY_PINNING.md) equals the unrestricted optimum at each fixed $p>1/5$ remains open.
+[ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the leading limit and the expansion in Lean. The unrestricted proof uses no interval search. A [further Lean proof](PARITY_EXACT_FLAGS.md) uses these estimates to show that the [pinned priority score](PARITY_PINNING.md) is **exactly** the unrestricted optimum throughout $31/64\le p<1/2$.
 
 ## One inverse and identical marks
 
@@ -115,7 +115,7 @@ Since $J_z\le I$, the joint bound now gives $t\le4\rho/3$. Substituting this int
 
 $$I-J_z+e/20\le2I\rho(1+64\rho).$$
 
-This proves the unrestricted upper bound on the saving. It also forces structure. For **any deterministic table that matches or beats priority**, the event of departing from a single frequent label differs from a union of rows and columns with probability at most $2680I\rho^2$ by `near_union`. This statement concerns the event of announcing something. It does not classify how the other labels divide that event.
+This proves the unrestricted upper bound on the saving. It also forces structure. For **any deterministic table that matches or beats priority**, the event of departing from a single frequent label differs from a union of rows and columns with probability at most $2680I\rho^2$ by `near_union`. The [exact argument](PARITY_EXACT_FLAGS.md) uses this estimate to locate both flags and shows that the disagreement probability actually vanishes at the pin.
 
 ## Where the extra logarithm comes from
 

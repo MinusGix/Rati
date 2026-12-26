@@ -6,9 +6,9 @@ $$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
 
 This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
 
-**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $1/5<p<1/2$ it gives an attainable upper bound and the **exact** minimum among [all local flag rules](#which-bit-should-the-readers-flag). The unrestricted equality there remains open. The endpoint $1/5$ is where the check stops. It has no known significance as a transition.
+**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $31/64\le p<1/2$, [Lean proves unrestricted equality](PARITY_EXACT_FLAGS.md) directly. On the remaining interval $1/5<p<31/64$ it gives an attainable upper bound and the **exact** minimum among [all local flag rules](#which-bit-should-the-readers-flag). Neither cutoff is a known transition.
 
-Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Lean also bounds the gap at every $p\ge31/64$ without a table check.
+Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Even two identically distributed binary masks achieve the same expansion.
 
 ## One inverse, used twice
 
@@ -219,7 +219,7 @@ The following counts are for the default $2^{-50}$ interval arithmetic. Each row
 
 ### Reproduction
 
-The [Lean example](../examples/Condensation.lean) uses the two table bounds as explicit inputs for the unrestricted formula. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
+The [Lean example](../examples/Condensation.lean) uses the two table bounds as explicit inputs for the unrestricted formula through $1/5$. Its high-noise example is unconditional. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
 
 ```sh
 lake build Rati.Condensation.ParityPinnedMinimum Rati.Condensation.ParityPinningPrices \
@@ -230,4 +230,4 @@ OMP_NUM_THREADS=8 /tmp/parity_threshold
 OMP_NUM_THREADS=8 /tmp/parity_threshold --pinning
 ```
 
-Run both modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. No claim is made about all possible unrestricted ties.
+Run both modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. These interval checks leave open the classification of unrestricted ties in their range.

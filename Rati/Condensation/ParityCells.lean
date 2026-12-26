@@ -58,19 +58,19 @@ def contribution (p : I × J → ℝ) := ∑ w, p w * log (p w / reference p w)
 
 variable (p : I × J → ℝ) (nonneg : ∀ w, 0 ≤ p w)
 
-private theorem total_row : ∑ i, row p i = ∑ w, p w := (Fintype.sum_prod_type p).symm
+theorem total_row : ∑ i, row p i = ∑ w, p w := (Fintype.sum_prod_type p).symm
 
-private theorem total_col : ∑ j, col p j = ∑ w, p w := by
+theorem total_col : ∑ j, col p j = ∑ w, p w := by
   rw [Fintype.sum_prod_type, Finset.sum_comm]
   rfl
 
-private theorem total_ref : ∑ w, reference p w = ∑ w, p w := by
+theorem total_ref : ∑ w, reference p w = ∑ w, p w := by
   unfold reference
   rw [← Finset.sum_div, Fintype.sum_prod_type (fun w => row p w.1 * col p w.2)]
   simp only [← Finset.mul_sum, ← Finset.sum_mul, total_col, total_row, mul_self_div_self]
 
 include nonneg in
-private theorem support {w : I × J} (h : 0 < p w) : 0 < reference p w := by
+theorem support {w : I × J} (h : 0 < p w) : 0 < reference p w := by
   have r : p w ≤ row p w.1 :=
     Finset.single_le_sum (f := fun j => p (w.1,j)) (fun _ _ => nonneg _) (Finset.mem_univ w.2)
   have c : p w ≤ col p w.2 :=
@@ -123,7 +123,7 @@ def piece (μ : Law (I × J)) (s : I × J → S) (z : S) (w : I × J) :=
 variable (μ : Law (I × J)) (s : I × J → S)
 
 omit [Fintype S] in
-private theorem piece_row (z : S) (i : I) :
+theorem piece_row (z : S) (i : I) :
     row (piece μ s z) i = μ.mass (fun w => (s w, w.1)) (z,i) := by
   rw [Law.mass, Fintype.sum_prod_type, Finset.sum_eq_single i]
   · apply Finset.sum_congr rfl
@@ -133,7 +133,7 @@ private theorem piece_row (z : S) (i : I) :
   · simp
 
 omit [Fintype S] in
-private theorem piece_col (z : S) (j : J) :
+theorem piece_col (z : S) (j : J) :
     col (piece μ s z) j = μ.mass (fun w => (s w, w.2)) (z,j) := by
   rw [Law.mass, Fintype.sum_prod_type, Finset.sum_comm, Finset.sum_eq_single j]
   · apply Finset.sum_congr rfl
