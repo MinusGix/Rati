@@ -4,15 +4,42 @@ A biased bit can make a positive mark arbitrarily rare. A uniform mask on $N$ va
 
 Consider two independent uniform masks of common size $N$. Let $N_{\min}(p)$ be the least size that beats the [fair binary minimum](NOISY_PARITY.md), allowing arbitrary shared records, private encodings and finite extensions. This asks for **any strict improvement**. [Attaining the unrestricted minimum](PARITY_PEAK.md#can-one-fixed-mask-ever-be-optimal) is a different requirement.
 
-Write $I=\log 2-h(p)$, $L=\log(1/I)$, and let $W$ be the [largest saving](PARITY_HIGH_NOISE.md) over the constant message, optimizing both mask laws. As $p$ tends to $1/2$ from below,
+At $p=0.499$ the exact answer is **4,238,195**. A one-sided mark needs one more value. The proof rules out every smaller common uniform size, including strategies that split a single report pair into several possible messages. At the same noise two independent copies of a suitably biased **binary** law give at least $99.999227\%$ of the best saving.
+
+## Two consecutive integers
+
+Write $I=\log 2-h(p)$ in nats. Let $\rho\in(0,1)$ solve $\rho(1-\log\rho)=I$, and put $d=-\log\rho$ and $X=1/(2\rho)$. At $31/64\le p<1/2$ the uniform masks help exactly when $N\ge N_{\min}$. The threshold satisfies
+
+$$
+\boxed{\displaystyle X-1-\frac{3}{d}< N_{\min}
+  \le\left\lceil X-1-\frac{5}{4d}\right\rceil.}
+$$
+
+The gap between the two real bounds before rounding is $7/(4d)$ with $d\ge8$. Write $C=X-1-5/(4d)$. Only $\lceil C\rceil$ and its immediate predecessor are possible. If $\lceil C\rceil-1\le C-7/(4d)$, then $\lceil C\rceil$ is exact. Otherwise a successful construction at the preceding integer certifies that smaller answer. Failure of a particular construction there leaves the question open.
+
+[ParityUniformCut](../Rati/Condensation/ParityUniformCut.lean) proves the window and the equivalence for **any** uniform alphabet. Monotonicity follows because all sizes from $\lceil C\rceil$ onward work, and only one smaller size can help. No divisibility between alphabet sizes is required.
+
+| $p$ | Candidates from the window | Exact $N_{\min}$ | Least one-sided size | $\lceil X\rceil$ |
+|---:|---:|---:|---:|---:|
+| 0.484375 | 11,287 | 11,287 | 11,287 | 11,288 |
+| 0.487500 | 18,420 or 18,421 | **18,420** | 18,421 | 18,422 |
+| 0.490000 | 30,003 | 30,003 | 30,003 | 30,004 |
+| 0.492000 | 48,779 | 48,779 | 48,780 | 48,781 |
+| 0.499000 | 4,238,195 | **4,238,195** | 4,238,196 | 4,238,197 |
+| 0.499900 | 545,247,432 | 545,247,432 | 545,247,432 | 545,247,433 |
+| 0.499990 | 66,535,366,627 | 66,535,366,627 | 66,535,366,627 | 66,535,366,628 |
+
+[ParityUniformExamples](../Rati/Condensation/ParityUniformExamples.lean) verifies all seven minima in Lean. At $p=39/80$ it also proves $\lceil C\rceil=18{,}421$ and checks the veto directly one step earlier. Both positions in the two-integer theorem occur. [The rational script](../examples/parity_size.py) independently checks the table, including both neighbors of each one-sided cutoff. The one-sided comparison at $0.499$ is also a Lean theorem. None of these results depends on the [external middle-interval check](PARITY_EQUALITY.md).
+
+## Asymptotic size
+
+Let $L=\log(1/I)$ and let $W$ be the [largest saving](PARITY_HIGH_NOISE.md) over the constant message, optimizing both mask laws. As $p$ tends to $1/2$ from below,
 
 $$
 \boxed{\displaystyle N_{\min}(p)=\frac{L+\log L+1+o(1)}{2I}},
 \qquad
 \boxed{\displaystyle \frac{N_{\min}(p)W}{I}\longrightarrow 1.}
 $$
-
-For example, at $p=0.499$ a uniform mask needs more than four million values to help. Two independent copies of a suitably biased **binary** law already give at least $99.999227\%$ of the best saving at this noise.
 
 [ParityMaskLimit](../Rati/Condensation/ParityMaskLimit.lean) proves the expansion and both sides of the finite estimate
 
@@ -21,11 +48,9 @@ $$
 \qquad (31/64\le p<1/2).
 $$
 
-All the analytic bounds here are Lean theorems. They are independent of the [external middle-interval check](PARITY_EQUALITY.md). The table below uses a separate rational calculation. The separation at $0.499$ is also checked in Lean.
-
 ## A test on the smallest atom
 
-Let $\rho$ solve $\rho(1-\log\rho)=I$ in $(0,1)$. Fix **any** two finite independent mask laws. Let $a$ be the smallest positive atom across the two masks. At $p\ge31/64$ the fair binary minimum equals the cost $I$ of keeping the shared record constant.
+Fix **any** two finite independent mask laws. Let $a$ be the smallest positive atom across the two masks. At $p\ge31/64$ the fair binary minimum equals the cost $I$ of keeping the shared record constant.
 
 | Atom size | Conclusion |
 |---|---|
@@ -62,16 +87,41 @@ The veto transfers an amount $b$ between the singleton budgets while preserving 
 
 At $p=0.499$, take $q=1/4238195$. All three costs are strictly below $I$, yet $B_p(q)>I$. A single atom on a uniform mask of size $4{,}238{,}196$ passes the one-sided test. [ParityVetoExample](../Rati/Condensation/ParityVetoExample.lean) verifies these strict inequalities with rational logarithm bounds in the kernel. The first inverse rules out every one-sided marked subset on all smaller uniform alphabets.
 
-| $p$ | Lower bound on $N_{\min}$ | Size that works | Least one-sided size | $\lceil1/(2\rho)\rceil$ |
-|---:|---:|---:|---:|---:|
-| 0.484375 | 10,759 | 11,287 | 11,287 | 11,288 |
-| 0.490000 | 29,428 | 30,003 | 30,003 | 30,004 |
-| 0.492000 | 48,181 | 48,779 | 48,780 | 48,781 |
-| 0.499000 | 4,237,383 | 4,238,195 | 4,238,196 | 4,238,197 |
-| 0.499900 | 545,246,386 | 545,247,432 | 545,247,432 | 545,247,433 |
-| 0.499990 | 66,535,365,351 | 66,535,366,627 | 66,535,366,627 | 66,535,366,628 |
+Why does this work throughout the claimed range? Write $a=1/(2N)$ for a report mass, $k=1-2p$ and $\Psi(x)=x(1-\log x)$. If $N\ge X$ the one-sided test suffices. For $C\le N\le X$, [ParityVetoWindow](../Rati/Condensation/ParityVetoWindow.lean) uses
 
-[The script](../examples/parity_size.py) checks both neighbors of the one-sided cutoff and tries a veto at one value below it. The successful size is an upper bound for arbitrary two-sided strategies.
+$$
+\Psi(a)\le I+(a-\rho)d\le I+2aI+a\rho/2,\qquad
+B_p(2a)\le\Psi(a)-aI-a^2/2.
+$$
+
+The veto moves $b=a h((1+k)a)>aI$ from the first cost to the second, with $b<I$. For the joint test the change of message mass from $a$ to $a-(1+k)a^2$ is small enough. The bound $k(1+d)\le0.4$ controls the extra cost of a collision on matching bits.
+
+## Why one more report cannot be hidden
+
+The sharper converse works directly on the original reports. We can assume $N\le X$, so each report has mass $a\ge\rho$. Suppose a nonconstant record costs at most $I$ and call its most likely label silence. Let $D$ be the indicator of a nonsilent message and $m=\Pr(D=1)\le2I$. For row $i$ set $d_i=\Pr(D=1\mid i)$. Use the corresponding column rates on the other side.
+
+**Charge silence.** The density $g$ of a report pair relative to the product of its marginals is $1+k$ or $1-k$. For every nonsilent label the log inequality bounds its contribution to $H(S)-H(S\mid X_{\rm row})-H(S\mid X_{\rm col})$ by its contribution to $\mathbb E[D\log g]$. Keep the contribution of silence exactly. With $\ell(x)=-(1-x)\log(1-x)$, [ParityUniformGain](../Rati/Condensation/ParityUniformGain.lean) gives
+
+$$
+\mathbb E[\ell(d_{\rm row})]+\mathbb E[\ell(d_{\rm col})]\le m+\mathbb E[D\log g].
+$$
+
+**Count marks.** Mark a report if its conditional rate is at least $1/2$. Write $s,t$ for the two mark probabilities, $\sigma$ for nonsilent mass off both marks, and $u$ for the conditional probability of silence at a marked report. Sum over both axes, counting each marked report separately. [ParityUniformBudget](../Rati/Condensation/ParityUniformBudget.lean) proves
+
+$$
+\sum_{\rm marked} a u(-\log u-1/30)+\sigma/4
+\le (s+t)I+(s+t)^2.
+$$
+
+At least one mark is necessary. For the larger side, say $t\ge s$, the opposite singleton pays at least $0.95t\log(1/(2t))$. To see why, clip each row's rate at $2t$, an upper bound on its chance of seeing a marked column. The mean clipped rate is at least $t$ minus the silent mass on marked columns. The displayed budget controls that loss. [ParityUniformClip](../Rati/Condensation/ParityUniformClip.lean) deduces $s,t<2\rho$. Thus each side has **at most one marked report**.
+
+**Price the misses.** For a marked column $j$, clip instead at its exact conditional probability $a g(i,j)$. The entropy chord charges the full one-sided cost $B_p(2a)$ less a term for silence on that column and a possible marked row. With two marks, staying silent on one side adds conditional entropy on that same side. [ParityUniformPrice](../Rati/Condensation/ParityUniformPrice.lean) and [ParityUniformMiss](../Rati/Condensation/ParityUniformMiss.lean) retain this term when averaging the two bounds. The resulting [necessary inequality](../Rati/Condensation/ParityUniformBound.lean) is
+
+$$
+B_p(2a)\le I+a^2(1-\log a+3.1).
+$$
+
+Using $B_p(2a)\ge\Psi(a)-aI-0.71a^2$ gives the lower bound in the box. [ParityUniformLower](../Rati/Condensation/ParityUniformLower.lean) also excludes nonconstant ties at or below the lower endpoint. Conditional rates throughout average over every copy of the same report, so the argument covers hidden randomness.
 
 ## Why a hidden seed cannot replace a small atom
 
@@ -103,6 +153,6 @@ To see this, sum the KL inequalities comparing each refined conditional distribu
 Take $T$ to be the marked rows. Their silent mass is at most $e$, so $17.5Is\le\Delta+e\le17Is$. This forces $s=0$, then $e=m=0$. [ParityCoarseMasks](../Rati/Condensation/ParityCoarseMasks.lean) proves the transfer, and the [two-reader accounting](../Rati/Condensation/TwoReader.lean) forces equality in both private records.
 
 ```sh
-lake build Rati.Condensation.ParityMaskLimit Rati.Condensation.ParityVetoExample examples/Condensation.lean
+lake build Rati.Condensation.ParityMaskLimit Rati.Condensation.ParityUniformExamples examples/Condensation.lean
 python3 -B examples/parity_size.py
 ```

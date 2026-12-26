@@ -25,27 +25,47 @@ open Rati.Learning
 private def p : ℚ := 0.499
 private def q : ℚ := 1 / 4238195
 
+/-- A rational certificate for a veto that succeeds where a one-sided
+mark of the same probability fails. -/
+def Separates (p q : ℚ) : Prop :=
+  let i := add (ln 2) (neg (binary p))
+  let y := binary ((1 - p) * q)
+  let t := Bracket.scale (1 / 2) (add (binary (p * q)) y)
+  let b := Bracket.scale (q / 2) y
+  let m := (1 - (1 - p) * q) * q / 2
+  p ∈ Ioo (0 : ℚ) 1 ∧ 0 ≤ q / 2 ∧ p * q ∈ Ioo (0 : ℚ) 1 ∧
+    (1 - p) * q ∈ Ioo (0 : ℚ) 1 ∧ m ∈ Ioo (0 : ℚ) 1 ∧
+    (add t (neg b)).hi < i.lo ∧ b.hi < i.lo ∧ t.hi < (binary m).lo ∧ i.hi < t.lo
+
+instance (p q : ℚ) : Decidable (Separates p q) := by unfold Separates; dsimp only; infer_instance
+
+theorem Separates.sound {x y : ℚ} (h : Separates x y) :
+    let i := log 2 - binEntropy (x : ℝ)
+    let b := charge x y y
+    let t := side x y
+    t - b < i ∧ b < i ∧ t < binEntropy (Priority.second x y y) ∧ i < t := by
+  obtain ⟨hp,hq,hx,hy,hz,ha,hb,hc,hd⟩ := h
+  have cost := ((binary_spec hx).add (binary_spec hy)).scale
+    (show (0 : ℚ) ≤ 1 / 2 by decide +kernel)
+  have penalty := (binary_spec hy).scale hq
+  have i := (ln_spec (show (0 : ℚ) < 2 by decide +kernel)).add (binary_spec hp).neg
+  have a := (cost.add penalty.neg).lt i ha
+  have b := penalty.lt i hb
+  have c := cost.lt (binary_spec hz) hc
+  have d := i.lt cost hd
+  dsimp only
+  norm_num [charge,side,Priority.second] at a b c d ⊢
+  exact ⟨by linarith only [a],by linarith only [b],by linarith only [c],by linarith only [d]⟩
+
 private theorem separation :
     let i := log 2 - binEntropy (0.499 : ℝ)
     let r := (1 : ℝ) / 4238195
     let b := charge 0.499 r r
     let t := side 0.499 r
     t - b < i ∧ b < i ∧ t < binEntropy (Priority.second 0.499 r r) ∧ i < t := by
-  have p0 := binary_spec (show p ∈ Ioo (0 : ℚ) 1 by decide +kernel)
-  have x := binary_spec (show p * q ∈ Ioo (0 : ℚ) 1 by decide +kernel)
-  have y := binary_spec (show (1 - p) * q ∈ Ioo (0 : ℚ) 1 by decide +kernel)
-  have z := binary_spec
-    (show (1 - (1 - p) * q) * q / 2 ∈ Ioo (0 : ℚ) 1 by decide +kernel)
-  have cost := (x.add y).scale (show (0 : ℚ) ≤ 1 / 2 by decide +kernel)
-  have penalty := y.scale (show (0 : ℚ) ≤ q / 2 by decide +kernel)
-  have i := (ln_spec (show (0 : ℚ) < 2 by decide +kernel)).add p0.neg
-  have a := (cost.add penalty.neg).lt i (by decide +kernel)
-  have b := penalty.lt i (by decide +kernel)
-  have c := cost.lt z (by decide +kernel)
-  have d := i.lt cost (by decide +kernel)
-  dsimp only
-  norm_num [p,q,charge,side,Priority.second] at a b c d ⊢
-  exact ⟨by linarith only [a],by linarith only [b],by linarith only [c],by linarith only [d]⟩
+  have h := (show Separates p q by decide +kernel).sound
+  norm_num [p,q] at h ⊢
+  exact h
 
 private theorem next :
     side 0.499 (1 / 4238196) < log 2 - binEntropy (0.499 : ℝ) := by

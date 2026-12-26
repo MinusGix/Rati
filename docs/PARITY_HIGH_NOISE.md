@@ -13,7 +13,7 @@ Even **two copies of the same binary mask**, drawn independently, give this expa
 
 [ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the leading limit and the expansion in Lean. The unrestricted proof uses no interval search. A [separate Lean proof](PARITY_EXACT_FLAGS.md) shows that the [pinned priority score](PARITY_PINNING.md) is **exactly** the unrestricted optimum throughout $3/10\le p<1/2$.
 
-If instead both masks must be uniform on $N$ values, [the least common size that can save anything](PARITY_SIZE.md) satisfies $N_{\min}W/I\to1$. Every fixed finite pair of laws eventually loses all advantage as $p$ tends to $1/2$. The binary construction below varies its bias with $p$.
+If instead both masks must be uniform on $N$ values, [the least common size that can save anything](PARITY_SIZE.md) satisfies $N_{\min}W/I\to1$. The finite bounds leave at most two consecutive sizes. At $p=0.499$ the minimum is exactly $4{,}238{,}195$. Every fixed finite pair of laws eventually loses all advantage as $p$ tends to $1/2$. The binary construction below varies its bias with $p$.
 
 ## One inverse and identical marks
 

@@ -55,13 +55,15 @@ private theorem series_eq (z : ℚ) (n : ℕ) :
   | succ n ih => simp only [series, Finset.sum_range_succ, Rat.cast_add, ih, Rat.cast_div,
       Rat.cast_pow, Rat.cast_mul, Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_one]
 
-private def raw (x : ℚ) : Bounds :=
+/-- Use this form near one when subtracting close logarithms.
+Rounding each logarithm separately can erase a small difference. -/
+def directLog (x : ℚ) : Bounds :=
   let z := (x-1)/(x+1)
   let s := series z 20
   let e := |z|^41 / (1-z^2)
   ⟨2*(s-e), 2*(s+e)⟩
 
-private theorem raw_spec {q : ℚ} (hq : 0 < q) : Holds (raw q) (log q) := by
+theorem directLog_spec {q : ℚ} (hq : 0 < q) : Holds (directLog q) (log q) := by
   let z := (q-1)/(q+1)
   have pos : (0 : ℝ) < q := Rat.cast_pos.mpr hq
   have eq : (z : ℝ) = ((q : ℝ)-1)/(q+1) := by unfold z; push_cast; rfl
@@ -103,12 +105,12 @@ private def shift (q : ℚ) : ℕ :=
 
 def ln (q : ℚ) : Bounds :=
   let n := shift q
-  round (add (raw (2^n*q)) (neg (scale n (raw 2))))
+  round (add (directLog (2^n*q)) (neg (scale n (directLog 2))))
 
 theorem ln_spec {q : ℚ} (hq : 0 < q) : Holds (ln q) (log q) := by
   let n := shift q
-  have h := (raw_spec (show 0 < 2^n*q by positivity)).add
-    (((raw_spec (by norm_num : (0 : ℚ) < 2)).scale (Nat.cast_nonneg n)).neg)
+  have h := (directLog_spec (show 0 < 2^n*q by positivity)).add
+    (((directLog_spec (by norm_num : (0 : ℚ) < 2)).scale (Nat.cast_nonneg n)).neg)
   push_cast at h
   rw [log_mul (by positivity) (Rat.cast_pos.mpr hq).ne', log_pow, add_comm, ← add_assoc,
     neg_add_cancel, zero_add] at h

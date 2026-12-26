@@ -66,6 +66,16 @@ private theorem constant_of_mass (ρ : Law E) (s : E → S) (z : S)
     simp [ne,ρ.pos]
   exact a.not_ge (ρ.p.sum_eq_one.trans_le full)
 
+/-- For a nonconstant shared record at the silence budget there is a
+label whose complement has positive, small mass on the original extension. -/
+theorem dominant_of_nonconstant (weak : corr n ≤ 1 / 32) (push : ρ.Push (law n μ ν) proj)
+    (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ information n)
+    (vary : ¬ ∃ z, ∀ w, s w = z) :
+    ∃ z, 1 - ρ.mass s z ∈ Ioc (0 : ℝ) (2 * information n) := by
+  obtain ⟨z,hz⟩ := common weak push cheap
+  exact ⟨z,sub_pos.mpr (lt_of_not_ge fun full =>
+    vary ⟨z,constant_of_mass ρ s z full⟩),hz⟩
+
 variable {I J : Type} [Fintype I] [Fintype J] {x : Axis I} {y : Axis J}
     {gap : ℝ} {t : I × J → S} {z : S}
 

@@ -617,7 +617,19 @@ example {n : Noise} (h : n.p = 0.499) {U : Type} [Fintype U] [Nonempty U]
       ∀ u, ¬ Masks.Improves n (Masks.uniform U) (Masks.uniform U) u :=
   ⟨Veto.saves_at h size, Veto.no_disclosure_below h size.le (Masks.uniform U)⟩
 
-/-- Bounds on the least common uniform size allow hidden randomness. -/
+/-- At this noise the veto achieves the least size, even allowing an
+arbitrary finite extension and arbitrary private slots. -/
+example {n : Noise} (h : n.p = 0.499) {U : Type} [Fintype U] [Nonempty U] :
+    CanSave n (Masks.uniform U) (Masks.uniform U) ↔ 4238195 ≤ Fintype.card U := by
+  rw [uniform_canSave_iff (by norm_num [corr,h]),SizeCertificate.at_499 h]
+
+/-- In the whole weak regime the ceiling of the veto cutoff and its
+immediate predecessor are the only possible minimum sizes. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    uniformSize n = ⌈vetoCut n⌉₊ ∨ uniformSize n + 1 = ⌈vetoCut n⌉₊ :=
+  uniformSize_two (weak_of_high n high)
+
+/-- The earlier relative bounds give the asymptotic expansion. -/
 example (n : Noise) (high : 31 / 64 ≤ n.p) :
     uniformSize n ∈ savingSizes n ∧
       1 - 96 * information n < 2 * scale n * uniformSize n ∧
