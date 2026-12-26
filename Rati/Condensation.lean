@@ -6,6 +6,8 @@ import Rati.Condensation.Approximate
 import Rati.Condensation.Market
 import Rati.Condensation.Check
 import Rati.Condensation.Coupling
+import Rati.Condensation.ContinuousMinimum
+import Rati.Condensation.TwoReaderRefinement
 import Rati.Condensation.Transfer
 import Rati.Condensation.ParityModel
 import Rati.Condensation.ParitySpectrum
@@ -33,6 +35,7 @@ import Rati.Condensation.ParityFlagCount
 import Rati.Condensation.ParityEquality
 import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParitySolution
+import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples

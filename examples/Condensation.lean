@@ -145,6 +145,35 @@ theorem no_model (μ : Law (Fin 3)) : ¬ HasPerfect broken μ := by
   intro h
   exact missing_corner (canonical_iff.mp h).shared.splices
 
+/-- The failed splice gives a positive error floor for each fixed law.
+All finite extensions and all decodable alphabets are included. -/
+theorem broken_gap (μ : Law (Fin 3)) : 0 < μ.bestExcess broken :=
+  (μ.bestExcess_nonneg broken).lt_of_ne fun eq =>
+    no_model μ ((μ.bestExcess_eq_zero_iff broken).mp eq.symm)
+
+/-- Even on a different support, one block incurs this much error. -/
+example {F : Type} [Fintype F] {μ : Law (Fin 3)} {ρ : Law F} {π : F → Fin 3}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → F → Y B}
+    (push : ρ.Push μ π) (d : Decodes (fun i => broken i ∘ π) a) :
+    ∃ A, μ.joint broken A + μ.bestExcess broken ≤ ρ.score a A :=
+  d.some_excess push
+
+/-- The three-row problem reaches its minimum on at most five rows. -/
+example (μ : Law (Fin 3)) :
+    ∃ (F : Type) (_ : Fintype F) (ρ : Law F) (p : F → Fin 3) (S : Type) (s : F → S),
+      Fintype.card F ≤ 5 ∧ ρ.Push μ p ∧
+      let x := fun i => broken i ∘ p
+      Decodes x (TwoReader.raw x s) ∧
+        TwoReader.worst ρ x (TwoReader.raw x s) = μ.bestExcess broken := by
+  simpa using TwoReader.minimum μ broken
+
+/-- For any finite system, approximating every block arbitrarily well
+already implies exact perfection. -/
+example {I E : Type} [Fintype I] [DecidableEq I] [Fintype E] {X : I → Type}
+    (x : (i : I) → E → X i) (μ : Law E) :
+    (∀ ε : ℝ, 0 < ε → ∃ v ∈ μ.attainableScores x, ∀ A, v A ≤ μ.joint x A + ε) ↔
+      HasPerfect x μ := μ.approximable_iff x
+
 end CondensationExamples
 
 namespace CondensationExamples.Perturbation
@@ -569,6 +598,30 @@ laws must supply the pinned event probabilities. -/
 example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
     Attains n μ ν ↔ n.p ≤ star.p ∨ Fits n μ ν :=
   Masks.attains_iff
+
+/-- Which *fixed* mask pairs start helping immediately? These are
+precisely the pairs that supply both crossing event probabilities. -/
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    (∀ ε : ℝ, 0 < ε → ∃ n : Noise, n.p ∈ Set.Ioo star.p (star.p + ε) ∧ CanSave n μ ν) ↔
+      Fits crossingNoise μ ν :=
+  Masks.onset_iff
+
+/-- The best identically distributed binary masks are separated from the
+unrestricted optimum by a positive amount at every noise above the crossing. -/
+example (n : Noise) (high : star.p < n.p) :
+    Masks.optimum n < Masks.commonValue Bool n.p := by
+  apply (Masks.common_bounds n Bool).1.lt_of_ne
+  intro eq
+  simpa [high.not_ge] using (Masks.common_eq_iff n Bool).mp eq.symm
+
+/-- Just above the crossing every binary bias still gives the old value.
+The neighborhood is independent of the bias and the extension. -/
+example : ∃ ε : ℝ, 0 < ε ∧ ∀ n : Noise, n.p ∈ Set.Ioo star.p (star.p + ε) →
+    Masks.optimum n < Masks.commonValue Bool n.p ∧ Masks.commonValue Bool n.p = n.target := by
+  obtain ⟨ε,pos,h⟩ := Masks.binary_plateau
+  refine ⟨ε,pos,fun n hn => ⟨?_,h n hn.2⟩⟩
+  rw [h n hn.2,← Masks.helps_iff_optimum_lt,Masks.helps_iff]
+  exact hn.1
 
 /-- At the crossing a two-label gate is always available. The same
 two mask laws also admit the three-label solution exactly when they fit. -/

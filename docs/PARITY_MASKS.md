@@ -15,6 +15,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 | $0<p<1/2$ | [Arbitrary local flag tests](PARITY_PINNING.md#which-bit-should-the-readers-flag) cannot improve on priority at a pin or beat AND below the crossing |
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
 | $p_\star<p<1/2$ | [Two biased bits suffice](../Rati/Condensation/ParityImprovement.lean). So do independent uniform masks of any sufficiently large common size |
+| Just above $p_\star$ | [Exactly the fixed pairs supplying the two crossing rates](PARITY_ONSET.md) can help immediately. Every common binary bias still gives the old minimum on one nonzero interval |
 | $p_\star<p\le0.17$ | A [single fixed ternary law](../Rati/Condensation/ParityPriorityBound.lean) works for both readers throughout this interval |
 | $0.17\le p\le0.18$ | The **same** left event of probability $1/8$ beats the fair binary minimum for any independent right mask |
 | $0.17\le p<1/2$ | For **each** such $p$, some pair of identically distributed independent binary masks beats the fair binary minimum |

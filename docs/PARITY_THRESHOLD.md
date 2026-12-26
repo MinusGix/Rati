@@ -8,6 +8,8 @@
 | $p = p_\star$ | The same minimum holds. A three-label rule with two biased binary masks also attains it. |
 | $p > p_\star$ | Some pair of independent binary masks strictly improves the old minimum. Identical uniform masks also work for all sufficiently large sizes, depending on $p$. |
 
+The [test for fixed laws](PARITY_ONSET.md) is stronger near the crossing. Strict gains arbitrarily close above $p_\star$ require events of the two exact crossing probabilities. Identically distributed binary masks still give the old value on a nonzero interval, uniformly in the common bias.
+
 The threshold concerns the **first possible improvement**. A particular mask law can still have the old minimum above this point. The [fair-mask crossover](NOISY_PARITY.md) near $0.17395$ is a different number.
 
 [Lean proves](../Rati/Condensation/ParitySolution.lean) the [pinning formula](PARITY_PINNING.md) for the minimum over all finite independent mask laws and extensions. **Two biased binary masks and at most three shared labels suffice.** At the crossing, [all optimizers](PARITY_EQUALITY.md) are two-label agreement gates or three-label ordered flags. Near independence there is also a [sharp asymptotic formula](PARITY_HIGH_NOISE.md).

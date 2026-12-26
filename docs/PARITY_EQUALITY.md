@@ -46,6 +46,8 @@ $$
 
 Different binary biases suffice. If the laws must be identical, the least number of atoms **strictly above** the crossing is three. Since $0<q<r$ and $q+r<1$, a pair of events of those probabilities requires a point in the first, one in the second outside the first, and one outside both. Conversely use masses $(q,r-q,1-r)$ and mark the first atom on one side and the first two on the other. [ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) gives the counting argument. At the crossing even a pair of constant masks can use the gate.
 
+The [minimum for a prescribed pair](PARITY_ONSET.md) is attained. Failing the test above the crossing therefore costs a positive amount, even with arbitrary hidden randomness. For identical binary masks the gap is uniform in the bias at each such noise. The event test **at the crossing** has a further meaning. It decides which fixed pairs can beat the gate immediately to its right.
+
 If only one reader's law is fixed, [inverting the two marks](PARITY_PEAK.md#can-one-fixed-mask-ever-be-optimal) gives a finite list of noise levels above the crossing. A uniform eight-point mask can attain the optimum with a suitable partner at exactly two of them.
 
 ## Why the gate is forced

@@ -24,8 +24,10 @@ The [Lean example](../examples/Condensation.lean) proves the component character
 | Which tasks and scores can use this information? | **Checked** in [Decision](../Rati/Condensation/Decision.lean) for exact records |
 | Is there a physical interpretation of the graph? | **Checked** in [Energy](../Rati/Condensation/Energy.lean) and [Resampling](../Rati/Condensation/Resampling.lean) for exact recovery and optimal squared loss |
 | What survives a small perturbation? | **Checked** for [noisy parity](#noisy-parity-with-the-masks-intact), including the sharp spectral gap and the discontinuity of the canonical score |
+| Can arbitrarily large extensions approach perfection without reaching it? | **No.** [A bounded minimum](CONDENSATION_MINIMUM.md) exists. For two readers at most two extra worlds suffice |
 | Can a stochastic concept beat the best deterministic one? | **Checked** for [noisy parity with fair binary masks](NOISY_PARITY.md). Any genuine randomization of a contributing slot costs strictly more than the minimum |
 | Can independent private masks change that minimum? | **Yes**, exactly above the [threshold near $0.158956$](PARITY_THRESHOLD.md). Lean checks the [unrestricted converse](PARITY_SOLUTION.md) |
+| Which mask laws help immediately above the crossing? | [Two fixed events](PARITY_ONSET.md) give an exact test. Identical binary laws leave a whole interval without savings |
 | Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum |
 | What is the new minimum? | [Pinning by equal pairwise information](PARITY_PINNING.md) gives the score for all $0<p<1/2$. [All optimizers](PARITY_EQUALITY.md) are gates or ordered flags |
 | How much can masks save as the reports approach independence? | [Sharp savings near independence](PARITY_HIGH_NOISE.md) gives a two-sided estimate with an explicit pair of identical binary masks |
@@ -263,6 +265,14 @@ The minimizing signal $L+R$ is zero on every disagreement. It cannot distinguish
 
 ## 4. Approximation and a route from scores to correspondence
 
+### The minimum error exists
+
+For a fixed finite law, failure of the canonical test gives a positive lower bound on the worst additive score excess, uniform over all finite extensions and decodable records. With $m$ positive worlds and $n\ge1$ readers, a minimum exists on at most $m+2^n-2$ worlds. Alternatively the encoder may use an independent hidden seed with at most $2^n-1$ values. The minimum varies continuously with the joint report probabilities, including when a row vanishes.
+
+The [finite minimum proof](CONDENSATION_MINIMUM.md) explains the two bounds. For example, at any fixed positive weights on $00,01,11$ the missing corner forces a positive minimum and five worlds suffice. The [mask application](PARITY_ONSET.md) uses compactness to distinguish immediate improvement from exact optimality.
+
+### Comparing models with a witness tree
+
 Let $S$ be a target, such as $Y_{\supseteq A}$. For a collection $F$ of names of variables in a second model, write $h(F)=H(Z_F)$, extending the name set to include the target. Define
 
 $$
@@ -492,11 +502,13 @@ General common subalgebras may lack a convenient generating random variable. Ope
 |---|---|---|
 | Checked | Components and finite probability | Compute the common part, derive the Shannon inequalities and characterize equality |
 | Checked | Perfect models and canonical existence | Prove the reduction for finite extensions and give exact failure witnesses for rational tables |
+| Checked | [Minimum error over all finite models](CONDENSATION_MINIMUM.md) | Bound the support and independent seed, attain the minimum and prove continuity through changes of support |
 | Checked | Couplings and approximate correspondence | Prove the general tree estimate and the directional bound from singleton and total scores |
 | Checked | Perturbations and value transport | Compute the sharp gap, score excesses and optimal restoration error on noisy parity |
 | Checked | Optimization with fair binary masks | [ParityConverse](../Rati/Condensation/ParityConverse.lean) proves the minimum and all equality cases with arbitrary shared and private labels |
 | Checked | Effect of independent private masks | [ParityLowNoise](../Rati/Condensation/ParityLowNoise.lean) proves the low-noise minimum. [ParityImprovement](../Rati/Condensation/ParityImprovement.lean) gives strict improvements above the threshold. [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves that two biased bits always suffice for the optimum |
 | Checked | [Sharp threshold for unrestricted masks](PARITY_THRESHOLD.md) | [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves `helps_iff`. [ParityCrossingLaw](../Rati/Condensation/ParityCrossingLaw.lean) tests the two strict regimes by comparing three costs with the gate |
+| Checked | [Fixed masks at the crossing](PARITY_ONSET.md) | [ParityOnset](../Rati/Condensation/ParityOnset.lean) gives the exact event test for immediate saving. [ParityPlateau](../Rati/Condensation/ParityPlateau.lean) excludes all common binary biases on one interval |
 | Checked | Priority optimum | [ParityPinning](../Rati/Condensation/ParityPinning.lean) proves the unique crossing, the score formula and the optimal biases |
 | Checked | [Computing the optimum](PARITY_BUDGET.md) | [ParityReturnSearch](../Rati/Condensation/ParityReturnSearch.lean) proves the interval and saving bounds. [ParityReturnCertificate](../Rati/Condensation/ParityReturnCertificate.lean) checks the rounded binary laws |
 | Checked | [Peak and inverse marks](PARITY_PEAK.md) | [ParityPeak](../Rati/Condensation/ParityPeak.lean) locates the unique peak of the formula. [ParityPinCurve](../Rati/Condensation/ParityPinCurve.lean) proves continuity and strict ordering of the two inverse rates |
