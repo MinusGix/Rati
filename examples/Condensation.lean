@@ -689,6 +689,62 @@ example (n : Noise) (atPeak : n.p = star.p) :
 
 end RichReports
 
+namespace CountTable
+open Refined Filter Topology
+
+abbrev Cell := Fin 3 × Fin 3
+
+/-- The nine weights are [3,24,3], [4,2,4], [8,4,8].
+Increment the largest entry to break the pattern. -/
+def table (extra : ℕ) : Weights Cell where
+  weight w := if w.1 = 0 then
+      if w.2 = 0 then 3 else if w.2 = 1 then 24 + extra else 3
+    else (if w.2 = 1 then 2 else 4) * (if w.1 = 1 then 1 else 2)
+  positive w := by split_ifs <;> positivity
+
+def rowCol (i : Bool) (w : Cell) := if i then w.2 else w.1
+
+#eval ((table 0).parity rowCol (0,0), (table 0).noise rowCol (0,0),
+  (table 1).parity rowCol (0,0))
+
+#eval ((table 0).fittedNoise rowCol, (table 1).fittedNoise rowCol,
+  ((table 1).winners rowCol).card)
+
+theorem accepted : (table 0).parity rowCol (0,0) := by decide +kernel
+
+example : ¬ ∃ n b, Experiment n (table 1).law rowCol b := by
+  rw [← (table 1).parity_iff rowCol (0,0)]
+  decide +kernel
+
+/-- The noise and both bits are inferred. No number of extra fair bits
+reaches the infimum on this table. Larger finite supplies get arbitrarily close. -/
+example :
+    ∃ n : Noise, n.p = 1/5 ∧ Experiment n (table 0).law rowCol ((table 0).bits rowCol (0,0)) ∧
+      let v := Private.draws (table 0).law rowCol Private.fairBit Private.fairBit
+      Antitone v ∧ Tendsto v atTop (𝓝 (pinScore n)) ∧
+        ∀ i, pinScore n < v i ∧ ∃ j > i, v j < v i := by
+  obtain ⟨n,p,e⟩ := (table 0).parity_sound rowCol (0,0) accepted
+  have a : (table 0).noise rowCol (0,0) = 1/5 := by decide +kernel
+  rw [a] at p
+  push_cast at p
+  have hi : star.p < n.p := star.noise.2.trans (by rw [p]; norm_num [pHi])
+  exact ⟨n,p,e,e.stream (table 0).rational Private.fairBit_rational Private.fairBit_rational hi⟩
+
+def rows (i : Fin 3) := decide (i ≠ 0)
+
+theorem fit : rows ∈ (table 1).winners rowCol ∧
+    (table 1).fittedNoise rowCol = 1465 / 7442 := by decide +kernel
+
+/-- The changed table is outside the exact model. A covariance fit
+still identifies both original bits in every cell. -/
+example :
+    Fit.Best (Fit.observed (table 1).law rowCol) ((table 1).complete rowCol rows) ∧
+      Fit.applyRule ((table 1).complete rowCol rows) rowCol = (table 0).bits rowCol (0,0) := by
+  refine ⟨((table 1).winner rowCol fit.1).1,?_⟩
+  exact funext (by decide +kernel)
+
+end CountTable
+
 /-- The old minimum is the starting budget. The fixed weight works
 without deciding which side of the crossing contains n. -/
 example (n : Noise) (k : ℕ) :

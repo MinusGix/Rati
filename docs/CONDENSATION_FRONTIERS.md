@@ -2,6 +2,8 @@
 
 A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probability $p$. Each report also contains its own independent finite mask $U_i$. Think of the bit as the parity of an instrument's two readings. The mask lets its reader tell apart readings of the same parity.
 
+Starting with a count table instead of bit labels? [Recover the bits and fit the noise](PARITY_RECOVERY.md) from nine counts. On any finite experiment [the forecast partitions](CONDENSATION_FORECASTS.md) identify which local distinctions can be discarded at fixed total correlation.
+
 Eight questions about this experiment give different answers. See the [decision guide](CONDENSATION_DECISIONS.md) for a two-row table that handles any finite additive task.
 
 * **What can both readers compute on their own?** At $p=0$ they can compute parity. At every $0<p<1/2$, a value each can compute exactly from their own report must be constant. Yet copying the other reader's parity still has error only $p$. See the [support components and spectrum](CONDENSATION.md#the-slowest-mode-and-the-original-concept).
@@ -12,6 +14,8 @@ Eight questions about this experiment give different answers. See the [decision 
 * **Does a large private mask replace a long word?** For $0<p<1/2$, no. At any fixed length, even optimizing over arbitrarily large independent masks leaves a positive gap above the limiting cost. A sufficiently long unmasked word beats all those choices per pair. The readers still decode every symbol exactly.
 * **Does the long-word optimum select a predictor?** Every optimal auxiliary in the formula for the limit predicts either bit with error $p$. Yet actual shared messages approaching this cost can yield [any limiting error from $p$ to $1/2$](CONDENSATION_BLOCKS.md#what-can-be-predicted-from-the-message-alone). Hiding one fair coin per word is enough to reach the upper endpoint. The [two readers must have equal limiting errors](CONDENSATION_DECISIONS.md#why-the-two-prediction-errors-agree).
 * **What would better predictions cost?** At the one-pair crossing, long words can match the gate's accuracy for 0.16044 nats per pair or bring the error down to 5.71% at the gate's cost. The [complete prediction curve](CONDENSATION_PREDICTION.md) gives a closed-form answer for any price per mistake.
+
+One subtlety concerns the probabilities in the example. For rational noise above the crossing, [no finite supply of fair coins](PARITY_RATIONAL.md) attains the optimal one-pair cost. Independent streams of coins approach it, and real-valued biases attain it outright.
 
 The [Lean example](../examples/Condensation.lean) checks both prediction results and the long-word comparison on a three-row source. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
 

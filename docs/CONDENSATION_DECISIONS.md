@@ -4,6 +4,8 @@ Two readers recover their own reports exactly using a shared message and two pri
 
 For noisy parity at optimal cost there is a short answer. Any attainable performance on a finite list of additive tests can be matched by **seeing one fair bit and randomizing an action from it**. One particular sequence of codes is simultaneously optimal for every fixed finite decision problem in the limit. Another sequence at the same limiting cost makes every individual bit unpredictable.
 
+For a single pair with freely chosen independent private masks, the [finite decision region](CONDENSATION_FORECASTS.md#a-finite-optimization-for-two-readers) gives support bounds and exact attainable expectations. The rest of this guide studies long words.
+
 ## The experiment to compare against
 
 Let $X,Y$ be fair bits disagreeing with probability $0<p<1/2$. Give the third person a fair bit $B$ with this conditional distribution for the original pair.

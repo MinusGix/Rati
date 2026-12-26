@@ -10,6 +10,8 @@ There are **two ways to be optimal**. Only at the threshold $p_\star\approx0.158
 | $p=p_\star$ | Either the agreement gate or the ordered flags | 2 or 3 | All pairs for the gate, the event test below for the flags |
 | $p_\star<p<1/2$ | Ordered flags | 3 | Exactly the pairs passing the event test |
 
+For rational noise at or above the crossing, [at least one required mark is irrational](PARITY_RATIONAL.md). A finite rational mask on both sides can approach the flag optimum arbitrarily closely by increasing the supply of private randomness.
+
 **Lean verifies the whole classification.** Theorem [`Masks.fullSolution`](../Rati/Condensation/ParitySolution.lean) covers every $0<p<1/2$ with no table hypothesis. The [proof guide](PARITY_SOLUTION.md) explains the distinction between ruling out cheaper tables and recovering a priority partition at an exact tie.
 
 ## Reading the two solutions

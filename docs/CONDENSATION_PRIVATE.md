@@ -18,6 +18,8 @@ The three row probabilities are $1/2,(1-q)/2,q/2$. The column probabilities use 
 
 These three reports are different from a three-atom mask. A mask is an extra draw even on zero. Here zero has no additional detail. Two independent binary masks on top of two bits would give sixteen worlds. Their extra outcomes on zero are unnecessary for this optimum.
 
+When the observations arrive as unlabeled counts, [recover the bits and noise first](PARITY_RECOVERY.md). In that setting [rational weights exclude exact flag optimality](PARITY_RATIONAL.md) at or above the crossing.
+
 ## How to recognize every solution
 
 Let $X_i$ be the reports, $B_i$ the recovered bits and $S$ the proposed shared record. To test whether the given source can attain the optimum above the crossing, choose the priority reader and a bit value $c$. Look for a **subset of local reports** among the reports of $c$ on each side. The conditional probabilities of the two subsets must be exactly $q$ and $r$ in priority order. Try either priority and either $c$.
@@ -48,5 +50,7 @@ $$
 V(Y)-V(X)\le T(Y)-T(X).
 $$
 The [proof for all groups](../Rati/Condensation/PrivateRecords.lean) uses [monotonicity of the gain](../Rati/Condensation/RefinementGain.lean) under inclusion of groups. So the saving $T-V$ over keeping everything private cannot fall. When $T$ stays fixed, more private detail can lower the best cost. The nine-cell example shows precisely how this happens for one noisy pair.
+
+The [forecast criterion](CONDENSATION_FORECASTS.md) gives a converse comparison for the cost, identifies the coarsest local statistics preserving $T$ and proves that perfect condensation survives private refinement for any number of readers.
 
 The nine-world minimum concerns refinement of the bit pair and optimization over shared and private records. It does not give the best code on every fixed richer experiment that fails the subset test. It also does not give the optimum for [two pairs](CONDENSATION_TWO.md).
