@@ -172,7 +172,7 @@ $$\boxed{\quad (q,r)\in\mathcal E(\mu)\times\mathcal E(\nu)
 
 Two differently biased binary masks attain the optimum. If the laws must coincide, **three atoms are necessary and sufficient**. Indeed $0<q<r$ and $q+r<1$. Given events of masses $q,r$, choose a point in the first, a point in the second outside the first, and a point outside both. Conversely the law $(q,r-q,1-r)$ works with the first atom and the first two atoms. Draw independently from this law. The mask events have different definitions even though the laws agree.
 
-[ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) proves the strict loss for every common binary law, including arbitrary extensions. The [identical-bit estimate](PARITY_HIGH_NOISE.md) shows how small that strict loss can be.
+[ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) proves the strict loss for every common binary law, including arbitrary extensions. The [common binary formula](PARITY_BINARY.md) gives the exact loss at every noise, and the [identical-bit estimate](PARITY_HIGH_NOISE.md) shows how small it can be.
 
 ## Verification
 

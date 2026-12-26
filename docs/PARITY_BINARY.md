@@ -1,6 +1,25 @@
-# The common binary threshold
+# The common binary minimum
 
 Give each reader a fair bit and an independent draw from the same biased coin. The two fair bits disagree with probability $0<p<1/2$. The coin bias can depend on $p$. Write $C_2(p)$ for the minimum worst excess over these laws, all finite extensions and all exact encoders. Use nats throughout, and let $h$ denote binary entropy.
+
+**One equation gives the minimum at every noise.** Let $S_q$ report the first mark, the second mark if the first is absent, or silence. Each reader marks bit one on a coin event of probability $q$. With the first reader denoted by $X$, write
+$$
+s_p(q)=H(S_q\mid Y)=\tfrac12[h(pq)+h((1-p)q)],\qquad
+J_p(q,q)=I(X;Y)+H(S_q\mid X)+s_p(q)-H(S_q).
+$$
+Find the unique $\beta\in[0,1]$ satisfying
+$$
+s_p(\beta)=\min\{h(p)/2,J_p(\beta,\beta)\}.
+$$
+Then **$C_2(p)=s_p(\beta)$**. The [root theorem](../Rati/Condensation/ParityDiagonalBias.lean) supplies uniqueness and the sign for bisection. [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) proves the formula for arbitrary records. Below the crossing use the agreement gate. At the crossing both the gate and the ordered rule work. Strictly above it the ordered rule attains the minimum and every optimal coin has an atom of mass $\beta$. The joint cost then ties the larger singleton, equivalently $I(S_\beta;X)=I(X;Y)$.
+
+The same proof gives the value for any bound on the number of outcomes of a common law, sampled independently by the two readers.
+
+| Permitted outcomes | Minimum |
+|---|---|
+| One | $b(p)=\min\{h(p)/2,\log 2-h(p)\}$ |
+| Two | $s_p(\beta)$ |
+| Three or more | [Unrestricted value](PARITY_PINNING.md) with two separately chosen mark probabilities |
 
 **When does this extra randomness help?** The answer can be read from one three-way announcement. Choose $q$ so that
 $$
@@ -19,11 +38,9 @@ $$
 | Critical atom $q_\Delta$ | $(0.127427698752478337,0.127427698752478343)$ |
 | Peak $C_2(p_\Delta)$ in nats | $(0.219925758846261779,0.219925758846261782)$ |
 
-The [ordered-test calculation](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) gives a unique zero $p_\Delta$ of the information difference. [ParityBinaryThreshold](../Rati/Condensation/ParityBinaryThreshold.lean) proves that once arbitrary records can save, a saving remains possible at every higher noise below $1/2$. So the main challenge is a **lower bound at one point**. It must hold even if a shared encoder can assign a random label to each of the sixteen report pairs.
+The [ordered-test calculation](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) gives a unique zero $p_\Delta$ of the information difference. To find the onset alone it suffices to exclude a strict saving there and use [persistence of savings](../Rati/Condensation/ParityBinaryThreshold.lean). The [local proof](#find-the-two-marked-lines) gives a quantitative stability bound through $p=0.16011$.
 
-The proof works throughout $p_\Delta\le p\le0.16011$. On this interval it also proves [the exact minimum and the optimal common bias](../Rati/Condensation/ParityBinaryValue.lean). The upper endpoint is a limit of the verified estimates. The proof makes no claim of a change in behavior there.
-
-A separate [high-noise proof](#the-high-noise-converse) gives the same formula on $0.3\le p<1/2$. The exact value over **all** common binary encoders remains open on $0.16011<p<0.3$. The onset of strict improvement over fair coins and the unique peak are settled over the whole range.
+The full converse uses [a tangent at the proposed width](#the-tangent-at-the-proposed-width) for $p_\Delta\le p\le0.3$ and [a uniform estimate near independence](#the-high-noise-converse) for $0.3\le p<1/2$. The overlap and the endpoint $0.3$ reflect the proofs. The same formula applies across them.
 
 ## Condition on the reports
 
@@ -34,7 +51,7 @@ A=H(L\mid X),\quad B=H(L\mid Y),\quad J=I(X;Y)+A+B-H(L).
 $$
 The raw private records attain this score. Keep the conditional distribution of $L$ in every cell of the report table. [ParityBinaryLaw](../Rati/Condensation/ParityBinaryLaw.lean) and [ParityBinaryLift](../Rati/Condensation/ParityBinaryLift.lean) show that this preserves all three costs. Revealing a hidden seed to a reader could change the alphabet and destroy the common binary restriction.
 
-Every strict saving gives a label of probability at least $\exp(-h(p))$. [Concentration](../Rati/Condensation/ParityRiseRange.lean) then gives a label $z$ of probability at least $0.69$. Call $z$ silence and let $m=\Pr(L\ne z)$. The proof also applies to a tie having such a frequent label. This condition matters because the ordinary gate ties at the crossing without one.
+A strict saving gives a label of probability at least $\exp(-h(p))$. At the crossing the gate can tie without having such a label. For a candidate meeting the diagonal budget with such a label, [the surprise bound](../Rati/Condensation/ParityBinaryFrequent.lean) and [concentration](../Rati/Condensation/ParityRiseRange.lean) give a label $z$ of probability at least $0.69$ throughout $p_\Delta\le p\le0.3$. Call $z$ silence and let $m=\Pr(L\ne z)$.
 
 For reports $i,j$ write $P_{ij}=\Pr(X=i,Y=j)$, $R_{ij}=P_{ij}/(P_iP_j)$ and $d_{ij}=\Pr(L\ne z\mid i,j)$. Here $R$ is $2(1-p)$ on equal bits and $2p$ otherwise. Put $\phi(u)=-u\log u$ and $s_i=\Pr(L=z\mid X=i)$, with $s'_j$ defined on columns. The [exact decomposition](../Rati/Condensation/ParityBinaryReserve.lean) is
 $$
@@ -55,7 +72,7 @@ Splitting the logarithm at $w_{ij}$ gives the relative entropy term against the 
 
 ## Find the two marked lines
 
-Call a row or column marked if the conditional probability of a nonsilent label is at least $1/2$. The first step uses the slightly higher cutoff $0.538$. At this cutoff [37 rectangles](../Rati/Condensation/ParityBinaryScope.lean) force nonempty marked sets on both axes, one of mass below $0.11$ and both of mass below $0.39$. These bounds follow by applying linear combinations of the three budget inequalities to the two marked masses.
+First consider the local proof on $[p_\Delta,0.16011]$. Call a row or column marked if the conditional probability of a nonsilent label is at least $1/2$. The first step uses the slightly higher cutoff $0.538$. At this cutoff [37 rectangles](../Rati/Condensation/ParityBinaryScope.lean) force nonempty marked sets on both axes, one of mass below $0.11$ and both of mass below $0.39$. These bounds follow by applying linear combinations of the three budget inequalities to the two marked masses.
 
 Let $x$ be half the smaller atom of the common coin. Each report on a given bit has mass $x$ or $1/2-x$. The first bounds imply $x\le0.11$. Lowering the cutoff to $1/2$ still cannot mark a line of mass at least $0.39$, since a newly marked line would contribute at least $0.39\cdot0.6$ nats by itself. Consequently [each marked set](../Rati/Condensation/ParityBinaryShape.lean) consists of one or both occurrences of the smaller atom.
 
@@ -93,6 +110,34 @@ The key detail is that the cost with two independent trial marks is concave in e
 
 Putting the two inequalities together gives $V_\Delta+|q-\beta|/64\le M$. The ordered rule attains $V_\Delta$ and hence $C_2=V_\Delta$ here. A strict saving above the tie forces a frequent label at any minimizer, so the minimizing bias is unique up to exchanging the two coin faces. At the tie the gate is still available to every bias.
 
+## The tangent at the proposed width
+
+On $[p_\Delta,0.3]$, the [location theorem](../Rati/Condensation/ParityBinaryLocation.lean) leaves just two possibilities. Both readers mark one report, or both mark the light coin face regardless of the bit. In either case the total marked probability on each side is the same $x\in[0.011,0.08]$. The [certificates](../Rati/Condensation/ParityBinaryCoverage.lean) use 18 noise intervals and 792 cells. A trial at each endpoint bounds the budget throughout the interval. The checks apply to real probabilities between endpoints, including every possible common bias.
+
+**Complete the marked lines.** Form the rectangle that is silent precisely when neither report is marked. Its nonsilent probability $m_0$ lies between $2x-2(1-p)x^2$ and $2x$. Its [joint contribution](../Rati/Condensation/ParityBinaryIdeal.lean) is at least $G(x)=J_p(2x,2x)$ even for marks on opposite bits. Write $F(x)=s_p(2x)$, $u=\beta/2$. The pin gives $F(u)=G(u)=C$ where $C$ denotes the proposed diagonal value.
+
+**Choose the price at $x$.** For a single mark on each side use
+$$
+\delta=-G'(x)/F'(x)>0.
+$$
+The [joint curvature lemma](../Rati/Condensation/ParityBinaryCurvature.lean) gives concavity of $G$ up to $1/8$. Entropy gives strict concavity of $F$. Thus $G+\delta F$ has its maximum at $x$. The [tangent inequality](../Rati/Condensation/ParityBinaryTangent.lean) gives
+$$
+G(x)+\delta F(x)\ \ge\ G(u)+\delta F(u)=(1+\delta)C,
+$$
+strictly unless $x=u$. This step works without enclosing $u$ or deciding which side of it $x$ lies on.
+
+**Compare with the actual label.** Use the slope $K=1+\log(1-m_0)$ for silence. For singleton price $r$ write $P_r(t)=\phi(1-t)+r h(t)$. A line meeting the opposite marks with probability $t$ has [credit](../Rati/Condensation/ParityBinaryAllowance.lean) $P_r(t)/t-K-\log R$ at density ratio $R$. This choice gives an [exact identity](../Rati/Condensation/ParityBinaryRectangle.lean) on the completed rectangle. For an unmarked line the price comes from the [secant](../Rati/Condensation/ParityBinarySecant.lean) of $P_r$ from the largest possible $t$ to $1/2$. Concavity makes the same secant work for all smaller $t$.
+
+Write $i,j$ for the marked row and column. Keep a small margin in the [collision bound](../Rati/Condensation/ParityBinaryCollision.lean) and charge one reader. The [resulting comparison](../Rati/Condensation/ParityBinarySingleCost.lean) is
+$$
+G(x)+\delta F(x)+D/101+
+\underbrace{K(m-m_0)-\phi(1-m)+\phi(1-m_0)}_{\ge 0}
++\frac{x}{20}(s_i+s'_j)\le J+\delta M .
+$$
+At $M\le C$ equality is forced throughout. Both lines are complete, $m=m_0$, $D=0$, $J=C$ and $x=u$. Since the report law is positive, [the entire silent set is determined](../Rati/Condensation/ParityBinaryTight.lean).
+
+**Exclude the light face.** If both bits are marked on each side, unmarked reports alone contribute $W(x)=(1-x)h(x)$ per reader. At the pin, $W(u)>C$. Split the price equally using $-G'(x)/(2W'(x))$ per reader. The same tangent argument now gives a [strict contradiction](../Rati/Condensation/ParityBinaryFlatCost.lean). For both patterns the remaining [scalar tests](../Rati/Condensation/ParityBinaryTerms.lean) are [checked in Lean](../Rati/Condensation/ParityBinaryStationary.lean) by alternating bisections of noise and width. The resulting 47 rectangles include all boundaries.
+
 ## The high-noise converse
 
 For $0.3\le p<1/2$, the [optimal ordered bias](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) $\beta$ gives the exact common binary optimum
@@ -117,5 +162,5 @@ The argument uses inequalities uniform up to independence. The endpoint $0.3$ is
 ## Consequences and verification
 
 * [ParityBinaryOnset](../Rati/Condensation/ParityBinaryOnset.lean) proves the fixed-law criterion and the bound $|q-q_\Delta|<168(p-p_\Delta)$ for some atom of any saving bias through $0.16011$. [ParityBinaryDrift](../Rati/Condensation/ParityBinaryDrift.lean) bounds the movement of $\beta$ and $V_\Delta$.
-* [ParityBinaryPeak](../Rati/Condensation/ParityBinaryPeak.lean) proves the unique peak over **all** noises. Above the crossing the ordered minimum decreases strictly. This upper bound suffices even where equality with $C_2$ is open.
-* Run `lake build examples.CondensationAudit` to check the examples and their axiom dependencies. The [rectangle search](../tools/parity_scope.py) and [interval search](../tools/parity_shapes.py) are optional. Running each script with NumPy and SciPy compares its proposals with the imported Lean file. Lean verifies the rational inequalities and logarithm bounds independently.
+* [ParityBinaryPeak](../Rati/Condensation/ParityBinaryPeak.lean) proves the unique peak over **all** noises. Above the crossing the ordered minimum decreases strictly. [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) transfers the entire curve to $C_2$.
+* Run `lake build examples.CondensationAudit` to check the examples and their axiom dependencies. The [rectangle search](../tools/parity_scope.py), [interval search](../tools/parity_shapes.py) and [noise interval search](../tools/parity_charts.py) are optional. Running each script with NumPy and SciPy compares its proposals with the imported Lean file. Lean verifies the rational inequalities and logarithm bounds independently.

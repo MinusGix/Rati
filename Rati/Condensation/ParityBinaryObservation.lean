@@ -64,10 +64,7 @@ theorem chance_cap (i : I) : T.chance i ≤ (1 + corr n) * T.swap.size := by
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
     (T.grid.ratio_mem (i,j)).2 (T.swap.mark_mem _ j).1) (T.y.marginal.p.nonneg j)
 
-variable (s : T.size + T.swap.size ≤ 0.14)
-include s
-
-theorem tag_eq (i : I) : T.kept.majority i = T.tag i := by
+theorem tag_eq_of_small (s : T.swap.size < 1 / 4) (i : I) : T.kept.majority i = T.tag i := by
   have h := T.grid.cond_upper i (fun j => (T.swap.mark_mem (1/2) j).1)
   change T.chance i ≤ 2 * T.swap.size at h
   have f : T.kept.freq i = T.tag i + T.chance i - T.tag i * T.chance i := by
@@ -77,8 +74,14 @@ theorem tag_eq (i : I) : T.kept.majority i = T.tag i := by
       ProbDist.expect_const_mul,chance]
   rw [RareEvent.majority,f]
   rcases T.tag_cases i with a|a
-  · rw [a,ite_eq_right (by linarith only [s,T.size_nn,h])]
+  · rw [a,ite_eq_right (by linarith only [s,h])]
   rw [a,ite_eq_left (by linarith)]
+
+variable (s : T.size + T.swap.size ≤ 0.14)
+include s
+
+theorem tag_eq (i : I) : T.kept.majority i = T.tag i :=
+  T.tag_eq_of_small (by linarith only [s,T.size_nn]) i
 
 theorem col_eq (j : J) : T.kept.swap.majority j = T.swap.tag j := by
   rw [← T.kept_swap]

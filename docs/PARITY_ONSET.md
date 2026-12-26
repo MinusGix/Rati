@@ -99,12 +99,12 @@ This includes arbitrary finite extensions, private records and shared labels. Th
 
 At $p_\Delta$ the gate and the ordered tests tie. This is also the [unique maximum of $C_2$](../Rati/Condensation/ParityBinaryPeak.lean), about $0.21992575884626178$ nats. Thus using different binary laws buys a strict improvement unavailable with identical ones on precisely $(p_\star,p_\Delta]$.
 
-**How much of the value is known?** Write $\beta(p)$ for the zero of $F_p$ above. The [low-noise](../Rati/Condensation/ParityBinaryValue.lean) and [high-noise](../Rati/Condensation/ParityBinaryHigh.lean) converses give
-$
-C_2(p)=H(S_{\beta(p)}\mid Y)\qquad
-(0<p\le0.16011\ \text{or}\ 0.3\le p<1/2).
-$
-In these ranges, when $p>p_\Delta$, a fixed common binary law attains the value **exactly when** one atom has probability $\beta(p)$. On $0.16011<p<0.3$ the ordered value is a verified upper bound. Equality with $C_2(p)$ there remains open. The [proof guide](PARITY_BINARY.md) explains how both converses handle hidden randomness.
+**The exact value follows from the same root.** Write $\beta(p)$ for the zero of $F_p$ above. [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) gives
+$$
+C_2(p)=H(S_{\beta(p)}\mid Y)\qquad(0<p<1/2).
+$$
+For $p>p_\Delta$ a fixed common binary law attains this value **exactly when** one atom has probability $\beta(p)$. At and below the tie any common bias can use the gate. The [proof guide](PARITY_BINARY.md#the-tangent-at-the-proposed-width) explains how the converse covers hidden randomness even when the marks on opposite reports could disagree.
+
 
 ### Fixing the common bias
 

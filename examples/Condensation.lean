@@ -952,7 +952,7 @@ example : star.p < Masks.binaryOnset ∧ Masks.binaryOnset = Diagonal.crossing.p
   ⟨Masks.binaryOnset_bounds.1,Masks.binaryOnset_eq_crossing,Masks.binaryOnset_bracket⟩
 
 /-- The two classes have exactly the same improving noises.
-The size of a saving above the threshold is a separate question. -/
+The value theorem below also identifies their best saving. -/
 example (n : Noise) :
     (∃ μ : Law Bool, CanSave n μ μ) ↔ ∃ t ∈ Diagonal.testScores n, t < n.target :=
   Masks.binary_ordered_iff n
@@ -979,23 +979,29 @@ example (n : Noise) :
     Masks.commonValue Bool n.p = n.target ↔ n.p ≤ Masks.binaryOnset :=
   Masks.binary_equal_iff n
 
-/-- With a common binary law the ordered formula is the full value
-through the initial interval of strict savings. -/
-example (n : Noise) (cap : n.p ≤ 0.16011) :
-    Masks.commonValue Bool n.p = Diagonal.value n :=
-  Masks.binary_value cap
+/-- The common binary value and optimal bias over all finite extensions.
+At and below the tie, any bias can use the gate. -/
+example (n : Noise) : Masks.commonValue Bool n.p = Diagonal.value n :=
+  Masks.binary_value_all n
 
-example (n : Noise) (μ : Law Bool) (high : Diagonal.crossing.p < n.p)
-    (cap : n.p ≤ 0.16011) :
-    Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔ ∃ b, μ.p b = Diagonal.bias n :=
-  Masks.binary_optimal_iff high cap
+example (n : Noise) (μ : Law Bool) :
+    Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔
+      n.p ≤ Diagonal.crossing.p ∨ ∃ b, μ.p b = Diagonal.bias n :=
+  Masks.binary_optimal_all_iff
 
-/-- The high-noise converse is analytic and gives the same formula.
-The interval between the two verified ranges remains open. -/
-example (n : Noise) (μ : Law Bool) (h : 0.3 ≤ n.p) :
-    Masks.commonValue Bool n.p = Diagonal.value n ∧
-    (Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔ ∃ b, μ.p b = Diagonal.bias n) :=
-  ⟨Masks.binary_value_high h,Masks.binary_optimal_high_iff h⟩
+/-- A single scalar equation evaluates the full minimum. -/
+example (n : Noise) (q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1) (root : Diagonal.slack n q = 0) :
+    Masks.commonValue Bool n.p = Masks.side n.p q :=
+  Masks.binary_root hq root
+
+/-- The same law is sampled independently by both readers. The
+minimum depends on its permitted support size in just three ways. -/
+example (n : Noise) (U : Type) [Fintype U] [Nonempty U] :
+    Masks.commonValue U n.p =
+      if Fintype.card U ≤ 1 then n.target
+      else if Fintype.card U = 2 then Diagonal.value n
+      else Masks.optimum n :=
+  Masks.common_by_size n U
 
 /-- A fixed common bias helps immediately exactly when it has
 the indicated atom. A rounded value need not qualify. -/
