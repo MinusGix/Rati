@@ -6,7 +6,7 @@ $$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
 
 This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
 
-**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $1/5<p<1/2$ it gives an attainable upper bound and the **exact** minimum within the priority family. The unrestricted equality there remains open. The endpoint $1/5$ is where the check stops. It has no known significance as a transition.
+**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $1/5<p<1/2$ it gives an attainable upper bound and the **exact** minimum among [all local flag rules](#which-bit-should-the-readers-flag). The unrestricted equality there remains open. The endpoint $1/5$ is where the check stops. It has no known significance as a transition.
 
 Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Lean also bounds the gap at every $p\ge31/64$ without a table check.
 
@@ -92,6 +92,46 @@ Two useful error checks follow for a pin of value $t$.
 
 * A trial budget $u\in[0,h(p)/2]$ satisfies $|u-t|\le |F_p(u)-I|$.
 * For **any** trial marks, $\min(A,B,J)\le t\le\max(A,B,J)$. Indeed, if both singletons exceed $t$, the first mark is at least $q$ and the second at least $r$. Then $J\le t$. This brackets the optimum even when the trial marks are approximate. In particular, equal pairwise informations force $A=B=J$ and the bracket collapses to a point. [`Pinned.optimal_iff_info`](../Rati/Condensation/ParityPinning.lean) proves the equivalence for arbitrary finite priority masks.
+
+## Which bit should the readers flag?
+
+Allow the left and right readers to run **any** Boolean tests $u(X)$ and $v(Y)$ on their own reports. Announce left if $u$ holds, right if only $v$ holds and neither otherwise. The tests can depend on both the bit and the mask, with different mask events at the two bit values.
+
+**The same formula survives this change, for every noise level.** [Local.minimum](../Rati/Condensation/ParityLocalRule.lean) proves that the best choice between these rules and the parity-only solution still costs $V(p)$. Below $p_\star$ every such rule loses strictly. From $p_\star$ onward the pin wins or ties. Arbitrary finite extensions, renamings of the shared partition and decodable private slots are allowed.
+
+There is also a converse for the tests themselves. With the order fixed, record their four probabilities conditional on their own bit, with bit zero first. At a pin $(q,r)$ the only minimizing rates, up to two symmetries, are
+
+$$
+\big(\Pr(u\mid0),\Pr(u\mid1)\big)=(0,q),
+\qquad
+\big(\Pr(v\mid0),\Pr(v\mid1)\big)=(0,r).
+$$
+
+One may flip both bits, or complement the second test, which just exchanges the last two messages. [Local.worst_iff](../Rati/Condensation/ParityLocalRule.lean) proves this test for the least cost at fixed flags, attained by raw private reports. Equal pairwise information is necessary here. The sufficiency argument above uses the original common-bit form.
+
+**Why concentration works.** Write the rates as $(a,b),(c,d)$ and set $m(s,t)=(1-p)s+pt$. The [singleton costs](../Rati/Condensation/ParityLocalFlags.lean) are
+
+$$
+2B=h(m(a,b))+h(m(b,a)),\qquad
+2A=(1-a)h(m(c,d))+(1-b)h(m(d,c)).
+$$
+
+After complementing the second test if necessary, $c+d\le1$. If $a+b\le1$ as well, using $(0,a+b),(0,c+d)$ lowers both costs weakly by [concavity of binary entropy](../Rati/Condensation/ParityLocalCosts.lean). For $B$ the two arguments move to the ends of their interval. For $A$ split the weights as $(1-a-b)(1,1)+(b,a)$. The first part has the same argument as $B$, and each entropy in the second part is at least $h(p(c+d))$.
+
+Each message selects a rectangle of reports. Its contribution to $J$ is nonnegative. In the [silent rectangle](../Rati/Condensation/ParityLocalRectangle.lean), the mutual information times the mass is concave in the two retention rates on either axis. Thus a minimum at fixed sums occurs at endpoints. One bit is selected on each side. Do the choices agree?
+
+For fixed marks $q,r$, set $k=1-2p$, $u=q/2$, $v=r/2$, $a'=1-u$, $b'=1-v$. Let $\Delta(k)$ be the joint cost for equal bit choices minus that for opposite choices. Then $\Delta(0)=0$ and
+
+$$
+\Delta'(k)=uv\log\frac{(1-k^2)((a'b')^2-u^2 v^2 k^2)}
+{((a')^2-u^2 k^2)((b')^2-v^2 k^2)}.
+$$
+
+The numerator minus the denominator is just $-k^2(1-q)(1-r)$. [ParityOrientation](../Rati/Condensation/ParityOrientation.lean) proves that agreement strictly improves the joint cost for $0<q,r<1$. The concentrated rule spends nothing jointly on either announcement. That proves the third bound.
+
+If $a+b>1$, the first announcement itself supplies the joint bound for the one-sided rule $(0,2-a-b),(0,0)$. Its right-reader cost is bounded by applying concentration to the complement of the first flag, and its left-reader cost is zero. Thus [Local.reduce](../Rati/Condensation/ParityLocalMinimum.lean) improves all three costs weakly, even if they have different budgets. The replacement may use different mask laws.
+
+A general shared partition need not come from two local tests. For instance, a label can occupy diagonally opposite cells while omitting both other corners. The unrestricted lower bound below still needs a separate argument.
 
 ## Why the threshold is unique
 

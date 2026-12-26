@@ -21,7 +21,7 @@ open Real Set
 /-- Entropy of two masses, multiplied by their sum. -/
 def pairEntropy (a b : ℝ) := negMulLog a + negMulLog b - negMulLog (a+b)
 
-private theorem scale_pair (a b t : ℝ) :
+theorem scale_pair (a b t : ℝ) :
     pairEntropy (t*a) (t*b) = t * pairEntropy a b := by
   rw [pairEntropy, pairEntropy, ← mul_add]
   simp only [negMulLog_mul]
@@ -144,6 +144,21 @@ private theorem pair_le {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (
     exact le_of_eq (by ring)
   · simpa only [add_comm (pairEntropy c d), add_comm c a, add_comm d b] using
       (pair_lt hc hd ha hb gt).le
+
+/-- Homogeneous binary entropy is superadditive, including zero masses. -/
+theorem pair_add_le {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :
+    pairEntropy a b + pairEntropy c d ≤ pairEntropy (a+c) (b+d) := by
+  have closed : IsClosed {t : ℝ | pairEntropy (a+t) (b+t) + pairEntropy (c+t) (d+t) ≤
+      pairEntropy (a+t+(c+t)) (b+t+(d+t))} := by
+    unfold pairEntropy
+    exact isClosed_le (by fun_prop) (by fun_prop)
+  have sub := closure_minimal (s := Ioi (0 : ℝ)) (t := _)
+    (fun t (ht : 0 < t) => pair_le (by positivity : 0 < a+t) (by positivity : 0 < b+t)
+      (by positivity : 0 < c+t) (by positivity : 0 < d+t)) closed
+  rw [closure_Ioi] at sub
+  have step := sub (mem_Ici.mpr (le_refl (0 : ℝ)))
+  simp only [mem_ofPred_eq,add_zero] at step
+  exact step
 
 /-- The silent-table formula makes the joint cost separately concave.
 The homogeneous entropy of the sum of the rows is concave and the

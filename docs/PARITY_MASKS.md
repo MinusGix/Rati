@@ -12,6 +12,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 |---|---|
 | $0<p<1/2$ with $h(p)\le(\log 2)/2$, including $p\le0.11$ | For **every** pair of finite independent masks, the [exact minimum](#why-the-old-minimum-survives-at-low-noise) is $h(p)/2$ |
 | $0<p<1/2$ | Some [three-label priority rule](../Rati/Condensation/ParityPriorityBound.lean) improves the minimum exactly when $p>p_\star$ |
+| $0<p<1/2$ | [Arbitrary local flag tests](PARITY_PINNING.md#which-bit-should-the-readers-flag) cannot improve on priority at a pin or beat AND below the crossing |
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
 | $p_\star<p<1/2$ | [Two biased bits suffice](../Rati/Condensation/ParityImprovement.lean). So do independent uniform masks of any sufficiently large common size |
 | $p_\star<p\le0.17$ | A [single fixed ternary law](../Rati/Condensation/ParityPriorityBound.lean) works for both readers throughout this interval |

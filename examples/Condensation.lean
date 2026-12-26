@@ -417,6 +417,20 @@ example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
       ∀ i, ρ.H s - ρ.given s (Masks.obs i) = info ρ Masks.obs :=
   (pinScore_pinned n high).optimal_iff_info μ ν u v
 
+/-- Even allowing either flag to be any predicate on the reader's bit
+and mask, the best score from the crossing onward is the same pin.
+The set includes arbitrary extensions and decodable private records. -/
+example (n : Noise) (high : star.p ≤ n.p) :
+    IsLeast (Masks.Local.attainable n) (pinScore n) :=
+  Masks.Local.least_of_pinned (pinScore_pinned n high)
+
+/-- Below the crossing every such rule loses strictly. The parity-only
+choice completes the formula on the whole interval without a table check. -/
+example (n : Noise) :
+    IsLeast (insert n.target (Masks.Local.attainable n)) (pinScore n) ∧
+      (n.p < star.p → ∀ z ∈ Masks.Local.attainable n, n.target < z) :=
+  Masks.Local.minimum n
+
 /-- For the unrestricted value the two finite checks are explicit hypotheses.
 The first covers the low side and the second follows the moving pin. -/
 example (low : Masks.FourReportBound)
