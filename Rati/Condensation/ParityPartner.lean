@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ParityEventGrid
 import Rati.Condensation.ParityPeakMasks
 import Rati.Condensation.ParityPinCurve
 
@@ -19,19 +20,6 @@ open Real Set Priority TwoReader
 
 open Weak Rati.Learning
 variable {U : Type} [Fintype U] {μ : Law U} {n : Noise} {x : ℝ}
-
-theorem HasEvent.atom (a : HasEvent μ x) (pos : 0 < x) : ∃ i, μ.p i ≤ x := by
-  obtain ⟨u,rfl⟩ := a
-  obtain ⟨i,hi⟩ := (μ.mass_pos_iff u true).mp pos
-  refine ⟨i,?_⟩
-  unfold Law.mass
-  refine le_trans ?_ (Finset.single_le_sum (fun j _ => ?_) (Finset.mem_univ i))
-  · simp [hi]
-  split <;> simp [μ.p.nonneg]
-
-theorem atom_hasEvent (μ : Law U) (i : U) : HasEvent μ (μ.p i) := by
-  classical
-  exact ⟨fun j => decide (j = i),by simp [Law.mass]⟩
 
 private theorem partner_data (h : TiesOnFour n) (hi : star.p < n.p) (a : CanPartner n μ) :
     (firstMark n (pinScore n) ∈ smallEvents μ ∧ firstMark n (pinScore n) < star.q) ∨
@@ -78,17 +66,6 @@ theorem MiddleFlags.uniform_partner (check : MiddleFlags) (U : Type) [Fintype U]
   refine ⟨Classical.arbitrary _,?_⟩
   simp only [one_div] at b ⊢
   linarith only [b,star.hr.1]
-
-private theorem event_uniform (U : Type) [Fintype U] [Nonempty U]
-    (h : HasEvent (uniform U) x) :
-    ∃ k : ℕ, x = k / (Fintype.card U : ℝ) := by
-  classical
-  obtain ⟨u,rfl⟩ := h
-  refine ⟨∑ i, if u i then 1 else 0,?_⟩
-  rw [Law.mass,Nat.cast_sum,Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro i _
-  cases u i <;> simp [uniform]
 
 /-- One uniform eight-point mask has only one usable event mass. -/
 theorem uniform_eight_events : smallEvents (uniform (Fin 8)) = {1 / 8} := by

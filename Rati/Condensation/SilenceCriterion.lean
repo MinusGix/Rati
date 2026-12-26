@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.SilentRow
+import Rati.Condensation.LocalRecord
 import Rati.Condensation.BlockPinning
 
 /-!
@@ -17,14 +18,8 @@ variable {E X S : Type} [Fintype E] {μ : Law E} {x : Bool → E → X}
   {s : E → S} {m K : ℝ}
 
 private theorem modal_label (μ : Law E) (s : E → S) : ∃ e, 1 - μ.mass s (s e) ≤ μ.H s := by
-  have ne : Nonempty E := by by_contra! empty; simpa using μ.p.sum_eq_one
-  obtain ⟨e,_,h⟩ := Finset.univ.exists_min_image (fun w => -log (μ.mass s (s w)))
-    Finset.univ_nonempty
-  refine ⟨e,?_⟩
-  have b : μ.p.expect (fun _ => -log (μ.mass s (s e))) ≤ μ.H s :=
-    μ.p.expect_mono (g := fun w => -log (μ.mass s (s w))) (fun w => h w (Finset.mem_univ _))
-  rw [ProbDist.expect_const] at b
-  linarith only [b,log_le_sub_one_of_pos (μ.mass_pos s e)]
+  obtain ⟨e,b⟩ := μ.exists_surprise_le s
+  exact ⟨e,by linarith only [b,log_le_sub_one_of_pos (μ.mass_pos s e)]⟩
 
 /-- Even an encoder with a hidden random seed has to pay for any
 nonconstant message. Here m bounds both marginal masses from below

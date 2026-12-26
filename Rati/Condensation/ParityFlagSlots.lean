@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFlagSeed
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # Classifying optimal slots at high noise
@@ -29,22 +30,8 @@ theorem High.optimal_iff :
     worst ρ (fun i => obs i ∘ proj) a = pinScore n ↔
       PinnedShared n μ ν proj (a Finset.univ) ∧
       ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, obs i (proj w))) := by
-  constructor
-  · intro opt
-    have shared := h.shared_of_le push ((TwoReader.lower ρ dec).trans_eq opt)
-    refine ⟨shared,fun i => (private_cost ρ dec i).2.mp ?_⟩
-    have top := opt.le
-    rw [worst,max_le_iff,max_le_iff] at top
-    refine (private_cost ρ dec i).1.antisymm ?_
-    rw [(h.budgets push shared).2]
-    cases i
-    · exact top.1.1
-    · exact top.1.2
-  · rintro ⟨form,priv⟩
-    have side (i : Bool) := (private_cost ρ dec i).2.mpr (priv i)
-    rw [← (h.shared_iff push).mpr form, worst, objective, side, side, TwoReader.info]
-    congr 1
-    linarith only [accounting ρ a]
+  exact optimal_of_saturation dec (h.shared_of_le push)
+    fun form => ⟨(h.shared_iff push).mpr form,Or.inl (h.budgets push form).2⟩
 
 /-- Splitting copies of a single base world in any contributing slot
 costs strictly more than the optimum. -/

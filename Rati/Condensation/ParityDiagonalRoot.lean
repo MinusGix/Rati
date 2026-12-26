@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityDiagonalPin
 import Rati.Condensation.ParityDiagonalTest
-import Rati.Condensation.ParityTrial
+import Rati.Condensation.ParityTrialCosts
 
 /-!
 # The sharp threshold for binary masks with ordered local tests

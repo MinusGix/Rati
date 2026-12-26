@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityExactFlags
+import Rati.Condensation.LocalRecord
 
 /-!
 # Equality in the row and column entropy bounds
@@ -35,14 +36,10 @@ theorem expect_one (μ : ProbDist I ℝ) {f : I → ℝ} (h : ∀ i, f i ≤ 1)
 variable (μ : Law I) (s : I → S) (u : I → Bool)
 
 private theorem heavy (le : μ.H s < log 2) : ∃ l, 1/2 < μ.mass s l := by
-  by_contra! small
-  apply le.not_ge
-  rw [← μ.p.expect_const (log 2)]
-  apply μ.p.expect_mono
-  intro i
-  have a := log_le_log (μ.mass_pos s i) (small (s i))
-  rw [one_div,Real.log_inv] at a
-  linarith only [a]
+  obtain ⟨i,h⟩ := μ.exists_surprise_le s
+  refine ⟨s i,(log_lt_log_iff (by norm_num) (μ.mass_pos s i)).mp ?_⟩
+  rw [one_div,log_inv]
+  linarith only [h,le]
 
 /-- A flagged observation cannot carry an atom large enough to occupy
 the whole complement. Equality in the binary budget then identifies

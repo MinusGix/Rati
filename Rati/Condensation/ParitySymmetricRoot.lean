@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityDiagonalBound
-import Rati.Condensation.ParityDiagonalBias
+import Rati.Condensation.ParityBudget
 import Rati.Learning.BinaryEntropy
 import Rati.Condensation.BinaryBounds
 
@@ -33,6 +33,16 @@ theorem silent_bound (n : Noise) {q r : ℝ} (h : q < 1) (k : r < 1) :
 
 variable (n : Noise) {q r : ℝ}
 
+/-- The singleton cost dominates half the entropy of the local
+coin. The two possible bit values divide the mark mass. -/
+theorem side_half (h : q ∈ Icc (0 : ℝ) 1) :
+    binEntropy q / 2 ≤ side n.p q := by
+  have a := Converse.concentrate strictConcave_binEntropy.concaveOn le_rfl h.2
+    (mul_nonneg n.pos.le h.1) (mul_le_of_le_one_left h.1 (by linarith [n.small] : n.p ≤ 1))
+    (y := (1-n.p)*q) (by ring)
+  rw [binEntropy_zero,zero_add] at a
+  exact div_le_div_of_nonneg_right a zero_le_two
+
 /-- Large marks cannot balance the joint and singleton costs even
 when the gate budget is ignored. -/
 theorem large_mark (h : q ∈ Icc (1 / 2 : ℝ) 1) : joint n.p q q < side n.p q := by
@@ -43,15 +53,8 @@ theorem large_mark (h : q ∈ Icc (1 / 2 : ℝ) 1) : joint n.p q q < side n.p q 
   rw [sqrt_mul_self (sub_nonneg.mpr lt.le)] at k
   have a := binary_chord (sub_nonneg.mpr lt.le) (by linarith only [h.1])
   rw [binEntropy_one_sub] at a
-  have b {v : ℝ} (p : v ∈ Icc (0 : ℝ) 1) : v * binEntropy q ≤ binEntropy (v * q) := by
-    have t := strictConcave_binEntropy.concaveOn.2
-      (show q ∈ Icc (0 : ℝ) 1 from ⟨by linarith only [h.1],lt.le⟩) (left_mem_Icc.mpr zero_le_one)
-      p.1 (sub_nonneg.mpr p.2) (by ring)
-    simpa only [smul_eq_mul,mul_zero,add_zero,binEntropy_zero] using t
   have e := mul_pos (mul_pos n.pos (log_pos (by norm_num : (1 : ℝ) < 2))) (sub_pos.mpr lt)
-  unfold side
-  linarith only [a,k,e,b (v := n.p) ⟨n.pos.le,by linarith [n.small]⟩,
-    b (v := 1 - n.p) ⟨by linarith [n.small],sub_le_self _ n.pos.le⟩]
+  linarith only [a,k,e,side_half n (Icc_subset_Icc_left (by norm_num) h)]
 
 theorem side_rises : StrictMonoOn (side n.p) (Icc (0 : ℝ) (1 / 2)) := by
   intro x hx y hy h
@@ -116,5 +119,14 @@ theorem balance_sign (h : q ∈ Icc (0 : ℝ) 1) :
   have a := imbalance_end n ⟨large,h.2⟩
   have b := m.2.trans_le large
   simp [a,a.ne',a.not_gt,b,b.ne',b.not_gt]
+
+theorem balanced_joint : joint n.p (balanced n) (balanced n) = side n.p (balanced n) :=
+  (sub_eq_zero.mp (balanced_zero n)).symm
+
+theorem unique_balance :
+    ∃! q, q ∈ Icc (0 : ℝ) 1 ∧ joint n.p q q = side n.p q := by
+  have h := balanced_mem n
+  exact ⟨balanced n,⟨⟨h.1.le,by linarith only [h.2]⟩,balanced_joint n⟩,fun _ b =>
+    (balance_sign n b.1).2.1.mp (sub_eq_zero.mpr b.2.symm)⟩
 
 end Rati.Condensation.NoisyParity.Masks.Priority.Diagonal

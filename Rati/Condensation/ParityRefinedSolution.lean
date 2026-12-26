@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityRefinedFlags
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # The unrestricted pin and its equality cases without a mask hypothesis
@@ -72,23 +73,9 @@ theorem optimal_iff :
     worst μ x a = optimum n ↔
       Optimal n μ x b (a Finset.univ) ∧
       ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w,x i w)) := by
-  constructor
-  · intro opt
-    have shared := e.optimal_iff_shared.mp
-      (le_antisymm ((TwoReader.lower μ dec).trans_eq opt) (e.objective_lower _))
-    refine ⟨shared,fun i => (private_cost μ dec i).2.mp ?_⟩
-    have top := opt.le
-    rw [worst,max_le_iff,max_le_iff] at top
-    refine (private_cost μ dec i).1.antisymm ?_
-    rw [e.singleton shared]
-    cases i
-    · exact top.1.1
-    exact top.1.2
-  rintro ⟨form,priv⟩
-  have side (i : Bool) := (private_cost μ dec i).2.mpr (priv i)
-  rw [← e.optimal_iff_shared.mpr form,worst,objective,side,side,TwoReader.info]
-  congr 1
-  linarith only [accounting μ a]
+  exact optimal_of_saturation dec
+    (fun h => e.optimal_iff_shared.mp (h.antisymm (e.objective_lower _)))
+    (fun form => ⟨e.optimal_iff_shared.mpr form,Or.inl (e.singleton form)⟩)
 
 theorem strict_of_random {B : Finset Bool} (charged : B.Nonempty)
     (varies : ¬ Function.FactorsThrough (a B) (reports x)) :

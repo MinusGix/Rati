@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityCut
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # Unrestricted optimum for two masked parity reports
@@ -126,36 +127,14 @@ theorem optimal_iff (push : μ.Push n.law proj) (dec : Decodes (fun i => obs i �
     worst μ (fun i => obs i ∘ proj) a = n.target ↔
       n.OptimalShared proj (a Finset.univ) ∧
       ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, obs i (proj w))) := by
-  have acc := accounting μ a
-  constructor
-  · intro eq
-    have shared := optimal_shared push dec eq
-    refine ⟨shared, fun i => (private_cost μ dec i).2.mp ?_⟩
-    have costs := eq.le
-    rw [worst, max_le_iff, max_le_iff] at costs
-    refine le_antisymm (private_cost μ dec i).1 ?_
-    rcases shared with ⟨fixed, _⟩ | ⟨⟨b, same⟩, _⟩
-    · have info := info_push push
-      unfold TwoReader.info at info
-      have zero : μ.H (a Finset.univ) = 0 := by
-        rw [← μ.H_const ()]
-        exact μ.H_congr fun u v => ⟨fun _ => rfl, fun _ => fixed u v⟩
-      have side (j : Bool) := (private_cost μ dec j).1
-      have z (j : Bool) : μ.given (a Finset.univ) (obs j ∘ proj) = 0 :=
-        (μ.given_zero_iff _ _).mpr fun u v _ => fixed u v
-      have top : n.target ≤ log 2 - binEntropy n.p := min_le_right _ _
-      cases i <;>
-        linarith only [costs.2, acc, zero, info, side false, side true, z false, z true, top]
-    · rw [(endpoint_cost push b same).2]
-      have top : n.target ≤ binEntropy n.p / 2 := min_le_left _ _
-      cases i
-      · exact costs.1.1.trans top
-      · exact costs.1.2.trans top
-  · rintro ⟨shared, priv⟩
-    have side (i : Bool) := (private_cost μ dec i).2.mpr (priv i)
-    rw [← (optimal_shared_iff push _).mpr shared, worst, objective, side, side, info]
-    congr 1
-    linarith only [acc]
+  refine optimal_of_saturation dec (fun h => (classify push h).2) fun form =>
+    Saturated.of_equal ((optimal_shared_iff push _).mpr form) ?_
+  rcases form with ⟨fixed,_⟩ | ⟨⟨b,same⟩,_⟩
+  · have z (j : Bool) : μ.given (a Finset.univ) (obs j ∘ proj) = 0 :=
+      (μ.given_zero_iff _ _).mpr fun u v _ => fixed u v
+    exact (z false).trans (z true).symm
+  have h := (endpoint_cost push b same).2
+  exact (h false).trans (h true).symm
 
 /-- Splitting copies of one base world in any contributing slot loses strictly.
 The empty slot is unused and can carry arbitrary data. -/

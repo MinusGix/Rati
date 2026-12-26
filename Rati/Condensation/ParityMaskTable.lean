@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFixedValue
+import Rati.Condensation.ParityMaskEntries
 import Rati.Condensation.ContinuousMinimum
 
 /-!
@@ -19,19 +20,6 @@ open Set
 namespace NoisyParity.Masks.Table
 
 variable {U V P Q : Type} [Fintype U] [Fintype V] [Fintype P] [Fintype Q]
-
-/-- Work in fixed ambient alphabets. Only the positive rows will be
-used in the probabilistic interpretation. -/
-def entries (p : ℝ) (a : P → ℝ) (b : Q → ℝ) (x : World P Q) : ℝ :=
-  ((if x.1.1 = x.2.1 then 1 - p else p) / 2) * a x.1.2 * b x.2.2
-
-omit [Fintype P] [Fintype Q] in
-theorem continuous_entries :
-    Continuous (fun z : ℝ × (P → ℝ) × (Q → ℝ) => entries z.1 z.2.1 z.2.2) := by
-  apply continuous_pi
-  intro x
-  unfold entries
-  split <;> fun_prop
 
 def value (p : ℝ) (a : P → ℝ) (b : Q → ℝ) := Seed.value obs (entries p a b)
 

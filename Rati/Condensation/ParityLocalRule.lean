@@ -54,12 +54,19 @@ theorem rate_ofMask (μ : Law U) (u : Bool × U → Bool) (b : Bool) :
 theorem onBit_mem (μ : Law U) (u : Bool × U → Bool) (b : Bool) :
     onBit μ u b ∈ Icc (0 : ℝ) 1 := rate_ofMask μ u b ▸ rate_mem (Axis.ofMask μ) u b
 
+/-- All three raw costs on axes, in the order used by `TwoReader.excesses`. -/
+def tableCosts (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) : ℝ × ℝ × ℝ :=
+  let α := Axis.table n x y
+  let a := α.given s Prod.fst
+  let b := α.given s Prod.snd
+  (a,b,log 2 - binEntropy n.p + a + b - α.H s)
+
 /-- Pull a partition back along any extension, allowing a renaming of
-the shared alphabet. -/
-theorem objective_eq (push : ρ.Push (law n μ ν) proj) {T : Type} {s : E → S}
+the shared alphabet. Each cost survives separately. -/
+theorem sharedCosts_eq (push : ρ.Push (law n μ ν) proj) {T : Type} {s : E → S}
     {f : World U V → T} (same : ∀ i j, s i = s j ↔ f (proj i) = f (proj j)) :
-    objective ρ (fun i => obs i ∘ proj) s =
-      Axis.cost n (Axis.ofMask μ) (Axis.ofMask ν) f := by
+    sharedCosts ρ (fun i => obs i ∘ proj) s =
+      tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) f := by
   have tab := Axis.ofMask_push n μ ν
   have h : ρ.H s = (Axis.table n (Axis.ofMask μ) (Axis.ofMask ν)).H f :=
     (ρ.H_congr (g := f ∘ proj) same).trans ((push.H f).trans (tab.H f).symm)
@@ -76,9 +83,15 @@ theorem objective_eq (push : ρ.Push (law n μ ν) proj) {T : Type} {s : E → S
   have r : τ.given f (obs true) = τ.given f Prod.snd := by
     unfold Law.given
     exact congrArg₂ (· - ·) (τ.H_congr (by simp [obs])) (τ.H_congr (by simp [obs]))
-  rw [objective,info_reports push,h,given,given]
+  rw [sharedCosts,info_reports push,h,given,given]
   rw [l,r]
   rfl
+
+theorem objective_eq (push : ρ.Push (law n μ ν) proj) {T : Type} {s : E → S}
+    {f : World U V → T} (same : ∀ i j, s i = s j ↔ f (proj i) = f (proj j)) :
+    objective ρ (fun i => obs i ∘ proj) s =
+      Axis.cost n (Axis.ofMask μ) (Axis.ofMask ν) f :=
+  congrArg maxExcess (sharedCosts_eq push same)
 
 variable (u : Bool × U → Bool) (v : Bool × V → Bool)
 

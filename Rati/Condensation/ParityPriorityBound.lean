@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ParityEventLaws
 import Rati.Condensation.ParityImprovement
 import Rati.Condensation.ParityThinning
 import Rati.Condensation.ParityLowNoise
@@ -146,32 +147,6 @@ theorem wins_iff_above :
   · intro above
     obtain ⟨μ,ν,v,h⟩ := binary n above
     exact ⟨Bool,Bool,inferInstance,inferInstance,μ,ν,id,v,h⟩
-
-/-- Two ordered event probabilities can be realized by one law on
-three points. The two marked sets are nested. -/
-theorem ternary {q r : ℝ} (hq : 0 < q) (lt : q < r) (hr : r < 1) :
-    ∃ (μ : Law (Option Bool)) (u v : Option Bool → Bool),
-      μ.mass u true = q ∧ μ.mass v true = r := by
-  let w : Option Bool → ℝ
-    | none => q
-    | some false => r - q
-    | some true => 1 - r
-  have pos : ∀ i, 0 < w i := by
-    rintro (_ | (_ | _)) <;> simp only [w] <;>
-      linarith only [hq,lt,hr]
-  let μ : Law (Option Bool) := {
-    p := {
-      prob := w
-      nonneg := fun i => (pos i).le
-      sum_eq_one := by rw [Fintype.sum_option, Fintype.sum_bool]; simp [w] }
-    pos := pos }
-  let u := fun i : Option Bool => i.isNone
-  let v := fun i : Option Bool => i != some true
-  have a : μ.mass u true = q := by
-    simp [Law.mass, u, μ, w]
-  have b : μ.mass v true = r := by
-    simp [Law.mass, Fintype.sum_option, v, μ, w]
-  exact ⟨μ,u,v,a,b⟩
 
 /-- The same ternary law for both readers, held fixed throughout the gap.
 The left reader marks the first atom and the right reader marks the first two. -/

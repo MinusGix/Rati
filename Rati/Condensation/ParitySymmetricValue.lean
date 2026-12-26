@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParitySymmetricRoot
+import Rati.Condensation.ParityDiagonalBias
 
 /-!
 # Compare the symmetric pin to one agreement cell
@@ -17,15 +18,6 @@ namespace Rati.Condensation.NoisyParity.Masks.Priority.Diagonal
 open Real Set
 
 variable (n : Noise) {q : ℝ}
-
-theorem balanced_joint : joint n.p (balanced n) (balanced n) = side n.p (balanced n) :=
-  (sub_eq_zero.mp (balanced_zero n)).symm
-
-theorem unique_balance :
-    ∃! q, q ∈ Icc (0 : ℝ) 1 ∧ joint n.p q q = side n.p q := by
-  have h := balanced_mem n
-  exact ⟨balanced n,⟨⟨h.1.le,by linarith only [h.2]⟩,balanced_joint n⟩,fun _ b =>
-    (balance_sign n b.1).2.1.mp (sub_eq_zero.mpr b.2.symm)⟩
 
 theorem balance_eq (high : crossing.p ≤ n.p) : balanced n = bias n :=
   ((balance_sign n (Ioo_subset_Icc_self (bias_mem n))).2.1.mp

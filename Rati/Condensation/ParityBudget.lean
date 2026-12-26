@@ -2,7 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParitySilence
+import Rati.Condensation.ParityFill
 
 /-!
 # Spending a common singleton budget
@@ -28,91 +28,53 @@ theorem budget_pos : 0 < binEntropy n.p / 2 :=
 theorem start_mem : 0 ∈ budgets n := left_mem_Icc.mpr (budget_pos n).le
 theorem end_mem : binEntropy n.p / 2 ∈ budgets n := right_mem_Icc.mpr (budget_pos n).le
 
-theorem left_zero (p y : ℝ) : left p 0 y = side p y := by simp [left, side]
-
 /-- The far endpoint lies strictly above all relevant budgets. -/
 private theorem full_cost (ha : a < 1) : binEntropy n.p / 2 < left n.p a 1 := by
   simp only [left, mul_one, binEntropy_one_sub]
   linarith only [mul_pos (sub_pos.mpr ha) (binEntropy_pos n.pos (by linarith [n.small]))]
 
-/-- Any point below the budget cap is on the strictly increasing branch.
-The other branch of binary entropy cannot introduce a second solution. -/
-private theorem rise (ha : a < 1) (hx : 0 ≤ x) (hy : y ≤ 1) (lt : x < y)
-    (low : left n.p a x ≤ binEntropy n.p / 2 ∨ left n.p a y ≤ binEntropy n.p / 2) :
-    left n.p a x < left n.p a y := by
-  have e := (lt.trans_le hy)
-  let b := (y-x)/(1-x)
-  have pos : 0 < b := div_pos (sub_pos.mpr lt) (sub_pos.mpr e)
-  have hi : 0 ≤ 1-b := sub_nonneg.mpr ((div_le_one (sub_pos.mpr e)).mpr (by linarith))
-  have eq : (1-b)*x+b = y := by
-    have k : b * (1-x) = y-x := div_mul_cancel₀ _ (sub_pos.mpr e).ne'
-    linarith
-  have move (v : ℝ) (hv : v ∈ Icc (0 : ℝ) 1) :
-      (1-b)*binEntropy (v*x) + b*binEntropy (v*1) ≤ binEntropy (v*y) := by
-    rw [mul_one]
-    have h := strictConcave_binEntropy.concaveOn.2
-      (show v*x ∈ Icc (0 : ℝ) 1 from ⟨mul_nonneg hv.1 hx,
-        (mul_le_of_le_one_right hv.1 e.le).trans hv.2⟩) hv hi pos.le (by ring)
-    simp only [smul_eq_mul] at h
-    rwa [show (1-b)*(v*x)+b*v = v*y by rw [← eq]; ring] at h
-  have step : (1-b)*left n.p a x + b*left n.p a 1 ≤ left n.p a y := by
-    unfold left
-    linarith only [move n.p ⟨n.pos.le,by linarith [n.small]⟩,
-      mul_le_mul_of_nonneg_left (move (1-n.p) ⟨by linarith [n.small],by linarith [n.pos]⟩)
-        (sub_nonneg.mpr ha.le)]
-  rcases low with l | l
-  · linarith only [step, mul_lt_mul_of_pos_left (l.trans_lt (full_cost n ha)) pos]
-  · by_contra! le
-    linarith only [step, mul_le_mul_of_nonneg_left le hi,
-      mul_lt_mul_of_pos_left (l.trans_lt (full_cost n ha)) pos]
-
-private theorem compare_cost (ha : a < 1) (hx : x ≤ 1) (hy : 0 ≤ y)
-    (low : left n.p a y ≤ binEntropy n.p / 2) (le : left n.p a x ≤ left n.p a y) :
-    x ≤ y := le_of_not_gt fun lt => le.not_gt (rise n ha hy hx lt (.inl low))
-
-theorem left_anti {b : ℝ} (hab : a ≤ b) (hy : y ∈ Icc (0 : ℝ) 1) :
-    left n.p b y ≤ left n.p a y := by
-  have pos : 0 ≤ 1-n.p := by linarith [n.small]
-  have h := binEntropy_nonneg (mul_nonneg pos hy.1)
-    ((mul_le_of_le_one_right pos hy.2).trans (by linarith [n.pos]))
-  unfold left
-  linarith only [mul_le_mul_of_nonneg_right hab h]
-
-/-- Largest mark probability affordable after a previous mark of bias a. -/
-def fill (t a : ℝ) := sSup {x ∈ Icc (0 : ℝ) 1 | left n.p a x ≤ t}
-
 private theorem fill_eq (ht : t ∈ budgets n) (ha : a < 1) (hx : x ∈ Icc (0 : ℝ) 1)
-    (eq : left n.p a x = t) : fill n t a = x := by
-  have best : IsGreatest {y ∈ Icc (0 : ℝ) 1 | left n.p a y ≤ t} x :=
-    ⟨⟨hx,eq.le⟩, fun _ hy => compare_cost n ha hy.1.2 hx.1 (eq.trans_le ht.2)
-      (hy.2.trans_eq eq.symm)⟩
-  exact best.csSup_eq
+    (eq : left n.p a x = t) : fill n t a = x :=
+  fill_unique n ha.le (ht.2.trans_lt (full_cost n ha)) hx eq
 
 theorem fill_spec (ht : t ∈ budgets n) (ha : a < 1) :
-    fill n t a ∈ Ico (0 : ℝ) 1 ∧ left n.p a (fill n t a) = t := by
-  have cont : Continuous (left n.p a) := by unfold left; fun_prop
-  have far := ht.2.trans_lt (full_cost n ha)
-  have lo : left n.p a 0 ≤ t := by simpa [left] using ht.1
-  obtain ⟨x,hx,eq⟩ := intermediate_value_Icc zero_le_one cont.continuousOn
-    (show t ∈ Icc (left n.p a 0) (left n.p a 1) from ⟨lo,far.le⟩)
-  rw [fill_eq n ht ha hx eq]
-  exact ⟨⟨hx.1,hx.2.lt_of_ne (fun e => far.ne (eq.symm.trans (congrArg _ e)))⟩,eq⟩
+    fill n t a ∈ Ico (0 : ℝ) 1 ∧ left n.p a (fill n t a) = t :=
+  fill_below n ha.le ht.1 (ht.2.trans_lt (full_cost n ha))
 
 theorem fill_le_iff (ht : t ∈ budgets n) (ha : a < 1) (hx : x ∈ Icc (0 : ℝ) 1) :
     fill n t a ≤ x ↔ t ≤ left n.p a x := by
   obtain ⟨h,eq⟩ := fill_spec n ht ha
-  have le := eq.trans_le ht.2
+  have le := eq.trans_lt (ht.2.trans_lt (full_cost n ha))
   conv_rhs => rw [← eq]
   constructor
   · intro lt
     rcases lt.eq_or_lt with same | lt
     · rw [same]
-    · exact (rise n ha h.1 hx.2 lt (.inl le)).le
-  · exact fun cost => le_of_not_gt (fun lt => cost.not_gt (rise n ha hx.1 h.2.le lt (.inr le)))
+    · exact (left_rise n ha.le h.1 hx.2 lt (.inl le)).le
+  · exact fun cost => le_of_not_gt fun lt =>
+      cost.not_gt (left_rise n ha.le hx.1 h.2.le lt (.inr le))
 
 /-- The optimal biases are the first two iterates of one inverse at zero. -/
 def firstMark (t : ℝ) := fill n t 0
 def secondMark (t : ℝ) := fill n t (firstMark n t)
+
+/-- For any nonnegative budget, take the largest affordable mark.
+At the cost of the full bit this may jump to one. -/
+theorem first_greatest (ht : 0 ≤ t) :
+    IsGreatest {x ∈ Icc (0 : ℝ) 1 | side n.p x ≤ t} (firstMark n t) := by
+  simpa only [firstMark,left_zero] using fill_greatest n ht 0
+
+theorem first_below (ht : 0 ≤ t) (low : t < binEntropy n.p) :
+    firstMark n t ∈ Ico (0 : ℝ) 1 ∧ side n.p (firstMark n t) = t := by
+  simpa only [firstMark,left_zero] using
+    fill_below n zero_le_one ht (by rwa [left_zero,side_one])
+
+theorem first_full (ht : binEntropy n.p ≤ t) : firstMark n t = 1 :=
+  fill_one n (a := 0) (by rwa [left_zero,side_one])
+
+theorem first_unique (hx : x ∈ Icc (0 : ℝ) 1) (low : side n.p x < binEntropy n.p) :
+    firstMark n (side n.p x) = x :=
+  fill_unique n zero_le_one (by rwa [left_zero,side_one]) hx (left_zero _ _)
 
 theorem first_spec (ht : t ∈ budgets n) :
     firstMark n t ∈ Ico (0 : ℝ) 1 ∧ side n.p (firstMark n t) = t := by
@@ -126,12 +88,9 @@ theorem second_spec (ht : t ∈ budgets n) :
 theorem marks_le (ht : t ∈ budgets n) (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1)
     (b : side n.p x ≤ t) (a : left n.p x y ≤ t) :
     x ≤ firstMark n t ∧ y ≤ secondMark n t := by
-  obtain ⟨hq,bq⟩ := first_spec n ht
-  obtain ⟨hr,ar⟩ := second_spec n ht
-  rw [← left_zero] at b bq
-  have le := compare_cost n zero_lt_one hx.2 hq.1 (bq.trans_le ht.2) (b.trans_eq bq.symm)
-  exact ⟨le, compare_cost n hq.2 hy.2 hr.1 (ar.trans_le ht.2)
-    ((left_anti n le hy).trans (a.trans_eq ar.symm))⟩
+  have le : x ≤ firstMark n t := (first_greatest n ht.1).2 (show x ∈ _ from ⟨hx,b⟩)
+  exact ⟨le,(fill_greatest n ht.1 (firstMark n t)).2
+    (show y ∈ _ from ⟨hy,(left_anti n le hy).trans a⟩)⟩
 
 theorem first_strict : StrictMonoOn (firstMark n) (budgets n) := by
   intro t ht u hu lt

@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ParityEventLaws
 import Rati.Condensation.ParityFlagSlots
 
 /-!
@@ -19,9 +20,6 @@ open Real Set Rati.Learning Cells
 open Priority TwoReader
 
 variable {n : Noise} {U V S : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V} {q r : ℝ}
-
-/-- The mask law has a subset of probability q. -/
-def HasEvent (μ : Law U) (q : ℝ) : Prop := ∃ u : U → Bool, μ.mass u true = q
 
 /-- The mask laws supply the two rates, in either priority order. -/
 def Fits (n : Noise) (μ : Law U) (ν : Law V) : Prop :=

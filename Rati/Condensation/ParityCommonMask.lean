@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ParityEventSize
 import Rati.Condensation.ParityFlagMasks
 import Rati.Condensation.ParityPriorityBound
 
@@ -19,37 +20,6 @@ open Real Set Rati.Learning Cells
 open Priority TwoReader
 
 variable {n : Noise} {U : Type} [Fintype U] {μ : Law U} {q r : ℝ}
-
-/-- Two distinct positive event probabilities whose sum is below one
-require at least three points. Pick a point in the first event, one
-in the second outside the first, and one outside both. -/
-theorem three_points (a : HasEvent μ q) (b : HasEvent μ r)
-    (pos : 0 < q) (lt : q < r) (small : q + r < 1) : 3 ≤ Fintype.card U := by
-  classical
-  obtain ⟨u,rfl⟩ := a
-  obtain ⟨v,rfl⟩ := b
-  obtain ⟨i,ui⟩ := (μ.mass_pos_iff u true).mp pos
-  obtain ⟨j,uj,vj⟩ : ∃ j, u j = false ∧ v j = true := by
-    by_contra! none
-    apply lt.not_ge
-    apply Finset.sum_le_sum
-    intro j _
-    cases e : u j with
-    | false => simp [none j e]
-    | true => cases v j <;> simp [μ.p.nonneg]
-  obtain ⟨k,uk,vk⟩ : ∃ k, u k = false ∧ v k = false := by
-    by_contra! none
-    apply small.not_ge
-    rw [Law.mass,Law.mass,← Finset.sum_add_distrib,← μ.p.sum_eq_one]
-    apply Finset.sum_le_sum
-    intro k _
-    cases e : u k with
-    | false => cases f : v k <;> simp_all
-    | true => cases v k <;> simp [μ.p.nonneg]
-  have ij : i ≠ j := fun e => by simp [e,uj] at ui
-  have ik : i ≠ k := fun e => by simp [e,uk] at ui
-  have jk : j ≠ k := fun e => by simp [e,vk] at vj
-  simpa [ij,ik,jk] using (Finset.card_le_univ ({i,j,k} : Finset U))
 
 theorem Fits.identical_lower (fit : Fits n μ μ) (root : Pinned n (pinScore n)) :
     3 ≤ Fintype.card U := by

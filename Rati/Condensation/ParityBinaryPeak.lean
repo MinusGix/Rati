@@ -3,6 +3,8 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityBinaryOnset
+import Rati.Condensation.ParitySymmetricDrop
+import Rati.Condensation.ParitySymmetricValue
 
 /-!
 # Hardest noise for a common binary mask
@@ -16,38 +18,15 @@ open Diagonal
 
 variable {n m : Noise}
 
-private theorem message_bound (high : crossing.p ≤ n.p) :
-    entropy n.p (bias n) (bias n) ≤ 1 / 2 := by
-  have hq := Ioo_subset_Icc_self (bias_mem n)
-  have a := (left_anti n hq.1 hq).trans_eq (left_zero _ _)
-  have e := joint_bias n high
-  have h := binEntropy_strictMonoOn.monotoneOn (by norm_num)
-    ⟨n.pos.le,by linarith [n.small]⟩ (show 0.15 ≤ n.p by
-      linarith only [high,Binary.Anchor.narrow.1])
-  rw [joint] at e
-  rw [side_bias] at a e
-  linarith only [e,a,h,Dilution.log_cap,Dilution.entropy_window.1,(mem n).2]
-
-/-- Even under the equal-mark constraint the ordered value strictly
-decreases above its crossing. Thin both announcements, then raise the
-smaller second mark to the first. Only the first mark controls the
-larger singleton at the resulting diagonal point. -/
+/-- Both models follow the same decreasing curve once the gate loses. -/
 theorem Priority.Diagonal.value_falls (high : crossing.p ≤ n.p) (up : n.p < m.p) :
     value m < value n := by
-  have cap : bias n ≤ 0.15 := (Binary.Anchor.ceiling high).trans
-    (Binary.Anchor.range.2.trans (by norm_num))
-  have lo : 0.15 ≤ n.p := by linarith only [high,Binary.Anchor.narrow.1]
-  obtain ⟨x,hx,y,hy,b,lt⟩ := Dilution.improve_ratio lo up ⟨(bias_mem n).1,le_rfl⟩
-    cap (message_bound high)
-  have yx := le_of_mul_le_mul_right b (bias_mem n).1
-  have j : joint m.p x x ≤ joint m.p x y := by
-    rcases hx.2.eq_or_lt with eq|low
-    · rw [eq,joint_one,joint_one]
-    exact (joint_strict_right m low).antitoneOn hy.2 hx.2 yx
-  rw [(Diagonal.optimal_iff n high (Ioo_subset_Icc_self (bias_mem n))).mpr rfl] at lt
-  apply (Diagonal.lower m hx).trans_lt
-  rw [cost_eq m hx]
-  exact (max_le_max (le_max_right _ _) j).trans_lt lt
+  have cap : balanced n ≤ 2 / 9 := by
+    rw [balance_eq n high]
+    exact (Binary.Anchor.ceiling high).trans (Binary.Anchor.range.2.trans (by norm_num))
+  have h := balanced_falls cap up
+  rwa [balancedCost,balancedCost,balance_eq n high,balance_eq m (high.trans up.le),
+    side_bias,side_bias] at h
 
 /-- The worst possible noise for a common binary law is the second
 crossing. An ordered-test upper bound suffices to exclude another
