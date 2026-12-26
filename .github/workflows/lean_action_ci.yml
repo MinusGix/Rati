@@ -46,7 +46,12 @@ jobs:
           EOF
           cd .lake/docbuild
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake update Rati
-          lake build Rati:docs
+          # Finish the core database before scheduling the library modules.
+          lake build doc-gen4/coreDocs
+          # Resolve Git URLs once per package before thousands of docInfo
+          # jobs become ready. Lake shares these jobs within one invocation.
+          mapfile -t sources < <(jq -r '(.name, .packages[].name) | "@\(.):srcUri.github"' ../../lake-manifest.json)
+          lake build "${sources[@]}" Rati:docs
           test -s .lake/build/doc/index.html
       - uses: leanprover-community/docgen-action@v1
         if: github.event_name == 'push' && github.event.repository.has_pages
