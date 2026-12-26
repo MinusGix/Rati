@@ -8,6 +8,7 @@ import Rati.Learning.Information
 import Rati.Learning.FiniteSample
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
+import Rati.Learning.Coordinate
 import Rati.Learning.RobustInference
 import Rati.Learning.ActiveProbing
 import Rati.Learning.NonRealizable
