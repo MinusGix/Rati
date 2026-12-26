@@ -207,6 +207,41 @@ example {I E : Type} [Fintype I] [DecidableEq I] [Fintype E] {X : I → Type}
 
 end CondensationExamples
 
+namespace CondensationExamples.Words
+open TwoReader Filter Topology
+
+/-- Each reader decodes the whole word. The shared label can be
+randomized even when both observation words are fixed. -/
+example {E X : Type} [Fintype E] (μ : Law E) (x : Bool → E → X) :
+    Tendsto (fun n : ℕ => (μ.iid n).bestExcess (words n x) / n) atTop (𝓝 (singleRate μ x)) :=
+  block_limit μ x
+
+/-- Every minimizing auxiliary gives each report exactly as much
+information as the two reports share with one another. -/
+example {E F X B : Type} [Fintype E] [Fintype F] {μ : Law E} {ν : Law F}
+    (x : Bool → E → X) {p : F → E} (push : ν.Push μ p) (q : F → B)
+    (opt : tension ν (fun i => x i ∘ p) q = singleRate μ x) :
+    ∀ i, gained ν (fun i => x i ∘ p) q i = info μ x :=
+  ((pinned_iff x push q).mp opt).1
+
+/-- The same three-row obstruction that prevents a perfect model
+forces a positive limit, strictly below every finite cost per pair. -/
+example (μ : Law (Fin 3)) {n : ℕ} (hn : 0 < n) :
+    0 < singleRate μ broken ∧ singleRate μ broken < blockValue μ broken n / n := by
+  refine ⟨singleRate_pos μ broken (no_model μ),?_⟩
+  rw [lt_div_iff₀ (Nat.cast_pos.mpr hn : (0 : ℝ) < n),mul_comm]
+  exact block_strict μ broken (no_model μ) hn
+
+/-- Choose the shorter length first. Even choosing the independent
+masks last cannot beat a long enough plain word. -/
+example (μ : Law (Fin 3)) {n : ℕ} (hn : 0 < n) :
+    ∀ᶠ k : ℕ in atTop, ∀ {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V),
+      blockValue μ broken k / k <
+        ((μ.iid n).prod (α.prod β)).bestExcess (masked (words n broken)) / n :=
+  eventually_beats_all_masks μ broken (no_model μ) hn
+
+end CondensationExamples.Words
+
 namespace CondensationExamples.Perturbation
 open Rati.Condensation.NoisyParity
 

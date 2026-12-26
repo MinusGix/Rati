@@ -123,7 +123,7 @@ The [research vision](docs/VISION.md) gives the wider context. Expand a topic be
 
 | Question | Start here |
 |---|---|
-| How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [tension and many independent pairs](docs/CONDENSATION_BLOCKS.md) |
+| How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [the limit for many pairs](docs/CONDENSATION_BLOCKS.md), [when long words beat all short private masks](Rati/Condensation/BlockGap.lean) |
 | What can observers recover independently, and when does a perfect condensation exist? | [Condensation and learned concepts](docs/CONDENSATION.md), [canonical theorem](Rati/Condensation/Canonical.lean), [verified checker](Rati/Condensation/Check.lean), [examples](examples/Condensation.lean) |
 | Can arbitrarily many hidden worlds drive the error to zero? | [Finite minima and continuity](docs/CONDENSATION_MINIMUM.md), [support bound](Rati/Condensation/SupportBound.lean), [independent seed bound](Rati/Condensation/SeedMinimum.lean) |
 | How much decision value survives when noise destroys a shared concept? | [Noisy parity](docs/CONDENSATION.md#noisy-parity-with-the-masks-intact), [spectral gap](Rati/Condensation/ParitySpectrum.lean), [value translation](Rati/Condensation/Transfer.lean) |

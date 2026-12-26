@@ -10,7 +10,9 @@ $$
 
 At the [one-pair crossing](PARITY_PEAK.md) this is about $0.06465$ nats per pair, versus $0.21897$ even with the best independent masks for one pair. The saving comes from sharing a description across positions. The readers still recover every bit.
 
-**Verification boundary.** [`TwoReaderTension`](../Rati/Condensation/TwoReaderTension.lean) and the [Lean example](../examples/Condensation.lean) check the finite identities below. The block limit, covering proof and binary optimization on this page are mathematical arguments outside that check. The one-pair theorem and its [prediction consequences](CONDENSATION_FRONTIERS.md#an-operational-separation) stand independently.
+**The general result.** Either a perfect model exists already for one pair, or the per-pair limit $r$ is positive and **strictly below the cost at every finite length**. Even if the two readers can choose their own arbitrarily large independent private masks for a fixed length, a sufficiently long unmasked block beats all those choices. This is a statement about eventual improvement. It leaves the order of adjacent lengths open.
+
+**Verification boundary.** Lean checks the [limit](../Rati/Condensation/BlockLimit.lean), [finite covering bound](../Rati/Condensation/BlockUpper.lean), [pinning](../Rati/Condensation/BlockPinning.lean), [strictness](../Rati/Condensation/StrictBlock.lean) and [uniform mask comparison](../Rati/Condensation/BlockGap.lean) for all finite pairs. The [worked example](../examples/Condensation.lean) applies these results to three rows with a missing corner. The [binary evaluation](#the-binary-formula) below currently uses an external theorem. The one-pair solution and its [prediction consequences](CONDENSATION_FRONTIERS.md#an-operational-separation) stand independently.
 
 ## The same charge in all three coordinates
 
@@ -48,7 +50,7 @@ Define $D(A,B,C)$ as the largest of $A+C-H(X)$, $B+C-H(Y)$ and $A+B+C-H(X,Y)$. T
 
 $$
 \lim_{n\to\infty}\frac{V_n}{n}
-=\inf_Q \|T(X,Y;Q)\|_\infty
+=r=\min_Q \|T(X,Y;Q)\|_\infty
 =R_0(H(X\mid Y),H(Y\mid X))-I(X;Y),
 $$
 
@@ -61,27 +63,67 @@ C=I(X^n,Y^n;S)/n\le H(S)/n,\qquad
 A\le H(X^n\mid S)/n,\qquad B\le H(Y^n\mid S)/n.
 $$
 
-For the last two bounds, dropping the past of the other word can only increase conditional entropy. Each rate gap is therefore bounded by the corresponding excess per pair. This includes stochastic labels and arbitrary private records.
+In [`tensor_lower`](../Rati/Condensation/BlockLower.lean), dropping the past of the other word can only increase conditional entropy. Each rate gap is therefore bounded by the corresponding excess per pair. This includes stochastic labels and arbitrary private records.
 
-**Upper bound.** A Gray–Wyner code at rates arbitrarily near $(A,B,C)$ gives a common index $S$ with entropy at most $nC+o(n)$. The first private index costs at most $nA+o(n)$. Given both indices the uncertainty about $X^n$ is at most $\log 2+\Pr(\text{error})n\log|\mathcal X|$, by exposing the error indicator. This gives $H(X^n\mid S)\le nA+o(n)$, and likewise for $Y^n$. For condensation, use $S$ and keep the **original words** in the private slots. The indices were only used to bound conditional entropy. Thus decoding is exact for every $n$. Apply [`objective_le_of_rates`](../Rati/Condensation/TwoReaderTension.lean). The next section gives a direct finite alternative.
+**Upper bound.** [A finite cover](#a-finite-covering-argument) attains the three entropy bounds $nA,nB,nC+O(\log n)$ simultaneously. The private records are the original words, so the error probability is exactly zero at every length. [`block_lower`](../Rati/Condensation/BlockLower.lean) and [`block_upper`](../Rati/Condensation/BlockUpper.lean) sandwich the optimum. Lean takes the limit directly from these estimates.
 
-**Why those particular private rates?** Let $a=H(X\mid Y)$, $b=H(Y\mid X)$, $u=A-a$, $v=B-b$ and $I=I(X;Y)$. Then
-$$
-D=C-I+\max(u,v,u+v).
-$$
-Move any positive private excess into the common message and fill unused private space as needed. If both $u,v$ are negative, move $\min(-u,-v)$ of the common message into **both** private messages. There is enough common rate since $C+A\ge H(X)$ and $C+B\ge H(Y)$. Splitting messages to within one symbol and taking the closure justifies real rates. The new common rate is $I+D$ at private rates $a,b$. Conversely a feasible triple with those private rates has three equal gaps. This proves the last equality.
+### Why the private rates are pinned
 
-**Independent private masks.** Extra variables $U,V$ independent of one another and of the words do not lower this limit. For example,
+An optimizer exists. Let $N$ be the number of atoms in the positive source space. Each auxiliary value indexes a posterior law on that space. Keep the barycenter of these laws and the average conditional entropies of the two reports fixed, while maximizing the average joint conditional entropy. This weakly reduces every gap. [Sparsification](../Rati/Condensation/MixtureEntropy.lean) needs only $N+2$ posterior laws, because their total mass replaces one redundant probability. Optimize over the resulting compact probability table, then discard its zero entries. [`singleRate_attained`](../Rati/Condensation/AuxiliaryMinimum.lean) also bounds the number of positive rows of the extension by $N(N+2)$. The $N+2$ bound is on the auxiliary alphabet in the formula for $r$. A message for an entire word can have more values.
+
+**Every minimizer ties all three coordinates.** To see why, consider the three elementary descriptions.
+
+| Send | $I(Y;Q\mid X)$ | $I(X;Q\mid Y)$ | $I(X;Y\mid Q)$ |
+| --- | --- | --- | --- |
+| $Y$ | $H(Y\mid X)$ | 0 | 0 |
+| $X$ | 0 | $H(X\mid Y)$ | 0 |
+| Nothing | 0 | 0 | $I(X;Y)$ |
+
+If one coordinate is below the maximum, occasionally use the corresponding row, including the independent choice in the auxiliary. The new coordinates are weighted averages. Every coordinate at the old maximum decreases, and the one with slack stays below it for a small enough change. When the maximum is zero, nonnegativity gives the tie directly.
+
+Write $I=I(X;Y)$. [`pinned_iff`](../Rati/Condensation/BlockPinning.lean) gives the resulting formula
+
 $$
-I(YV;S\mid XU)\ge I(Y;S\mid XU)=I(Y;S,U\mid X)\ge I(Y;S\mid X),
+r=\min_{Q:\ I(X;Q)=I(Y;Q)=I}\ I(X,Y;Q)-I.
 $$
-and the other side is symmetric. Dropping both masks can only decrease the third coordinate $I(XU;YV\mid S)$. Apply this to whole words before the lower bound. In the other direction the encoder can ignore the masks and keep them in the private records. They can still matter greatly for [one pair](PARITY_ONSET.md).
+
+The same minimum results if we ask only for $H(X\mid Q)\le H(X\mid Y)$ and $H(Y\mid Q)\le H(Y\mid X)$. Indeed each gap is then at most $C-I$, and at a minimizer both inequalities bind. This proves the private-rate description directly. Identifying this finite information minimum with the operational Gray–Wyner region uses the cited coding theorem. The condensation proof does not require that identification.
+
+### A positive limit or a perfect pair
+
+If $r=0$, a minimizing $Q$ gives neither reader any new information about the other. Thus $P(Q\mid X,Y)=P(Q\mid X)=P(Q\mid Y)$ on the support. Each posterior probability is readable by both readers. [`given_part`](../Rati/Condensation/AgreementEntropy.lean) applies Rati's [agreement theorem](../Rati/Condensation/CommonKnowledge.lean) to each event $Q=q$. The common part $Z$ of the reports therefore has the same posterior.
+
+Now $H(Z)\ge I(Z;Q)=I(X,Y;Q)=I(X;Y)$. Sending $Z$ gives zero excess on each reader and joint excess $I(X;Y)-H(Z)\le 0$. Conversely a perfect one-pair model forces $r=0$. [`vanishing_iff`](../Rati/Condensation/BlockZero.lean) makes the original [finite test for perfection](CONDENSATION.md) a test for vanishing block cost as well.
+
+### Why every finite length loses when perfection fails
+
+For any one-pair shared message, its objective exceeds its largest tension by precisely the hidden entropy. Suppose it attained $r>0$. It would have zero hidden entropy and all three coordinates would tie at $r$. The first reader could not determine the label, since $H(S\mid X)=r$.
+
+Choose two atoms with the same $X$ and different labels. With probability $t$, change the second atom's label to the first one's. The original distribution of labels conditional on $X$ gives a finite log loss even for the changed atom, so $H(S'\mid X)$ increases by at most $O(t)$. Yet $H(S'\mid X,Y)$ is at least $m t\log(1/t)$, where $m>0$ is the mass of the changed atom. The first tension drops by that amount up to an $O(t)$ term. The second grows by at most $O(t)$ by conditioning on the independent switch. The joint coordinate also grows by at most $O(t)$ since $H(S')\ge(1-t)H(S)$.
+
+Finally time-share with sending $Y$, for a sufficiently large constant times $t$ of the trials. Both of the last two coordinates fall below $r$, and the first still has a strict saving for small $t$. This contradicts optimality. [`randomize`](../Rati/Condensation/RandomizedLabel.lean) and [`improve_label`](../Rati/Condensation/StrictBlock.lean) give finite inequalities for the argument. The rate of a group of $n$ independent pairs is exactly $nr$ by `singleRate_words`. Applying strictness to the grouped pair proves $V_n>nr$ for every $n>0$.
+
+### How much private masks can save
+
+Give each reader an extra finite mask independent of both words and the other mask. Let $W_n$ be the optimum with these masks. The encoder can ignore them and store them privately. Conversely removing them can only decrease the tension of any auxiliary. [`masked_limit`](../Rati/Condensation/BlockMasks.lean) therefore gives $W_n/n\to r$ even when both alphabets and both laws change with $n$. The [general result](../Rati/Condensation/BlockRefinement.lean) allows any finer observations revealing the original reports and sharing no extra mutual information.
+
+There is a quantitative improvement. For $r>0$, put $D=H(X\mid Y)+H(Y\mid X)$. Then
+
+$$
+0 < \frac{r}{r+D}(V_n-nr) \le W_n-nr \le V_n-nr,\qquad n>0.
+$$
+
+Here is the one-pair proof. Let $v$ bound the refined objective and let $a,b$ be the first two tension coordinates of its label on the original reports. When $v>r$, time-share that label with sending $Y$, using the original label with probability $r/v$. The second and third coordinates are at most $r$. The first must be at least $r$ by pinning. Thus $r(v-a)\le(v-r)H(Y\mid X)$. Interchange the readers for $b$. At $v=r$ the same inequalities follow from the exact tie.
+
+By the joint identity, $a+b+H(S\mid X,Y)=I(X;Y\mid S)-I(X;Y)+H(S)$. Refining the reports can only increase this quantity at fixed mutual information, and it is at most $2v$ after refinement. Thus the hidden entropy on the original reports is at most $(v-r)D/r$. Using the same label on the original pair costs at most $v$ plus this hidden entropy. Apply the resulting inequality to words, where $r$ and $D$ both scale by $n$.
+
+[`masked_gap` and `eventually_beats_all_masks`](../Rati/Condensation/BlockGap.lean) give a cutoff for the long word that is independent of the shorter word's mask choices. Compare the quite different [one-pair threshold](PARITY_ONSET.md).
 
 ## A finite covering argument
 
 One can get an explicit upper bound without taking a coding theorem as a black box. Here the only sampling in the encoder is an auxiliary on a finite extension.
 
-**Covering lemma.** Draw $w$ from a finite law $P$. Give each $w$ a nonempty set of acceptable labels of positive total probability $r_w$ under a reference law $\pi$ on $M$ labels. There is a deterministic acceptable choice $s(w)$ with
+**[Covering lemma](../Rati/Condensation/GreedyCover.lean).** Draw $w$ from a finite law $P$. Give each $w$ a nonempty set of acceptable labels of positive total probability $r_w$ under a reference law $\pi$ on $M$ labels. There is a deterministic acceptable choice $s(w)$ with
 
 $$
 H(s)\le \mathbb E[-\log r_w]+1+\log\log(1+M).
@@ -98,21 +140,21 @@ $$
 
 Apply concavity of the logarithm. Replacing $m_j+\epsilon$ by $m_j$ in the expected negative log costs at most $\sum_j m_j\log(1+\epsilon/m_j)\le M\epsilon$. Take $\epsilon=1/M$.
 
-**Apply it to the words.** Draw $(Z,Q^n)$ jointly from $n$ copies of $((X,Y),Q)$, with $Z=(X^n,Y^n)$. Let $T$ be the table of counts of the letters $(X,Y,Q)$ in these words. For $w=(z,q^n)$ accept any label $s\in\mathcal Q^n$ giving the same table with $z$. Take $\pi$ to be the marginal law of $Q^n$. Let $r(z,t)$ be the probability of table $t$ under this independent trial with $z$ fixed. Grouping the terms of relative entropy by table gives
+**Apply it to the words.** Realize the reports and $Q$ on an extension with $m$ positive atoms and $k$ possible labels. Let $Z=(X^n,Y^n)$ and let $T$ count the occurrences of each of the $m$ atoms in the sampled word. A candidate label word is acceptable if some outcome with this same $(Z,T)$ uses it. Take the marginal law of $Q^n$ for the trials. If $r(Z,T)$ is the chance of an acceptable word, then
 
 $$
-\mathbb E[-\log r(Z,T)]\le I(Z;Q^n)+H(T\mid Z)
-\le nC+|\mathcal X||\mathcal Y||\mathcal Q|\log(n+1).
+\mathbb E[-\log r(Z,T)]\le I(Z,T;Q^n)\le nC+m\log(n+1).
 $$
 
-Indeed, the conditional divergence between the true and trial laws of the table is the left side minus $H(T\mid Z)$. Coarsening the word to its table can only reduce divergence. The second inequality counts possible tables.
+For the first inequality restrict the trial law to the acceptable set and normalize. The difference between the mutual information and the expected charge is the average relative entropy from the true conditional law to this normalized trial law. The second inequality counts possible histograms. See [`Cover.reassign`](../Rati/Condensation/CoverInformation.lean).
 
-Use the covering lemma to choose $S$. Its entropy is at most $nC+O(\log n)$. For each chosen word $s$, predict the first word with the product of the single-letter laws $P_{X\mid Q=s_i}$. The realized log loss agrees **exactly** with the log loss using $q^n$ because the counts agree. Its expectation is $nA$. Conditional entropy is at most this expected log loss. Likewise $H(Y^n\mid S)\le nB$. With the raw private slots this gives the finite bound
+Use the covering lemma to choose $S$. For each label word $s$, predict $X^n$ with the product of the single-letter laws $P_{X\mid Q=s_i}$. The realized log loss agrees **exactly** with the log loss using $Q^n$ because the counts and the observation word agree. Its expectation is $nA$. Conditional entropy is at most this expected log loss. Likewise $H(Y^n\mid S)\le nB$. In fact [`word_cover`](../Rati/Condensation/WordCover.lean) does this simultaneously for every report determined by the pair. Keeping the raw words in the private slots gives
 
 $$
-V_n\le nD(A,B,C)+|\mathcal X||\mathcal Y||\mathcal Q|\log(n+1)
-+1+\log\log(1+|\mathcal Q|^n).
+V_n\le nD(A,B,C)+m\log(n+1)+1+\log\log(1+k^n).
 $$
+
+At a minimizer use $m\le N(N+2)$ and $k=N+2$ for a uniform bound. [`block_bounds` and `block_limit`](../Rati/Condensation/BlockLimit.lean) check both the finite estimate and convergence after division by $n$.
 
 ## The binary formula
 

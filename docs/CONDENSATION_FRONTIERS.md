@@ -2,13 +2,14 @@
 
 A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probability $p$. Each report also contains its own independent finite mask $U_i$. Think of the bit as the parity of an instrument's two readings. The mask lets its reader tell apart readings of the same parity.
 
-Three questions about this experiment give three different answers.
+Four questions about this experiment give four different answers.
 
 * **What can both readers compute on their own?** At $p=0$ they can compute parity. At every $0<p<1/2$, a value each can compute exactly from their own report must be constant. Yet copying the other reader's parity still has error only $p$. See the [support components and spectrum](CONDENSATION.md#the-slowest-mode-and-the-original-concept).
 * **What should an encoder put in a shared record?** One encoder sees both reports. Each reader gets the shared record and a private record and must recover its own report exactly. Minimize the largest entropy excess for either reader or the pair. The optimum changes shape at $p_\star \simeq 0.15895568287411616$.
 * **What does the shared record tell another user?** Give a new user just that record and ask for one parity. At the very same $p_\star$, on the very same source, two exactly optimal encodings give errors below 8% and above 39.1% respectively. This gap survives optimizing the new user's decoder.
+* **Does a large private mask replace a long word?** For $0<p<1/2$, no. At any fixed length, even optimizing over arbitrarily large independent masks leaves a positive gap above the limiting cost. A sufficiently long unmasked word beats all those choices per pair. The readers still decode every symbol exactly.
 
-The [Lean example](../examples/Condensation.lean) exhibits the last comparison. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
+The [Lean example](../examples/Condensation.lean) checks the prediction gap on noisy parity and the long-word comparison on a three-row source. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
 
 ## Why the optimum changes shape
 
@@ -69,7 +70,7 @@ The bound comes from holding the original marks fixed when bounding the joint co
 ## Where the results meet
 
 1. **Reachability and common knowledge.** Each observation defines an indistinguishability relation. Closing their union under paths gives both the [common part](../Rati/Condensation/CommonPart.lean) and the events used by [epistemic agreement](../Rati/LogicalInduction/EpistemicAgreement.lean). [The Lean equivalence](../Rati/Condensation/CommonKnowledge.lean) lets the same component computation answer which events are common knowledge and which records are exactly readable. An [exact path criterion](CONDENSATION.md#8-from-finite-events-to-localelean) decides whether this computation survives restriction of the support.
-2. **Compression and source coding.** [The three excesses are tension plus one common charge](CONDENSATION_BLOCKS.md). The charge is exactly the randomness still present in the label when both reports are known. Coding many independent pairs together changes the optimum. The same equal-information condition appears again, now at the private rates $H(X\mid Y),H(Y\mid X)$. The [block argument and its verification status](CONDENSATION_BLOCKS.md#the-many-pair-limit) separate this conclusion from the one-pair Lean theorem.
+2. **Compression and source coding.** [The three excesses are tension plus one common charge](CONDENSATION_BLOCKS.md). The charge is exactly the randomness still present in the label when both reports are known. Coding many independent pairs together changes the optimum. The same equal-information condition appears again, now at the private rates $H(X\mid Y),H(Y\mid X)$. [Lean proves](CONDENSATION_BLOCKS.md#why-the-private-rates-are-pinned) that every optimizer of the limiting problem must satisfy these equalities, for **any finite pair**. The [agreement theorem](CONDENSATION_BLOCKS.md#a-positive-limit-or-a-perfect-pair) then identifies exactly when the limit vanishes.
 3. **Stability and decisions.** The [spectrum](../Rati/Condensation/ParitySpectrum.lean) singles out parity even when every exact common value has disappeared. [Transfer bounds](../Rati/Condensation/Transfer.lean) quantify loss under changes of observation. The prediction example supplies two controlled encoders for testing whether a learned representation preserves the slow distinction.
 4. **Grouping and local recovery.** The [multiplicity problem](PARITY_MULTIPLICITY.md) asks whether whole-word grouping returns at high intensity. A global grouping can require distinctions its individual participants cannot read. The same distinction between a joint encoder and a local decoder matters here. Unrestricted re-entry remains a separate open question.
 
