@@ -33,6 +33,37 @@ theorem cells (x y : World) : part view both x = part view both y ↔ x.1 = y.1 
     exact (visible view both (i := false) (by decide) left).trans
       (visible view both (i := true) (by decide) right)
 
+/-- Parity is common knowledge at every world. The same component
+test handles any event, including ones unrelated to parity. -/
+theorem known_iff (s : Set World) (w : World) :
+    Rati.LogicalInduction.EpistemicAgreement.IsCommonKnowledge
+      (Knowledge.same (view false)) (Knowledge.same (view true)) s w ↔
+    ∀ v : World, w.1 = v.1 → v ∈ s := by
+  rw [Knowledge.knowledge_iff view]
+  exact ⟨fun h v e => h ((part_eq_iff view both _ _).mp ((cells _ _).mpr e)),
+    fun h v e => h v ((cells _ _).mp ((part_eq_iff view both _ _).mpr e))⟩
+
+namespace SupportChange
+
+/-- The possible reports are (0,0), (1,1) and a bridge (0,1).
+Removing the bridge by restricting to some leaves two singleton cells. -/
+def sensor (i : Bool) (w : Option Bool) : Bool := w.getD i
+
+theorem intersection_changes :
+    MeasurableSpace.comap (some : Bool → Option Bool) (⨅ i ∈ both, events (sensor i)) ≠
+      (⨅ i ∈ both, MeasurableSpace.comap some (events (sensor i))) := by
+  intro eq
+  have a : Linked sensor both (some false) (some true) :=
+    Relation.ReflTransGen.tail
+      (Relation.ReflTransGen.single ⟨false,by decide,show sensor false (some false) =
+        sensor false none from rfl⟩) ⟨true,by decide,rfl⟩
+  have b := (restrict_intersection_iff sensor both some).mp eq false true a
+  have impossible : (false : Bool) = true :=
+    constant_on_paths (fun i => sensor i ∘ some) both (f := id) (fun _ _ _ _ e => e) b
+  contradiction
+
+end SupportChange
+
 /-- Even with extra randomness in the world, any conditioning variable
 that makes the two reports independent must determine their parity. -/
 theorem parity_of_independent {E C : Type} [Fintype E] {μ : Law E}

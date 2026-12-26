@@ -107,7 +107,7 @@ A common function is constant along each edge, hence along paths. Conversely eac
 
 For the opening example, holding the left mask fixed and then the right mask fixed connects any two worlds of the same parity in at most two steps. No edge changes parity. This proof identifies the entire shared partition, beyond finding a useful feature.
 
-This is the deterministic common part familiar from Gács–Körner common information. The [ILIAD notes, §4.2.3](https://iliad-intensive.org/downloads/condensation/condensation-nosol.pdf) discuss the distinction between a recoverable common part and a variable that screens off dependence. In [Rati's common knowledge development](../Rati/LogicalInduction/EpistemicAgreement.lean), accessibility under either observer followed by reachability gives the same graph for two observation partitions. Events that are unions of components are exactly the events whose truth is constant through all such paths. A formal bridge to that module is still to do.
+This is the deterministic common part familiar from Gács–Körner common information. The [ILIAD notes, §4.2.3](https://iliad-intensive.org/downloads/condensation/condensation-nosol.pdf) discuss the distinction between a recoverable common part and a variable that screens off dependence. In [Rati's common knowledge development](../Rati/LogicalInduction/EpistemicAgreement.lean), accessibility under either observer followed by reachability gives the same graph for two observation partitions. Events that are unions of components are exactly the events whose truth is constant through all such paths. [`Knowledge.knowledge_iff`](../Rati/Condensation/CommonKnowledge.lean) checks the equivalence directly against Rati's fixed-point definition of common knowledge. The same file shows that a statistic is readable from both observations exactly when its realized value is common knowledge at every world. For a finite positive common prior, `posterior_part` proves that if every reader can recover a particular reader's posterior, it equals the posterior given the component. This applies to any number of selected readers.
 
 ### What must a conditioning variable reveal?
 
@@ -489,7 +489,11 @@ $$
 \sigma(K_A)=\bigcap_{i\in A}\sigma(X_i)
 $$
 
-on a finite support, with all subsets of the finite ranges measurable. This is the first bridge to formalize. On the original probability space, compare images **in the same quotient modulo null events**. Intersecting raw representatives and then discarding null distinctions needs justification.
+with all subsets of the observation alphabets measurable. [`events_part`](../Rati/Condensation/CommonEvents.lean) proves this equality of Lean `MeasurableSpace` objects for a finite menu of observations. The set of worlds can be infinite.
+
+**Restrict before intersecting.** For a finite probability space take the inclusion $e$ of the positive support. [`supported_events`](../Rati/Condensation/CommonEvents.lean) computes the intersection of the individually restricted event algebras. `restrict_intersection_iff` shows that pulling back the intersection instead works exactly when any two retained worlds connected in the full graph are still connected using retained worlds alone.
+
+The [example](../examples/Condensation.lean) has three possible pairs of reports, $(0,0),(0,1),(1,1)$. The middle pair connects the other two. Remove it and both readers can now distinguish the endpoints. If the middle pair has zero mass, taking the common part on all three worlds before dropping null distinctions loses this event. On a general probability space the remaining problem is to compare the images **in the same quotient modulo null events**.
 
 A second step would represent each finite observation by a clopen partition of a common σ-frame. Identify its events via inverse image. Intersect the images of these maps in the ambient frame, and test whether the resulting substructure has the desired universal property. This approach starts with observable distinctions and their valuation, leaving any underlying points optional.
 
@@ -507,6 +511,7 @@ General common subalgebras may lack a convenient generating random variable. Ope
 
 | Status | Deliverable | Acceptance test |
 |---|---|---|
+| Checked | Shared events and common knowledge | [Event algebras](../Rati/Condensation/CommonEvents.lean) commute with restriction exactly under the path condition. [Common knowledge and posterior agreement](../Rati/Condensation/CommonKnowledge.lean) use the same components |
 | Checked | Components and finite probability | Compute the common part, derive the Shannon inequalities and characterize equality |
 | Checked | Perfect models and canonical existence | Prove the reduction for finite extensions and give exact failure witnesses for rational tables |
 | Checked | [Minimum error over all finite models](CONDENSATION_MINIMUM.md) | Bound the support and independent seed, attain the minimum and prove continuity through changes of support |
@@ -516,7 +521,9 @@ General common subalgebras may lack a convenient generating random variable. Ope
 | Checked | Effect of independent private masks | [ParityLowNoise](../Rati/Condensation/ParityLowNoise.lean) proves the low-noise minimum. [ParityImprovement](../Rati/Condensation/ParityImprovement.lean) gives strict improvements above the threshold. [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves that two biased bits always suffice for the optimum |
 | Checked | [Sharp threshold for unrestricted masks](PARITY_THRESHOLD.md) | [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves `helps_iff`. [ParityCrossingLaw](../Rati/Condensation/ParityCrossingLaw.lean) tests the two strict regimes by comparing three costs with the gate |
 | Checked | [Fixed masks at the crossing](PARITY_ONSET.md) | [ParityOnset](../Rati/Condensation/ParityOnset.lean) gives the exact event test for immediate saving. [ParityPlateau](../Rati/Condensation/ParityPlateau.lean) excludes all common binary biases on one interval |
-| Checked | [Common binary masks](PARITY_BINARY.md) | [ParityBinarySolution](../Rati/Condensation/ParityBinarySolution.lean) identifies the onset for all shared records. [ParityBinaryValue](../Rati/Condensation/ParityBinaryValue.lean) gives the exact value through $0.16011$ and [ParityBinaryOnset](../Rati/Condensation/ParityBinaryOnset.lean) identifies the fixed bias |
+| Checked | [Common binary masks](PARITY_BINARY.md) | [ParityBinarySolution](../Rati/Condensation/ParityBinarySolution.lean) identifies the onset for all shared records. [ParityBinaryValue](../Rati/Condensation/ParityBinaryValue.lean) and [ParityBinaryHigh](../Rati/Condensation/ParityBinaryHigh.lean) give the exact value through $0.16011$ and from $0.3$ to independence. The middle interval is open |
+| Checked | Prediction from the shared label | [ParityRiskSolution](../Rati/Condensation/ParityRiskSolution.lean) classifies all Bayes errors. [ParityRiskBudget](../Rati/Condensation/ParityRiskBudget.lean) bounds the price of keeping the gate and fixes both encoders across a whole interval |
+| Partial Lean proof | Many independent pairs | [TwoReaderTension](../Rati/Condensation/TwoReaderTension.lean) gives the exact finite relation. The [block limit](CONDENSATION_BLOCKS.md) is a mathematical derivation |
 | Checked | Priority optimum | [ParityPinning](../Rati/Condensation/ParityPinning.lean) proves the unique crossing, the score formula and the optimal biases |
 | Checked | [Computing the optimum](PARITY_BUDGET.md) | [ParityReturnSearch](../Rati/Condensation/ParityReturnSearch.lean) proves the interval and saving bounds. [ParityReturnCertificate](../Rati/Condensation/ParityReturnCertificate.lean) checks the rounded binary laws |
 | Checked | [Peak and inverse marks](PARITY_PEAK.md) | [ParityPeak](../Rati/Condensation/ParityPeak.lean) locates the unique peak of the formula. [ParityPinCurve](../Rati/Condensation/ParityPinCurve.lean) proves continuity and strict ordering of the two inverse rates |
@@ -543,7 +550,7 @@ General common subalgebras may lack a convenient generating random variable. Ope
 | Partial Lean proof | Local reconstruction | [Reconstruction](../Rati/Condensation/Reconstruction.lean) checks the parity reduction, kernel test, monotone coupling and scalar bounds. The Fourier and continuum arguments remain on paper |
 | Partial Lean proof | Competing decompositions | [Multiplicity](../Rati/Condensation/Multiplicity.lean) proves finite kernel, four-cycle and rank inequalities. The Poisson lift, coupling and limiting example remain on paper |
 | Open | Sharper and faster tests | Specialize the corrected estimate in `Tree.adjusted` to Shannon entropy and verify a grouped implementation of the rational test |
-| Open | Concept reuse and the event-algebra bridge | Test held-out compositions and preserve common events through finite quotients before moving to clopens |
+| Open | Concept reuse and measurable quotients | Test held-out compositions and extend the support argument to clopens and general random quotients |
 
 **Current dependencies.** The new files use Rati and its existing mathlib pin only. [Rati's channel development](../Rati/Learning/Information.lean) already contains entropy in nats, KL divergence, conditional entropy and data processing. The pinned mathlib supplies tools including [negative $x\log x$](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean), independence and measure theory. Check those APIs first.
 

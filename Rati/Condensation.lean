@@ -1,4 +1,5 @@
 import Rati.Condensation.CommonPart
+import Rati.Condensation.CommonKnowledge
 import Rati.Condensation.Support
 import Rati.Condensation.Decision
 import Rati.Condensation.Energy
