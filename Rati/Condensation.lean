@@ -8,6 +8,7 @@ import Rati.Condensation.Check
 import Rati.Condensation.Coupling
 import Rati.Condensation.ContinuousMinimum
 import Rati.Condensation.TwoReaderRefinement
+import Rati.Condensation.TwoReaderTension
 import Rati.Condensation.Transfer
 import Rati.Condensation.ParityModel
 import Rati.Condensation.ParitySpectrum
@@ -37,6 +38,8 @@ import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParitySolution
 import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityBinaryPeak
+import Rati.Condensation.ParityBinaryHigh
+import Rati.Condensation.ParityRiskBudget
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples

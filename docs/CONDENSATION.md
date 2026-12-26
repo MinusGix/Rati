@@ -15,6 +15,8 @@ A market can learn to price new claims involving this rule. A controller can use
 
 The [Lean example](../examples/Condensation.lean) proves the component characterization for these eight contexts. Run `lake build examples/Condensation.lean` from the Rati root. The [library](../Rati/Condensation.lean) builds with `lake build Rati.Condensation`.
 
+For a shorter route through the results, see [What survives compression?](CONDENSATION_FRONTIERS.md). It compares what each reader can compute, what an encoder should store and what a new user can predict.
+
 ## What is established
 
 | Question | Status |
@@ -30,6 +32,9 @@ The [Lean example](../examples/Condensation.lean) proves the component character
 | Which mask laws help immediately above the crossing? | [Two fixed events](PARITY_ONSET.md) give an exact test. Identical binary laws leave a whole interval without savings |
 | Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum |
 | What is the new minimum? | [Pinning by equal pairwise information](PARITY_PINNING.md) gives the score for all $0<p<1/2$. [All optimizers](PARITY_EQUALITY.md) are gates or ordered flags |
+| When can two copies of the same biased coin help? | [Exactly above $0.16010956\ldots$](PARITY_BINARY.md). Its exact best score is checked through $0.16011$ and from $0.3$ to independence |
+| How well does an optimal shared record predict parity? | [All optimal error rates](CONDENSATION_FRONTIERS.md#an-operational-separation) are checked, including a gap of over 31 percentage points on the same source |
+| Does encoding many pairs together help? | [Tension and block coding](CONDENSATION_BLOCKS.md) gives the finite Lean identity and a separate argument for the limit |
 | How much can masks save as the reports approach independence? | [Sharp savings near independence](PARITY_HIGH_NOISE.md) gives a two-sided estimate with an explicit pair of identical binary masks |
 | What does symmetry cost? | [Symmetry and bundles](PARITY_SYMMETRY.md) gives the Lean optimum for a symmetric bit, a general bound for joint errors and exact small examples |
 | When do concepts form larger groups? | [Coarse graining](PARITY_SCALE.md) gives an exact reduction for coherent groups, five-bit optima and a large-word bound without prescribed groups |
@@ -237,6 +242,8 @@ The [minimax analysis](NOISY_PARITY.md) gives the best worst-block excess $\min\
 **Changing the private masks can lower the optimum.** A [strict improvement](PARITY_THRESHOLD.md) is possible exactly when $p>p_\star$, where $p_\star\approx 0.158956$. At $p=0.16$, let one mask mark a value out of eight and the other one out of seven. Announce the first reader whose parity is one and whose mask is marked, or announce neither. Lean proves that this beats the fair binary minimum. At and below $p_\star$ every pair of finite independent masks has minimum $h(p)/2$. [The Lean proof](PARITY_SOLUTION.md) includes arbitrary finite extensions and every decodable set of private and shared records. [Independent private masks](PARITY_MASKS.md) gives simpler one-bit examples and general bounds.
 
 **Optimizing both marks.** Give the two singleton blocks the same budget. Make each mark as likely as that budget permits, starting with the first reader. When the resulting message shares as much information with each report as the reports share with each other, all three costs agree. At $p=0.16$ the score is $0.217820093$ nats. The [pinning formula](PARITY_PINNING.md) gives the unrestricted minimum for all $0<p<1/2$. The [equality cases](PARITY_EQUALITY.md) are the two-label agreement gate below the crossing, ordered flags with exactly three labels above it, and both at the crossing. A [single trial pair](PARITY_PINNING.md#two-bounds-from-one-trial) gives both bounds without first finding the threshold. Allowing [arbitrary Boolean tests of each local report](PARITY_PINNING.md#which-bit-should-the-readers-flag) leaves the best priority value unchanged at and above the crossing.
+
+**Reading only the shared record.** At the crossing [two exact optima on one source](../Rati/Condensation/ParityRiskSolution.lean) predict either parity very differently. A gate has error $p_\star/2$, below 8%. Even the best prediction from the ordered flags has error above 39.1%. The [decision formulas](CONDENSATION_FRONTIERS.md#an-operational-separation) apply to all optimizers.
 
 **Computing the minimum.** Return the joint cost after filling both singleton budgets and cap it at the old minimum. The unique fixed point gives the answer. The [interval update](PARITY_BUDGET.md) gains at least three bits per midpoint query, and every upper endpoint is an attainable cost. At 20 percent noise the [rounded eight-decimal marks](PARITY_BUDGET.md#example-at-20-percent-noise) capture at least 99.9999% of the possible saving.
 

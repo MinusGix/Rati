@@ -1,0 +1,80 @@
+# What survives compression?
+
+A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probability $p$. Each report also contains its own independent finite mask $U_i$. Think of the bit as the parity of an instrument's two readings. The mask lets its reader tell apart readings of the same parity.
+
+Three questions about this experiment give three different answers.
+
+* **What can both readers compute on their own?** At $p=0$ they can compute parity. At every $0<p<1/2$, a value each can compute exactly from their own report must be constant. Yet copying the other reader's parity still has error only $p$. See the [support components and spectrum](CONDENSATION.md#the-slowest-mode-and-the-original-concept).
+* **What should an encoder put in a shared record?** One encoder sees both reports. Each reader gets the shared record and a private record and must recover its own report exactly. Minimize the largest entropy excess for either reader or the pair. The optimum changes shape at $p_\star \simeq 0.15895568287411616$.
+* **What does the shared record tell another user?** Give a new user just that record and ask for one parity. At the very same $p_\star$, on the very same source, two exactly optimal encodings give errors below 8% and above 39.1% respectively. This gap survives optimizing the new user's decoder.
+
+The [Lean example](../examples/Condensation.lean) exhibits the last comparison. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
+
+## Why the optimum changes shape
+
+Write $X=(B_1,U_1)$, $Y=(B_2,U_2)$, $I=I(X;Y)=\log 2-h(p)$ and $h$ for binary entropy in nats. For a proposed shared record $S$, let $A=H(S\mid X)$ and $B=H(S\mid Y)$. The best possible excesses for the two readers and their union are
+
+$$
+A,\qquad B,\qquad J=I+A+B-H(S).
+$$
+
+Keeping the original reports in the private slots attains all three simultaneously. The [two-reader reduction](../Rati/Condensation/TwoReader.lean) also rules out improvements from more elaborate private encodings. It works on finite extensions, so the encoder can have randomness invisible to both readers.
+
+**A gate works at low noise.** Record whether both bits are one. Either reader knows the answer immediately on a zero and pays $h(p)$ on a one. The worst excess is $h(p)/2$ in this regime. With [fair binary masks](NOISY_PARITY.md) the only competitor needed is silence at cost $I$. Their switch lies between $0.17395$ and $0.17396$.
+
+**Ordered announcements win earlier.** Let each reader flag bit one on a selected subset of its mask, of probability $q$ or $r$. Record the first flag, else the second flag, else silence. Silence is frequent and cheap to predict. The other labels carry different pieces of information about the two reports. At $p=0.16$, a one-in-eight mark on one side and a one-in-seven mark on the other already beat every fair binary solution.
+
+**The elegant pin is a triangle.** For *any* two reports and shared record, the three excesses tie exactly when
+
+$$
+I(S;X)=I(X;Y)=I(S;Y).
+$$
+
+This is [`TwoReader.tied_iff`](../Rati/Condensation/TwoReaderTension.lean). Equality alone does not establish optimality. The [unrestricted converse](PARITY_SOLUTION.md) is what forces the optimal records above $p_\star$ to be ordered announcements with these equalities. The [budget formula](PARITY_BUDGET.md) finds the two event probabilities with just one scalar search.
+
+Below $p_\star$ only gates win, at $p_\star$ gates and flags tie, and above it only flags win, up to the [precise symmetries and private-slot conditions](PARITY_EQUALITY.md). This is the [unique maximum](PARITY_PEAK.md) of the minimum excess. On the flag branch the noise rises, both marks get rarer and the optimum falls.
+
+**Mask size matters through attainable events.** At a given noise above the crossing, the two required probabilities differ. Two separately chosen binary laws suffice. For two independent draws from one law, three atoms suffice and two cannot reach the unrestricted optimum. Two identical coins can still beat the fair binary benchmark exactly above $p_\Delta\simeq0.160109564507229877$. See the [distinct thresholds](PARITY_ONSET.md) and the [remaining common binary problem](PARITY_BINARY.md). The exact crossing probabilities have certified intervals. No arithmetic classification of the roots is needed.
+
+## An operational separation
+
+Let $e_i$ be the smallest probability of guessing $B_i$ incorrectly from $S$ alone. All decoders can see which label was sent. They cannot inspect a private record. With private records the prescribed reports are always recovered exactly.
+
+* For a gate, guess the named bit on a hit and its opposite on a miss. An error occurs on just one of the two disagreeing cells. Thus $e_1=e_2=p/2$.
+* For optimal flags, guess the marked bit on **either** announcement and its opposite on silence. With the first reader given priority, the errors are
+
+$$
+e_1=\frac{1-q-(1-2p)r+(1-p)qr}{2},\qquad
+e_2=\frac{1-r-(1-2p)q+(1-p)qr}{2}.
+$$
+
+To see why this decoder wins, start by always guessing zero, with the marked bit normalized to one. Switching the guess on a given label saves the mass of ones there minus the mass of zeros. On the first announcement those gains are $q/2$ and $(1-2p)q/2$. On the second they are $[1-2p-(1-p)q]r/2$ and $[1-(1-p)q]r/2$. All four gains are positive because [the optimal marks obey](../Rati/Condensation/ParityRiskPin.lean) $q<r<0.4(1-2p)$. On silence the gains have the opposite sign, by fairness. This gives both formulas and optimality among all decoders.
+
+Surprisingly, **the second reader's bit is easier to predict**. The difference is $p(r-q)$. Both errors increase strictly with noise on this branch, even while the optimal excess decreases. Even the smaller error exceeds $p+0.225(1-2p)$, so observing the other bit directly beats the best shared-record prediction.
+
+At the tie, the flag errors are about $0.394279$ and $0.391028$, compared with $0.079478$ for the gate. [`Risk.optimal`, `Risk.at_crossing` and `Risk.same_source`](../Rati/Condensation/ParityRiskSolution.lean) classify the errors, enclose them and put both solutions on one source with independent draws from the same three-atom law. The statement covers arbitrary shared labels on every finite extension.
+
+The gap also appears under logarithmic loss. [`ParityReadout`](../Rati/Condensation/ParityReadout.lean) proves that $H(B_i\mid S)$ at an optimal gate is $\log 2+h(p)/2-h((1-p)/2)<0.2325$. At optimal flags it is $h(p)+I(S;U_i\mid B_i)>0.4379$. The last term measures precisely how much information about the report is spent distinguishing masks at fixed parity.
+
+### A small budget change with a large effect
+
+Fix **one** three-atom law and **both** encoders before varying the noise. Use the mark probabilities at $p_\star$. For every $p_\star<p\le 0.16$, [`Risk.frozen`](../Rati/Condensation/ParityRiskBudget.lean) proves
+$
+V(p)<M_{\mathrm{flags}}(p)<M_{\mathrm{gate}}(p)\le V(p)+2.58(p-p_\star).
+$
+Here $V$ is the unrestricted minimum and $M$ is worst excess. The fixed flags improve strictly over the gate. **Every** decoder of those flags still has more than $39.1\%$ error on either parity, while a single decoder of the gate has at most $8\%$ error on each. Retuning to the exact optimum also leaves both errors above $39.1\%$, by [`Risk.error_jump`](../Rati/Condensation/ParityRiskSolution.lean). Thus the price of choosing the useful record can be arbitrarily small even as the accuracy difference stays above 31 percentage points.
+
+The bound comes from holding the original marks fixed when bounding the joint cost and then using that the optimal marks fall. The [same entropy estimates](../Rati/Condensation/ParityLabelDrift.lean) control the movement of the common binary optimum near its own crossing.
+
+## Where the results meet
+
+1. **Reachability and common knowledge.** Each observation defines an indistinguishability relation. Closing their union under paths gives both the [common part](../Rati/Condensation/CommonPart.lean) and the events used by [epistemic agreement](../Rati/LogicalInduction/EpistemicAgreement.lean). A useful shared interface would let the same finite component computation answer which events are common knowledge and which records are exactly readable.
+2. **Compression and source coding.** [The three excesses are tension plus one common charge](CONDENSATION_BLOCKS.md). The charge is exactly the randomness still present in the label when both reports are known. Coding many independent pairs together changes the optimum. The same equal-information condition appears again, now at the private rates $H(X\mid Y),H(Y\mid X)$. The [block argument and its verification status](CONDENSATION_BLOCKS.md#the-many-pair-limit) separate this conclusion from the one-pair Lean theorem.
+3. **Stability and decisions.** The [spectrum](../Rati/Condensation/ParitySpectrum.lean) singles out parity even when every exact common value has disappeared. [Transfer bounds](../Rati/Condensation/Transfer.lean) quantify loss under changes of observation. The prediction example supplies two controlled encoders for testing whether a learned representation preserves the slow distinction.
+4. **Grouping and local recovery.** The [multiplicity problem](PARITY_MULTIPLICITY.md) asks whether whole-word grouping returns at high intensity. A global grouping can require distinctions its individual participants cannot read. The same distinction between a joint encoder and a local decoder matters here. Unrestricted re-entry remains a separate open question.
+
+## The experiment I would run next
+
+Pick a prediction task and fix its loss before training. For each excess budget $t$, minimize that loss using only a shared record of excess at most $t$. This produces a tradeoff curve whose left endpoint is the current compression optimum. Measure the other endpoint by demanding the best attainable prediction. Right above $p_\star$, the frozen comparison guarantees a large gain for a small increase in budget. The next question is how much of that gain can be bought before the gate becomes affordable.
+
+For a transfer experiment, freeze the record before revealing the new task. Train the same decoder family on gates, flags and learned records, then test on fresh examples. Include a control that redraws only the private masks. The finite theorem predicts exact Bayes errors for the parity target. Accuracy on an unseen task, or with a restricted decoder, needs its own evidence.

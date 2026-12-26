@@ -123,6 +123,7 @@ The [research vision](docs/VISION.md) gives the wider context. Expand a topic be
 
 | Question | Start here |
 |---|---|
+| How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [tension and many independent pairs](docs/CONDENSATION_BLOCKS.md) |
 | What can observers recover independently, and when does a perfect condensation exist? | [Condensation and learned concepts](docs/CONDENSATION.md), [canonical theorem](Rati/Condensation/Canonical.lean), [verified checker](Rati/Condensation/Check.lean), [examples](examples/Condensation.lean) |
 | Can arbitrarily many hidden worlds drive the error to zero? | [Finite minima and continuity](docs/CONDENSATION_MINIMUM.md), [support bound](Rati/Condensation/SupportBound.lean), [independent seed bound](Rati/Condensation/SeedMinimum.lean) |
 | How much decision value survives when noise destroys a shared concept? | [Noisy parity](docs/CONDENSATION.md#noisy-parity-with-the-masks-intact), [spectral gap](Rati/Condensation/ParitySpectrum.lean), [value translation](Rati/Condensation/Transfer.lean) |
@@ -132,7 +133,7 @@ The [research vision](docs/VISION.md) gives the wider context. Expand a topic be
 | What score can the best masks attain? | [The unrestricted formula](docs/PARITY_PINNING.md), [three bits per budget query](docs/PARITY_BUDGET.md), [its exact Lean boundary](Rati/Condensation/ParityPinFormula.lean), [all optimizers and both solutions at the crossing](docs/PARITY_EQUALITY.md) |
 | Which noise level is hardest? | [Unique peak and inverse marks](docs/PARITY_PEAK.md), [one evaluation per decimal place](docs/PARITY_PEAK.md#one-evaluation-per-decimal-place), [strict decrease](Rati/Condensation/ParityPeak.lean), [matching a fixed mask](Rati/Condensation/ParityPartner.lean) |
 | Which masks attain the minimum? | [Event test for fixed laws](docs/PARITY_EQUALITY.md#the-event-test), [Lean characterization](Rati/Condensation/ParityOptimalMasks.lean), [why identical laws require three atoms](Rati/Condensation/ParityCommonMask.lean) |
-| Which mask laws help immediately? | [The two events at the crossing](docs/PARITY_ONSET.md), [fixed-law criterion](Rati/Condensation/ParityOnset.lean), [identical binary masks](docs/PARITY_ONSET.md#all-shared-records) |
+| Which mask laws help immediately? | [The two events at the crossing](docs/PARITY_ONSET.md), [fixed-law criterion](Rati/Condensation/ParityOnset.lean), [common binary threshold and exact ranges](docs/PARITY_BINARY.md) |
 | How large must a uniform mask be to help? | [Two possible sizes and the effect of a veto](docs/PARITY_SIZE.md), [uniform threshold](Rati/Condensation/ParityUniformCut.lean), [seven exact minima](Rati/Condensation/ParityUniformExamples.lean) |
 | How much can any mask save near independence? | [High-noise expansion](docs/PARITY_HIGH_NOISE.md), [finite bounds and identical binary masks](Rati/Condensation/ParityHighNoise.lean), [limits](Rati/Condensation/ParitySavingsLimit.lean) |
 | When can shared concepts benefit from coordinating their errors? | [Four-bit phase diagram](docs/PARITY_PHASE.md), [symmetry and bundles](docs/PARITY_SYMMETRY.md), [optimal symmetric bit](Rati/Condensation/ParityPrice.lean), [bundle bound](Rati/Condensation/Bundle.lean) |

@@ -208,6 +208,11 @@ end CondensationExamples.Perturbation
 namespace CondensationExamples.Optimization
 open Rati.Condensation.NoisyParity TwoReader
 
+/-- The same hidden entropy is added to each coordinate of tension. -/
+example {E X S : Type} [Fintype E] (μ : Law E) (x : Bool → E → X) (s : E → S) :
+    worst μ x (raw x s) = tension μ x s + μ.given s (reports x) :=
+  (raw_worst μ x s).trans (objective_eq_tension μ x s)
+
 /-- The two earlier constructions can both lose to a genuinely randomized bit. -/
 example (n : Noise) (low : Real.binEntropy (n.p / 2) < Real.log 2 - Real.binEntropy n.p) :
     ∃ μ : Law (NoisyParity.World × Bool),
@@ -691,6 +696,13 @@ example (n : Noise) (μ : Law Bool) (high : Diagonal.crossing.p < n.p)
     Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔ ∃ b, μ.p b = Diagonal.bias n :=
   Masks.binary_optimal_iff high cap
 
+/-- The high-noise converse is analytic and gives the same formula.
+The interval between the two verified ranges remains open. -/
+example (n : Noise) (μ : Law Bool) (h : 0.3 ≤ n.p) :
+    Masks.commonValue Bool n.p = Diagonal.value n ∧
+    (Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔ ∃ b, μ.p b = Diagonal.bias n) :=
+  ⟨Masks.binary_value_high h,Masks.binary_optimal_high_iff h⟩
+
 /-- A fixed common bias helps immediately exactly when it has
 the indicated atom. A rounded value need not qualify. -/
 example (μ : Law Bool) :
@@ -773,6 +785,25 @@ example :
       firstMark n (pinScore n) = 1 / 8 ∧ secondMark m (pinScore m) = 1 / 8 ∧
       {i : Noise | star.p < i.p ∧ Masks.CanPartner i (Masks.uniform (Fin 8))} = {n,m} :=
   Masks.middleFlags.uniform_eight_hits
+
+/-- At the same law and the same optimal compression score, a gate
+predicts either parity with less than 8% error. Every decoder using
+only the other optimal shared message has more than 39.1% error. -/
+example :
+    ∃ (α : Law (Option Bool)) (g : Masks.World (Option Bool) (Option Bool) → Bool)
+      (s : Masks.World (Option Bool) (Option Bool) → Bool × Bool),
+      let ρ := Masks.law crossingNoise α α
+      worst ρ Masks.obs (raw Masks.obs g) = Masks.optimum crossingNoise ∧
+      worst ρ Masks.obs (raw Masks.obs s) = Masks.optimum crossingNoise ∧
+      ∃ d, ∀ i, ρ.error (Masks.parity i) g d < 0.08 ∧
+        ∀ f, 0.391 < ρ.error (Masks.parity i) s f :=
+  Masks.Risk.same_source
+
+/-- A uniform bound on the excess price of retaining the gate.
+See also `Masks.Risk.frozen`, with both encoders fixed across the interval. -/
+example (n : Noise) (above : star.p ≤ n.p) :
+    Real.binEntropy n.p / 2 ≤ Masks.optimum n + 2.58 * (n.p - star.p) :=
+  sub_le_iff_le_add'.mp (Masks.Risk.gate_price above).2
 
 /-- All three pairwise informations agree in every optimizer strictly
 above the crossing. -/
