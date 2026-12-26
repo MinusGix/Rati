@@ -12,7 +12,7 @@ For each $0<p<1/2$, let $V$ be the [scalar pinning formula](PARITY_PINNING.md) a
 | Which shared and private records attain it? | `fullSolution` |
 | Where is the minimum largest as a function of noise? | `peak` |
 
-The crossing $p_\star$ is the unique solution of the [entropy equation](PARITY_PINNING.md#one-inverse-used-twice). Its [rational enclosure](../Rati/Condensation/ParityBracket.lean) is $0.15895568287411<p_\star<0.15895568287412$. Strict improvement starts **above** it. Below it only agreement gates attain the minimum. Above it only ordered flags do. At equality both are possible, subject to the [event test](PARITY_EQUALITY.md#the-event-test) for the flag solution. The threshold concerns the existence of a choice of laws. A particular pair can fail to improve above it.
+The crossing $p_\star$ is the unique solution of the [entropy equation](PARITY_PINNING.md#one-inverse-used-twice). Its [rational enclosure](../Rati/Condensation/ParityBracket.lean) is $0.15895568287411<p_\star<0.15895568287412$. The [four-cost bound](PARITY_PEAK.md#the-spread-is-an-error-bar) sharpens this to $|p_\star-0.15895568287411615723|\le10^{-18}$. Strict improvement starts **above** it. Below it only agreement gates attain the minimum. Above it only ordered flags do. At equality both are possible, subject to the [event test](PARITY_EQUALITY.md#the-event-test) for the flag solution. The threshold concerns the existence of a choice of laws. A particular pair can fail to improve above it.
 
 ## What the proof must exclude
 

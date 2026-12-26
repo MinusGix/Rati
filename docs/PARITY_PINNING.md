@@ -84,6 +84,8 @@ This preserves the probabilities of both announcements, hence the message entrop
 
 The test compares with the gate even when silence is cheaper. In that range a trial beating the gate certifies the noise regime. The optimizing pair gives the strict improvement over silence.
 
+**Now vary the noise too.** With both marks at most $1/2$, the [least and greatest of all four numbers](PARITY_PEAK.md#four-costs-pin-down-the-peak) bracket the global peak. Their spread in nats bounds $|p-p_\star|$. Both extrema identify the same unique triple of noise and marks.
+
 ## What the marks buy
 
 At $p=0.16$, marking one in eight and one in seven already beats the old score. Optimizing the marks lowers the worst cost from $0.218306092$ to $0.217820093$ nats. The second mark must be more likely because a simultaneous win goes to the first reader.

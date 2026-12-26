@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityEnvelope
+import Rati.Condensation.ParityTrialMove
 
 /-!
 # A single three-label law separates the two noise regimes
@@ -59,23 +60,18 @@ theorem crossing_growth {m : Noise} (up : n.p ≤ m.p) :
       -(2 * d / 3) := by
   have h := binEntropy_strictMonoOn.monotoneOn
     ⟨n.pos.le,by linarith [n.small]⟩ ⟨m.pos.le,by linarith [m.small]⟩ up
-  have hi : m.p ≤ 1 / 2 := by linarith [m.small]
   have q := crossingFirst_range
   have r := crossingSecond_range n
-  have A := carried_growth (a := star.q) ⟨q.1.le,by linarith [q.2]⟩ n.pos hi up
-    (show crossingSecond n.p ∈ Ioc (0 : ℝ) (1 / 2) from ⟨r.1,by linarith [r.2]⟩)
+  obtain ⟨_,A,B,J⟩ := carry_trial up
+    (show star.q ∈ Icc (0 : ℝ) (1 / 2) from ⟨q.1.le,by linarith [q.2]⟩)
+    (show crossingSecond n.p ∈ Icc (0 : ℝ) (1 / 2) from ⟨r.1.le,by linarith [r.2]⟩)
   have mass : (1 - (1 - n.p) * star.q) * crossingSecond n.p = crossingMass :=
     mul_div_cancel₀ _ (crossing_room n).ne'
-  rw [mass,← crossingSecond] at A
-  have B := carried_growth (a := 0) (by norm_num) n.pos hi up
-    (show star.q ∈ Ioc (0 : ℝ) (1 / 2) from ⟨q.1,by linarith [q.2]⟩)
-  simp only [carried,mul_zero,sub_zero,one_mul,div_one,left_zero] at B
+  rw [mass,← crossingSecond] at A J
   have a := mul_le_mul_of_nonneg_right r.2.le (sub_nonneg.mpr h)
   have b := mul_le_mul_of_nonneg_right q.2.le (sub_nonneg.mpr h)
   dsimp only
-  refine ⟨by linarith only [A,a],by linarith only [B,b],?_⟩
-  rw [joint,joint,entropy,entropy,crossing_second_mass,crossing_second_mass]
-  linarith only [A,B,a,b]
+  exact ⟨by linarith only [A,a],by linarith only [B,b],by linarith only [J,a,b]⟩
 
 /-- Below the crossing, one pair puts all three costs above the gate.
 The margin is explicit and vanishes exactly at the crossing. -/

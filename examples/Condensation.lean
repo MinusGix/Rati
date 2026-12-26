@@ -462,6 +462,26 @@ example (n : Noise) (sample : n.p = 0.16) :
     Masks.optimum n ∈ Set.Icc 0.2178200932 0.2178200939 :=
   Trial.at_16 sample
 
+/-- The four costs enclose the peak and give an error bar for the noise
+itself. The half-square restriction matters for this second problem. -/
+example (n : Noise) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) (1 / 2))
+    (hy : y ∈ Set.Icc (0 : ℝ) (1 / 2)) :
+    Real.binEntropy star.p / 2 ∈ Set.Icc (lowerEnd n x y) (peakUpper n x y) ∧
+    |n.p - star.p| ≤ (1 - 2 * star.p) / Real.log 2 * (peakUpper n x y - lowerEnd n x y) :=
+  ⟨peak_bracket n hx hy,peakFactor_bound n hx hy⟩
+
+/-- The smallest possible multiplier is forced by taking both marks zero
+and letting the noise approach independence. -/
+example : IsLeast {c : ℝ | ∀ (n : Noise) (x y : ℝ), x ∈ Set.Icc (0 : ℝ) (1 / 2) →
+    y ∈ Set.Icc (0 : ℝ) (1 / 2) → |n.p - star.p| ≤ c * peakSpread n x y}
+    ((1 - 2 * star.p) / Real.log 2) :=
+  peakFactor_least
+
+/-- Nine digits in a trial triple locate the peak without inverting entropy. -/
+example : Real.binEntropy star.p / 2 ∈ Set.Icc (0.2189670492 : ℝ) 0.2189670498 ∧
+    star.p ∈ Set.Icc (0.1589556824 : ℝ) 0.1589556836 :=
+  Trial.peak_short
+
 /-- Any trial with all three costs below the gate certifies that
 independent masks can help. The converse holds globally as well. -/
 example (n : Noise) :

@@ -1,6 +1,6 @@
 # When independent masks first help noisy parity
 
-**The threshold is $0.15895568287411 < p_\star < 0.15895568287412$.** Here $p$ is the probability of a parity flip. It ranges over $0<p<1/2$. The question is whether *some* pair of finite independent private masks permits a strict improvement on the [unrestricted fair binary minimum](NOISY_PARITY.md).
+**The threshold is $p_\star\approx0.15895568287411615723$.** The [four-cost certificate](PARITY_PEAK.md#the-spread-is-an-error-bar) puts it within $10^{-18}$ of this value. Here $p$ is the probability of a parity flip. It ranges over $0<p<1/2$. The question is whether *some* pair of finite independent private masks permits a strict improvement on the [unrestricted fair binary minimum](NOISY_PARITY.md).
 
 | Noise | Answer |
 |---|---|

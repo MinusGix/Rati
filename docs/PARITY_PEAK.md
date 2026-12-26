@@ -12,6 +12,82 @@ Below the crossing $V(p)=h(p)/2$ increases strictly. Above it $V(p)$ and **both*
 
 **Lean verification.** [ParityPeak](../Rati/Condensation/ParityPeak.lean) and [ParityPinCurve](../Rati/Condensation/ParityPinCurve.lean) prove the shape of the scalar formula without a table search. [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves `Masks.peak` for the unrestricted minimum. Only equality at the crossing is needed to transfer the peak, since the construction gives an upper bound everywhere. The [complete converse](PARITY_SOLUTION.md) gives equality at every noise level.
 
+## Four costs pin down the peak
+
+Choose a trial noise $0<p<1/2$ and two mark probabilities $0\le x,y\le1/2$. Put $d=1-p$, $s=x/2$, $t=(1-dx)y/2$. With entropy measured in nats, evaluate
+
+$$
+\begin{aligned}
+a&=h(p)/2,\\
+A&=[h(py)+(1-x)h(dy)]/2,\\
+B&=[h(px)+h(dx)]/2,\\
+J&=\log 2-h(p)+A+B-H_3(s,t,1-s-t).
+\end{aligned}
+$$
+
+Here $a$ is the agreement gate and $A,B,J$ are the three [priority costs](PARITY_PINNING.md#why-a-scalar-equation-works). Write $L=\min\{a,A,B,J\}$ and $U=\max\{a,A,B,J\}$. **Every trial brackets the peak**, and both extrema below have the same unique solution $(p_\star,q_\star,r_\star)$.
+
+$$
+\boxed{\max_{p,x,y} L = V_\star = \min_{p,x,y} U.}
+$$
+
+At the solution all four numbers coincide. The [fixed-noise formula](PARITY_PINNING.md#two-bounds-from-one-trial) uses the same lower endpoint. For that problem the upper endpoint is $\min\{a,\max(A,B,J)\}$ because the encoder can choose the cheaper construction. To locate the peak, vary $p$ too and take the largest of all four costs.
+
+The half-square restriction matters only for this second problem. For example $x=y=1$ gives $U=h(p)$, which tends to zero at low noise. [ParityPeakEnvelope](../Rati/Condensation/ParityPeakEnvelope.lean) proves both extrema and their uniqueness. [Trial.large_marks](../Rati/Condensation/ParityPeakCertificate.lean) checks the failure of the peak upper bound and the noise error bound at $p=0.01$ with both marks one.
+
+### The spread is an error bar
+
+Let $R=U-L$. A trial also bounds the error in the **noise itself**.
+
+$$
+\boxed{|p-p_\star|\le \frac{1-2p_\star}{\log 2}\,R\le R.}
+$$
+
+Thus $p\pm R$ works without knowing $p_\star$. The exact multiplier is about $0.984046$ in nats. It is the smallest possible uniform constant. Set both marks to zero and let $p$ tend to $1/2$. The distance tends to $1/2-p_\star$ and the spread tends to $(\log 2)/2$. [ParityPeakError](../Rati/Condensation/ParityPeakError.lean) proves the inequality, strictness away from the crossing and sharpness.
+
+For a quick calculation, take $(p,x,y)=(0.158955683,0.126736993,0.147185986)$. All four costs lie in $[0.2189670492,0.2189670498]$. The peak lies there too. The width gives $0.1589556824\le p_\star\le0.1589556836$.
+
+A longer trial gives the following [Lean certificates](../Rati/Condensation/ParityPeakCertificate.lean).
+
+| Quantity | Trial or midpoint | Certified absolute error |
+|---|---:|---:|
+| Noise $p_\star$ | $0.15895568287411615723$ | $10^{-18}$ |
+| First mark $q_\star$ | $0.12673699299473831725$ | $10^{-18}$ |
+| Second mark $r_\star$ | $0.14718598574409702332$ | $10^{-18}$ |
+| Peak $V_\star$ in nats | $0.21896704948339120365$ | $5\cdot10^{-19}$ |
+
+Theorems `Trial.peak_short` and `Trial.peak_precise` use just the four costs. To enclose the exact marks, `Trial.peak_marks_precise` checks the two singleton costs at two more corners. Use the highest possible noise with the lower marks and the lowest possible noise with the upper marks. Monotonicity in the noise then gives the required comparisons at the unknown crossing. The digits in the trial are proposals. The rational logarithm bounds and the comparisons are checked by the kernel.
+
+```sh
+lake build Rati.Condensation.ParityPeakCertificate examples.CondensationAudit
+python3 -B examples/parity_peak.py
+python3 -B examples/parity_peak.py 0.16 1/8 1/7
+```
+
+The [Python example](../examples/parity_peak.py) finds the two trials and independently checks the intervals by summing the full report tables with rational logarithm bounds. With three arguments it checks a trial of your choice.
+
+### Why the bounds hold
+
+**Below the crossing.** Let $D=h(p_\star)-h(p)$. A priority trial in the half-square costs at least $1/4$ nat or at least $V_\star+D/8$. To see the key step, suppose its cost is below $1/4$. Then $h(x)\le 2B$ and $(1-x)h(y)\le 2A$ force $x\le1/5$ and $y\le1/3$.
+
+Raise the noise to $p_\star$ at fixed announcement probabilities. The [transport inequality](../Rati/Condensation/ParityTrialMove.lean) bounds the growth of the singletons by $yD$ and $xD$, while $J$ falls by at least $(1-x-y)D$. Raise each transported mark to at least its crossing value. This only lowers $J$, and each singleton stays below the larger of its transported value and $V_\star$.
+
+On $[q_\star,1/5]\times[r_\star,1/3]$ at the crossing,
+
+$$
+2A+2B+5J\ \ge\ 9 V_\star.
+$$
+
+The sum is separately concave, so four corners suffice. One is the exact pin. The other three have strict margins. For $T$ the larger of the original cost and $V_\star$, the transported sum is at most $9T-[5-7(x+y)]D$. Since $x+y\le 8/15$, this forces $T\ge V_\star+D/8$. [ParityPeakFloor](../Rati/Condensation/ParityPeakFloor.lean) proves the comparison. The entropy tangent at the crossing turns either lower bound on the cost into the required noise error estimate.
+
+**Above the crossing.** The gate already gives $U>V_\star$. For the error bound, use $R\ge a-V(p)$. [ParityPeakDrop](../Rati/Condensation/ParityPeakDrop.lean) proves
+
+$$
+V(p)\le V_\star-\frac{h(p)-h(p_\star)}{3}.
+$$
+
+Through $p=1/5$, subtract $h(p)-h(p_\star)$ from both crossing marks, then transport at fixed announcement probabilities. The [marginal gain bound](../Rati/Condensation/ParityJointVariation.lean) controls the cost of reducing the marks. This gives the displayed drop and enough spread near the crossing. From $1/5$ onward, silence gives $R\ge 3h(p)/2-\log 2$. Concavity places this last bound above the line of sharp slope through the crossing, with equality in the limit at independence.
+
 ## Can one fixed mask ever be optimal?
 
 Fix one finite mask law $\mu$. Let the other reader choose any finite law, even a different one for each noise level. Either reader can have priority. In the question below, **optimal** means attaining the minimum over *all* mask laws. Restrict attention to $p>p_\star$, since the gate works on every pair of masks through the crossing.
