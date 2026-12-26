@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Learning.Information
+import Rati.Learning.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.Compact
 
@@ -29,10 +30,10 @@ channels `Channel.iid`, independent of Bellman internals:
 3. **Bhattacharyya Coefficient & Exponential Finite-`T` Lower Bound**:
    * `bhattacharyya p q := ∑ y, √(p y * q y)`, proved in `[0, 1]`, strictly `< 1` iff `p ≠ q`
      (`bhattacharyya_lt_one_of_ne`), and multiplicative (`bhattacharyya_iid`).
-   * `binary_entropy_le_two_sqrt`: elementary proof that `h₂(t) ≤ 2 √(t(1-t))` for `t ∈ [0, 1]`.
-   * **`mutualInfo_iid_bool_uniform_ge`**:
-     `log 2 - (bhattacharyya (K false) (K true))^T ≤ I(Θ; Y^T)` — proving exponential
-     convergence `tendsto_mutualInfo_iid_bool_uniform` to `log 2` whenever `K false ≠ K true`.
+   * `condEntropy_bool_bound` gives the sharp coefficient for a binary prior, with equality
+     exactly when each output determines the input or gives a fair posterior.
+   * `mutualInfo_iid_bool_uniform_bound` gives `log 2 * (1 - BC^T) ≤ I(Θ; Y^T)`.
+     The information tends to `log 2` whenever `K false ≠ K true`.
 4. **General U-Curve / Interior Optimum Existence Theorem (`exists_interior_max_of_vanish_ends`)**:
    * Any continuous `f : ℝ → ℝ` with `f 0 = 0`, `f(β) → 0` as `β → ∞`, and `∃ β₀ > 0, f β₀ > 0`
      attains a strictly positive global maximum `β* ∈ (0, ∞)`.
@@ -516,102 +517,134 @@ theorem bhattacharyya_iid (p q : ProbDist Y ℝ) (T : ℕ) :
   rw [← Fintype.prod_sum (fun (_ : Fin T) (y : Y) => Real.sqrt (p y * q y))]
   simp
 
-/-- Elementary binary entropy bound: `h₂(t) ≤ 2 * √(t * (1 - t))` for all `t ∈ [0, 1]`. -/
+/-- Preserve the elementary version for uses where the scale is immaterial. -/
 lemma binary_entropy_le_two_sqrt {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     Real.negMulLog t + Real.negMulLog (1 - t) ≤ 2 * Real.sqrt (t * (1 - t)) := by
-  -- Step 1: `-u * log u ≤ 2 * (√u - u)` for `u ≥ 0`.
-  have hpart : ∀ u : ℝ, 0 ≤ u → Real.negMulLog u ≤ 2 * (Real.sqrt u - u) := by
-    intro u hu
-    by_cases hu0 : u = 0
-    · simp [hu0]
-    · have hu_pos : 0 < u := lt_of_le_of_ne hu (Ne.symm hu0)
-      have hsq_pos : 0 < Real.sqrt u := Real.sqrt_pos.mpr hu_pos
-      have hlog : Real.log (Real.sqrt u)⁻¹ ≤ (Real.sqrt u)⁻¹ - 1 :=
-        Real.log_le_sub_one_of_pos (inv_pos.mpr hsq_pos)
-      have hlog_eq : Real.log (Real.sqrt u)⁻¹ = -(1 / 2) * Real.log u := by
-        rw [Real.log_inv, Real.log_sqrt hu]
-        ring
-      rw [hlog_eq] at hlog
-      have hmul := mul_le_mul_of_nonneg_left hlog (show 0 ≤ 2 * u by positivity)
-      have hL : 2 * u * (-(1 / 2) * Real.log u) = Real.negMulLog u := by
-        unfold Real.negMulLog; ring
-      have hR : 2 * u * ((Real.sqrt u)⁻¹ - 1) = 2 * (Real.sqrt u - u) := by
-        have hdiv : u * (Real.sqrt u)⁻¹ = Real.sqrt u := by
-          calc u * (Real.sqrt u)⁻¹
-              = (Real.sqrt u * Real.sqrt u) * (Real.sqrt u)⁻¹ := by rw [Real.mul_self_sqrt hu]
-            _ = Real.sqrt u := by rw [mul_assoc, mul_inv_cancel₀ (ne_of_gt hsq_pos), mul_one]
-        linarith
-      linarith
-  have h1 := hpart t ht0
-  have h2 := hpart (1 - t) (sub_nonneg.mpr ht1)
-  -- Step 2: `√t + √(1 - t) - 1 ≤ √(t * (1 - t))` via squaring.
-  have hsq_le : Real.sqrt t + Real.sqrt (1 - t) ≤ 1 + Real.sqrt (t * (1 - t)) := by
-    have hL_nn : 0 ≤ Real.sqrt t + Real.sqrt (1 - t) := by positivity
-    have hR_nn : 0 ≤ 1 + Real.sqrt (t * (1 - t)) := by positivity
-    have hsq : (Real.sqrt t + Real.sqrt (1 - t)) ^ 2 ≤ (1 + Real.sqrt (t * (1 - t))) ^ 2 := by
-      rw [add_sq, add_sq, Real.sq_sqrt ht0, Real.sq_sqrt (sub_nonneg.mpr ht1),
-        Real.sq_sqrt (mul_nonneg ht0 (sub_nonneg.mpr ht1)), Real.sqrt_mul ht0]
-      nlinarith [mul_nonneg ht0 (sub_nonneg.mpr ht1)]
-    exact le_of_sq_le_sq hsq hR_nn
-  linarith
+  rw [← Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+  have hi : Real.log 2 ≤ 1 := by
+    linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact (binary_entropy_le_log_two_sqrt ht0 ht1).trans
+    (mul_le_mul_of_nonneg_right (by linarith only [hi]) (Real.sqrt_nonneg _))
 
-/-- For a uniform binary prior, `H(Θ | Y) ≤ BC(K false, K true)`. -/
+open Real in
+private lemma binary_cell_entropy {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    -(a * log (a / (a + b)) + b * log (b / (a + b))) =
+      negMulLog a + negMulLog b - negMulLog (a + b) := by
+  rcases ha.eq_or_lt with h|p
+  · simp [← h]
+  rcases hb.eq_or_lt with h|q
+  · simp [← h]
+  rw [log_div p.ne' (add_pos p q).ne',log_div q.ne' (add_pos p q).ne']
+  unfold negMulLog
+  ring
+
+open Real in
+/-- Use the joint masses at each output directly, even when both vanish. -/
+theorem condEntropy_bool_sum (prior : ProbDist Bool ℝ) (K : Channel Bool Y ℝ) :
+    condEntropy prior K = ∑ y,
+      let a := prior false * K false y
+      let b := prior true * K true y
+      negMulLog a + negMulLog b - negMulLog (a + b) := by
+  rw [condEntropy,Finset.sum_comm,← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [Fintype.sum_bool,add_comm,Channel.marginal_apply,Fintype.sum_bool,
+    add_comm (prior true * K true y)]
+  exact binary_cell_entropy (mul_nonneg (prior.nonneg _) ((K false).nonneg y))
+    (mul_nonneg (prior.nonneg _) ((K true).nonneg y))
+
+open Real in
+/-- For a binary prior the exact coefficient is 2 log(2) times the
+geometric mean of the prior weights. Equality requires every output
+to determine the bit or give equal posterior weights. -/
+theorem condEntropy_bool_bound (prior : ProbDist Bool ℝ) (K : Channel Bool Y ℝ) :
+    let cap := 2 * log 2 * √(prior false * prior true) * bhattacharyya (K false) (K true)
+    condEntropy prior K ≤ cap ∧ (condEntropy prior K = cap ↔ ∀ y,
+      prior false * K false y = 0 ∨ prior true * K true y = 0 ∨
+        prior false * K false y = prior true * K true y) := by
+  let a (y : Y) := prior false * K false y
+  let b (y : Y) := prior true * K true y
+  have p (y : Y) : 0 ≤ a y := mul_nonneg (prior.nonneg _) ((K false).nonneg _)
+  have q (y : Y) : 0 ≤ b y := mul_nonneg (prior.nonneg _) ((K true).nonneg _)
+  have e : 2 * log 2 * √(prior false * prior true) * bhattacharyya (K false) (K true) =
+      ∑ y, 2 * log 2 * √(a y * b y) := by
+    rw [bhattacharyya,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro y _
+    rw [show a y * b y = prior false * prior true * (K false y * K true y) by unfold a b; ring,
+      sqrt_mul (mul_nonneg (prior.nonneg _) (prior.nonneg _)),mul_assoc (2 * log 2)]
+  dsimp only
+  rw [condEntropy_bool_sum,e]
+  have step (y : Y) (_ : y ∈ Finset.univ) := (binary_mass_entropy (p y) (q y)).1
+  refine ⟨Finset.sum_le_sum step,?_⟩
+  rw [Finset.sum_eq_sum_iff_of_le step]
+  exact ⟨fun same y => (binary_mass_entropy (p y) (q y)).2.mp (same y (Finset.mem_univ _)),
+    fun same y _ => (binary_mass_entropy (p y) (q y)).2.mpr (same y)⟩
+
+/-- The sharp uniform-prior bound, including the erasure equality case. -/
+theorem condEntropy_bool_uniform_bound (K : Channel Bool Y ℝ) :
+    let cap := Real.log 2 * bhattacharyya (K false) (K true)
+    condEntropy ProbDist.uniform K ≤ cap ∧ (condEntropy ProbDist.uniform K = cap ↔
+      ∀ y, K false y = 0 ∨ K true y = 0 ∨ K false y = K true y) := by
+  have h := condEntropy_bool_bound ProbDist.uniform K
+  have e : 2 * Real.log 2 * 2⁻¹ = Real.log 2 := by ring
+  simpa [ProbDist.uniform_apply,e] using h
+
 theorem condEntropy_bool_uniform_le_bhattacharyya (K : Channel Bool Y ℝ) :
-    condEntropy ProbDist.uniform K ≤ bhattacharyya (K false) (K true) := by
-  rw [condEntropy_eq_sum_posterior_entropy]
-  unfold bhattacharyya
-  refine Finset.sum_le_sum fun y _ => ?_
-  split_ifs with hy
-  · unfold entropy
-    rw [Fintype.sum_bool]
-    set a := K true y
-    set b := K false y
-    have ha : 0 ≤ a := (K true).nonneg y
-    have hb : 0 ≤ b := (K false).nonneg y
-    have hmarg : K.marginal ProbDist.uniform y = (a + b) / 2 := by
-      simp only [Channel.marginal_apply, Fintype.sum_bool, ProbDist.uniform_apply,
-        Fintype.card_bool, Nat.cast_ofNat]
-      ring
-    have hab_pos : 0 < a + b := by linarith [hmarg]
-    have hpt_t : K.posterior ProbDist.uniform y hy true = a / (a + b) := by
-      simp only [Channel.posterior_apply, ProbDist.uniform_apply, Fintype.card_bool,
-        Nat.cast_ofNat, hmarg]
-      field_simp [ne_of_gt hab_pos]
-      rfl
-    have hpt_f : K.posterior ProbDist.uniform y hy false = 1 - a / (a + b) := by
-      simp only [Channel.posterior_apply, ProbDist.uniform_apply, Fintype.card_bool,
-        Nat.cast_ofNat, hmarg]
-      field_simp [ne_of_gt hab_pos]
-      ring
-    rw [hmarg, hpt_t, hpt_f]
-    have ht0 : 0 ≤ a / (a + b) := div_nonneg ha (le_of_lt hab_pos)
-    have ht1 : a / (a + b) ≤ 1 := (div_le_one hab_pos).mpr (by linarith)
-    have hbin := binary_entropy_le_two_sqrt ht0 ht1
-    have h1sub : 1 - a / (a + b) = b / (a + b) := by field_simp [ne_of_gt hab_pos]; ring
-    have hsqrt_eq : Real.sqrt (a / (a + b) * (1 - a / (a + b))) =
-        Real.sqrt (b * a) / (a + b) := by
-      rw [h1sub, div_mul_div_comm, Real.sqrt_div (mul_nonneg ha hb),
-        Real.sqrt_mul_self (le_of_lt hab_pos), mul_comm a b]
-    calc (a + b) / 2 * (Real.negMulLog (a / (a + b)) + Real.negMulLog (1 - a / (a + b)))
-        ≤ (a + b) / 2 * (2 * Real.sqrt (a / (a + b) * (1 - a / (a + b)))) :=
-          mul_le_mul_of_nonneg_left hbin (by positivity)
-      _ = (a + b) / 2 * (2 * (Real.sqrt (b * a) / (a + b))) := by rw [hsqrt_eq]
-      _ = Real.sqrt (b * a) := by field_simp [ne_of_gt hab_pos]
-  · exact Real.sqrt_nonneg _
+    condEntropy ProbDist.uniform K ≤ bhattacharyya (K false) (K true) :=
+  (condEntropy_bool_uniform_bound K).1.trans
+    (mul_le_of_le_one_left (bhattacharyya_nonneg _ _)
+      (by linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]))
 
-/-- **Exponential Finite-`T` Lower Bound (Bhattacharyya Rate)**:
-`log 2 - BC(K false, K true)^T ≤ I(Θ; Y^T)` for uniform binary prior. -/
-theorem mutualInfo_iid_bool_uniform_ge (K : Channel Bool Y ℝ) (T : ℕ) :
-    Real.log 2 - (bhattacharyya (K false) (K true)) ^ T ≤
+/-- A uniform bit yields at least this much information from T independent
+samples. The bound is exact for an erasure channel, including at T = 0. -/
+theorem mutualInfo_iid_bool_uniform_bound (K : Channel Bool Y ℝ) (T : ℕ) :
+    Real.log 2 * (1 - (bhattacharyya (K false) (K true)) ^ T) ≤
       mutualInfo ProbDist.uniform (K.iid T) := by
-  unfold mutualInfo
-  have hent : entropy (ProbDist.uniform (α := Bool) (R := ℝ)) = Real.log 2 := by
-    simpa using entropy_uniform (α := Bool)
-  have hcond := condEntropy_bool_uniform_le_bhattacharyya (K.iid T)
+  have h := (condEntropy_bool_uniform_bound (K.iid T)).1
   have hbc : bhattacharyya (K.iid T false) (K.iid T true) =
       (bhattacharyya (K false) (K true)) ^ T :=
     bhattacharyya_iid (K false) (K true) T
-  linarith
+  rw [mutualInfo,entropy_uniform,Fintype.card_bool,Nat.cast_ofNat]
+  rw [hbc] at h
+  linarith only [h]
+
+/-- Equality at any positive sample size has the same characterization
+as at one sample. Every outcome either reveals the bit or has equal
+likelihood under the two hypotheses. -/
+theorem mutualInfo_iid_bool_uniform_eq_iff (K : Channel Bool Y ℝ) {T : ℕ} (pos : 0 < T) :
+    mutualInfo ProbDist.uniform (K.iid T) =
+      Real.log 2 * (1 - (bhattacharyya (K false) (K true)) ^ T) ↔
+      ∀ y, K false y = 0 ∨ K true y = 0 ∨ K false y = K true y := by
+  have hbc : bhattacharyya (K.iid T false) (K.iid T true) =
+      (bhattacharyya (K false) (K true)) ^ T :=
+    bhattacharyya_iid (K false) (K true) T
+  rw [mutualInfo,entropy_uniform,Fintype.card_bool,Nat.cast_ofNat,mul_sub,mul_one,
+    sub_right_inj,← hbc,(condEntropy_bool_uniform_bound _).2]
+  constructor
+  · intro eq y
+    have k := eq (fun _ => y)
+    simpa [Channel.iid_apply,pos.ne',pow_left_inj₀ ((K false).nonneg y)
+      ((K true).nonneg y) pos.ne'] using k
+  intro eq w
+  rw [Channel.iid_apply,Channel.iid_apply]
+  by_cases l : ∃ t, K false (w t) = 0
+  · obtain ⟨t,e⟩ := l
+    exact Or.inl (Finset.prod_eq_zero (Finset.mem_univ t) e)
+  by_cases r : ∃ t, K true (w t) = 0
+  · obtain ⟨t,e⟩ := r
+    exact Or.inr (Or.inl (Finset.prod_eq_zero (Finset.mem_univ t) e))
+  push Not at l r
+  exact Or.inr (Or.inr (Finset.prod_congr rfl fun t _ =>
+    ((eq (w t)).resolve_left (l t)).resolve_left (r t)))
+
+/-- The prior finite-sample estimate follows from the sharp bound. -/
+theorem mutualInfo_iid_bool_uniform_ge (K : Channel Bool Y ℝ) (T : ℕ) :
+    Real.log 2 - (bhattacharyya (K false) (K true)) ^ T ≤
+      mutualInfo ProbDist.uniform (K.iid T) := by
+  refine le_trans ?_ (mutualInfo_iid_bool_uniform_bound K T)
+  linarith only [mul_le_of_le_one_left (pow_nonneg (bhattacharyya_nonneg (K false) (K true)) T)
+    (by linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)] :
+      Real.log 2 ≤ 1)]
 
 /-- Any two-hypothesis channel with `K false ≠ K true` converges exponentially to full capacity
 `log 2` as `T → ∞`. -/

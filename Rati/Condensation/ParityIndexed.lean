@@ -34,7 +34,7 @@ def channel : Channel Bool (Bool × Bool) ℝ where
 theorem affinity : retention (channel n) = 1 - (1 - 2 * n.p)^2 := by
   have h : 0 ≤ (1-n.p)/2 * (n.p/2) :=
     mul_nonneg (by linarith [n.small]) (by linarith [n.pos])
-  norm_num [retention,channel,Fintype.sum_prod_type,Fintype.sum_bool,cell]
+  norm_num [retention,bhattacharyya,channel,Fintype.sum_prod_type,Fintype.sum_bool,cell]
   rw [mul_comm (n.p / 2)]
   nlinarith only [sq_sqrt h]
 

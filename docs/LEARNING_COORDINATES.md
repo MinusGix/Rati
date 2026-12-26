@@ -28,6 +28,22 @@ The average includes the draw of the hidden vector, all observations and any pri
 
 Summing the individual lower bounds with weights gives the expected loss bound. The last row also bounds the probability of unusually small loss. The estimates can be conservative. For example, with no observations the optimal error of any one bit is $1/2$, while the displayed lower bound is $1/4$.
 
+## How much information survives?
+
+Let $z=\sqrt a$ be the Bhattacharyya coefficient. For **one fair bit** observed through $T$ independent uses of $K$, write $I_T$ for the mutual information in nats. [`Coordinate.information_interval`](../Rati/Learning/CoordinateBit.lean) gives
+$$
+(\log 2)(1-z^T)\le I_T\le (\log 2)(1-z^{2T}).
+$$
+This is a bound for a fixed number of uses of one channel. The coordinate experiment above also randomizes how many observations each bit receives.
+
+For $T>0$ the [lower bound is exact](../Rati/Learning/FiniteSample.lean) precisely when at every output $y$ at least one likelihood vanishes or both likelihoods agree. An erasure channel has exactly this property. An observed output either identifies the bit or leaves it fair. The chance that every observation leaves it fair is $z^T$.
+
+The two estimates share a [binary entropy inequality](../Rati/Learning/BinaryEntropy.lean),
+$$
+4(\log 2)t(1-t)\le h(t)\le 2(\log 2)\sqrt{t(1-t)}.
+$$
+The upper bound sums over outputs using the geometric mean of the two joint masses. The lower bound uses posterior variance, exactly the quantity in the recovery proof below. The same inequalities [pin a pair of local marks](PARITY_BINARY.md) in the condensation problem and bound their prediction margins.
+
 ## Why the factors multiply
 
 For a single bit, let $u,v$ be its two current nonnegative likelihood weights, including the prior. The mass discounted for a wrong guess is at most

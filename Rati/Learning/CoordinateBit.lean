@@ -20,15 +20,10 @@ open Real Set
 variable {Y : Type} [Fintype Y] (K : Channel Bool Y ℝ)
 
 /-- Square of the affinity of the two output laws. -/
-def retention := (∑ y, √(K false y * K true y)) ^ 2
+def retention := bhattacharyya (K false) (K true) ^ 2
 
-theorem retention_range : retention K ∈ Icc (0 : ℝ) 1 := by
-  refine ⟨sq_nonneg _,?_⟩
-  have h := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
-    (r := fun y => √(K false y * K true y)) (f := K false) (g := K true)
-    (fun y _ => (K false).nonneg y) (fun y _ => (K true).nonneg y)
-    (fun y _ => (sq_sqrt (mul_nonneg ((K false).nonneg y) ((K true).nonneg y))).le)
-  simpa only [retention,(K false).sum_eq_one,(K true).sum_eq_one,mul_one] using h
+theorem retention_range : retention K ∈ Icc (0 : ℝ) 1 :=
+  ⟨sq_nonneg _,pow_le_one₀ (bhattacharyya_nonneg _ _) (bhattacharyya_le_one _ _)⟩
 
 /-- Total mass times the posterior variance of a bit. -/
 def uncertainty (u : Bool → ℝ) := u false * u true / (u false + u true)
@@ -108,5 +103,33 @@ theorem average_value {q : ℝ} (hq : 0 ≤ q) :
   unfold value
   rw [Finset.sum_sub_distrib,total,← Finset.mul_sum,mul_assoc]
   exact sub_le_sub_left (mul_le_mul_of_nonneg_left (remains K hu) hq) _
+
+/-- The same retained variance used for recovery bounds certifies how
+much conditional entropy remains for any binary prior. -/
+theorem entropy_floor (p : ProbDist Bool ℝ) :
+    4 * log 2 * (retention K * uncertainty p.prob) ≤ condEntropy p K := by
+  rw [condEntropy_bool_sum]
+  refine (mul_le_mul_of_nonneg_left (remains K p.nonneg)
+    (mul_nonneg (by norm_num) (log_nonneg (by norm_num)))).trans ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_le_sum fun y _ =>
+    binary_mass_lower (posterior K p.nonneg y false) (posterior K p.nonneg y true)
+
+/-- The same affinity gives a two-sided information bound at every
+sample size. Both endpoints also hold for zero samples. -/
+theorem information_interval (T : ℕ) :
+    let z := bhattacharyya (K false) (K true)
+    mutualInfo ProbDist.uniform (K.iid T) ∈
+      Icc (log 2 * (1 - z ^ T)) (log 2 * (1 - (z ^ 2) ^ T)) := by
+  refine ⟨mutualInfo_iid_bool_uniform_bound K T,?_⟩
+  have e : uncertainty (ProbDist.uniform (α := Bool) (R := ℝ)).prob = 1 / 4 := by
+    norm_num [uncertainty,ProbDist.uniform_apply]
+  have k := entropy_floor (K.iid T) ProbDist.uniform
+  have b : retention (K.iid T) = (bhattacharyya (K false) (K true) ^ 2) ^ T := by
+    change bhattacharyya ((K false).iid T) ((K true).iid T) ^ 2 = _
+    rw [bhattacharyya_iid,← pow_mul,← pow_mul,mul_comm T]
+  rw [b,e] at k
+  rw [mutualInfo,entropy_uniform,Fintype.card_bool,Nat.cast_ofNat]
+  linarith only [k]
 
 end Rati.Learning.Coordinate
