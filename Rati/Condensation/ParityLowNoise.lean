@@ -19,7 +19,7 @@ open Real TwoReader
 
 variable {n : Noise}
 
-private theorem ninth (small : binEntropy n.p ≤ log 2 / 2) : n.p ≤ 1 / 9 := by
+private theorem ninth (small : binEntropy n.p ≤ log 2 / 2) : n.p < 1 / 9 := by
   have h := log_neg (by positivity)
     (show (2 : ℝ) ^ 9 * (1 / 9) ^ 2 * (8 / 9) ^ 16 < 1 by norm_num)
   simp (disch := positivity) only [log_mul, log_pow] at h
@@ -28,7 +28,7 @@ private theorem ninth (small : binEntropy n.p ≤ log 2 / 2) : n.p ≤ 1 / 9 := 
     linarith
   by_contra! lt
   exact (high.trans_le (binEntropy_strictMonoOn.monotoneOn
-    (by norm_num) ⟨n.pos.le, by linarith [n.small]⟩ lt.le)).not_ge small
+    (by norm_num) ⟨n.pos.le, by linarith [n.small]⟩ lt)).not_ge small
 
 set_option maxRecDepth 2000 in
 /-- The half-bit regime includes the whole interval up to 0.11. -/
@@ -72,14 +72,14 @@ private theorem middle (small : binEntropy n.p ≤ log 2 / 2) {t : ℝ}
 variable {E S U V : Type} [Fintype E] [Fintype U] [Fintype V]
   {ρ : Law E} {μ : Law U} {ν : Law V} {proj : E → World U V}
 
-/-- At low noise, paying less than h(p) in total on the two singletons
-forces the gain over a constant to be less than half the report information. -/
-theorem small_gain (push : ρ.Push (law n μ ν) proj) (s : E → S)
+/-- A frequent label cannot tie at low noise, even when the two singleton
+costs use the entire entropy budget. -/
+theorem gain_of_frequent (push : ρ.Push (law n μ ν) proj) (s : E → S)
     (small : binEntropy n.p ≤ log 2 / 2)
-    (cheap : ρ.given s (obs false ∘ proj) + ρ.given s (obs true ∘ proj) < binEntropy n.p) :
+    (cheap : ρ.given s (obs false ∘ proj) + ρ.given s (obs true ∘ proj) ≤ binEntropy n.p)
+    {e : E} (common : -log (ρ.mass s (s e)) ≤ binEntropy n.p) :
     gain ρ s (obs false ∘ proj) (obs true ∘ proj) < (log 2 - binEntropy n.p) / 2 := by
   classical
-  obtain ⟨e, common⟩ := common_label push s cheap
   let t := 1 - ρ.mass s (s e)
   have hi : t ≤ 1 / 3 := by
     have h := log_neg (by positivity) (show (2 : ℝ) * (2 / 3) ^ 2 < 1 by norm_num)
@@ -93,11 +93,11 @@ theorem small_gain (push : ρ.Push (law n μ ν) proj) (s : E → S)
     exact Finset.sum_le_sum fun w _ => by split <;> simp [ρ.p.nonneg]
   have I : 0 < log 2 - binEntropy n.p :=
     sub_pos.mpr (binEntropy_lt_log_two.mpr (by linarith [n.small]))
-  have price : 2 * (log 2 - binEntropy n.p) / (1 - n.p) ≤
+  have price : 2 * (log 2 - binEntropy n.p) / (1 - n.p) <
       9 / 4 * (log 2 - binEntropy n.p) := by
-    apply (div_le_iff₀ (by linarith [n.small] : 0 < 1 - n.p)).mpr
-    linarith only [mul_le_mul_of_nonneg_right (ninth small) I.le]
-  have cap := (gain_away push s (s e)).trans (mul_le_mul_of_nonneg_right price nonneg)
+    apply (div_lt_iff₀ (by linarith [n.small] : 0 < 1 - n.p)).mpr
+    linarith only [mul_lt_mul_of_pos_right (ninth small) I]
+  have cap := (gain_away push s (s e)).trans (mul_le_mul_of_nonneg_right price.le nonneg)
   have lo : t < 2 / 9 := by
     by_contra! ht
     have event : binEntropy t ≤ ρ.H s := by
@@ -107,9 +107,20 @@ theorem small_gain (push : ρ.Push (law n μ ν) proj) (s : E → S)
         intro u v eq
         simp [common, eq]
       simpa [Law.H_binary, prob, t, binEntropy_one_sub] using ρ.H_mono read
-    unfold gain at cap
-    linarith only [middle small ht hi, cap, event, cheap]
+    have strict := (gain_away push s (s e)).trans_lt
+      (mul_lt_mul_of_pos_right price (by linarith only [ht] : 0 < t))
+    unfold gain at strict
+    linarith only [middle small ht hi, strict, event, cheap]
   exact cap.trans_lt (by linarith only [mul_lt_mul_of_pos_left lo I])
+
+/-- At low noise, paying less than h(p) in total on the two singletons
+forces the gain over a constant to be less than half the report information. -/
+theorem small_gain (push : ρ.Push (law n μ ν) proj) (s : E → S)
+    (small : binEntropy n.p ≤ log 2 / 2)
+    (cheap : ρ.given s (obs false ∘ proj) + ρ.given s (obs true ∘ proj) < binEntropy n.p) :
+    gain ρ s (obs false ∘ proj) (obs true ∘ proj) < (log 2 - binEntropy n.p) / 2 := by
+  obtain ⟨_,h⟩ := common_label push s cheap
+  exact gain_of_frequent push s small cheap.le h.le
 
 variable {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
 

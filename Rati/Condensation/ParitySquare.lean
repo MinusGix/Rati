@@ -43,7 +43,7 @@ private theorem row (b : Bool) : (square n).mass Prod.fst b = 1 / 2 := by
   cases b <;> norm_num [Law.mass, square, Fintype.sum_prod_type, Fintype.sum_bool, cell] <;> ring
 
 open Classical in
-private theorem edge_sum (s : Bool × Bool → S) :
+theorem edge_sum (s : Bool × Bool → S) :
     (square n).given s Prod.fst =
       (if s (false, false) = s (false, true) then 0 else binEntropy n.p / 2) +
       (if s (true, false) = s (true, true) then 0 else binEntropy n.p / 2) := by
@@ -69,7 +69,7 @@ private theorem edge_sum (s : Bool × Bool → S) :
   split_ifs <;> simp [binEntropy_zero] <;> ring
 
 open Classical in
-private theorem column_sum (s : Bool × Bool → S) :
+theorem column_sum (s : Bool × Bool → S) :
     (square n).given s Prod.snd =
       (if s (false, false) = s (true, false) then 0 else binEntropy n.p / 2) +
       (if s (false, true) = s (true, true) then 0 else binEntropy n.p / 2) := by

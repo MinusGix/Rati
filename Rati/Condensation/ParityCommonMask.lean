@@ -51,17 +51,25 @@ theorem three_points (a : HasEvent μ q) (b : HasEvent μ r)
   have jk : j ≠ k := fun e => by simp [e,vk] at vj
   simpa [ij,ik,jk] using (Finset.card_le_univ ({i,j,k} : Finset U))
 
-theorem High.identical_lower (h : High n) (e : Attains n μ μ) : 3 ≤ Fintype.card U := by
-  obtain ⟨q,lt,_⟩ := h.pin.biases
+theorem Fits.identical_lower (fit : Fits n μ μ) (root : Pinned n (pinScore n)) :
+    3 ≤ Fintype.card U := by
+  obtain ⟨q,lt,_⟩ := root.biases
   have pair : HasEvent μ (firstMark n (pinScore n)) ∧ HasEvent μ (secondMark n (pinScore n)) := by
-    rcases h.masks_necessary e with a|a <;> exact a
+    rcases fit with a|a <;> exact a
   exact three_points pair.1 pair.2 q lt
-    (by linarith only [first_cap n h.pin.1,second_cap n h.pin.1])
+    (by linarith only [first_cap n root.1,second_cap n root.1])
+
+theorem fits_ternary (root : Pinned n (pinScore n)) : ∃ μ : Law (Option Bool), Fits n μ μ := by
+  obtain ⟨q,lt,r⟩ := root.biases
+  obtain ⟨μ,u,v,a,b⟩ := ternary q lt r
+  exact ⟨μ,Or.inl ⟨⟨u,a⟩,⟨v,b⟩⟩⟩
+
+theorem High.identical_lower (h : High n) (e : Attains n μ μ) : 3 ≤ Fintype.card U :=
+  (h.masks_necessary e).identical_lower h.pin
 
 theorem High.identical_ternary (h : High n) : ∃ μ : Law (Option Bool), Attains n μ μ := by
-  obtain ⟨q,lt,r⟩ := h.pin.biases
-  obtain ⟨μ,u,v,a,b⟩ := ternary q lt r
-  exact ⟨μ,h.mask_iff.mpr (Or.inl ⟨⟨u,a⟩,⟨v,b⟩⟩)⟩
+  obtain ⟨μ,a⟩ := fits_ternary h.pin
+  exact ⟨μ,h.mask_iff.mpr a⟩
 
 /-- Different binary biases suffice. Identically distributed binary
 masks never attain the minimum in this interval. -/

@@ -475,7 +475,8 @@ bool local(const Band& band, const Bits& b, const Bits& c, Triangle x, Triangle 
 }
 
 // Any fixed nonnegative weights work, provided the same ones give a
-// nonnegative result at all 18 corners. The list affects search time only.
+// strictly positive result at all 18 corners. Strict separation is
+// needed to classify ties as well. The list affects search time only.
 bool separated(const Band& band, const array<Bound, 18>& values) {
     constexpr Bound tests[] = {{1, 0, 0, 0},
                                {0, 1, 0, 0},
@@ -496,14 +497,14 @@ bool separated(const Band& band, const array<Bound, 18>& values) {
                                {1, 1, 0, 1},
                                {0, 0, 1, 1}};
     for (auto w : tests)
-        if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) >= 0; }))
+        if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) > 0; }))
             return true;
     if (band.middle) {
         // In the middle bands the useful singleton prices are much smaller.
         for (Integer a : {band.prices[0].lo, band.prices[1].hi, Integer(0)})
             for (Integer b : {band.prices[0].lo, band.prices[1].hi, Integer(0)}) {
                 const Bound w{a, b, scale, 0};
-                if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) >= 0; }))
+                if (std::all_of(values.begin(), values.end(), [&](Bound v) { return v.dot(w) > 0; }))
                     return true;
             }
     }

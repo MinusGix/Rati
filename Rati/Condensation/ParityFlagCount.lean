@@ -36,9 +36,10 @@ private theorem both_values (x : Axis I) (u : I → Bool)
     linarith only [small.2])
   exact ⟨by simpa using q,hit u small.1⟩
 
-theorem InOrder.labels (ord : InOrder n x y s) (h : High n) : (range s).ncard = 3 := by
+theorem InOrder.labels_of_pin (ord : InOrder n x y s) (root : Pinned n (pinScore n)) :
+    (range s).ncard = 3 := by
   obtain ⟨u,v,aligned,same⟩ := ord
-  obtain ⟨p,q,r⟩ := h.pin.biases
+  obtain ⟨p,q,r⟩ := root.biases
   obtain ⟨⟨i,off⟩,⟨k,on⟩⟩ := both_values x u (by
     rcases aligned with ⟨a,b,_,_⟩|⟨b,a,_,_⟩ <;> constructor <;> linarith only [a,b,p,q,r])
   obtain ⟨⟨j,no⟩,⟨l,yes⟩⟩ := both_values y v (by
@@ -54,6 +55,9 @@ theorem InOrder.labels (ord : InOrder n x y s) (h : High n) : (range s).ncard = 
   rw [e,ncard_insert_of_notMem (by simp [same,Local.flags,Local.reply,off,on,no,yes]),
     ncard_pair (by simp [same,Local.flags,off,on])]
 
+theorem InOrder.labels (ord : InOrder n x y s) (h : High n) : (range s).ncard = 3 :=
+  ord.labels_of_pin h.pin
+
 variable {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → World U V}
 
@@ -67,6 +71,16 @@ private theorem onto_range {A B : Type} (f : B → S) {e : A → B} (onto : Func
     obtain ⟨i,rfl⟩ := onto j
     exact ⟨i,rfl⟩
 
+theorem PinnedShared.labels {t : E → S} (form : PinnedShared n μ ν proj t)
+    (push : ρ.Push (law n μ ν) proj) (root : Pinned n (pinScore n)) :
+    (range t).ncard = 3 := by
+  obtain ⟨f,e,eq⟩ := form
+  rw [eq,onto_range f push.surjective]
+  rcases e with l|r
+  · exact l.labels_of_pin root
+  · rw [← onto_range f (e := Prod.swap) (fun w => ⟨w.swap,rfl⟩)]
+    exact r.labels_of_pin root
+
 /-- Exactly three realized labels, even if the shared alphabet is
 infinite and arbitrary finite extensions are allowed. -/
 theorem High.three_labels (h : High n) {Y : Finset Bool → Type}
@@ -75,11 +89,6 @@ theorem High.three_labels (h : High n) {Y : Finset Bool → Type}
     (opt : worst ρ (fun i => obs i ∘ proj) a = optimum n) :
     (range (a Finset.univ)).ncard = 3 := by
   rw [h.exact] at opt
-  obtain ⟨f,t,eq⟩ := ((h.optimal_iff push dec).mp opt).1
-  rw [eq,onto_range f push.surjective]
-  rcases t with l|r
-  · exact l.labels h
-  · rw [← onto_range f (e := Prod.swap) (fun w => ⟨w.swap,rfl⟩)]
-    exact r.labels h
+  exact (((h.optimal_iff push dec).mp opt).1).labels push h.pin
 
 end Rati.Condensation.NoisyParity.Masks.Weak

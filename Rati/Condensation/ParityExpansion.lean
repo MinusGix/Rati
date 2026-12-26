@@ -88,19 +88,24 @@ private theorem extend_entropy (μ : Law E) (ν : Law K) (x : E → X) (y : E �
   rw [← μ.prod_H_of_given_eq ν s same k]
   exact (bound k).2 close.le
 
+/-- The gain after adding an independent mask is bounded by the
+average gain of the fixed-mask sections. -/
+theorem gain_extend (μ : Law E) (ν : Law K) (x : E → X) (y : E → Y) (s : E × K → S) :
+    gain (μ.prod ν) s (fun w => (x w.1, w.2)) (y ∘ Prod.fst) ≤
+      ν.p.expect (fun k => gain μ (fun e => s (e, k)) x y) := by
+  unfold gain Rati.Learning.ProbDist.expect
+  simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  rw [← Law.prod_given_snd, ← Law.prod_given_pair, ← Law.prod_given_pair]
+  linarith only [μ.prod_given_le ν s y]
+
 private theorem extend (μ : Law E) (ν : Law K) (x : E → X) (y : E → Y) (s : E × K → S)
     (bound : ∀ k, Estimates n μ (fun e => s (e, k)) x y) :
     Estimates n (μ.prod ν) s (fun w => (x w.1, w.2)) (y ∘ Prod.fst) := by
   refine ⟨extend_entropy μ ν x y s (fun k => (bound k).1), ?_⟩
   intro price check
-  have step : gain (μ.prod ν) s (fun w => (x w.1, w.2)) (y ∘ Prod.fst) ≤
-      ∑ k, ν.p k * gain μ (fun e => s (e, k)) x y := by
-    unfold gain
-    simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    rw [← Law.prod_given_snd, ← Law.prod_given_pair, ← Law.prod_given_pair]
-    linarith only [μ.prod_given_le ν s y]
-  apply step.trans
-  rw [Rati.Learning.ProbDist.expect, Fintype.sum_prod_type, Finset.sum_comm]
+  apply (gain_extend μ ν x y s).trans
+  rw [Rati.Learning.ProbDist.expect, Rati.Learning.ProbDist.expect, Fintype.sum_prod_type,
+    Finset.sum_comm]
   apply Finset.sum_le_sum
   intro k _
   have fixed := (bound k).2 price (fun f sub => check f (sub.trans (by
@@ -137,19 +142,23 @@ private theorem transport {ρ : Law K} {μ : Law E} {q : K → E}
 
 variable {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
 
+/-- Group the two independent mask draws with their respective bits. -/
+def regroup (w : ((Bool × Bool) × U) × V) : World U V :=
+  ((w.1.1.1, w.1.2), (w.1.1.2, w.2))
+
+theorem regroup_push : (((square n).prod μ).prod ν).Push (law n μ ν) regroup := by
+  rintro ⟨⟨b, u⟩, c, v⟩
+  rw [Law.mass, Finset.sum_eq_single (((b, c), u), v)]
+  · simp only [regroup,↓reduceIte]
+    rfl
+  · intro w _ ne
+    refine ite_eq_right (fun he => ne ?_)
+    simpa [regroup, Prod.ext_iff, and_assoc, and_comm, and_left_comm] using he
+  · simp
+
 private theorem full (s : World U V → S) :
     Estimates n (law n μ ν) s (obs false) (obs true) := by
-  let regroup := fun w : ((Bool × Bool) × U) × V =>
-    ((w.1.1.1, w.1.2), (w.1.1.2, w.2))
-  have push : (((square n).prod μ).prod ν).Push (law n μ ν) regroup := by
-    rintro ⟨⟨b, u⟩, c, v⟩
-    rw [Law.mass, Finset.sum_eq_single (((b, c), u), v)]
-    · rw [ite_eq_left rfl]
-      rfl
-    · intro w _ ne
-      refine ite_eq_right (fun he => ne ?_)
-      simpa [regroup, Prod.ext_iff, and_assoc, and_comm, and_left_comm] using he
-    · simp
+  have push := regroup_push (n := n) (μ := μ) (ν := ν)
   let x := fun w : (Bool × Bool) × U => (w.1.1, w.2)
   let y := fun w : (Bool × Bool) × U => w.1.2
   refine transport push s _ _ (x ∘ Prod.fst) (fun w => (y w.1, w.2))

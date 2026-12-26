@@ -66,12 +66,12 @@ private theorem affine (θ : ProbDist K ℝ) (p : K → ℝ) :
 /-- One interpolation step. Mixing row weights fixes the column marginal,
 mixing column weights fixes the row marginal, and varying p fixes both.
 The price vector is the same for all the corners in this step. -/
-theorem interpolate_adjusted (w : Prices) {A : K → Type} [∀ k, Fintype (A k)]
+theorem expect_adjusted_le (w : Prices) {A : K → Type} [∀ k, Fintype (A k)]
     {θ : ProbDist K ℝ} {ν : ∀ k, Law (A k)} {e : ∀ k, A k → E} {μ : Law E}
     (mix : μ.Mixture θ ν e) (x : E → X) (y : E → Y) (s : E → S) (z : S) (u v : K → ℝ)
-    (fixed : (∀ k, (ν k).H (x ∘ e k) = μ.H x) ∨ (∀ k, (ν k).H (y ∘ e k) = μ.H y))
-    (ok : ∀ k, 0 ≤ w.adjusted (u k) (v k) (ν k) (x ∘ e k) (y ∘ e k) (s ∘ e k) z) :
-    0 ≤ w.adjusted (θ.expect u) (θ.expect v) μ x y s z := by
+    (fixed : (∀ k, (ν k).H (x ∘ e k) = μ.H x) ∨ (∀ k, (ν k).H (y ∘ e k) = μ.H y)) :
+    θ.expect (fun k => w.adjusted (u k) (v k) (ν k) (x ∘ e k) (y ∘ e k) (s ∘ e k) z) ≤
+      w.adjusted (θ.expect u) (θ.expect v) μ x y s z := by
   have a := mix.given s x
   have b := mix.given s y
   have both :
@@ -85,11 +85,33 @@ theorem interpolate_adjusted (w : Prices) {A : K → Type} [∀ k, Fintype (A k)
     · have h := mix.difference s y right
       rw [ProbDist.expect_sub] at h
       linarith only [a,h]
-  have avg := θ.expect_mono ok
   simp only [adjusted, ProbDist.expect_add, ProbDist.expect_sub, ProbDist.expect_const_mul,
-    ProbDist.expect_const, mix.mass] at avg ⊢
-  linarith only [avg, mul_le_mul_of_nonneg_left a w.ha, mul_le_mul_of_nonneg_left b w.hb,
+    ProbDist.expect_const, mix.mass]
+  linarith only [mul_le_mul_of_nonneg_left a w.ha, mul_le_mul_of_nonneg_left b w.hb,
     mul_le_mul_of_nonneg_left both w.hc]
+
+theorem interpolate_adjusted (w : Prices) {A : K → Type} [∀ k, Fintype (A k)]
+    {θ : ProbDist K ℝ} {ν : ∀ k, Law (A k)} {e : ∀ k, A k → E} {μ : Law E}
+    (mix : μ.Mixture θ ν e) (x : E → X) (y : E → Y) (s : E → S) (z : S) (u v : K → ℝ)
+    (fixed : (∀ k, (ν k).H (x ∘ e k) = μ.H x) ∨ (∀ k, (ν k).H (y ∘ e k) = μ.H y))
+    (ok : ∀ k, 0 ≤ w.adjusted (u k) (v k) (ν k) (x ∘ e k) (y ∘ e k) (s ∘ e k) z) :
+    0 ≤ w.adjusted (θ.expect u) (θ.expect v) μ x y s z := by
+  refine le_trans ?_ (w.expect_adjusted_le mix x y s z u v fixed)
+  exact Finset.sum_nonneg (fun k _ => mul_nonneg (θ.nonneg k) (ok k))
+
+/-- A single strict corner of positive weight rules out equality.
+This includes mixtures with zero weights on arbitrary corners. -/
+theorem interpolate_strict (w : Prices) {A : K → Type} [∀ k, Fintype (A k)]
+    {θ : ProbDist K ℝ} {ν : ∀ k, Law (A k)} {e : ∀ k, A k → E} {μ : Law E}
+    (mix : μ.Mixture θ ν e) (x : E → X) (y : E → Y) (s : E → S) (z : S) (u v : K → ℝ)
+    (fixed : (∀ k, (ν k).H (x ∘ e k) = μ.H x) ∨ (∀ k, (ν k).H (y ∘ e k) = μ.H y))
+    (ok : ∀ k, 0 ≤ w.adjusted (u k) (v k) (ν k) (x ∘ e k) (y ∘ e k) (s ∘ e k) z)
+    (one : ∃ k, 0 < θ k ∧ 0 < w.adjusted (u k) (v k) (ν k) (x ∘ e k) (y ∘ e k) (s ∘ e k) z) :
+    0 < w.adjusted (θ.expect u) (θ.expect v) μ x y s z := by
+  refine lt_of_lt_of_le ?_ (w.expect_adjusted_le mix x y s z u v fixed)
+  obtain ⟨k,hk,pos⟩ := one
+  exact Finset.sum_pos' (fun i _ => mul_nonneg (θ.nonneg i) (ok i))
+    ⟨k,Finset.mem_univ _,mul_pos hk pos⟩
 
 /-- Specialization to the tangent used on the low side of the crossing. -/
 theorem interpolate (w : Prices) {A : K → Type} [∀ k, Fintype (A k)]
@@ -129,6 +151,22 @@ theorem exclude_adjusted (w : Prices) {I J : Type} [Fintype I] [Fintype J]
   apply ok.not_gt
   exact w.negative (sub_neg.mpr (cheap.1.1.trans_le hu)) (sub_neg.mpr (cheap.1.2.trans_le hu))
     (by linarith only [hv, cheap.2]) (sub_neg.mpr rare)
+
+/-- A strictly positive weighted margin excludes a tie as well. -/
+theorem exclude_tie (w : Prices) {I J : Type} [Fintype I] [Fintype J]
+    (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) (z : S)
+    {t u v : ℝ} (hu : t ≤ u) (hv : v ≤ log 2 - binEntropy n.p - t)
+    (rare : 1 - (Axis.table n x y).mass s z ≤ 0.356)
+    (ok : 0 < w.adjusted u v (Axis.table n x y) Prod.fst Prod.snd s z) :
+    t < Axis.cost n x y s := by
+  by_contra! cheap
+  rw [Axis.cost,max_le_iff,max_le_iff] at cheap
+  apply ok.not_ge
+  exact add_nonpos (add_nonpos (add_nonpos
+    (mul_nonpos_of_nonneg_of_nonpos w.ha (sub_nonpos.mpr (cheap.1.1.trans hu)))
+    (mul_nonpos_of_nonneg_of_nonpos w.hb (sub_nonpos.mpr (cheap.1.2.trans hu))))
+    (mul_nonpos_of_nonneg_of_nonpos w.hc (by linarith only [hv,cheap.2])))
+    (mul_nonpos_of_nonneg_of_nonpos w.hd (sub_nonpos.mpr rare))
 
 theorem exclude (w : Prices) {I J : Type} [Fintype I] [Fintype J]
     (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) (z : S)

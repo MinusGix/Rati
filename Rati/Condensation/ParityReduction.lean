@@ -101,14 +101,13 @@ theorem reduce_model {ρ : Law E} {proj : E → World U V}
   exact ⟨A,B,inferInstance,inferInstance,l,r,u,ha,hb,eq.trans_le (k.trans
     (h.trans (lower ρ dec)))⟩
 
-theorem to_masks (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) :
-    ∃ (U V : Type) (_ : Fintype U) (_ : Fintype V) (μ : Law U) (ν : Law V)
-      (t : World U V → S), objective (law n μ ν) obs t ≤ cost n x y s ∧
-      (∀ z, (law n μ ν).mass t z = (table n x y).mass s z) ∧
-      Fintype.card U + 1 ≤ Fintype.card I ∧ Fintype.card V + 1 ≤ Fintype.card J := by
-  obtain ⟨U,V,_,_,μ,ν,l,r,h,hu,hv⟩ := realize n x y
+/-- Sampling the two axes separately on independent masks can only
+improve the cost, since each report recovers its own axis. -/
+theorem cost_of_sampling {x : Axis I} {y : Axis J} (s : I × J → S)
+    {l : Bool × U → I} {r : Bool × V → J}
+    (h : (law n μ ν).Push (table n x y) (fun w => (l w.1, r w.2))) :
+    objective (law n μ ν) obs (s ∘ fun w => (l w.1, r w.2)) ≤ cost n x y s := by
   let e := fun w : World U V => (l w.1, r w.2)
-  refine ⟨U,V,inferInstance,inferInstance,μ,ν,s ∘ e,?_,h.mass s,hu,hv⟩
   have a := h.refine_given s (x := Prod.fst) (y := obs false)
     (fun _ _ eq => congrArg l (Sum.inl.inj eq))
   have b := h.refine_given s (x := Prod.snd) (y := obs true)
@@ -119,6 +118,15 @@ theorem to_masks (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) :
   rw [show (law n μ ν).H (s ∘ e) = _ from h.H s]
   exact max_le_max (max_le_max a b)
     (sub_le_sub (add_le_add (add_le_add le_rfl a) b) le_rfl)
+
+theorem to_masks (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) :
+    ∃ (U V : Type) (_ : Fintype U) (_ : Fintype V) (μ : Law U) (ν : Law V)
+      (t : World U V → S), objective (law n μ ν) obs t ≤ cost n x y s ∧
+      (∀ z, (law n μ ν).mass t z = (table n x y).mass s z) ∧
+      Fintype.card U + 1 ≤ Fintype.card I ∧ Fintype.card V + 1 ≤ Fintype.card J := by
+  obtain ⟨U,V,_,_,μ,ν,l,r,h,hu,hv⟩ := realize n x y
+  let e := fun w : World U V => (l w.1, r w.2)
+  exact ⟨U,V,inferInstance,inferInstance,μ,ν,s ∘ e,cost_of_sampling s h,h.mass s,hu,hv⟩
 
 end Axis
 end Rati.Condensation.NoisyParity.Masks

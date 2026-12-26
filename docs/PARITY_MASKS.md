@@ -157,7 +157,7 @@ Equality would require either $H(S)=0$, giving $W\ge I$, or $H(S)\ge L$, giving 
 
 **A minimum over all mask laws.** For each fixed $p$, [`optimum_attained` and `optimum_bounds`](../Rati/Condensation/ParityMaskMinimum.lean) show that a pair of masks with at most three values each realizes the best possible score and that it strictly exceeds $hI/(h+2I)$. The [compactness argument](PARITY_THRESHOLD.md#why-the-optimum-is-attained) rules out even a sequence of models approaching that bound.
 
-**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.11<p<0.30$. There are Lean classifications for [fixed fair binary masks](NOISY_PARITY.md) and for [all optimizing laws when $p\ge3/10$](PARITY_EXACT_FLAGS.md#all-ties). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
+**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.11<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
 
 ## Reproducing the comparison
 

@@ -81,9 +81,14 @@ def cost (s : I × J → S) :=
   let b := μ.given s Prod.snd
   max (max a b) (log 2 - binEntropy n.p + a + b - μ.H s)
 
-private theorem reduce_rows (s : I × J → S) :
+/-- Compress only the rows. If the cost of the column reader stays
+tight then the whole joint law of that column and the label survives. -/
+theorem reduce_rows (s : I × J → S) :
     ∃ (K : Type) (_ : Fintype K) (z : Axis K) (t : K × J → S),
-      Fintype.card K ≤ 4 ∧ cost n z y t ≤ cost n x y s := by
+      Fintype.card K ≤ 4 ∧ cost n z y t ≤ cost n x y s ∧
+      (table n z y).given t Prod.snd ≤ (table n x y).given s Prod.snd ∧
+      ((table n z y).given t Prod.snd = (table n x y).given s Prod.snd →
+        (table n x y).SameLaw (fun w => (s w,w.2)) (table n z y) (fun w => (t w,w.2))) := by
   let μ := table n x y
   let a := μ.charge s Prod.fst
   let b := μ.charge s Prod.snd
@@ -108,6 +113,13 @@ private theorem reduce_rows (s : I × J → S) :
     (μ.given_le_charge ρ proj Prod.snd s).trans ((row c hc).trans_eq (μ.expect_charge _ _))
   have same : ρ.H Prod.snd = μ.H Prod.snd :=
     ((snd n z y).H id).trans ((snd n x y).H id).symm
+  refine ⟨?_,B,?_⟩
+  case refine_2 =>
+    intro tight
+    refine μ.sameLaw_of_charge ρ proj s Prod.snd (fun j =>
+      (snd n x y j).trans (snd n z y j).symm) ?_
+    exact (μ.given_le_charge ρ proj s Prod.snd).antisymm
+      ((row b hb.le).trans_eq ((μ.expect_charge s Prod.snd).trans tight.symm))
   apply max_le_max (max_le_max A B)
   change log 2 - binEntropy n.p + ρ.given t Prod.fst + ρ.given t Prod.snd - ρ.H t ≤
     log 2 - binEntropy n.p + μ.given s Prod.fst + μ.given s Prod.snd - μ.H s
@@ -129,8 +141,8 @@ theorem reduce (s : I × J → S) :
     ∃ (A B : Type) (_ : Fintype A) (_ : Fintype B) (a : Axis A) (b : Axis B)
       (t : A × B → S), Fintype.card A ≤ 4 ∧ Fintype.card B ≤ 4 ∧
       cost n a b t ≤ cost n x y s := by
-  obtain ⟨A,_,a,f,ha,l⟩ := reduce_rows n x y s
-  obtain ⟨B,_,b,g,hb,r⟩ := reduce_rows n y a (f ∘ Prod.swap)
+  obtain ⟨A,_,a,f,ha,l,_⟩ := reduce_rows n x y s
+  obtain ⟨B,_,b,g,hb,r,_⟩ := reduce_rows n y a (f ∘ Prod.swap)
   exact ⟨A,B,inferInstance,inferInstance,a,b,g ∘ Prod.swap,ha,hb,
     (cost_swap n a b g).trans_le (r.trans ((cost_swap n y a f).trans_le l))⟩
 

@@ -18,7 +18,7 @@ open Real Rati.Learning
 
 variable {E F S U V : Type} [Fintype E] [Fintype F] [Fintype U] [Fintype V]
 
-private theorem cross_entropy (α : Law F) (ρ : Law E) (f : F → S) (s : E → S)
+theorem cross_entropy (α : Law F) (ρ : Law E) (f : F → S) (s : E → S)
     (sub : Set.range f ⊆ Set.range s) :
     α.H f ≤ α.p.expect (fun w => -log (ρ.mass s (f w))) := by
   classical

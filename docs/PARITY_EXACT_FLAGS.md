@@ -5,7 +5,7 @@ Let each reader see a fair bit or its noisy copy, together with an independent f
 $$\boxed{\quad 3/10\le p<1/2\quad\Longrightarrow\quad
     \operatorname{optimum}(p)=V(p).\quad}$$
 
-Two independent biased bits suffice. [Every optimizer](#all-ties) has the same form up to symmetries and choice of marking events. [Identically distributed masks](#which-mask-laws-can-attain-the-minimum) need three values for exact optimality. [ParityExactFlags](../Rati/Condensation/ParityExactFlags.lean) proves the converse without a table search. The endpoint $3/10$ comes from the estimates below. The [first improvement over AND](PARITY_THRESHOLD.md) occurs much earlier.
+Two independent biased bits suffice. [Every optimizer](#all-ties) has the same form up to symmetries and choice of marking events. [Identically distributed masks](#which-mask-laws-can-attain-the-minimum) need three values for exact optimality. [ParityExactFlags](../Rati/Condensation/ParityExactFlags.lean) proves the converse without a table search. The endpoint $3/10$ comes from the estimates below. The [first improvement over AND](PARITY_THRESHOLD.md) occurs much earlier. For [all noise levels and the two solutions at the crossing](PARITY_EQUALITY.md), the middle interval uses a separate interval check.
 
 Here is the strategy. Derive two flags from the most frequent message, which we call **silence**. Prove that silence has to be almost exactly the rectangle where neither flag is set. Where the flags overlap, the readers could use more labels, alternate who has priority, or stay silent. We charge each departure in proportion to its probability. Even an arbitrarily small fixed additive error would lose the equality cases.
 

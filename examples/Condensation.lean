@@ -451,6 +451,50 @@ example (low : Masks.FourReportBound)
 
 open Masks.Weak
 
+/-- The value and every equality case reduce to one question about
+the pattern of repeated labels in small tables. MiddleFlags is the
+external part of the argument. The equivalence itself is in Lean. -/
+example : (∀ n : Noise, Masks.FullSolution n) ↔ Masks.MiddleFlags :=
+  Masks.allSolutions_iff
+
+/-- No table test on either tail, including the endpoints. -/
+example (n : Noise) (tail : n.p ≤ 0.11 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
+  apply Masks.TiesOnFour.solution
+  rcases tail with lo|hi
+  · exact Masks.TiesOnFour.of_low (Masks.low_of_le lo)
+  exact Masks.TiesOnFour.of_high hi
+
+/-- With the middle table check, every pair of laws works through
+the crossing. Afterward they must supply the pinned event probabilities. -/
+example (tables : Masks.MiddleFlags) (n : Noise)
+    {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    Attains n μ ν ↔ n.p ≤ star.p ∨ Fits n μ ν :=
+  Masks.TiesOnFour.mask_iff (tables.all n)
+
+/-- At the crossing a two-label gate is always available. The same
+two mask laws also admit the three-label solution exactly when they fit. -/
+example (tables : Masks.MiddleFlags) (n : Noise) (cross : n.p = star.p)
+    {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) (k : ℕ) :
+    (∃ (E S : Type) (_ : Fintype E) (ρ : Law E) (proj : E → Masks.World U V) (s : E → S),
+      ρ.Push (Masks.law n μ ν) proj ∧
+      objective ρ (fun i => Masks.obs i ∘ proj) s = Masks.optimum n ∧
+      (Set.range s).ncard = k) ↔ k = 2 ∨ (Fits n μ ν ∧ k = 3) := by
+  rw [Masks.TiesOnFour.count_iff (tables.all n)]
+  simp [cross]
+
+/-- The pairwise-information test distinguishes the two types of
+optimizer, even at the exact crossing. -/
+example (tables : Masks.MiddleFlags) {n : Noise}
+    {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (push : ρ.Push (Masks.law n μ ν) proj) (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (opt : worst ρ (fun i => Masks.obs i ∘ proj) a = Masks.optimum n) (i : Bool) :
+    ρ.H (a Finset.univ) - ρ.given (a Finset.univ) (Masks.obs i ∘ proj) =
+      info ρ (fun j => Masks.obs j ∘ proj) ↔ (Set.range (a Finset.univ)).ncard = 3 := by
+  have solution := Masks.allSolutions_iff.mpr tables n
+  exact ((solution.2 push dec).mp opt).1.balanced_iff_three push i
+
 /-- The high-noise equality needs no table certificate. Even with hidden
 randomness and arbitrary finite masks, the optimal priority rule is exact. -/
 example (n : Noise) (high : 3 / 10 ≤ n.p) :

@@ -57,26 +57,32 @@ private theorem make_flags (a : HasEvent μ (firstMark n (pinScore n)))
   simp only [Local.rate_ofMask,Local.onBit,f,g,Bool.false_and,Bool.true_and,hu,hv]
   simp [Law.mass]
 
-theorem High.masks_necessary (h : High n) (a : Attains n μ ν) : Fits n μ ν := by
-  obtain ⟨_,_,_,_,_,_,push,dec,opt⟩ := a
-  rw [h.exact] at opt
-  obtain ⟨s,form,_⟩ := ((h.optimal_iff push dec).mp opt).1
+theorem PinnedShared.fits {E : Type} {proj : E → World U V} {s : E → S}
+    (p : PinnedShared n μ ν proj s) : Fits n μ ν := by
+  obtain ⟨_,form,_⟩ := p
   rcases form with l|r
   · exact Or.inl l.events
   · exact Or.inr r.events
+
+theorem High.masks_necessary (h : High n) (a : Attains n μ ν) : Fits n μ ν := by
+  obtain ⟨_,_,_,_,_,_,push,dec,opt⟩ := a
+  rw [h.exact] at opt
+  exact ((h.optimal_iff push dec).mp opt).1.fits
+
+theorem Fits.table (fit : Fits n μ ν) :
+    ∃ s : World U V → Bool × Bool, PinnedTable n (Axis.ofMask μ) (Axis.ofMask ν) s := by
+  rcases fit with ⟨a,b⟩|⟨a,b⟩
+  · obtain ⟨s,o⟩ := make_flags a b
+    exact ⟨s,Or.inl o⟩
+  · obtain ⟨s,o⟩ := make_flags a b
+    exact ⟨s ∘ Prod.swap,Or.inr o⟩
 
 /-- When the test passes, a deterministic three-label record with raw
 private reports suffices, on the original pair of mask laws. -/
 theorem High.realize (h : High n) (fit : Fits n μ ν) :
     ∃ s : World U V → Bool × Bool,
       worst (law n μ ν) obs (raw obs s) = optimum n := by
-  have avail : ∃ s : World U V → Bool × Bool, PinnedTable n (Axis.ofMask μ) (Axis.ofMask ν) s := by
-    rcases fit with ⟨a,b⟩|⟨a,b⟩
-    · obtain ⟨s,o⟩ := make_flags a b
-      exact ⟨s,Or.inl o⟩
-    · obtain ⟨s,o⟩ := make_flags a b
-      exact ⟨s ∘ Prod.swap,Or.inr o⟩
-  obtain ⟨s,form⟩ := avail
+  obtain ⟨s,form⟩ := fit.table
   refine ⟨s,?_⟩
   rw [raw_worst,h.exact]
   exact (h.shared_iff (law n μ ν).push_id).mpr ⟨s,form,rfl⟩
