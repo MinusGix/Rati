@@ -22,4 +22,36 @@ jobs:
         run: |
           find Rati -name '*.lean' -print0 | xargs -0 lake build
           lake test
+      # docgen-action deploys on every push. Keep checking the same API
+      # documentation when Pages is disabled, without attempting a deploy.
+      - name: Build API documentation without publishing
+        if: github.event_name == 'push' && !github.event.repository.has_pages
+        env:
+          LEAN_NUM_THREADS: '2'
+        run: |
+          mkdir -p .lake/docbuild
+          cat > .lake/docbuild/lakefile.toml <<EOF
+          name = "docbuild"
+          reservoir = false
+          packagesDir = "../packages"
+
+          [[require]]
+          name = "Rati"
+          path = "../.."
+
+          [[require]]
+          scope = "leanprover"
+          name = "doc-gen4"
+          rev = "$(cut -d: -f2 lean-toolchain)"
+          EOF
+          cd .lake/docbuild
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update Rati
+          lake build Rati:docs
+          test -s .lake/build/doc/index.html
       - uses: leanprover-community/docgen-action@v1
+        if: github.event_name == 'push' && github.event.repository.has_pages
+        env:
+          LEAN_NUM_THREADS: '2'
+        with:
+          # Leave the Markdown guides in docs/ out of Jekyll detection.
+          homepage: site
