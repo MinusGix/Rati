@@ -50,6 +50,50 @@ Strict separation from $V(p)$ alone permits an improvement smaller than the unre
 3. A limit at $p_\star$ would therefore be an optimizer with a frequent label. [The agreement gate](../Rati/Condensation/ParitySquareGate.lean) has no such label. The [classification of all optimizers](../Rati/Condensation/ParityAllTies.lean) leaves only priority flags. [`fits_of_contender`](../Rati/Condensation/ParityContender.lean) extracts the two required events.
 4. For a common binary law the two distinct positive rates sum to less than one. They require at least three atoms. Even the boundary laws with only one atom fail. Compactness excludes the **entire** binary simplex on one neighborhood of the crossing.
 
-Thus [`binary_plateau`](../Rati/Condensation/ParityPlateau.lean) gives $C_2(p)=b(p)>V(p)$ on an open interval to the right of $p_\star$. It supplies no numerical width. [A one-sided flag](PARITY_MASKS.md#when-does-a-single-left-flag-suffice) already proves $C_2(p)<b(p)$ for every $0.17\le p<1/2$. These statements leave open the exact onset and the shape of the improving set for identical binary masks.
+Thus [`binary_plateau`](../Rati/Condensation/ParityPlateau.lean) gives $C_2(p)=b(p)>V(p)$ on an open interval to the right of $p_\star$. Compactness alone gives no numerical width.
 
-All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the common binary gap and the common interval. Run `lake build examples.CondensationAudit` for the proofs and axiom check.
+## One inverse for a common binary law
+
+Suppose each reader applies any Boolean test to its own bit and mask. Announce the first positive test in a fixed order, or silence if both fail. Allow the old solution as well. For this class the first saving has a **sharp second threshold**
+$$
+0.160109564507229876 < p_\Delta < 0.160109564507229878 .
+$$
+In particular, **every** $p_\Delta<p<1/2$ admits a saving with two independent copies of one biased bit.
+
+To test a budget $0\le t\le h(p)/2$, solve **one** equation for $q=q_p(t)$,
+$$
+\frac{h(pq)+h((1-p)q)}{2}=t.
+$$
+Mark with probability $q$ on bit one and zero on bit zero, on both sides. For this rule $H(S\mid Y)=t$ and $H(S\mid X)\le t$. Let $J_p(t)$ be its [joint cost](PARITY_PINNING.md) with these equal marks. The [minimum](../Rati/Condensation/ParityDiagonal.lean) is the unique solution of
+$$
+t=\min\{h(p)/2,J_p(t)\}.
+$$
+The joint cost falls strictly with $t$. This leaves only the sign of the residual at the gate. With $S$ evaluated at $q_p(h(p)/2)$,
+$$
+\frac{h(p)}{2}-J_p(h(p)/2)=I(S;X)-I(X;Y).
+$$
+The [residual](../Rati/Condensation/ParityDiagonalPin.lean) increases by at least the increase in $h(p)$. Its unique zero is $p_\Delta$. [Two comparisons at one trial probability](../Rati/Condensation/ParityDiagonalRoot.lean), $0.1274276987524783398$, certify the bracket.
+
+**The bias can be found without nested inversions.** For a trial $q\in[0,1]$ form the announcement $S_q$ with equal marks as above. Use
+$$
+F_p(q)=\min\left\{
+  h(p)/2-H(S_q\mid Y),\ I(X;Y)-I(S_q;X)
+\right\}.
+$$
+[ParityDiagonalBias](../Rati/Condensation/ParityDiagonalBias.lean) proves that there is exactly one zero. A positive value puts the trial below the root and a negative value puts it above. Bisection on the full unit interval therefore suffices. At the root the minimum is $H(S_q\mid Y)$. Below $p_\Delta$ use the gate to attain it. At and above $p_\Delta$ the equal marks attain it and satisfy
+$$
+I(S_q;X)=I(X;Y),\qquad H(S_q\mid Y)\le h(p)/2.
+$$
+These conditions also suffice for optimality among all the ordered tests. Only the first reader's information needs to match here. With [different mask laws](PARITY_PINNING.md) the optimal two biases make both information equalities hold.
+
+Why can the tests be taken equal? With a binary mask there is just one nonzero event probability below $1/2$. After the [reduction to small tests](../Rati/Condensation/ParityDiagonalTest.lean), the first test is either empty or uses at least this rate. A reply using a larger total rate must then have the same probability on both bits. Such a reply leaves the joint cost unchanged. [`Diagonal.test_lower`](../Rati/Condensation/ParityDiagonalTest.lean) also covers arbitrary private records and extensions preserving the shared partition.
+
+## All shared records
+
+Let $p_2=\inf\{p\in(0,1/2):C_2(p)<b(p)\}$. [ParityBinaryBoundary](../Rati/Condensation/ParityBinaryBoundary.lean) proves
+$$
+p_\star<p_2\le p_\Delta,\qquad C_2(p)=b(p)\ \text{for }p\le p_2.
+$$
+The improving set is open by continuity. The calculation for ordered tests leaves open whether every $p>p_2$ improves and whether $p_2=p_\Delta$.
+
+All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the common binary gap and the ordered-test threshold. Run `lake build examples.CondensationAudit` for the proofs and axiom check.

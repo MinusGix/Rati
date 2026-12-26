@@ -623,6 +623,36 @@ example : ∃ ε : ℝ, 0 < ε ∧ ∀ n : Noise, n.p ∈ Set.Ioo star.p (star.p
   rw [h n hn.2,← Masks.helps_iff_optimum_lt,Masks.helps_iff]
   exact hn.1
 
+/-- For two independent copies of a binary law, a single inversion
+suffices when the shared record chooses the first positive local test. -/
+example (n : Noise) : IsLeast (insert n.target (Diagonal.testScores n)) (Diagonal.value n) :=
+  Diagonal.minimum n
+
+example (n : Noise) :
+    (∃ t ∈ Diagonal.testScores n, t < n.target) ↔ Diagonal.crossing.p < n.p :=
+  Diagonal.test_iff n
+
+/-- A direct test on the common bias. Its sign also tells which
+way to move a trial probability in a bisection. -/
+example (n : Noise) :
+    ∃! q, q ∈ Set.Icc (0 : ℝ) 1 ∧ Diagonal.slack n q = 0 :=
+  Diagonal.unique_bias n
+
+example (n : Noise) (high : Diagonal.crossing.p ≤ n.p) (μ : Law Bool) :
+    let ρ := Masks.law n μ μ
+    let s := Masks.priority id id
+    worst ρ Masks.obs (raw Masks.obs s) = Diagonal.value n ↔
+      ρ.given s (Masks.obs true) ≤ Real.binEntropy n.p / 2 ∧
+      ρ.H s - ρ.given s (Masks.obs false) = info ρ Masks.obs :=
+  Diagonal.optimal_iff_info n high μ id
+
+/-- Allowing all shared records can only bring the first saving earlier.
+The unrestricted crossing still lies strictly below it. -/
+example : star.p < Masks.binaryOnset ∧ Masks.binaryOnset ≤ Diagonal.crossing.p ∧
+    Diagonal.crossing.p ∈ Set.Ioo (0.160109564507229876 : ℝ) 0.160109564507229878 :=
+  ⟨Masks.binaryOnset_bounds.1,Masks.binaryOnset_bounds.2,by
+    simpa [Diagonal.lo,Diagonal.hi] using Diagonal.bracket⟩
+
 /-- At the crossing a two-label gate is always available. The same
 two mask laws also admit the three-label solution exactly when they fit. -/
 example (n : Noise) (cross : n.p = star.p)

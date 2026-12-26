@@ -18,7 +18,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 | Just above $p_\star$ | [Exactly the fixed pairs supplying the two crossing rates](PARITY_ONSET.md) can help immediately. Every common binary bias still gives the old minimum on one nonzero interval |
 | $p_\star<p\le0.17$ | A [single fixed ternary law](../Rati/Condensation/ParityPriorityBound.lean) works for both readers throughout this interval |
 | $0.17\le p\le0.18$ | The **same** left event of probability $1/8$ beats the fair binary minimum for any independent right mask |
-| $0.17\le p<1/2$ | For **each** such $p$, some pair of identically distributed independent binary masks beats the fair binary minimum |
+| $p_\Delta<p<1/2$, with $p_\Delta\approx0.160109565$ | [Two independent copies of one biased bit](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) suffice. This threshold is sharp for all ordered pairs of local Boolean tests |
 | $3/10\le p<1/2$ | [The pin is exact](PARITY_EXACT_FLAGS.md) and [all ties are classified](PARITY_EXACT_FLAGS.md#all-ties). The smallest common mask alphabet has three values |
 | $31/64\le p<1/2$ | [The least useful uniform size](PARITY_SIZE.md) is one of two consecutive integers. Lean gives seven exact examples. Every fixed finite pair eventually stops helping |
 | $31/64\le p<1/2$ | [Identical binary masks](PARITY_HIGH_NOISE.md) achieve the unrestricted saving up to an explicit $O(I\rho^2)$ error, where $\rho(1-\log\rho)=I$ |
@@ -65,7 +65,7 @@ $$
 Thus the joint cost is always strictly below $I$. The drop is exactly $I(S;Y)$. When $T=I$, choose $q$ small enough that $h(q/2)\le I$. Then the right cost also lies strictly below $T$.
 
 * [ParityDisclosure](../Rati/Condensation/ParityDisclosure.lean) proves this criterion in `improves_of_small`. The intermediate value theorem gives a bias with $h(q/2)=I$, balancing the right and joint costs. Two independent copies of this binary law suffice. For each fixed $p$ in this regime, `large_alphabet` gives a support size beyond which **every** choice of left weights works. At least one atom is small enough.
-* [ParityEighth](../Rati/Condensation/ParityEighth.lean) proves that $q=1/8$ also works on an interval that extends into the AND/OR regime. Combining the two arguments, `exists_binary` gives an improving pair of identically distributed independent binary masks for **each** $0.17\le p<1/2$. The bias can depend on $p$.
+* [ParityEighth](../Rati/Condensation/ParityEighth.lean) proves that $q=1/8$ also works on an interval that extends into the AND/OR regime. Combining the two arguments, `exists_binary` gives an improving pair of identically distributed independent binary masks for **each** $0.17\le p<1/2$. The bias can depend on $p$. [Equal marks](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) extend the interval down to $p_\Delta$ with a strict inequality at the lower end.
 
 For the fixed interval, $h(p)$ increases with $p$, and $b(p,1/8)$ increases as its two arguments move closer together with fixed sum. The Lean proof bounds the endpoints by comparing rational powers. It uses
 
