@@ -135,23 +135,23 @@ theorem Separated.exclude {n : Noise} {I J : Type} [Fintype I] [Fintype J] (E : 
   obtain ⟨A,B,X,Y,K,D,z,a,b,e,u,v,f,g,pt⟩ := h
   exact pt.exclude E ht a b e u v (f E.mass small) g l r c
 
-/-- Affine bounds between noise endpoints, in terms of the pin budget
+/-- Affine bounds between noise endpoints, in terms of a score
 and the required joint saving. -/
-def Band (p q t u a b : ℝ) : Prop :=
+def Band (p q t u a b : ℝ) (score : Noise → ℝ := Priority.pinScore) : Prop :=
   ∀ (n : Noise) (l r : ℝ), Mix l r → n.p = l * p + r * q →
-    Priority.pinScore n ≤ l * t + r * u ∧ l * a + r * b ≤ information n - Priority.pinScore n
+    score n ≤ l * t + r * u ∧ l * a + r * b ≤ information n - score n
 
-def Region (p q θ x y u v : ℝ) : Prop :=
+def Region (p q θ x y u v : ℝ) (score : Noise → ℝ := Priority.pinScore) : Prop :=
   ∀ (n : Noise), n.p ∈ Icc p q → ∀ x' ∈ Icc x y, ∀ y' ∈ Icc u v,
-    Separated n.p θ (Priority.pinScore n) (information n) x' y'
+    Separated n.p θ (score n) (information n) x' y'
 
-theorem region_of_planes {p q t u a b M K μ : ℝ}
-    (hp : 0 ≤ p) (hq : q < 1) (ht : θ ≤ 1) (band : Band p q t u a b)
+theorem region_of_planes {p q t u a b M K μ : ℝ} {score : Noise → ℝ}
+    (hp : 0 ≤ p) (hq : q < 1) (ht : θ ≤ 1) (band : Band p q t u a b score)
     (hA : A.Valid θ) (hB : B.Valid θ) (base : K - μ + log (2 * (1 - p)) ≤ A.base + B.base)
     (pos : 0 < M) (tan : K ≤ 1 + log M) (price : 0 ≤ μ)
     (l : Plane p θ (K - μ) A B X X' Y Y' (a + (K - M - μ * 0.31) - (A.rate + B.rate) * t))
     (k : Plane q θ (K - μ) A B X X' Y Y' (b + (K - M - μ * 0.31) - (A.rate + B.rate) * u)) :
-    Region p q θ X.mass X'.mass Y.mass Y'.mass := by
+    Region p q θ X.mass X'.mass Y.mass Y'.mass score := by
   intro n hn x hx y hy
   obtain ⟨s,r,m,e⟩ := mix_exists hn
   have plane := Plane.noise m ⟨hp,by linarith [hn.1,hn.2]⟩ ⟨by linarith [hn.1,hn.2],hq.le⟩

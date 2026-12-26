@@ -177,11 +177,12 @@ theorem entropy_bound (n m : Noise) (hf : f ∈ Ioo (0 : ℝ) 1)
   rw [e,mul_div_assoc]
   linarith only [atom (q / 2) (div_nonneg hq.1 (by norm_num)),atom _ a,z]
 
-/-- Any rare ordered rule with message entropy at most half a nat can
-be improved strictly on all three costs when noise rises. -/
-theorem improve (lo : 0.15 ≤ n.p) (up : n.p < m.p) (hq : q ∈ Ioc (0 : ℝ) r)
+/-- Thinning the announcements contracts the second mark at least as much
+in relative terms as the first. This also covers equal initial marks. -/
+theorem improve_ratio (lo : 0.15 ≤ n.p) (up : n.p < m.p) (hq : q ∈ Ioc (0 : ℝ) r)
     (hr : r ≤ 0.15) (small : entropy n.p q r ≤ 1 / 2) :
-    ∃ x ∈ Icc (0 : ℝ) 1, ∃ y ∈ Icc (0 : ℝ) 1, cost m.p x y < cost n.p q r := by
+    ∃ x ∈ Icc (0 : ℝ) 1, ∃ y ∈ Icc (0 : ℝ) 1,
+      y * q ≤ x * r ∧ cost m.p x y < cost n.p q r := by
   let f := keep n m
   have hf : f ∈ Ioo (0 : ℝ) 1 := keep_mem lo up
   obtain ⟨hy,a⟩ := singleton up.le ⟨hq.1.le,hq.2⟩ ⟨hq.1.trans_le hq.2,hr⟩ hf rfl
@@ -197,10 +198,23 @@ theorem improve (lo : 0.15 ≤ n.p) (up : n.p < m.p) (hq : q ∈ Ioc (0 : ℝ) r
     linarith only [a,b,h,z,eq]
   refine ⟨f * q,⟨mul_nonneg hf.1.le hq.1.le,
     (mul_le_of_le_one_left hq.1.le hf.2.le).trans hq'.2⟩,thin n m f q r,
-    ⟨hy.1.le,by linarith [hy.2]⟩,?_⟩
+    ⟨hy.1.le,by linarith [hy.2]⟩,?_,?_⟩
+  · have cap := thin_bound n m ⟨hq.1.le,hq.2.trans hr⟩ (hq.1.trans_le hq.2) hf
+    have t := carried_bounds ⟨hq.1.le,by linarith [hq.2]⟩ n.pos up.le
+      (show r ∈ Ioc (0:ℝ) (1/2) from ⟨hq.1.trans_le hq.2,by linarith⟩)
+    exact (mul_le_mul_of_nonneg_right
+      (cap.2.trans (mul_le_mul_of_nonneg_left t.2 hf.1.le)) hq.1.le).trans_eq (by ring)
   exact max_lt (lt_of_lt_of_le (max_lt
     (a.trans_le (le_max_left _ _)) (b.trans_le (le_max_right _ _))) (le_max_left _ _))
     (j.trans_le (le_max_right _ _))
+
+/-- Any rare ordered rule with message entropy at most half a nat can
+be improved strictly on all three costs when noise rises. -/
+theorem improve (lo : 0.15 ≤ n.p) (up : n.p < m.p) (hq : q ∈ Ioc (0 : ℝ) r)
+    (hr : r ≤ 0.15) (small : entropy n.p q r ≤ 1 / 2) :
+    ∃ x ∈ Icc (0 : ℝ) 1, ∃ y ∈ Icc (0 : ℝ) 1, cost m.p x y < cost n.p q r := by
+  obtain ⟨x,hx,y,hy,_,lt⟩ := improve_ratio lo up hq hr small
+  exact ⟨x,hx,y,hy,lt⟩
 
 end Dilution
 

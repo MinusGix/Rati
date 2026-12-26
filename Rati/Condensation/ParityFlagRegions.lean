@@ -19,36 +19,37 @@ open Real Set Rati.Learning
 
 open Priority RareEvent Cells
 
-variable {p q t θ a b u v w x y : ℝ} {n : Noise}
+variable {p q t θ a b u v w x y : ℝ} {n : Noise} {score : Noise → ℝ}
 
-theorem Region.flip (h : Region p q θ x y u v) : Region p q θ u v x y :=
+theorem Region.flip (h : Region p q θ x y u v score) : Region p q θ u v x y score :=
   fun n hn l hl r hr => (h n hn r hr l hl).flip
 
-theorem Region.join_left (left : Region p q θ x w u v) (right : Region p q θ w y u v) :
-    Region p q θ x y u v := by
+theorem Region.join_left (left : Region p q θ x w u v score) (right : Region p q θ w y u v score) :
+    Region p q θ x y u v score := by
   intro n hn a ha
   rcases le_total a w with lo|hi
   · exact left n hn a ⟨ha.1,lo⟩
   exact right n hn a ⟨hi,ha.2⟩
 
-theorem Region.join_right (left : Region p q θ x y u w) (right : Region p q θ x y w v) :
-    Region p q θ x y u v := (left.flip.join_left right.flip).flip
+theorem Region.join_right (left : Region p q θ x y u w score) (right : Region p q θ x y w v score) :
+    Region p q θ x y u v score := (left.flip.join_left right.flip).flip
 
-theorem Region.join_square (ll : Region p q θ x w x w) (rl : Region p q θ w y x w)
-    (rr : Region p q θ w y w y) : Region p q θ x y x y :=
+theorem Region.join_square (ll : Region p q θ x w x w score) (rl : Region p q θ w y x w score)
+    (rr : Region p q θ w y w y score) : Region p q θ x y x y score :=
   (ll.join_right rl.flip).join_left (rl.join_right rr)
 
-theorem Region.join_noise (left : Region p w θ x y u v) (right : Region w q θ x y u v) :
-    Region p q θ x y u v := by
+theorem Region.join_noise (left : Region p w θ x y u v score) (right : Region w q θ x y u v score) :
+    Region p q θ x y u v score := by
   intro n hn
   rcases le_total n.p w with lo|hi
   · exact left n ⟨hn.1,lo⟩
   exact right n ⟨hi,hn.2⟩
 
-theorem low_band (e : 0 < q) (f : q < 1) (le : p ≤ q)
+theorem low_band_of_le (hs : ∀ n, score n ≤ binEntropy n.p / 2)
+    (e : 0 < q) (f : q < 1) (le : p ≤ q)
     (upper : binEntropy q ≤ 2 * t)
     (slope : a ≤ log (1 - q) - log q) (floor : b ≤ log 2) :
-    Band p q (t + a * (p - q) / 2) t (b - 3 * (t + a * (p - q) / 2)) (b - 3 * t) := by
+    Band p q (t + a * (p - q) / 2) t (b - 3 * (t + a * (p - q) / 2)) (b - 3 * t) score := by
   intro m l r h eq
   have n : m.p ≤ q := by linarith only [eq,h.same q,mul_le_mul_of_nonneg_left le h.fst]
   have pos : 0 < 1 - m.p := by linarith [m.small]
@@ -62,8 +63,14 @@ theorem low_band (e : 0 < q) (f : q < 1) (le : p ≤ q)
     simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub,negMulLog] at upper ⊢
     linarith only [c,d,upper,z]
   unfold information
-  constructor <;> linarith only [cap,(pinScore_budget m).2,floor,h.same b,h.same t,h.same (a * q),
+  constructor <;> linarith only [cap,hs m,floor,h.same b,h.same t,h.same (a * q),
     congrArg (a * ·) eq]
+
+theorem low_band (e : 0 < q) (f : q < 1) (le : p ≤ q)
+    (upper : binEntropy q ≤ 2 * t)
+    (slope : a ≤ log (1 - q) - log q) (floor : b ≤ log 2) :
+    Band p q (t + a * (p - q) / 2) t (b - 3 * (t + a * (p - q) / 2)) (b - 3 * t) :=
+  low_band_of_le (fun m => (pinScore_budget m).2) e f le upper slope floor
 
 variable {I J S : Type} [Fintype I] [Fintype J]
 

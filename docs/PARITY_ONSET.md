@@ -4,7 +4,7 @@ The [unrestricted optimum](PARITY_SOLUTION.md) first beats the fair binary value
 
 **Exactly those with events of probabilities $q_\star$ and $r_\star$, in either order.** These are the first and second mark probabilities of the [pin at the crossing](PARITY_PEAK.md), approximately $0.126737$ and $0.147186$. The test uses the exact real numbers. A rounded mark can agree to many digits and still fail it.
 
-The two marks can belong to different binary laws. If the masks must be independent draws from **the same law**, three atoms suffice. Two atoms have their [own sharp threshold](#all-shared-records) $p_2$ with $p_\star<p_2\le0.160109564507229878$, even when the common bias can vary with the noise.
+The two marks can belong to different binary laws. If the masks must be independent draws from **the same law**, three atoms suffice. Two atoms have their [own sharp threshold](#all-shared-records) $p_2\approx0.160109564507229877$, even when the common bias can vary with the noise.
 
 ## Three different comparisons
 
@@ -90,12 +90,38 @@ Why can the tests be taken equal? With a binary mask there is just one nonzero e
 
 ## All shared records
 
-There is **one sharp threshold** even after removing the restriction to ordered tests. [ParityBinaryThreshold](../Rati/Condensation/ParityBinaryThreshold.lean) proves
+**The two cutoffs coincide.** [ParityBinarySolution](../Rati/Condensation/ParityBinarySolution.lean) proves
 $$
-p_\star<p_2\le p_\Delta,\qquad
-C_2(p)<b(p)\quad\Longleftrightarrow\quad p>p_2.
+p_\star<p_2=p_\Delta,\qquad
+C_2(p)<b(p)\quad\Longleftrightarrow\quad p>p_\Delta.
 $$
-At $p_2$ the gate still attains the minimum. A different record ties it, with one label of probability at least $0.69$. The [bracket for $p_\Delta$](../Rati/Condensation/ParityDiagonalRoot.lean) supplies a numerical upper bound on $p_2$. **Whether $p_2=p_\Delta$ remains open.** The proof does not assume that a general record has the form of two ordered tests.
+This includes arbitrary finite extensions, private records and shared labels. The same one-comparison test decides whether *any* common binary bias can help. Give both marks the rate $q_p(h(p)/2)$. A saving is possible exactly if $I(S;X)>I(X;Y)$ for that announcement. The test evaluates a boundary point. A smaller mark gives the actual saving.
+
+At $p_\Delta$ the gate and the ordered tests tie. This is also the [unique maximum of $C_2$](../Rati/Condensation/ParityBinaryPeak.lean), about $0.21992575884626178$ nats. Thus using different binary laws buys a strict improvement unavailable with identical ones on precisely $(p_\star,p_\Delta]$.
+
+**How much of the value is known?** Write $\beta(p)$ for the zero of $F_p$ above. [ParityBinaryValue](../Rati/Condensation/ParityBinaryValue.lean) proves
+$$
+C_2(p)=H(S_{\beta(p)}\mid Y)\qquad (0<p\le 0.16011).
+$$
+For $p_\Delta<p\le0.16011$, a fixed common binary law attains this value **exactly when** one of its atom probabilities is $\beta(p)$. For $p>0.16011$ the ordered value is a verified upper bound. Equality with $C_2(p)$ there remains open. The [proof guide](PARITY_BINARY.md) explains how the converse keeps track of hidden randomness and why the two tests reappear at the minimum.
+
+### Fixing the common bias
+
+The [critical probability](../Rati/Condensation/ParityBinaryEnds.lean) $q_\Delta=\beta(p_\Delta)$ satisfies
+$$
+0.127427698752478337<q_\Delta<0.127427698752478343.
+$$
+A **fixed** common binary law helps arbitrarily close above $p_\Delta$ if and only if one of its atoms has mass $q_\Delta$. This is [`binary_onset_iff`](../Rati/Condensation/ParityBinaryOnset.lean). The forward implication has a quantitative form. For $p_\Delta<p\le0.16011$, a saving requires some atom of mass $a$ with
+$$
+|a-q_\Delta| < 168(p-p_\Delta).
+$$
+For the reverse implication, keep the same marks of rate $q_\Delta$ on both sides. They work for **every** $p_\Delta<p\le0.17$. In fact any two laws with such events satisfy
+$$
+b(p)-D_{\mu,\nu}(p)\ge (1-2q_\Delta)\bigl(b(p)-b(p_\Delta)\bigr)
+$$
+on this interval. The coefficient exceeds $0.745$. A rounded rate can miss the exact onset even when it gives good savings slightly farther away.
+
+### Recognizing the tie
 
 A useful way to find the boundary is to look for a tie. Within $0.15895\le p\le0.16011$, [`binary_cutoff_iff`](../Rati/Condensation/ParityBinaryThreshold.lean) singles out $p_2$ by two conditions.
 
@@ -130,4 +156,4 @@ The same holds for the other singleton. Entropy of $S$ falls by at most $0.74(q-
 
 Finally, take $p_2$ to be the infimum of the improving set. Continuity precludes a strict saving there. [Compactness](../Rati/Condensation/ParityBinaryEdge.lean) gives the frequent tie. A limiting bias with only one atom would then give a saving a little later with no randomness in either mask, contradicting the parity converse. Thus one positive binary law and one encoder work from $p_2$ through $0.16011$, with strict improvement after $p_2$. The ordered tests already work throughout the rest of the interval up to independence.
 
-All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the fixed-law growth bound and both common binary thresholds. Run `lake build examples.CondensationAudit` for the proofs and axiom check.
+All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the growth bound and the common threshold for ordered tests and arbitrary shared records. Run `lake build examples.CondensationAudit` for the proofs and axiom check.

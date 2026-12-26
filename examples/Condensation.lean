@@ -646,15 +646,32 @@ example (n : Noise) (high : Diagonal.crossing.p ≤ n.p) (μ : Law Bool) :
       ρ.H s - ρ.given s (Masks.obs false) = info ρ Masks.obs :=
   Diagonal.optimal_iff_info n high μ id
 
-/-- Allowing all shared records can only bring the first saving earlier.
-The unrestricted crossing still lies strictly below it. -/
-example : star.p < Masks.binaryOnset ∧ Masks.binaryOnset ≤ Diagonal.crossing.p ∧
-    Diagonal.crossing.p ∈ Set.Ioo (0.160109564507229876 : ℝ) 0.160109564507229878 :=
-  ⟨Masks.binaryOnset_bounds.1,Masks.binaryOnset_bounds.2,by
-    simpa [Diagonal.lo,Diagonal.hi] using Diagonal.bracket⟩
+/-- The critical noise is unchanged by arbitrary finite extensions or
+more general shared records. It exceeds the unrestricted crossing. -/
+example : star.p < Masks.binaryOnset ∧ Masks.binaryOnset = Diagonal.crossing.p ∧
+    Masks.binaryOnset ∈ Set.Ioo (0.160109564507229876 : ℝ) 0.160109564507229878 :=
+  ⟨Masks.binaryOnset_bounds.1,Masks.binaryOnset_eq_crossing,Masks.binaryOnset_bracket⟩
 
-/-- For arbitrary shared records as well, the improving set is a
-single open interval. Its endpoint is bounded by the ordered-test root. -/
+/-- The two classes have exactly the same improving noises.
+The size of a saving above the threshold is a separate question. -/
+example (n : Noise) :
+    (∃ μ : Law Bool, CanSave n μ μ) ↔ ∃ t ∈ Diagonal.testScores n, t < n.target :=
+  Masks.binary_ordered_iff n
+
+/-- A single comparison on a specified law decides whether *any*
+common binary bias can save. Test the mark spending the gate budget. -/
+example (n : Noise) :
+    let μ := Masks.coin _ (Diagonal.gateMark_pos n) (Diagonal.gateMark_lt n)
+    let ρ := Masks.law n μ μ
+    let s := Masks.priority id id
+    (∃ ν : Law Bool, CanSave n ν ν) ↔ info ρ Masks.obs < ρ.H s - ρ.given s (Masks.obs false) :=
+  Masks.binary_information_iff n
+
+example (n : Noise) :
+    Masks.optimum n < n.target ∧ Masks.commonValue Bool n.p = n.target ↔
+      n.p ∈ Set.Ioc star.p Diagonal.crossing.p :=
+  Masks.distinct_bias_window n
+
 example (n : Noise) :
     (∃ μ : Law Bool, CanSave n μ μ) ↔ Masks.binaryOnset < n.p :=
   Masks.binary_canSave_iff n
@@ -662,6 +679,36 @@ example (n : Noise) :
 example (n : Noise) :
     Masks.commonValue Bool n.p = n.target ↔ n.p ≤ Masks.binaryOnset :=
   Masks.binary_equal_iff n
+
+/-- With a common binary law the ordered formula is the full value
+through the initial interval of strict savings. -/
+example (n : Noise) (cap : n.p ≤ 0.16011) :
+    Masks.commonValue Bool n.p = Diagonal.value n :=
+  Masks.binary_value cap
+
+example (n : Noise) (μ : Law Bool) (high : Diagonal.crossing.p < n.p)
+    (cap : n.p ≤ 0.16011) :
+    Masks.fixedValue n μ μ = Masks.commonValue Bool n.p ↔ ∃ b, μ.p b = Diagonal.bias n :=
+  Masks.binary_optimal_iff high cap
+
+/-- A fixed common bias helps immediately exactly when it has
+the indicated atom. A rounded value need not qualify. -/
+example (μ : Law Bool) :
+    (∀ ε : ℝ, 0 < ε → ∃ n : Noise,
+        n.p ∈ Set.Ioo Diagonal.crossing.p (Diagonal.crossing.p + ε) ∧ CanSave n μ μ) ↔
+      ∃ b, μ.p b = Diagonal.gateMark Diagonal.crossing :=
+  Masks.binary_onset_iff
+
+example (n : Noise) (μ : Law Bool) (cap : n.p ≤ 0.16011) (win : CanSave n μ μ) :
+    ∃ b, |μ.p b - Diagonal.gateMark Diagonal.crossing| < 168 * (n.p - Diagonal.crossing.p) :=
+  Masks.binary_location cap win
+
+/-- The common binary minimum also has its own unique global peak. -/
+example (n : Noise) :
+    Masks.commonValue Bool n.p ≤ Real.binEntropy Diagonal.crossing.p / 2 ∧
+      (Masks.commonValue Bool n.p = Real.binEntropy Diagonal.crossing.p / 2 ↔
+        n.p = Diagonal.crossing.p) :=
+  Masks.binary_peak n
 
 /-- Until 0.16011 even a fixed pair of arbitrary finite laws keeps
 at least one twentieth of each gate-budget increase as extra saving. -/
