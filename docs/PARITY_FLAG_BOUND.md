@@ -2,7 +2,7 @@
 
 **Lean proves the unrestricted minimum is $h(p)/2$ through $p=0.157$.** At these noise levels every optimal shared record singles out one agreeing bit pair. Both private masks may have arbitrary finite laws. The [full classification](PARITY_EQUALITY.md) also accounts for hidden randomness and the private slots.
 
-The new step covers $[0.115,0.157]$ with **72 boxes** in the noise and two flag probabilities. No enumeration of labelings is needed. The endpoints $0.115,0.157$ indicate where different estimates work. The [actual threshold](PARITY_THRESHOLD.md) is $p_\star\approx0.158955682874116$. For $0.157<p<0.30$ the unrestricted proof still uses the [separate checker](PARITY_PINNING.md#the-unrestricted-converse).
+This step covers $[0.115,0.157]$ with **72 boxes** in the noise and two flag probabilities. No enumeration of labelings is needed. The endpoints $0.115,0.157$ indicate where different estimates work. The [actual threshold](PARITY_THRESHOLD.md) is $p_\star\approx0.158955682874116$. The [overlap argument](PARITY_COLLISIONS.md) and the [full cover](PARITY_SOLUTION.md) continue the proof through $p=0.30$.
 
 A [sharper bound for overlapping flags](PARITY_COLLISIONS.md) recovers the priority partition at equality under explicit scalar price conditions.
 
@@ -82,4 +82,4 @@ Hold the prices fixed between the two noise endpoints. The density is affine, $g
 
 A floating-point linear program proposed the prices. [ParityFlagRational](../Rati/Condensation/ParityFlagRational.lean) and [ParityFlagBox](../Rati/Condensation/ParityFlagBox.lean) prove the soundness of the rational tests. [ParityFlagCover](../Rati/Condensation/ParityFlagCover.lean) contains all the data and checks it with `decide +kernel`. The solver and the C++ checker are unnecessary for this proof.
 
-Run `lake build Rati.Condensation.ParityFlagCover Rati.Condensation.ParityFlagReduction` to check the cover and `TiesOnFour.of_cover`. The [example](../examples/Condensation.lean) applies it to the value and all equality cases.
+Run `lake build Rati.Condensation.ParityFlagCover Rati.Condensation.ParityFlagReduction` to check the cover and `TiesOnFour.of_cover`. The [example](../examples/Condensation.lean) applies the resulting classification for all noise levels.

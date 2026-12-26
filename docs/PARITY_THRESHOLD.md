@@ -10,9 +10,9 @@
 
 The threshold concerns the **first possible improvement**. A particular mask law can still have the old minimum above this point. The [fair-mask crossover](NOISY_PARITY.md) near $0.17395$ is a different number.
 
-There is a genuine minimum over all mask laws at every $p$. [Lean proves](../Rati/Condensation/ParityMaskMinimum.lean) it is attained with **at most three mask values per reader**, at most sixteen shared labels and no hidden randomness. The [pinning formula](PARITY_PINNING.md) determines the exact minimum for every $p$ by combining Lean with a separate interval proof covering $0.157<p<0.30$. In particular two biased binary masks and at most three labels suffice. Lean proves [the unrestricted formula and all ties for $3/10\le p<1/2$](PARITY_EXACT_FLAGS.md) and [sharp asymptotics near independence](PARITY_HIGH_NOISE.md). The [classification at the crossing](PARITY_EQUALITY.md) gives exactly the two-label agreement gates and the three-label ordered flags. It uses a strict version of the same interval check.
+[Lean proves](../Rati/Condensation/ParitySolution.lean) the [pinning formula](PARITY_PINNING.md) for the minimum over all finite independent mask laws and extensions. **Two biased binary masks and at most three shared labels suffice.** At the crossing, [all optimizers](PARITY_EQUALITY.md) are two-label agreement gates or three-label ordered flags. Near independence there is also a [sharp asymptotic formula](PARITY_HIGH_NOISE.md).
 
-**Lean proves the exact threshold for priority rules.** It also proves the unrestricted improvement above it and the [unrestricted low-noise result through $0.157$](PARITY_FLAG_BOUND.md). For the remaining converse, Lean reduces *every* candidate to a table of at most four reports per reader and proves the estimates used to check these tables. The [finite enumeration](../examples/parity_threshold.cpp) uses outward-rounded integer intervals outside Lean. The unrestricted lower bound in the intervening range is a **computer-assisted proof**. [`FourReportBound`](../Rati/Condensation/ParityThreshold.lean) records exactly the hypothesis still needed in Lean. The theorem `sharp_iff` proves that this hypothesis is equivalent to the claimed unrestricted threshold. No checker output is imported into the proofs.
+**The threshold is unconditional in Lean.** `Masks.helps_iff` uses the [verified converse](PARITY_SOLUTION.md) and the explicit construction. `Masks.fourReportBound` proves the equivalent small-table condition defined in [ParityThreshold](../Rati/Condensation/ParityThreshold.lean). A [single trial pair](PARITY_PINNING.md#two-bounds-from-one-trial) can certify either side of the crossing. The [integer enumeration](#independent-check-by-table-enumeration) below gives an independent calculation.
 
 ## A small example inside the gap
 
@@ -79,7 +79,7 @@ There is a direct converse **for this family**. In $[0.11,p_\star]$, $q\ge q_\st
 
 ## Why four reports per reader suffice
 
-The remaining question is whether a different shared variable could help earlier. It can have any alphabet and depend on randomness outside the two reports. [`helps_iff_small`](../Rati/Condensation/ParityThreshold.lean) gives an exact test for the existence of any strict improvement.
+The converse must allow any shared variable. It may have any alphabet and depend on randomness outside the two reports. [`helps_iff_small`](../Rati/Condensation/ParityThreshold.lean) gives an exact test for the existence of any strict improvement.
 
 1. **Remove hidden randomness.** Realize the extension by an [independent random table](../Rati/Condensation/IndependentSeed.lean) and give the table to the left reader as part of its mask. This can only lower $A$ and $J$. The argument searches over mask laws and keeps the right reader's marginal fixed.
 2. **Split each bit separately.** A row $i$ carries a bit $b_i$ and weight $x_i=2\Pr(X=i)$. The weights sum to one *within each bit*. Similarly use $c_j,y_j$ on columns. Now $S$ is a deterministic matrix of labels with cell masses
@@ -94,15 +94,15 @@ The remaining question is whether a different shared variable could help earlier
 
 ### Why the optimum is attained
 
-[ParityPadded](../Rati/Condensation/ParityPadded.lean) embeds the reduced tables into four positions per axis. Deleting unused positions preserves the label masses and costs. The theorem `Padded.four_iff` gives the remaining assertion on this fixed grid, including its boundary. For each choice of bits and labels the nonnegative weights range over a compact set. Every entropy is continuous there because $F$ is continuous at zero. There are finitely many assignments of bits and labels. Thus the set of reduced costs is compact and has a minimum.
+[ParityPadded](../Rati/Condensation/ParityPadded.lean) embeds the reduced tables into four positions per axis. Deleting unused positions preserves the label masses and costs. The theorem `Padded.four_iff` gives the four-report condition on this fixed grid, including its boundary. For each choice of bits and labels the nonnegative weights range over a compact set. Every entropy is continuous there because $F$ is continuous at zero. There are finitely many assignments of bits and labels. Thus the set of reduced costs is compact and has a minimum.
 
 Take a minimizing table back to independent masks by step 2. For an axis with $k$ reports, each seed specifies one report for each of the two bits. To preserve the report distribution, omit one report probability per bit since the bit totals are fixed. Preserve the other $k-2$ probabilities and total seed mass. [BinarySeed](../Rati/Condensation/BinarySeed.lean) sparsifies the seed to at most $k-1\le3$ values. Steps 1–4 imply that the resulting model cannot cost less than the table minimum either.
 
 [`optimum_le` and `optimum_attained`](../Rati/Condensation/ParityMaskMinimum.lean) give the two directions without any enumeration. In particular the [harmonic lower bound](PARITY_MASKS.md#a-bound-that-depends-only-on-the-flip-probability) is strictly below the optimized value for every fixed $p$. The bound on the number of mask values allows the two laws to differ.
 
-## Checking all tables in the remaining interval
+## Independent check by table enumeration
 
-This section describes the proof implemented by [parity_threshold.cpp](../examples/parity_threshold.cpp). Lean proves the real inequalities used for interpolation and partial labelings. The traversal, coverage of the shapes and evaluation of interval endpoints are external.
+The [Lean proof](PARITY_SOLUTION.md) works with the probabilities of two flags and never enumerates partitions. This section describes a second proof implemented by [parity_threshold.cpp](../examples/parity_threshold.cpp). Lean proves the real inequalities used for interpolation and partial labelings. The C++ traversal, coverage of shapes and interval evaluations are separate from the Lean build.
 
 ### One inequality for a whole region
 
@@ -173,7 +173,7 @@ Use prices $(\alpha,\beta,1,0)$ with $\alpha=0.12$ below $r_\star$ and $0.15$ ab
 
 ## Reproduction
 
-From the repository root, with a C++20 compiler supporting signed 128-bit integers, run
+For the unrestricted threshold theorem run `lake build Rati.Condensation.ParitySolution`. To reproduce the independent enumeration with a C++20 compiler supporting signed 128-bit integers, run
 
 ```sh
 lake build Rati.Condensation.ParityPriorityBound Rati.Condensation.ParityInterpolation \

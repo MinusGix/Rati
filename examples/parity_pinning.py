@@ -2,7 +2,8 @@
 
 Run python3 -B examples/parity_pinning.py. Floating point bisection proposes
 marks and inverse rates. Rational logarithm bounds on the full tables verify
-the printed digits for the priority rule. The unrestricted check is separate.
+the printed digits. ParityTrialExamples.lean verifies all nine rows for
+the unrestricted optimum independently of this calculation.
 """
 
 from fractions import Fraction as Q

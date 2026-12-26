@@ -4,13 +4,13 @@
 
 The same construction works with **uniform** masks on eight values. Mark one left value and use it in place of heads. The right mask can have any independent finite law. [Lean proves the strict comparison](../Rati/Condensation/ParityEighth.lean) throughout $0.17\le p\le0.18$, on both sides of the old crossover. The displayed decimals are rounded.
 
-**The [sharp threshold](PARITY_THRESHOLD.md) is $0.15895568287411<p_\star<0.15895568287412$.** At and below $p_\star$ the original minimum survives for all finite independent masks. Above it, allowing both readers to mark values and sharing one of three labels can help. Lean proves this crossing for the priority rule and reduces the unrestricted converse to [tables of at most four reports per reader](../Rati/Condensation/ParityThreshold.lean). The proof for these tables uses a [separate interval checker](../examples/parity_threshold.cpp).
+**The [sharp threshold](PARITY_THRESHOLD.md) is $0.15895568287411<p_\star<0.15895568287412$.** At and below $p_\star$ the original minimum survives for all finite independent masks. Above it, allowing both readers to mark values and sharing one of three labels can help. [Lean proves](../Rati/Condensation/ParitySolution.lean) both directions for all finite independent masks and extensions. The [proof guide](PARITY_SOLUTION.md) explains how the middle interval is checked.
 
 Here $h$ is binary entropy in nats. In every case both reports must be decoded exactly. We minimize the maximum additive score excess over the left, right and joint blocks.
 
 | Flip probability | What Lean proves |
 |---|---|
-| $0<p\le0.157$ | For **every** pair of finite independent masks, the [exact minimum](PARITY_FLAG_BOUND.md) is $h(p)/2$ |
+| $0<p\le p_\star$ | For **every** pair of finite independent masks, the [exact minimum](PARITY_SOLUTION.md) is $h(p)/2$ |
 | $0<p<1/2$ | Some [three-label priority rule](../Rati/Condensation/ParityPriorityBound.lean) improves the minimum exactly when $p>p_\star$ |
 | $0<p<1/2$ | [Arbitrary local flag tests](PARITY_PINNING.md#which-bit-should-the-readers-flag) cannot improve on priority at a pin or beat AND below the crossing |
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
@@ -183,7 +183,7 @@ Equality would require either $H(S)=0$, giving $W\ge I$, or $H(S)\ge L$, giving 
 
 **A minimum over all mask laws.** For each fixed $p$, [`optimum_attained` and `optimum_bounds`](../Rati/Condensation/ParityMaskMinimum.lean) show that a pair of masks with at most three values each realizes the best possible score and that it strictly exceeds $hI/(h+2I)$. The [compactness argument](PARITY_THRESHOLD.md#why-the-optimum-is-attained) rules out even a sequence of models approaching that bound.
 
-**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$, with a separate interval proof of the unrestricted lower bound on $0.157<p<0.30$. The same search with strict separation gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). Lean proves the classification directly on both tails and for [fixed fair binary masks](NOISY_PARITY.md). Lean also proves the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
+**Optimizing the laws.** The [threshold proof](PARITY_THRESHOLD.md) determines when a better choice of masks first becomes possible. The [pinning formula](PARITY_PINNING.md) gives the exact minimum over mask laws for all $0<p<1/2$. The [same proof](PARITY_SOLUTION.md) gives [all equality cases and the event test for fixed laws](PARITY_EQUALITY.md). See also the [fixed fair binary case](NOISY_PARITY.md) and the [asymptotic saving over a constant](PARITY_HIGH_NOISE.md) as $p\to1/2$.
 
 ## Reproducing the comparison
 

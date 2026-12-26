@@ -1,8 +1,8 @@
 """Independent arithmetic checks for docs/PARITY_THRESHOLD.md.
 
-Run python3 -B examples/parity_threshold.py. The finite converse check is
-in parity_threshold.cpp. This script checks the signs used for the root
+Run python3 -B examples/parity_threshold.py. This checks the root signs
 and compares the priority formula with the full mask probability tables.
+ParitySolution.lean proves the converse. The C++ enumeration is optional.
 """
 
 from fractions import Fraction as Q

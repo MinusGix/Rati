@@ -26,18 +26,22 @@ def rLo : ℚ := 0.147185985744091
 def rMid : ℚ := 0.147185985744097
 def rHi : ℚ := 0.147185985744101
 
-private def firstB (p q r : ℚ) :=
+/- These same intervals also check arbitrary proposed mark probabilities
+against the unrestricted optimum in ParityTrial. -/
+namespace Trial
+
+def firstB (p q r : ℚ) :=
   scale (1/2) (add (binary (p*r)) (scale (1-q) (binary ((1-p)*r))))
 
-private def otherB (p q : ℚ) :=
+def otherB (p q : ℚ) :=
   scale (1/2) (add (binary (p*q)) (binary ((1-p)*q)))
 
-private def totalB (p q r : ℚ) :=
+def totalB (p q r : ℚ) :=
   let s := q/2
   let t := (1-(1-p)*q)*r/2
   add (add (atom s) (atom t)) (atom (1-s-t))
 
-private theorem estimates (p q r : ℚ) (hp : p ∈ Set.Ioo (0 : ℚ) 1)
+theorem estimates (p q r : ℚ) (hp : p ∈ Set.Ioo (0 : ℚ) 1)
     (hq : q ∈ Set.Ioo (0 : ℚ) 1) (hr : r ∈ Set.Ioo (0 : ℚ) 1) :
     Holds (firstB p q r) (left p q r) ∧ Holds (otherB p q) (side p q) ∧
     Holds (totalB p q r) (entropy p q r) ∧ Holds (scale (1/2) (binary p)) (binEntropy p / 2) := by
@@ -61,8 +65,12 @@ private theorem estimates (p q r : ℚ) (hp : p ∈ Set.Ioo (0 : ℚ) 1)
       Rat.cast_ofNat] using ((atom_spec (half_pos hq.1)).add
         (atom_spec (half_pos ht.1))).add (atom_spec top)
 
-private theorem two : Holds (ln 2) (log 2) := by
+theorem two : Holds (ln 2) (log 2) := by
   simpa only [Rat.cast_ofNat] using ln_spec (show (0 : ℚ) < 2 by norm_num)
+
+end Trial
+
+open Trial
 
 theorem lower_corner :
     left pLo qLo rLo < binEntropy pLo / 2 ∧ side pLo qLo < binEntropy pLo / 2 := by

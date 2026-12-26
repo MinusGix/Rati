@@ -6,7 +6,7 @@ $$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
 
 This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
 
-**The formula gives the unrestricted minimum for every $0<p<1/2$.** This is a computer-assisted result over all finite independent mask laws, all decodable private and shared records and all finite extensions. Lean proves the upper bound everywhere and the converse [for $p\le0.157$](PARITY_FLAG_BOUND.md) and [for $p\ge0.30$](PARITY_EXACT_FLAGS.md). The [remaining open interval in the Lean proof](#the-unrestricted-converse) is covered by a separate integer interval checker. Neither endpoint is a change of optimizer. The same three runs with strict separation also [classify every optimizer](PARITY_EQUALITY.md), including both types at the crossing.
+**Lean proves the unrestricted minimum for every $0<p<1/2$.** [ParitySolution](../Rati/Condensation/ParitySolution.lean) covers all finite independent mask laws, all decodable private and shared records and all finite extensions. The [proof guide](PARITY_SOLUTION.md) explains how checking two flag probabilities gives the [entire classification](PARITY_EQUALITY.md), including both types of optimizer at the crossing. A [single trial](#two-bounds-from-one-trial) now gives both a lower and an upper bound on the minimum without solving for the exact marks.
 
 The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\star)\approx0.218967049483$ nats. Both marks decrease continuously to zero on the priority branch. Each mark can therefore be inverted to find exactly when a fixed mask can supply it.
 
@@ -38,6 +38,52 @@ $$\boxed{V(p)=\max\{0\le t\le h(p)/2\mid F_p(t)\le \log 2-h(p)\}.}$$
 
 [ParityPinning](../Rati/Condensation/ParityPinning.lean) proves the global sign test and uniqueness in `pinning_sign` and `unique_crossing`. The proof uses the certified crossing from [ParityIntersection](../Rati/Condensation/ParityIntersection.lean). Theorems `le_pinScore_iff` and `pinScore_minimum` justify bisection and the formula for the best choice between parity-only messages and all priority rules.
 
+## Two bounds from one trial
+
+Pick **any** two mark probabilities $x,y\in[0,1]$, including the endpoints. Compute the costs $A,B,J$ of that priority rule using the formulas below. With $a=h(p)/2$, set
+
+$$
+L(x,y)=\min\{a,A,B,J\},\qquad
+U(x,y)=\min\{a,\max\{A,B,J\}\}.
+$$
+
+Then $L(x,y)\le V(p)\le U(x,y)$. Better still,
+
+$$
+\boxed{\max_{x,y} L(x,y) = V(p) = \min_{x,y} U(x,y).}
+$$
+
+**The same pair attains both extrema.** Spend the budget $V(p)$ on both singletons as above. If the gate wins then $A=B=a\le J$, so the cap makes both endpoints exact. At a pin, $A=B=J=V(p)$. From the crossing onward the *lower* endpoint alone has a unique maximizing pair. This includes the crossing itself, where the upper endpoint is constant.
+
+Why is the lower bound valid? Below the crossing the cap suffices. At a pin, suppose both singleton costs exceed $V$. The first mark must be at least the pinned first mark. Raising the first mark lowers the other singleton cost, so the second mark must also be at least its pinned value. But the joint cost decreases as the marks grow, forcing $J\le V$. Thus all three costs cannot exceed $V$ together. [ParityEnvelope](../Rati/Condensation/ParityEnvelope.lean) proves this bracket, both extrema and uniqueness.
+
+For example, at $p=0.16$ take $x=0.125689708$, $y=0.145716866$. This gives
+
+$$
+0.2178200932 \le V(0.16) \le 0.2178200939 \quad\text{nats}.
+$$
+
+[Trial.at_16](../Rati/Condensation/ParityTrialExamples.lean) verifies this enclosure in Lean. For any rational noise and interior marks, [Trial.bound](../Rati/Condensation/ParityTrial.lean) checks a proposed interval. This requires no information about which branch contains the noise.
+
+The same idea identifies the threshold without inverting entropy or optimizing a table. Here each row asks for **one** trial satisfying its three comparisons.
+
+| Trial | Exact conclusion |
+|---|---|
+| $A,B,J$ all strictly above $a$ | $p<p_\star$ |
+| $A=B=J=a$ | $p=p_\star$, $x=q_\star$, $y=r_\star$ |
+| $A,B,J$ all strictly below $a$ | $p>p_\star$ |
+
+Each implication reverses. For a witness in all three cases, keep the **announcement law** at its crossing value. Set
+
+$$
+x=q_\star,\qquad
+y=r_\star\frac{1-(1-p_\star)q_\star}{1-(1-p)q_\star}.
+$$
+
+This preserves the probabilities of both announcements, hence the message entropy. The first and second marks stay below $1/6$. When the flip entropy increases by $\Delta$, the [fixed-mass estimate](../Rati/Condensation/ParityTransport.lean) bounds the increase of each singleton cost by $\Delta/6$. Since $J=\log 2-h(p)+A+B-H(S)$, it falls by at least $2\Delta/3$. Relative to the gate, **every** cost falls by at least $\Delta/3$. This gives a margin of at least $|h(p)-h(p_\star)|/3$ on either side. [ParityCrossingLaw](../Rati/Condensation/ParityCrossingLaw.lean) proves all three tests and the margin.
+
+The test compares with the gate even when silence is cheaper. In that range a trial beating the gate certifies the noise regime. The optimizing pair gives the strict improvement over silence.
+
 ## What the marks buy
 
 At $p=0.16$, marking one in eight and one in seven already beats the old score. Optimizing the marks lowers the worst cost from $0.218306092$ to $0.217820093$ nats. The second mark must be more likely because a simultaneous win goes to the first reader.
@@ -53,6 +99,8 @@ At $p=0.16$, marking one in eight and one in seven already beats the old score. 
 | 0.300 | 0.031475125360 | 0.032317664415 | 0.079635725930 |
 | 0.400 | 0.005880723204 | 0.005904561849 | 0.020016678011 |
 | 0.490 | 0.000033328815 | 0.000033329432 | 0.000200006669 |
+
+[Trial.table_spec](../Rati/Condensation/ParityTrialExamples.lean) verifies the twelve decimal places of **all three columns** for every row in Lean. Two diagonal singleton tests enclose the exact mark probabilities after the trial bounds enclose the value.
 
 Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities. Strictly above the crossing this gives an [if-and-only-if test on the two laws](PARITY_EQUALITY.md#the-event-test). Every optimizer uses all three shared labels. A common binary mask law cannot attain the minimum there. At the crossing AND is still available on every mask law.
 
@@ -169,9 +217,9 @@ The [previously certified root](PARITY_THRESHOLD.md#the-priority-threshold-in-le
 
 ## The unrestricted converse
 
-[ParityPinFormula](../Rati/Condensation/ParityPinFormula.lean) separates the analytic results from the interval check. The theorem `pinScore_binary` realizes $V(p)$ with two independent binary masks for **every** $p$. Use AND below $p_\star$ and the pinned rule from the crossing onward. The unrestricted lower bound is proved in Lean [when $p\le0.157$](PARITY_FLAG_BOUND.md) and when $3/10\le p<1/2$. The [low-noise classification](PARITY_EQUALITY.md#why-the-gate-is-forced) and the [high-noise classification](PARITY_EXACT_FLAGS.md) also hold directly in Lean.
+[ParityPinFormula](../Rati/Condensation/ParityPinFormula.lean) realizes $V(p)$ with two independent binary masks for **every** $p$. Use AND below $p_\star$ and the pinned rule from the crossing onward. [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves the unrestricted converse in `pinScore_le`, the scalar maximum in `optimum_greatest` and the full classification in `fullSolution`.
 
-The single remaining condition is a finite table inequality. Write $\mathcal T(p,t)$ for `PinnedTableBound`. For every deterministic label table with at most four reports on each side and at most sixteen labels, if one label has positive mass and surprise below $2t$, require $\max(A,B,J)\ge t$. Lean proves the following equivalence in [`pinScore_window_iff`](../Rati/Condensation/ParityFlagReduction.lean).
+For the value alone, one can reduce the converse to a finite table inequality. Write $\mathcal T(p,t)$ for `PinnedTableBound`. For every deterministic label table with at most four reports on each side and at most sixteen labels, if one label has positive mass and surprise below $2t$, require $\max(A,B,J)\ge t$. Lean proves the following equivalence in [`pinScore_window_iff`](../Rati/Condensation/ParityFlagReduction.lean).
 
 $$
 \boxed{\quad
@@ -181,7 +229,11 @@ $$
 
 Indeed the [four-report reduction](PARITY_THRESHOLD.md#why-four-reports-per-reader-suffice) applies to any cheaper model. The two singleton costs sum to less than $2t\le h(p)$, so [concentration](../Rati/Condensation/ParityConcentration.lean) supplies the required frequent label. Conversely every table can be realized with independent private masks at no higher cost. [ParityPinnedMinimum](../Rati/Condensation/ParityPinnedMinimum.lean) proves both directions of this reduction.
 
-The theorem `pinScore_all_iff` expresses the same boundary in the form used by [the checker](../examples/parity_threshold.cpp). The default mode proves `FourReportBound` on $[0.11,p_\star]$ by the [original threshold check](PARITY_THRESHOLD.md#checking-all-tables-in-the-remaining-interval). The other two modes check $\mathcal T(p,V(p))$ on $[p_\star,1/5]$ and $[1/5,3/10]$. They cover closed intervals, including the exact crossing.
+Lean proves a stronger statement about the pattern of every table that attains this bound. The [kernel-checked argument](PARITY_SOLUTION.md) uses rational price inequalities on rectangles of flag probabilities. There is also a separate calculation that subdivides the space of report weights and labels.
+
+## Independent enumeration of report tables
+
+The theorem `pinScore_all_iff` expresses the same boundary in the form used by [the checker](../examples/parity_threshold.cpp). The default mode proves `FourReportBound` on $[0.11,p_\star]$ by the [original threshold check](PARITY_THRESHOLD.md#independent-check-by-table-enumeration). The other two modes check $\mathcal T(p,V(p))$ on $[p_\star,1/5]$ and $[1/5,3/10]$. They cover closed intervals, including the exact crossing.
 
 ### Following the value between noise endpoints
 
@@ -242,7 +294,7 @@ The eight bands above use `--pinning`. Their total is 42,464,578 regions, includ
 
 ### Reproduction
 
-The [Lean example](../examples/Condensation.lean) states the open-interval hypothesis and gives unconditional examples on both sides. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
+Run `lake build Rati.Condensation.ParityTrialExamples examples/Condensation.lean` for the [Lean proof and examples](../examples/Condensation.lean). The [Python calculation](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables. The C++ modes below independently check the table inequalities.
 
 ```sh
 lake build Rati.Condensation.ParityPinFormula Rati.Condensation.ParityPinningPrices \
@@ -254,4 +306,4 @@ OMP_NUM_THREADS=8 /tmp/parity_threshold --pinning
 OMP_NUM_THREADS=8 /tmp/parity_threshold --middle
 ```
 
-Run all three modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. For the [classification of unrestricted ties](PARITY_EQUALITY.md#strict-interval-certificates), the search requires strict separation away from the ideal patterns, including whenever a nonideal spare assignment has positive interpolation weight.
+Run all three modes to reproduce the numerical cross-check. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. For the [classification of unrestricted ties](PARITY_EQUALITY.md#strict-interval-certificates), the search requires strict separation away from the ideal patterns, including whenever a nonideal spare assignment has positive interpolation weight.

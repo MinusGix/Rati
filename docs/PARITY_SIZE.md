@@ -29,7 +29,7 @@ The gap between the two real bounds before rounding is $7/(4d)$ with $d\ge8$. Wr
 | 0.499900 | 545,247,432 | 545,247,432 | 545,247,432 | 545,247,433 |
 | 0.499990 | 66,535,366,627 | 66,535,366,627 | 66,535,366,627 | 66,535,366,628 |
 
-[ParityUniformExamples](../Rati/Condensation/ParityUniformExamples.lean) verifies all seven minima in Lean. At $p=39/80$ it also proves $\lceil C\rceil=18{,}421$ and checks the veto directly one step earlier. Both positions in the two-integer theorem occur. [The rational script](../examples/parity_size.py) independently checks the table, including both neighbors of each one-sided cutoff. The one-sided comparison at $0.499$ is also a Lean theorem. None of these results depends on the [external middle-interval check](PARITY_EQUALITY.md).
+[ParityUniformExamples](../Rati/Condensation/ParityUniformExamples.lean) verifies all seven minima in Lean. At $p=39/80$ it also proves $\lceil C\rceil=18{,}421$ and checks the veto directly one step earlier. Both positions in the two-integer theorem occur. [The rational script](../examples/parity_size.py) independently checks the table, including both neighbors of each one-sided cutoff. The one-sided comparison at $0.499$ is also a Lean theorem.
 
 ## Asymptotic size
 

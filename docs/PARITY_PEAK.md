@@ -10,7 +10,7 @@ $$
 
 Below the crossing $V(p)=h(p)/2$ increases strictly. Above it $V(p)$ and **both** optimal mark probabilities decrease strictly to zero. Thus each score between zero and $V_\star$ occurs at exactly two noise levels. Each usable mark probability occurs at most once in each priority position.
 
-**What Lean proves directly.** [ParityPeak](../Rati/Condensation/ParityPeak.lean) and [ParityPinCurve](../Rati/Condensation/ParityPinCurve.lean) prove these statements about $V$, with the priority construction available at the crossing. They use no table search. The unrestricted optimum is bounded by $V$ everywhere, so it is strictly below $V_\star$ away from the crossing. Establishing equality at that one point suffices for the unrestricted peak. [ParityPeakMasks](../Rati/Condensation/ParityPeakMasks.lean) makes this precise in `optimum_peak`. Its `peak_of_four` uses just the [threshold check](PARITY_THRESHOLD.md). The full unrestricted curve and all equality cases use [three external checks in the middle interval](PARITY_EQUALITY.md#what-the-checker-must-distinguish).
+**Lean verification.** [ParityPeak](../Rati/Condensation/ParityPeak.lean) and [ParityPinCurve](../Rati/Condensation/ParityPinCurve.lean) prove the shape of the scalar formula without a table search. [ParitySolution](../Rati/Condensation/ParitySolution.lean) proves `Masks.peak` for the unrestricted minimum. Only equality at the crossing is needed to transfer the peak, since the construction gives an upper bound everywhere. The [complete converse](PARITY_SOLUTION.md) gives equality at every noise level.
 
 ## Can one fixed mask ever be optimal?
 
@@ -36,7 +36,7 @@ For a uniform mask of size $N$ this is simply $N\ge7$. Uniform masks of sizes se
 
 [Any strict improvement](PARITY_SIZE.md) asks less than exact attainment. The pair of uniform sizes eight and seven already **improves** on the fair binary value at $p=0.16$, where neither event matches its pinned rate exactly.
 
-[ParityPartner](../Rati/Condensation/ParityPartner.lean) proves the atom criterion, size cutoff and exact two-point set for size eight under `MiddleFlags`. [The finiteness proof](../Rati/Condensation/ParityPeakMasks.lean) on $3/10\le p<1/2$ is unconditional. The inverse statements about the marks themselves are unconditional everywhere. [The example script](../examples/parity_pinning.py) checks the displayed noise brackets by enclosing the marks on both sides with rational logarithm bounds.
+[ParityPartner](../Rati/Condensation/ParityPartner.lean) proves the atom criterion, size cutoff and exact two-point set for size eight using `Masks.middleFlags`, proved in [ParitySolution](../Rati/Condensation/ParitySolution.lean). [The finiteness proof](../Rati/Condensation/ParityPeakMasks.lean) applies on the entire branch $p_\star<p<1/2$. [The example script](../examples/parity_pinning.py) checks the displayed noise brackets by enclosing the marks on both sides with rational logarithm bounds.
 
 ## Why the three costs can fall together
 

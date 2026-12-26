@@ -363,14 +363,11 @@ example (n : Noise) (sample : n.p = 0.16) :
     Masks.Priority.target_eq n (by linarith), sample]
   simpa [Masks.uniform, one_div] using Masks.Priority.eighth_seventh
 
-/-- The priority rule alone cannot strictly improve at the crossing.
-This direction requires no external table check. -/
-example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
-    (u : U → Bool) (v : V → Bool) (n : Noise) (atRoot : n.p = Masks.Priority.star.p) :
-    ¬ Masks.Priority.Wins n μ ν u v := by
-  intro win
-  exact (not_lt.mpr atRoot.le) ((Masks.Priority.wins_iff_above n).mp
-    ⟨U,V,inferInstance,inferInstance,μ,ν,u,v,win⟩)
+/-- At the crossing no independent finite masks can strictly improve
+the unrestricted parity value, even on a random extension. -/
+example (n : Noise) (atRoot : n.p = Masks.Priority.star.p) : ¬ Masks.Helps n := by
+  rw [Masks.helps_iff,atRoot]
+  exact lt_irrefl _
 
 /-- The upper endpoint of the rational bracket already permits strict improvement. -/
 example (n : Noise) (above : 0.15895568287412 ≤ n.p) : Masks.Helps n := by
@@ -383,11 +380,10 @@ example (n : Noise) (above : Masks.Priority.star.p < n.p) :
     Masks.harmonicBound n < Masks.optimum n ∧ Masks.optimum n < n.target :=
   ⟨(Masks.optimum_bounds n).1, (Masks.helps_iff_optimum_lt n).mp (Masks.helps_of_above n above)⟩
 
-/-- The full converse between the old low-noise theorem and the crossing
-still takes the separately checked four-report bound as an explicit input. -/
-example (tables : Masks.FourReportBound) (n : Noise) (below : n.p ≤ 0.15895568287411) :
+/-- The lower endpoint is covered by the unrestricted converse. -/
+example (n : Noise) (below : n.p ≤ 0.15895568287411) :
     ¬ Masks.Helps n := by
-  rw [Masks.sharp_iff.mp tables n]
+  rw [Masks.helps_iff n]
   exact not_lt.mpr (le_trans (by norm_num [Masks.Priority.pLo] at *; linarith)
     Masks.Priority.star.noise.1.le)
 
@@ -399,13 +395,12 @@ example : ∃! n : Noise, balancedInfo n (Real.binEntropy n.p / 2) =
     Real.log 2 - Real.binEntropy n.p := by
   simpa only [pinning_eq,sub_eq_zero] using unique_crossing
 
-/-- At p = 0.16 the pin is a strict improvement realized with binary masks.
-No table enumeration is needed for this assertion. -/
+/-- At p = 0.16 the optimal priority rule strictly improves the old minimum. -/
 example (n : Noise) (sample : n.p = 0.16) :
-    Pinned n (pinScore n) ∧ Masks.optimum n ≤ pinScore n ∧ pinScore n < n.target := by
+    Pinned n (pinScore n) ∧ Masks.optimum n = pinScore n ∧ pinScore n < n.target := by
   have high : star.p < n.p := star.noise.2.trans_le (by rw [sample]; norm_num [pHi])
   have root := pinScore_pinned n high.le
-  exact ⟨root,root.upper,root.improves high⟩
+  exact ⟨root,Masks.optimum_eq_pinScore n,root.improves high⟩
 
 /-- A test for optimality within the priority family. It only uses the
 three pairwise mutual informations of the candidate, with no fitted biases. -/
@@ -440,23 +435,39 @@ example (n : Noise) (k : ℝ) :
       Real.binEntropy ((1 - n.p) / 2) - Real.binEntropy n.p ≤ k * ((1 - n.p) / 2) :=
   Masks.square_rate_iff n k
 
-/-- One formula for all noise levels. Its only external input is the
-four-report inequality on the open middle interval. -/
-example (tables : ∀ n : Noise, 0.157 < n.p → n.p < 3 / 10 →
-    Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
-    Masks.optimum n = pinScore n :=
-  Masks.pinScore_window_iff.mpr tables n
+/-- The scalar formula for all noise levels, including all finite
+extensions of the observations and arbitrary decodable records. -/
+example (n : Noise) :
+    IsGreatest {t ∈ budgets n | balancedInfo n t ≤ Real.log 2 - Real.binEntropy n.p}
+      (Masks.optimum n) :=
+  Masks.optimum_greatest n
 
-/-- Equivalently, use the threshold check and both moving-pin runs.
-Binary masks always suffice to realize this value. -/
-example (low : Masks.FourReportBound)
-    (moving : ∀ n : Noise, star.p < n.p → n.p < 3 / 10 →
-      Masks.PinnedTableBound n (pinScore n)) (n : Noise) :
+/-- Binary masks always suffice to realize this value. -/
+example (n : Noise) :
     ∃ (μ ν : Law Bool) (s : Masks.World Bool Bool → Bool × Bool),
       Decodes Masks.obs (raw Masks.obs s) ∧
-      worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) = Masks.optimum n := by
-  rw [Masks.pinScore_all_iff.mpr ⟨low,moving⟩ n]
-  exact Masks.pinScore_binary n
+      worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) = Masks.optimum n :=
+  Masks.optimum_binary n
+
+/-- Each trial gives both bounds without locating the crossing first.
+The minimum and maximum of the three costs have the same gate cap. -/
+example (n : Noise) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    Masks.optimum n ∈ Set.Icc (min (Real.binEntropy n.p / 2) (minCost n.p x y))
+      (min (Real.binEntropy n.p / 2) (cost n.p x y)) :=
+  trial_bracket n hx hy
+
+/-- Nine decimal places in a trial pair certify an interval narrower than 10⁻⁹ nats
+for the actual minimum, with every logarithm bounded in Lean. -/
+example (n : Noise) (sample : n.p = 0.16) :
+    Masks.optimum n ∈ Set.Icc 0.2178200932 0.2178200939 :=
+  Trial.at_16 sample
+
+/-- Any trial with all three costs below the gate certifies that
+independent masks can help. The converse holds globally as well. -/
+example (n : Noise) :
+    Masks.Helps n ↔ ∃ x ∈ Set.Icc (0 : ℝ) 1, ∃ y ∈ Set.Icc (0 : ℝ) 1,
+      cost n.p x y < Real.binEntropy n.p / 2 :=
+  helps_iff_trial n
 
 open Masks.Weak
 
@@ -470,40 +481,30 @@ example {n : Noise} {x y α β : ℝ} (s : Stationary n x y α β)
     (1 + α + β) * pinScore n ≤ weighted n α β (2 * x) (2 * y) :=
   FlagBound.anchor s hx hy ha hb
 
-/-- The value and every equality case reduce to one question about
-the pattern of repeated labels in small tables. MiddleFlags is the
-external part of the argument. The equivalence itself is in Lean. -/
-example : (∀ n : Noise, Masks.FullSolution n) ↔ Masks.MiddleFlags :=
-  Masks.allSolutions_iff
+/-- The middle label condition and the entire classification now
+have proofs in Lean. Neither is an input to this example. -/
+example (n : Noise) : Masks.FullSolution n := Masks.fullSolution n
 
-/-- No table test on either tail, including the endpoints. -/
-example (n : Noise) (tail : n.p ≤ 0.157 ∨ 3 / 10 ≤ n.p) : Masks.FullSolution n := by
-  apply Masks.TiesOnFour.solution
-  rcases tail with lo|hi
-  · exact Masks.TiesOnFour.of_cover lo
-  exact Masks.TiesOnFour.of_high hi
-
-/-- With the middle table check, every pair of laws works through
-the crossing. Afterward they must supply the pinned event probabilities. -/
-example (tables : Masks.MiddleFlags) (n : Noise)
-    {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+/-- Every pair of laws works through the crossing. Afterward the
+laws must supply the pinned event probabilities. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
     Attains n μ ν ↔ n.p ≤ star.p ∨ Fits n μ ν :=
-  Masks.TiesOnFour.mask_iff (tables.all n)
+  Masks.attains_iff
 
 /-- At the crossing a two-label gate is always available. The same
 two mask laws also admit the three-label solution exactly when they fit. -/
-example (tables : Masks.MiddleFlags) (n : Noise) (cross : n.p = star.p)
+example (n : Noise) (cross : n.p = star.p)
     {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) (k : ℕ) :
     (∃ (E S : Type) (_ : Fintype E) (ρ : Law E) (proj : E → Masks.World U V) (s : E → S),
       ρ.Push (Masks.law n μ ν) proj ∧
       objective ρ (fun i => Masks.obs i ∘ proj) s = Masks.optimum n ∧
       (Set.range s).ncard = k) ↔ k = 2 ∨ (Fits n μ ν ∧ k = 3) := by
-  rw [Masks.TiesOnFour.count_iff (tables.all n)]
+  rw [Masks.TiesOnFour.count_iff (Masks.tiesOnFour n)]
   simp [cross]
 
 /-- The pairwise-information test distinguishes the two types of
 optimizer, even at the exact crossing. -/
-example (tables : Masks.MiddleFlags) {n : Noise}
+example {n : Noise}
     {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
     {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
@@ -511,15 +512,14 @@ example (tables : Masks.MiddleFlags) {n : Noise}
     (opt : worst ρ (fun i => Masks.obs i ∘ proj) a = Masks.optimum n) (i : Bool) :
     ρ.H (a Finset.univ) - ρ.given (a Finset.univ) (Masks.obs i ∘ proj) =
       info ρ (fun j => Masks.obs j ∘ proj) ↔ (Set.range (a Finset.univ)).ncard = 3 := by
-  have solution := Masks.allSolutions_iff.mpr tables n
+  have solution := Masks.fullSolution n
   exact ((solution.2 push dec).mp opt).1.balanced_iff_three push i
 
-/-- The same threshold is the unique peak. The upper bound needs no
-table check. Equality at the peak uses only the threshold test. -/
+/-- The same threshold is the unique peak. -/
 example (n : Noise) :
     Masks.optimum n ≤ Real.binEntropy star.p / 2 ∧
-      (Masks.FourReportBound → (Masks.optimum n = Real.binEntropy star.p / 2 ↔ n.p = star.p)) :=
-  ⟨(Masks.optimum_peak n).1,fun h => Masks.peak_of_four h n⟩
+      (Masks.optimum n = Real.binEntropy star.p / 2 ↔ n.p = star.p) :=
+  Masks.peak n
 
 /-- Each intermediate value of the scalar formula occurs exactly once
 on either side of the peak. -/
@@ -529,60 +529,60 @@ example {t : ℝ} (h : t ∈ Set.Ioo 0 (Real.binEntropy star.p / 2)) :
   ⟨score_inverse_below h,score_inverse_above h⟩
 
 /-- Even choosing the other law after the noise is known leaves
-only finitely many exact matches near independence. -/
+only finitely many exact matches above the crossing. -/
 example {U : Type} [Fintype U] (μ : Law U) :
-    {n : Noise | 3 / 10 ≤ n.p ∧ Masks.CanPartner n μ}.Finite :=
-  (Masks.high_finite_partners μ).1
+    {n : Noise | star.p < n.p ∧ Masks.CanPartner n μ}.Finite :=
+  (Masks.middleFlags.finite_partners μ).1
 
 /-- One mask is uniform. The partner may have any finite law. -/
-example (tables : Masks.MiddleFlags) (U : Type) [Fintype U] [Nonempty U] :
+example (U : Type) [Fintype U] [Nonempty U] :
     (∃ n : Noise, star.p < n.p ∧ Masks.CanPartner n (Masks.uniform U)) ↔ 7 ≤ Fintype.card U :=
-  tables.uniform_partner U
+  Masks.middleFlags.uniform_partner U
 
 /-- A one-in-eight event plays the first role at a lower noise than
 the second. These are the only possibilities above the crossing. -/
-example (tables : Masks.MiddleFlags) :
+example :
     ∃ n m : Noise, star.p < n.p ∧ n.p < m.p ∧
       firstMark n (pinScore n) = 1 / 8 ∧ secondMark m (pinScore m) = 1 / 8 ∧
       {i : Noise | star.p < i.p ∧ Masks.CanPartner i (Masks.uniform (Fin 8))} = {n,m} :=
-  tables.uniform_eight_hits
+  Masks.middleFlags.uniform_eight_hits
 
-/-- The high-noise equality needs no table certificate. Even with hidden
-randomness and arbitrary finite masks, the optimal priority rule is exact. -/
-example (n : Noise) (high : 3 / 10 ≤ n.p) :
-    Masks.optimum n = pinScore n :=
-  optimum_eq_pinScore n high
-
-/-- In any optimizer even a recoded shared label must have the same
-information with each report as the two reports have with one another. -/
-example {n : Noise} (high : 3 / 10 ≤ n.p)
+/-- All three pairwise informations agree in every optimizer strictly
+above the crossing. -/
+example {n : Noise} (high : star.p < n.p)
     {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
     {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
     (push : ρ.Push (Masks.law n μ ν) proj) (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
-    (opt : worst ρ (fun i => Masks.obs i ∘ proj) a = pinScore n) (i : Bool) :
+    (opt : worst ρ (fun i => Masks.obs i ∘ proj) a = Masks.optimum n) (i : Bool) :
     ρ.H (a Finset.univ) - ρ.given (a Finset.univ) (Masks.obs i ∘ proj) =
-      info ρ (fun j => Masks.obs j ∘ proj) :=
-  High.equal_information (by unfold High corr; linarith) push dec opt i
+      info ρ (fun j => Masks.obs j ∘ proj) := by
+  have shape := (((Masks.fullSolution n).2 push dec).mp opt).1
+  have count := Masks.TiesOnFour.labels (Masks.tiesOnFour n) push dec opt
+  exact (shape.balanced_iff_three push i).mpr (count.resolve_left (fun h => high.not_ge h.1)).2
 
 /-- For a fixed pair of mask laws the entire test is for two events,
 one of each pinned probability, in either order. -/
-example {n : Noise} (high : 3 / 10 ≤ n.p)
+example {n : Noise} (high : star.p < n.p)
     {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
     let q := firstMark n (pinScore n)
     let r := secondMark n (pinScore n)
     Attains n μ ν ↔ (HasEvent μ q ∧ HasEvent ν r) ∨ (HasEvent ν q ∧ HasEvent μ r) :=
-  High.mask_iff (by unfold High corr; linarith)
+  Masks.attains_iff.trans (or_iff_right high.not_ge)
 
 /-- Different biased bits suffice. For identically distributed masks
 the smallest possible common alphabet has three values. -/
-example (n : Noise) (high : 3 / 10 ≤ n.p) :
+example (n : Noise) (high : star.p < n.p) :
     (∃ μ ν : Law Bool, Attains n μ ν ∧ μ ≠ ν) ∧
     (∃ μ : Law (Option Bool), Attains n μ μ) ∧
     (∀ μ : Law Bool, ¬ Attains n μ μ) := by
-  have h : High n := by unfold High corr; linarith
-  refine ⟨h.binary,h.identical_ternary,fun _ e => ?_⟩
-  simpa using h.identical_lower e
+  have h : Masks.TiesOnFour n := Masks.tiesOnFour n
+  have ne (μ : Law Bool) (e : Attains n μ μ) : False := by
+    simpa using h.identical_lower high e
+  obtain ⟨μ,ν,s,dec,eq⟩ := Masks.optimum_binary n
+  have hit : Attains n μ ν :=
+    ⟨_,inferInstance,Masks.law n μ ν,id,_,raw Masks.obs s,(Masks.law n μ ν).push_id,dec,eq⟩
+  exact ⟨⟨μ,ν,hit,fun same => ne μ (same.symm ▸ hit)⟩,h.identical_ternary,ne⟩
 
 /-- Near independence there is a purely analytic two-sided bound.
 It includes the optimum over all finite mask laws and random extensions. -/
@@ -605,8 +605,8 @@ example (n : Noise) (high : 31 / 64 ≤ n.p) :
   exact equalMark_gap n high
 
 open Filter Topology in
-/-- The first three terms of the reciprocal saving hold without either
-finite table check. Replace optimum_inBand by pin_inBand or equalMark_inBand
+/-- The first three terms of the reciprocal saving follow analytically.
+Replace optimum_inBand by pin_inBand or equalMark_inBand
 to get the same limit for those explicit choices. -/
 example {q : ℕ → Noise} (hp : Tendsto (fun i => (q i).p) atTop (𝓝 (1 / 2 : ℝ))) :
     Tendsto (fun i =>

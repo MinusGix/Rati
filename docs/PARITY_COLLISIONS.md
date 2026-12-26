@@ -2,7 +2,7 @@
 
 The [binary estimate](PARITY_FLAG_BOUND.md) forgets which nonsilent label was announced. Near the optimum that loses just the information we need. On the overlap, an optimal priority table tells the second reader that the first reader spoke. Someone must pay for that distinction.
 
-[Marked.support](../Rati/Condensation/ParityFlagSupport.lean) proves a conditional converse for arbitrary finite report and label alphabets. It takes **scalar inequalities** on the two flag probabilities and prices. Under these inequalities a table meeting the pin score must have the priority partition, up to renaming labels. This step includes ties. Checking where the inequalities hold is a separate task. The [verified noise ranges](PARITY_FLAG_BOUND.md) are unchanged by this theorem alone.
+[Marked.support](../Rati/Condensation/ParityFlagSupport.lean) proves a conditional converse for arbitrary finite report and label alphabets. It takes **scalar inequalities** on the two flag probabilities and prices. Under these inequalities a table meeting the pin score must have the priority partition, up to renaming labels. This step includes ties. The [full proof](PARITY_SOLUTION.md) verifies these inequalities on rectangles near the pin and excludes cheaper tables on the rest of the domain.
 
 ## A charge on actual agreements
 
