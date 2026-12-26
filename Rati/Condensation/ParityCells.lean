@@ -171,7 +171,8 @@ theorem partition :
 
 variable (n : Noise) (x : Axis I) (y : Axis J)
 
-private theorem bits_push :
+/-- Reading the two distinguished bits recovers the original noisy pair. -/
+theorem bits_push :
     (Axis.table n x y).Push (square n) (fun w => (x.bit w.1, y.bit w.2)) := by
   rintro ⟨b,c⟩
   calc

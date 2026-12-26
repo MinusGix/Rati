@@ -50,6 +50,7 @@ import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityBinaryPeak
 import Rati.Condensation.ParityBinaryHigh
 import Rati.Condensation.ParityRiskBudget
+import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples

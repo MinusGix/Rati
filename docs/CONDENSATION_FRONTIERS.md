@@ -41,6 +41,8 @@ Below $p_\star$ only gates win, at $p_\star$ gates and flags tie, and above it o
 
 **Mask size matters through attainable events.** At a given noise above the crossing, the two required probabilities differ. Two separately chosen binary laws suffice. For two independent draws from one law, three atoms suffice and two cannot reach the unrestricted optimum. Two identical coins can still beat the fair binary benchmark exactly above $p_\Delta\simeq0.160109564507229877$. See the [distinct thresholds](PARITY_ONSET.md) and the [remaining common binary problem](PARITY_BINARY.md). The exact crossing probabilities have certified intervals. No arithmetic classification of the roots is needed.
 
+**Only nine worlds are needed.** Allow any finite local reports retaining their bits at the original mutual information. The [smallest optimal experiment](CONDENSATION_PRIVATE.md) above the crossing has three reports per reader. Every optimal flag partition projects locally onto this same table. At the crossing nine worlds are necessary and sufficient for the prediction separation below.
+
 ## An operational separation
 
 Let $e_i$ be the smallest probability of guessing $B_i$ incorrectly from $S$ alone. All decoders can see which label was sent. They cannot inspect a private record. With private records the prescribed reports are always recovered exactly.

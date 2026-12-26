@@ -661,6 +661,34 @@ example (n : Noise) :
       worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) = Masks.optimum n :=
   Masks.optimum_binary n
 
+section RichReports
+open Refined
+
+/-- Each reader can recover its own bit. Even if the richer observations
+are not given as products, keeping mutual information fixed suffices. -/
+example {E X : Type} [Fintype E] {n : Noise} {μ : Law E}
+    {x : Bool → E → X} {b : E → Bool × Bool}
+    (pair : μ.Push (Masks.square n) b)
+    (reads : ∀ i, Function.FactorsThrough (Words.read i ∘ b) (x i))
+    (same : info μ x ≤ Real.log 2 - Real.binEntropy n.p)
+    (above : star.p < n.p) (hit : μ.bestExcess x = Masks.optimum n) :
+    9 ≤ Fintype.card E ∧ ∀ i, 3 ≤ (Set.range (x i)).ncard :=
+  (show Experiment n μ x b from ⟨pair,reads,same⟩).size above hit
+
+/-- The same nine worlds at the crossing realize both optimal forecasts.
+A gate gives each bit error below 8%, whereas every decoder of the
+ordered flags has more than 39.1% error on either bit. -/
+example (n : Noise) (atPeak : n.p = star.p) :
+    let μ := Ternary.source n atPeak.ge false true
+    Fintype.card Ternary.Space = 9 ∧
+      Experiment n μ Ternary.report (Ternary.bitsOf true) ∧
+      Split n μ Ternary.report (Ternary.bitsOf true) := by
+  have e := Ternary.experiment n atPeak.ge false true
+  exact ⟨Ternary.nine,e,e.split_iff.mpr
+    ⟨atPeak,false,_,_,Ternary.tests n atPeak.ge false true⟩⟩
+
+end RichReports
+
 /-- The old minimum is the starting budget. The fixed weight works
 without deciding which side of the crossing contains n. -/
 example (n : Noise) (k : ℕ) :
