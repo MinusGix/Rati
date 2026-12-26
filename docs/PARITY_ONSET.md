@@ -103,6 +103,8 @@ At $p_\Delta$ the gate and the ordered tests tie. This is also the [unique maxim
 $$
 C_2(p)=H(S_{\beta(p)}\mid Y)\qquad(0<p<1/2).
 $$
+There is also a [symmetric formula](PARITY_BINARY.md) that compares the gate with a single information root. Send both test results separately. At this root each report shares exactly $I(X;Y)$ with the message. It is unique on $[0,1]$ even before the gate comparison.
+
 For $p>p_\Delta$ a fixed common binary law attains this value **exactly when** one atom has probability $\beta(p)$. At and below the tie any common bias can use the gate. The [proof guide](PARITY_BINARY.md#the-tangent-at-the-proposed-width) explains how the converse covers hidden randomness even when the marks on opposite reports could disagree.
 
 

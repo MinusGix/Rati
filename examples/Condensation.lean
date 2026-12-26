@@ -994,6 +994,43 @@ example (n : Noise) (q : ℝ) (hq : q ∈ Set.Icc (0 : ℝ) 1) (root : Diagonal.
     Masks.commonValue Bool n.p = Masks.side n.p q :=
   Masks.binary_root hq root
 
+/-- A symmetric alternative avoids a cutoff in the root equation.
+Send the two mark bits. Either reader gives the same information test. -/
+example (n : Noise) :
+    ∃! q, q ∈ Set.Icc (0 : ℝ) 1 ∧ joint n.p q q = Masks.side n.p q :=
+  Diagonal.unique_balance n
+
+example (n : Noise) (μ : Law Bool) (i : Masks.Binary.Report) (j : Bool) :
+    let ρ := Masks.law n μ μ
+    let s := Masks.Binary.announce i .both
+    gained ρ Masks.obs s j = info ρ Masks.obs ↔ μ.p i.2 = Diagonal.balanced n :=
+  Masks.Binary.both_iff n μ i j
+
+example (n : Noise) : Masks.commonValue Bool n.p =
+    min (Real.binEntropy n.p / 2) (Masks.side n.p (Diagonal.balanced n)) :=
+  Masks.binary_symmetric_value n
+
+/-- No extra randomness can give another optimizer. The marked branch
+allows priority, both marks, or a separate disagreement label. -/
+example {n : Noise} {μ : Law Bool} {E S : Type} [Fintype E] {ρ : Law E}
+    {proj : E → Masks.World Bool Bool} (s : E → S)
+    (push : ρ.Push (Masks.law n μ μ) proj) :
+    objective ρ (fun j => Masks.obs j ∘ proj) s = Masks.commonValue Bool n.p ↔
+      (n.p ≤ Diagonal.crossing.p ∧ Masks.GateShared proj s) ∨
+      (Diagonal.crossing.p ≤ n.p ∧ Masks.Binary.Form n μ proj s) :=
+  Masks.binary_shared_iff push
+
+/-- On the marked branch the fourth label can lower one reader's
+error by the mass of a single cell. All three pairs are attainable. -/
+example (n : Noise) (r : Bool → ℝ) :
+    let q := Diagonal.bias n
+    let e := (1 - 2 * (1 - n.p) * q + (1 - n.p) * q ^ 2) / 2
+    Masks.Binary.Attainable n r ↔
+      (n.p ≤ Diagonal.crossing.p ∧ ∀ j, r j = n.p / 2) ∨
+      (Diagonal.crossing.p ≤ n.p ∧
+        ((∀ j, r j = e) ∨ ∃ j, r j = e ∧ r (!j) = e - n.p * q ^ 2 / 2)) :=
+  Masks.binary_forecasts n r
+
 /-- The same law is sampled independently by both readers. The
 minimum depends on its permitted support size in just three ways. -/
 example (n : Noise) (U : Type) [Fintype U] [Nonempty U] :

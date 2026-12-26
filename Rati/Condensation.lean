@@ -47,7 +47,7 @@ import Rati.Condensation.ParityDoubleSolution
 import Rati.Condensation.ParityWordNext
 import Rati.Condensation.ParityWordExample
 import Rati.Condensation.ParityOnset
-import Rati.Condensation.ParityBinaryMinimum
+import Rati.Condensation.ParityBinaryRisk
 import Rati.Condensation.ParityRiskBudget
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins

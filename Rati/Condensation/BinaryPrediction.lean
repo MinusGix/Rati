@@ -67,20 +67,52 @@ theorem Predicts.pull {ν : Law F} {p : F → E} (a : μ.Predicts x s r)
     (h : ν.Push μ p) : ν.Predicts (fun i => x i ∘ p) (s ∘ p) r := by
   simpa only [Predicts,h.error] using a
 
+/-- Any rule for coarser evidence can use finer evidence instead,
+preserving its errors on every target. -/
+theorem change_decoder {t : E → Z} (h : Function.FactorsThrough s t) (d : S → Bool) :
+    ∃ f : Z → Bool, ∀ i, μ.error (x i) t f = μ.error (x i) s d := by
+  let f := Function.extend t (d ∘ s) (fun _ => false)
+  refine ⟨f,fun i => ?_⟩
+  have eq : f ∘ t = d ∘ s := (h.comp_left d).extend_comp _
+  change μ.error (x i) (id : E → E) (f ∘ t) = μ.error (x i) id (d ∘ s)
+  rw [eq]
+
 theorem Predicts.same {t : E → Z} (a : μ.Predicts x s r)
     (e : ∀ u v, s u = s v ↔ t u = t v) : μ.Predicts x t r := by
-  have change_rule {B C : Type} {b : E → B} {c : E → C}
-      (h : Function.FactorsThrough b c) (d : B → Bool) :
-      ∃ f : C → Bool, ∀ i, μ.error (x i) c f = μ.error (x i) b d := by
-    let f := Function.extend c (d ∘ b) (fun _ => false)
-    refine ⟨f,fun i => ?_⟩
-    have eq : f ∘ c = d ∘ b := (h.comp_left d).extend_comp _
-    change μ.error (x i) (id : E → E) (f ∘ c) = μ.error (x i) id (d ∘ b)
-    rw [eq]
   obtain ⟨d,g⟩ := a
-  obtain ⟨f,u⟩ := change_rule (b := s) (c := t) (fun _ _ => (e _ _).mpr) d
+  obtain ⟨f,u⟩ := change_decoder (μ := μ) (x := x) (s := s) (t := t) (fun _ _ => (e _ _).mpr) d
   refine ⟨f,fun i => ⟨(u i).trans (g i).1,fun k => ?_⟩⟩
-  obtain ⟨q,v⟩ := change_rule (b := t) (c := s) (fun _ _ => (e _ _).mp) k
+  obtain ⟨q,v⟩ := change_decoder (μ := μ) (x := x) (s := t) (t := s) (fun _ _ => (e _ _).mp) k
   exact ((g i).2 q).trans_eq (v i)
+
+variable {u : I → ℝ}
+
+/-- Each coordinate uses its own optimal decision rule. -/
+def BayesErrors (μ : Law E) (x : I → E → Bool) (s : E → S) (r : I → ℝ) :=
+  ∀ i, IsLeast (Set.range (μ.error (x i) s)) (r i)
+
+theorem Predicts.errors (h : μ.Predicts x s r) : μ.BayesErrors x s r := by
+  obtain ⟨d,k⟩ := h
+  exact fun i => ⟨⟨d,(k i).1⟩,fun _ ⟨f,e⟩ => ((k i).2 f).trans_eq e⟩
+
+theorem BayesErrors.unique (h : μ.BayesErrors x s r) (k : μ.BayesErrors x s u) : r = u :=
+  funext fun i => (h i).unique (k i)
+
+theorem BayesErrors.pull {ν : Law F} {p : F → E} (a : μ.BayesErrors x s r) (h : ν.Push μ p) :
+    ν.BayesErrors (fun i => x i ∘ p) (s ∘ p) r := by
+  intro i
+  have e : ν.error (x i ∘ p) (s ∘ p) = μ.error (x i) s := funext (h.error (x i) s)
+  rw [e]
+  exact a i
+
+theorem BayesErrors.same {t : E → Z} (a : μ.BayesErrors x s r)
+    (e : ∀ u v, s u = s v ↔ t u = t v) : μ.BayesErrors x t r := by
+  intro i
+  obtain ⟨⟨d,h⟩,low⟩ := a i
+  obtain ⟨f,g⟩ := change_decoder (μ := μ) (x := x) (t := t) (fun _ _ => (e _ _).mpr) d
+  refine ⟨⟨f,(g i).trans h⟩,?_⟩
+  rintro _ ⟨j,rfl⟩
+  obtain ⟨k,u⟩ := change_decoder (μ := μ) (x := x) (t := s) (fun _ _ => (e _ _).mp) j
+  exact low ⟨k,u i⟩
 
 end Rati.Condensation.Law

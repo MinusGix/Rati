@@ -2,16 +2,43 @@
 
 Give each reader a fair bit and an independent draw from the same biased coin. The two fair bits disagree with probability $0<p<1/2$. The coin bias can depend on $p$. Write $C_2(p)$ for the minimum worst excess over these laws, all finite extensions and all exact encoders. Use nats throughout, and let $h$ denote binary entropy.
 
-**One equation gives the minimum at every noise.** Let $S_q$ report the first mark, the second mark if the first is absent, or silence. Each reader marks bit one on a coin event of probability $q$. With the first reader denoted by $X$, write
+**The symmetric formula.** Choose one bit value and one coin face of probability $q$. Each reader marks its report if both match. Send both mark bits $S_q=(A,B)$, even when they are both set. The two singleton costs coincide,
 $$
-s_p(q)=H(S_q\mid Y)=\tfrac12[h(pq)+h((1-p)q)],\qquad
-J_p(q,q)=I(X;Y)+H(S_q\mid X)+s_p(q)-H(S_q).
+s_p(q)=H(S_q\mid X)=H(S_q\mid Y)=\tfrac12[h(pq)+h((1-p)q)].
 $$
-Find the unique $\beta\in[0,1]$ satisfying
+There is exactly one $q_0\in[0,1]$ at which
+$$
+\boxed{ I(S_{q_0};X)=I(S_{q_0};Y)=I(X;Y) }.
+$$
+Then
+$$
+\boxed{ C_2(p)=\min\{h(p)/2,\ s_p(q_0)\} }.
+$$
+Solve the information equation at any noise, then compare with the agreement gate. The [symmetric theorem](../Rati/Condensation/ParitySymmetric.lean) applies to the original minimum over all records. Neither reader has priority in this calculation.
+
+**How to compute it.** Put $a=(1-p)q^2/2$ and $b=q/2-a$. The probabilities of the messages $00,01,10,11$ are $1-2b-a,b,b,a$. Bisect
+$$
+H(1-2b-a,b,b,a)-s_p(q)-(\log 2-h(p))
+$$
+on $[0,1/2]$. A negative sign means increase $q$. [ParitySymmetricRoot](../Rati/Condensation/ParitySymmetricRoot.lean) proves strict increase there and positivity throughout $[1/2,1]$. No second solution is discarded.
+
+The large-mark argument is short. On the silent rectangle the off-diagonal cells have nonpositive log likelihood ratios relative to the product of the conditional marginals. [Bounding the two other cells](../Rati/Condensation/ParityDiagonalBound.lean) by their contribution with the off-diagonal cells removed and applying the [geometric mean bound](../Rati/Learning/BinaryEntropy.lean) gives
+$$
+J_p(q,r)\le (1-p)\log 2\,\sqrt{(1-q)(1-r)}.
+$$
+For $1/2\le q<1$ the right side at $r=q$ is strictly below $(1-q)\log 2\le h(q)/2\le s_p(q)$. At $q=1$ the joint cost is zero. The same entropy bound sharpens [learning a bit from repeated observations](LEARNING_COORDINATES.md#how-much-information-survives).
+
+**Relation to the ordered formula.** Let $L_q$ announce the first mark, the second if the first is absent, or silence. Write
+$$
+J_p(q,q)=I(X;Y)+H(L_q\mid X)+s_p(q)-H(L_q).
+$$
+Sending both marks splits the first label. It increases $H(L_q\mid X)$ and $H(L_q)$ by the same amount and leaves $H(L_q\mid Y)=s_p(q)$ unchanged. Hence $J_p(q,q)$ is also the joint cost of $S_q$. Both messages give the same information about $X$.
+
+The [budget equation](../Rati/Condensation/ParityDiagonalBias.lean) used in the converse takes the unique $\beta\in[0,1]$ satisfying
 $$
 s_p(\beta)=\min\{h(p)/2,J_p(\beta,\beta)\}.
 $$
-Then **$C_2(p)=s_p(\beta)$**. The [root theorem](../Rati/Condensation/ParityDiagonalBias.lean) supplies uniqueness and the sign for bisection. [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) proves the formula for arbitrary records. Below the crossing use the agreement gate. At the crossing both the gate and the ordered rule work. Strictly above it the ordered rule attains the minimum and every optimal coin has an atom of mass $\beta$. The joint cost then ties the larger singleton, equivalently $I(S_\beta;X)=I(X;Y)$.
+Then $C_2(p)=s_p(\beta)$ by [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean). At and above the crossing $q_0=\beta$. Below the crossing $\beta<q_0$ and the gate wins. [ParitySymmetricValue](../Rati/Condensation/ParitySymmetricValue.lean) relates the two roots.
 
 The same proof gives the value for any bound on the number of outcomes of a common law, sampled independently by the two readers.
 
@@ -41,6 +68,42 @@ $$
 The [ordered-test calculation](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) gives a unique zero $p_\Delta$ of the information difference. To find the onset alone it suffices to exclude a strict saving there and use [persistence of savings](../Rati/Condensation/ParityBinaryThreshold.lean). The [local proof](#find-the-two-marked-lines) gives a quantitative stability bound through $p=0.16011$.
 
 The full converse uses [a tangent at the proposed width](#the-tangent-at-the-proposed-width) for $p_\Delta\le p\le0.3$ and [a uniform estimate near independence](#the-high-noise-converse) for $0.3\le p<1/2$. The overlap and the endpoint $0.3$ reflect the proofs. The same formula applies across them.
+
+## Every optimal record
+
+Below $p_\Delta$ only the agreement gate is possible. At $p_\Delta$ the gate and all three records below tie. Above $p_\Delta$ only these three remain. Write $q=q_0$, choose one bit $b$, and call the face of probability $q$ light. Write $A$ and $B$ for the two marks and $B'$ for the second reader having the opposite bit on the light face.
+
+Each message starts with $A$. On a miss it sends $B$. On a hit it has exactly three options.
+
+| Message | Second test on a hit | Used labels | Binding budgets |
+|---|---|---|---|
+| Priority | Always false | 3 | Second and joint |
+| Both marks | $B$ | 4 | First, second and joint |
+| Disagreement split | $B'$ | 4 | Second and joint |
+
+The orientation can be reversed. Flipping the two bits together, naming the light face and relabeling the messages account for the other symmetries. Above the crossing every optimal law must have the light face. At and below the crossing any law can use the gate.
+
+**Why are all three optimal?** The first report matches with probability $q/2$. On that event the second test succeeds with probability $u=0,(1-p)q,pq$ respectively. The [one-label splitting lemma](../Rati/Condensation/SplitLabel.lean) shows that $H(S)$ and $H(S\mid X)$ both increase by $(q/2)h(u)$ relative to priority. The second singleton and joint costs remain fixed. The largest legal increase occurs for both marks and [fills the first budget](../Rati/Condensation/ParityBinaryPaid.lean).
+
+**Why are there no others?** The [converse](../Rati/Condensation/ParityBinaryAttainment.lean) below forces one marked row and column whenever a frequent label meets the budget. The joint remainder vanishes, so the [conditional label laws are point masses](../Rati/Condensation/ParityBinaryDetermined.lean) and nonsilent label classes are rectangles. The marked reports must [agree on the bit](../Rati/Condensation/ParityBinaryDirection.lean). The common face is forced by its probability. On the marked row, the entropy cap is $h((1-p)q)$. Each heavy-face cell has conditional mass greater than $(1-p)q$ since $q<p$. Both must receive the same label. If the intersection has a different label then [it is the entire exception](../Rati/Condensation/ParityBinaryException.lean). Apply the argument to the column as well. The two lines away from the intersection cannot share a label, so [one of the two orders works](../Rati/Condensation/ParityBinaryForms.lean).
+
+[`binary_records_iff`](../Rati/Condensation/ParityBinaryTies.lean) also covers the private records on any finite extension. Each reader must recover its report from the two labels it receives, and its private label must be a function of that report and the shared label. The empty slot is free. The [general two-reader argument](../Rati/Condensation/TwoReaderSaturation.lean) works if either both singleton budgets or the joint budget bind.
+
+## What the fourth label predicts
+
+Ask for a parity from the shared message alone. Define
+$$
+e=\frac{1-2(1-p)q+(1-p)q^2}{2},\qquad t=\frac{p q^2}{2}.
+$$
+[`binary_forecasts`](../Rati/Condensation/ParityBinaryRisk.lean) gives the exact list of individually minimized error pairs.
+
+* The gate gives $(p/2,p/2)$ for $p\le p_\Delta$.
+* Priority and both marks give $(e,e)$ for $p\ge p_\Delta$.
+* The disagreement split gives $(e,e-t)$ or $(e-t,e)$ for $p\ge p_\Delta$.
+
+Predict $b$ on any announcement and its opposite on silence. This gives error $e$ for each bit. The disagreement label isolates a cell of mass $t$ on which the second bit is certainly the opposite of $b$. Reversing the prediction there gains precisely $t$ for the second user. If one prediction must serve both users, the [sum of the two errors](../Rati/Condensation/ParityBinaryBayes.lean) is at least $2e$ and the original rule attains it. Only the disagreement split lacks a [simultaneously optimal rule](../Rati/Condensation/ParityBinaryForecast.lean).
+
+For example, at $p=0.2$ the pin gives $q\simeq0.09031515$. All three records cost about $0.17491389$ nats. The fourth label can lower one error from about $0.431011$ to $0.430195$. Run `python3 -B examples/parity_symmetric.py` for this example and four others. The [script](../examples/parity_symmetric.py) brackets the pin with rational bounds from both endpoint tables, then checks the two separate forecasts and the best common prediction. Lean proves the formulas. The script checks the printed decimals. The [margin theorem](../Rati/Condensation/ParityBinaryMargins.lean) gives a uniform comparison, $e-t>(p+1/2)/2$, even arbitrarily close to independence.
 
 ## Condition on the reports
 

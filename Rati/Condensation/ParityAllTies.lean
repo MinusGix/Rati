@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Rati.Condensation.ParityFlagReduction
 import Rati.Condensation.ParitySquareGate
 import Rati.Condensation.ParityFlagSeed
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # All optimizers on both sides of the crossing
@@ -79,22 +80,10 @@ theorem TiesOnFour.optimal_iff :
       OptimalShared n μ ν proj (a Finset.univ) ∧
       ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w, obs i (proj w))) := by
   rw [h.value]
-  constructor
-  · intro opt
-    have form := h.shared_of_le push ((TwoReader.lower ρ dec).trans_eq opt)
-    refine ⟨form,fun i => (private_cost ρ dec i).2.mp ?_⟩
-    have top := opt.le
-    rw [worst,max_le_iff,max_le_iff] at top
-    refine (private_cost ρ dec i).1.antisymm ?_
-    rw [(form.costs push).2]
-    cases i
-    · exact top.1.1
-    exact top.1.2
-  rintro ⟨form,priv⟩
-  have side (i : Bool) := (private_cost ρ dec i).2.mpr (priv i)
-  rw [← (form.costs push).1, worst, objective, side, side, TwoReader.info]
-  congr 1
-  linarith only [accounting ρ a]
+  refine optimal_of_saturation dec (h.shared_of_le push) ?_
+  intro form
+  obtain ⟨eq,both⟩ := form.costs push
+  exact ⟨eq,Or.inl both⟩
 
 /-- Splitting copies of a base point in any charged slot costs strictly
 more than the optimum, including at the crossing. -/

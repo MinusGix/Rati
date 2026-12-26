@@ -34,14 +34,14 @@ theorem GateShared.deterministic (a : GateShared proj s) : Function.FactorsThrou
   obtain ⟨b,h⟩ := a
   exact fun w z eq => (h w z).mpr (by rw [eq])
 
-private theorem gate_of_square (f : Bool × Bool → S) (low : n.p ≤ star.p)
+private theorem gate_of_square (f : Bool × Bool → S) (low : n.p ≤ 0.17)
     (l : (square n).given f Prod.fst = binEntropy n.p / 2)
     (r : (square n).given f Prod.snd = binEntropy n.p / 2)
     (j : log 2 - (square n).H f ≤ binEntropy n.p / 2) :
     ∃ b, ∀ w z, f w = f z ↔ gate b w = gate b z := by
   have pos := binEntropy_pos n.pos (by linarith only [n.small])
   have hi := binEntropy_strictMonoOn.monotoneOn ⟨n.pos.le,by linarith [n.small]⟩
-    (by norm_num) (low.trans star.hp.2)
+    (by norm_num) low
   have ne : f (false,false) ≠ f (true,true) := by
     intro same
     linarith only [square_merged n f _ same rfl,l,r,j,hi,and_branch]
@@ -78,21 +78,38 @@ theorem square_costs {f : Bool × Bool → S} (same : s = f ∘ (bits ∘ proj))
   rw [e,e,same,lift.H]
   exact ⟨lift.given f Prod.fst,lift.given f Prod.snd,rfl⟩
 
-theorem gate_of_infrequent (none : ¬ Frequent n ρ s)
-    (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ pinScore n) :
-    n.p ≤ star.p ∧ GateShared proj s := by
+/-- At the gate budget the absence of a frequent label forces a
+gate, independently of how the private mask laws are restricted. -/
+theorem gate_at_budget (low : n.p ≤ 0.17)
+    (a : ∀ w, binEntropy n.p < -log (ρ.mass s (s w)))
+    (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ binEntropy n.p / 2) :
+    GateShared proj s := by
   rw [objective,info_reports push,max_le_iff,max_le_iff] at cheap
-  obtain ⟨low,l,r⟩ := saturate_of_infrequent push none cheap.1.1 cheap.1.2
-  rw [pinScore_before n low] at cheap l r
-  have a (w : E) : binEntropy n.p < -log (ρ.mass s (s w)) := by
-    by_contra! le
-    exact none (Frequent.realized.mpr ⟨w,by rw [pinScore_before n low]; linarith only [le]⟩)
+  have t : binEntropy n.p ≤
+      ρ.given s (obs false ∘ proj) + ρ.given s (obs true ∘ proj) := by
+    by_contra! small
+    obtain ⟨w,h⟩ := common_label push s small
+    exact (a w).not_gt h
+  have l := cheap.1.1.antisymm (by linarith only [t,cheap.1.2])
+  have r := cheap.1.2.antisymm (by linarith only [t,cheap.1.1])
   obtain ⟨K,_,κ,read,h⟩ := Sections.sample push
   obtain ⟨f,same,_⟩ := h.bits_only a (by linarith only [l,r])
   obtain ⟨u,v,H⟩ := square_costs push same
   obtain ⟨b,g⟩ := gate_of_square f low (u.symm.trans l) (v.symm.trans r)
     (by linarith only [l,r,H,cheap.2])
-  exact ⟨low,b,fun w z => by rw [same]; exact g _ _⟩
+  exact ⟨b,fun w z => by rw [same]; exact g _ _⟩
+
+theorem gate_of_infrequent (none : ¬ Frequent n ρ s)
+    (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ pinScore n) :
+    n.p ≤ star.p ∧ GateShared proj s := by
+  have u := cheap
+  rw [objective,max_le_iff,max_le_iff] at u
+  obtain ⟨low,_,_⟩ := saturate_of_infrequent push none u.1.1 u.1.2
+  rw [pinScore_before n low] at cheap
+  refine ⟨low,gate_at_budget push (low.trans star.hp.2) ?_ cheap⟩
+  intro w
+  by_contra! le
+  exact none (Frequent.realized.mpr ⟨w,by rw [pinScore_before n low]; linarith only [le]⟩)
 
 /-- A gate saturates the two singleton budgets. Its entropy depends
 only on the probability of agreement. -/
