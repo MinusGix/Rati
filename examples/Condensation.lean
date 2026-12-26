@@ -1,0 +1,615 @@
+import Rati.Condensation
+
+/-! Two encodings of parity and a failed splice. See docs/CONDENSATION.md. -/
+
+open Rati.Condensation
+
+namespace CondensationExamples
+
+-- (parity, left mask, right mask). Each instrument reports two bits.
+abbrev World := Bool × Bool × Bool
+
+def view (i : Bool) (w : World) : Bool × Bool :=
+  let mask := if i then w.2.2 else w.2.1
+  (mask, xor mask w.1)
+
+def both : Finset Bool := {false, true}
+
+theorem parity (i : Bool) (w : World) : xor (view i w).1 (view i w).2 = w.1 := by
+  revert i w
+  decide
+
+/-- Any two contexts with the same parity are at most two edges apart.
+Keep the left mask of x and the right mask of y at the intermediate context. -/
+theorem cells (x y : World) : part view both x = part view both y ↔ x.1 = y.1 := by
+  constructor
+  · apply (universal view both Prod.fst).mpr
+    intro i _ a b he
+    rw [← parity i a, ← parity i b, he]
+  · intro h
+    let z : World := (x.1, x.2.1, y.2.2)
+    have left : view false x = view false z := rfl
+    have right : view true z = view true y := by simp [view, z, h]
+    exact (visible view both (i := false) (by decide) left).trans
+      (visible view both (i := true) (by decide) right)
+
+/-- Even with extra randomness in the world, any conditioning variable
+that makes the two reports independent must determine their parity. -/
+theorem parity_of_independent {E C : Type} [Fintype E] {μ : Law E}
+    (π : E → World) (c : E → C)
+    (h : μ.Independent (fun w => (c w, view false (π w)))
+      (fun w => (c w, view true (π w))) c) :
+    Function.FactorsThrough (Prod.fst ∘ π) c := by
+  have read (i : Bool) :
+      Function.FactorsThrough (Prod.fst ∘ π) (fun w => (c w, view i (π w))) := by
+    intro x y he
+    have eq : view i (π x) = view i (π y) := congrArg Prod.snd he
+    change (π x).1 = (π y).1
+    rw [← parity i (π x), ← parity i (π y), eq]
+  exact h.common (read false) (read true)
+
+-- Conditioning on the left mask alone fails for every positive law.
+example (μ : Law World) :
+    ¬ μ.Independent (fun w => (w.2.1, view false w)) (fun w => (w.2.1, view true w))
+      (fun w => w.2.1) := by
+  intro h
+  have read := parity_of_independent id (fun w => w.2.1) h
+  exact Bool.false_ne_true (read (a := (false, false, false)) (b := (true, false, false)) rfl)
+
+-- Every pair of individual cross-instrument bits takes all four combinations.
+def bit (i j : Bool) (w : World) := if j then (view i w).2 else (view i w).1
+
+#guard ∀ i j a b : Bool, ∃ w : World, bit false i w = a ∧ bit true j w = b
+#eval [false, true].map fun s =>
+  (Finset.univ.filter fun w : World => w.1 = s).card
+#guard ∀ s : Bool, (Finset.univ.filter fun w : World => w.1 = s).card = 4
+
+-- The three allowed readings are 00, 01, 11. Splicing would require 10.
+def broken (i : Bool) (x : Fin 3) : Bool :=
+  if i then decide (x ≠ 0) else decide (x = 2)
+
+theorem missing_corner : ¬ Splices broken := by
+  intro h
+  have path : Linked broken (insert false {true}) 2 0 :=
+    Relation.ReflTransGen.tail
+      (Relation.ReflTransGen.single ⟨true, by decide, rfl⟩ (b := (1 : Fin 3)))
+      ⟨false, by decide, rfl⟩
+  obtain ⟨z, hz, p⟩ := h {true} (by simp) false 2 0 path
+  have eq : broken true z = broken true 0 := by
+    apply constant_on_paths broken {true} _ p
+    intro j hj
+    obtain rfl := Finset.mem_singleton.mp hj
+    exact fun _ _ he => he
+  exact (by decide : ¬ ∃ z, broken false 2 = broken false z ∧ broken true z = broken true 0)
+    ⟨z, hz, eq⟩
+
+-- A word describes successive orientation flips. Ask only about the
+-- result after a further nonempty word, never about the prefix directly.
+def flips : List Bool → Bool
+  | [] => false
+  | b :: bs => xor b (flips bs)
+
+theorem compose (xs ys : List Bool) : flips (xs ++ ys) = xor (flips xs) (flips ys) := by
+  induction xs with
+  | nil => simp [flips]
+  | cons b bs ih => simp [flips, ih]
+
+theorem continuations (xs ys : List Bool) :
+    (∀ zs : List Bool, zs ≠ [] → flips (xs ++ zs) = flips (ys ++ zs)) ↔
+      flips xs = flips ys := by
+  constructor
+  · intro h
+    simpa [compose, flips] using h [true] (by decide)
+  · intro h zs _
+    rw [compose, compose, h]
+
+/-- If the only access to the prefix is through the stored state,
+every exact predictor must encode parity, even with no empty queries. -/
+theorem state_encodes_parity {M : Type} (store : List Bool → M)
+    (read : M → List Bool → Bool)
+    (correct : ∀ xs zs, zs ≠ [] → read (store xs) zs = flips (xs ++ zs)) :
+    Function.FactorsThrough flips store := by
+  intro xs ys h
+  apply (continuations xs ys).mp
+  intro zs hz
+  rw [← correct xs zs hz, ← correct ys zs hz, h]
+
+-- The two tables have identical support. Independent bits admit a perfect
+-- model. Giving the diagonal extra weight destroys conditional independence.
+def coins (i : Bool) (w : Bool × Bool) := if i then w.2 else w.1
+
+def equalWeights (E : Type) : Weights E := ⟨fun _ => 1, fun _ => by decide⟩
+
+def diagonal : Weights (Bool × Bool) where
+  weight w := if w.1 = w.2 then 2 else 1
+  positive w := by split <;> decide
+
+#guard (equalWeights (Bool × Bool)).failures coins = ∅
+#guard diagonal.failures coins ≠ ∅
+#guard diagonal.products coins {false} (false, false) (false, false) = (12, 9)
+#eval diagonal.products coins {false} (false, false) (false, false)
+#guard (equalWeights (Fin 3)).failures broken ≠ ∅
+#guard (equalWeights World).failures view = ∅
+
+-- Both observers still share exactly parity, but their two private masks
+-- are now correlated within each parity class.
+def coupledMasks : Weights World where
+  weight w := if w.2.1 = w.2.2 then 2 else 1
+  positive w := by split <;> decide
+
+#guard coupledMasks.failures view ≠ ∅
+
+-- Independent of the arithmetic checker, every choice of positive
+-- probabilities on the three-row support is ruled out by the failed splice.
+theorem no_model (μ : Law (Fin 3)) : ¬ HasPerfect broken μ := by
+  intro h
+  exact missing_corner (canonical_iff.mp h).shared.splices
+
+end CondensationExamples
+
+namespace CondensationExamples.Perturbation
+open Rati.Condensation.NoisyParity
+
+noncomputable def onePercent : Noise := ⟨1 / 100, by norm_num, by norm_num⟩
+
+example : ¬ HasPerfect NoisyParity.obs onePercent.law := onePercent.no_perfect
+
+example : energy onePercent.graph signal = 396 / 10000 := by
+  rw [Noise.signal_energy]
+  norm_num [onePercent]
+
+example : onePercent.law.regret left Prod.snd NoisyParity.bit Noise.reward id = 1 / 100 := by
+  rw [Noise.restoration, Noise.bit_error]
+  rfl
+
+example : onePercent.law.disagreement left Prod.snd = 198 / 10000 := by
+  rw [Noise.disagreement]
+  norm_num [onePercent]
+
+example : onePercent.law.score slots Finset.univ =
+    onePercent.law.joint NoisyParity.obs Finset.univ := onePercent.score_total
+
+example : onePercent.law.Transfers left Prod.snd
+    (1 - Real.exp (-(onePercent.law.score slots {true} - onePercent.law.H Prod.snd))) := by
+  apply Law.translate_given
+  rw [Noise.score_right, Noise.entropy]
+
+end CondensationExamples.Perturbation
+
+namespace CondensationExamples.Optimization
+open Rati.Condensation.NoisyParity TwoReader
+
+/-- The two earlier constructions can both lose to a genuinely randomized bit. -/
+example (n : Noise) (low : Real.binEntropy (n.p / 2) < Real.log 2 - Real.binEntropy n.p) :
+    ∃ μ : Law (NoisyParity.World × Bool),
+      let x := fun i => NoisyParity.obs i ∘
+        (Prod.fst : NoisyParity.World × Bool → NoisyParity.World)
+      let s := fun w : NoisyParity.World × Bool => tie w.1 w.2
+      μ.Push n.law Prod.fst ∧ ¬ Function.FactorsThrough s Prod.fst ∧
+      Decodes x (raw x s) ∧
+      worst μ x (raw x s) < min (worst n.law NoisyParity.obs slots)
+        (worst n.law NoisyParity.obs (part NoisyParity.obs)) := by
+  obtain ⟨μ, h⟩ := n.randomized (1 / 2) (by norm_num) (by norm_num)
+  refine ⟨μ, h.push, Noise.genuinely_random, raw_decodes _ _, ?_⟩
+  rw [h.cost, n.fair_cost, n.original_cost, n.constant_cost]
+  exact lt_min (Real.binEntropy_strictMonoOn
+    ⟨by linarith [n.pos], by linarith [n.small]⟩
+    ⟨n.pos.le, by linarith [n.small]⟩ (by linarith [n.pos])) low
+
+/-- Every genuinely randomized tie loses strictly to the optimum. -/
+theorem tie_strict (n : Noise) (q : ℝ) (hq : 0 < q) (hu : q < 1) :
+    n.target < tieCost n.p q := by
+  obtain ⟨μ, h⟩ := n.randomized q hq hu
+  rw [← h.cost]
+  apply strict_of_random h.push (raw_decodes _ _) Finset.univ_nonempty
+  intro det
+  apply Noise.genuinely_random
+  intro u v he
+  simpa [raw] using det he
+
+/-- Sharing the two masks gives four labels. The same label occurs on
+both agreeing parities, so the agreement-preserving bound does not apply. -/
+example (n : Noise) :
+    n.target < worst n.law NoisyParity.obs (raw NoisyParity.obs (fun w => (w.1.1, w.2.1))) := by
+  let masks : NoisyParity.World → Bool × Bool := fun w => (w.1.1, w.2.1)
+  rw [raw_worst]
+  refine lt_of_le_of_ne (objective_lower n.law.push_id masks) fun eq => ?_
+  rcases (optimal_shared_iff n.law.push_id masks).mp eq.symm with ⟨fixed, _⟩ | ⟨⟨b, same⟩, _⟩
+  · exact Bool.false_ne_true (congrArg Prod.fst
+      (fixed ((false, false), (false, false)) ((true, false), (false, false))))
+  · exact Bool.false_ne_true
+      ((same ((false, false), (false, false)) ((false, true), (false, true))).mp rfl)
+
+/-- The ordering in the guide's numerical example, with exact inequalities. -/
+example (n : Noise) (sample : n.p = 0.046) :
+    n.target < tieCost n.p (1 / 2) ∧
+    tieCost n.p (1 / 2) < worst n.law NoisyParity.obs slots ∧
+    worst n.law NoisyParity.obs slots < worst n.law NoisyParity.obs (part NoisyParity.obs) := by
+  refine ⟨tie_strict n _ (by norm_num) (by norm_num), ?_⟩
+  rw [n.fair_cost, n.original_cost, n.constant_cost, sample]
+  have small : 2 * Real.binEntropy 0.1 < Real.log 2 := by
+    have h := Real.log_pos (show 1 < (2 : ℝ) ^ 5 * 0.1 * 0.9 ^ 9 by norm_num)
+    simp (disch := positivity) only [Real.log_mul, Real.log_pow] at h
+    norm_num [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog] at h ⊢
+    linarith
+  have mono := Real.binEntropy_strictMonoOn
+  exact ⟨mono (by norm_num) (by norm_num) (by norm_num),
+    by linarith [mono (by norm_num) (by norm_num) (by norm_num : (0.046 : ℝ) < 0.1)]⟩
+
+/-- On the low-noise side either deterministic tie rule beats or matches
+every model, even on an extension with arbitrary private and shared labels. -/
+example {E : Type} [Fintype E] {μ : Law E} {proj : E → NoisyParity.World}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (n : Noise) (low : n.p ≤ 0.17395) (b : Bool) (push : μ.Push n.law proj)
+    (dec : Decodes (fun i => NoisyParity.obs i ∘ proj) a) :
+    worst n.law NoisyParity.obs (raw NoisyParity.obs (fun w => tie w b)) ≤
+      worst μ (fun i => NoisyParity.obs i ∘ proj) a := by
+  have le := Real.binEntropy_strictMonoOn.monotoneOn
+    ⟨n.pos.le, by linarith [n.small]⟩ ⟨by norm_num, by norm_num⟩ low
+  have opt := (optimal_shared_iff (n.law.push_id) (fun w => tie w b)).mpr
+    (Or.inr ⟨⟨b, fun _ _ => Iff.rfl⟩, by linarith [crossover_bounds.1]⟩)
+  rw [raw_worst]
+  exact opt.le.trans (unrestricted_lower push dec)
+
+/-- At the switch the constant shared label and both deterministic tie
+rules all attain the same minimum. -/
+example : ∃ n : Noise, n.p ∈ Set.Ioo 0.17395 0.17396 ∧ n.target = Real.log 2 / 3 ∧
+    worst n.law NoisyParity.obs (part NoisyParity.obs) = n.target ∧
+    ∀ b, worst n.law NoisyParity.obs (raw NoisyParity.obs (fun w => tie w b)) = n.target := by
+  obtain ⟨p, range, h, _⟩ := crossover
+  let n : Noise := ⟨p, by linarith [range.1], by linarith [range.2]⟩
+  have ent : Real.binEntropy n.p = 2 * Real.log 2 / 3 := h
+  have same : Real.binEntropy n.p / 2 = Real.log 2 - Real.binEntropy n.p := by linarith
+  refine ⟨n, range, ?_, ?_, ?_⟩
+  · rw [Noise.target, min_eq_left same.le]
+    linarith
+  · rw [n.constant_cost, Noise.target, min_eq_right same.ge]
+  · intro b
+    rw [raw_worst]
+    exact (optimal_shared_iff n.law.push_id (fun w => tie w b)).mpr
+      (Or.inr ⟨⟨b, fun _ _ => Iff.rfl⟩, same.le⟩)
+
+/-- Above the crossover every optimal shared label is constant, even when
+the encoder has access to extra randomness. -/
+example {E : Type} [Fintype E] {μ : Law E} {proj : E → NoisyParity.World}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (n : Noise) (high : 0.17396 ≤ n.p) (push : μ.Push n.law proj)
+    (dec : Decodes (fun i => NoisyParity.obs i ∘ proj) a)
+    (opt : worst μ (fun i => NoisyParity.obs i ∘ proj) a = n.target) :
+    ∀ u v, a Finset.univ u = a Finset.univ v := by
+  have le := Real.binEntropy_strictMonoOn.monotoneOn
+    ⟨by norm_num, by norm_num⟩ ⟨n.pos.le, by linarith [n.small]⟩ high
+  rcases optimal_shared push dec opt with ⟨fixed, _⟩ | ⟨_, bound⟩
+  · exact fixed
+  · linarith [crossover_bounds.2]
+
+end CondensationExamples.Optimization
+
+namespace CondensationExamples.PrivateMasks
+open Rati.Condensation.NoisyParity TwoReader
+
+/-- The original low-noise example keeps its sharp lower bound for every
+choice of independent masks and all probability-preserving extensions. -/
+example {U V E : Type} [Fintype U] [Fintype V] [Fintype E] {n : Noise}
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (push : ρ.Push (Masks.law n μ ν) proj)
+    (dec : Decodes (fun i => Masks.obs i ∘ proj) a) (sample : n.p = 0.046) :
+    Real.binEntropy 0.046 / 2 ≤ worst ρ (fun i => Masks.obs i ∘ proj) a := by
+  rw [← sample]
+  exact Masks.low_noise_lower push dec (Masks.low_of_le (by linarith))
+
+/-- An eight-value uniform left mask and any independent right mask beat
+every model on the original experiment, even with hidden coins. -/
+example {U V E : Type} [Fintype U] [Nonempty U] [Fintype V] [Fintype E]
+    (u : U) (eight : Fintype.card U = 8) (ν : Law V) {ρ : Law E} {proj : E → NoisyParity.World}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (n : Noise) (lo : 0.17 ≤ n.p) (hi : n.p ≤ 0.18)
+    (push : ρ.Push n.law proj) (dec : Decodes (fun i => NoisyParity.obs i ∘ proj) a) :
+    let flag := Masks.flag (V := V) (Masks.mark u)
+    Decodes Masks.obs (raw Masks.obs flag) ∧
+      worst (Masks.law n (Masks.uniform U) ν) Masks.obs (raw Masks.obs flag) <
+        worst ρ (fun i => NoisyParity.obs i ∘ proj) a := by
+  have win : Masks.Improves n (Masks.uniform U) ν (Masks.mark u) := by
+    rw [Masks.improves_iff, Masks.mark_mass]
+    simpa [Masks.uniform, eight, one_div] using Masks.eighth_cost_lt n lo hi
+  exact ⟨win.1, win.2.trans_le (unrestricted_lower push dec)⟩
+
+/-- Keeping the masks binary and changing only their weights also works. -/
+example (n : Noise) (sample : n.p = 0.17) :
+    let m := Masks.coin (1 / 8) (by norm_num) (by norm_num)
+    Masks.Improves n m m id := by
+  intro m
+  rw [Masks.improves_iff, m.push_id]
+  exact Masks.eighth_cost_lt n sample.ge (by linarith)
+
+/-- Any strict improvement requires at least one mask to tell its reader
+something about the shared slot beyond the reader's own parity. -/
+example {U V E : Type} [Fintype U] [Fintype V] [Fintype E] {n : Noise}
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (push : ρ.Push (Masks.law n μ ν) proj)
+    (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (win : worst ρ (fun i => Masks.obs i ∘ proj) a < n.target) :
+    ∃ i, 0 < Masks.maskInfo ρ proj (a Finset.univ) i := by
+  by_contra! none
+  linarith only [win, Masks.corrected_lower push dec, none false, none true]
+
+/-- The sum of the individual mask information terms strictly exceeds
+any positive saving. Even with both masks, less than half the old
+optimum can be saved. -/
+example {U V E : Type} [Fintype U] [Fintype V] [Fintype E] {n : Noise}
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (push : ρ.Push (Masks.law n μ ν) proj)
+    (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (win : worst ρ (fun i => Masks.obs i ∘ proj) a < n.target) :
+    let saving := n.target - worst ρ (fun i => Masks.obs i ∘ proj) a
+    let d := Masks.maskInfo ρ proj (a Finset.univ)
+    saving < d false + d true ∧ saving < n.target / 2 := by
+  have strict := lt_of_le_of_ne (Masks.corrected_lower push dec)
+    (fun h => win.ne ((Masks.corrected_eq_iff push dec).mp h.symm).1)
+  dsimp only
+  constructor
+  · linarith only [strict]
+  · linarith only [Masks.half_lt push dec]
+
+/-- Mark one left value out of eight and one right value out of seven.
+Left wins simultaneous marks. This strict improvement is checked in Lean. -/
+example (n : Noise) (sample : n.p = 0.16) :
+    Masks.Priority.Wins n (Masks.uniform (Fin 8)) (Masks.uniform (Fin 7))
+      (Masks.mark 0) (Masks.mark 0) := by
+  rw [Masks.Priority.wins_iff, Masks.mark_mass, Masks.mark_mass,
+    Masks.Priority.target_eq n (by linarith), sample]
+  simpa [Masks.uniform, one_div] using Masks.Priority.eighth_seventh
+
+/-- The priority rule alone cannot strictly improve at the crossing.
+This direction requires no external table check. -/
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
+    (u : U → Bool) (v : V → Bool) (n : Noise) (atRoot : n.p = Masks.Priority.star.p) :
+    ¬ Masks.Priority.Wins n μ ν u v := by
+  intro win
+  exact (not_lt.mpr atRoot.le) ((Masks.Priority.wins_iff_above n).mp
+    ⟨U,V,inferInstance,inferInstance,μ,ν,u,v,win⟩)
+
+/-- The upper endpoint of the rational bracket already permits strict improvement. -/
+example (n : Noise) (above : 0.15895568287412 ≤ n.p) : Masks.Helps n := by
+  apply Masks.helps_of_above
+  exact Masks.Priority.star.noise.2.trans_le (by norm_num [Masks.Priority.pHi] at *; linarith)
+
+/-- Optimizing over the mask laws still leaves a strict gap above the
+general harmonic lower bound. The strict upper bound uses the priority rule. -/
+example (n : Noise) (above : Masks.Priority.star.p < n.p) :
+    Masks.harmonicBound n < Masks.optimum n ∧ Masks.optimum n < n.target :=
+  ⟨(Masks.optimum_bounds n).1, (Masks.helps_iff_optimum_lt n).mp (Masks.helps_of_above n above)⟩
+
+/-- The full converse between the old low-noise theorem and the crossing
+still takes the separately checked four-report bound as an explicit input. -/
+example (tables : Masks.FourReportBound) (n : Noise) (below : n.p ≤ 0.15895568287411) :
+    ¬ Masks.Helps n := by
+  rw [Masks.sharp_iff.mp tables n]
+  exact not_lt.mpr (le_trans (by norm_num [Masks.Priority.pLo] at *; linarith)
+    Masks.Priority.star.noise.1.le)
+
+open Masks.Priority
+
+/-- The same information comparison locates the crossing on the full
+noise interval, without specifying a decimal search box. -/
+example : ∃! n : Noise, balancedInfo n (Real.binEntropy n.p / 2) =
+    Real.log 2 - Real.binEntropy n.p := by
+  simpa only [pinning_eq,sub_eq_zero] using unique_crossing
+
+/-- At p = 0.16 the pin is a strict improvement realized with binary masks.
+No table enumeration is needed for this assertion. -/
+example (n : Noise) (sample : n.p = 0.16) :
+    Pinned n (pinScore n) ∧ Masks.optimum n ≤ pinScore n ∧ pinScore n < n.target := by
+  have high : star.p < n.p := star.noise.2.trans_le (by rw [sample]; norm_num [pHi])
+  have root := pinScore_pinned n high.le
+  exact ⟨root,root.upper,root.improves high⟩
+
+/-- A test for optimality within the priority family. It only uses the
+three pairwise mutual informations of the candidate, with no fitted biases. -/
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
+    (u : U → Bool) (v : V → Bool) (n : Noise) (high : star.p ≤ n.p) :
+    let ρ := Masks.law n μ ν
+    let s := Masks.priority u v
+    worst ρ Masks.obs (raw Masks.obs s) = pinScore n ↔
+      ∀ i, ρ.H s - ρ.given s (Masks.obs i) = info ρ Masks.obs :=
+  (pinScore_pinned n high).optimal_iff_info μ ν u v
+
+/-- For the unrestricted value the two finite checks are explicit hypotheses.
+The first covers the low side and the second follows the moving pin. -/
+example (low : Masks.FourReportBound)
+    (high : ∀ n : Noise, star.p < n.p → n.p ≤ 1/5 →
+      Masks.PinnedTableBound n (pinScore n)) (n : Noise) (hi : n.p ≤ 1/5) :
+    Masks.optimum n = pinScore n :=
+  (Masks.pinScore_sharp_iff (stop := 1/5) (by linarith [star.hp.2])).mpr ⟨low,high⟩ n hi
+
+end CondensationExamples.PrivateMasks
+
+namespace CondensationExamples.Symmetry
+open Rati.Condensation.NoisyParity SymmetricBit
+
+/-- Priority uses a private mask as a tie breaker. It preserves the two
+requested symmetries and has cost strictly between AND and a fair tie. -/
+example (n : Noise) :
+    Real.binEntropy n.p / 2 < (policy true).side n ∧
+    (policy true).side n < (policy false).side n := by
+  simpa only [policy_side, ↓reduceIte, Bool.false_eq_true] using
+    And.intro (strict_premium n) (strict_saving n)
+
+example (k : SymmetricBit) (a : Bool) : k.lose a a = 1/2 := k.diagonal a
+
+end CondensationExamples.Symmetry
+
+namespace CondensationExamples.Phase
+open Rati.Condensation.Phase
+
+/-- A rule with intermediate risk can be optimal for an open interval
+of prices even though each extreme price picks a different rule. -/
+example : ∃ p, (Point.mk 2 1).cost p < (Point.mk 1 2).cost p ∧
+    (Point.mk 2 1).cost p < (Point.mk 4 0).cost p := by
+  apply (middle_iff (a := ⟨1, 2⟩) (b := ⟨2, 1⟩) (c := ⟨4, 0⟩) (by norm_num) (by norm_num)).mpr
+  norm_num [switch]
+
+end CondensationExamples.Phase
+
+namespace CondensationExamples.Scale
+open Rati.Condensation.Scale
+
+/-- After pairing bits the parent can distinguish zero, one or two flips. -/
+example (p : ℝ) : Counts.merge ⟨1-p, p⟩ ⟨1-p, p⟩ =
+    ⟨(1-p)^2, 2*p*(1-p)⟩ := by
+  unfold Counts.merge
+  congr 1 <;> ring
+
+end CondensationExamples.Scale
+
+namespace CondensationExamples.Critical
+open Rati.Condensation.Critical
+
+example (θ : ℝ) : thin 2 (poisson θ) = poisson θ :=
+  poisson_fixed 2 (by norm_num) θ
+
+example (x : Scale.Counts) (pos : 0 < x.zero) (lt : x.zero < 1) :
+    x.merge x ≠ x := by
+  intro h
+  exact (raw_fixed x h).1.elim pos.ne' lt.ne
+
+end CondensationExamples.Critical
+
+namespace CondensationExamples.Continuum
+open Rati.Condensation.Continuum
+
+example (S : Finset (Fin 6) → Prop) (h : ClosedSplits S) : S Finset.univ := by
+  rw [split_iff_even h]
+  decide
+
+example (θ : ℝ) : state (θ/4) ^ 4 = state θ := block_fixed θ (b := 4) (by decide)
+
+end CondensationExamples.Continuum
+
+namespace CondensationExamples.Dense
+open Rati.Condensation.Overlap Rati.Condensation.Dense Rati.Learning
+
+/-- Every compatible pair in a triangle-free graph can be marked. -/
+example {V : Type} [Fintype V] (q : ProbDist V ℝ) (edge : V → V → ℝ)
+    (sym : ∀ x y, edge x y = edge y x)
+    (h : ∀ x y, edge x y ∈ Set.Icc (0 : ℝ) 1)
+    (free : markedTriangles q edge edge = 0) : density q edge ≤ 1 / 2 := by
+  have le := marked_bound q edge edge sym (fun x y => (h x y).1)
+    (fun _ _ => le_rfl) (fun x y => (h x y).2)
+  linarith
+
+end CondensationExamples.Dense
+
+namespace CondensationExamples.Coverage
+open Rati.Condensation.Coverage
+
+/-- A six-clique-free compatibility test cannot reach the list threshold. -/
+example {V : Type} [Fintype V] (H : V → V → ℝ) (w : V → ℝ)
+    (sym : ∀ x y, H x y = H y x) (range : ∀ x y, H x y ∈ Set.Icc (0 : ℝ) 1)
+    (pos : ∀ x, 0 ≤ w x) (mass : ∑ x, w x = 1)
+    (free : cliques H 6 w = 0) : cliques H 2 w < 815 / 1000 := by
+  by_contra! dense
+  have lower := six_cliques H sym (fun x y => (range x y).1)
+    (fun x y => (range x y).2) w pos mass dense
+  linarith
+
+end CondensationExamples.Coverage
+
+namespace CondensationExamples.Reuse
+open Rati.Condensation.Reuse Real
+
+/-- Give the core priority. The width is 1/2 and the mean number
+of competing core pairs is 1/8. -/
+example (r : ℝ) (hr : 5576 / 10000 ≤ r)
+    (empty : exp (-1 / 8) ≤ 8825 / 10000) :
+    118 / 10000 < r ^ 6 * (8 * (1 - exp (-1 / 8))) ^ 15 :=
+  (core_six hr (by linarith : (94 : ℝ) / 100 ≤ 8 * (1 - exp (-1 / 8)))).2
+
+end CondensationExamples.Reuse
+
+namespace CondensationExamples.Inverse
+open Rati.Condensation.Inverse
+
+/-- A large rival response must be visible when replacing a single part. -/
+example {f v fresh hit mixed : ℝ} (hv : 0 < v) (base : f - 1 / 63 ≤ fresh)
+    (multi : v * hit ≤ 2 * (v - f)) (curve : 255 / 100 * v ≤ (2 + v) * f) :
+    265 / 1000 < mixed - hit ∨ 265 / 1000 < fresh - mixed :=
+  one_part (inverse_response hv base multi curve le_rfl)
+
+example (v t : ℝ) : gaussianRay v (t / √(4 : ℝ)) ^ 4 = gaussianRay v t :=
+  pool_fixed v t (m := 4) (by decide)
+
+end CondensationExamples.Inverse
+
+namespace CondensationExamples.Recursion
+open Rati.Condensation.Recursion
+
+/-- The same list gives a predictor at every index, even after a
+small loss of rival volume. -/
+example {p u v m x y : ℝ} (hp : 0 < p) (small : p ≤ 1 / 2000)
+    (cap : u - v ≤ p)
+    (rich : 0 < u - 1.38 * (1 - Real.exp (-m)))
+    (best : v - 1.38 * (1 - Real.exp (-(m - p))) ≤ u - 1.38 * (1 - Real.exp (-m)))
+    (cond : (u - v) / p ≤ x) (fresh : y ≤ 1 - v + 1 / 1000) :
+    0.37 < x - y := by
+  have h := deletion (by norm_num : (0 : ℝ) ≤ 1.38) hp cap rich best
+  linarith only [filter_response h cond fresh, small]
+
+end CondensationExamples.Recursion
+
+namespace CondensationExamples.Latent
+open Rati.Condensation.Latent
+
+/-- A menu that covers every split at this information cost cannot
+explain a competitive law under the marked triangle estimate. -/
+example {easy info τ θ cost : ℝ} (nonneg : 0 ≤ easy) (small : info < 0.219)
+    (marked : easy * Real.log 2 ≤ info + 2 * τ + 1 / 1000)
+    (tiny : τ ≤ 0.0001) (ln : 0.693 ≤ Real.log 2) (hθ : 0 < θ)
+    (charge : (1 - easy) * (0.04 * θ) ≤ cost) (low : cost ≤ 0.0272 * θ) : False :=
+  (not_lt_of_ge low) (latent_floor nonneg small marked tiny ln hθ charge
+    (by norm_num : (0.516 : ℝ) < 1)).2.1
+
+end CondensationExamples.Latent
+
+namespace CondensationExamples.Reconstruction
+open Rati.Condensation.Reconstruction
+
+/-- A nontrivial kernel vector supplies a second assignment. -/
+example {ι : Type} [Fintype ι] (m : ι → ι → Bit) (x z : ι → Bit)
+    (ker : system m z = 0) (nz : z ≠ 0) :
+    ∃ y, system m y = system m x ∧ y ≠ x := by
+  by_contra! no
+  exact nz ((unique_iff m x).mp no z ker)
+
+/-- Fewer than 45% of the retained trials admit local agreement. -/
+example {u loss roots spatial other : ℝ}
+    (rank : 0.419 ≤ u) (small : loss ≤ 0.004)
+    (mass : 0.25 + 0.75 * u - loss ≤ roots)
+    (gate : spatial ≤ 0.25) (hard : other ≤ 0.001) :
+    spatial + other < 0.45 * roots :=
+  (reconstruction_gap rank small mass gate hard).2
+
+end CondensationExamples.Reconstruction
+
+namespace CondensationExamples.Multiplicity
+open Rati.Condensation.Multiplicity
+
+/-- A third decomposition must contribute more than 2.5 times the
+ordered pair count if the collision surplus beats the 4.45 benchmark. -/
+example {pairs waste triples : ℝ} (pos : 0 ≤ waste)
+    (surplus : 4.45 * waste < pairs)
+    (bound : 7 * pairs - 20 * waste ≤ triples) :
+    2.5 * pairs < triples := by linarith
+
+/-- Lists of size at most four cannot support the required integral,
+even if the local filter drops one percent of the records. -/
+example {pairs waste p : ℝ} (pmax : p ≤ 0.01)
+    (gap : 4 * (0.21639 - (0.6932 - 0.5) - 0.0024) - 4 * p ≤ pairs - 4 * waste)
+    (cap : pairs ≤ 4 * waste) : False := by
+  have h := five_floor (large := 0) gap (by linarith)
+  linarith
+
+end CondensationExamples.Multiplicity

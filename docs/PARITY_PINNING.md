@@ -1,0 +1,191 @@
+# Pinning the noisy-parity minimum
+
+At the best priority rule, the message $S$ and the two reports $X,Y$ have **equal pairwise mutual information**.
+
+$$\boxed{I(S;X)=I(S;Y)=I(X;Y).}$$
+
+This criterion is necessary and sufficient for priority optimality from the [first useful noise level](PARITY_THRESHOLD.md) $p_\star\approx0.158955682874116$ up to $1/2$ (excluded). It determines the two mark probabilities uniquely for a fixed priority order. At the crossing the same score is available from AND.
+
+**How far does this solve the unrestricted problem?** For $0<p\le1/5$ the formula below gives the minimum over all finite independent mask laws, all shared and private variables and all finite extensions. This conclusion combines Lean with a separate interval proof. For $1/5<p<1/2$ it gives an attainable upper bound and the **exact** minimum within the priority family. The unrestricted equality there remains open. The endpoint $1/5$ is where the check stops. It has no known significance as a transition.
+
+## One inverse, used twice
+
+As in [Independent private masks](PARITY_MASKS.md), $X$ sees a fair bit and $Y$ sees its copy flipped with probability $p$. Each also sees its own independent private mask. Announce the first reader with a marked mask and a positive bit, or **neither** if neither qualifies. Keep the private reports intact.
+
+Write $h$ for binary entropy in nats, $H_3$ for three-outcome entropy and $d=1-p$. Give each singleton a budget $0\le t\le h(p)/2$. Starting at $a=0$, apply the same function twice.
+
+$$
+\begin{aligned}
+g_{p,t}(a)&=\max\{x\in[0,1]\mid h(px)+(1-a)h(dx)\le 2t\},\\
+q&=g_{p,t}(0),\qquad r=g_{p,t}(q),\\
+\pi_p(t)&=\left(\frac q2,\ \frac{(1-dq)r}{2},\ 1-\frac q2-\frac{(1-dq)r}{2}\right).
+\end{aligned}
+$$
+
+Here $q$ and $r$ are the two mark probabilities. The three masses of $\pi_p(t)$ correspond to left, right and neither. The common information each reader has about the message is $F_p(t)=H_3(\pi_p(t))-t$. A single formula covers both sides of the threshold.
+
+$$\boxed{V(p)=\max\{0\le t\le h(p)/2\mid F_p(t)\le \log 2-h(p)\}.}$$
+
+* When the whole interval is affordable, use AND. The value is $h(p)/2$.
+* Otherwise use the priority rule at the unique solution of $F_p(t)=\log 2-h(p)$.
+* The changeover is the **unique** solution on $0<p<1/2$ of
+  $$H_3\big(\pi_p(h(p)/2)\big)+h(p)/2=\log 2.$$
+  In bits the right side is one. The definition requires no numerical bracket.
+
+[ParityPinning](../Rati/Condensation/ParityPinning.lean) proves the global sign test and uniqueness in `pinning_sign` and `unique_crossing`. The proof uses the certified crossing from [ParityIntersection](../Rati/Condensation/ParityIntersection.lean). Theorems `le_pinScore_iff` and `pinScore_minimum` justify bisection and the formula for the best choice between parity-only messages and all priority rules.
+
+## What the marks buy
+
+At $p=0.16$, marking one in eight and one in seven already beats the old score. Optimizing the marks lowers the worst cost from $0.218306092$ to $0.217820093$ nats. The second mark must be more likely because a simultaneous win goes to the first reader.
+
+| Flip probability | First mark $q$ | Second mark $r$ | $V(p)$ in nats |
+|---:|---:|---:|---:|
+| 0.160 | 0.125689707558 | 0.145716865650 | 0.217820093323 |
+| 0.170 | 0.115945091070 | 0.132333823281 | 0.206820209489 |
+| 0.175 | 0.111265406562 | 0.126080484933 | 0.201321874455 |
+| 0.180 | 0.106713485746 | 0.120098740337 | 0.195834687927 |
+| 0.200 | 0.089761715893 | 0.098622283680 | 0.174126776670 |
+
+Independent biased binary masks suffice. To use the same law on both sides, draw independently with masses $(q,r-q,1-r)$, marking the first atom on the left and the first two on the right. The inequalities $0<q<r<1$ hold whenever the pin exists. Only the mark probabilities are unique. Many choices of mask law and marked events give those probabilities.
+
+## Why a scalar equation works
+
+For a shared message $S$ write $A=H(S\mid X)$, $B=H(S\mid Y)$ and $I=I(X;Y)=\log 2-h(p)$. The [two-reader objective](../Rati/Condensation/TwoReader.lean) is $\max(A,B,J)$ with $J=I+A+B-H(S)$. In particular,
+
+$$
+J-A=I-I(S;Y),\qquad J-B=I-I(S;X).
+$$
+
+Thus matching all three costs is exactly the pairwise information equality. The work is to show that an optimum really matches them.
+
+**Spend both singleton budgets.** For a priority message with trial marks $x,y$, its [singleton costs](../Rati/Condensation/ParityPriority.lean) are
+
+$$
+2B=h(px)+h(dx),\qquad 2A=h(py)+(1-x)h(dy).
+$$
+
+For $a<1$, the function $h(px)+(1-a)h(dx)$ is strictly concave, starts at zero and ends at $(2-a)h(p)>2t$. Hence it crosses $2t$ exactly once and the affordable set is an initial interval. This argument works even if the function turns down near one. The constraint $B\le t$ forces $x\le q$. Increasing $x$ to $q$ only reduces $A$, so $A\le t$ also forces $y\le r$. The top corner $(q,r)$ is feasible and has $A=B=t$.
+
+**Only silence contributes to the joint cost.** For a deterministic label, $J=I(X;Y\mid S)$. A left announcement fixes the left bit and a right announcement fixes the right bit. In either event the reports are independent. Under silence the joint bit masses before normalizing are
+
+$$
+\frac12
+\begin{pmatrix}
+d & p(1-y)\\
+p(1-x) & d(1-x)(1-y)
+\end{pmatrix}.
+$$
+
+Within each bit, the surviving mask choice adds no information about the other report. Transposing this table shows that $J$ is symmetric in the two marks even though the rule has an order.
+
+Increasing a mark scales down a row or column. To see why that helps, give a row of masses $(a,b)$ the entropy $(a+b)h(a/(a+b))$. The contribution to $J$ is the entropy of the sum of the rows minus the sum of their entropies. Adding a positive multiple of the second row strictly increases this difference while the rows have different proportions. This follows by strict concavity of $h$ applied to the old sum and the added row. The determinant is positive for both marks below one. A mark of probability one makes $J=0$. [ParitySilence](../Rati/Condensation/ParitySilence.lean) proves this calculation, strict decrease and separate concavity.
+
+**Balance the last cost.** At budget $t$, the least possible $J$ among priority rules satisfying both singleton constraints is therefore
+
+$$R_p(t)=J(q,r)=I+t-F_p(t).$$
+
+Both marks increase strictly and continuously with $t$. Hence $R_p$ decreases strictly from $I$, and $F_p$ increases by **more** than the increase in $t$. All three costs fit a trial budget exactly when $F_p(t)\ge I$. If the curves meet, the least feasible budget is the unique $t$ with $R_p(t)=t$. Any smaller mark in the feasible rectangle would increase $J$, so the minimizing mark pair is unique. If the curves fail to meet, every priority rule is strictly more expensive than AND. [ParityBudget](../Rati/Condensation/ParityBudget.lean) and [ParityBalance](../Rati/Condensation/ParityBalance.lean) prove these statements.
+
+Two useful error checks follow for a pin of value $t$.
+
+* A trial budget $u\in[0,h(p)/2]$ satisfies $|u-t|\le |F_p(u)-I|$.
+* For **any** trial marks, $\min(A,B,J)\le t\le\max(A,B,J)$. Indeed, if both singletons exceed $t$, the first mark is at least $q$ and the second at least $r$. Then $J\le t$. This brackets the optimum even when the trial marks are approximate. In particular, equal pairwise informations force $A=B=J$ and the bracket collapses to a point. [`Pinned.optimal_iff_info`](../Rati/Condensation/ParityPinning.lean) proves the equivalence for arbitrary finite priority masks.
+
+## Why the threshold is unique
+
+Let $T=h(p)/2$ and $G(p)=H_3(\pi_p(T))+T-\log 2=T-R_p(T)$. The key to comparing two noise levels is to **keep the message law fixed**. [ParityTransport](../Rati/Condensation/ParityTransport.lean) checks the following argument without differentiating the inverse marks.
+
+Fix a first mark $a$ and a second announcement of mass $m/2$. As the noise changes, use
+
+$$b=1-(1-p)a,\qquad y=m/b.$$
+
+Increasing $p$ decreases the required second mark $y$ or leaves it unchanged. The singleton cost $A$ satisfies
+
+$$
+\frac{d}{dp}(2A)
+=\frac{(1-a)y}{b}\left[D(py)-D((1-p)y)\right],
+\qquad D(x)=\log\frac{1-x}{x}.
+$$
+
+The bracket is at most $2D(p)$, since $p(1-py)\le(1-p)(1-(1-p)y)$. For $0<y\le1/2$ the prefactor is at most $1/2$. Thus $A-T$ cannot increase. Setting $a=0$ gives the same conclusion for $B-T$ at a fixed first mark.
+
+The required bounds on the marks also follow. At $p=1/2$ a first mark of $1/4$ costs $h(1/8)>(\log 2)/2$. By the preceding comparison it is too expensive at every smaller noise as well. With $q\le1/4$, a second mark of $1/2$ costs at least $T$ since $h(p/2)\ge h(p)/2$ and $h((1-p)/2)\ge h(1/4)>2(\log 2)/3$.
+
+Start with the balanced pair at $p$ and carry its announcements to $p'>p$. Both singleton costs fit the new budget. With $H(S)$ unchanged, the new joint cost is at most $\log 2-H(S)$, exactly the old joint cost. Rebalancing can only reduce it. Consequently,
+
+$$
+\boxed{G(p')-G(p)\ \ge\ \frac{h(p')-h(p)}2\ >0.}
+$$
+
+The [previously certified root](PARITY_THRESHOLD.md#the-priority-threshold-in-lean) is therefore the only one. In particular $|h(p)-h(p_\star)|\le 2|G(p)|$. This gives a check on threshold error independent of the score error bound above.
+
+## The unrestricted converse through one fifth
+
+[ParityPinnedMinimum](../Rati/Condensation/ParityPinnedMinimum.lean) proves `optimum_le_pinScore` for **all** $0<p<1/2$. Its theorem `pinScore_sharp_iff` shows that unrestricted equality through any endpoint $b\ge p_\star$ is equivalent to two claims.
+
+1. `FourReportBound` on $[0.11,p_\star]$, the [original threshold check](PARITY_THRESHOLD.md#checking-all-tables-in-the-remaining-interval).
+2. `PinnedTableBound` at $t=V(p)$ for $p_\star<p\le b$. For every table of at most four reports on each side with at most sixteen labels, if one label has positive mass and surprise below $2t$, its worst cost is at least $t$.
+
+The second claim uses the same [four-report reduction](PARITY_THRESHOLD.md#why-four-reports-per-reader-suffice). For a cheaper table the two singleton costs sum to less than $2t\le h(p)$. [The concentration lemma](../Rati/Condensation/ParityConcentration.lean) now works at **every** budget up to $h(p)$ and gives the required frequent label. The separate program [parity_threshold.cpp](../examples/parity_threshold.cpp) checks the second claim through $b=1/5$ with `--pinning`. Both checks include the exact crossing.
+
+### Following the value between noise endpoints
+
+Consider a noise interval $[p_0,p_1]$ and abbreviate $t=V(p)$. Use affine functions $U\ge t$ and $W\le I-t$. In the [same search over labelings and weight triangles](PARITY_THRESHOLD.md#complete-coverage), use four margins
+
+$$A-U,\quad B-U,\quad W+A+B-H(S),\quad m-0.356,$$
+
+where $m$ is the mass outside the frequent label. The checks $2U<-\log(1-0.356)$ and $W>0$ justify the mass cap and exclude a constant message. One nonzero vector of nonnegative prices with nonnegative weighted margin suffices. The functions are separately concave in noise and each set of weights. [ParityInterpolation](../Rati/Condensation/ParityInterpolation.lean) proves the generic interpolation and exclusion steps `interpolate_adjusted` and `exclude_adjusted`. The partial label estimates in [ParityCells](../Rati/Condensation/ParityCells.lean) are unchanged.
+
+To construct $U,W$, parametrize $p=p_0+u(p_1-p_0)$ with $u\in[0,1]$. Two polynomials propose trial marks. Their accuracy is immaterial to correctness. Interval arithmetic and the trial-pair bound give $t_-\le t\le t_+$ on **each entire cell** of a uniform subdivision into $2^{14}$ parts. Join endpoint upper bounds on $t$ by a line and raise it by the largest positive deficit against $t_+$ on any cell. Similarly lower the line for $I-t$ using $I-t_+$. This proves both affine comparisons throughout the interval.
+
+The same cells certify that the optimal pair lies in a fixed rectangle $Q\times R$. At the lower corner both singleton costs are less than $t_-$ and at the upper corner both exceed $t_+$. The inverse comparisons in `Pinned.enclose` give the inclusion.
+
+### Handling an exact tie at every noise level
+
+Use the same [priority core, spare reports and copy tests](PARITY_THRESHOLD.md#the-neighborhood-of-equality). For a nonideal assignment of the spares at their extreme shares, check every combination of the two prices at the outer corners of the bias rectangle and the two noise endpoints. The affine comparisons above suffice there.
+
+The **ideal core** has a moving tie. At fixed $p$ use the true score $t$ and write
+
+$$M=J-t+\alpha(A-t)+\beta(B-t).$$
+
+At the optimal pair $(q_t,r_t)$ all three terms vanish exactly. For trial marks $q,r$, take the lower of the two prices for $\beta$ if $q\le q_t$, the higher otherwise. Choose $\alpha$ from $r\le r_t$ in the same way. The combined margin is separately concave. To show that it increases going away from the pin, it suffices to verify a nonpositive derivative on the lower outer edge or a nonnegative derivative on the upper outer edge, as appropriate. Do this first for the $q$ coordinate, then for $r$.
+
+With $s=q/2$, $v=(1-dq)r/2$, $z=1-s-v$ and $D(x)=\log((1-x)/x)$, the two derivatives are
+
+$$
+\begin{aligned}
+2M_q&=(1+\beta)[pD(pq)+dD(dq)]-(1+\alpha)h(dr)
+       -\log(z/s)+dr\log(z/v),\\
+2M_r&=(1+\alpha)[pD(pr)+(1-q)dD(dr)]-(1-dq)\log(z/v).
+\end{aligned}
+$$
+
+[ParityPinningPrices](../Rati/Condensation/ParityPinningPrices.lean) proves both identities, separate concavity and the implication from the signs to $M\ge0$. The checker verifies strict signs over $128\times128$ interval cells of noise and the other mark on each edge. Hence at any fixed noise and biases a single price pair works for the ideal core and **every** extreme choice of spare shares. Interpolate the two shares with that pair held fixed.
+
+The following counts are for the default $2^{-50}$ interval arithmetic. Each row starts at the preceding endpoint, with the first starting at $p_\star$. The last column counts regions handled by the priority-core argument.
+
+| Through $p$ | $Q$ | $R$ | Prices | Regions | Local |
+|---:|---|---|---|---:|---:|
+| 0.165 | [0.116, 0.131] | [0.135, 0.151] | 0.117, 0.142 | 6,900,115 | 461,285 |
+| 0.170 | [0.112, 0.125] | [0.128, 0.143] | 0.110, 0.131 | 4,674,377 | 368,792 |
+| 0.175 | [0.107, 0.120] | [0.122, 0.137] | 0.103, 0.122 | 4,090,760 | 232,084 |
+| 0.180 | [0.103, 0.115] | [0.116, 0.130] | 0.097, 0.114 | 5,488,204 | 370,737 |
+| 0.185 | [0.099, 0.110] | [0.111, 0.124] | 0.091, 0.107 | 4,823,177 | 359,266 |
+| 0.190 | [0.094, 0.106] | [0.105, 0.118] | 0.085, 0.100 | 5,086,518 | 388,994 |
+| 0.195 | [0.090, 0.101] | [0.100, 0.112] | 0.080, 0.094 | 5,334,857 | 343,467 |
+| 0.200 | [0.086, 0.097] | [0.095, 0.107] | 0.075, 0.088 | 6,066,570 | 426,220 |
+
+### Reproduction
+
+The [Lean example](../examples/Condensation.lean) uses the two table bounds as explicit inputs for the unrestricted formula. No program output is imported as a Lean theorem. The traversal, coverage, interval arithmetic and numerical sign tests remain external. The [Python example](../examples/parity_pinning.py) checks the displayed scores and biases separately. It bisects in floating point and verifies rounded digits with rational bounds from the full probability tables.
+
+```sh
+lake build Rati.Condensation.ParityPinnedMinimum Rati.Condensation.ParityPinningPrices \
+  examples/Condensation.lean
+python3 -B examples/parity_pinning.py
+g++ -std=c++20 -O3 -fopenmp examples/parity_threshold.cpp -o /tmp/parity_threshold
+OMP_NUM_THREADS=8 /tmp/parity_threshold
+OMP_NUM_THREADS=8 /tmp/parity_threshold --pinning
+```
+
+Run both modes for the combined conclusion. The checker requires signed 128-bit integers. OpenMP is optional. Each successful run ends with `All regions certified.` The count of regions visited can depend on precision. No claim is made about all possible unrestricted ties.

@@ -60,6 +60,7 @@ import Rati.Counterfactual.LayoutMemory
 import Rati.Counterfactual.TraceMemory
 import Rati.Counterfactual.Decision
 import Rati.Physics
+import Rati.Condensation
 import Rati.Learning
 import Rati.Irrationality
 import Rati.Bridge.ProgramChoice
