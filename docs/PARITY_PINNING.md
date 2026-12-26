@@ -8,6 +8,8 @@ This criterion is necessary and sufficient for priority optimality from the [fir
 
 **The formula gives the unrestricted minimum for every $0<p<1/2$.** This is a computer-assisted result over all finite independent mask laws, all decodable private and shared records and all finite extensions. Lean proves the upper bound everywhere and the converse for $p\le0.11$ and [for $p\ge0.30$](PARITY_EXACT_FLAGS.md). The [remaining open interval in the Lean proof](#the-unrestricted-converse) is covered by a separate integer interval checker. Neither endpoint is a change of optimizer. The same three runs with strict separation also [classify every optimizer](PARITY_EQUALITY.md), including both types at the crossing.
 
+The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\star)\approx0.218967049483$ nats. Both marks decrease continuously to zero on the priority branch. Each mark can therefore be inverted to find exactly when a fixed mask can supply it.
+
 Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Even two identically distributed binary masks achieve the same expansion.
 
 ## One inverse, used twice
@@ -187,7 +189,7 @@ Consider a noise interval $[p_0,p_1]$ and abbreviate $t=V(p)$. Use affine functi
 
 $$A-U,\quad B-U,\quad W+A+B-H(S),\quad m-0.356,$$
 
-where $m$ is the mass outside the frequent label. The checks $2U<-\log(1-0.356)$ and $W>0$ justify the mass cap and exclude a constant message. One nonzero vector of nonnegative prices with nonnegative weighted margin suffices for the value. A strictly positive margin also excludes a tie. The functions are separately concave in noise and each set of weights. [ParityInterpolation](../Rati/Condensation/ParityInterpolation.lean) proves the generic interpolation and exclusion steps `interpolate_adjusted` and `exclude_adjusted`. The partial label estimates in [ParityCells](../Rati/Condensation/ParityCells.lean) are unchanged.
+where $m$ is the mass outside the frequent label. The checks $2U<-\log(1-0.356)$ and $W>0$ justify the mass cap and exclude a constant message. The [global peak bound](../Rati/Condensation/ParityPeak.lean) `pinScore_cap` also gives the needed cap directly for $V$ on the entire range. One nonzero vector of nonnegative prices with nonnegative weighted margin suffices for the value. A strictly positive margin also excludes a tie. The functions are separately concave in noise and each set of weights. [ParityInterpolation](../Rati/Condensation/ParityInterpolation.lean) proves the generic interpolation and exclusion steps `interpolate_adjusted` and `exclude_adjusted`. The partial label estimates in [ParityCells](../Rati/Condensation/ParityCells.lean) are unchanged.
 
 To construct $U,W$, parametrize $p=p_0+u(p_1-p_0)$ with $u\in[0,1]$. Two polynomials propose trial marks. Their accuracy is immaterial to correctness. Interval arithmetic and the trial-pair bound give $t_-\le t\le t_+$ on **each entire cell** of a uniform subdivision into $2^{14}$ parts. Join endpoint upper bounds on $t$ by a line and raise it by the largest positive deficit against $t_+$ on any cell. Similarly lower the line for $I-t$ using $I-t_+$. This proves both affine comparisons throughout the interval.
 

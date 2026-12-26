@@ -25,6 +25,7 @@ import Rati.Condensation.ParityPinFormula
 import Rati.Condensation.ParityCommonMask
 import Rati.Condensation.ParityFlagCount
 import Rati.Condensation.ParityEquality
+import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParityPinningPrices
 import Rati.Condensation.ParityCells
 import Rati.Condensation.ParityInterpolation

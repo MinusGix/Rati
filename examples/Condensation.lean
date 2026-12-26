@@ -495,6 +495,39 @@ example (tables : Masks.MiddleFlags) {n : Noise}
   have solution := Masks.allSolutions_iff.mpr tables n
   exact ((solution.2 push dec).mp opt).1.balanced_iff_three push i
 
+/-- The same threshold is the unique peak. The upper bound needs no
+table check. Equality at the peak uses only the threshold test. -/
+example (n : Noise) :
+    Masks.optimum n ≤ Real.binEntropy star.p / 2 ∧
+      (Masks.FourReportBound → (Masks.optimum n = Real.binEntropy star.p / 2 ↔ n.p = star.p)) :=
+  ⟨(Masks.optimum_peak n).1,fun h => Masks.peak_of_four h n⟩
+
+/-- Each intermediate value of the scalar formula occurs exactly once
+on either side of the peak. -/
+example {t : ℝ} (h : t ∈ Set.Ioo 0 (Real.binEntropy star.p / 2)) :
+    (∃! n : Noise, n.p < star.p ∧ pinScore n = t) ∧
+      (∃! n : Noise, star.p < n.p ∧ pinScore n = t) :=
+  ⟨score_inverse_below h,score_inverse_above h⟩
+
+/-- Even choosing the other law after the noise is known leaves
+only finitely many exact matches near independence. -/
+example {U : Type} [Fintype U] (μ : Law U) :
+    {n : Noise | 3 / 10 ≤ n.p ∧ Masks.CanPartner n μ}.Finite :=
+  (Masks.high_finite_partners μ).1
+
+/-- One mask is uniform. The partner may have any finite law. -/
+example (tables : Masks.MiddleFlags) (U : Type) [Fintype U] [Nonempty U] :
+    (∃ n : Noise, star.p < n.p ∧ Masks.CanPartner n (Masks.uniform U)) ↔ 7 ≤ Fintype.card U :=
+  tables.uniform_partner U
+
+/-- A one-in-eight event plays the first role at a lower noise than
+the second. These are the only possibilities above the crossing. -/
+example (tables : Masks.MiddleFlags) :
+    ∃ n m : Noise, star.p < n.p ∧ n.p < m.p ∧
+      firstMark n (pinScore n) = 1 / 8 ∧ secondMark m (pinScore m) = 1 / 8 ∧
+      {i : Noise | star.p < i.p ∧ Masks.CanPartner i (Masks.uniform (Fin 8))} = {n,m} :=
+  tables.uniform_eight_hits
+
 /-- The high-noise equality needs no table certificate. Even with hidden
 randomness and arbitrary finite masks, the optimal priority rule is exact. -/
 example (n : Noise) (high : 3 / 10 ≤ n.p) :

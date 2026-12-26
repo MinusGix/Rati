@@ -8,9 +8,10 @@ import Rati.Condensation.ParityBudget
 # Keeping announcement probabilities fixed as the noise increases
 
 Increase p while keeping the first mark and the mass of the second
-announcement fixed. Each singleton cost increases by at most the
-increase in the AND budget. This gives a global comparison of the
-balanced message entropies without differentiating either inverse.
+announcement fixed. Each singleton cost increases by at most its
+original mark probability times the increase in flip entropy. This gives
+a global comparison of the balanced message entropies without
+differentiating either inverse.
 -/
 
 noncomputable section
@@ -26,13 +27,18 @@ def carried (a m p : ℝ) := m / (1 - (1-p)*a)
 private theorem room (ha : a ∈ Ico (0 : ℝ) 1) (hp : 0 < p) :
     0 < 1 - (1-p)*a := by linarith only [ha.2, mul_nonneg hp.le ha.1]
 
-private theorem carried_range (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u)
+theorem carried_bounds (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u)
     (up : u ≤ p) (hr : r ∈ Ioc (0 : ℝ) (1 / 2)) :
-    carried a ((1-(1-u)*a)*r) p ∈ Ioc (0 : ℝ) (1 / 2) := by
+    carried a ((1-(1-u)*a)*r) p ∈ Ioc (0 : ℝ) r := by
   have pos := room ha (hu.trans_le up)
-  refine ⟨div_pos (mul_pos (room ha hu) hr.1) pos, le_trans ?_ hr.2⟩
+  refine ⟨div_pos (mul_pos (room ha hu) hr.1) pos, ?_⟩
   exact (div_le_iff₀ pos).mpr (by
     linarith only [mul_le_mul_of_nonneg_right up (mul_nonneg ha.1 hr.1.le)])
+
+private theorem carried_range (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u)
+    (up : u ≤ p) (hr : r ∈ Ioc (0 : ℝ) (1 / 2)) :
+    carried a ((1-(1-u)*a)*r) p ∈ Ioc (0 : ℝ) (1 / 2) :=
+  Ioc_subset_Ioc_right hr.2 (carried_bounds ha hu up hr)
 
 private theorem log_bound (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) (hr : r ∈ Ioc (0 : ℝ) (1 / 2)) :
     (log (1-p*r)-log (p*r)) - (log (1-(1-p)*r)-log ((1-p)*r)) ≤
@@ -47,9 +53,14 @@ private theorem log_bound (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) (hr : r ∈ Ioc (0 
   rw [log_mul hp.1.ne' hr.1.ne', log_mul d.ne' hr.1.ne']
   linarith only [step]
 
+private theorem combine_slopes (a b y l r : ℝ) :
+    l * ((1 - a) * y / b) + (1 - a) * (r * (-y / b)) =
+      (1 - a) * y / b * (l - r) := by ring
+
 private theorem deriv_margin (ha : a ∈ Ico (0 : ℝ) 1) (hp : p ∈ Ioc (0 : ℝ) (1 / 2))
-    (small : carried a m p ∈ Ioc (0 : ℝ) (1 / 2)) :
-    ∃ k : ℝ, 0 ≤ k ∧ HasDerivAt (fun x => binEntropy x - 2 * left x a (carried a m x)) k p := by
+    (small : carried a m p ∈ Ioc (0 : ℝ) (1 / 2)) (cap : carried a m p ≤ r) :
+    ∃ k : ℝ, 0 ≤ k ∧
+      HasDerivAt (fun x => 2 * r * binEntropy x - 2 * left x a (carried a m x)) k p := by
   let y := carried a m p
   let b := 1-(1-p)*a
   have bp : 0 < b := room ha hp.1
@@ -82,31 +93,33 @@ private theorem deriv_margin (ha : a ∈ Ico (0 : ℝ) 1) (hp : p ∈ Ioc (0 : �
   let w := (1-a)*y/b
   let g := (log (1-p*y) - log (p*y)) - (log (1-(1-p)*y) - log ((1-p)*y))
   let l := log (1-p) - log p
-  refine ⟨l-w*g,?_,?_⟩
+  refine ⟨2 * r * l - w * g,?_,?_⟩
   · have nonneg : 0 ≤ l := sub_nonneg.mpr (log_le_log hp.1 (by linarith [hp.2]))
     have low : 0 ≤ w := div_nonneg (mul_nonneg (sub_pos.mpr ha.2).le yp.le) bp.le
-    have up : w ≤ 1 / 2 := le_trans ((div_le_iff₀ bp).mpr (show (1-a)*y ≤ y*b by
-      unfold b; linarith only [mul_nonneg (mul_nonneg hp.1.le ha.1) yp.le])) ys
+    have up : w ≤ r := le_trans ((div_le_iff₀ bp).mpr (show (1-a)*y ≤ y*b by
+      unfold b; linarith only [mul_nonneg (mul_nonneg hp.1.le ha.1) yp.le])) cap
     linarith only [mul_le_mul_of_nonneg_left (show g ≤ 2*l from log_bound hp small) low,
       mul_le_mul_of_nonneg_right up nonneg]
-  · have eq : (fun x => binEntropy x - 2 * left x a (carried a m x)) =
-        fun x => binEntropy x - (binEntropy (x * carried a m x) +
+  · have eq : (fun x => 2 * r * binEntropy x - 2 * left x a (carried a m x)) =
+        fun x => 2 * r * binEntropy x - (binEntropy (x * carried a m x) +
           (1-a) * binEntropy ((1-x) * carried a m x)) := by funext x; unfold left; ring
     rw [eq]
-    refine ((hasDerivAt_binEntropy hp.1.ne' (by linarith [hp.2])).sub h).congr_deriv ?_
-    unfold l w g
-    ring
+    have h' := (hasDerivAt_binEntropy hp.1.ne' (by linarith [hp.2])).const_mul (2 * r)
+    refine (h'.sub h).congr_deriv ?_
+    refine congrArg (2 * r * l - ·) ?_
+    exact combine_slopes a b y _ _
 
-/-- Holding the announcement mass fixed preserves affordability. -/
-theorem carried_le (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u) (hv : v ≤ 1 / 2) (up : u ≤ v)
+/-- When the announcement mass is held fixed, the cost of the change
+in noise is at most the original mark rate times the flip entropy change. -/
+theorem carried_growth (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u) (hv : v ≤ 1 / 2) (up : u ≤ v)
     (hr : r ∈ Ioc (0 : ℝ) (1 / 2)) :
-    left v a (carried a ((1-(1-u)*a)*r) v) - binEntropy v / 2 ≤
-      left u a r - binEntropy u / 2 := by
+    left v a (carried a ((1-(1-u)*a)*r) v) - left u a r ≤
+      r * (binEntropy v - binEntropy u) := by
   let m := (1-(1-u)*a)*r
-  let f := fun x => binEntropy x - 2 * left x a (carried a m x)
+  let f := fun x => 2 * r * binEntropy x - 2 * left x a (carried a m x)
   have step (x) (hx : x ∈ Icc u v) : 0 ≤ deriv f x ∧ DifferentiableAt ℝ f x := by
     obtain ⟨k,nonneg,h⟩ := deriv_margin ha ⟨hu.trans_le hx.1,hx.2.trans hv⟩
-      (carried_range ha hu hx.1 hr)
+      (carried_range ha hu hx.1 hr) (carried_bounds ha hu hx.1 hr).2
     exact ⟨nonneg.trans_eq h.deriv.symm,h.differentiableAt⟩
   have mono : MonotoneOn f (Icc u v) :=
     monotoneOn_of_deriv_nonneg (convex_Icc _ _)
@@ -118,6 +131,15 @@ theorem carried_le (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u) (hv : v ≤ 1 / 2) 
   unfold f at h
   rw [eq] at h
   linarith only [h]
+
+/-- Holding the announcement mass fixed preserves affordability. -/
+theorem carried_le (ha : a ∈ Ico (0 : ℝ) 1) (hu : 0 < u) (hv : v ≤ 1 / 2) (up : u ≤ v)
+    (hr : r ∈ Ioc (0 : ℝ) (1 / 2)) :
+    left v a (carried a ((1-(1-u)*a)*r) v) - binEntropy v / 2 ≤
+      left u a r - binEntropy u / 2 := by
+  have hv' : v ≤ 2⁻¹ := by simpa using hv
+  have inc := binEntropy_strictMonoOn.monotoneOn ⟨hu.le,up.trans hv'⟩ ⟨hu.le.trans up,hv'⟩ up
+  linarith only [carried_growth ha hu hv up hr,mul_le_mul_of_nonneg_right hr.2 (sub_nonneg.mpr inc)]
 
 variable (n : Noise) {t : ℝ}
 

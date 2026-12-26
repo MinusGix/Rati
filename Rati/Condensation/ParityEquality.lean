@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityOptimalMasks
+import Rati.Condensation.ParityPeak
 
 /-!
 # The exact remaining condition for the value and all optimizers
@@ -89,7 +90,7 @@ theorem allSolutions_iff : (∀ n : Noise, FullSolution n) ↔ MiddleFlags :=
 /-- A sufficient price test in the form used by the search.
 Only tables without a local flag representation need a strict
 certificate. The prices and affine bounds may depend on the table. -/
-theorem FlagsOnFour.of_prices (cap : 2 * pinScore n ≤ -log (1 - 0.356))
+theorem FlagsOnFour.of_prices
     (cover : ∀ {I J : Type} [Fintype I] [Fintype J] (x : Axis I) (y : Axis J)
       (s : I × J → Fin 16), Fintype.card I ≤ 4 → Fintype.card J ≤ 4 →
       ¬ LocalTable s → ¬ LocalTable (s ∘ Prod.swap) →
@@ -99,7 +100,7 @@ theorem FlagsOnFour.of_prices (cap : 2 * pinScore n ≤ -log (1 - 0.356))
   rintro I J _ _ x y s a b cheap ⟨z,pos,le⟩
   by_contra! nonlocal
   have lower := (log_le_log_iff (by norm_num : (0 : ℝ) < 1 - 0.356) pos).mp
-    (by linarith only [cap,le])
+    (by linarith only [pinScore_cap n,le])
   have rare : 1 - (Axis.table n x y).mass s z ≤ 0.356 := by linarith
   obtain ⟨w,u,v,hu,hv,ok⟩ := cover x y s a b nonlocal.1 nonlocal.2 z rare
   exact (w.exclude_tie n x y s z hu hv rare ok).not_ge cheap

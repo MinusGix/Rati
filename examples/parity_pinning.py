@@ -1,8 +1,8 @@
 """Evaluate the scalar formula from docs/PARITY_PINNING.md.
 
 Run python3 -B examples/parity_pinning.py. Floating point bisection proposes
-marks. Rational logarithm bounds on the full tables verify the printed
-digits for the priority minimum. The unrestricted check is separate.
+marks and inverse rates. Rational logarithm bounds on the full tables verify
+the printed digits for the priority rule. The unrestricted check is separate.
 """
 
 from fractions import Fraction as Q
@@ -53,7 +53,8 @@ def label(x, y):
     return "neither"
 
 
-def checked_row(p):
+def bounds(p):
+    """Enclose the exact pin and both marks at a rational noise."""
     if not P[1] <= p < Q(1, 2):
         raise ValueError("The sample needs a pin above the certified crossing")
     t = pin_score(float(p))
@@ -69,17 +70,41 @@ def checked_row(p):
     if hi >= min(noise.lo/2, (L-noise).lo):
         raise ArithmeticError("No strict improvement verified")
 
-    # Verify rounding of the optimum and both exact inverse marks.
-    t0, q0, r0 = (Q(f"{z:.12f}") for z in (t, x, y))
-    d = Q(1, 2 * 10**12)
     radius = Q(1, 10**15)
-    if max(abs(q-q0), abs(r-r0)) + radius >= d:
-        raise ArithmeticError("Mark interval straddles a rounding boundary")
     a, b, _ = costs(p, q-radius, r-radius)
     c, e, _ = costs(p, q+radius, r+radius)
-    if not max(t0-d, a.hi, b.hi) < lo <= hi < min(t0+d, c.lo, e.lo):
-        raise ArithmeticError("Inconclusive rounding bounds")
-    print(f"{float(p):.3f}  {x:.12f}  {y:.12f}  {t:.12f}")
+    if not max(a.hi, b.hi) < lo <= hi < min(c.lo, e.lo):
+        raise ArithmeticError("Inconclusive inverse bounds")
+    return (lo, hi), (q-radius, q+radius), (r-radius, r+radius)
+
+
+def rounded(interval, digits=12):
+    lo, hi = interval
+    s = f"{float((lo+hi)/2):.{digits}f}"
+    mid, d = Q(s), Q(1, 2 * 10**digits)
+    if not mid-d < lo <= hi < mid+d:
+        raise ArithmeticError("Interval straddles a rounding boundary")
+    return s
+
+
+def checked_row(p):
+    t, q, r = bounds(p)
+    print(f"{float(p):.3f}  {rounded(q)}  {rounded(r)}  {rounded(t)}")
+
+
+def inverse_hit(rate, role):
+    """Strict decrease locates a single hit between two endpoint tests."""
+    def above(p):
+        return p < P[1] or balance(p, pin_score(p))[role] > rate
+
+    p = bisect(0.5, above)
+    mid = Q(f"{p:.14f}")
+    # Check both sides independently of the numerical search.
+    d = Q(1, 10**12)
+    if not bounds(mid-d)[role][0] > rate > bounds(mid+d)[role][1]:
+        raise ArithmeticError("Mark does not straddle the target")
+    print(f"  {str(rate):5s}  {('first' if role == 1 else 'second'):6s}  "
+          f"{rounded((mid-d, mid+d), 10)}")
 
 
 def check():
@@ -91,9 +116,15 @@ def check():
     if not P[0] < crossing < P[1]:
         raise ArithmeticError("Crossing outside the Lean bracket")
     print(f"Numerical crossing  {crossing:.15f}")
+    print("Peak in nats        ", rounded((h(P[0]).lo/2, h(P[1]).hi/2)))
     print("p      first mark      second mark     priority minimum (nats)")
     for text in (".16", ".17", ".175", ".18", ".20", ".25", ".30", ".40", ".49"):
         checked_row(Q(text))
+    print("  event  role    noise at exact match")
+    inverse_hit(Q(1, 7), 2)
+    for d in (8, 100):
+        for role in (1, 2):
+            inverse_hit(Q(1, d), role)
 
 
 if __name__ == "__main__":

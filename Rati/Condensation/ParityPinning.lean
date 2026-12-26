@@ -47,10 +47,12 @@ theorem pinning_strict {m : Noise} (up : n.p < m.p) : pinning n < pinning m := b
     ⟨m.pos.le,by linarith [m.small]⟩ up
   exact sub_pos.mp ((half_pos (sub_pos.mpr h)).trans_le (pinning_growth n up.le))
 
-private def crossingNoise : Noise :=
+/-- The critical flip probability as an admissible noise model. -/
+def crossingNoise : Noise :=
   ⟨star.p,by linarith [star.hp.1],by linarith [star.hp.2]⟩
 
-private theorem at_star (h : n.p = star.p) : pinning n = 0 := by
+theorem marks_at_star (h : n.p = star.p) :
+    firstMark n (binEntropy n.p / 2) = star.q ∧ secondMark n (binEntropy n.p / 2) = star.r := by
   have q : star.q ∈ Icc (0 : ℝ) 1 := ⟨by linarith [star.hq.1],by linarith [star.hq.2]⟩
   have r : star.r ∈ Icc (0 : ℝ) 1 := ⟨by linarith [star.hr.1],by linarith [star.hr.2]⟩
   have b : side n.p star.q = binEntropy n.p / 2 := by rw [h, star.costs.2.1]
@@ -61,6 +63,10 @@ private theorem at_star (h : n.p = star.p) : pinning n = 0 := by
   have y : secondMark n (binEntropy n.p / 2) = star.r :=
     le_antisymm ((fill_le_iff n (end_mem n) (first_spec n (end_mem n)).1.2 r).mpr
       (by rw [x,a])) k
+  exact ⟨x,y⟩
+
+private theorem at_star (h : n.p = star.p) : pinning n = 0 := by
+  obtain ⟨x,y⟩ := marks_at_star n h
   rw [pinning_remaining,remaining,x,y,h,star.costs.2.2,sub_self]
 
 /-- The threshold residual controls the error in flip entropy. -/

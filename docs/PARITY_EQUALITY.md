@@ -46,6 +46,8 @@ $$
 
 Different binary biases suffice. If the laws must be identical, the least number of atoms **strictly above** the crossing is three. Since $0<q<r$ and $q+r<1$, a pair of events of those probabilities requires a point in the first, one in the second outside the first, and one outside both. Conversely use masses $(q,r-q,1-r)$ and mark the first atom on one side and the first two on the other. [ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) gives the counting argument. At the crossing even a pair of constant masks can use the gate.
 
+If only one reader's law is fixed, [inverting the two marks](PARITY_PEAK.md#can-one-fixed-mask-ever-be-optimal) gives a finite list of noise levels above the crossing. A uniform eight-point mask can attain the optimum with a suitable partner at exactly two of them.
+
 ## Why the gate is forced
 
 Call $S$ **frequent** if one of its realized labels has surprise $-\log\Pr(S=z)\le 2V$. Use a closed inequality to include exact ties. Suppose a candidate costs at most $V$ and has no such label.
@@ -99,7 +101,7 @@ Apply this reasoning in the other orientation to recover the columns. [ParityFla
 
 ### Strict interval certificates
 
-Use [all three checker modes](PARITY_PINNING.md#reproduction). The [threshold argument](PARITY_THRESHOLD.md#checking-all-tables-in-the-remaining-interval) and [moving-value argument](PARITY_PINNING.md#following-the-value-between-noise-endpoints) give $2V<-\log(1-0.356)$ in their respective bands. Thus even the closed surprise test forces the mass outside the frequent label to be less than $0.356$. A constant label also fails since $I>V$.
+Use [all three checker modes](PARITY_PINNING.md#reproduction). Lean proves $2V<-\log(1-0.356)$ everywhere from the [unique peak](PARITY_PEAK.md), in `pinScore_cap`. Thus even the closed surprise test forces the mass outside the frequent label to be less than $0.356$. A constant label also fails since $I>V$.
 
 1. Outside the local boxes, `separated` in [parity_threshold.cpp](../examples/parity_threshold.cpp) requires a **strictly positive** price sum at every corner, with the same prices throughout the box. A cheap frequent table would have all four margins nonpositive.
 2. Inside a local box, fix the two group weights and $p$. Use the same prices for all four extreme choices of the two spare shares. The ideal core has nonnegative margin by [the pinning calculation](PARITY_PINNING.md#handling-an-exact-tie-at-every-noise-level). Every nonideal extreme has strictly positive margin for all the price choices.
