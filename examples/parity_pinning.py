@@ -3,7 +3,8 @@
 Run python3 -B examples/parity_pinning.py. Floating point bisection proposes
 marks and inverse rates. Rational logarithm bounds on the full tables verify
 the printed digits. ParityTrialExamples.lean verifies all nine rows for
-the unrestricted optimum independently of this calculation.
+the unrestricted optimum. ParityReturnCertificate.lean checks the saving
+at each of the five rounded pairs independently of how it was found.
 """
 
 from fractions import Fraction as Q
@@ -44,6 +45,62 @@ def balance(p, t):
 def pin_score(p):
     noise = binary(p)
     return bisect(noise/2, lambda t: balance(p, t)[0] <= log(2) - noise)
+
+
+def budgets(p):
+    """Propose nested intervals from Budget.search, starting at round zero."""
+    if not 0 < p < 0.5:
+        raise ValueError("Expected 0 < p < 1/2")
+    noise = binary(p)
+    info = log(2) - noise
+    old = min(noise / 2, info)
+    rate = min(1 / 3, 1.3 * info)
+
+    def feedback(t):
+        return min(old, info + t - balance(p, t)[0])
+
+    lo = feedback(old)
+    hi = old - (old - lo) / (1 + rate)
+    while True:
+        yield lo, hi
+        t = (lo + hi) / 2
+        y = max(lo, min(hi, feedback(t)))
+        z = t - (t - y) / (1 + rate)
+        lo, hi = min(y, z), max(y, z)
+
+
+def checked_offers():
+    """Verify the rounded laws in PARITY_BUDGET.md from their actual tables."""
+    p = Q(1, 5)
+    noise = h(p)
+    old = min(noise.lo / 2, (L - noise).lo), min(noise.hi / 2, (L - noise).hi)
+    offers = [
+        ("0.0907", "0.0997", "0.91", "0.175461"),
+        ("0.08986", "0.09874", "0.991", "0.174267"),
+        ("0.089764", "0.098625", "0.9997", "0.1741301"),
+        ("0.0897619", "0.0986225", "0.99998", "0.17412704"),
+        ("0.08976172", "0.09862229", "0.999999", "0.174126785"),
+    ]
+    print("p=0.20  first mark  second mark  share >=  cost <=")
+    proposals = budgets(float(p))
+    for k, row in enumerate(offers):
+        _, upper = next(proposals)
+        _, x, y = balance(float(p), upper)
+        if (f"{x:.{4+k}f}", f"{y:.{4+k}f}") != row[:2]:
+            raise ArithmeticError("Search gave different rounded marks")
+
+        # The proof below depends only on the stated rational pair.
+        q, r, share, ceiling = map(Q, row)
+        values = table_costs(p, (1-q, q), (1-r, r), label)
+        compare(values, costs(p, q, r))
+        m = min(v.lo for v in values)
+        c = max(v.hi for v in values)
+        if not (0 <= m and c < old[0] and c <= ceiling):
+            raise ArithmeticError("Rounded trial misses its cost ceiling")
+        lower = (3 * values[2].lo + m) / 4  # Budget.refined
+        if old[0] - c < share * (old[1] - lower):
+            raise ArithmeticError("Insufficient certified saving")
+        print(f"{k:6}  {row[0]:10}  {row[1]:11}  {row[2]:8}  {row[3]}")
 
 
 def label(x, y):
@@ -121,6 +178,7 @@ def check():
     print("p      first mark      second mark     priority minimum (nats)")
     for text in (".16", ".17", ".175", ".18", ".20", ".25", ".30", ".40", ".49"):
         checked_row(Q(text))
+    checked_offers()
     print("  event  role    noise at exact match")
     inverse_hit(Q(1, 7), 2)
     for d in (8, 100):

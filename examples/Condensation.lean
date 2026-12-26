@@ -449,6 +449,45 @@ example (n : Noise) :
       worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) = Masks.optimum n :=
   Masks.optimum_binary n
 
+/-- The old minimum is the starting budget. The fixed weight works
+without deciding which side of the crossing contains n. -/
+example (n : Noise) (k : ℕ) :
+    |(Budget.step n)^[k] n.target - Masks.optimum n| ≤
+      (1/7 : ℝ)^k * (n.target - Masks.optimum n) :=
+  Budget.error n k
+
+/-- After the initial query, each midpoint evaluation gives at least
+three more bits. Both ends of the interval are explicit. -/
+example (n : Noise) (k : ℕ) :
+    Masks.optimum n ∈ (Budget.search n k).points ∧
+      (Budget.search n (k+1)).width ≤ (Budget.search n k).width / 8 :=
+  ⟨(Budget.encloses n k).1,Budget.eight n k⟩
+
+/-- After just one midpoint query, the upper endpoint is attainable
+with binary masks and saves at least 24/25 of the available improvement. -/
+example (n : Noise) :
+    ∃ (μ ν : Law Bool) (s : Masks.World Bool Bool → Bool × Bool),
+      Decodes Masks.obs (raw Masks.obs s) ∧
+      24/25 * (n.target - Masks.optimum n) ≤
+        n.target - worst (Masks.law n μ ν) Masks.obs (raw Masks.obs s) := by
+  obtain ⟨μ,ν,s,dec,e⟩ := Budget.upper_binary n 1
+  refine ⟨μ,ν,s,dec,?_⟩
+  rw [e]
+  have h := Budget.retained_uniform n 1
+  norm_num at h
+  linarith only [h]
+
+/-- Check the rounded probabilities themselves. No assumption about
+the accuracy of the computation that proposed them is needed. -/
+example (n : Noise) (hp : n.p = 0.2) :
+    cost n.p 0.08976172 0.09862229 ≤ 0.174126785 ∧
+      0.999999 * (n.target - Masks.optimum n) ≤ n.target - cost n.p 0.08976172 0.09862229 := by
+  have h := Budget.Capture.checked_cost (n := n) (p := 0.2)
+    (q := 0.08976172) (r := 0.09862229) (f := 0.999999) (u := 0.174126785)
+    (by norm_num at hp ⊢; exact hp) (by decide +kernel)
+  norm_num at h ⊢
+  exact ⟨h.1,h.2.2⟩
+
 /-- Each trial gives both bounds without locating the crossing first.
 The minimum and maximum of the three costs have the same gate cap. -/
 example (n : Noise) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) :

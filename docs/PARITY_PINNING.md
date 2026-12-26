@@ -38,6 +38,14 @@ $$\boxed{V(p)=\max\{0\le t\le h(p)/2\mid F_p(t)\le \log 2-h(p)\}.}$$
 
 [ParityPinning](../Rati/Condensation/ParityPinning.lean) proves the global sign test and uniqueness in `pinning_sign` and `unique_crossing`. The proof uses the certified crossing from [ParityIntersection](../Rati/Condensation/ParityIntersection.lean). Theorems `le_pinScore_iff` and `pinScore_minimum` justify bisection and the formula for the best choice between parity-only messages and all priority rules.
 
+## A fixed point at every noise level
+
+Let $I=\log 2-h(p)$ and $b=\min\{h(p)/2,I\}$. After filling both marks at $0\le t\le b$, return the joint cost capped at $b$.
+
+$$T(t)=\min\{b,I+t-F_p(t)\},\qquad \boxed{V=T(V).}$$
+
+The feedback is nonincreasing and $1/3$-Lipschitz. From $t_0=b$, the simple update $t_{k+1}=(t_k+6T(t_k))/7$ cuts the error by at least sevenfold. Keeping an interval gives [three bits per query](PARITY_BUDGET.md) and an achievable upper bound at every round. One query and a final fill already capture at least three quarters of the best possible saving. This includes noise levels where the best saving is zero.
+
 ## Two bounds from one trial
 
 Pick **any** two mark probabilities $x,y\in[0,1]$, including the endpoints. Compute the costs $A,B,J$ of that priority rule using the formulas below. With $a=h(p)/2$, set
@@ -53,7 +61,11 @@ $$
 \boxed{\max_{x,y} L(x,y) = V(p) = \min_{x,y} U(x,y).}
 $$
 
-**The same pair attains both extrema.** Spend the budget $V(p)$ on both singletons as above. If the gate wins then $A=B=a\le J$, so the cap makes both endpoints exact. At a pin, $A=B=J=V(p)$. From the crossing onward the *lower* endpoint alone has a unique maximizing pair. This includes the crossing itself, where the upper endpoint is constant.
+If $A,B,J\in[0,b]$, there is a [fourfold sharper enclosure](PARITY_BUDGET.md#rounded-marks) from the same three costs. With $D=\min\{A,B,J\}$ and $C=\max\{A,B,J\}$,
+
+$$\frac{3J+D}{4}\le V(p)\le\frac{3J+C}{4}.$$
+
+**The same pair attains both extrema of the original bracket.** Spend the budget $V(p)$ on both singletons as above. If the gate wins then $A=B=a\le J$, so the cap makes both endpoints exact. At a pin, $A=B=J=V(p)$. From the crossing onward the *lower* endpoint alone has a unique maximizing pair. This includes the crossing itself, where the upper endpoint is constant.
 
 Why is the lower bound valid? Below the crossing the cap suffices. At a pin, suppose both singleton costs exceed $V$. The first mark must be at least the pinned first mark. Raising the first mark lowers the other singleton cost, so the second mark must also be at least its pinned value. But the joint cost decreases as the marks grow, forcing $J\le V$. Thus all three costs cannot exceed $V$ together. [ParityEnvelope](../Rati/Condensation/ParityEnvelope.lean) proves this bracket, both extrema and uniqueness.
 
@@ -88,7 +100,7 @@ The test compares with the gate even when silence is cheaper. In that range a tr
 
 ## What the marks buy
 
-At $p=0.16$, marking one in eight and one in seven already beats the old score. Optimizing the marks lowers the worst cost from $0.218306092$ to $0.217820093$ nats. The second mark must be more likely because a simultaneous win goes to the first reader.
+At $p=0.16$, marking one in eight and one in seven lowers the old score of $0.219834940$ to $0.218306092$ nats. Optimizing the marks lowers it further to $0.217820093$ nats. The second mark must be more likely because a simultaneous win goes to the first reader.
 
 | Flip probability | First mark $q$ | Second mark $r$ | $V(p)$ in nats |
 |---:|---:|---:|---:|
