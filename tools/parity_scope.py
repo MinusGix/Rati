@@ -18,22 +18,24 @@ LOW = HIGH + SLOPE * (P-Q) / 2
 LIMITS = (LOW, HIGH, log(2) - 3*LOW, log(2) - 3*HIGH)
 
 
-def split(xs, ys, depth=0):
-    result = separate(P, Q, THETA, LIMITS, xs, ys)
+def split(xs, ys, depth=0, *, band=(P, Q, THETA, LIMITS)):
+    result = separate(*band, xs, ys)
     if result:
         return result
     if depth >= 12:
         raise ValueError(f"No price found at {xs} x {ys}")
+    def child(x, y, cost):
+        return split(x, y, depth + cost, band=band)
+
     x0, x1 = xs
     y0, y1 = ys
     a, b = round((x0+x1)/2, 10), round((y0+y1)/2, 10)
     if xs == ys:
         lo, hi = (x0, a), (a, x1)
-        return ["square", a, split(lo, lo, depth+1), split(hi, lo, depth+1),
-                split(hi, hi, depth+1)]
+        return ["square", a, child(lo, lo, 1), child(hi, lo, 1), child(hi, hi, 1)]
     if x1-x0 >= y1-y0:
-        return ["rows", a, split((x0, a), ys, depth+.5), split((a, x1), ys, depth+.5)]
-    return ["cols", b, split(xs, (y0, b), depth+.5), split(xs, (b, y1), depth+.5)]
+        return ["rows", a, child((x0, a), ys, .5), child((a, x1), ys, .5)]
+    return ["cols", b, child(xs, (y0, b), .5), child(xs, (b, y1), .5)]
 
 
 SCOPES = [("empty", (0., 0.), (0., .5)), ("outer", (.11, .5), (.11, .5)),

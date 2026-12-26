@@ -46,18 +46,28 @@ structure Matches (s : Pattern) (x a b : ℝ) : Prop where
 
 end Channel
 
-/-- One offer excludes even equality with the gate budget on a
-closed interval for the half mass x. -/
-def Excludes (s : Pattern) (l r : ℚ) :=
-  ∀ {n : Noise} {I J S : Type} [Fintype I] [Fintype J] [Fintype S] (T : Channel n I J S)
-    {x a b : ℝ}, Span n → T.Under n.target → x ∈ Icc (l : ℝ) r → T.Matches s x a b → False
+/-- An exclusion at a specified noise and budget. -/
+def RulesOut (n : Noise) (t : ℝ) (s : Pattern) (l r : ℚ) :=
+  ∀ {I J S : Type} [Fintype I] [Fintype J] [Fintype S] (T : Channel n I J S)
+    {x a b : ℝ}, T.Under t → x ∈ Icc (l : ℝ) r → T.Matches s x a b → False
 
-theorem Excludes.join {s : Pattern} {l m r : ℚ} (a : Excludes s l m) (b : Excludes s m r) :
-    Excludes s l r := by
-  intro n I J S _ _ _ T x u v h c hx t
+/-- Exclude a marked-line pattern over a range of noise and bias. -/
+def ExcludesAt (b : Check.Slice) (s : Pattern) (l r : ℚ) :=
+  ∀ {n : Noise} {t : ℝ}, Bound.Covers b n t → RulesOut n t s l r
+
+/-- Specialize to the gate budget in the small interval containing the tie. -/
+def Excludes (s : Pattern) (l r : ℚ) :=
+  ∀ {n : Noise}, Span n → RulesOut n n.target s l r
+
+variable {d : Check.Slice} {v : ℝ}
+
+theorem ExcludesAt.join {s : Pattern} {l m r : ℚ}
+    (a : ExcludesAt d s l m) (b : ExcludesAt d s m r) :
+    ExcludesAt d s l r := by
+  intro n price h I J S _ _ _ T x u v c hx t
   rcases le_total x (m:ℝ) with p|p
-  · exact a T h c ⟨hx.1,p⟩ t
-  exact b T h c ⟨p,hx.2⟩ t
+  · exact a h T c ⟨hx.1,p⟩ t
+  exact b h T c ⟨p,hx.2⟩ t
 
 namespace Bound
 
@@ -72,15 +82,15 @@ def Offer.K (o : Offer) := o.tangent - o.μ
 def Offer.D (o : Offer) (s : Pattern) :=
   o.tangent - o.M - o.μ * (if s.crowded then 0.155 else 0.31)
 
-def Offer.ok (o : Offer) (s : Pattern) : Bool :=
+def Offer.ok (o : Offer) (d : Check.Slice) (s : Pattern) : Bool :=
   decide (0 < o.M) && (if s.crowded then decide (o.μ ≤ 0) else decide (0 ≤ o.μ)) &&
-    decide (o.K + (Fast.logs on).hi ≤ o.A.base + o.B.base)
+    decide (o.K + (Fast.logs (matchUp d)).hi ≤ o.A.base + o.B.base)
 
 variable {n : Noise} {I J S : Type} [Fintype I] [Fintype J] [Fintype S]
   {T : Channel n I J S} {o : Offer} {s : Pattern} {x a b : ℝ}
 
-theorem Offer.pay (h : Span n) (w : T.Under n.target) (t : T.Matches s x a b)
-    (ok : o.ok s) :
+theorem Offer.pay (h : Covers d n v) (w : T.Under v) (t : T.Matches s x a b)
+    (ok : o.ok d s) :
     (o.D s : ℝ) ≤ (o.K : ℝ) * T.mass - negMulLog (1 - T.mass) ∧
     (o.K : ℝ) + log (2 * (1 - n.p)) ≤ o.A.real.base + o.B.real.base := by
   simp only [Offer.ok,Bool.and_eq_true,decide_eq_true_eq] at ok
@@ -100,7 +110,7 @@ theorem Offer.pay (h : Span n) (w : T.Under n.target) (t : T.Matches s x a b)
     unfold D Offer.K
     by_cases f : s.crowded = true <;> norm_num [f] at l ⊢ <;> linarith only [l,k]
   have r := (log_le_log (by linarith [n.small]) h.on).trans
-    (Fast.logs_spec (show 0 < on by decide +kernel)).2
+    (Fast.logs_spec (Rat.cast_pos.mp ((by linarith [n.small] : 0 < 2*(1-n.p)).trans_le h.on))).2
   have e := (Rat.cast_le (K := ℝ)).mpr base
   push_cast at e
   exact (add_le_add le_rfl r).trans e
@@ -118,19 +128,19 @@ theorem bill_ge {g : ℝ} {K r c d : ℚ} (hg : g ∈ Ioc (0 : ℝ) r) :
       (mul_le_mul hg.2 (by linarith only [m]) nn pos.le)
   exact le_max_of_le_left (mul_nonpos_of_nonneg_of_nonpos hg.1.le neg)
 
-def Offer.overlap (o : Offer) (s : Pattern) := s.meet.cap
-  (bill o.K off o.A.off o.B.off) (bill o.K on o.A.on o.B.on)
+def Offer.overlap (o : Offer) (d : Check.Slice) (s : Pattern) := s.meet.cap
+  (bill o.K (mismatch d) o.A.off o.B.off) (bill o.K (matchUp d) o.A.on o.B.on)
 
-theorem Offer.area (h : Span n) (t : T.Matches s x a b) :
+theorem Offer.area (h : Covers d n v) (t : T.Matches s x a b) :
     T.P.expect (T.overlap (1 / 2) o.K o.A.real o.B.real) ≤
-      T.width (1 / 2) * T.swap.width (1 / 2) * o.overlap s := by
+      T.width (1 / 2) * T.swap.width (1 / 2) * o.overlap d s := by
   have e {u v : ℚ} : ((s.meet.cap u v : ℚ) : ℝ) = s.meet.cap (u:ℝ) v := by
     cases s.meet <;> simp [Meeting.cap]
   rw [Offer.overlap,e]
   exact t.area (Rat.cast_nonneg.mpr (le_max_left _ _)) (Rat.cast_nonneg.mpr (le_max_left _ _))
     (bill_ge ⟨by linarith [n.pos],h.off⟩) (bill_ge ⟨by linarith [n.small],h.on⟩)
 
-theorem Offer.nonneg (o : Offer) (s : Pattern) : 0 ≤ (o.overlap s:ℝ) := by
+theorem Offer.nonneg (o : Offer) (d : Check.Slice) (s : Pattern) : 0 ≤ (o.overlap d s:ℝ) := by
   unfold overlap
   cases s.meet <;> simp only [Meeting.cap,bill] <;> push_cast <;> positivity
 

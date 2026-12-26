@@ -78,35 +78,48 @@ theorem exists_mark (pos : 0 < T.width θ) : ∃ i, θ ≤ T.freq i := by
   have e : T.mark θ = (fun _ => 0) := funext (fun i => ite_eq_right (not_le.mpr (h i)))
   simp [width,e] at pos
 
-theorem Under.widths (w : T.Under n.target)
-    (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22) :
-    T.width 0.538 ∈ Ioo (0 : ℝ) 0.39 ∧ (T.width 0.538 < 0.11 ∨ T.swap.width 0.538 < 0.11) := by
-  have a := w.width (by norm_num : (1:ℝ)/2 ≤ 0.538) cut
-  have b := w.flip.width (by norm_num : (1:ℝ)/2 ≤ 0.538) cut
-  rw [show (1:ℝ)/2 = 0.5 by norm_num] at a b
-  have h : (0.538:ℝ) ∈ Icc n.p (1-n.p) := by constructor <;> linarith [hn.2]
-  have ne : 0 < T.width 0.538 := by
-    by_contra! le
-    exact T.exclude h w (Scope.empty n hn _ ⟨a.1,le⟩ _ b)
-  have s : T.width 0.538 < 0.11 ∨ T.swap.width 0.538 < 0.11 := by
-    by_contra! big
-    exact T.exclude h w (Scope.outer n hn _ ⟨big.1,a.2⟩ _ ⟨big.2,b.2⟩)
-  refine ⟨⟨ne,?_⟩,s⟩
-  by_contra! big
-  exact T.exclude h w (Scope.wide.flip n hn _ ⟨big,a.2⟩ _ ⟨b.1,
-    (s.resolve_left (by linarith only [big])).le⟩)
+/-- A threshold that eliminates the wide and empty configurations. -/
+structure Screened (n : Noise) (t θ : ℝ) : Prop where
+  cut : θ ∈ Icc (1 / 2 : ℝ) 0.54
+  high : θ ≤ 1 - n.p
+  empty : ∀ x ∈ Icc (0:ℝ) 0, ∀ y ∈ Icc (0:ℝ) 0.5,
+    Separated n.p θ t (information n) x y
+  outer : ∀ x ∈ Icc (0.11:ℝ) 0.5, ∀ y ∈ Icc (0.11:ℝ) 0.5,
+    Separated n.p θ t (information n) x y
+  wide : ∀ x ∈ Icc (0.39:ℝ) 0.5, ∀ y ∈ Icc (0:ℝ) 0.11,
+    Separated n.p θ t (information n) x y
 
-theorem Under.light {i : I} (w : T.Under n.target)
-    (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)
+variable {t : ℝ}
+
+theorem Under.widths (w : T.Under t) (s : Screened n t θ) (cut : t ≤ 0.22) :
+    T.width θ ∈ Ioo (0 : ℝ) 0.39 ∧ (T.width θ < 0.11 ∨ T.swap.width θ < 0.11) := by
+  have a := w.width s.cut.1 cut
+  have b := w.flip.width s.cut.1 cut
+  rw [show (1:ℝ)/2 = 0.5 by norm_num] at a b
+  have h : θ ∈ Icc n.p (1-n.p) := ⟨n.small.le.trans s.cut.1,s.high⟩
+  have ne : 0 < T.width θ := by
+    by_contra! le
+    exact T.exclude h w (s.empty _ ⟨a.1,le⟩ _ b)
+  have u : T.width θ < 0.11 ∨ T.swap.width θ < 0.11 := by
+    by_contra! big
+    exact T.exclude h w (s.outer _ ⟨big.1,a.2⟩ _ ⟨big.2,b.2⟩)
+  refine ⟨⟨ne,?_⟩,u⟩
+  by_contra! big
+  exact T.exclude h w (s.wide _ ⟨big,a.2⟩ _ ⟨b.1,
+    (u.resolve_left (by linarith only [big])).le⟩)
+
+theorem Under.light {i : I} (w : T.Under t)
+    (s : Screened n t θ) (cut : t ≤ 0.22)
     (active : 1 / 2 ≤ T.freq i) : T.x.marginal.p i < 0.39 := by
-  rcases le_or_gt 0.538 (T.freq i) with h|small
-  · exact (contains h).trans_lt (w.widths hn cut).1.2
+  rcases le_or_gt θ (T.freq i) with h|small
+  · exact (contains h).trans_lt (w.widths s cut).1.2
   have b := binary_chord (sub_nonneg.mpr (T.freq_mem i).2)
     (by linarith only [active] : 1 - T.freq i ≤ 1 / 2)
   rw [binEntropy_one_sub] at b
   have floor : 0.6 ≤ entropy (T.line i) := by
     refine le_trans ?_ (show binEntropy (T.freq i) ≤ entropy (T.line i) from freq_le _ _)
-    linarith only [b,small,mul_le_mul_of_nonneg_right ln_two.1 (sub_nonneg.mpr (T.freq_mem i).2)]
+    linarith only [b,small,s.cut.2,
+      mul_le_mul_of_nonneg_right ln_two.1 (sub_nonneg.mpr (T.freq_mem i).2)]
   have le : T.x.marginal.p i * entropy (T.line i) ≤ T.cost :=
     Finset.single_le_sum (f := fun k => T.x.marginal.p k * entropy (T.line k)) (fun k _ =>
       mul_nonneg (T.x.marginal.p.nonneg _) ((binEntropy_nonneg (T.freq_mem k).1
@@ -159,31 +172,43 @@ theorem shape_of_light {μ : Law Bool} {a : Bool}
     simp
   rw [Fintype.sum_bool,term,term,add_comm]
 
-theorem Under.shape {μ : Law Bool} {a : Bool} (w : T'.Under n.target)
-    (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)
+theorem Under.shape {μ : Law Bool} {a : Bool} (w : T'.Under t)
+    (s : Screened n t θ) (cut : t ≤ 0.22)
     (axis : T'.x = Axis.ofMask μ) (small : μ.p a / 2 ≤ 0.11) :
     (∃ i, T'.Single (μ.p a / 2) i) ∨ T'.Double (μ.p a / 2) := by
-  apply shape_of_light (fun _ => w.light hn cut) _ axis small
-  obtain ⟨i,hi⟩ := exists_mark (w.widths hn cut).1.1
-  exact (T'.x.marginal.pos i).trans_le (contains (by linarith only [hi] : 1 / 2 ≤ T'.freq i))
+  apply shape_of_light (fun _ => w.light s cut) _ axis small
+  obtain ⟨i,hi⟩ := exists_mark (w.widths s cut).1.1
+  exact (T'.x.marginal.pos i).trans_le
+    (contains (by linarith only [hi,s.cut.1] : 1 / 2 ≤ T'.freq i))
+
+theorem Under.shapes_at {μ : Law Bool} (w : T'.Under t)
+    (s : Screened n t θ) (cut : t ≤ 0.22)
+    (left : T'.x = Axis.ofMask μ) (right : T'.y = Axis.ofMask μ) :
+    ∃ x ∈ Ioc (0 : ℝ) 0.11, (∃ b, μ.p b = 2 * x) ∧ ((∃ i, T'.Single x i) ∨ T'.Double x) ∧
+      ((∃ j, T'.swap.Single x j) ∨ T'.swap.Double x) := by
+  obtain ⟨a,ha⟩ := Finite.exists_min (fun i => μ.p i)
+  have l : μ.p a / 2 ≤ 0.11 := by
+    rcases (w.widths s cut).2 with u|v
+    · obtain ⟨i,hi⟩ := exists_mark (w.widths s cut).1.1
+      have e := contains hi
+      rw [axis_atom left] at e
+      linarith only [u,e,ha i.2]
+    obtain ⟨j,hj⟩ := exists_mark (w.flip.widths s cut).1.1
+    have e := contains hj
+    rw [axis_atom (T' := T'.swap) right] at e
+    linarith only [v,e,ha j.2]
+  exact ⟨_,⟨half_pos (μ.pos a),l⟩,⟨a,by ring⟩,
+    w.shape s cut left l,w.flip.shape s cut right l⟩
 
 theorem Under.shapes {μ : Law Bool} (w : T'.Under n.target)
     (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)
     (left : T'.x = Axis.ofMask μ) (right : T'.y = Axis.ofMask μ) :
     ∃ x ∈ Ioc (0 : ℝ) 0.11, ((∃ i, T'.Single x i) ∨ T'.Double x) ∧
       ((∃ j, T'.swap.Single x j) ∨ T'.swap.Double x) := by
-  obtain ⟨a,ha⟩ := Finite.exists_min (fun i => μ.p i)
-  have l : μ.p a / 2 ≤ 0.11 := by
-    rcases (w.widths hn cut).2 with u|v
-    · obtain ⟨i,hi⟩ := exists_mark (w.widths hn cut).1.1
-      have e := contains hi
-      rw [axis_atom left] at e
-      linarith only [u,e,ha i.2]
-    obtain ⟨j,hj⟩ := exists_mark (w.flip.widths hn cut).1.1
-    have e := contains hj
-    rw [axis_atom (T' := T'.swap) right] at e
-    linarith only [v,e,ha j.2]
-  exact ⟨_,⟨half_pos (μ.pos a),l⟩,w.shape hn cut left l,w.flip.shape hn cut right l⟩
+  have s : Screened n n.target 0.538 := ⟨by norm_num,by linarith only [hn.2],
+    Scope.empty n hn,Scope.outer n hn,Scope.wide.flip n hn⟩
+  obtain ⟨x,hx,_,l,r⟩ := w.shapes_at s cut left right
+  exact ⟨x,hx,l,r⟩
 
 end Channel
 

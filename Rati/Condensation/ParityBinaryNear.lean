@@ -38,7 +38,7 @@ private theorem almost (w : T.Under n.target) (h : Span n)
     (hx : x ∈ Icc (0.05 : ℝ) 0.08)
     (l : T.Single x i) (s : T.swap.Single x j) : T.line i T.z ≤ 0.06 := by
   by_contra! high
-  exact l.reject s Cases.gap h w (by norm_num at hx ⊢; exact hx) T.free (l.many high.le)
+  exact l.reject s (Cases.gap h) w (by norm_num at hx ⊢; exact hx) T.free (l.many high.le)
     T.swap.plain
 
 theorem Under.pair (w : T.Under n.target) (h : Span n)
@@ -46,12 +46,12 @@ theorem Under.pair (w : T.Under n.target) (h : Span n)
   have mem : x ∈ Icc (0.05:ℝ) 0.08 := by
     refine ⟨(w.not_tiny h hx.1 l s).le,?_⟩
     by_contra! big
-    exact w.no_far h (by norm_num [Far]; constructor <;> linarith [hx.2]) l s
+    exact w.no_far (at_gate h) (by norm_num [Far]; constructor <;> linarith [hx.2]) l s
   have a := almost w h mem l s
   have b := almost w.flip h mem s l
   refine ⟨mem,l,s,a,b,?_⟩
   by_contra! high
-  exact l.reject s Cases.nearMass h w (by norm_num at mem ⊢; exact mem) T.free
+  exact l.reject s (Cases.nearMass h) w (by norm_num at mem ⊢; exact mem) T.free
     (l.holes a) (s.holes b) (crowded := fun _ => high.le)
 
 /-- A full binary entropy charge, with any deficit paid from the
@@ -101,9 +101,9 @@ theorem Pair.reject (p : T.Pair x i j) (w : T.Under n.target) (h : Span n)
     (price : (q : ℝ) ≤ binEntropy c) (cap : (limit : ℝ) ≤ δ)
     (fund : T.Fund x δ c i ∨ T.swap.Fund x δ c j) : False := by
   rcases fund with a|b
-  · exact p.right.reject p.left bad h w.flip hx f' (p.right.holes p.col)
+  · exact p.right.reject p.left (bad h) w.flip hx f' (p.right.holes p.col)
       (p.paid a price cap) (by rw [mul_zero,zero_add,mul_div_cancel₀ _ p.pos.ne',swap_room])
-  exact p.left.reject p.right bad h w hx f (p.left.holes p.row)
+  exact p.left.reject p.right (bad h) w hx f (p.left.holes p.row)
     (p.flip.paid b price cap) (by rw [mul_zero,zero_add,mul_div_cancel₀ _ p.pos.ne',swap_room])
 
 end Channel

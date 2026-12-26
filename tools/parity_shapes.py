@@ -19,7 +19,6 @@ from flag_prices import ROOT, csv, h, number, phi
 # The bounds in ParityBinaryPrices. Lean certifies these independently.
 P, Q = .16010956, .16011
 T, SAVE = .21992612, .03336882
-OFF, ON = 2 * Q, 2 - 2 * P
 
 
 class Line(NamedTuple):
@@ -39,7 +38,8 @@ LARGE = Line(.12, .18)
 
 
 @cache
-def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=False):
+def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=False,
+          *, band=None):
     """Find one offer over an interval of half the minority atom mass.
 
     Each side has one or two marked lines (da, db). The first ten variables
@@ -47,13 +47,15 @@ def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=Fa
     on the intersection, and the margin to maximize. The last coordinate
     represents a constant in an affine expression.
     """
+    p_lo, p_hi = band[:2] if band else (P, Q)
+    off_max, on_max = 2 * p_hi, 2 - 2 * p_lo
     basis = np.eye(15)
     a, b = basis[:5], basis[5:10]
     mu, u, v, margin, one = basis[10:]
     x, y = (lo + hi) * da / 2, (lo + hi) * db / 2
-    silence = round(max(.69, 1 - x - y + ON * x * y), 7)
+    silence = round(max(.69, 1 - x - y + on_max * x * y), 7)
     slope = (1 + log(silence)) * one - mu
-    tests = [a[1] + b[1] - slope - log(ON) * one]
+    tests = [a[1] + b[1] - slope - log(on_max) * one]
 
     def fee(rate, z):
         return rate * h(z) + one * phi(1 - z)
@@ -64,20 +66,20 @@ def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=Fa
         # this endpoint. Two opposite marks have the same mass on each bit.
         half = fee(rate, .5) - .5 * base
         tests.append(half)
-        for g, credit in [(OFF, other[2]), (ON, other[3])]:
+        for g, credit in [(off_max, other[2]), (on_max, other[3])]:
             endpoint = hi * count * (1. if count == 2 else g)
             toll = slope + log(g) * one + credit
             tests.append(fee(rate, endpoint) - endpoint * toll)
             tests.append(half - endpoint * (toll - base))
 
-        # Each marked line needs both ends and the change of slope at Q.
-        for w in {line.lo, line.hi, max(line.lo, min(line.hi, Q))}:
+        # Each marked line needs both ends and the change of slope at p_hi.
+        for w in {line.lo, line.hi, max(line.lo, min(line.hi, p_hi))}:
             floor = phi(w) * one + rate * (line.k * h(w) + line.add) + line.cash * one
-            for p in (P, Q):
-                for miss in (0., min(w, Q)):
+            for p in (p_lo, p_hi):
+                for miss in (0., min(w, p_hi)):
                     tests.append(floor + (p - miss) * off + (1 - p - w + miss) * on - lower)
 
-    for g, row, bound in [(OFF, 2, u), (ON, 3, v)]:
+    for g, row, bound in [(off_max, 2, u), (on_max, 3, v)]:
         tests.append(bound - g * (slope + log(g) * one + a[row] + b[row]))
     overlap = {
         "free": [u, v], "even": [(u + v) / 2], "on": [v], "off": [u], "thin": [.7 * v],
@@ -86,11 +88,23 @@ def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=Fa
     # The lower bound is concave quadratic in the half mass. In the
     # crowded case use a lower mass bound with a negative multiplier.
     for point in (lo, hi):
-        base = SAVE * one + (1 + log(silence) - silence) * one
-        base -= (.155 if crowded else .31) * mu + (a[0] + b[0]) * T
-        base += point * (da * a[4] + db * b[4]) - margin
-        for bound in overlap:
-            tests.append(base - point**2 * da * db * bound)
+        if band is None:
+            base = SAVE * one + (1 + log(silence) - silence) * one
+            base -= (.155 if crowded else .31) * mu + (a[0] + b[0]) * T
+            base += point * (da * a[4] + db * b[4]) - margin
+            for bound in overlap:
+                tests.append(base - point**2 * da * db * bound)
+        else:
+            # Cost and saving are evaluated at the same noise endpoint.
+            # Keep the constant-budget calculation above in its original
+            # order to reproduce its rounded LP solutions.
+            limits = band[2:]
+            base = (1 + log(silence) - silence) * one - (.155 if crowded else .31) * mu
+            base += point * (da * a[4] + db * b[4]) - margin
+            for bound in overlap:
+                for i in range(2):
+                    net = base + limits[2+i]*one - (a[0]+b[0])*limits[i]
+                    tests.append(net - point**2 * da * db * bound)
 
     mat = np.array(tests)
     free = (None, None)
@@ -105,14 +119,15 @@ def quote(lo, hi, first=PLAIN, second=PLAIN, mode="free", da=1, db=1, crowded=Fa
     return [silence, round(float(sol.x[10]), 9), *[round(float(d), 9) for d in sol.x[:10]]]
 
 
-def parts(lo, hi, *opts, depth=0):
-    offer = quote(lo, hi, *opts)
+def parts(lo, hi, *opts, depth=0, band=None):
+    offer = quote(lo, hi, *opts, band=band)
     if offer:
         return [(lo, hi, offer)]
     if depth >= 12:
         raise ValueError(f"No offer found for [{lo}, {hi}] with {opts}")
     mid = round((lo + hi) / 2, 9)
-    return parts(lo, mid, *opts, depth=depth + 1) + parts(mid, hi, *opts, depth=depth + 1)
+    return (parts(lo, mid, *opts, depth=depth + 1, band=band)
+            + parts(mid, hi, *opts, depth=depth + 1, band=band))
 
 
 def bill(p, limit):

@@ -134,10 +134,11 @@ private theorem loser (hc : c ∈ Icc (0 : ℝ) (1 / 2)) (cap : c ≤ x * r) (a 
   linarith only [g,mul_le_mul_of_nonneg_left (d.trans b) (mul_nonneg e.pos.le a),
     mul_le_mul_of_nonneg_left budget (mul_nonneg e.pos.le u.1)]
 
-theorem bill (hc : c ∈ Icc (0 : ℝ) (1 / 2)) (cap : c ≤ x * r) (a : 0 ≤ δ)
+theorem bill_of_shared (hc : c ∈ Icc (0 : ℝ) (1 / 2)) (cap : c ≤ x * r) (a : 0 ≤ δ)
     (budget : δ * binEntropy c ≤ 1.386 * (x * r))
-    (pos : 0 ≤ k) (bound : k * T.mass ≤ (1 - c) * (1 - c))
-    (price : δ * binEntropy c ≤ x * (k / 2 - 0.6932 * r))
+    (same : ∀ s, s ≠ T.z → 1 - c < T.line i s → 1 - c < T.swap.line j s →
+      x * δ * binEntropy c ≤ x * δ * entropy (T.line i) + T.room ∨
+      x * δ * binEntropy c ≤ x * δ * entropy (T.swap.line j) + T.room)
     (left : T.line i T.z ≤ 1 / 2) (right : T.swap.line j T.z ≤ 1 / 2) :
     x * δ * binEntropy c ≤ x * δ * entropy (T.line i) + T.room ∨
     x * δ * binEntropy c ≤ x * δ * entropy (T.swap.line j) + T.room := by
@@ -155,21 +156,33 @@ theorem bill (hc : c ∈ Icc (0 : ℝ) (1 / 2)) (cap : c ≤ x * r) (a : 0 ≤ �
   have pt : t ≠ T.z := by rintro rfl; linarith only [right,ht,hc.2]
   by_cases eq : s = t
   · subst t
-    have h := e.shared ps hs.le ht.le (by linarith only [hc.2]) pos bound
-    have nn : 0 ≤ entropy (T.line i) :=
-      (binEntropy_nonneg (unit _ T.z).1 (unit _ T.z).2).trans (binary_le (T.line i) T.z)
-    left
-    linarith only [h,mul_le_mul_of_nonneg_left price e.pos.le,mul_nonneg xd nn]
+    exact same s ps hs ht
   rcases le_total (T.law (i,j) s) (T.law (i,j) t) with l|l
   · exact Or.inl (e.loser hc cap a budget ps pt eq hs l)
   right
   rw [← T.swap_room]
   exact e.flip.loser hc cap a budget pt ps (Ne.symm eq) ht l
 
+theorem bill (hc : c ∈ Icc (0 : ℝ) (1 / 2)) (cap : c ≤ x * r) (a : 0 ≤ δ)
+    (budget : δ * binEntropy c ≤ 1.386 * (x * r))
+    (pos : 0 ≤ k) (bound : k * T.mass ≤ (1 - c) * (1 - c))
+    (price : δ * binEntropy c ≤ x * (k / 2 - 0.6932 * r))
+    (left : T.line i T.z ≤ 1 / 2) (right : T.swap.line j T.z ≤ 1 / 2) :
+    x * δ * binEntropy c ≤ x * δ * entropy (T.line i) + T.room ∨
+    x * δ * binEntropy c ≤ x * δ * entropy (T.swap.line j) + T.room := by
+  refine e.bill_of_shared hc cap a budget ?_ left right
+  intro s ps hs ht
+  have h := e.shared ps hs.le ht.le (by linarith only [hc.2]) pos bound
+  have nn : 0 ≤ entropy (T.line i) :=
+    (binEntropy_nonneg (unit _ T.z).1 (unit _ T.z).2).trans (binary_le (T.line i) T.z)
+  left
+  linarith only [h,mul_le_mul_of_nonneg_left price e.pos.le,
+    mul_nonneg (mul_nonneg e.pos.le a) nn]
+
 /-- If the lines have appreciable silent mass, retaining the full
 rare-label partition buys extra entropy on at least one of them.
 The alternatives are an almost empty collision or a joint surcharge. -/
-theorem split (hx : 0.075 ≤ x) (hr : r ∈ Icc (1.67 : ℝ) 1.68) (m : T.mass ≤ 0.155)
+theorem split (hx : 0.075 ≤ x) (hr : r ∈ Icc (1.6 : ℝ) 1.68) (m : T.mass ≤ 0.155)
     (a : T.line i T.z ≤ 0.18) (b : T.swap.line j T.z ≤ 0.18) :
     binEntropy (T.line i T.z) + 0.08 ≤ entropy (T.line i) ∨
     binEntropy (T.swap.line j T.z) + 0.08 ≤ entropy (T.swap.line j) ∨

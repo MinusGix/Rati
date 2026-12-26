@@ -70,21 +70,24 @@ theorem Pair.singleton (h : Pair p q x u y v A B) (m : Mix s t)
   · linarith only [off,on]
   linarith only [l,k,right,m.mono extra extra]
 
-private theorem trial_bound (hx : x ∈ Ioc (0 : ℝ) (1 / 2)) (hy : y ∈ Ioc (0 : ℝ) (1 / 2))
+private theorem trial_bound {t : ℝ} (le : t ≤ Priority.cost n.p x y)
     (first : side n.p x + z ≤ information n)
     (second : Priority.left n.p x y + z ≤ information n)
     (joint : side n.p x + Priority.left n.p x y + z ≤ Priority.entropy n.p x y) :
-    z ≤ information n - pinScore n := by
-  have le : pinScore n ≤ Priority.cost n.p x y := (pinScore_minimum n).2
-    (Or.inr ⟨x,⟨hx.1.le,by linarith only [hx.2]⟩,y,⟨hy.1.le,by linarith only [hy.2]⟩,rfl⟩)
+    z ≤ information n - t := by
   have h : Priority.cost n.p x y ≤ information n - z := by
     rw [Priority.cost,max_le_iff,max_le_iff,Priority.joint,← information]
     exact ⟨⟨by linarith only [second],by linarith only [first]⟩,by linarith only [joint]⟩
   linarith only [le,h]
 
-theorem Pair.band (h : Pair p q x u y v A B)
+/-- The same interpolation works for restricted families when the interpolated
+trial remains admissible. This includes requiring the two mark rates to agree. -/
+theorem Pair.band_of_trial {score : Noise → ℝ} (h : Pair p q x u y v A B)
     (hr : r ∈ Ioo (0 : ℝ) 1) (extra : bump (1 - x) (1 - u) A.yb B.yb ≤ z)
-    (first : A.Valid p x y z r l a) (last : B.Valid q u v z r k b) : Band p q l k a b := by
+    (first : A.Valid p x y z r l a) (last : B.Valid q u v z r k b)
+    (le : ∀ (n : Noise) (s t : ℝ), Mix s t →
+      score n ≤ Priority.cost n.p (s * x + t * u) (s * y + t * v)) :
+    Band p q l k a b score := by
   intro n s t m e
   obtain ⟨single,follow⟩ := h.singleton m e extra
   have cap := line_upper
@@ -92,9 +95,8 @@ theorem Pair.band (h : Pair p q x u y v A B)
   rw [show line r n.p = s*line r p + t*line r q by rw [e,m.line_eq]] at cap
   have msg := h.trial.entropy m
   rw [← e] at msg
-  have w : s*a+t*b ≤ information n - pinScore n := by
-    apply trial_bound (m.interior h.trial.first h.trial.next)
-      (m.interior h.trial.reply h.trial.last)
+  have w : s*a+t*b ≤ information n - score n := by
+    apply trial_bound (le n s t m)
     · rw [information]
       linarith only [single,cap,m.mono first.side last.side,m.same (log 2)]
     · rw [information]
@@ -107,5 +109,15 @@ theorem Pair.band (h : Pair p q x u y v A B)
   refine ⟨?_,w⟩
   unfold information at w
   linarith only [w,chord,m.mono first.score last.score,m.same (log 2)]
+
+theorem Pair.band (h : Pair p q x u y v A B)
+    (hr : r ∈ Ioo (0 : ℝ) 1) (extra : bump (1 - x) (1 - u) A.yb B.yb ≤ z)
+    (first : A.Valid p x y z r l a) (last : B.Valid q u v z r k b) : Band p q l k a b := by
+  refine h.band_of_trial hr extra first last ?_
+  intro n s t m
+  have hx := m.interior h.trial.first h.trial.next
+  have hy := m.interior h.trial.reply h.trial.last
+  exact (pinScore_minimum n).2 (Or.inr ⟨_,⟨hx.1.le,by linarith only [hx.2]⟩,
+    _,⟨hy.1.le,by linarith only [hy.2]⟩,rfl⟩)
 
 end Rati.Condensation.NoisyParity.Masks.Weak.FlagBound

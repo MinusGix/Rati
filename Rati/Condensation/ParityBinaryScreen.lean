@@ -65,11 +65,12 @@ private theorem single_ok (hr : 0 < r) (ht : t ∈ Ioc (0 : ℝ) r)
   exact quiet_below (A := X.real) (Rat.cast_nonneg.mpr a) b ⟨Rat.cast_nonneg.mpr zp,z'⟩
     lo hi zz (by change (_:ℝ) + log t + _ - (X.base:ℝ) ≤ _; linarith only [k])
 
-def quiet (flat : Bool) (X Y : Prices) (K y : ℚ) : Bool :=
+def quiet (s : Check.Slice) (flat : Bool) (X Y : Prices) (K y : ℚ) : Bool :=
   decide (0 ≤ X.rate) && decide (0 ≤ Check.reserve X.rate X.base (1 / 2)) &&
-    single flat X K y off Y.off && single flat X K y on Y.on
+    single flat X K y (mismatch s) Y.off && single flat X K y (matchUp s) Y.on
 
-theorem quiet_ok (hn : Span n) (hw : w ∈ Icc (0 : ℝ) y) (h : quiet flat X Y K y) :
+theorem quiet_ok {s : Check.Slice} {u : ℝ} (hn : Covers s n u)
+    (hw : w ∈ Icc (0 : ℝ) y) (h : quiet s flat X Y K y) :
     Binary.Screens flat n.p (1 / 2) K w X.real Y.real := by
   simp only [quiet,Bool.and_eq_true,decide_eq_true_eq] at h
   obtain ⟨⟨⟨r,b⟩,u⟩,v⟩ := h
@@ -77,8 +78,10 @@ theorem quiet_ok (hn : Span n) (hw : w ∈ Icc (0 : ℝ) y) (h : quiet flat X Y 
     (Check.reserve_le r (by norm_num))
   push_cast at base
   refine ⟨Rat.cast_nonneg.mpr r,base,?_,?_⟩
-  · exact single_ok (r := off) (by decide +kernel) ⟨by linarith [n.pos],hn.off⟩ hw r base u
-  exact single_ok (r := on) (by decide +kernel) ⟨by linarith [n.small],hn.on⟩ hw r base v
+  · have h : 2 * n.p ∈ Ioc (0:ℝ) (mismatch s) := ⟨by linarith [n.pos],hn.off⟩
+    exact single_ok (Rat.cast_pos.mp (h.1.trans_le h.2)) h hw r base u
+  have h : 2 * (1 - n.p) ∈ Ioc (0:ℝ) (matchUp s) := ⟨by linarith [n.small],hn.on⟩
+  exact single_ok (Rat.cast_pos.mp (h.1.trans_le h.2)) h hw r base v
 
 end Bound
 
