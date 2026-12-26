@@ -55,13 +55,17 @@ theorem reports_words (n : ℕ) :
     (μ.iid_H n (reports x))
 
 /-- On n repetitions of the auxiliary space a single shared message
-attains all three bounds at once. The private slots are raw words. -/
-theorem cover [Fintype B] (q : E → B) (n : ℕ) :
+attains all three bounds at once, preserving every additive loss
+of the auxiliary. The private slots are raw words. -/
+theorem cover_losses [Fintype B] (q : E → B) (n : ℕ) :
     ∃ u : (Fin n → E) → Fin n → B, Decodes (words n x) (raw (words n x) u) ∧
       worst (μ.iid n) (words n x) (raw (words n x) u) ≤
-        n * tension μ x q + Law.overhead (Fintype.card E) (Fintype.card B) n := by
-  obtain ⟨u,c,r⟩ := μ.word_cover n (reports x) q
-  refine ⟨u,raw_decodes _ _,?_⟩
+        n * tension μ x q + Law.overhead (Fintype.card E) (Fintype.card B) n ∧
+      ∀ loss : X × X → B → ℝ,
+        (μ.iid n).p.expect (fun w => ∑ i, loss (word n (reports x) w i) (u w i)) =
+          n * μ.p.expect (fun a => loss (reports x a) (q a)) := by
+  obtain ⟨u,c,l,r⟩ := μ.word_cover_losses n (reports x) q
+  refine ⟨u,raw_decodes _ _,?_,l⟩
   rw [raw_worst]
   refine (objective_le_of_rates (μ.iid n) (words n x) u
     (r (x false) (fun _ _ e => congrArg Prod.fst e))
@@ -74,6 +78,13 @@ theorem cover [Fintype B] (q : E → B) (n : ℕ) :
   exact ⟨⟨by linarith only [mul_le_mul_of_nonneg_left l nn],
     by linarith only [mul_le_mul_of_nonneg_left h nn]⟩,
     by linarith only [mul_le_mul_of_nonneg_left t nn]⟩
+
+theorem cover [Fintype B] (q : E → B) (n : ℕ) :
+    ∃ u : (Fin n → E) → Fin n → B, Decodes (words n x) (raw (words n x) u) ∧
+      worst (μ.iid n) (words n x) (raw (words n x) u) ≤
+        n * tension μ x q + Law.overhead (Fintype.card E) (Fintype.card B) n := by
+  obtain ⟨u,d,h,_⟩ := cover_losses μ x q n
+  exact ⟨u,d,h⟩
 
 variable {μ} {ν : Law F} {p : F → E}
 

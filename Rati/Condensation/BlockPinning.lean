@@ -78,41 +78,29 @@ theorem time_share (q : E → B) (s : E → C) {a : ℝ} (h : a ∈ Ioo (0 : ℝ
   rw [residualInfo,residualInfo,residualInfo,cond,cond,j]
   ring
 
-private theorem stays_below {u v r : ℝ} (le : u ≤ r) (lt : u = r → v < r) :
-    ∀ᶠ a in 𝓝[>] (0 : ℝ), (1-a)*u + a*v < r := by
-  rcases le.eq_or_lt with e|l
-  · filter_upwards [self_mem_nhdsWithin] with a ha
-    have p : 0 < a := ha
-    rw [e]
-    linarith only [mul_lt_mul_of_pos_left (lt e) p]
-  have c : Continuous (fun a : ℝ => (1-a)*u + a*v) := by fun_prop
-  exact c.continuousWithinAt.eventually (gt_mem_nhds (by simpa using l))
+/-- Give the original description weight b, mixing it with a point
+of height c on one axis. For b below r/v, every other coordinate is
+below r. Take b up to r/v from the left, including when r = v. -/
+private theorem axis_slack {u c r v : ℝ} (hr : 0 ≤ r) (hv : r ≤ v) (hc : 0 ≤ c)
+    (mix : ∀ b ∈ Ioo (0 : ℝ) 1, b * v < r → r ≤ b * u + (1 - b) * c) :
+    r*(v-u) ≤ (v-r)*c := by
+  rcases hr.eq_or_lt with eq|pos
+  · rw [← eq,zero_mul,sub_zero]
+    exact mul_nonneg (hr.trans hv) hc
+  have vp := pos.trans_le hv
+  have a := div_pos pos vp
+  have d : r/v ≤ 1 := (div_le_one vp).mpr hv
+  have cont : Continuous (fun b : ℝ => b*u + (1-b)*c) := by fun_prop
+  have lim : r ≤ r/v*u + (1-r/v)*c := by
+    apply ge_of_tendsto (cont.continuousWithinAt (s := Iio (r/v)))
+    filter_upwards [self_mem_nhdsWithin,
+      eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds a)] with b hb lo
+    have lt : b < r/v := hb
+    exact mix b ⟨lo,lt.trans_le d⟩ ((lt_div_iff₀ vp).mp lt)
+  field_simp at lim
+  linarith only [lim]
 
 variable {μ} {ν : Law F} {p : F → E} {q : F → B}
-
-private theorem active (push : ν.Push μ p)
-    (opt : tension ν (fun i => x i ∘ p) q = singleRate μ x) (s : F → C) :
-    let y := fun i => x i ∘ p
-    let r := singleRate μ x
-    (help ν y q false = r ∧ r ≤ help ν y s false) ∨
-    (help ν y q true = r ∧ r ≤ help ν y s true) ∨
-    (residualInfo ν y q = r ∧ r ≤ residualInfo ν y s) := by
-  let y := fun i => x i ∘ p
-  have bounds : tension ν y q ≤ singleRate μ x := opt.le
-  rw [tension,max_le_iff,max_le_iff] at bounds
-  dsimp only
-  by_contra! bad
-  have h0 : ∀ᶠ a in 𝓝[>] (0:ℝ), 0 < a := self_mem_nhdsWithin
-  have h1 : ∀ᶠ a in 𝓝[>] (0:ℝ), a < 1 :=
-    eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds zero_lt_one)
-  obtain ⟨a,ha,hb,l,r,j⟩ := (h0.and (h1.and
-      ((stays_below bounds.1.1 bad.1).and
-        ((stays_below bounds.1.2 bad.2.1).and (stays_below bounds.2 bad.2.2))))).exists
-  obtain ⟨ρ,t,k,h,g⟩ := time_share ν y q s (a := a) ⟨ha,hb⟩
-  refine (singleRate_le x (k.comp push) t).not_gt ?_
-  change tension ρ (fun i => y i ∘ Prod.fst) t < _
-  rw [tension,max_lt_iff,max_lt_iff,h,h,g]
-  exact ⟨⟨l,r⟩,j⟩
 
 theorem own_help (μ : Law E) (i : Bool) : help μ x (x i) i = 0 := by
   have f : Function.FactorsThrough (x i) (reports x) := by
@@ -135,6 +123,64 @@ private theorem silent_help (μ : Law E) (i : Bool) : help μ x (fun _ => ()) i 
   rw [help,hiddenEntropy,(μ.given_zero_iff _ _).mpr (fun _ _ _ => rfl),
     (μ.given_zero_iff _ _).mpr (fun _ _ _ => rfl),sub_zero]
 
+private theorem silent_residual (μ : Law E) :
+    residualInfo μ x (fun _ => ()) = info μ x := by
+  have h {A : Type} (y : E → A) : μ.given y (fun _ => ()) = μ.H y := by
+    rw [Law.given,μ.H_const,sub_zero]
+    exact μ.H_congr (by simp)
+  rw [residualInfo,h,h,h,info,joint_reports]
+
+/-- A single quantitative pinning inequality for the three coordinates,
+valid on every finite extension and also at zero rate. -/
+theorem tension_slack (push : ν.Push μ p) {v : ℝ}
+    (h : tension ν (fun i => x i ∘ p) q ≤ v) :
+    let y := fun i => x i ∘ p
+    let r := singleRate μ x
+    (∀ i, r*(v-help ν y q i) ≤ (v-r)*ν.given (y (!i)) (y i)) ∧
+    r*(v-residualInfo ν y q) ≤ (v-r)*info ν y := by
+  let y := fun i => x i ∘ p
+  let r := singleRate μ x
+  have hv := (singleRate_le x push q).trans h
+  have hr := singleRate_nonneg μ x
+  rw [tension,max_le_iff,max_le_iff] at h
+  have mixed {D : Type} (s : F → D) {b : ℝ} (hb : b ∈ Ioo (0 : ℝ) 1) :
+      let f := fun i => b*help ν y q i + (1-b)*help ν y s i
+      r ≤ max (max (f false) (f true))
+        (b*residualInfo ν y q + (1-b)*residualInfo ν y s) := by
+    obtain ⟨ρ,t,k,hq,j⟩ := time_share ν y q s (a := 1-b)
+      ⟨sub_pos.mpr hb.2,sub_lt_self _ hb.1⟩
+    have bound : r ≤ tension ρ (fun i => y i ∘ Prod.fst) t := singleRate_le x (k.comp push) t
+    rwa [tension,hq,hq,j,sub_sub_cancel] at bound
+  dsimp only
+  refine ⟨fun i => ?_,?_⟩
+  · have eq : help ν y (y (!i)) i = ν.given (y (!i)) (y i) := by
+      have f : Function.FactorsThrough (y (!i)) (reports y) := by
+        cases i
+        · exact fun _ _ e => congrArg Prod.snd e
+        · exact fun _ _ e => congrArg Prod.fst e
+      rw [help,hiddenEntropy,(ν.given_zero_iff _ _).mpr f,sub_zero]
+    rw [← eq]
+    apply axis_slack hr hv (help_nonneg ν y (y (!i)) i)
+    intro b hb lt
+    have le := mixed (y (!i)) hb
+    dsimp only at le
+    rw [own_residual,mul_zero,add_zero,le_max_iff,le_max_iff] at le
+    have keep := le.resolve_right ((mul_le_mul_of_nonneg_left h.2 hb.1.le).trans_lt lt).not_ge
+    cases i
+    · rw [Bool.not_false,own_help,mul_zero,add_zero] at keep
+      exact keep.resolve_right ((mul_le_mul_of_nonneg_left h.1.2 hb.1.le).trans_lt lt).not_ge
+    rw [Bool.not_true,own_help,mul_zero,add_zero] at keep
+    exact keep.resolve_left ((mul_le_mul_of_nonneg_left h.1.1 hb.1.le).trans_lt lt).not_ge
+  have pos : 0 ≤ info ν y := (residual_nonneg ν y _).trans_eq (silent_residual y ν)
+  apply axis_slack hr hv pos
+  intro b hb lt
+  have le := mixed (fun _ => ()) hb
+  dsimp only at le
+  simp only [silent_help,mul_zero,add_zero,silent_residual,le_max_iff] at le
+  exact le.resolve_left (not_or.mpr
+    ⟨((mul_le_mul_of_nonneg_left h.1.1 hb.1.le).trans_lt lt).not_ge,
+      ((mul_le_mul_of_nonneg_left h.1.2 hb.1.le).trans_lt lt).not_ge⟩)
+
 /-- At every minimizer all three tension coordinates tie. This
 includes independent, identical and deterministic reports. -/
 theorem tied_minimum (push : ν.Push μ p)
@@ -150,21 +196,16 @@ theorem tied_minimum (push : ν.Push μ p)
     cases i
     · exact bounds.1.1
     · exact bounds.1.2
-  have low (v : ℝ) (h : v = 0) : ¬ singleRate μ x ≤ v := by simpa [h] using pos
-  refine ⟨fun i => ?_,?_⟩
-  · cases i
-    · rcases active x push opt (y true) with l|r|m
-      · exact l.1
-      · exact (low _ (own_help y ν true) r.2).elim
-      · exact (low _ (own_residual y ν true) m.2).elim
-    rcases active x push opt (y false) with l|r|m
-    · exact (low _ (own_help y ν false) l.2).elim
-    · exact r.1
-    · exact (low _ (own_residual y ν false) m.2).elim
-  rcases active x push opt (fun _ => ()) with l|r|m
-  · exact (low _ (silent_help y ν false) l.2).elim
-  · exact (low _ (silent_help y ν true) r.2).elim
-  · exact m.1
+  have a := tension_slack x push opt.le
+  have tight {u c : ℝ} (up : u ≤ singleRate μ x)
+      (b : singleRate μ x*(singleRate μ x-u) ≤ (singleRate μ x-singleRate μ x)*c) :
+      u = singleRate μ x := by
+    rw [sub_self,zero_mul] at b
+    exact up.antisymm (sub_nonpos.mp (nonpos_of_mul_nonpos_right b pos))
+  refine ⟨fun i => tight ?_ (a.1 i),tight bounds.2 a.2⟩
+  cases i
+  · exact bounds.1.1
+  · exact bounds.1.2
 
 theorem help_gained (μ : Law E) (s : E → B) (i : Bool) :
     help μ x s i = commonRate μ x s - gained μ x s i := by

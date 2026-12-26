@@ -32,10 +32,14 @@ def singleRate := sInf (auxiliaryValues μ x)
 theorem values_nonempty : (auxiliaryValues μ x).Nonempty :=
   ⟨_,E,inferInstance,μ,id,Unit,fun _ => (),μ.push_id,rfl⟩
 
-theorem values_bdd : BddBelow (auxiliaryValues μ x) := by
-  refine ⟨0,?_⟩
+theorem values_nonneg : 0 ∈ lowerBounds (auxiliaryValues μ x) := by
   rintro _ ⟨F,inst,ν,p,B,q,_,rfl⟩
   exact tension_nonneg _ _ _
+
+theorem values_bdd : BddBelow (auxiliaryValues μ x) := ⟨0,values_nonneg μ x⟩
+
+theorem singleRate_nonneg : 0 ≤ singleRate μ x :=
+  le_csInf (values_nonempty μ x) (values_nonneg μ x)
 
 variable {μ} {ν : Law F}
 

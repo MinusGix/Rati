@@ -12,7 +12,7 @@ At the [one-pair crossing](PARITY_PEAK.md) this is about $0.06465$ nats per pair
 
 **The general result.** Either a perfect model exists already for one pair, or the per-pair limit $r$ is positive and **strictly below the cost at every finite length**. Even if the two readers can choose their own arbitrarily large independent private masks for a fixed length, a sufficiently long unmasked block beats all those choices. This is a statement about eventual improvement. It leaves the order of adjacent lengths open.
 
-**Verification boundary.** Lean checks the [limit](../Rati/Condensation/BlockLimit.lean), [finite covering bound](../Rati/Condensation/BlockUpper.lean), [pinning](../Rati/Condensation/BlockPinning.lean), [strictness](../Rati/Condensation/StrictBlock.lean) and [uniform mask comparison](../Rati/Condensation/BlockGap.lean) for all finite pairs. The [worked example](../examples/Condensation.lean) applies these results to three rows with a missing corner. The [binary evaluation](#the-binary-formula) below currently uses an external theorem. The one-pair solution and its [prediction consequences](CONDENSATION_FRONTIERS.md#an-operational-separation) stand independently.
+**Verification boundary.** Lean checks the [limit](../Rati/Condensation/BlockLimit.lean), [finite covering bound](../Rati/Condensation/BlockUpper.lean), [pinning](../Rati/Condensation/BlockPinning.lean), [strictness](../Rati/Condensation/StrictBlock.lean) and [uniform mask comparison](../Rati/Condensation/BlockGap.lean) for all finite pairs. The [worked example](../examples/Condensation.lean) covers three rows with a missing corner and the original parity experiment. The [binary formula](#the-binary-formula), [peak](#the-maximum-moves) and [prediction interval](#what-can-be-predicted-from-the-message-alone) have direct Lean proofs. The connection with the operational Gray–Wyner region uses the external coding theorem cited below.
 
 ## The same charge in all three coordinates
 
@@ -113,9 +113,15 @@ $$
 0 < \frac{r}{r+D}(V_n-nr) \le W_n-nr \le V_n-nr,\qquad n>0.
 $$
 
-Here is the one-pair proof. Let $v$ bound the refined objective and let $a,b$ be the first two tension coordinates of its label on the original reports. When $v>r$, time-share that label with sending $Y$, using the original label with probability $r/v$. The second and third coordinates are at most $r$. The first must be at least $r$ by pinning. Thus $r(v-a)\le(v-r)H(Y\mid X)$. Interchange the readers for $b$. At $v=r$ the same inequalities follow from the exact tie.
+The same calculation gives exact pinning and a stability estimate. Let $v$ bound the refined objective and $u$ be any tension coordinate of its label on the original pair. Let $c$ be the corresponding nonzero entry of the elementary descriptions table above, allowing $c=0$. Use the original label with weight $b<r/v$ and the elementary description otherwise. The other two coordinates fall strictly below $r$, so $bu+(1-b)c\ge r$. Taking $b$ up to $r/v$ gives
 
-By the joint identity, $a+b+H(S\mid X,Y)=I(X;Y\mid S)-I(X;Y)+H(S)$. Refining the reports can only increase this quantity at fixed mutual information, and it is at most $2v$ after refinement. Thus the hidden entropy on the original reports is at most $(v-r)D/r$. Using the same label on the original pair costs at most $v$ plus this hidden entropy. Apply the resulting inequality to words, where $r$ and $D$ both scale by $n$.
+$$
+r(v-u)\le(v-r)c.
+$$
+
+[`tension_slack`](../Rati/Condensation/BlockPinning.lean) proves this for all three coordinates, including $v=r$ and $r=0$. In particular, exact pinning follows at $v=r$.
+
+Write $a,b$ for the two private tension coordinates. By the joint identity, $a+b+H(S\mid X,Y)=I(X;Y\mid S)-I(X;Y)+H(S)$. Refining the reports can only increase this quantity at fixed mutual information, and it is at most $2v$ after refinement. Thus the hidden entropy on the original reports is at most $(v-r)D/r$. Using the same label on the original pair costs at most $v$ plus this hidden entropy. Apply the resulting inequality to words, where $r$ and $D$ both scale by $n$.
 
 [`masked_gap` and `eventually_beats_all_masks`](../Rati/Condensation/BlockGap.lean) give a cutoff for the long word that is independent of the shorter word's mask choices. Compare the quite different [one-pair threshold](PARITY_ONSET.md).
 
@@ -158,8 +164,78 @@ At a minimizer use $m\le N(N+2)$ and $k=N+2$ for a uniform bound. [`block_bounds
 
 ## The binary formula
 
-For the fair pair with crossover $0<p<1/2$, both target private rates equal $h(p)$. [Lei Yu, Theorem 1 and equation (4)](https://arxiv.org/pdf/2212.14696#page=3) give the common rate. In that paper's bit units use $\alpha=\beta=1-h(p)/\log 2$. Its two inverse entropies are $a=b=p$, in region $\mathcal D_1$ since $2p(1-p)\ge p$. Convert to nats, then subtract $\log 2-h(p)$ to obtain the expression at the top of the page.
+For $0<p<1/2$, start with a fair bit $Q$. Given $Q=b$, put mass $1-3p/2$ on $(b,b)$ and $p/2$ on each other cell. The law of $(X,Y,Q)$ is symmetric under all permutations. Any pair consists of fair bits disagreeing with probability $p$. In the encoder direction the rule is simple.
 
-The auxiliary realizing the bound is particularly simple. On a disagreement pick a fair bit. On agreement copy the common bit, flipping it with probability $d=p/(2(1-p))$. Each pair among $X,Y,Q$ then disagrees with probability $p$. Hence all three pairwise informations agree. We have $H(Q\mid X,Y)=(1-p)h(d)+p\log 2$. Sending this auxiliary literally would incur that entire extra charge. A block covering amortizes it.
+* On disagreement choose a fair bit.
+* On agreement copy the common bit, flipping it with probability $d=p/(2(1-p))$.
 
-The maximum also moves. Differentiating the formula gives $-\tfrac12\log(16d(1-d)^3)$. The factor $16d(1-d)^3$ increases up to $d=1/4$, then decreases to one at $d=1/2$. Thus the unique interior maximum has $16d(1-d)^3=1$ and $d<1/4$, or $p\approx0.138461$. These decimal comparisons are numerical illustrations.
+This already satisfies the pinning equations. Its cost in the limiting problem is $H(Q\mid X)-H(Q\mid X,Y)=h(p)-(1-p)h(d)-p\log 2$. Sending the bit literally would add back all of $H(Q\mid X,Y)$. The cover uses eight source atoms and two labels, so for every $n>0$ the [finite bounds](../Rati/Condensation/ParityBlockLink.lean) are
+
+$$
+0<V_n-nr(p)\le 8\log(n+1)+1+\log\log(1+2^n).
+$$
+
+### Why no other auxiliary does better
+
+Here is the direct proof of [the binary rate and all equality cases](../Rati/Condensation/ParityBlockRate.lean). Put
+
+$$
+t=\frac{1-p}{p},\qquad \lambda=\frac{\log(2t-1)}{2\log t},\qquad
+g=t^{-\lambda},\qquad C=2p^{2\lambda-1}.
+$$
+
+For any posterior law of the pair, let $u,v$ be its two marginals. The table
+$D_{ij}=g^{[i\ne j]}u_i^\lambda v_j^\lambda/C$ has total mass at most one. To see this, the matrix with diagonal one and off-diagonal $g$ is positive definite. Thus [it suffices to bound the sum for equal marginals](../Rati/Condensation/ParityBlockKernel.lean). Write $z$ for their minority probability and $x=\tfrac12\log((1-z)/z)$. The derivative of the sum with respect to $z$ has the sign of
+
+$$
+g-\frac{\sinh((2\lambda-1)x)}{\sinh x}.
+$$
+
+[The ratio increases strictly with $z$](../Rati/Condensation/ParityBlockShape.lean). The derivative vanishes at $z=p$, where the sum equals one. Both the diagonal reduction and this maximization are strict away from their equality cases.
+
+The [log loss of the table](../Rati/Condensation/ReferenceEntropy.lean) bounds joint entropy from above. Average this over the auxiliary to obtain
+
+$$
+H(X,Y\mid Q)\le\lambda\big(H(X\mid Q)+H(Y\mid Q)\big)+\log C-p\log g.
+$$
+
+Use this in the [weighted average of the three tension coordinates](../Rati/Condensation/ParityBlockFace.lean) with weights $1-\lambda,1-\lambda,2\lambda-1$. All are positive and sum to one. The conditional entropies cancel, leaving the value of the symmetric triple as a lower bound. Equality forces every positive posterior to be exactly one of the two tables at the start of the section.
+
+Consequently **every optimal auxiliary can be reduced to a fair bit without changing a single posterior probability of the source pair**. The [decoder](../Rati/Condensation/ParityBlockDecoder.lean) picks the distinguished diagonal cell. The extra labels cannot help predict either bit. Both Bayes errors equal $p$.
+
+**Connection to Gray–Wyner.** A separate way to get the value is to specialize [Lei Yu, Theorem 1 and equation (4)](https://arxiv.org/pdf/2212.14696#page=3). In bits use $\alpha=\beta=1-h(p)/\log 2$. The two inverse entropies are $a=b=p$, in region $\mathcal D_1$ since $2p(1-p)\ge p$. Convert the common rate to nats, then subtract $\log 2-h(p)$. The Lean proof above uses only the finite inequalities.
+
+### The maximum moves
+
+Set $z=2(1-d)$. The derivative is $r'(p)=-\tfrac12\log((2-z)z^3)$. The equation for its zero factors as
+
+$$
+(2-z)z^3-1=-(z-1)(z^3-z^2-z-1).
+$$
+
+As $p$ increases from zero to $1/2$, $z$ decreases from two to one. The unique interior root is the [tribonacci constant](https://oeis.org/A019712) $\tau$. Thus the [unique maximizing crossover and its cost](../Rati/Condensation/ParityBlockPeak.lean) are
+
+$$
+p_{\rm block}=\frac{1}{1+\tau^3}\approx0.13846076583324573,\qquad
+r(p_{\rm block})=\log\frac{\tau(3-\tau)}{2}\approx0.065265365236254.
+$$
+
+This is strictly earlier than the one-pair peak at $p_\star$. [Checked enclosures](../Rati/Condensation/ParityBlockNumbers.lean) also give $0.06465465103977<r(p_\star)<0.06465465103978$.
+
+## What can be predicted from the message alone?
+
+The auxiliary used for a converse includes the earlier source pairs. A new user sees only the shared message $S$. This difference matters even if the user can inspect the **whole** message to predict each bit. Let $e_X,e_Y$ be the minimum expected fractions of bit errors, with a separate decoder allowed for each word.
+
+**A lower bound.** If the actual worst excess per pair is at most $r(p)+\varepsilon$, then for either word
+
+$$
+e_i\ge p-\frac{\log 2-h(p)}{r(p)\log((1-p)/p)}\varepsilon.
+$$
+
+The [quantitative pin](../Rati/Condensation/BlockStability.lean) bounds how much the private conditional entropies can fall. Apply the tangent to binary entropy at $p$ to the error of each guess and sum. [This bound](../Rati/Condensation/ParityDecoderBound.lean) permits arbitrary finite extensions, independent private masks and any exactly decodable choice of private records.
+
+**Attaining the lower endpoint.** The cover preserves [every additive loss](../Rati/Condensation/WordCover.lean) of the two reports and the chosen letter. Counting disagreements gives expected error $p$ for both words when reading the shared word literally. The best decoder could do better at finite length, but the lower bound forces both errors to approach $p$.
+
+**Hiding the orientation.** Start with any code and take one hidden independent coin for the entire block. If it comes up heads, complement both source words and leave the shared message unchanged. The source law stays the same. Use the new words themselves as private records. [The worst excess increases by at most twice the coin entropy](../Rati/Condensation/ParityWordFlip.lean). With a fair coin, each individual bit is exactly fair given the entire message. Starting with an exact length-$n$ minimizer gives this property within **two bits for the whole block**, for every $n$. The message can still carry information about relations among bits.
+
+With head probability $a\in[0,1/2]$ the error of every prediction rule changes from $e$ to $a+(1-2a)e$. Use $a=(t-p)/(1-2p)$ in the informative construction. Thus every $t\in[p,1/2]$ is achievable by both readers simultaneously at the limiting cost. [`limit_error_iff`](../Rati/Condensation/ParityWordDecision.lean) quantifies over every tolerance and all sufficiently large lengths. It describes asymptotically optimal codes. It leaves open what the exact finite minimizers predict along a sequence of increasing lengths.

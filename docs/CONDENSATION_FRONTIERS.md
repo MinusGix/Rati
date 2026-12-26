@@ -2,14 +2,15 @@
 
 A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probability $p$. Each report also contains its own independent finite mask $U_i$. Think of the bit as the parity of an instrument's two readings. The mask lets its reader tell apart readings of the same parity.
 
-Four questions about this experiment give four different answers.
+Five questions about this experiment give different answers.
 
 * **What can both readers compute on their own?** At $p=0$ they can compute parity. At every $0<p<1/2$, a value each can compute exactly from their own report must be constant. Yet copying the other reader's parity still has error only $p$. See the [support components and spectrum](CONDENSATION.md#the-slowest-mode-and-the-original-concept).
 * **What should an encoder put in a shared record?** One encoder sees both reports. Each reader gets the shared record and a private record and must recover its own report exactly. Minimize the largest entropy excess for either reader or the pair. The optimum changes shape at $p_\star \simeq 0.15895568287411616$.
 * **What does the shared record tell another user?** Give a new user just that record and ask for one parity. At the very same $p_\star$, on the very same source, two exactly optimal encodings give errors below 8% and above 39.1% respectively. This gap survives optimizing the new user's decoder.
 * **Does a large private mask replace a long word?** For $0<p<1/2$, no. At any fixed length, even optimizing over arbitrarily large independent masks leaves a positive gap above the limiting cost. A sufficiently long unmasked word beats all those choices per pair. The readers still decode every symbol exactly.
+* **Does the long-word optimum select a predictor?** Every optimal auxiliary in the formula for the limit predicts either bit with error $p$. Yet actual shared messages approaching this cost can yield [any limiting error from $p$ to $1/2$](CONDENSATION_BLOCKS.md#what-can-be-predicted-from-the-message-alone). Hiding one fair coin per word is enough to reach the upper endpoint.
 
-The [Lean example](../examples/Condensation.lean) checks the prediction gap on noisy parity and the long-word comparison on a three-row source. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
+The [Lean example](../examples/Condensation.lean) checks both prediction results and the long-word comparison on a three-row source. For the score definition and the finite version of the condensation paper, start with [Condensation and learned concepts](CONDENSATION.md).
 
 ## Why the optimum changes shape
 
@@ -66,6 +67,19 @@ $
 Here $V$ is the unrestricted minimum and $M$ is worst excess. The fixed flags improve strictly over the gate. **Every** decoder of those flags still has more than $39.1\%$ error on either parity, while a single decoder of the gate has at most $8\%$ error on each. Retuning to the exact optimum also leaves both errors above $39.1\%$, by [`Risk.error_jump`](../Rati/Condensation/ParityRiskSolution.lean). Thus the price of choosing the useful record can be arbitrarily small even as the accuracy difference stays above 31 percentage points.
 
 The bound comes from holding the original marks fixed when bounding the joint cost and then using that the optimal marks fall. The [same entropy estimates](../Rati/Condensation/ParityLabelDrift.lean) control the movement of the common binary optimum near its own crossing.
+
+### One pair and many pairs at the same noise
+
+At $p_\star$ the [limiting cost](CONDENSATION_BLOCKS.md#the-binary-formula) is about $0.06465$ nats per pair. The best one-pair cost is about $0.21897$. For an observer of just the shared message, the picture is different.
+
+| Encoding | Best bit error on the first word | Best bit error on the second |
+| --- | ---: | ---: |
+| One pair, gate | 7.95% | 7.95% |
+| One pair, optimal flags | 39.43% | 39.10% |
+| Long words, informative construction in the limit | 15.90% | 15.90% |
+| Long words, hidden fair flip | 50% | 50% |
+
+Even the most informative asymptotically optimal messages cannot match the gate on bit prediction. On the other hand, a long word can improve both the compression cost and the prediction errors of the optimal flags. The [hardest noise for the block cost](CONDENSATION_BLOCKS.md#the-maximum-moves) is earlier still, at about $0.13846$.
 
 ## Where the results meet
 

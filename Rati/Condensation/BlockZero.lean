@@ -39,10 +39,6 @@ theorem common_of_no_help (s : E → B) (h : ∀ i, help μ x s i = 0) :
   unfold hiddenEntropy at j
   linarith only [j,same false,same true,eq,μ.given_swap s z,pos]
 
-theorem singleRate_nonneg : 0 ≤ singleRate μ x := by
-  obtain ⟨F,_,ν,p,q,_,_,opt⟩ := singleRate_attained x μ
-  exact (tension_nonneg _ _ _).trans_eq opt
-
 theorem singleRate_le_best : singleRate μ x ≤ μ.bestExcess x := by
   obtain ⟨F,_,ν,p,B,s,_,push,_,opt⟩ := minimum μ x
   rw [raw_worst] at opt

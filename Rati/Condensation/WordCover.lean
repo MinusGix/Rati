@@ -59,17 +59,21 @@ def overhead (m k n : ℕ) := m * log (n+1 : ℝ) + Cover.overhead (k^n)
 
 /-- Choose a shared label for the whole word. Every report readable
 from z has conditional entropy at most its single-letter target times n.
-The label price uses mutual information plus a logarithmic remainder. -/
-theorem word_cover (z : E → Z) (q : E → B) :
+The label price uses mutual information plus a logarithmic remainder.
+All additive losses of the supplied decoder are preserved exactly. -/
+theorem word_cover_losses (z : E → Z) (q : E → B) :
     ∃ s : (Fin n → E) → Fin n → B,
       (μ.iid n).H s ≤ n * (μ.H z - μ.given z q) +
         overhead (Fintype.card E) (Fintype.card B) n ∧
+      (∀ loss : Z → B → ℝ,
+        (μ.iid n).p.expect (fun w => ∑ i, loss (word n z w i) (s w i)) =
+          n * μ.p.expect (fun a => loss (z a) (q a))) ∧
       ∀ {X : Type} (x : E → X), Function.FactorsThrough x z →
         (μ.iid n).given (word n x) s ≤ n * μ.given x q := by
   classical
   let d := fun w => (word n z w,counts n w)
   obtain ⟨e,h,b⟩ := Cover.reassign (μ.iid n) d (word n q)
-  refine ⟨word n q ∘ e,?_,?_⟩
+  refine ⟨word n q ∘ e,?_,?_,?_⟩
   · have up : (μ.iid n).H d ≤ n * μ.H z + Fintype.card E * log (n+1) := by
       refine ((μ.iid n).H_pair_le (word n z) (counts n)).trans ?_
       rw [iid_H]
@@ -83,6 +87,16 @@ theorem word_cover (z : E → Z) (q : E → B) :
     rw [Fintype.card_fun,Fintype.card_fin] at b
     unfold overhead
     linarith only [up,low,swap,b]
+  · intro loss
+    let f := fun a => loss (z a) (q a)
+    refine Eq.trans ?_ (μ.iid_expect_sum n f)
+    apply ProbDist.expect_congr
+    intro w
+    have eq : word n z w = word n z (e w) := (congrArg Prod.fst (h w)).symm
+    rw [eq]
+    change (∑ i, f (e w i)) = ∑ i, f (w i)
+    rw [← counts_sum,← counts_sum n w,show counts n (e w) = counts n w from
+      congrArg Prod.snd (h w)]
   intro X x readable
   have eq : word n x ∘ e = word n x := by
     funext w i
@@ -93,5 +107,15 @@ theorem word_cover (z : E → Z) (q : E → B) :
     funext fun w => μ.counts_charge n x q (congrArg Prod.snd (h w))
   rw [eq,k,expect_charge,iid_given] at cost
   exact cost
+
+/-- The entropy bounds with the additive-loss conclusion omitted. -/
+theorem word_cover (z : E → Z) (q : E → B) :
+    ∃ s : (Fin n → E) → Fin n → B,
+      (μ.iid n).H s ≤ n * (μ.H z - μ.given z q) +
+        overhead (Fintype.card E) (Fintype.card B) n ∧
+      ∀ {X : Type} (x : E → X), Function.FactorsThrough x z →
+        (μ.iid n).given (word n x) s ≤ n * μ.given x q := by
+  obtain ⟨s,h,_,k⟩ := μ.word_cover_losses n z q
+  exact ⟨s,h,k⟩
 
 end Rati.Condensation.Law

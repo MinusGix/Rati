@@ -38,6 +38,8 @@ import Rati.Condensation.ParityFlagCount
 import Rati.Condensation.ParityEquality
 import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParitySolution
+import Rati.Condensation.ParityBlockNumbers
+import Rati.Condensation.ParityWordDecision
 import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityBinaryPeak
 import Rati.Condensation.ParityBinaryHigh

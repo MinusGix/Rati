@@ -242,6 +242,31 @@ example (μ : Law (Fin 3)) {n : ℕ} (hn : 0 < n) :
 
 end CondensationExamples.Words
 
+namespace CondensationExamples.ParityWords
+open Rati.Condensation.NoisyParity Rati.Condensation.NoisyParity.Words TwoReader Filter Topology
+
+/-- Even optimized independent private masks on a single pair cost
+strictly more than the limit for the original two instruments. -/
+example (n : Noise) :
+    Tendsto (fun k : ℕ => blockValue n.law NoisyParity.obs k / k) atTop (𝓝 (binaryRate n.p)) ∧
+    binaryRate n.p < Masks.Priority.pinScore n := by
+  refine ⟨?_,below_pin n⟩
+  rw [← fair_mask_rate]
+  exact block_limit _ _
+
+/-- The limiting cost peaks strictly before the single-pair crossing. -/
+example : peakNoise.p < Masks.Priority.star.p ∧
+    binaryRate peakNoise.p = Real.log (tribonacci * (3-tribonacci) / 2) :=
+  ⟨peak_before_star,peak_value⟩
+
+/-- The shared message alone can have any limiting prediction error
+in this interval at optimal cost. The readers with their private
+records still recover the entire words exactly. -/
+example (n : Noise) (t : ℝ) : LimitError n t ↔ n.p ≤ t ∧ t ≤ 1/2 :=
+  limit_error_iff n t
+
+end CondensationExamples.ParityWords
+
 namespace CondensationExamples.Perturbation
 open Rati.Condensation.NoisyParity
 

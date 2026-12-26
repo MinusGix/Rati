@@ -15,68 +15,16 @@ noncomputable section
 namespace Rati.Condensation.TwoReader
 open Real Set Rati.Learning Law
 
-variable {E F X Y B C : Type} [Fintype E] [Fintype F]
+variable {E F X Y B : Type} [Fintype E] [Fintype F]
     (μ : Law E) (x : Bool → E → X) (s : E → B)
-
-private theorem forced {ν : Law F} {p : F → E} (push : ν.Push μ p)
-    (q : F → C) (i : Bool)
-    (side : help ν (fun i => x i ∘ p) q (!i) ≤ singleRate μ x)
-    (joint : residualInfo ν (fun i => x i ∘ p) q ≤ singleRate μ x) :
-    singleRate μ x ≤ help ν (fun i => x i ∘ p) q i := by
-  by_contra! lt
-  have h : tension ν (fun i => x i ∘ p) q ≤ singleRate μ x := by
-    apply max_le _ joint
-    cases i
-    · exact max_le lt.le side
-    · exact max_le side lt.le
-  exact lt.ne ((tied_minimum x push (h.antisymm (singleRate_le x push q))).1 i)
 
 /-- Quantitative pinning. If the tension is bounded by v, the slack
 of either private coordinate is controlled by v minus the minimum.
 There is no division by the minimum, so this also holds at zero. -/
 theorem help_slack (i : Bool) {v : ℝ} (h : tension μ x s ≤ v) :
     singleRate μ x * (v - help μ x s i) ≤
-      (v - singleRate μ x) * μ.given (x (!i)) (x i) := by
-  let r := singleRate μ x
-  have lo : r ≤ tension μ x s := singleRate_le x μ.push_id s
-  have low : 0 ≤ r := singleRate_nonneg μ x
-  have eq : help μ x (x (!i)) i = μ.given (x (!i)) (x i) := by
-    have f : Function.FactorsThrough (x (!i)) (reports x) := by
-      cases i
-      · exact fun _ _ e => congrArg Prod.snd e
-      · exact fun _ _ e => congrArg Prod.fst e
-    rw [help,hiddenEntropy,(μ.given_zero_iff _ _).mpr f,sub_zero]
-  rcases low.eq_or_lt with zero|pos
-  · rw [← show 0 = singleRate μ x from zero,zero_mul,sub_zero]
-    exact mul_nonneg (low.trans (lo.trans h)) (μ.given_nonneg _ _)
-  rcases (lo.trans h).eq_or_lt with e|lt
-  · have opt := (tied_minimum x μ.push_id (lo.antisymm (h.trans_eq e.symm)).symm).1 i
-    change help μ x s i = singleRate μ x at opt
-    rw [← e,opt]
-    simp [r]
-  let a := 1-r/v
-  have hv : 0 < v := pos.trans lt
-  have ha : a ∈ Ioo (0 : ℝ) 1 :=
-    ⟨sub_pos.mpr ((div_lt_one hv).mpr lt),sub_lt_self _ (div_pos pos hv)⟩
-  have shrink {u : ℝ} (le : u ≤ v) : (1-a)*u ≤ r := by
-    rw [show 1-a = r/v from sub_sub_cancel _ _]
-    exact (mul_le_mul_of_nonneg_left le (div_pos pos hv).le).trans_eq (div_mul_cancel₀ _ hv.ne')
-  obtain ⟨ν,q,p,hq,j⟩ := time_share μ x s (x (!i)) ha
-  have k := forced μ x p q i (by
-    rw [hq,own_help,mul_zero,add_zero]
-    apply shrink
-    rw [tension,max_le_iff,max_le_iff] at h
-    cases i
-    · exact h.1.2
-    · exact h.1.1) (by
-    rw [j,own_residual,mul_zero,add_zero]
-    exact shrink ((le_max_right _ _).trans h))
-  rw [hq,eq] at k
-  change r ≤ (1-a)*_ + a*_ at k
-  unfold a at k
-  field_simp at k
-  change r * (v - help μ x s i) ≤ (v-r) * _
-  linarith only [k]
+      (v - singleRate μ x) * μ.given (x (!i)) (x i) :=
+  (tension_slack x μ.push_id (q := s) h).1 i
 
 /-- Symmetric price of the two private-rate constraints. -/
 def privateSum := μ.given (x true) (x false) + μ.given (x false) (x true)
