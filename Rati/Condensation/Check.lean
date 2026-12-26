@@ -35,14 +35,14 @@ variable [Nonempty E]
 omit [Fintype E] [Nonempty E] in
 private theorem pos (x : E) : 0 < (t.weight x : ℝ) := by exact_mod_cast t.positive x
 
-private theorem total_pos : 0 < ∑ x, (t.weight x : ℝ) :=
+theorem total_pos : 0 < ∑ x, (t.weight x : ℝ) :=
   Finset.sum_pos (fun x _ => t.pos x) Finset.univ_nonempty
 
 noncomputable def law : Law E where
   p := ProbDist.ofNonnegWeights (fun x => (t.weight x : ℝ)) (fun x => (t.pos x).le) t.total_pos
   pos x := div_pos (t.pos x) t.total_pos
 
-private theorem mass_count {V : Type} (f : E → V) (a : V) (p : E → Bool)
+theorem mass_count {V : Type} (f : E → V) (a : V) (p : E → Bool)
     (eq : ∀ x, p x ↔ f x = a) :
     t.law.mass f a = (t.count p : ℝ) / ∑ x, (t.weight x : ℝ) := by
   classical
