@@ -653,6 +653,24 @@ example : star.p < Masks.binaryOnset ∧ Masks.binaryOnset ≤ Diagonal.crossing
   ⟨Masks.binaryOnset_bounds.1,Masks.binaryOnset_bounds.2,by
     simpa [Diagonal.lo,Diagonal.hi] using Diagonal.bracket⟩
 
+/-- For arbitrary shared records as well, the improving set is a
+single open interval. Its endpoint is bounded by the ordered-test root. -/
+example (n : Noise) :
+    (∃ μ : Law Bool, CanSave n μ μ) ↔ Masks.binaryOnset < n.p :=
+  Masks.binary_canSave_iff n
+
+example (n : Noise) :
+    Masks.commonValue Bool n.p = n.target ↔ n.p ≤ Masks.binaryOnset :=
+  Masks.binary_equal_iff n
+
+/-- Until 0.16011 even a fixed pair of arbitrary finite laws keeps
+at least one twentieth of each gate-budget increase as extra saving. -/
+example {n m : Noise} {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
+    (win : CanSave n μ ν) (up : n.p ≤ m.p) (cap : m.p ≤ 0.16011) :
+    n.target - Masks.fixedValue n μ ν + (m.target - n.target) / 20 ≤
+      m.target - Masks.fixedValue m μ ν :=
+  Masks.fixed_saving_growth (Masks.fixed_lt_iff.mpr win) up cap
+
 /-- At the crossing a two-label gate is always available. The same
 two mask laws also admit the three-label solution exactly when they fit. -/
 example (n : Noise) (cross : n.p = star.p)

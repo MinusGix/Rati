@@ -113,8 +113,12 @@ def width_range(p, q, limits):
     return floor(invert(end, lo)*1e5)/1e5, ceil(invert(p, max(limits[:2]))*1e5)/1e5
 
 
-def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
-    """Search for a separating bid. A cap c enables the uniform rebate."""
+def separate(p, q, t, limits, xs, ys, c=None, fraction=.6, *, agreement=None):
+    """Search for a separating bid. A cap c enables the uniform rebate.
+
+    Alternatively, agreement bounds the conditional surprise spent
+    by the first reader on agreements, as used by parity_rise.py.
+    """
     x0, x1 = xs
     y0, y1 = ys
     if c is not None and (min(x0, y0) <= 0 or max(x1, y1)*(2-2*p) > 1):
@@ -125,10 +129,11 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
     # Each row represents a linear form in the prices and a final constant.
     # Two scaled credits per width endpoint and one payment per width
     # and noise endpoint are auxiliary variables. Only the credits are stored.
-    basis = np.eye(25)
+    size = 25 if agreement is None else 28
+    basis = np.eye(size)
     alpha, beta, base_x, base_y, mu = basis[:5]
-    credits = basis[5:13].reshape(4, 2, 25)
-    payments = basis[13:21].reshape(2, 4, 25)
+    credits = basis[5:13].reshape(4, 2, size)
+    payments = basis[13:21].reshape(2, 4, size)
     rebate, variation, margin, one = basis[-4:]
     k = (1+log(silent))*one - mu
     inequalities = []
@@ -148,7 +153,19 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
         fund = 2*zeta*d - d*(1-silent) - nu*(x1+y1-(1-silent)) - x1*y1*(d-nu)**2/2
         require(rebate - 3*variation)
         require((fund-.6932*(2-2*p))*one - rebate)
-    require(base_x + base_y - k - (log(2-2*p)+extra)*one)
+    if agreement is None:
+        require(base_x + base_y - k - (log(2-2*p)+extra)*one)
+    else:
+        # A quiet row pays two different prices on agreements. Even
+        # conditional on agreement at most 2*y1 of the columns are marked.
+        assert c is None and 0 < y1 <= .5
+        z = 2*y1
+        marked, plain, weight = basis[21:24]
+        require(base_x + base_y - k - log(2-2*p)*one + plain)
+        require(base_x + base_y - k - log(2*q)*one)
+        require(-log(t)*weight - (1-z)*plain - z*marked, 0)
+        require(-log(t)*weight - plain, 0)
+        require(h(z)*weight - z*marked, 0)
     for base, rate in ((base_x, alpha), (base_y, beta)):
         require(fee(rate, t) - t*base)
 
@@ -156,6 +173,8 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
         a, b = 2*noise, 2-2*noise
         offset = (limits[e+2]+1+log(silent)-silent)*one - .31*mu
         offset -= (alpha+beta)*limits[e] + margin
+        if agreement is not None:
+            offset -= agreement*weight
         if c is not None:
             reserve = fund - .6932*b
             require(b*alpha - 2*variation)
@@ -176,7 +195,10 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
                 for g, credit in ((a, qa), (b, qb)):
                     for u in (min(x*g, t), t):
                         if x > 0:
-                            require(fee(rate, u) - base*u - g*(x*(k+log(g)*one-base)+credit))
+                            required = k + log(g)*one - base
+                            if agreement is not None and side == 1 and g == b:
+                                required -= marked
+                            require(fee(rate, u) - base*u - g*(x*required+credit))
                 if x == 0:
                     for value in (qa, -qa, qb, -qb):
                         require(value, 0)
@@ -214,6 +236,8 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
     matrix = np.asarray(inequalities)
     free = (None, None)
     bounds = [(0, 5), (0, 5), free, free, (0, 5)] + [free]*16
+    if agreement is not None:
+        bounds += [(0, None), (0, None), (0, 6)]
     bounds += [(0, None) if c is not None else (0, 0), (0, 0), free]
     solution = linprog(-margin[:-1], -matrix[:, :-1], matrix[:, -1], bounds=bounds,
                        options={"primal_feasibility_tolerance": 1e-9,
@@ -224,7 +248,11 @@ def separate(p, q, t, limits, xs, ys, c=None, fraction=.6):
     quote = [silent, v[4], v[0], v[2], v[1], v[3], *v[5:13]]
     if c is not None:
         quote.extend((c, zeta, nu, v[-3]))
-    kind = "extra" if c is not None else "far"
+    # Round the multiplier up to keep both cross-entropy comparisons
+    # valid after the other prices have been rounded to nine decimals.
+    if agreement is not None:
+        quote.extend((v[23]+1e-6 if v[23] > 0 else 0, v[22], v[21]))
+    kind = "cell" if agreement is not None else ("extra" if c is not None else "far")
     return [kind] + [round(float(z), 9) for z in quote]
 
 
@@ -431,7 +459,7 @@ def render_tree(tree, depth=2):
     indent = " "*depth
     if kind == "near":
         return indent + "(.near " + " ".join(map(number, v)) + ")"
-    if kind in ("far", "extra"):
+    if kind in ("far", "extra", "cell"):
         line = "\n" + indent + "    "
         first = "⟨" + csv(v[:2]) + "," + pair(v[2:4]) + "," + pair(v[4:6]) + ","
         if depth+len(first)+(6 if kind == "far" else 9) > 100:
@@ -441,21 +469,21 @@ def render_tree(tree, depth=2):
         bid = first + line + a + (line if depth+len(a)+len(b) >= 88 else "") + b
         if kind == "far":
             return f"{indent}(.far {bid})"
-        return f"{indent}(.extra ⟨{bid},{line}{csv(v[14:])}⟩)"
+        return f"{indent}(.{kind} ⟨{bid},{line}{csv(v[14:])}⟩)"
     children = "\n".join(render_tree(node, depth+2) for node in v[1:])
     return f"{indent}(.{kind} {number(v[0])}\n{children})"
 
 
-def proof(tree, indent=8):
+def proof(tree, indent=8, namespace="Mosaic"):
     """Split proofs so that a single kernel reduction sees at most eight leaves."""
     kind = tree[0]
-    if kind in ("near", "far", "extra"):
+    if kind in ("near", "far", "extra", "cell"):
         return "?_", 1
-    children = [proof(child, indent+2) for child in tree[2:]]
+    children = [proof(child, indent+2, namespace) for child in tree[2:]]
     size = sum(count for _, count in children)
     if size <= 8:
         return "?_", size
-    result = "Mosaic.check" + kind.title()
+    result = namespace + ".check" + kind.title()
     for part, _ in children:
         result += " ?_" if part == "?_" else "\n" + " "*indent + f"({part})"
     return result, size

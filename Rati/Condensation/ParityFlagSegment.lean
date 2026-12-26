@@ -89,9 +89,11 @@ theorem Corners.mix (m : Mix s t) (h : Corners p θ r x a c u) (k : Corners p θ
   · linarith only [m.mono h.2.2.1 k.2.2.1]
   linarith only [m.mono h.2.2.2 k.2.2.2]
 
+variable {rowOn colOn : ℝ}
+
 theorem Point.mix_left (m : Mix s t) (hB : 0 ≤ B.rate) (ht : θ ≤ 1)
-    (h : Point p θ K A B X Y z) (k : Point p θ K A B W Y z) :
-    Point p θ K A B (mix s t X W) Y z := by
+    (h : Point p θ K A B X Y z rowOn colOn) (k : Point p θ K A B W Y z rowOn colOn) :
+    Point p θ K A B (mix s t X W) Y z rowOn colOn := by
   obtain ⟨i,j,ci,cj,hz,ho,hp⟩ := h.gap
   obtain ⟨l,o,cl,co,kz,ko,kp⟩ := k.gap
   refine ⟨Bid.Valid.mix m h.left k.left,h.right,h.rows,
@@ -107,7 +109,7 @@ theorem Point.mix_left (m : Mix s t) (hB : 0 ≤ B.rate) (ht : θ ≤ 1)
   linarith only [m.strict hp kp,m.same z]
 
 theorem Point.mix_right (m : Mix s t) (hA : 0 ≤ A.rate) (ht : θ ≤ 1)
-    (h : Point p θ K A B X Y z) (k : Point p θ K A B X W z) :
-    Point p θ K A B X (mix s t Y W) z := (mix_left m hA ht h.flip k.flip).flip
+    (h : Point p θ K A B X Y z rowOn colOn) (k : Point p θ K A B X W z rowOn colOn) :
+    Point p θ K A B X (mix s t Y W) z rowOn colOn := (mix_left m hA ht h.flip k.flip).flip
 
 end Rati.Condensation.NoisyParity.Masks.Weak.FlagBound

@@ -61,7 +61,7 @@ def paid (θ K : ℝ) (A B : Side) (w : I × J) :=
   else E.d w * (A.base + mark E.swap θ w.2 *
     (K + log (E.ratio w) + credit E B w - A.base))
 
-private theorem agreements (i : I) :
+theorem agreements (i : I) :
     (E.cond i).expect (fun j => if E.x.bit i = E.y.bit j then 1 else 0) = 1 - n.p := by
   simp only [ProbDist.expect,RareEvent.cond_eq,mul_assoc]
   let f (b : Bool) := 4 * cell n (E.x.bit i) b * (if E.x.bit i = b then 1 else 0)

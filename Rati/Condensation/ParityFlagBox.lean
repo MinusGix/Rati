@@ -86,6 +86,7 @@ theorem box_sound (hs : s.Valid) (c : Quote) (ok : box s x y u v c) : Tile s x y
   have right : (s.q : ℝ) < 1 := by exact_mod_cast hs.right.2
   have cut : (s.θ : ℝ) ≤ 1 := by exact_mod_cast hs.cut.2.le
   unfold Quote.cash at first last
+  rw [Rat.cast_sub c.K c.μ] at first last
   push_cast at rate first last
   apply region_of_planes left right cut hs.band (Rate.valid hs.cut l) (Rate.valid hs.cut r)
     (K := c.K) (μ := c.μ) (X := (tag x c.i).real) (X' := (tag y c.j).real)

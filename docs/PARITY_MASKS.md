@@ -16,6 +16,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 | $p_\star\le p<1/2$ | [Equal pairwise information](PARITY_PINNING.md) determines the unique optimal mark probabilities for a fixed priority order |
 | $p_\star<p<1/2$ | [Two biased bits suffice](../Rati/Condensation/ParityImprovement.lean). So do independent uniform masks of any sufficiently large common size |
 | Just above $p_\star$ | [Exactly the fixed pairs supplying the two crossing rates](PARITY_ONSET.md) can help immediately. Every common binary bias still gives the old minimum on one nonzero interval |
+| $p_2<p<1/2$, with $p_\star<p_2\le p_\Delta$ | [Exactly the improving interval](PARITY_ONSET.md#all-shared-records) for a common binary bias with arbitrary shared records |
 | $p_\star<p\le0.17$ | A [single fixed ternary law](../Rati/Condensation/ParityPriorityBound.lean) works for both readers throughout this interval |
 | $0.17\le p\le0.18$ | The **same** left event of probability $1/8$ beats the fair binary minimum for any independent right mask |
 | $p_\Delta<p<1/2$, with $p_\Delta\approx0.160109565$ | [Two independent copies of one biased bit](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) suffice. This threshold is sharp for all ordered pairs of local Boolean tests |

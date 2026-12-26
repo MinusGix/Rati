@@ -36,7 +36,7 @@ import Rati.Condensation.ParityEquality
 import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParitySolution
 import Rati.Condensation.ParityOnset
-import Rati.Condensation.ParityBinaryBoundary
+import Rati.Condensation.ParityBinaryThreshold
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples

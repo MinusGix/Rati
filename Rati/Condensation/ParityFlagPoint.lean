@@ -42,9 +42,11 @@ def Tariff.Valid (A : Tariff) (θ : ℝ) :=
 def Allows (θ K : ℝ) (A : Tariff) (g x a : ℝ) :=
   Quiet A.rate A.base θ (x * g) (g * (x * (K + log g - A.base) + a))
 
-def Screens (p θ K : ℝ) (A : Tariff) (X : Bid) :=
+/-- The agreement price may be lowered when a separate budget covers
+part of the cost on agreeing bits. It defaults to the ordinary price. -/
+def Screens (p θ K : ℝ) (A : Tariff) (X : Bid) (on : ℝ := K) :=
   Allows θ K A (2 * p) X.mass X.off ∧
-  Allows θ K A (2 * (1 - p)) X.mass X.on
+  Allows θ on A (2 * (1 - p)) X.mass X.on
 
 /-- An upper bound for the cost of collisions at one density. -/
 def Fits (K g x y a b z : ℝ) :=
@@ -52,11 +54,12 @@ def Fits (K g x y a b z : ℝ) :=
 
 /-- A strict positive margin. Here z includes the tangent intercept,
 report information and the deduction for the three budgets. -/
-structure Point (p θ K : ℝ) (A B : Tariff) (X Y : Bid) (z : ℝ) : Prop where
+structure Point (p θ K : ℝ) (A B : Tariff) (X Y : Bid) (z : ℝ)
+    (rowOn : ℝ := K) (colOn : ℝ := K) : Prop where
   left : X.Valid
   right : Y.Valid
-  rows : Screens p θ K A Y
-  cols : Screens p θ K B X
+  rows : Screens p θ K A Y rowOn
+  cols : Screens p θ K B X colOn
   gap : ∃ R S, Corners p θ A.rate X.mass X.off X.on R ∧
     Corners p θ B.rate Y.mass Y.off Y.on S ∧ 0 < z + R + S ∧
     Fits K (2 * p) X.mass Y.mass X.off Y.off (z + R + S) ∧
@@ -64,7 +67,7 @@ structure Point (p θ K : ℝ) (A B : Tariff) (X Y : Bid) (z : ℝ) : Prop where
 
 variable {X Y : Bid} {A B : Tariff} {p θ K z R S : ℝ}
 
-theorem Point.flip (h : Point p θ K A B X Y z) : Point p θ K B A Y X z := by
+theorem Point.flip {L M : ℝ} (h : Point p θ K A B X Y z L M) : Point p θ K B A Y X z M L := by
   obtain ⟨r,s,c,d,u,v,w⟩ := h.gap
   refine ⟨h.right,h.left,h.cols,h.rows,s,r,d,c,by linarith only [u],?_⟩
   unfold Fits at *
@@ -126,7 +129,7 @@ theorem to_ready (hp : p ∈ Icc (0 : ℝ) 1) (ht : θ ∈ Icc (0 : ℝ) 1)
     Ready p θ K Y.mass (X.side A R) (Y.side B S) :=
   ⟨to_quiet hy a s, hx.corners hp ht a.1 c⟩
 
-private theorem scaled_fit {x y g u v a b t : ℝ} (e : x * u = a) (f : y * v = b)
+theorem scaled_fit {x y g u v a b t : ℝ} (e : x * u = a) (f : y * v = b)
     (h : Fits K g x y a b t) : x * y * (g * (K + log g + u + v)) < t := by
   unfold Fits at h
   linarith only [h,congrArg (fun i => y * g * i) e,congrArg (fun i => x * g * i) f]

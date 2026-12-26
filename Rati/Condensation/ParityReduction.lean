@@ -37,14 +37,13 @@ private theorem unpack_push (κ : Law K) :
       simpa [unpack, Prod.ext_iff, and_assoc, and_left_comm, and_comm] using h))
   · simp
 
-/-- A fresh left mask can carry all the previously hidden randomness.
-Retain the map back to the extension so equality can be studied
-before either axis is compressed. The right reader is unchanged. -/
-theorem reveal {ρ : Law E} {proj : E → World U V}
+/-- Revealing the seed preserves the parity bit on each side. -/
+theorem reveal_bits {ρ : Law E} {proj : E → World U V}
     (push : ρ.Push (law n μ ν) proj) (s : E → S) :
     ∃ (I : Type) (_ : Fintype I) (x : Axis I) (e : I × (Bool × V) → E),
       (table n x (ofMask ν)).Push ρ e ∧
       Function.FactorsThrough ((obs false ∘ proj) ∘ e) Prod.fst ∧
+      (∀ w, (proj (e w)).1.1 = x.bit w.1) ∧
       (∀ w, (proj (e w)).2 = w.2) ∧
       cost n x (ofMask ν) (s ∘ e) ≤ objective ρ (fun i => obs i ∘ proj) s := by
   obtain ⟨K,_,κ,read,lift,base⟩ := push.independent_seed
@@ -56,7 +55,8 @@ theorem reveal {ρ : Law E} {proj : E → World U V}
   have reads : Function.FactorsThrough ((obs false ∘ proj) ∘ e) Prod.fst := by
     intro w z eq
     simp only [Function.comp_apply, e, base, obs, unpack, Bool.false_eq_true, ↓reduceIte, eq]
-  refine ⟨_,inferInstance,x,e,h,reads,fun w => by simp [e,base,unpack],?_⟩
+  refine ⟨_,inferInstance,x,e,h,reads,fun w => by simp [e,base,unpack,x,ofMask],
+    fun w => by simp [e,base,unpack],?_⟩
   have a := h.refine_given s (x := obs false ∘ proj) (y := Prod.fst) reads
   have b := h.refine_given s (x := obs true ∘ proj) (y := Prod.snd) (by
     intro w z eq
@@ -67,6 +67,19 @@ theorem reveal {ρ : Law E} {proj : E → World U V}
   rw [h.H]
   exact max_le_max (max_le_max a b)
     (sub_le_sub (add_le_add (add_le_add le_rfl a) b) le_rfl)
+
+/-- A fresh left mask can carry all the previously hidden randomness.
+Retain the map back to the extension so equality can be studied
+before either axis is compressed. The right reader is unchanged. -/
+theorem reveal {ρ : Law E} {proj : E → World U V}
+    (push : ρ.Push (law n μ ν) proj) (s : E → S) :
+    ∃ (I : Type) (_ : Fintype I) (x : Axis I) (e : I × (Bool × V) → E),
+      (table n x (ofMask ν)).Push ρ e ∧
+      Function.FactorsThrough ((obs false ∘ proj) ∘ e) Prod.fst ∧
+      (∀ w, (proj (e w)).2 = w.2) ∧
+      cost n x (ofMask ν) (s ∘ e) ≤ objective ρ (fun i => obs i ∘ proj) s := by
+  obtain ⟨I,inst,x,e,h,reads,_,right,le⟩ := reveal_bits push s
+  exact ⟨I,inst,x,e,h,reads,right,le⟩
 
 private theorem relabel (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S)
     (hi : Fintype.card I ≤ 4) (hj : Fintype.card J ≤ 4) :

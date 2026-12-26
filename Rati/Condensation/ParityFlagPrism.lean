@@ -54,10 +54,12 @@ theorem Corners.noise (m : Mix s t) (hp : p ∈ Icc (0 : ℝ) 1) (hq : q ∈ Icc
   · exact (m.mono l.2.2.1 k.2.2.1).trans_eq (m.same _)
   linarith only [m.mono l.2.2.2 k.2.2.2,m.same (x * payment r θ),m.same (θ * b)]
 
+variable {rowOn colOn : ℝ}
+
 theorem Point.noise (m : Mix s t) (hp : p ∈ Icc (0 : ℝ) 1) (hq : q ∈ Icc (0 : ℝ) 1)
     (ha : 0 ≤ A.rate) (hb : 0 ≤ B.rate) (ht : θ ≤ 1)
-    (l : Point p θ K A B X Y z) (k : Point q θ K A B X Y w) :
-    Point (s * p + t * q) θ K A B X Y (s * z + t * w) := by
+    (l : Point p θ K A B X Y z rowOn colOn) (k : Point q θ K A B X Y w rowOn colOn) :
+    Point (s * p + t * q) θ K A B X Y (s * z + t * w) rowOn colOn := by
   have hg : 0 ≤ 2 * p := by linarith [hp.1]
   have hh : 0 ≤ 2 * q := by linarith [hq.1]
   have hg' : 0 ≤ 2 * (1 - p) := by linarith [hp.2]
@@ -87,25 +89,26 @@ theorem Point.noise (m : Mix s t) (hp : p ∈ Icc (0 : ℝ) 1) (hq : q ∈ Icc (
   ring
 
 /-- The four corners in the two flag probabilities. -/
-structure Plane (p θ K : ℝ) (A B : Tariff) (X X' Y Y' : Bid) (z : ℝ) : Prop where
-  ll : Point p θ K A B X Y z
-  lr : Point p θ K A B X Y' z
-  rl : Point p θ K A B X' Y z
-  rr : Point p θ K A B X' Y' z
+structure Plane (p θ K : ℝ) (A B : Tariff) (X X' Y Y' : Bid) (z : ℝ)
+    (rowOn : ℝ := K) (colOn : ℝ := K) : Prop where
+  ll : Point p θ K A B X Y z rowOn colOn
+  lr : Point p θ K A B X Y' z rowOn colOn
+  rl : Point p θ K A B X' Y z rowOn colOn
+  rr : Point p θ K A B X' Y' z rowOn colOn
 
 variable {X' Y' : Bid}
 
 theorem Plane.noise (m : Mix s t) (hp : p ∈ Icc (0 : ℝ) 1) (hq : q ∈ Icc (0 : ℝ) 1)
     (ha : 0 ≤ A.rate) (hb : 0 ≤ B.rate) (ht : θ ≤ 1)
-    (l : Plane p θ K A B X X' Y Y' z) (k : Plane q θ K A B X X' Y Y' w) :
-    Plane (s * p + t * q) θ K A B X X' Y Y' (s * z + t * w) :=
+    (l : Plane p θ K A B X X' Y Y' z rowOn colOn) (k : Plane q θ K A B X X' Y Y' w rowOn colOn) :
+    Plane (s * p + t * q) θ K A B X X' Y Y' (s * z + t * w) rowOn colOn :=
   ⟨Point.noise m hp hq ha hb ht l.ll k.ll,Point.noise m hp hq ha hb ht l.lr k.lr,
     Point.noise m hp hq ha hb ht l.rl k.rl,Point.noise m hp hq ha hb ht l.rr k.rr⟩
 
-theorem Plane.fill (h : Plane p θ K A B X X' Y Y' z)
+theorem Plane.fill (h : Plane p θ K A B X X' Y Y' z rowOn colOn)
     (ha : 0 ≤ A.rate) (hb : 0 ≤ B.rate) (ht : θ ≤ 1)
     (hx : x ∈ Icc X.mass X'.mass) (hy : y ∈ Icc Y.mass Y'.mass) :
-    ∃ U V : Bid, U.mass = x ∧ V.mass = y ∧ Point p θ K A B U V z := by
+    ∃ U V : Bid, U.mass = x ∧ V.mass = y ∧ Point p θ K A B U V z rowOn colOn := by
   obtain ⟨l,r,m,e⟩ := mix_exists hx
   obtain ⟨i,j,v,f⟩ := mix_exists hy
   exact ⟨mix l r X X',mix i j Y Y',e.symm,f.symm,

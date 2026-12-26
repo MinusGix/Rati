@@ -94,12 +94,12 @@ theorem testRate_sound (ht : θ ∈ Ico (0 : ℚ) 1) (hr : 0 ≤ A.price) (hg : 
   exact Quiet.of_min (Rat.cast_nonneg.mpr ht.1) (mul_nonneg (Rat.cast_nonneg.mpr hx)
     (Rat.cast_nonneg.mpr hg.le)) (by linarith only [l,lg]) (by linarith only [r,lg])
 
-def checks (p θ K : ℚ) (A : Rate) (X : Mark) : Bool :=
-  testRate θ K A (2 * p) X.mass X.off && testRate θ K A (2 * (1 - p)) X.mass X.on
+def checks (p θ K : ℚ) (A : Rate) (X : Mark) (on : ℚ := K) : Bool :=
+  testRate θ K A (2 * p) X.mass X.off && testRate θ on A (2 * (1 - p)) X.mass X.on
 
-theorem screens (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
-    (hr : 0 ≤ A.price) (hx : 0 ≤ X.mass) (h : checks p θ K A X) :
-    Screens p θ K A.real X.real := by
+theorem screens {on : ℚ} (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
+    (hr : 0 ≤ A.price) (hx : 0 ≤ X.mass) (h : checks p θ K A X on) :
+    Screens p θ K A.real X.real on := by
   obtain ⟨l,u⟩ := Bool.and_eq_true_iff.mp h
   have f := testRate_sound ht hr (mul_pos (by decide +kernel : (0 : ℚ) < 2) hp.1) hx l
   have k := testRate_sound ht hr (mul_pos (by decide +kernel : (0 : ℚ) < 2)
@@ -149,12 +149,12 @@ def gap (p θ K : ℚ) (A B : Rate) (X Y : Mark) (z : ℚ) : Bool :=
   decide (0 < m) && decide (collision K (2 * p) X Y X.off Y.off < m) &&
     decide (collision K (2 * (1 - p)) X Y X.on Y.on < m)
 
-variable {z : ℚ} {X' Y' : Mark}
+variable {z rowOn colOn : ℚ} {X' Y' : Mark}
 
 theorem point (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
     (ha : 0 ≤ A.price) (hb : 0 ≤ B.price)
-    (hx : X.ok) (hy : Y.ok) (l : checks p θ K A Y) (r : checks p θ K B X)
-    (h : gap p θ K A B X Y z) : Point p θ K A.real B.real X.real Y.real z := by
+    (hx : X.ok) (hy : Y.ok) (l : checks p θ K A Y rowOn) (r : checks p θ K B X colOn)
+    (h : gap p θ K A B X Y z) : Point p θ K A.real B.real X.real Y.real z rowOn colOn := by
   have e := (Bool.and_eq_true_iff.mp hx).1
   have f := (Bool.and_eq_true_iff.mp hy).1
   have nx : 0 ≤ X.mass := of_decide_eq_true e
@@ -167,16 +167,18 @@ theorem point (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
   exact ⟨Mark.valid hx,Mark.valid hy,screens hp ht ha ny l,screens hp ht hb nx r,
     _,_,corners hp ht ha nx,corners hp ht hb ny,pos,off,on⟩
 
-def plane (p θ K : ℚ) (A B : Rate) (X X' Y Y' : Mark) (z : ℚ) : Bool :=
-  (checks p θ K A Y && checks p θ K A Y' && checks p θ K B X && checks p θ K B X') &&
+def plane (p θ K : ℚ) (A B : Rate) (X X' Y Y' : Mark) (z : ℚ)
+    (rowOn : ℚ := K) (colOn : ℚ := K) : Bool :=
+  (checks p θ K A Y rowOn && checks p θ K A Y' rowOn &&
+    checks p θ K B X colOn && checks p θ K B X' colOn) &&
   (gap p θ K A B X Y z && gap p θ K A B X Y' z &&
    gap p θ K A B X' Y z && gap p θ K A B X' Y' z)
 
 theorem plane_sound (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
     (ha : 0 ≤ A.price) (hb : 0 ≤ B.price)
     (a : X.ok) (b : X'.ok) (c : Y.ok) (d : Y'.ok)
-    (h : plane p θ K A B X X' Y Y' z) :
-    Plane p θ K A.real B.real X.real X'.real Y.real Y'.real z := by
+    (h : plane p θ K A B X X' Y Y' z rowOn colOn) :
+    Plane p θ K A.real B.real X.real X'.real Y.real Y'.real z rowOn colOn := by
   simp only [plane,Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨l,r⟩,u⟩,v⟩,⟨⟨⟨i,j⟩,k⟩,w⟩⟩ := h
   exact ⟨point hp ht ha hb a c l u i,point hp ht ha hb a d r u j,

@@ -41,7 +41,7 @@ namespace PeakError
 open Rati.Learning Rati.Condensation.Bracket
 variable {n : Noise} {x y : ℝ}
 
-private theorem slope {p q k : ℝ} (lo : 0 < p) (up : p ≤ q) (hi : q < 1)
+theorem slope {p q k : ℝ} (lo : 0 < p) (up : p ≤ q) (hi : q < 1)
     (hk : k ≤ log ((1 - q) / q)) :
     k * (q-p) ≤ binEntropy q - binEntropy p := by
   have qp := lo.trans_le up

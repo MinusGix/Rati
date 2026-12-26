@@ -67,8 +67,8 @@ theorem low_band (e : 0 < q) (f : q < 1) (le : p ≤ q)
 
 variable {I J S : Type} [Fintype I] [Fintype J]
 
-theorem width_bound (E : RareEvent n I J) (half : 1 / 2 ≤ θ)
-    (small : E.mass ≤ 0.31) (cheap : E.singleton ≤ pinScore n) :
+theorem width_bound_of_le (E : RareEvent n I J) (half : 1 / 2 ≤ θ)
+    (small : E.mass ≤ 0.31) (cheap : E.singleton ≤ 0.22) :
     width E θ ∈ Icc (0 : ℝ) (1 / 2) := by
   have h (i) : 1.3 * (mark E θ i - E.freq i) ≤ binEntropy (E.freq i) := by
     obtain ⟨lo,hi⟩ := E.freq_mem i
@@ -81,7 +81,12 @@ theorem width_bound (E : RareEvent n I J) (half : 1 / 2 ≤ θ)
   have v := E.x.marginal.p.expect_mono h
   rw [ProbDist.expect_const_mul,ProbDist.expect_sub,E.mean_freq] at v
   change 1.3 * (width E θ - E.mass) ≤ E.singleton at v
-  exact ⟨width_nonneg E θ,by linarith only [v,small,cheap,GainWindow.peak n]⟩
+  exact ⟨width_nonneg E θ,by linarith only [v,small,cheap]⟩
+
+theorem width_bound (E : RareEvent n I J) (half : 1 / 2 ≤ θ)
+    (small : E.mass ≤ 0.31) (cheap : E.singleton ≤ pinScore n) :
+    width E θ ∈ Icc (0 : ℝ) (1 / 2) :=
+  width_bound_of_le E half small (by linarith only [cheap,GainWindow.peak n])
 
 theorem Region.exclude [Finite S] (box : Region p q θ 0 (1 / 2) 0 (1 / 2))
     (hn : n.p ∈ Icc p q) (hi : n.p ≤ 0.30) (ht : θ ∈ Icc (1 / 2 : ℝ) (1 - n.p))

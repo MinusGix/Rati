@@ -4,7 +4,7 @@ The [unrestricted optimum](PARITY_SOLUTION.md) first beats the fair binary value
 
 **Exactly those with events of probabilities $q_\star$ and $r_\star$, in either order.** These are the first and second mark probabilities of the [pin at the crossing](PARITY_PEAK.md), approximately $0.126737$ and $0.147186$. The test uses the exact real numbers. A rounded mark can agree to many digits and still fail it.
 
-The two marks can belong to different binary laws. If the masks must be independent draws from **the same law**, three atoms suffice. Two atoms leave a nonzero interval above $p_\star$ with **no saving at all**, even when the common bias can vary with the noise.
+The two marks can belong to different binary laws. If the masks must be independent draws from **the same law**, three atoms suffice. Two atoms have their [own sharp threshold](#all-shared-records) $p_2$ with $p_\star<p_2\le0.160109564507229878$, even when the common bias can vary with the noise.
 
 ## Three different comparisons
 
@@ -90,10 +90,44 @@ Why can the tests be taken equal? With a binary mask there is just one nonzero e
 
 ## All shared records
 
-Let $p_2=\inf\{p\in(0,1/2):C_2(p)<b(p)\}$. [ParityBinaryBoundary](../Rati/Condensation/ParityBinaryBoundary.lean) proves
+There is **one sharp threshold** even after removing the restriction to ordered tests. [ParityBinaryThreshold](../Rati/Condensation/ParityBinaryThreshold.lean) proves
 $$
-p_\star<p_2\le p_\Delta,\qquad C_2(p)=b(p)\ \text{for }p\le p_2.
+p_\star<p_2\le p_\Delta,\qquad
+C_2(p)<b(p)\quad\Longleftrightarrow\quad p>p_2.
 $$
-The improving set is open by continuity. The calculation for ordered tests leaves open whether every $p>p_2$ improves and whether $p_2=p_\Delta$.
+At $p_2$ the gate still attains the minimum. A different record ties it, with one label of probability at least $0.69$. The [bracket for $p_\Delta$](../Rati/Condensation/ParityDiagonalRoot.lean) supplies a numerical upper bound on $p_2$. **Whether $p_2=p_\Delta$ remains open.** The proof does not assume that a general record has the form of two ordered tests.
 
-All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the common binary gap and the ordered-test threshold. Run `lake build examples.CondensationAudit` for the proofs and axiom check.
+A useful way to find the boundary is to look for a tie. Within $0.15895\le p\le0.16011$, [`binary_cutoff_iff`](../Rati/Condensation/ParityBinaryThreshold.lean) singles out $p_2$ by two conditions.
+
+* No common binary bias saves anything.
+* Some common binary bias has a minimizing record with a label of probability at least $\exp(-h(p))$.
+
+The second condition picks out a different solution from the gate. The gate's larger atom has probability $(1+p)/2<0.59$ throughout the bracket.
+
+### Why the saving persists
+
+A quantitative statement holds even for a **fixed pair of arbitrary finite laws**. Suppose $D_{\mu,\nu}(p)<b(p)$. For $p\le q\le0.16011$, [`fixed_saving_growth`](../Rati/Condensation/ParityRiseFixed.lean) gives
+$$
+b(q)-D_{\mu,\nu}(q)
+\ \ge\ b(p)-D_{\mu,\nu}(p)+\frac{b(q)-b(p)}{20}.
+$$
+The cap matters. Every fixed finite pair [eventually stops helping](PARITY_SIZE.md) close enough to independence.
+
+Here is the key estimate. Take the shared record $S$ of a model meeting the gate budget with a label of mass at least $\exp(-h(p))$. Every strict improvement has such a label. Put $A_p=H_p(S\mid X)$ and let
+$$
+T_X=\mathbb E_p[\mathbf 1_{\{B=C\}}(-\log P_p(S\mid X))]
+$$
+be the part of $A_p$ paid on agreements of the two parity bits. This includes their probability weight. Then **$T_X>0.08$ nats**, and the same holds for $Y$.
+
+1. [Concentration](../Rati/Condensation/ParityRiseRange.lean) gives $H_p(S)\le0.62$ and a label of mass at least $0.69$. Merge all other labels for the indicator of a rare event. Use the two [flag widths](PARITY_SOLUTION.md) at conditional rare probability $0.545$.
+2. On agreeing bits in an unmarked row, [a binary cross-entropy bound](../Rati/Condensation/ParityRiseCharge.lean) pays two different amounts for a rare outcome according to whether the column is marked. Marked columns of width $y$ can take at most a fraction $2y$ of agreements in a row. This gives an [extra term in the joint bound](../Rati/Condensation/ParityRisePayment.lean). If $T_X\le0.08$, the three budgets are inconsistent. Lean checks [70 rectangles](../Rati/Condensation/ParityRiseCover.lean) using [rational inequalities at their corners](../Rati/Condensation/ParityRiseBox.lean). [The optional price search](../tools/parity_rise.py) only proposes numbers.
+3. [Reveal a seed](../Rati/Condensation/ParityRiseExtension.lean) to $Y$ to make a deterministic table. This preserves the entire law of $(S,X,\mathbf 1_{\{B=C\}})$, and the cost can only decrease. Reverse the roles for $T_Y$. These two auxiliary tables need never coincide.
+4. [Change the noise](../Rati/Condensation/ParityRiseMove.lean) to $q$, preserving the conditional distribution of the extension given each pair of reports. The old conditional surprise bounds the new conditional entropy,
+$$
+A_q-A_p\le\frac{q-p}{p}\left(A_p-\frac{T_X}{1-p}\right)\le0.786(q-p).
+$$
+The same holds for the other singleton. Entropy of $S$ falls by at most $0.74(q-p)$, and the mutual information of the reports falls by at least $1.656(q-p)$. Consequently the joint cost grows by at most $0.656(q-p)$. The [whole objective](../Rati/Condensation/ParityRiseTransfer.lean) grows by at most $19/20$ of the gate-budget increase.
+
+Finally, take $p_2$ to be the infimum of the improving set. Continuity precludes a strict saving there. [Compactness](../Rati/Condensation/ParityBinaryEdge.lean) gives the frequent tie. A limiting bias with only one atom would then give a saving a little later with no randomness in either mask, contradicting the parity converse. Thus one positive binary law and one encoder work from $p_2$ through $0.16011$, with strict improvement after $p_2$. The ordered tests already work throughout the rest of the interval up to independence.
+
+All theorem names here are in `Rati.Condensation.NoisyParity.Masks` or its indicated subnamespaces. The [examples](../examples/Condensation.lean) distinguish the fixed-law test, the fixed-law growth bound and both common binary thresholds. Run `lake build examples.CondensationAudit` for the proofs and axiom check.

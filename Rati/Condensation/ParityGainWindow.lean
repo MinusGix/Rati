@@ -40,7 +40,7 @@ private theorem chord {a b r s : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
     simpa [this]
   linarith only [mul_lt_mul_of_pos_left l lt,mul_le_mul_of_nonneg_left u.le hd,eq]
 
-private theorem line (a b r s : ℚ) (ha : a ∈ Ioo (0 : ℚ) 1) (hb : b ∈ Ioo (0 : ℚ) 1)
+theorem line (a b r s : ℚ) (ha : a ∈ Ioo (0 : ℚ) 1) (hb : b ∈ Ioo (0 : ℚ) 1)
     (l : r + s * a < (binary a).lo) (u : r + s * b < (binary b).lo) :
     ∀ p ∈ Icc (a : ℝ) b, (r : ℝ) + (s : ℝ) * p < binEntropy p := by
   have h := (Rat.cast_lt (K := ℝ)).mpr l |>.trans_le (binary_spec ha).1
