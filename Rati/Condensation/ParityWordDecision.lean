@@ -2,7 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParityBlockDecoder
+import Rati.Condensation.ParityUniversal
 import Rati.Condensation.ParityWordFlip
 
 /-!
@@ -26,16 +26,14 @@ theorem informative (k : ℕ) :
       let x := fun i => words k read i ∘ z
       objective μ x s ≤ k * binaryRate n.p + Law.overhead 8 2 k ∧
       ∀ i, μ.mistakes (x i) s id = k * n.p := by
-  obtain ⟨s,_,h,m⟩ := cover_losses (triple n) (fun i => read i ∘ source) label k
-  rw [raw_worst,triple_cost,show Fintype.card Triple = 8 from by decide,Fintype.card_bool] at h
+  obtain ⟨s,h,m⟩ := universal n k
   refine ⟨s,h,fun i => ?_⟩
-  have eq : (triple n).p.expect
-      (fun a => Law.miss (read i (source a)) (label a)) = n.p := by
+  have eq : bitLoss n (fun w b => Law.miss (read i w) b) id = n.p := by
     refine Eq.trans ?_ (triple_error n i)
     apply ProbDist.expect_congr
     intro a
     by_cases e : read i (source a) = label a <;> simp [Law.miss,e]
-  exact (m (fun w b => Law.miss (read i w) b)).trans (congrArg ((k : ℝ) * ·) eq)
+  exact (m (fun w b => Law.miss (read i w) b) id).trans (congrArg ((k : ℝ) * ·) eq)
 
 /-- A shared record can be within two bits of the exact finite optimum
 for the entire block, yet leave every position of either word fair,

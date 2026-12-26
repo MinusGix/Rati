@@ -53,35 +53,48 @@ private theorem named_push {d : E → Bool} (push : μ.Push (square n) z)
   intro a _
   by_cases h : d a = b <;> by_cases k : z a = v <;> simp [joint,h,k]
 
+/-- Read off the preferred cell of every realized label. -/
+theorem Extremal.names (ok : Extremal n μ z q) :
+    ∃ d : B → Bool, ∀ a, μ.posterior z q (q a) = spike n (d (q a)) := by
+  classical
+  let d := fun b => decide (n.p/2 < μ.posterior z q b (true,true))
+  have post (a) : μ.posterior z q (q a) = spike n (d (q a)) := by
+    obtain ⟨b,h⟩ := ok a
+    have e : d (q a) = b := by
+      unfold d
+      rw [h]
+      cases b
+      · simp [spike]
+      simp [spike]
+      linarith only [n.small]
+    exact h.trans (congrArg (spike n) e.symm)
+  exact ⟨d,post⟩
+
+theorem Extremal.representation (ok : Extremal n μ z q) (push : μ.Push (square n) z) :
+    ∃ d : B → Bool, μ.Push (triple n) (fun a => ⟨d (q a),z a⟩) ∧
+      (∀ a, μ.posterior z q (q a) = spike n (d (q a))) ∧
+      μ.given z q = μ.given z (d ∘ q) := by
+  obtain ⟨d,post⟩ := ok.names
+  have f : Function.FactorsThrough (d ∘ q) q := fun _ _ e => congrArg d e
+  have eq : μ.given z q = μ.given z (d ∘ q) := by
+    apply μ.given_eq_of_read _ f
+    intro b a c e
+    dsimp only
+    rw [post,post,show d (q a) = d (q c) from e]
+  refine ⟨d,named_push push ?_,post,eq⟩
+  intro a
+  funext b
+  exact ((μ.given_eq_iff_posterior z f).mp eq a b).symm.trans (congrFun (post a) b)
+
 /-- Every optimizer is a refinement of the same fair bit. This
 decoder preserves the entire conditional law of the source pair. -/
 theorem extremal_iff (push : μ.Push (square n) z) (q : E → B) :
     Extremal n μ z q ↔ ∃ d : B → Bool,
       μ.Push (triple n) (fun a => ⟨d (q a),z a⟩) ∧ μ.given z q = μ.given z (d ∘ q) := by
-  classical
   constructor
   · intro ok
-    let d := fun b => decide (n.p/2 < μ.posterior z q b (true,true))
-    have post (a) : μ.posterior z q (q a) = spike n (d (q a)) := by
-      obtain ⟨b,h⟩ := ok a
-      have e : d (q a) = b := by
-        unfold d
-        rw [h]
-        cases b
-        · simp [spike]
-        simp [spike]
-        linarith only [n.small]
-      exact h.trans (congrArg (spike n) e.symm)
-    have f : Function.FactorsThrough (d ∘ q) q := fun _ _ e => congrArg d e
-    have eq : μ.given z q = μ.given z (d ∘ q) := by
-      apply μ.given_eq_of_read _ f
-      intro b a c e
-      dsimp only
-      rw [post,post,show d (q a) = d (q c) from e]
-    refine ⟨d,named_push push ?_,eq⟩
-    intro a
-    funext b
-    exact ((μ.given_eq_iff_posterior z f).mp eq a b).symm.trans (congrFun (post a) b)
+    obtain ⟨d,h,_,eq⟩ := ok.representation push
+    exact ⟨d,h,eq⟩
   rintro ⟨d,h,eq⟩
   let r := fun a => (⟨d (q a),z a⟩ : Triple)
   have f : Function.FactorsThrough (d ∘ q) q := fun _ _ e => congrArg d e

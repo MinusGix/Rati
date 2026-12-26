@@ -265,6 +265,26 @@ records still recover the entire words exactly. -/
 example (n : Noise) (t : ℝ) : LimitError n t ↔ n.p ≤ t ∧ t ≤ 1/2 :=
   limit_error_iff n t
 
+/-- Different targets for the two Bayes errors are impossible. -/
+example (n : Noise) (t : Bool → ℝ) :
+    LimitErrors n t ↔ t false = t true ∧ n.p ≤ t false ∧ t false ≤ 1/2 :=
+  limit_errors_iff n t
+
+/-- A list of additive tests can be chosen after fixing the informative
+encoder. The region over all codes is that of one randomized decision
+from the bit in the limiting formula. -/
+example (n : Noise) {A J : Type} [Finite A] [Finite J]
+    (loss : J → Bool × Bool → A → ℝ) (t : J → ℝ) :
+    Playable (Masks.square n) read loss (binaryRate n.p) t ↔ ViaBit n loss t :=
+  playable_via_bit n loss t
+
+/-- Always predicting agreement is asymptotically optimal, even with
+access to the whole common message. -/
+example (n : Noise) :
+    IsLeast {t | Playable (Masks.square n) read (fun _ : Unit => noiseLoss)
+      (binaryRate n.p) (fun _ => t)} n.p :=
+  noise_error n
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation
