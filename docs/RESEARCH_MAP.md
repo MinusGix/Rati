@@ -8,6 +8,16 @@ My recommendation is to hold one small experiment fixed across several theories.
 
 | Question | Checked result | What to keep explicit |
 |---|---|---|
+| Which changes can be made independently? | [Edit factors](EDIT_FACTORS.md) classifies all cost-additive direct products of composable effects. | What counts as the same effect, what resources are charged, and who can issue each command? |
+| Where is the register and which values can be written? | [Local edits](LOCAL_EDITS.md) recovers the invariant surroundings, classifies register layouts and finds the strongest attainable guarantees even without a reset. | Which edits can be issued uniformly from an unknown starting state? |
+| Can current state record the intervention? | [Writable control](WRITABLE_CONTROL.md) gives a disjointness criterion and a smallest implementation that keeps a record when guarantees overlap. | Can the memory update see the physical state, or only the edit? |
+| What can be inferred from one closed transition law? | [Closed control](CLOSED_CONTROL.md) derives a least interface and reconstructs both state and memory factors from responses to varying inputs. | The proposed register boundary, which settings are available, and whether one choice must work through time. |
+| Which interventions can an embedded computation implement? | [Embedded control](EMBEDDED_CONTROL.md) tests uniform feedback, fixed memory, requests arriving after installation and source changes preserving the past. | Which inputs actually reach the circuit, and when? |
+| What can be done at some common finishing time? | [Feedback control](FEEDBACK_CONTROL.md) reduces exact interventions on restorable domains to blind scripts and clock compatibility. | A uniform goal from an unknown start admits a separate reduction even for irreversible machines. |
+| What can new observations change? | [Sensor gains](FEEDBACK_GAINS.md) gives a maximal presentation of timed control and tests when a sensor adds any uniform guarantee. | Keep exact effects, goals and minimum rank distinct. |
+| Do independent guarantees reveal the physical components? | [Guarantee factors](GUARANTEE_FACTORS.md) proves a canonical product for the guarantees and classifies which splits lift when physical factors exist. | Hidden conditional updates can conceal any grouping of visible bits. |
+| How much memory do independent requests need? | [Control programs](CONTROL_PROGRAMS.md) characterizes the exact budget for a shared controller and computes the partition of a writable transition table. | Whether we design the controller, test an existing program or wait for several programs to finish together. |
+| Can the interventions identify independent sites? | [Control products](CONTROL_PRODUCTS.md) derives the components from timed transformations and characterizes exactly when every valid split fits one product. | Shared versus private sensors, equal deadlines and simultaneous assembly on infinite plants. |
 | Can a description predict the consequences of an intervention? | [Experiments](../Rati/Physics/Experiment.lean) ask whether a response factors through a description. [Selection](../Rati/Physics/Selection.lean) gives an exact test for grouping hereditary types by their growth rates across protocols. | Which interventions are allowed? A passive description can fail under a subsidy. |
 | What does a record have to preserve? | [Decision memory](DECISION_MEMORY.md) requires a common acceptable action in every group still indistinguishable at decision time. For exact prediction the memory problem becomes graph coloring. With ties, pairwise agreement can miss a joint obstruction. | What question will be asked later, and what else will be visible then? |
 | Can the record be maintained? | [Streaming memory](STREAM_MEMORY.md) separates encoding once from repeatedly updating a bounded state. [Relative calibration](RELATIVE_CALIBRATION.md) shows that even complete agreement on observable predictions can coexist with opposite requirements for restoring a physical state. | Update rules, clock, label conventions, physical goal and a bound on hidden state. |
@@ -60,6 +70,14 @@ The [example](../examples/ProgramChoice.lean) uses [`DecisionTask.bestResponse`]
 * Use `options` for the common actions and `against` to find contexts defeating an action. An impossible record accepts every action vacuously.
 * Use `failures` to look only at reached records. With a nonempty action type, `works_iff` turns an empty result into a proof that one decoder works. For custom acceptance rules, supply a decidable predicate.
 * Keep the smallest failure as a guard. Then prove the parameter boundary that explains it. Enumeration here is for small finite tables. A useful next tool would shrink a failure to one witness per rejected action and replay it via [`works_iff_no_obstruction`](../Rati/Physics/DecisionMemory.lean).
+
+Run `lake build examples.ControlLabelling examples.ControlMarked` to check [unknown register labels](../examples/ControlLabelling.lean) and [the cost of remembering a preparation](../examples/ControlMarked.lean). The [axiom audit](../examples/ControlAudit.lean) runs with `lake build examples.ControlAudit`.
+
+Run `lake build examples.ControlRegister examples.ControlDriver examples.ControlShift examples.ControlRelease` to check [the inferred boundary](../examples/ControlRegister.lean), [the cost of shared code](../examples/ControlDriver.lean), [changes of the partition with memory](../examples/ControlShift.lean) and [loss of independence at joint release](../examples/ControlRelease.lean).
+
+Run `lake build examples.ControlClosed` to compare [whole histories with probes of memory](../examples/ControlClosed.lean) directly from closed step tables.
+
+Run `lake build examples.Control examples.ControlCompute examples.ControlRequests` to check the [hidden wiring test](../examples/Control.lean), [intrinsic decomposition](../examples/ControlCompute.lean) and [shared register](../examples/ControlRequests.lean) together.
 
 ## What I would do next
 

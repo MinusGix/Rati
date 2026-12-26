@@ -63,6 +63,7 @@ import Rati.Physics
 import Rati.Condensation
 import Rati.Learning
 import Rati.Irrationality
+import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory
 import Rati.Bridge.ProbeValue
