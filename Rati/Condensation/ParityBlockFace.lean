@@ -18,15 +18,24 @@ variable (n : Noise) {E B : Type} [Fintype E] (μ : Law E) (z : E → Bool × Bo
 /-- Every realized label names one of two posterior tables. -/
 def Extremal : Prop := ∀ a, ∃ b, μ.posterior z q (q a) = spike n b
 
+theorem Certificate.conditional (c : Certificate) (table : Bool → Law (Bool × Bool))
+    (sides : ∀ b i j, (table b).mass (read i) j = side c.t b j)
+    (fit : ∀ b w, c.kernel (side c.t b) (side c.t b) w = c.scale * (table b).p w) :
+    let rhs := c.price * (μ.given (read false ∘ z) q + μ.given (read true ∘ z) q) +
+      μ.p.expect (c.penalty ∘ z)
+    μ.given z q ≤ rhs ∧ (μ.given z q = rhs ↔
+      ∀ a, ∃ b, μ.posterior z q (q a) = (table b).p.prob) := by
+  refine μ.conditional_bound z q (read false ∘ z) (read true ∘ z) c.price c.penalty
+    (fun f => ∃ b, f = (table b).p.prob) ?_
+  intro F _ ρ r
+  have h := c.support ρ (read false ∘ z ∘ r) (read true ∘ z ∘ r) table sides fit
+  exact ⟨h.1,h.2.trans (exists_congr fun b => ⟨fun p => funext p,fun e => congrFun e⟩)⟩
+
 theorem support_given :
     let rhs := price n * (μ.given (read false ∘ z) q + μ.given (read true ∘ z) q) +
       μ.p.expect (penalty n ∘ z)
-    μ.given z q ≤ rhs ∧ (μ.given z q = rhs ↔ Extremal n μ z q) := by
-  refine μ.conditional_bound z q (read false ∘ z) (read true ∘ z) (price n) (penalty n)
-    (fun f => ∃ b, f = spike n b) ?_
-  intro F _ ρ r
-  have h := support n ρ (read false ∘ z ∘ r) (read true ∘ z ∘ r)
-  exact ⟨h.1,h.2.trans (exists_congr fun b => ⟨fun p => funext p,fun e => congrFun e⟩)⟩
+    μ.given z q ≤ rhs ∧ (μ.given z q = rhs ↔ Extremal n μ z q) :=
+  (pinnedKernel n).conditional μ z q (raised n) (raised_side n) (kernel_spike n)
 
 variable {n μ z q}
 

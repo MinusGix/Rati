@@ -285,6 +285,37 @@ example (n : Noise) :
       (binaryRate n.p) (fun _ => t)} n.p :=
   noise_error n
 
+open Distortion
+
+/-- The same operational price for prediction or pooled conditional
+entropy. In particular there is a unique accuracy frontier. -/
+example (n : Noise) {t v : ℝ} (ht : t ∈ Set.Icc 0 n.p) :
+    (Predictable n v t ↔ cost n.p t ≤ v) ∧ (Predictable n v t ↔ Compressible n v t) :=
+  ⟨cost_iff n ht.1,prediction_iff_entropy ht⟩
+
+/-- At any positive error budget a fixed word length leaves a
+strict gap, uniformly over all private refinements at fixed information. -/
+example (n : Noise) {k : ℕ} {t : ℝ} (hk : 0 < k) (ht : 0 < t) :
+    ∃ ε : ℝ, 0 < ε ∧ Floor n k t (k * cost n.p t + ε) :=
+  uniform_gap n ht hk
+
+/-- One shared word can strictly improve the cost per pair and the
+predictability of both bits over every optimal single-pair record. -/
+example (n : Noise) :
+    ∃ t ∈ Set.Icc 0 n.p, t < onePairFloor n ∧
+      ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in atTop, Code n k t (k * (Masks.optimum n - δ)) :=
+  dominates n
+
+/-- What price for mistakes is needed before it pays to do better
+than the most informative construction at the free rate? -/
+example (n : Noise) {w : ℝ} (h : 0 ≤ w) :
+    Distortion.target n.p w = n.p ↔ w ≤ Real.log ((2-3*n.p)/(1-n.p)) :=
+  target_free n h
+
+open Masks.Priority in
+example : Distortion.cost star.p (star.p/2) ∈ Set.Ioo (0.16044187554685 : ℝ) 0.16044187554686 :=
+  gate_at_star
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation

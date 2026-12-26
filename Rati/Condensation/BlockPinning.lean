@@ -32,11 +32,6 @@ theorem residual_nonneg (s : E → B) : 0 ≤ residualInfo μ x s := by
   rw [residual_eq]
   exact sub_nonneg.mpr (μ.given_le _ fun _ _ h => congrArg Prod.snd h)
 
-theorem help_rate (s : E → B) (i : Bool) :
-    help μ x s i = μ.given (x i) s + commonRate μ x s - μ.H (x i) := by
-  unfold help commonRate hiddenEntropy
-  linarith only [μ.given_swap s (x i),μ.given_swap s (reports x)]
-
 /-- Independent coin for randomizing two auxiliary descriptions. -/
 def toss (a : ℝ) (h : a ∈ Ioo (0 : ℝ) 1) : Law Bool where
   p := {

@@ -64,19 +64,28 @@ theorem residual_mono (refines : ∀ i, Function.FactorsThrough (x i) (y i)) :
   have m := refines true (congrArg Prod.fst e)
   exact Prod.ext (by simp [z,m]) (congrArg (@Prod.snd Y S) e)
 
-/-- Refining without adding mutual information preserves the lower
-bound given by tension. -/
-theorem tension_refinement (refines : ∀ i, Function.FactorsThrough (x i) (y i))
-    (same : info μ y ≤ info μ x) : tension μ x s ≤ tension μ y s := by
+theorem help_refinement (refines : ∀ i, Function.FactorsThrough (x i) (y i))
+    (same : info μ y ≤ info μ x) (i : Bool) : help μ x s i ≤ help μ y s i := by
   have r := residual_mono μ s refines
   have u := joint_gap μ x s
   have v := joint_gap μ y s
   have l (i) := μ.given_le s (refines i)
-  rw [tension,tension]
-  apply max_le_max _ r
   unfold help
-  exact max_le_max (by linarith only [u,v,r,same,l true])
-    (by linarith only [u,v,r,same,l false])
+  cases i
+  · linarith only [u,v,r,same,l true]
+  linarith only [u,v,r,same,l false]
+
+theorem meanHelp_refinement (refines : ∀ i, Function.FactorsThrough (x i) (y i))
+    (same : info μ y ≤ info μ x) : meanHelp μ x s ≤ meanHelp μ y s :=
+  div_le_div_of_nonneg_right (add_le_add (help_refinement μ s refines same false)
+    (help_refinement μ s refines same true)) (by norm_num)
+
+/-- Refining without adding mutual information preserves the lower
+bound given by tension. -/
+theorem tension_refinement (refines : ∀ i, Function.FactorsThrough (x i) (y i))
+    (same : info μ y ≤ info μ x) : tension μ x s ≤ tension μ y s :=
+  max_le_max (max_le_max (help_refinement μ s refines same false)
+    (help_refinement μ s refines same true)) (residual_mono μ s refines)
 
 variable {μ} {ν : Law F} {z : Bool → F → Z}
 

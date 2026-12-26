@@ -86,7 +86,7 @@ theorem toss_lower {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) : -t * log t ≤ (toss
 /-- An occasional relabelling within one observation fibre costs
 at most linearly in that observation's expected surprise. At an
 atom that changes label it introduces at least the rare-side entropy. -/
-theorem randomize (s : E → S) {x : E → X} {g : E → E}
+theorem randomize_statistics (s : E → S) {x : E → X} {g : E → E}
     (same : ∀ a, x (g a) = x a) {a : E} (ne : s (g a) ≠ s a)
     {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     ∃ (ν : Law (E × Bool)) (q : E × Bool → S),
@@ -95,6 +95,8 @@ theorem randomize (s : E → S) {x : E → X} {g : E → E}
         (1-t) * μ.given s x + t * μ.p.expect (μ.charge s x ∘ g) ∧
       (1-t) * μ.H s ≤ ν.H q ∧
       μ.p a * (-t * log t) ≤ ν.given q Prod.fst ∧
+      (∀ f : E → S → ℝ, ν.p.expect (fun e => f e.1 (q e)) =
+        (1-t) * μ.p.expect (fun a => f a (s a)) + t * μ.p.expect (fun a => f a (s (g a)))) ∧
       ∀ {Y Z : Type} (y : E → Y) (z : E → Z), Function.FactorsThrough y z →
         ν.given q (y ∘ Prod.fst) - ν.given q (z ∘ Prod.fst) ≤
           (1-t) * μ.given s y + t * μ.given (s ∘ g) y := by
@@ -106,7 +108,7 @@ theorem randomize (s : E → S) {x : E → X} {g : E → E}
   have h : (fun a => q (a,true)) = s ∘ g := rfl
   have wt : w.p true = t := rfl
   have wf : w.p false = 1-t := rfl
-  refine ⟨ν,q,μ.prod_fst w,?_,?_,?_,?_⟩
+  refine ⟨ν,q,μ.prod_fst w,?_,?_,?_,?_,?_⟩
   · have keep : x ∘ r = x ∘ (Prod.fst : E × Bool → E) := by
       funext z
       rcases z with ⟨e,_|_⟩
@@ -131,8 +133,29 @@ theorem randomize (s : E → S) {x : E → X} {g : E → E}
     rw [← e]
     exact Finset.single_le_sum (f := fun u => μ.p u * w.H (fun b => q (u,b)))
       (fun u _ => mul_nonneg (μ.p.nonneg _) (w.H_nonneg _)) (Finset.mem_univ a)
+  · intro f
+    rw [ProbDist.expect,Fintype.sum_prod_type,Finset.sum_comm,Fintype.sum_bool]
+    simp only [ν,prod_apply,wt,wf,Function.comp_apply,q,r,Bool.false_eq_true,ite_false,ite_true,
+      ProbDist.expect,Finset.mul_sum]
+    rw [add_comm]
+    congr 1 <;> apply Finset.sum_congr rfl <;> intros <;> ring
   intro Y Z y z f
   refine (μ.prod_help_le w q f).trans_eq ?_
   rw [Fintype.sum_bool,wt,wf,l,h,add_comm]
+
+theorem randomize (s : E → S) {x : E → X} {g : E → E}
+    (same : ∀ a, x (g a) = x a) {a : E} (ne : s (g a) ≠ s a)
+    {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
+    ∃ (ν : Law (E × Bool)) (q : E × Bool → S),
+      ν.Push μ Prod.fst ∧
+      ν.given q (x ∘ Prod.fst) ≤
+        (1-t) * μ.given s x + t * μ.p.expect (μ.charge s x ∘ g) ∧
+      (1-t) * μ.H s ≤ ν.H q ∧
+      μ.p a * (-t * log t) ≤ ν.given q Prod.fst ∧
+      ∀ {Y Z : Type} (y : E → Y) (z : E → Z), Function.FactorsThrough y z →
+        ν.given q (y ∘ Prod.fst) - ν.given q (z ∘ Prod.fst) ≤
+          (1-t) * μ.given s y + t * μ.given (s ∘ g) y := by
+  obtain ⟨ν,q,p,b,c,d,_,e⟩ := μ.randomize_statistics s same ne ht
+  exact ⟨ν,q,p,b,c,d,e⟩
 
 end Rati.Condensation.Law

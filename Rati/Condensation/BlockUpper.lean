@@ -23,6 +23,20 @@ variable {E F X S B : Type} [Fintype E] [Fintype F]
 /-- Common rate in the lossless Gray–Wyner description. -/
 def commonRate := μ.H (reports x) - μ.given (reports x) s
 
+theorem help_rate (i : Bool) :
+    help μ x s i = μ.given (x i) s + commonRate μ x s - μ.H (x i) := by
+  unfold help commonRate hiddenEntropy
+  linarith only [μ.given_swap s (x i),μ.given_swap s (reports x)]
+
+/-- The mean of the two private gaps, dropping the joint gap. -/
+def meanHelp := (help μ x s false + help μ x s true) / 2
+
+theorem meanHelp_le : meanHelp μ x s ≤ tension μ x s := by
+  have l : help μ x s false ≤ tension μ x s := (le_max_left _ _).trans (le_max_left _ _)
+  have r : help μ x s true ≤ tension μ x s := (le_max_right _ _).trans (le_max_left _ _)
+  unfold meanHelp
+  linarith only [l,r]
+
 /-- A bound on the three tension coordinates is exactly the same
 bound on all three rate gaps. -/
 theorem tension_le_iff {t : ℝ} :
@@ -57,19 +71,23 @@ theorem reports_words (n : ℕ) :
 /-- On n repetitions of the auxiliary space a single shared message
 attains all three bounds at once, preserving every additive loss
 of the auxiliary. The private slots are raw words. -/
-theorem cover_losses [Fintype B] (q : E → B) (n : ℕ) :
+theorem cover_statistics [Fintype B] (q : E → B) (n : ℕ) :
     ∃ u : (Fin n → E) → Fin n → B, Decodes (words n x) (raw (words n x) u) ∧
       worst (μ.iid n) (words n x) (raw (words n x) u) ≤
         n * tension μ x q + Law.overhead (Fintype.card E) (Fintype.card B) n ∧
+      (∀ i, (μ.iid n).given (words n x i) u ≤ n * μ.given (x i) q) ∧
       ∀ loss : X × X → B → ℝ,
         (μ.iid n).p.expect (fun w => ∑ i, loss (word n (reports x) w i) (u w i)) =
           n * μ.p.expect (fun a => loss (reports x a) (q a)) := by
   obtain ⟨u,c,l,r⟩ := μ.word_cover_losses n (reports x) q
-  refine ⟨u,raw_decodes _ _,?_,l⟩
+  have h (i) : (μ.iid n).given (words n x i) u ≤ n * μ.given (x i) q := by
+    apply r (x i)
+    cases i
+    · exact fun _ _ e => congrArg Prod.fst e
+    exact fun _ _ e => congrArg Prod.snd e
+  refine ⟨u,raw_decodes _ _,?_,h,l⟩
   rw [raw_worst]
-  refine (objective_le_of_rates (μ.iid n) (words n x) u
-    (r (x false) (fun _ _ e => congrArg Prod.fst e))
-    (r (x true) (fun _ _ e => congrArg Prod.snd e)) c).trans ?_
+  refine (objective_le_of_rates (μ.iid n) (words n x) u (h false) (h true) c).trans ?_
   rw [reports_words,max_le_iff,max_le_iff]
   simp only [words,iid_H]
   obtain ⟨l,h,t⟩ := (tension_le_iff μ x q).mp (le_refl _)
@@ -78,6 +96,16 @@ theorem cover_losses [Fintype B] (q : E → B) (n : ℕ) :
   exact ⟨⟨by linarith only [mul_le_mul_of_nonneg_left l nn],
     by linarith only [mul_le_mul_of_nonneg_left h nn]⟩,
     by linarith only [mul_le_mul_of_nonneg_left t nn]⟩
+
+theorem cover_losses [Fintype B] (q : E → B) (n : ℕ) :
+    ∃ u : (Fin n → E) → Fin n → B, Decodes (words n x) (raw (words n x) u) ∧
+      worst (μ.iid n) (words n x) (raw (words n x) u) ≤
+        n * tension μ x q + Law.overhead (Fintype.card E) (Fintype.card B) n ∧
+      ∀ loss : X × X → B → ℝ,
+        (μ.iid n).p.expect (fun w => ∑ i, loss (word n (reports x) w i) (u w i)) =
+          n * μ.p.expect (fun a => loss (reports x a) (q a)) := by
+  obtain ⟨u,d,h,_,l⟩ := cover_statistics μ x q n
+  exact ⟨u,d,h,l⟩
 
 theorem cover [Fintype B] (q : E → B) (n : ℕ) :
     ∃ u : (Fin n → E) → Fin n → B, Decodes (words n x) (raw (words n x) u) ∧

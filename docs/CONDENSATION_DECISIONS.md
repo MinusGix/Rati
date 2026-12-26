@@ -60,7 +60,11 @@ The proof reuses three ideas from the [block limit](CONDENSATION_BLOCKS.md#the-m
 
 For noisy parity every optimal auxiliary has just the two posterior types in the table. Group its labels by type and keep the distribution of the action in each group. Conversely split the two types with the desired action probabilities. This gives the randomized-bit description.
 
+The [refinement theorem](../Rati/Condensation/DecisionRefinement.lean) shows that **every** vector in this region remains attainable when the readers have additional observations that preserve mutual information, even when these vary with length. Couple the chosen message to the finer source over the original word. The private slots recover the enlarged reports, the expected losses on the original reports stay fixed and the cost can only decrease. The sampling converse rules out an enlargement of the limiting region.
+
 ## How to use the result
+
+For mean Hamming loss on noisy parity, the [exact prediction curve](CONDENSATION_PREDICTION.md) evaluates this region at every cost, including a closed form for a price per mistake.
 
 The [worked Lean examples](../examples/Condensation.lean) are in `CondensationExamples.ParityWords`. The framework covers additive tasks on the two reported symbols. Choosing a rule after seeing the task is allowed. Tests involving long-range structure, distribution shift, or how many training samples it takes to learn a rule ask for additional guarantees.
 

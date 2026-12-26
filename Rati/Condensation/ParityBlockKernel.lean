@@ -2,8 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParityBlockShape
-import Rati.Condensation.ParitySquare
+import Rati.Condensation.ParityKernelNorm
 import Rati.Condensation.BlockGap
 
 /-!
@@ -89,73 +88,42 @@ theorem critical : slope (price n) (off n) n.p = 0 := by
   field_simp
   ring
 
-theorem sharp {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
-    diagonal (price n) (off n) z ≤ scale n ∧
-      (diagonal (price n) (off n) z = scale n ↔ z = n.p ∨ z = 1-n.p) := by
-  have eq : diagonal (price n) (off n) n.p = scale n := by
+/-- The kernel corresponding to the unconstrained optimum. -/
+def pinnedKernel : Certificate where
+  t := n
+  price := price n
+  off := off n
+  scale := scale n
+  price_mem := price_mem n
+  off_mem := off_mem n
+  scale_pos := scale_pos n
+  critical := critical n
+  tight := by
     rw [diagonal,minor,major,
       show 2*off n*n.p^price n*(1-n.p)^price n = 2*(off n*n.p^price n*(1-n.p)^price n)
         by ring,cross]
     ring
-  simpa only [eq] using diagonal_peak (price_mem n) ⟨n.pos,n.small⟩ (critical n) hz
+
+theorem sharp {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
+    diagonal (price n) (off n) z ≤ scale n ∧
+      (diagonal (price n) (off n) z = scale n ↔ z = n.p ∨ z = 1-n.p) :=
+  (pinnedKernel n).sharp hz
 
 /-- Trial weight with the given two marginals. -/
 def kernel (u v : Bool → ℝ) (w : Bool × Bool) :=
   (if w.1 = w.2 then 1 else off n) * (u w.1)^price n * (v w.2)^price n
 
 theorem kernel_nonneg {u v : Bool → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
-    (w : Bool × Bool) : 0 ≤ kernel n u v w := by
-  have a : 0 < (if w.1 = w.2 then 1 else off n) := by
-    split
-    exacts [one_pos,(off_mem n).1]
-  exact mul_nonneg (mul_nonneg a.le (rpow_nonneg (hu _) _)) (rpow_nonneg (hv _) _)
-
-private theorem polarize (u v : Bool → ℝ) :
-    let r := (u true)^price n - (v true)^price n
-    let s := (u false)^price n - (v false)^price n
-    (∑ w, kernel n u u w) + (∑ w, kernel n v v w) - 2 * (∑ w, kernel n u v w) =
-      (1-off n) * (r^2 + s^2) + off n * (r+s)^2 := by
-  simp [kernel,Fintype.sum_prod_type]
-  ring
+    (w : Bool × Bool) : 0 ≤ kernel n u v w :=
+  (pinnedKernel n).kernel_nonneg hu hv w
 
 /-- The norm bound holds for arbitrary left and right marginals.
 Equality forces them to agree and have minority probability p. -/
 theorem kernel_bound {u v : Bool → ℝ} (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
     (su : ∑ i, u i = 1) (sv : ∑ i, v i = 1) :
     (∑ w, kernel n u v w) ≤ scale n ∧
-      ((∑ w, kernel n u v w) = scale n → u = v ∧ (u true = n.p ∨ u true = 1-n.p)) := by
-  have diag {f : Bool → ℝ} (nonneg : ∀ i, 0 ≤ f i) (tot : ∑ i, f i = 1) :
-      (∑ w, kernel n f f w) ≤ scale n ∧
-      ((∑ w, kernel n f f w) = scale n ↔ f true = n.p ∨ f true = 1-n.p) := by
-    rw [Fintype.sum_bool] at tot
-    have eq : (∑ w, kernel n f f w) = diagonal (price n) (off n) (f true) := by
-      simp [kernel,Fintype.sum_prod_type,diagonal,
-        show f false = 1-f true by linarith]
-      ring
-    rw [eq]
-    exact sharp n ⟨nonneg _,by linarith only [nonneg false,tot]⟩
-  obtain ⟨l,m⟩ := diag hu su
-  have r := (diag hv sv).1
-  let a := (u true)^price n - (v true)^price n
-  let b := (u false)^price n - (v false)^price n
-  have p := polarize n u v
-  have k := sub_pos.mpr (off_mem n).2
-  have t := mul_nonneg (off_mem n).1.le (sq_nonneg (a+b))
-  have e := mul_nonneg k.le (add_nonneg (sq_nonneg a) (sq_nonneg b))
-  constructor
-  · linarith only [p,l,r,t,e]
-  intro eq
-  have z : a = 0 := by
-    by_contra ne
-    have pos := mul_pos k (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero ne) (sq_nonneg b))
-    linarith only [p,l,r,t,pos,eq]
-  have same := (rpow_left_inj (hu true) (hv true) (price_pos n).ne').mp (sub_eq_zero.mp z)
-  refine ⟨?_,m.mp (by linarith only [p,l,r,t,e,eq])⟩
-  rw [Fintype.sum_bool] at su sv
-  funext i
-  cases i
-  · linarith only [su,sv,same]
-  exact same
+      ((∑ w, kernel n u v w) = scale n → u = v ∧ (u true = n.p ∨ u true = 1-n.p)) :=
+  (pinnedKernel n).kernel_bound hu hv su sv
 
 /-- The two extremal posterior tables have one distinguished cell. -/
 def spike (b : Bool) (w : Bool × Bool) := if w = (b,b) then 1 - 3*n.p/2 else n.p/2

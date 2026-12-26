@@ -50,11 +50,15 @@ theorem singleRate_le {p : F → E} (push : ν.Push μ p) (q : F → B) :
 /-- Any block label produces a single-position auxiliary whose tension
 is bounded by the block tension per letter. The only extra information
 needed is the sampled index and the pair of pasts. -/
-theorem sampled_tension {n : ℕ} [NeZero n] {p : F → Fin n → E} (push : ν.Push (μ.iid n) p)
+theorem sampled_statistics {n : ℕ} [NeZero n] {p : F → Fin n → E} (push : ν.Push (μ.iid n) p)
     (s : F → B) :
     let proj := fun w : F × Fin n => p w.1 w.2
     let t := sampledHistory (fun i w => reports x (p w i)) s
     (ν.prod (position n)).Push μ proj ∧
+      (∀ i, n * (ν.prod (position n)).given (x i ∘ proj) t ≤
+        ν.given (words n x i ∘ p) s) ∧
+      n * meanHelp (ν.prod (position n)) (fun i => x i ∘ proj) t ≤
+        meanHelp ν (fun i => words n x i ∘ p) s ∧
       n * tension (ν.prod (position n)) (fun i => x i ∘ proj) t ≤
         tension ν (fun i => words n x i ∘ p) s := by
   let ρ := ν.prod (position n)
@@ -88,13 +92,27 @@ theorem sampled_tension {n : ℕ} [NeZero n] {p : F → Fin n → E} (push : ν.
     ν.sampled_le z s (y := fun i w => x true (p w i))
       (fun _ _ _ e => congrArg Prod.snd e)
   have pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos _)
-  refine ⟨k,?_⟩
+  have priv (i) : n * ρ.given (y i) t ≤ ν.given (u i) s := by cases i; exacts [l,r]
+  refine ⟨k,priv,?_,?_⟩
+  · change n * meanHelp ρ y t ≤ meanHelp ν u s
+    simp only [meanHelp,help_rate]
+    linarith only [marginal false,marginal true,l,r,common]
   change n * tension ρ y t ≤ tension ν u s
   rw [mul_comm,← le_div_iff₀ pos,tension_le_iff]
   obtain ⟨a,b,c⟩ := (tension_le_iff ν u s).mp (le_refl _)
   exact ⟨(le_div_iff₀ pos).mpr (by linarith only [marginal false,l,common,a]),
     (le_div_iff₀ pos).mpr (by linarith only [marginal true,r,common,b]),
     (le_div_iff₀ pos).mpr (by linarith only [joint,l,r,common,c])⟩
+
+theorem sampled_tension {n : ℕ} [NeZero n] {p : F → Fin n → E} (push : ν.Push (μ.iid n) p)
+    (s : F → B) :
+    let proj := fun w : F × Fin n => p w.1 w.2
+    let t := sampledHistory (fun i w => reports x (p w i)) s
+    (ν.prod (position n)).Push μ proj ∧
+      n * tension (ν.prod (position n)) (fun i => x i ∘ proj) t ≤
+        tension ν (fun i => words n x i ∘ p) s := by
+  obtain ⟨h,_,_,c⟩ := sampled_statistics x push s
+  exact ⟨h,c⟩
 
 /-- The usual scalar lower bound follows by forgetting the sampled
 auxiliary and keeping only its cost. -/
