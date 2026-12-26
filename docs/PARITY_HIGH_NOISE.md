@@ -15,6 +15,8 @@ Even **two copies of the same binary mask**, drawn independently, give this expa
 
 If instead both masks must be uniform on $N$ values, [the least common size that can save anything](PARITY_SIZE.md) satisfies $N_{\min}W/I\to1$. The finite bounds leave at most two consecutive sizes. At $p=0.499$ the minimum is exactly $4{,}238{,}195$. Every fixed finite pair of laws eventually loses all advantage as $p$ tends to $1/2$. The binary construction below varies its bias with $p$.
 
+The expansion compares one explicit construction with unrestricted masks. For the exact minimum over **identical binary laws**, the [high-noise converse](PARITY_BINARY.md#the-high-noise-converse) proves that the optimal ordered bias works for every $0.3\le p<1/2$.
+
 ## One inverse and identical marks
 
 Let $\rho$ be the unique number in $(0,1)$ with

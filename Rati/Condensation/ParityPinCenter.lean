@@ -37,7 +37,7 @@ theorem log_small_cap : 3.9 ≤ -log 0.02 := by
   norm_num at h ⊢
   linarith
 
-private theorem log_pinMass_cap : 4.05 ≤ -log (1/58) := by
+theorem log_pinMass_cap : 4.05 ≤ -log (1/58) := by
   have h := log_cap (by norm_num : (0 : ℝ) < 1/58) 13 76 (by norm_num)
   norm_num at h
   linarith

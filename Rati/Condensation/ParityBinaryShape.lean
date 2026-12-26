@@ -121,19 +121,19 @@ theorem axis_atom {μ : Law Bool} (h : T'.x = Axis.ofMask μ) (i : Bool × Bool)
   change (coin (1/2) (by norm_num) (by norm_num)).p i.1 * μ.p i.2 = _
   cases i.1 <;> norm_num [coin] <;> ring
 
-theorem Under.shape {μ : Law Bool} {a : Bool} (w : T'.Under n.target)
-    (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)
+theorem shape_of_light {μ : Law Bool} {a : Bool}
+    (light : ∀ i, 1 / 2 ≤ T'.freq i → T'.x.marginal.p i < 0.39)
+    (pos : 0 < T'.width (1 / 2))
     (axis : T'.x = Axis.ofMask μ) (small : μ.p a / 2 ≤ 0.11) :
     (∃ i, T'.Single (μ.p a / 2) i) ∨ T'.Double (μ.p a / 2) := by
   have little (i : Bool × Bool) (h : 1/2 ≤ T'.freq i) : i.2 = a := by
-    have l := w.light hn cut h
+    have l := light i h
     rw [axis_atom axis] at l
     have b := μ.p.sum_eq_one
     rw [Fintype.sum_bool] at b
     cases e : i.2 <;> cases a <;> try rfl
     all_goals rw [e] at l; linarith
-  obtain ⟨i,hi⟩ := exists_mark (w.widths hn cut).1.1
-  have big : 1/2 ≤ T'.freq i := by linarith only [hi]
+  obtain ⟨i,big⟩ := exists_mark pos
   by_cases only : ∀ j, 1/2 ≤ T'.freq j → j = i
   · exact Or.inl ⟨i,by rw [axis_atom axis,little _ big],
       fun j => ⟨only j,fun e => e.symm ▸ big⟩⟩
@@ -158,6 +158,14 @@ theorem Under.shape {μ : Law Bool} {a : Bool} (w : T'.Under n.target)
       rw [mark,ite_eq_right (fun h => nk (little _ h)),zero_mul,mul_zero]
     simp
   rw [Fintype.sum_bool,term,term,add_comm]
+
+theorem Under.shape {μ : Law Bool} {a : Bool} (w : T'.Under n.target)
+    (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)
+    (axis : T'.x = Axis.ofMask μ) (small : μ.p a / 2 ≤ 0.11) :
+    (∃ i, T'.Single (μ.p a / 2) i) ∨ T'.Double (μ.p a / 2) := by
+  apply shape_of_light (fun _ => w.light hn cut) _ axis small
+  obtain ⟨i,hi⟩ := exists_mark (w.widths hn cut).1.1
+  exact (T'.x.marginal.pos i).trans_le (contains (by linarith only [hi] : 1 / 2 ≤ T'.freq i))
 
 theorem Under.shapes {μ : Law Bool} (w : T'.Under n.target)
     (hn : n.p ∈ Icc (0.16010956 : ℝ) 0.16011) (cut : n.target ≤ 0.22)

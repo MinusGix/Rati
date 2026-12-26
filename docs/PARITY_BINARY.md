@@ -23,6 +23,8 @@ The [ordered-test calculation](PARITY_ONSET.md#one-inverse-for-a-common-binary-l
 
 The proof works throughout $p_\Delta\le p\le0.16011$. On this interval it also proves [the exact minimum and the optimal common bias](../Rati/Condensation/ParityBinaryValue.lean). The upper endpoint is a limit of the verified estimates. The proof makes no claim of a change in behavior there.
 
+A separate [high-noise proof](#the-high-noise-converse) gives the same formula on $0.3\le p<1/2$. The exact value over **all** common binary encoders remains open on $0.16011<p<0.3$. The onset of strict improvement over fair coins and the unique peak are settled over the whole range.
+
 ## Condition on the reports
 
 For a shared record $L$, use [the two-reader reduction](../Rati/Condensation/TwoReader.lean) to write the least possible score with that record as
@@ -90,6 +92,27 @@ $$
 The key detail is that the cost with two independent trial marks is concave in each argument separately. Interpolate both marks with the same weights $\lambda,1-\lambda$. The mixed costs have identical coefficient $\lambda(1-\lambda)$, so only their **sum** needs a lower bound. This lets [rational endpoint checks](../Rati/Condensation/ParityBinaryEnds.lean) prove the estimate all the way to the exact real root.
 
 Putting the two inequalities together gives $V_\Delta+|q-\beta|/64\le M$. The ordered rule attains $V_\Delta$ and hence $C_2=V_\Delta$ here. A strict saving above the tie forces a frequent label at any minimizer, so the minimizing bias is unique up to exchanging the two coin faces. At the tie the gate is still available to every bias.
+
+## The high-noise converse
+
+For $0.3\le p<1/2$, the [optimal ordered bias](PARITY_ONSET.md#one-inverse-for-a-common-binary-law) $\beta$ gives the exact common binary optimum
+$
+C_2(p)=F(u),\quad u=\beta/2,\quad
+F(y)=\tfrac12\{h(2py)+h(2(1-p)y)\}.
+$
+A fixed common binary mask law attains this value if and only if one face has probability $\beta$. This includes **every** finite extension, any shared alphabet and arbitrary decodable private records. See [`binary_value_high` and `binary_optimal_high_iff`](../Rati/Condensation/ParityBinaryHigh.lean). This is a restricted minimum, strictly greater than the value with [separately chosen masks](PARITY_EQUALITY.md#the-event-test).
+
+Here is why two equal marks reappear. Suppose all three costs are at most $F(u)$. The joint cost of equal ordered marks is exactly $F(u)$ and $0<u\le1/58$. Choose a most frequent label as silence. Mark each row and column where the probability of a different label is at least one half. Let $x\le y$ be the unconditional probabilities of marked rows and columns, reversing the readers if needed.
+
+1. **Few lines can be marked.** The two majority decisions estimate the same binary event. A chord under binary entropy bounds each decision error. The two decisions therefore rarely disagree. The [width bound](../Rati/Condensation/ParityBinaryWidth.lean) gives $x+y\le0.14$.
+2. **An oversized mark leaves little room for mistakes.** Write $e$ for the probability of silence on an unmarked row and marked column. Write $R\ge0$ for the [joint cost left over](../Rati/Condensation/ParityBinaryReserve.lean) after accounting for silence. [The flag bounds](../Rati/Condensation/ParityBinaryObservation.lean) now work directly with the probability of silence in each cell, including stochastic channels. The [two successive estimates](../Rati/Condensation/ParityBinaryRadius.lean) give $x+y\le0.05$ and, for $y>u$,
+   $
+   x>0,\qquad 0.44e+R\le\frac{2(1.12)}{12}(y-u).
+   $
+3. **Only the lighter face can be marked.** If both bits of that face are marked on the larger side, the mark is independent of parity. The [entropy cost](../Rati/Condensation/ParityBinaryFlat.lean) then forces $0.9(y-u)\le1.6e$, contradicting the bound above. Otherwise each side has a single marked line and the common law forces $x=y$. Paying for the [intersection](../Rati/Condensation/ParityBinarySingle.lean) on one of the two sides requires $0.2(y-u)\le0.32e+R$, again impossible. The sides can be exchanged in this case because the two widths are equal.
+4. **Both widths are forced.** With $x,y\le u$, the [joint lower bound](../Rati/Condensation/ParityBinaryHidden.lean) is at least the ordered joint cost at rates $2x,2y$. That cost decreases strictly in each rate here. Hence $x=y=u$ and the joint budget is tight. The [equality argument](../Rati/Condensation/ParityBinaryFit.lean) also rules out marking both bits of a face at equality, so the required atom has mass $2u$.
+
+The argument uses inequalities uniform up to independence. The endpoint $0.3$ is where the current estimates start to apply.
 
 ## Consequences and verification
 

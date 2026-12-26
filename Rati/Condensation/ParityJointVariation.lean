@@ -81,10 +81,10 @@ theorem square_gap (root : Pinned n t) (e : firstMark n t = 2 * u) :
   exact root.costs.2.2.symm.trans_lt
     (joint_strict_right n (lt.trans hi) (lt.trans hi).le hi.le lt)
 
-theorem joint_surplus (root : Pinned n t) (e : firstMark n t = 2 * u)
+theorem joint_surplus_from (n : Noise)
     (hu : u ∈ Ioc (0 : ℝ) s) (hx : x ≤ s) (hy : y ≤ s) (hs : s ≤ 1 / 4)
     (bound : 2 * s ≤ (K - 1) * (1 - 2 * s) * (1 - s)) :
-    t - joint n.p (2*x) (2*y) < K * information n * surplus u x y := by
+    joint n.p (2*u) (2*u) - joint n.p (2*x) (2*y) ≤ K * information n * surplus u x y := by
   have a : max x u ∈ Ioc (0 : ℝ) s :=
     ⟨hu.1.trans_le (le_max_right _ _),max_le hx hu.2⟩
   have b : max y u ≤ s := max_le hy hu.2
@@ -98,6 +98,12 @@ theorem joint_surplus (root : Pinned n t) (e : firstMark n t = 2 * u)
   have w := joint_move n ⟨a.1,a.2.trans hs⟩ hu.1.le b (le_max_right _ _) hs bound
   rw [joint_swap _ (2*u) (2*max x u)] at r
   rw [surplus,← sub_self u,max_sub_sub_right _ _ u,max_sub_sub_right _ _ u]
-  linarith only [r,w,l,m,square_gap root e]
+  linarith only [r,w,l,m]
+
+theorem joint_surplus (root : Pinned n t) (e : firstMark n t = 2 * u)
+    (hu : u ∈ Ioc (0 : ℝ) s) (hx : x ≤ s) (hy : y ≤ s) (hs : s ≤ 1 / 4)
+    (bound : 2 * s ≤ (K - 1) * (1 - 2 * s) * (1 - s)) :
+    t - joint n.p (2*x) (2*y) < K * information n * surplus u x y := by
+  linarith only [joint_surplus_from n hu hx hy hs bound,square_gap root e]
 
 end Rati.Condensation.NoisyParity.Masks.Weak

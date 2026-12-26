@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityCorrelation
-import Rati.Condensation.ParityFlagUnion
+import Rati.Condensation.ParityFlagObservation
 
 /-!
 # Majority errors and the first restriction on the flag sizes
@@ -117,27 +117,15 @@ def hidden (w : I × J) := (1 - E.d w) * (1 - E.majority w.1) * E.swap.majority 
 
 def hiddenMass := E.P.expect E.hidden
 
-theorem stray_nonneg : 0 ≤ E.stray := mean_nonneg _ fun w =>
-  mul_nonneg (E.d_mem w).1 (sub_nonneg.mpr (E.ideal.d_mem w).2)
+theorem stray_nonneg : 0 ≤ E.stray := E.observed.stray_nonneg
 
-theorem erasure_nonneg : 0 ≤ E.erasure := mean_nonneg _ fun w =>
-  mul_nonneg (sub_nonneg.mpr (E.d_mem w).2) (E.ideal.d_mem w).1
+theorem erasure_nonneg : 0 ≤ E.erasure := E.observed.erasure_nonneg
 
-theorem hidden_nonneg (w : I × J) : 0 ≤ E.hidden w :=
-  mul_nonneg (mul_nonneg (sub_nonneg.mpr (E.d_mem w).2)
-    (sub_nonneg.mpr (E.majority_mem w.1).2)) (E.swap.majority_mem w.2).1
+theorem hidden_nonneg (w : I × J) : 0 ≤ E.hidden w := E.observed.hidden_nonneg w
 
-theorem hiddenMass_nonneg : 0 ≤ E.hiddenMass := mean_nonneg _ E.hidden_nonneg
+theorem hiddenMass_nonneg : 0 ≤ E.hiddenMass := E.observed.hiddenMass_nonneg
 
-theorem hidden_total : E.hiddenMass + E.swap.hiddenMass ≤ E.erasure := by
-  rw [hiddenMass,hiddenMass,mean_swap,← ProbDist.expect_add]
-  apply ProbDist.expect_mono
-  intro w
-  change (1-E.d w)*(1-E.majority w.1)*E.swap.majority w.2 +
-    (1-E.d w)*(1-E.swap.majority w.2)*E.majority w.1 ≤ (1-E.d w)*E.union w
-  rw [union]
-  linarith only [mul_nonneg (sub_nonneg.mpr (E.d_mem w).2)
-    (mul_nonneg (E.majority_mem w.1).1 (E.swap.majority_mem w.2).1)]
+theorem hidden_total : E.hiddenMass + E.swap.hiddenMass ≤ E.erasure := E.observed.hidden_total
 
 theorem error_split : E.error = E.stray + E.erasure := by
   rw [stray,erasure,← ProbDist.expect_add]
@@ -146,22 +134,11 @@ theorem error_split : E.error = E.stray + E.erasure := by
   have b : E.union w = 0 ∨ E.union w = 1 := E.ideal.binary w
   rcases E.binary w with h | h <;> rcases b with d | d <;> norm_num [h,d]
 
-theorem mass_split : E.mass - E.ideal.mass = E.stray - E.erasure := by
-  change E.P.expect E.d - E.P.expect E.union = _
-  rw [stray,erasure,← ProbDist.expect_sub,← ProbDist.expect_sub]
-  apply congrArg E.P.expect
-  funext w
-  ring
+theorem mass_split : E.mass - E.ideal.mass = E.stray - E.erasure := E.observed.mass_split
 
-theorem erasure_swap : E.swap.erasure = E.erasure := by
-  rw [erasure,mean_swap]
-  simp only [union_swap]
-  rfl
+theorem erasure_swap : E.swap.erasure = E.erasure := E.observed.erasure_swap
 
-theorem stray_swap : E.swap.stray = E.stray := by
-  rw [stray,mean_swap]
-  simp only [union_swap]
-  rfl
+theorem stray_swap : E.swap.stray = E.stray := E.observed.stray_swap
 
 end RareEvent
 end Rati.Condensation.NoisyParity.Masks.Weak

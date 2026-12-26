@@ -82,18 +82,26 @@ theorem middle_window : Window 0.05 1.85 1.6 1.12 := by
 theorem inner_window : Window 0.02 1.72 1.44 1.05 := by
   apply window (l := 3.9) (d := 0.11) (lo := log_small_cap) <;> norm_num
 
+/-- A singleton bound relative to any positive reference mark. -/
+theorem Window.extra_from {u : ℝ} (hu : 0 < u) (w : Window s C H K) (h : High n)
+    (hx : 0 ≤ x) (hy : y ∈ Ioc (0 : ℝ) s) {e : ℝ} (he : 0 ≤ e)
+    (cost : side n.p (2 * y) - x * markCost n y - lossFactor y * e ≤ side n.p (2 * u)) :
+    y - u ≤ C*x*y + H*e := by
+  rcases le_or_gt y u with le | lt
+  · exact (sub_nonpos.mpr le).trans (add_nonneg (mul_nonneg (mul_nonneg w.c hx) hy.1.le)
+      (mul_nonneg w.h he))
+  obtain ⟨p,a,b⟩ := w.prices h hy
+  have m := side_secant n hu lt.le (hy.2.trans (w.range.2.trans (by norm_num)))
+  apply le_of_mul_le_mul_right _ p
+  linarith only [m,cost,mul_le_mul_of_nonneg_left a hx,
+    mul_le_mul_of_nonneg_right b he]
+
 /-- Compare the singleton estimate with its value at the first pin. -/
 theorem Window.extra (w : Window s C H K) (h : High n)
     (hx : 0 ≤ x) (hy : y ∈ Ioc (0 : ℝ) s) {e : ℝ} (he : 0 ≤ e)
     (cost : side n.p (2 * y) - x * markCost n y - lossFactor y * e ≤ pinScore n) :
     y - pinMass n ≤ C*x*y + H*e := by
-  rcases le_or_gt y (pinMass n) with le | lt
-  · exact (sub_nonpos.mpr le).trans (add_nonneg (mul_nonneg (mul_nonneg w.c hx) hy.1.le)
-      (mul_nonneg w.h he))
-  obtain ⟨p,a,b⟩ := w.prices h hy
-  have m := side_secant n h.pinMass_pos lt.le (hy.2.trans (w.range.2.trans (by norm_num)))
-  apply le_of_mul_le_mul_right _ p
-  linarith only [m,h.pinMass_cost,cost,mul_le_mul_of_nonneg_left a hx,
-    mul_le_mul_of_nonneg_right b he]
+  rw [← h.pinMass_cost] at cost
+  exact w.extra_from h.pinMass_pos h hx hy he cost
 
 end Rati.Condensation.NoisyParity.Masks.Weak
