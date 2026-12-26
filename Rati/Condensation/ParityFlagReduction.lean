@@ -166,7 +166,8 @@ theorem pinScore_window_iff :
   · exact (pinScore_table_iff n).mpr (cover n a b)
   exact TiesOnFour.value (TiesOnFour.of_high hi)
 
-/-- The sole external condition for all the equality cases. -/
+/-- The middle label condition used to prove all equality cases.
+`Masks.middleFlags` in ParitySolution supplies the proof. -/
 def MiddleFlags := ∀ n : Noise, 0.157 < n.p → n.p < 3 / 10 → FlagsOnFour n
 
 theorem MiddleFlags.all (check : MiddleFlags) (n : Noise) : TiesOnFour n := by

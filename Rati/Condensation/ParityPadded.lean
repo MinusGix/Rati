@@ -219,7 +219,7 @@ theorem mem_scores {w : ℝ} : w ∈ scores n ↔
       funext fun i => (e.injective.prodMap f.injective).extend_apply s (fun _ => 0) i
     exact ⟨b,c,t,(u,v),⟨hu,hv⟩,by rw [cost_eq n l r, same]⟩
 
-/-- Equivalent form of the remaining check with fixed index types and no
+/-- Equivalent form of the four-report bound with fixed index types and no
 positivity convention. Unused positions and labels have zero probability. -/
 theorem four_iff : FourReportBound ↔
     ∀ (n : Noise), 0.11 ≤ n.p → n.p ≤ Priority.star.p →

@@ -178,7 +178,7 @@ theorem exclude (w : Prices) {I J : Type} [Fintype I] [Fintype J]
 
 end Prices
 
-/-- A sufficient form of the remaining check. The prices may depend on the table.
+/-- A sufficient condition for the four-report bound. The prices may depend on the table.
 The checker handles whole regions together using `Prices.interpolate`. -/
 theorem bound_of_prices
     (cover : ∀ (n : Noise), 0.11 ≤ n.p → n.p ≤ star.p →

@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFlagRegions
+import Rati.Condensation.ParityFlagFastLog
 
 /-!
 # Rational bounds for flag prices
@@ -20,15 +21,15 @@ open Rati.Condensation.Bracket
 variable {p θ K r L x g a b t : ℚ}
 
 /-- A lower bound. A width of zero uses the exact endpoint. -/
-def fee (r x : ℚ) : ℚ := if x = 0 then 0 else (atom (1 - x)).lo + r * (binary x).lo
+def fee (r x : ℚ) : ℚ := if x = 0 then 0 else (Fast.atomLog (1 - x)).lo + r * (Fast.binaryLog x).lo
 
 theorem fee_le (hr : 0 ≤ r) (hx : x ∈ Ico (0 : ℚ) 1) :
     (fee r x : ℝ) ≤ payment r x := by
   by_cases z : x = 0
   · simp [fee,z,payment]
   rw [fee,ite_eq_right z]
-  have h := (atom_spec (sub_pos.mpr hx.2)).1
-  have g := (binary_spec (show x ∈ Ioo (0 : ℚ) 1 from ⟨lt_of_le_of_ne hx.1 (Ne.symm z),hx.2⟩)).1
+  have h := (Fast.part_spec (sub_pos.mpr hx.2)).1
+  have g := (Fast.bit_spec (show x ∈ Ioo (0 : ℚ) 1 from ⟨lt_of_le_of_ne hx.1 (Ne.symm z),hx.2⟩)).1
   push_cast at h ⊢
   exact add_le_add h (mul_le_mul_of_nonneg_left g (Rat.cast_nonneg.mpr hr))
 
@@ -71,7 +72,7 @@ theorem Mark.valid (e : X.ok) : X.real.Valid := by
   simpa [Bid.Valid,real] using e
 
 def testRate (θ K : ℚ) (A : Rate) (g x a : ℚ) : Bool :=
-  decide (g * (x * (K + (ln g).hi - A.base) + a) ≤
+  decide (g * (x * (K + (Fast.logs g).hi - A.base) + a) ≤
     min (reserve A.price A.base θ) (reserve A.price A.base (min (x * g) θ)))
 
 theorem testRate_sound (ht : θ ∈ Ico (0 : ℚ) 1) (hr : 0 ≤ A.price) (hg : 0 < g)
@@ -83,7 +84,7 @@ theorem testRate_sound (ht : θ ∈ Ico (0 : ℚ) 1) (hr : 0 ≤ A.price) (hg : 
   have v := (Rat.cast_le (K := ℝ)).mpr h
   rw [Rat.cast_min] at v
   have lg := mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left (ln_spec hg).2 (Rat.cast_nonneg (K := ℝ) |>.mpr hx))
+    (mul_le_mul_of_nonneg_left (Fast.logs_spec hg).2 (Rat.cast_nonneg (K := ℝ) |>.mpr hx))
     (Rat.cast_nonneg (K := ℝ) |>.mpr hg.le)
   have l := (le_min_iff.mp v).1.trans (reserve_le hr ht)
   have r := (le_min_iff.mp v).2.trans (reserve_le hr u)
@@ -129,12 +130,12 @@ theorem corners (hp : p ∈ Ioo (0 : ℚ) 1) (ht : θ ∈ Ico (0 : ℚ) 1)
     ((min_le_right _ _).trans (min_le_right _ _)).trans (add_le_add_left (add_le_add_left lo _) _)⟩
 
 def collision (K g : ℚ) (X Y : Mark) (a b : ℚ) :=
-  g * (Y.mass * a + X.mass * b + X.mass * Y.mass * (K + (ln g).hi))
+  g * (Y.mass * a + X.mass * b + X.mass * Y.mass * (K + (Fast.logs g).hi))
 
 theorem fits (hg : 0 < g) (hx : 0 ≤ X.mass) (hy : 0 ≤ Y.mass)
     (h : collision K g X Y a b < t) :
     FlagBound.Fits K g X.real.mass Y.real.mass a b t := by
-  have le := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (ln_spec hg).2
+  have le := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (Fast.logs_spec hg).2
     (mul_nonneg (Rat.cast_nonneg.mpr hx) (Rat.cast_nonneg.mpr hy))) (Rat.cast_nonneg.mpr hg.le)
   have e := (Rat.cast_lt (K := ℝ)).mpr h
   unfold collision at e

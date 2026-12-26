@@ -6,7 +6,7 @@ import Rati.Condensation.ParityOptimalMasks
 import Rati.Condensation.ParityPeak
 
 /-!
-# The exact remaining condition for the value and all optimizers
+# Equivalent descriptions of the value and all optimizers
 
 The small-table shape assertion also follows from the classification.
 A pair of mask laws can sample the two axes independently. Restricting
@@ -82,8 +82,8 @@ well as sufficient. -/
 theorem fullSolution_iff (n : Noise) : FullSolution n ↔ FlagsOnFour n :=
   ⟨FullSolution.flags,fun check => TiesOnFour.solution (tiesOnFour_iff.mpr check)⟩
 
-/-- Exact boundary for *all* optimizers. The analytic tails require
-no external tests. The interior test only asks about label patterns. -/
+/-- The interior test only asks about label patterns. Theorem
+`Masks.middleFlags` in ParitySolution proves the right-hand side. -/
 theorem allSolutions_iff : (∀ n : Noise, FullSolution n) ↔ MiddleFlags :=
   ⟨fun h n _ _ => (h n).flags,fun check n => TiesOnFour.solution (check.all n)⟩
 

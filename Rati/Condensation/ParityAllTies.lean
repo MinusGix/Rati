@@ -11,7 +11,8 @@ import Rati.Condensation.ParityFlagSeed
 
 Below the crossing only the agreement gate remains. Above it the
 two ordered flags are forced. Both possibilities occur at the crossing.
-The only external hypothesis concerns frequent labels on small tables.
+The input here concerns frequent labels on small tables. The theorem
+`Masks.tiesOnFour` in ParitySolution discharges it at every noise.
 -/
 
 noncomputable section

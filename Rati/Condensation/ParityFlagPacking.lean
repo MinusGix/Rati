@@ -76,7 +76,7 @@ theorem split_cap (lo : 1 / 2 ≤ c) (hi : μ.mass f z ≤ 1 - c)
     (fun i hi => cap i (Finset.ne_of_mem_erase hi)) (by linarith) (by linarith)
     (by linarith) (by linarith))
 
-private theorem atom_anti (lo : 1 / 2 ≤ u) (le : u ≤ v) :
+theorem atom_anti (lo : 1 / 2 ≤ u) (le : u ≤ v) :
     negMulLog v ≤ negMulLog u := by
   have up : 0 < u := by linarith
   have vp := up.trans_le le

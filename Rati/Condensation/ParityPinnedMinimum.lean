@@ -9,9 +9,9 @@ import Rati.Condensation.ParityInterpolation
 /-!
 # From the priority solution to the unrestricted minimum
 
-The binary priority rule gives an unconditional upper bound. For the
-converse the only remaining hypothesis concerns small tables with one
-frequent label. The interval verification is separate from Lean.
+The binary priority rule gives an upper bound. The converse reduces
+to small tables with one frequent label. ParitySolution verifies a
+stronger classification of the extremal tables.
 -/
 
 noncomputable section

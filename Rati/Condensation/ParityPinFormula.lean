@@ -5,11 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Rati.Condensation.ParityExactFlags
 
 /-!
-# One formula and its exact remaining table condition
+# One formula and equivalent table conditions
 
-Both tails are analytic. On the interior it suffices to check a
-single inequality for tables with a frequent label. The external
-checker runs three covers. None of its outputs is imported as a proof.
+The formula reduces to an inequality for tables with a frequent label.
+ParitySolution proves the stronger classification and hence the formula.
+The three covers in the separate C++ calculation are optional.
 -/
 
 noncomputable section

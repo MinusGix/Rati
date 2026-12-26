@@ -9,10 +9,9 @@ import Rati.Condensation.ParityReduction
 /-!
 # When do independent masks help?
 
-Lean proves the strict upper side, the reduction to four reports per
-reader and the equivalence below. The remaining small-table bound
-is an explicit hypothesis. See docs/PARITY_THRESHOLD.md for the
-separate computer-assisted proof.
+Strict improvement follows from a pair of biased bits. The converse
+reduces to four reports per reader. ParitySolution supplies the table
+bound and the unconditional theorem `Masks.helps_iff`.
 -/
 
 noncomputable section
@@ -65,8 +64,8 @@ theorem Axis.rare {I J S : Type} [Fintype I] [Fintype J]
     ((law n μ ν).mass_pos t e)).mp (by linarith only [h, inc, surprise])
   exact ⟨t e, by rw [← mass]; linarith⟩
 
-/-- The remaining assertion checked outside Lean. Only the displayed interval,
-small tables and common labels have to be considered. -/
+/-- The four-report condition equivalent to the sharp threshold.
+Only the displayed interval, small tables and common labels enter. -/
 def FourReportBound : Prop :=
   ∀ (n : Noise), 0.11 ≤ n.p → n.p ≤ star.p →
     ∀ {I J : Type} [Fintype I] [Fintype J] (x : Axis I) (y : Axis J) (s : I × J → Fin 16),

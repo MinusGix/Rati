@@ -64,7 +64,7 @@ theorem helps_iff_optimum_lt : Helps n ↔ optimum n < n.target := by
     exact ⟨U,V,World U V,inferInstance,inferInstance,inferInstance,μ,ν,law n μ ν,id,_,
       raw obs f,(law n μ ν).push_id,dec,eq.trans_lt lt⟩
 
-/-- The full converse uses the separate finite check. -/
+/-- The threshold follows from the four-report bound proved in ParitySolution. -/
 theorem optimum_eq_iff (bound : FourReportBound) :
     optimum n = n.target ↔ n.p ≤ Priority.star.p := by
   rw [← not_lt, ← sharp_iff.mp bound n, helps_iff_optimum_lt]

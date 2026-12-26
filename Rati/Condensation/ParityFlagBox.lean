@@ -47,7 +47,7 @@ structure Quote where
 
 def tag (x : ℚ) (c : ℚ × ℚ) : Mark := ⟨x,c.1,c.2⟩
 
-def Quote.K (c : Quote) := 1 + (ln c.M).lo
+def Quote.K (c : Quote) := 1 + (Fast.logs c.M).lo
 
 def Quote.cash (c : Quote) (t a : ℚ) :=
   a + (c.K - c.M - c.μ * 0.31) - (c.A.price + c.B.price) * t
@@ -60,7 +60,7 @@ def box (s : Slice) (x y u v : ℚ) (c : Quote) : Bool :=
   let K := c.K - c.μ
   (decide (0 < c.M) && decide (0 ≤ c.μ) && c.A.ok s.θ && c.B.ok s.θ) &&
     (X.ok && X'.ok && Y.ok && Y'.ok) &&
-    decide (K + (ln (2 * (1 - s.p))).hi ≤ c.A.base + c.B.base) &&
+    decide (K + (Fast.logs (2 * (1 - s.p))).hi ≤ c.A.base + c.B.base) &&
     plane s.p s.θ K c.A c.B X X' Y Y' (c.cash s.t s.a) &&
     plane s.q s.θ K c.A c.B X X' Y Y' (c.cash s.u s.b)
 
@@ -76,12 +76,12 @@ theorem box_sound (hs : s.Valid) (c : Quote) (ok : box s x y u v c) : Tile s x y
   have first := plane_sound hs.left hs.cut a b i j k f low
   have last := plane_sound hs.right hs.cut a b i j k f hi
   have den := mul_pos (show (0 : ℚ) < 2 by decide +kernel) (sub_pos.mpr hs.left.2)
-  have rate := (add_le_add le_rfl (ln_spec den).2).trans ((Rat.cast_le (K := ℝ)).mpr base |>.trans'
-    (Rat.cast_add _ _).symm.le)
+  have rate := (add_le_add le_rfl (Fast.logs_spec den).2).trans
+    (((Rat.cast_le (K := ℝ)).mpr base).trans' (Rat.cast_add _ _).symm.le)
   have tan : (c.K : ℝ) ≤ 1 + log c.M := by
     unfold Quote.K
     push_cast
-    exact add_le_add le_rfl (ln_spec pos).1
+    exact add_le_add le_rfl (Fast.logs_spec pos).1
   have left := Rat.cast_nonneg (K := ℝ) |>.mpr hs.left.1.le
   have right : (s.q : ℝ) < 1 := by exact_mod_cast hs.right.2
   have cut : (s.θ : ℝ) ≤ 1 := by exact_mod_cast hs.cut.2.le
