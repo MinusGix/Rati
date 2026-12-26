@@ -43,6 +43,7 @@ import Rati.Condensation.ParityDecisionSignals
 import Rati.Condensation.ParityDistortionNumbers
 import Rati.Condensation.ParityDistortionRefinement
 import Rati.Condensation.ParityDistortionRule
+import Rati.Condensation.ParityDoubleSolution
 import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityBinaryPeak
 import Rati.Condensation.ParityBinaryHigh

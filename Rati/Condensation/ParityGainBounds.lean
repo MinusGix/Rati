@@ -45,7 +45,8 @@ private theorem divergence (hv : 0 < v) (le : v ≤ u) :
   rw [log_div hv.ne' hu.ne']
   linarith only [a]
 
-private theorem left_control (n : Noise) (hx : x ∈ Icc (0 : ℝ) (1 / 4))
+/-- Variation in one flag bounds the negative mixed derivative of the gain. -/
+theorem marginal_left_bound (n : Noise) (hx : x ∈ Icc (0 : ℝ) (1 / 4))
     (hy : y ∈ Icc (0 : ℝ) (1 / 4)) :
     ∃ d, HasDerivAt (fun z => marginalGain n z y) d x ∧ d ≤ 0 ∧
       -(corr n ^ 2) ≤ 2 * quiet n x y * (1-(1+corr n)*x) * (1-(1+corr n)*y) * d := by
@@ -100,7 +101,7 @@ theorem gain_cap (n : Noise) (hx : x ∈ Icc (0 : ℝ) (1 / 4))
   have a : -marginalGain n 0 y ≤ -marginalGain n x y := by
     apply increasing (f := fun z => -marginalGain n z y) hx.1
     intro z hz
-    obtain ⟨d,h,lo,_⟩ := left_control n ⟨hz.1,hz.2.trans hx.2⟩ yq
+    obtain ⟨d,h,lo,_⟩ := marginal_left_bound n ⟨hz.1,hz.2.trans hx.2⟩ yq
     exact ⟨_,h.neg,neg_nonneg.mpr lo⟩
   let m := (1-2*s)*(1-s)
   have b : 2*information n*0 - m*marginalGain n 0 0 ≤
@@ -153,7 +154,7 @@ private theorem gain_path (h : High n)
   have left (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 0.02) :
       ∃ d, HasDerivAt (fun t => marginalGain n t y) d z ∧
         d ∈ Icc (-(1.2*information n)) 0 := by
-    obtain ⟨d,a,hi,e⟩ := left_control n (q hz) (q hy)
+    obtain ⟨d,a,hi,e⟩ := marginal_left_bound n (q hz) (q hy)
     have t : 0.96 ≤ quiet n z y := by
       unfold quiet
       linarith only [hz.2,hy.2,mul_nonneg

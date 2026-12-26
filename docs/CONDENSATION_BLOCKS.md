@@ -12,6 +12,8 @@ At the [one-pair crossing](PARITY_PEAK.md) this is about $0.06465$ nats per pair
 
 **The general result.** Either a perfect model exists already for one pair, or the per-pair limit $r$ is positive and **strictly below the cost at every finite length**. Even if the two readers can choose their own arbitrarily large independent private masks for a fixed length, a sufficiently long unmasked block beats all those choices. This is a statement about eventual improvement. It leaves the order of adjacent lengths open.
 
+Already at [length two](CONDENSATION_TWO.md), an explicit code with identical, independent binary masks beats the unrestricted single-pair optimum in cost per pair and both forecasts.
+
 For the [cost of improving prediction](CONDENSATION_PREDICTION.md), vary the desired bit error. The resulting curve includes the unconstrained limit here. It also describes the effect of capping conditional entropy and gives a positive gap at every fixed length and positive error budget.
 
 **Verification boundary.** Lean checks the [limit](../Rati/Condensation/BlockLimit.lean), [finite covering bound](../Rati/Condensation/BlockUpper.lean), [pinning](../Rati/Condensation/BlockPinning.lean), [strictness](../Rati/Condensation/StrictBlock.lean) and [uniform mask comparison](../Rati/Condensation/BlockGap.lean) for all finite pairs. The [worked example](../examples/Condensation.lean) covers three rows with a missing corner and the original parity experiment. The [binary formula](#the-binary-formula), [peak](#the-maximum-moves) and [prediction interval](#what-can-be-predicted-from-the-message-alone) have direct Lean proofs. The connection with the operational Gray–Wyner region uses the external coding theorem cited below.

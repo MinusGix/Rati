@@ -306,6 +306,18 @@ example (n : Noise) :
       ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ k : ℕ in atTop, Code n k t (k * (Masks.optimum n - δ)) :=
   dominates n
 
+/-- Already at length two, the same binary mask law on both sides
+suffices. The comparison includes the better reader at the tie. -/
+example (n : Noise) : Double.Improves n := Double.improves n
+
+/-- Without any masks, four labels at length two match the gate's
+error and save a strictly positive amount of entropy. -/
+example (n : Noise) :
+    Double.fee n.p < Real.binEntropy n.p ∧
+      ∀ i, ((Masks.square n).iid 2).mistakes (words 2 read i) Double.encode
+        Double.forecast = n.p :=
+  (Double.gate_comparison n).2
+
 /-- What price for mistakes is needed before it pays to do better
 than the most informative construction at the free rate? -/
 example (n : Noise) {w : ℝ} (h : 0 ≤ w) :
