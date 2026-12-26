@@ -1010,6 +1010,107 @@ example (n : Noise) : Masks.commonValue Bool n.p =
     min (Real.binEntropy n.p / 2) (Masks.side n.p (Diagonal.balanced n)) :=
   Masks.binary_symmetric_value n
 
+/-- Separate senders can use arbitrary private laws, unequal alphabets
+and any decodable private records. Three budgets reduce to one joint
+comparison after independently filling the two singleton budgets. -/
+example (n : Noise) (l r j : ℝ) :
+    Masks.Parallel.feasible n (l,r,j) ↔
+      0 ≤ l ∧ 0 ≤ r ∧ joint n.p (firstMark n r) (firstMark n l) ≤ j :=
+  Masks.Parallel.feasible_iff n
+
+example (n : Noise) :
+    IsLeast (maxExcess '' Masks.Parallel.attainable n)
+      (min (Real.binEntropy n.p) (Masks.side n.p (Diagonal.balanced n))) :=
+  Masks.Parallel.minimum n
+
+example (n : Noise) :
+    Masks.Parallel.value n < Masks.Parallel.plain n ↔ Masks.Parallel.threshold.p < n.p :=
+  Masks.Parallel.helps_iff n
+
+example : Masks.Parallel.threshold.p ∈
+    Set.Ioo (0.089119332154477213 : ℝ) 0.089119332154477215 := by
+  simpa [Masks.Parallel.low,Masks.Parallel.high] using Masks.Parallel.bracket
+
+example (n : Noise) :
+    Masks.Parallel.value n ≤ Masks.Parallel.value Masks.Parallel.threshold ∧
+      (Masks.Parallel.value n = Masks.Parallel.value Masks.Parallel.threshold ↔
+        n.p = Masks.Parallel.threshold.p) :=
+  Masks.Parallel.peak n
+
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    (∃ z ∈ Masks.Parallel.available n μ ν, maxExcess z = Masks.Parallel.value n) ↔
+      n.p ≤ Masks.Parallel.threshold.p ∨
+        (HasEvent μ (Diagonal.balanced n) ∧ HasEvent ν (Diagonal.balanced n)) :=
+  Masks.Parallel.optimal_iff n μ ν
+
+/-- With the laws fixed, strict gains form one possibly empty
+interval. Its left endpoint reaches the universal threshold exactly
+when both laws supply the event requested there. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    Masks.Parallel.Wins n μ ν ↔
+      n.p ∈ Set.Ioo (Masks.Parallel.start μ ν) (Masks.Parallel.stop μ ν).p :=
+  Masks.Parallel.interval_iff
+
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    Masks.Parallel.start μ ν = Masks.Parallel.threshold.p ↔
+      HasEvent μ (Diagonal.balanced Masks.Parallel.threshold) ∧
+      HasEvent ν (Diagonal.balanced Masks.Parallel.threshold) :=
+  Masks.Parallel.start_eq
+
+example (U V : Type) [Fintype U] [Fintype V] [Nonempty U] [Nonempty V] :
+    (∃ n, Masks.Parallel.Wins n (Masks.uniform U) (Masks.uniform V)) ↔
+      4 ≤ max (Fintype.card U) (Fintype.card V) :=
+  Masks.Parallel.uniform_iff U V
+
+/-- The whole bit and the two grid neighbors of the information
+root give the exact best price for equally sized uniform masks. -/
+example (n : Noise) (U : Type) [Fintype U] [Nonempty U] :
+    IsLeast (maxExcess '' Masks.Parallel.available n (Masks.uniform U) (Masks.uniform U))
+      (Masks.Parallel.gridValue n (Fintype.card U)) :=
+  Masks.Parallel.grid_minimum n (Masks.uniform_grid U) (Masks.uniform_grid U)
+
+example (n : Noise) (p : n.p = 0.09) :
+    Masks.Parallel.Wins n (Masks.uniform (Fin 9)) (Masks.uniform (Fin 9)) ∧
+    ¬ Masks.Parallel.Wins n (Masks.uniform (Fin 10)) (Masks.uniform (Fin 10)) :=
+  Masks.Parallel.nine_ten p
+
+/-- Eight weighted outcomes reproduce the entire 255-point budget
+region at every noise. Matching it even at 1/4 forces at least eight
+outcomes per sender. -/
+example :
+    ∃ (U : Type) (_ : Fintype U) (μ : Law U), Fintype.card U = 8 ∧ μ.H id < 2 * Real.log 2 ∧
+      ∀ n, Masks.Parallel.Reproduces n (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) μ μ ∧
+        Masks.Parallel.Reproduces n μ μ (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) := by
+  have g : Masks.EventGrid (Masks.uniform (Fin 255)) 255 := by
+    simpa using Masks.uniform_grid (Fin 255)
+  obtain ⟨U,i,μ,h,c,a⟩ := Masks.EventGrid.optimal g.1
+  have upper := (c 8).mpr (by decide)
+  have lower := mt (c 7).mp (by decide)
+  refine ⟨U,i,μ,by omega,a.trans_lt (Masks.EventGrid.entropy_lt_two _),fun n => ?_⟩
+  exact ⟨Masks.Parallel.grid_reproduces g g ⟨h.covers,h.covers⟩,
+    Masks.Parallel.grid_reproduces h h ⟨g.covers,g.covers⟩⟩
+
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
+    (h : Masks.Parallel.Reproduces Masks.Parallel.quarter
+      (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) μ ν) :
+    8 ≤ Fintype.card U ∧ 8 ≤ Fintype.card V := by
+  have g : Masks.EventGrid (Masks.uniform (Fin 255)) 255 := by
+    simpa using Masks.uniform_grid (Fin 255)
+  obtain ⟨u,v⟩ := (Masks.Parallel.grid_test g g).mp h
+  have size (k : ℕ) (hk : 255 < 2^k) : 8 ≤ k := by
+    by_contra! lt
+    exact (show ¬ 255 < 2^7 by decide) (hk.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
+  exact ⟨size _ (u.card g.1),size _ (v.card g.1)⟩
+
+/-- A single gate is exactly what a joint encoder with a common
+binary law adds to the separate optimum. With arbitrary laws a
+joint encoder strictly improves on separate messages everywhere. -/
+example (n : Noise) :
+    Masks.commonValue Bool n.p = min (Real.binEntropy n.p / 2) (Masks.Parallel.value n) ∧
+      (Masks.commonValue Bool n.p = Masks.Parallel.value n ↔ Diagonal.crossing.p ≤ n.p) ∧
+      Masks.optimum n < Masks.Parallel.value n :=
+  ⟨Masks.Parallel.binary_formula n,Masks.Parallel.equality_iff n,Masks.Parallel.joint_advantage n⟩
+
 /-- No extra randomness can give another optimizer. The marked branch
 allows priority, both marks, or a separate disagreement label. -/
 example {n : Noise} {μ : Law Bool} {E S : Type} [Fintype E] {ρ : Law E}

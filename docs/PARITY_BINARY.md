@@ -16,6 +16,8 @@ $$
 $$
 Solve the information equation at any noise, then compare with the agreement gate. The [symmetric theorem](../Rati/Condensation/ParitySymmetric.lean) applies to the original minimum over all records. Neither reader has priority in this calculation.
 
+The very same $q_0$ solves the [separate-message problem](PARITY_PARALLEL.md) with arbitrary masks and message alphabets. There a whole bit is the competing choice and costs $h(p)$. Here a joint encoder can also use the agreement gate at $h(p)/2$. The [shared ratio](../Rati/Condensation/ParitySymmetricLevels.lean) $s_p(q_0)/h(p)$ decreases through level $1$ at $0.08911933\ldots$ and level $1/2$ at $p_\Delta$.
+
 **How to compute it.** Put $a=(1-p)q^2/2$ and $b=q/2-a$. The probabilities of the messages $00,01,10,11$ are $1-2b-a,b,b,a$. Bisect
 $$
 H(1-2b-a,b,b,a)-s_p(q)-(\log 2-h(p))
@@ -225,5 +227,5 @@ The argument uses inequalities uniform up to independence. The endpoint $0.3$ is
 ## Consequences and verification
 
 * [ParityBinaryOnset](../Rati/Condensation/ParityBinaryOnset.lean) proves the fixed-law criterion and the bound $|q-q_\Delta|<168(p-p_\Delta)$ for some atom of any saving bias through $0.16011$. [ParityBinaryDrift](../Rati/Condensation/ParityBinaryDrift.lean) bounds the movement of $\beta$ and $V_\Delta$.
-* [ParityBinaryPeak](../Rati/Condensation/ParityBinaryPeak.lean) proves the unique peak over **all** noises. Above the crossing the ordered minimum decreases strictly. [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) transfers the entire curve to $C_2$.
+* [ParityBinaryPeak](../Rati/Condensation/ParityBinaryPeak.lean) proves the unique peak over **all** noises. Above the crossing [the symmetric cost decreases strictly](../Rati/Condensation/ParitySymmetricDrop.lean). [ParityBinaryMinimum](../Rati/Condensation/ParityBinaryMinimum.lean) transfers the entire curve to $C_2$.
 * Run `lake build examples.CondensationAudit` to check the examples and their axiom dependencies. The [rectangle search](../tools/parity_scope.py), [interval search](../tools/parity_shapes.py) and [noise interval search](../tools/parity_charts.py) are optional. Running each script with NumPy and SciPy compares its proposals with the imported Lean file. Lean verifies the rational inequalities and logarithm bounds independently.

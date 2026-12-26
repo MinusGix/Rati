@@ -27,6 +27,8 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 
 The rest of this note treats the one-sided construction and bounds valid for any shared variable. At every noise level the original minimum remains exact in the class where the masks tell us nothing extra about the shared label once both parities are known.
 
+A [separate-message variant](PARITY_PARALLEL.md) requires the full transcript of two local messages. Its unmasked benchmark is higher, and the onset moves to $0.089119332\ldots$. The [fixed-law test](PARITY_PARALLEL.md#holding-the-laws-fixed) in that model only needs the smallest atom to decide whether a strict saving is ever possible.
+
 ## Why the left reader pays zero
 
 Let $B$ be a fair bit and flip it independently with probability $0<p<1/2$ to obtain $C$. Take finite masks $U,V$ independent of each other and of $(B,C)$. The reports are

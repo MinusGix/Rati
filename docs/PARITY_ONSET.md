@@ -6,6 +6,8 @@ The [unrestricted optimum](PARITY_SOLUTION.md) first beats the fair binary value
 
 The two marks can belong to different binary laws. If the masks must be independent draws from **the same law**, three atoms suffice. Two atoms have their [own sharp threshold](#all-shared-records) $p_2\approx0.160109564507229877$, even when the common bias can vary with the noise.
 
+If each sender must compute its own component of the shared record, the comparison changes. [Separate messages](PARITY_PARALLEL.md) have their own onset at $0.089119332\ldots$. For fixed laws, a gain somewhere is equivalent to a gain at $h(p)=\log 2/2$. The joint encoder in this guide can suppress one mark after seeing the other.
+
 ## Three different comparisons
 
 Write $b(p)=\min\{h(p)/2,\log 2-h(p)\}$ for the [fair binary minimum](NOISY_PARITY.md), $V(p)$ for the unrestricted minimum and $D_{\mu,\nu}(p)$ for the minimum with independent mask laws $\mu,\nu$. All three allow any finite extension, exact decoding and arbitrary private and shared records. Let $\mathcal E(\mu)$ be the set of probabilities of subsets under $\mu$.
