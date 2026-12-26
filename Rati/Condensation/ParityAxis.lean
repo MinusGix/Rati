@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ObservationLaw
 import Rati.Condensation.BinarySeed
 import Rati.Condensation.ParityDisclosure
 
@@ -15,27 +16,6 @@ have different numbers of reports of each parity.
 
 noncomputable section
 namespace Rati.Condensation
-
-namespace Law.Push
-
-variable {E F G S X : Type} [Fintype E] [Fintype F] [Fintype G]
-    {μ : Law E} {ν : Law F} {ρ : Law G} {f : E → F} {g : F → G}
-
-theorem comp (a : μ.Push ν f) (b : ν.Push ρ g) : μ.Push ρ (g ∘ f) :=
-  fun x => (a.mass g x).trans (b x)
-
-theorem given (a : μ.Push ν f) (s : F → S) (x : F → X) :
-    μ.given (s ∘ f) (x ∘ f) = ν.given s x := by
-  unfold Law.given
-  rw [← a.H (fun w => (s w, x w)), ← a.H x]
-  rfl
-
-theorem refine_given (a : μ.Push ν f) (s : F → S) {x : F → X} {Y : Type} {y : E → Y}
-    (reads : Function.FactorsThrough (x ∘ f) y) :
-    μ.given (s ∘ f) y ≤ ν.given s x :=
-  (μ.given_le _ reads).trans_eq (a.given s x)
-
-end Law.Push
 
 namespace NoisyParity.Masks
 open Real

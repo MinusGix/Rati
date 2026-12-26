@@ -2,6 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Rati.Condensation.ObservationLaw
 import Rati.Condensation.BinaryRecord
 import Rati.Condensation.Translation
 
@@ -17,12 +18,6 @@ namespace Rati.Condensation.Law
 open Real Set Rati.Learning
 
 variable {E X S : Type} [Fintype E] (μ : Law E)
-
-theorem given_le_H (s : E → S) (x : E → X) : μ.given s x ≤ μ.H s := by
-  have h := μ.given_le s (f := fun _ => ()) (g := x) (fun _ _ _ => rfl)
-  refine h.trans_eq ?_
-  rw [given,H_const,sub_zero]
-  exact μ.H_congr (by simp)
 
 theorem binary_prediction (x : E → Bool) (s : E → S) (d : S → Bool) :
     μ.given x s ≤ binEntropy (μ.error x s d) := by
