@@ -240,6 +240,8 @@ The [minimax analysis](NOISY_PARITY.md) gives the best worst-block excess $\min\
 
 **Near independence.** Write $I=\log 2-h(p)$ and $L=\log(1/I)$. As $p\to1/2$, the best masks save $2I^2/(L+\log L+1+o(1))$ over the constant cost $I$. [The high-noise proof](PARITY_HIGH_NOISE.md) gives the same expansion for an explicit pair of identical binary masks. At $p=0.49$ they already capture more than $99.89\%$ of the best possible saving. Exact optimality with identical laws [requires three atoms](PARITY_EXACT_FLAGS.md#which-mask-laws-can-attain-the-minimum) throughout $3/10\le p<1/2$. The proof uses no numerical search.
 
+**Fixed laws.** Every fixed pair of finite mask laws eventually stops helping. With uniform masks of common size $N$, the [least size permitting any saving](PARITY_SIZE.md) is $(L+\log L+1+o(1))/(2I)$. The product of that size and the largest saving over all laws is asymptotic to $I$. At $p=0.499$ one mask can veto the other reader's announcement on a collision, saving one alphabet value compared with one-sided marking.
+
 ### The slowest mode and the original concept
 
 For the equal mixture of the two reader walks, put $L=(-1)^B$, $R=(-1)^C$ and $P$ equal to the one-step conditional averaging operator. [ParitySpectrum](../Rati/Condensation/ParitySpectrum.lean) proves
@@ -503,6 +505,7 @@ General common subalgebras may lack a convenient generating random variable. Ope
 | Checked | [Unrestricted value for $3/10\le p<1/2$](PARITY_EXACT_FLAGS.md) | [ParityExactFlags](../Rati/Condensation/ParityExactFlags.lean) proves the lower bound for arbitrary masks, extensions and slots, with a strict penalty for errors in the flags |
 | Checked | [All high-noise ties](PARITY_EXACT_FLAGS.md#all-ties) | [ParityFlagSlots](../Rati/Condensation/ParityFlagSlots.lean) classifies every contributing slot. [ParityFlagMasks](../Rati/Condensation/ParityFlagMasks.lean) gives the event test and [ParityCommonMask](../Rati/Condensation/ParityCommonMask.lean) proves the minimum common alphabet size |
 | Checked | [High-noise savings and stability](PARITY_HIGH_NOISE.md) | [ParityHighNoise](../Rati/Condensation/ParityHighNoise.lean) bounds the full optimum and the error of a union of two flags. [ParitySavingsLimit](../Rati/Condensation/ParitySavingsLimit.lean) proves the logarithmic expansion |
+| Checked | [Fixed masks and the least useful uniform size](PARITY_SIZE.md) | [ParityFixedMasks](../Rati/Condensation/ParityFixedMasks.lean) proves a two-sided atom test. [ParityMaskLimit](../Rati/Condensation/ParityMaskLimit.lean) gives the expansion and [ParityVetoExample](../Rati/Condensation/ParityVetoExample.lean) separates vetoes from one-sided marks |
 | Checked | Symmetric binary kernels | [ParityPrice](../Rati/Condensation/ParityPrice.lean) proves the optima with and without mask priority |
 | Partial Lean proof | Shared errors and value constraints | [Bundle](../Rati/Condensation/Bundle.lean) bounds joint costs. The [four-bit certificate](PARITY_PHASE.md) and two-bit optimizer remain outside Lean |
 | Partial Lean proof | Coarse graining | [Scale](../Rati/Condensation/Scale.lean) checks the information bound and state update. [Overlap](../Rati/Condensation/Overlap.lean) checks the graph inequality. Formalize the independent marks and large-word argument |

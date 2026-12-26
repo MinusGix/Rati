@@ -95,10 +95,11 @@ private theorem round_spec (ha : Holds a x) : Holds (round a) x := by
       exact (Rat.lt_floor_add_one _).le)
   exact ⟨(Rat.cast_le.mpr lo).trans ha.1, ha.2.trans (Rat.cast_le.mpr hi)⟩
 
--- Any shift is valid. On the range used here these keep 1 ≤ 2^n q ≤ 2.
+-- Any shift gives a valid bound. Use the bit lengths to keep the series
+-- argument in [1,2] even for one atom in a very large uniform alphabet.
 private def shift (q : ℚ) : ℕ :=
-  if 2*q ≥ 2 then 0 else if 2*q ≥ 1 then 1 else if 4*q ≥ 1 then 2
-  else if 8*q ≥ 1 then 3 else if 16*q ≥ 1 then 4 else if 32*q ≥ 1 then 5 else 6
+  let k := q.den.log2 - q.num.natAbs.log2
+  if 2^k * q < 1 then k + 1 else k
 
 def ln (q : ℚ) : Bounds :=
   let n := shift q

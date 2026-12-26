@@ -129,7 +129,7 @@ theorem flag_entropy (weak : corr n ≤ 1 / 2) (pos : 0 < E.swap.size)
 
 private theorem cap_size (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * information n)
     (cheap : E.singleton ≤ information n) (order : E.size ≤ E.swap.size) :
-    E.swap.size ≤ scale n + 20 * E.swap.size ^ 2 + 4 * E.error := by
+    E.swap.size ≤ scale n + 11 * E.swap.size ^ 2 + 5 / 2 * E.error := by
   rcases le_or_gt E.swap.size (scale n) with h | h
   · linarith only [h,sq_nonneg E.swap.size,E.error_nonneg]
   have p := (scale_mem n).1.trans h
@@ -139,7 +139,13 @@ private theorem cap_size (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * info
   have a := E.flag_entropy (by linarith) p le
   have b := envelope_gap (scale_mem n).1 p
   rw [scale_eq] at b
-  have c := log_small p le
+  have c : log E.swap.size ≤ -4 := by
+    have upper := (show E.swap.size ≤ E.width from le_max_right _ _).trans
+      (E.width_small weak small)
+    have u := log_le_log p (upper.trans (by norm_num : (1 : ℝ) / 256 ≤ (2 ^ 8)⁻¹))
+    rw [log_inv, log_pow] at u
+    norm_num at u
+    linarith only [u,one_sub_inv_le_log_of_pos (show (0 : ℝ) < 2 by norm_num)]
   have d : information n ≤ E.swap.size * (1 - log E.swap.size) := by
     rw [← envelope_eq]
     linarith only [b,mul_nonneg (sub_nonneg.mpr h.le) (show 0 ≤ -log E.swap.size by linarith)]
@@ -151,14 +157,19 @@ private theorem cap_size (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * info
   linarith only [a,b,cheap,f,g,mul_le_mul_of_nonneg_right c (sq_nonneg E.swap.size),
     mul_le_mul_of_nonneg_right c E.error_nonneg]
 
-theorem cap_width (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * information n)
+theorem width_entropy (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * information n)
     (a : E.singleton ≤ information n) (b : E.swap.singleton ≤ information n) :
-    E.width ≤ scale n + 20 * E.width ^ 2 + 4 * E.error := by
+    E.width ≤ scale n + 11 * E.width ^ 2 + 5 / 2 * E.error := by
   rcases le_total E.size E.swap.size with h | h
   · rw [width, max_eq_right h]
     exact E.cap_size weak small a h
   · rw [width, max_eq_left h, ← E.error_swap]
     exact E.swap.cap_size weak (E.mass_swap.trans_le small) b h
+
+theorem cap_width (weak : corr n ≤ 1 / 32) (small : E.mass ≤ 2 * information n)
+    (a : E.singleton ≤ information n) (b : E.swap.singleton ≤ information n) :
+    E.width ≤ scale n + 20 * E.width ^ 2 + 4 * E.error := by
+  linarith only [E.width_entropy weak small a b,sq_nonneg E.width,E.error_nonneg]
 
 end RareEvent
 end Rati.Condensation.NoisyParity.Masks.Weak

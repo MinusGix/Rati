@@ -19,7 +19,8 @@ import Rati.Condensation.ParityThreshold
 import Rati.Condensation.ParityMaskMinimum
 import Rati.Condensation.ParityPinnedMinimum
 import Rati.Condensation.ParityLocalRule
-import Rati.Condensation.ParitySavingsLimit
+import Rati.Condensation.ParityMaskLimit
+import Rati.Condensation.ParityVetoExample
 import Rati.Condensation.ParityExactFlags
 import Rati.Condensation.ParityPinFormula
 import Rati.Condensation.ParityCommonMask

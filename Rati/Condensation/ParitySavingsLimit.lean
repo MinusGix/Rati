@@ -114,6 +114,31 @@ private theorem log_ratio :
   dsimp only [Function.comp_apply, id_eq]
   rw [log_info, sub_div, sub_div, div_self (denom_pos _).ne']
 
+/-- The reciprocal scale contains the iterated logarithm and the
+constant term already, before choosing an optimization problem. -/
+theorem scale_expansion :
+    Tendsto (fun i => 1 - log (scale (q i)) + log (information (q i)) -
+      log (-log (information (q i)))) l (𝓝 1) := by
+  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub ((log_ratio hp).log one_ne_zero)
+  rw [log_one,sub_zero] at h
+  refine h.congr' (Eventually.of_forall fun i => ?_)
+  have u := neg_pos.mpr (log_neg (info_pos (q i)) (info_lt (q i)))
+  rw [log_div u.ne' (denom_pos _).ne']
+  change 1 - _ = denom (q i) + _ - _
+  linarith only [log_info (q i)]
+
+theorem information_times_depth :
+    Tendsto (fun i => information (q i) * (1 - log (scale (q i)))) l (𝓝 0) := by
+  have a := continuous_negMulLog.continuousAt.tendsto.comp (information_zero hp)
+  have b := a.div (log_ratio hp) one_ne_zero
+  rw [negMulLog_zero,zero_div] at b
+  refine b.congr' (Eventually.of_forall fun i => ?_)
+  have u := neg_pos.mpr (log_neg (info_pos (q i)) (info_lt (q i)))
+  change negMulLog _ / _ = information (q i) * denom (q i)
+  rw [negMulLog, div_div_eq_mul_div]
+  rw [div_eq_iff u.ne']
+  ring
+
 /-- The leading constant in the saving is two. -/
 theorem InBand.rate (band : InBand w) :
     Tendsto (fun i => w (q i) * -log (information (q i)) / information (q i) ^ 2) l (𝓝 2) := by
@@ -152,11 +177,10 @@ theorem InBand.expansion (band : InBand w) :
     tendsto_of_tendsto_of_tendsto_of_le_of_le' a b
       (high.mono fun i hi => (reciprocal band _ hi).1)
       (high.mono fun i hi => (reciprocal band _ hi).2)
-  have h := (rem.add_const 1).sub ((log_ratio hp).log one_ne_zero)
-  rw [zero_add,log_one,sub_zero] at h
+  have h := rem.add (scale_expansion hp)
+  rw [zero_add] at h
   refine h.congr' (Eventually.of_forall fun i => ?_)
-  have u := neg_pos.mpr (log_neg (info_pos (q i)) (info_lt (q i)))
-  rw [log_div u.ne' (denom_pos _).ne']
-  linarith only [log_info (q i)]
+  dsimp only [denom]
+  ring
 
 end Rati.Condensation.NoisyParity.Masks.Weak

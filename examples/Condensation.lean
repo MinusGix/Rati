@@ -596,6 +596,41 @@ example {q : ℕ → Noise} (hp : Tendsto (fun i => (q i).p) atTop (𝓝 (1 / 2 
       2 * I^2 / (I - Masks.optimum (q i)) - L - Real.log L) atTop (𝓝 1) := by
   simpa only [saving,sub_neg_eq_add] using optimum_inBand.expansion hp
 
+/-- Even a tie forces silence if every atom on both sides is large.
+The private records have to be recodings of the original reports. -/
+example {n : Noise} (high : 31 / 64 ≤ n.p)
+    {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
+    {μ : Law U} {ν : Law V} (left : Coarse n μ) (right : Coarse n ν)
+    {ρ : Law E} {proj : E → Masks.World U V} (push : ρ.Push (Masks.law n μ ν) proj)
+    {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
+    (dec : Decodes (fun i => Masks.obs i ∘ proj) a) :
+    worst ρ (fun i => Masks.obs i ∘ proj) a = information n ↔
+      (∃ z, ∀ w, a Finset.univ w = z) ∧
+      ∀ i, Function.FactorsThrough (a {i}) (Masks.obs i ∘ proj) :=
+  left.optimal_iff right (weak_of_high n high) push dec
+
+/-- Withholding the reply on a collision saves one value at p = 0.499.
+No one-sided marked subset of this uniform law can do the same. -/
+example {n : Noise} (h : n.p = 0.499) {U : Type} [Fintype U] [Nonempty U]
+    (size : Fintype.card U = 4238195) :
+    CanSave n (Masks.uniform U) (Masks.uniform U) ∧
+      ∀ u, ¬ Masks.Improves n (Masks.uniform U) (Masks.uniform U) u :=
+  ⟨Veto.saves_at h size, Veto.no_disclosure_below h size.le (Masks.uniform U)⟩
+
+/-- Bounds on the least common uniform size allow hidden randomness. -/
+example (n : Noise) (high : 31 / 64 ≤ n.p) :
+    uniformSize n ∈ savingSizes n ∧
+      1 - 96 * information n < 2 * scale n * uniformSize n ∧
+        2 * scale n * uniformSize n < 1 + 2 * scale n :=
+  ⟨uniformSize_mem (weak_of_high n high),uniformSize_bounds (weak_of_high n high)⟩
+
+open Filter Topology in
+/-- The least useful uniform size is asymptotic to I divided by the
+best possible saving. Both quantities allow any finite extension. -/
+example {q : ℕ → Noise} (hp : Tendsto (fun i => (q i).p) atTop (𝓝 (1 / 2 : ℝ))) :
+    Tendsto (fun i => uniformSize (q i) * saving (q i) / information (q i)) atTop (𝓝 1) :=
+  size_times_saving_limit hp
+
 end CondensationExamples.PrivateMasks
 
 namespace CondensationExamples.Symmetry

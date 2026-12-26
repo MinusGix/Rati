@@ -34,7 +34,7 @@ For a uniform mask of size $N$ this is simply $N\ge7$. Uniform masks of sizes se
 | $1/100$ | first | 0.3748933083 |
 | $1/100$ | second | 0.3752685832 |
 
-This is a test of exact attainment. The pair of uniform sizes eight and seven already **improves** on the fair binary value at $p=0.16$, where neither event matches its pinned rate exactly.
+[Any strict improvement](PARITY_SIZE.md) asks less than exact attainment. The pair of uniform sizes eight and seven already **improves** on the fair binary value at $p=0.16$, where neither event matches its pinned rate exactly.
 
 [ParityPartner](../Rati/Condensation/ParityPartner.lean) proves the atom criterion, size cutoff and exact two-point set for size eight under `MiddleFlags`. [The finiteness proof](../Rati/Condensation/ParityPeakMasks.lean) on $3/10\le p<1/2$ is unconditional. The inverse statements about the marks themselves are unconditional everywhere. [The example script](../examples/parity_pinning.py) checks the displayed noise brackets by enclosing the marks on both sides with rational logarithm bounds.
 

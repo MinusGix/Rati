@@ -137,7 +137,8 @@ private theorem right_average (f : Bool → ℝ) :
 
 variable (keep : U → Bool)
 
-private theorem flag_joint (y : Bool × V) :
+/-- Joint mass of a left disclosure and a specified right report. -/
+theorem flag_joint (y : Bool × V) :
     (law n μ ν).mass (fun w => (flag keep w, w.2)) (true, y) =
       (law n μ ν).mass Prod.snd y * (2 * cell n true y.1 * μ.mass keep true) := by
   rw [right_mass, Law.mass, Fintype.sum_prod_type, Finset.sum_comm, Finset.sum_eq_single y]

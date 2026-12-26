@@ -99,8 +99,13 @@ theorem swap_singleton_le :
   refine (singleton_le n y x (s ∘ Prod.swap) z).trans_eq ?_
   exact ((Axis.swap n x y).given (s ∘ Prod.swap) Prod.fst).symm
 
-theorem joint_le [Finite S] :
-    contribution (away n x y s z).retained ≤ Axis.cost n x y s := by
+/-- Keep the joint term separate so that its slack remains available
+when the row information has been refined. -/
+theorem retained_le_joint [Finite S] :
+    let μ := Axis.table n x y
+    contribution (away n x y s z).retained ≤
+      information n + μ.given s Prod.fst + μ.given s Prod.snd - μ.H s := by
+  dsimp only
   let := Fintype.ofFinite S
   let μ := Axis.table n x y
   have nonneg (a : S) : 0 ≤ contribution (piece μ s a) := by
@@ -113,7 +118,11 @@ theorem joint_le [Finite S] :
   rw [away_retained]
   have h := Finset.single_le_sum (f := fun a => contribution (piece μ s a))
     (fun a _ => nonneg a) (Finset.mem_univ z)
-  exact h.trans ((Cells.joint s n x y).trans_le (le_max_right _ _))
+  exact h.trans_eq (Cells.joint s n x y)
+
+theorem joint_le [Finite S] :
+    contribution (away n x y s z).retained ≤ Axis.cost n x y s :=
+  (retained_le_joint n x y s z).trans (le_max_right _ _)
 
 /-- A table better than the constant has an overwhelmingly frequent
 label. This statement is uniform in the report and message alphabets. -/

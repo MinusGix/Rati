@@ -19,6 +19,7 @@ Here $h$ is binary entropy in nats. In every case both reports must be decoded e
 | $0.17\le p\le0.18$ | The **same** left event of probability $1/8$ beats the fair binary minimum for any independent right mask |
 | $0.17\le p<1/2$ | For **each** such $p$, some pair of identically distributed independent binary masks beats the fair binary minimum |
 | $3/10\le p<1/2$ | [The pin is exact](PARITY_EXACT_FLAGS.md) and [all ties are classified](PARITY_EXACT_FLAGS.md#all-ties). The smallest common mask alphabet has three values |
+| $31/64\le p<1/2$ | [Bounds for any saving](PARITY_SIZE.md) determine the first three terms of the least useful uniform size. Every fixed finite pair eventually stops helping |
 | $31/64\le p<1/2$ | [Identical binary masks](PARITY_HIGH_NOISE.md) achieve the unrestricted saving up to an explicit $O(I\rho^2)$ error, where $\rho(1-\log\rho)=I$ |
 | $0<p<1/2$ | [At most three values per mask attain the optimum](../Rati/Condensation/ParityMaskMinimum.lean). It exceeds [half the fair binary minimum](#a-bound-that-depends-only-on-the-flip-probability) |
 
