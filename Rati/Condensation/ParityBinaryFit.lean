@@ -98,9 +98,9 @@ private theorem ordered_le (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
     linarith only [b,g,p,order]
   exact le.not_ge (a.flat order both.flat)
 
-theorem Contender.fit (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
+theorem Contender.widths (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
     (r : T'.y = Axis.ofMask μ) :
-    (∃ b, μ.p b = 2 * u) ∧ T'.joint = side n.p (2 * u) := by
+    T'.size = u ∧ T'.swap.size = u ∧ T'.joint = side n.p (2 * u) := by
   have b : T'.size ≤ u ∧ T'.swap.size ≤ u := by
     rcases le_total T'.size T'.swap.size with h|h
     · have e := ordered_le a l r h
@@ -109,8 +109,11 @@ theorem Contender.fit (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
       (by rw [show T'.swap.swap = T' from rfl]; exact h)
     rw [show T'.swap.swap = T' from rfl] at e
     exact ⟨e,h.trans e⟩
-  obtain ⟨x,y,j⟩ := a.exact_width b.1 b.2
-  refine ⟨?_,j⟩
+  exact a.exact_width b.1 b.2
+
+theorem Contender.one (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
+    (r : T'.y = Axis.ofMask μ) : ∃ j, T'.swap.Single u j := by
+  obtain ⟨x,y,_⟩ := a.widths l r
   have p := a.center.1.trans_eq y.symm
   obtain ⟨i,hi⟩ := exists_mark p
   have low : T'.y.marginal.p i ≤ T'.swap.size := contains hi
@@ -119,8 +122,16 @@ theorem Contender.fit (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
     linarith only [low,a.center.2,y]
   rcases shape_of_light (T' := T'.swap) (fun k h => (contains h).trans_lt
       (by change T'.swap.size < _; linarith only [y,a.center.2])) p r sm with ⟨k,g⟩|f
-  · exact ⟨i.2,by linarith only [g.width,(show T'.swap.width (1/2) = u from y)]⟩
+  · have e := g.width.symm.trans y
+    exact ⟨k,e ▸ g⟩
   exact False.elim (a.no_flat x y f.flat)
+
+theorem Contender.fit (a : T'.Contender u) (l : T'.x = Axis.ofMask μ)
+    (r : T'.y = Axis.ofMask μ) :
+    (∃ b, μ.p b = 2 * u) ∧ T'.joint = side n.p (2 * u) := by
+  obtain ⟨j,t⟩ := a.one l r
+  have e := (axis_atom (T' := T'.swap) r j).symm.trans t.weight
+  exact ⟨⟨j.2,by linarith only [e]⟩,(a.widths l r).2.2⟩
 
 end Channel
 

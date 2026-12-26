@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Rati.Condensation.ParityBinaryLaw
 import Rati.Condensation.ParityBinaryCrossing
 import Rati.Condensation.ParityFixedMasks
+import Rati.Condensation.TwoReaderRelabel
 
 /-!
 # Arbitrary hidden extensions near the ordered-test tie
@@ -50,18 +51,9 @@ theorem stability (band : Anchor.Band n) (push : ρ.Push (law n μ μ) proj)
     ∃ b, value n + |μ.p b - bias n| / 64 ≤ objective ρ (fun i => obs i ∘ proj) s := by
   let r := Set.rangeFactorization s
   let := Fintype.ofFinite (Set.range s)
-  have part (a b : E) : s a = s b ↔ r a = r b := by simp [r,Set.rangeFactorization]
-  have eq : objective ρ (fun i => obs i ∘ proj) s = objective ρ (fun i => obs i ∘ proj) r := by
-    have c {X : Type} (f : E → X) : ρ.given s f = ρ.given r f :=
-      congrArg (· - ρ.H f) (ρ.H_congr (by simp [part]))
-    rw [objective,objective,c,c,ρ.H_congr part]
-  have hr : Rise.Heavy n ρ r := by
-    obtain ⟨w,e⟩ := heavy
-    refine ⟨w,e.trans_eq (Finset.sum_congr rfl ?_)⟩
-    intro i _
-    split_ifs <;> grind
+  have eq := objective_range ρ (fun i => obs i ∘ proj) s
   rw [eq] at cheap ⊢
-  obtain ⟨z,small⟩ := (band.window.concentration push cheap hr).1
+  obtain ⟨z,small⟩ := (band.window.concentration push cheap heavy.range).1
   obtain ⟨T,l,u,e,m,c⟩ := as_channel push r z
   rw [← c] at cheap ⊢
   rw [max_le_iff,max_le_iff] at cheap

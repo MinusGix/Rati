@@ -33,22 +33,28 @@ theorem center_mem (h : High n) : bias n / 2 ∈ Ioc (0 : ℝ) (1 / 58) := by
   rw [← first_le_iff n (mem n) (by norm_num : (2 * (1/58) : ℝ) ∈ Icc 0 1),← bias] at k
   exact ⟨half_pos (bias_mem n).1,by linarith only [k]⟩
 
+theorem Channel.contender {S : Type} [Fintype S]
+    {T : Channel n (Bool × Bool) (Bool × Bool) S} (h : High n)
+    (m : T.mass ≤ 2 * Weak.information n)
+    (cheap : max (max T.cost T.swap.cost) T.joint ≤ value n) :
+    T.Contender (bias n / 2) := by
+  obtain ⟨⟨b,c⟩,d⟩ := (max_le_iff.mp cheap).imp_left max_le_iff.mp
+  have e : 2 * (bias n / 2) = bias n := by ring
+  have v : value n < Weak.information n := value_lt_info n
+  refine ⟨h,center_mem h,?_,?_,?_,?_,T.sum_cap h m (b.trans v.le) (c.trans v.le)⟩
+  all_goals rw [e,side_bias]
+  · exact joint_bias n (after h).le
+  · exact b
+  · exact c
+  exact d
+
 theorem Channel.diagonal {S : Type} [Fintype S]
     {T : Channel n (Bool × Bool) (Bool × Bool) S} (h : High n)
     (l : T.x = Axis.ofMask μ) (r : T.y = Axis.ofMask μ) (m : T.mass ≤ 2 * Weak.information n)
     (cheap : max (max T.cost T.swap.cost) T.joint ≤ value n) :
     (∃ b, μ.p b = bias n) ∧ max (max T.cost T.swap.cost) T.joint = value n := by
-  obtain ⟨⟨b,c⟩,d⟩ := (max_le_iff.mp cheap).imp_left max_le_iff.mp
   have e : 2 * (bias n / 2) = bias n := by ring
-  have a : T.Contender (bias n / 2) := by
-    have v : value n < Weak.information n := value_lt_info n
-    refine ⟨h,center_mem h,?_,?_,?_,?_,T.sum_cap h m (b.trans v.le) (c.trans v.le)⟩
-    all_goals rw [e,side_bias]
-    · exact joint_bias n (after h).le
-    · exact b
-    · exact c
-    exact d
-  have f := a.fit l r
+  have f := (contender h m cheap).fit l r
   rw [e,side_bias] at f
   exact ⟨f.1,le_antisymm cheap (f.2.symm.trans_le (le_max_right _ _))⟩
 
@@ -58,11 +64,7 @@ theorem high_fit {E S : Type} [Fintype E] {ρ : Law E} {proj : E → World Bool 
     (∃ b, μ.p b = bias n) ∧ objective ρ (fun i => obs i ∘ proj) s = value n := by
   let r := Set.rangeFactorization s
   let := Fintype.ofFinite (Set.range s)
-  have part (a b : E) : s a = s b ↔ r a = r b := by simp [r,Set.rangeFactorization]
-  have eq : objective ρ (fun i => obs i ∘ proj) s = objective ρ (fun i => obs i ∘ proj) r := by
-    have c {X : Type} (f : E → X) : ρ.given s f = ρ.given r f :=
-      congrArg (· - ρ.H f) (ρ.H_congr (by simp [part]))
-    rw [objective,objective,c,c,ρ.H_congr part]
+  have eq := objective_range ρ (fun i => obs i ∘ proj) s
   rw [eq] at cheap ⊢
   have b : 2 * Weak.information n ≤ binEntropy n.p := by
     have c := h.cap

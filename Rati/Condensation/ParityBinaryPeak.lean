@@ -50,8 +50,8 @@ theorem Priority.Diagonal.value_falls (high : crossing.p ≤ n.p) (up : n.p < m.
   exact (max_le_max (le_max_right _ _) j).trans_lt lt
 
 /-- The worst possible noise for a common binary law is the second
-crossing. Beyond the verified equality interval the ordered tests
-still give an upper bound, which suffices to exclude another peak. -/
+crossing. An ordered-test upper bound suffices to exclude another
+peak independently of the full converse. -/
 theorem binary_peak (n : Noise) :
     commonValue Bool n.p ≤ binEntropy crossing.p / 2 ∧
       (commonValue Bool n.p = binEntropy crossing.p / 2 ↔ n.p = crossing.p) := by

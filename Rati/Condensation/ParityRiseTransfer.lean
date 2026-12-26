@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Rati.Condensation.ParityRiseExtension
 import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityPeakError
+import Rati.Condensation.TwoReaderRelabel
 
 /-!
 # A saving persists as noise rises near the crossing
@@ -81,20 +82,9 @@ theorem transfer (h : Window n) (g : Window m) (up : n.p ≤ m.p)
     (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ n.target) (heavy : Heavy n ρ s) :
     objective (move push m) (fun i => obs i ∘ proj) s ≤
       objective ρ (fun i => obs i ∘ proj) s + 19 / 20 * (m.target - n.target) := by
-  let r := Set.rangeFactorization s
-  have part (a b : E) : s a = s b ↔ r a = r b := by simp [r,Set.rangeFactorization]
-  have eq (σ : Law E) :
-      objective σ (fun i => obs i ∘ proj) s = objective σ (fun i => obs i ∘ proj) r := by
-    have c {X : Type} (f : E → X) : σ.given s f = σ.given r f :=
-      congrArg (· - σ.H f) (σ.H_congr (by simp [part]))
-    rw [objective,objective,c,c,σ.H_congr part]
-  have hr : Heavy n ρ r := by
-    obtain ⟨w,e⟩ := heavy
-    refine ⟨w,e.trans_eq (Finset.sum_congr rfl ?_)⟩
-    intro i _
-    split_ifs <;> grind
+  have eq (σ : Law E) := objective_range σ (fun i => obs i ∘ proj) s
   rw [eq] at cheap
   rw [eq,eq,h.budget,g.budget]
-  exact (finite_move h g up push cheap hr).trans_eq (by ring)
+  exact (finite_move h g up push cheap heavy.range).trans_eq (by ring)
 
 end Rati.Condensation.NoisyParity.Masks.Rise

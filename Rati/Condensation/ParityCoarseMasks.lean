@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityCheapFlags
 import Rati.Condensation.RefinementEvent
+import Rati.Condensation.TwoReaderRelabel
 
 /-!
 # Large atoms force a constant shared record
@@ -206,10 +207,7 @@ theorem Coarse.constant (left : Coarse n μ) (right : Coarse n ν)
     (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ information n) :
     ∃ z, ∀ a, s a = z := by
   let t := Set.rangeFactorization s
-  have same (a b : E) : s a = s b ↔ t a = t b := by simp [t,Set.rangeFactorization]
-  have c {X : Type} (f : E → X) : ρ.given s f = ρ.given t f :=
-    congrArg (· - ρ.H f) (ρ.H_congr (by simp [same]))
-  rw [objective,c,c,ρ.H_congr same] at cheap
+  rw [objective_range] at cheap
   obtain ⟨z,h⟩ := coarse_finite weak left right push (s := t) cheap
   exact ⟨z.val,fun a => congrArg Subtype.val (h a)⟩
 

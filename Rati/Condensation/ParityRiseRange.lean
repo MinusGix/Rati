@@ -69,6 +69,17 @@ Using a world as witness makes this invariant under label changes. -/
 def Heavy {E S : Type} [Fintype E] (n : Noise) (ρ : Law E) (s : E → S) : Prop :=
   ∃ w, exp (-binEntropy n.p) ≤ ρ.mass s (s w)
 
+theorem Heavy.range {E S : Type} [Fintype E] {ρ : Law E} {s : E → S}
+    (h : Heavy n ρ s) : Heavy n ρ (Set.rangeFactorization s) := by
+  obtain ⟨w,e⟩ := h
+  refine ⟨w,e.trans_eq (Finset.sum_congr rfl ?_)⟩
+  intro i _
+  have a : Set.rangeFactorization s i = Set.rangeFactorization s w ↔ s i = s w := by
+    simp [Set.rangeFactorization]
+  by_cases p : s i = s w
+  · rw [ite_eq_left p,ite_eq_left (a.mpr p)]
+  rw [ite_eq_right p,ite_eq_right (p ∘ a.mp)]
+
 theorem heavy_of_lt {E U V S : Type} [Fintype E] [Fintype U] [Fintype V]
     {ρ : Law E} {μ : Law U} {ν : Law V} {proj : E → World U V}
     (push : ρ.Push (law n μ ν) proj) {s : E → S}
@@ -76,6 +87,30 @@ theorem heavy_of_lt {E U V S : Type} [Fintype E] [Fintype U] [Fintype V]
   rw [objective,Noise.target,lt_min_iff,max_lt_iff,max_lt_iff] at cheap
   obtain ⟨w,low⟩ := common_label push s (by linarith only [cheap.1.1.1,cheap.1.1.2])
   exact ⟨w,(le_log_iff_exp_le (ρ.mass_pos s w)).mp (by linarith only [low])⟩
+
+/-- A bound on the combined singleton budget and the two possible
+gain slopes upgrades a surprise bound to a sharper mass bound. -/
+theorem concentrate {E U V S : Type} [Fintype E] [Fintype U] [Fintype V]
+    {ρ : Law E} {μ : Law U} {ν : Law V} {proj : E → World U V}
+    (push : ρ.Push (law n μ ν) proj) {s : E → S} {w : E}
+    (low : -log (ρ.mass s (s w)) ≤ 0.44)
+    (small : ρ.given s (obs false ∘ proj) + ρ.given s (obs true ∘ proj) ≤ 0.44)
+    (report : 2 * (log 2 - binEntropy n.p) ≤ 0.5777)
+    (gate : binEntropy ((1 - n.p) / 2) - binEntropy n.p ≤ 0.5777 * ((1 - n.p) / 2)) :
+    1 - ρ.mass s (s w) ≤ 0.31 ∧ ρ.H s ≤ 0.62 := by
+  classical
+  let z := s w
+  have rate := gain_rate push s z report gate
+  unfold gain at rate
+  have cost : ρ.H s ≤ 0.44 + 0.5777 * (1 - ρ.mass s z) := by
+    linarith only [rate,small]
+  have rare : 1 - ρ.mass s z ≤ 0.31 := by
+    apply mass_limit (ρ.mass_pos s w) low
+    let c := fun e => decide (s e = z)
+    have prob : ρ.mass c true = ρ.mass s z := by simp [Law.mass,c]
+    have read : Function.FactorsThrough c s := by intro u v eq; simp [c,eq]
+    exact le_trans (by simpa [Law.H_binary,prob,binEntropy_one_sub] using ρ.H_mono read) cost
+  exact ⟨rare,by linarith only [cost,rare]⟩
 
 /-- At the gate budget a sufficiently frequent label must actually
 have mass at least 0.69. This bounds the entropy of the whole label
@@ -85,24 +120,13 @@ theorem Window.concentration {E U V S : Type} [Fintype E] [Fintype U] [Fintype V
     (h : Window n) (push : ρ.Push (law n μ ν) proj) {s : E → S}
     (cheap : objective ρ (fun i => obs i ∘ proj) s ≤ n.target) (heavy : Heavy n ρ s) :
     (∃ z, 1 - ρ.mass s z ≤ 0.31) ∧ ρ.H s ≤ 0.62 := by
-  classical
   rw [objective,h.budget,max_le_iff,max_le_iff] at cheap
   have small := add_le_add cheap.1.1 cheap.1.2
   rw [add_halves] at small
   obtain ⟨w,hw⟩ := heavy
   have low := (le_log_iff_exp_le (ρ.mass_pos s w)).mpr hw
-  let z := s w
-  have rate := gain_rate push s z
-    (by linarith only [h.entropy.1,ln_two.2]) h.price
-  unfold gain at rate
-  have cost : ρ.H s ≤ 0.44 + 0.5777 * (1 - ρ.mass s z) := by
-    linarith only [rate,small,h.entropy.2]
-  have rare : 1 - ρ.mass s z ≤ 0.31 := by
-    apply mass_limit (ρ.mass_pos s w) (by linarith only [low,h.entropy.2])
-    let c := fun e => decide (s e = z)
-    have prob : ρ.mass c true = ρ.mass s z := by simp [Law.mass,c]
-    have read : Function.FactorsThrough c s := by intro u v eq; simp [c,eq]
-    exact le_trans (by simpa [Law.H_binary,prob,binEntropy_one_sub] using ρ.H_mono read) cost
-  exact ⟨⟨z,rare⟩,by linarith only [cost,rare]⟩
+  have a := concentrate push (s := s) (w := w) (by linarith only [low,h.entropy.2])
+    (by linarith only [small,h.entropy.2]) (by linarith only [h.entropy.1,ln_two.2]) h.price
+  exact ⟨⟨s w,a.1⟩,a.2⟩
 
 end Rati.Condensation.NoisyParity.Masks.Rise
