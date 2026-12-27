@@ -38,6 +38,19 @@ Subtract row minima and divide the row ranges by their total to get a prior. Thu
 
 The [convex certificate](../Rati/Learning/SimulationHull.lean) starts with each deterministic conversion of $K$. In each state it allows moving $\varepsilon$ units of mass between two actions. Intermediate tables can be signed. The best such move adds exactly $\varepsilon R(v)$. If every test scores $L$ below some such table, [finite separation](../Rati/Math/FiniteSeparation.lean) puts $L$ in their convex hull. Mixing the deterministic conversions gives one stochastic simulator. This proof uses ordinary real finite-dimensional convexity.
 
+## When a fixed list of bets suffices
+
+Suppose the $m$ columns of $K$ are linearly independent as vectors on the $n$ states. This is [statistical completeness](../Rati/Learning/Complete.lean). Knowing the expectation of a function of the signal in every state determines that function.
+
+Choose the following bets **before** seeing the rival table $L$ or its alphabet. Declining always pays zero. Accepting pays a signed amount depending on the hidden state. For an event $S$ in the rival output let $v_x=L(S\mid x)$. A rule accepting exactly on $S$ earns a linear functional of $v$, summing rewards over states with the prior absorbed into the stakes.
+
+* Choose a left inverse $R$ with $RK=I_m$. The first $m$ bets pay $-(Rv)_y$ for the event. If none is profitable, applying them to singleton events proves every entry of $RL$ is nonnegative. The row sums are already one.
+* The residual $v-KRv$ belongs to the kernel of $R$, of dimension $n-m$. Test each independent coordinate of this residual. Replacing $S$ by its complement reverses the sign, so a zero optimum forces the coordinate to vanish. Scale the stakes to control the error back in the original states.
+
+Thus **$n$ fixed yes-or-no bets suffice** for exact simulation of any finite rival. Each has optimum zero under $K$. If the optimal values under $L$ are at most $\varepsilon\ge0$, then $\delta(K,L)\le2\varepsilon$ with the specified stakes. [Repairing signed rows](../Rati/Learning/Reconstruction.lean) by normalizing their positive parts costs at most $\varepsilon$, and the residuals cost at most another $\varepsilon$. The bets can have large stakes. The bound uses those stakes, before any normalization to unit rewards.
+
+[`state_tests` and `state_tests_iff`](../Rati/Learning/ResidualTests.lean) prove the count. [`binary_tests`](../Rati/Learning/BinaryTests.lean) gives a version with one residual test for each state and no choice of coordinates. The [fair bit for long parity messages](CONDENSATION_DECISIONS.md#one-simulator-for-every-decision) has two independent columns over four states, so four bets suffice there.
+
 ## One binary question
 
 Suppose a binary signal $D_s$ reveals the true bit or says nothing. Put $s_i=\Pr[\text{silent}\mid i]$. For a target $T$ with **any finite output alphabet**, define

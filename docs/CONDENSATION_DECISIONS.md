@@ -2,7 +2,7 @@
 
 Two readers recover their own reports exactly using a shared message and two private records. A third person sees **only the shared message**. How well can that person act on a pair of reports chosen at a uniformly random position of a long word?
 
-For noisy parity at optimal cost there is a short answer. Any attainable performance on a finite list of additive tests can be matched by **seeing one fair bit and randomizing an action from it**. One particular sequence of codes is simultaneously optimal for every fixed finite decision problem in the limit. Another sequence at the same limiting cost makes every individual bit unpredictable.
+For noisy parity at optimal cost there is a short answer. Any attainable performance on a finite list of additive tests can be matched by **seeing one fair bit and randomizing an action from it**. For bounded rewards the comparison is uniform over all finite decision problems. One sequence of codes reaches the optimum simultaneously for all of them in the limit. Another sequence at the same limiting cost makes every individual bit unpredictable.
 
 For a single pair with freely chosen independent private masks, the [finite decision region](CONDENSATION_FORECASTS.md#a-finite-optimization-for-two-readers) gives support bounds and exact attainable expectations. The rest of this guide studies long words.
 
@@ -23,11 +23,26 @@ This is the [symmetric triple](CONDENSATION_BLOCKS.md#the-binary-formula). For a
 
 [`Bayes.minimum`](../Rati/Condensation/ParityUniversal.lean) proves the rule. [`noise_error`](../Rati/Condensation/ParityDecisionSignals.lean) checks the disagreement example.
 
-**One encoder for every task.** At each length $n$, choose the [informative cover](../Rati/Condensation/ParityUniversal.lean) of the triple before the task is specified. It outputs a bit word. For any loss and any bit-to-action rule, applying that rule at each position has *exactly* the expected loss of the table, averaged over positions. The excess above the limiting cost is $O(\log n)$ for the entire word. For each fixed finite action set and loss, even a decoder seeing all $n$ output bits cannot improve on the best table rule by a fixed amount as $n$ grows. The cost tolerance in this last assertion can depend on the loss.
+**One encoder for every task.** At each length $n$, choose the [informative cover](../Rati/Condensation/ParityUniversal.lean) of the triple before the task is specified. It outputs a bit word. For any loss and any bit-to-action rule, applying that rule at each position has *exactly* the expected loss of the table, averaged over positions. The excess above the limiting cost is $O(\log n)$ for the entire word. This identity alone leaves open how much a decoder could gain by inspecting the other output bits.
 
 **What about every other encoder?** For any finite family of tests, [`playable_via_bit`](../Rati/Condensation/ParityDecisionRegion.lean) identifies the full set of limiting loss vectors at the optimal cost. Choose any joint law of a fair bit $B$ and a finite action $A$, and draw the pair from the corresponding row independently of $A$ given $B$. Compute the losses on $(X,Y,A)$. Every resulting vector is attainable and this accounts for all of them. Taking indicators of the cells $(x,y,a)$ tests the whole joint distribution at a sampled position.
 
-This is a comparison in the sense of [Blackwell's work on experiments](https://doi.org/10.1214/aoms/1177729032). A randomized rule based on one observation can reproduce the decision statistics of another. Here the statement concerns the limiting statistics of a sampled pair. It gives no simulation of the full joint law of an entire word and its shared message.
+## One simulator for every decision
+
+Fix a uniformly sampled position $I$. The hidden state is $(X_I,Y_I)$. Write $M$ for the **whole** shared message and let $K$ generate the reference bit. On agreement $K$ flips the common value with probability $p/[2(1-p)]$. On disagreement it tosses a fair coin.
+
+For every $\varepsilon>0$ there is a positive cost tolerance $\delta$ such that any code within $\delta$ nats per pair of the limit satisfies the following comparisons. An arrow means a single randomized simulator with total variation error at most $\varepsilon$ **in each of the four states**.
+$$
+B\ \longleftrightarrow\ (M,I,X_{<I},Y_{<I})
+\ \longrightarrow\ (M,I).
+$$
+The last arrow simply discards the past. The two-way comparison uses the past from both reports. The first simulator can generate the earlier pairs jointly with the whole message and index. The tolerance works for every length, every finite alphabet and every independent private refinement covered by [`history`](../Rati/Condensation/ParityHistory.lean). More generally the reports may be refined without increasing their mutual information.
+
+By [finite comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss), this gives the same $\varepsilon$ bound on possible gains over $B$ for **all** finite tasks with rewards in $[0,1]$. The task, number of actions and prior may change with length. Changing the prior here reweights the four rows of the conditional experiment. The source used for pricing the code stays fixed.
+
+For the informative code the reverse arrow from $(M,I)$ to $B$ is exact even at finite length. Return $M_I$. [`cover_experiment` and `universal_experiment`](../Rati/Condensation/ParityHistory.lean) prove this and the vanishing error in the other direction. The [general stability argument](../Rati/Condensation/BlockComparison.lean) applies whenever all optimal one-position auxiliaries are equivalent. To control a comparison against any fixed reference, choose a bounded task witnessing the worst loss and [preserve its optimized score](../Rati/Condensation/AuxiliaryValue.lean). On $N$ source atoms, [at most $N+3$ labels](../Rati/Condensation/ComparisonStability.lean) suffice for the worst comparison in either direction. Compactness then gives the uniform slack.
+
+This compares conditional experiments at a sampled position. It gives no simulation of the joint law of the entire hidden word and its message, or a separate guarantee at each fixed position.
 
 ## Why the two prediction errors agree
 

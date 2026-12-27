@@ -352,6 +352,27 @@ example (d : ℕ) :
     Tendsto (fun k : ℕ => (k:ℝ)^d * Silence.width k) atTop (𝓝 0) :=
   width_rapid d
 
+open Rati.Learning in
+/-- Choose four binary bets before learning the size or the entries
+of the candidate experiment. They suffice for exact comparison. -/
+example (n : Noise) :
+    ∃ u : Bool × Bool → Bool × Bool → Bool → ℝ,
+      (∀ i, (bitChannel n).optimum (u i) = 0) ∧
+      ∀ {A : Type} [Fintype A] (M : Channel (Bool × Bool) A ℝ),
+        (bitChannel n).BlackwellDominates M ↔ ∀ i, M.optimum (u i) ≤ 0 :=
+  (bit_complete n).state_tests_iff
+
+/-- One simulator covers every decision at the sampled pair. In the
+other direction the whole message recovers the fair bit exactly. -/
+example (n : Noise) {ε : ℝ} (e : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
+      ∃ s : (Fin k → Triple) → Fin k → Bool,
+        objective ((triple n).iid k) (fun i => words k read i ∘ Law.word k source) s ≤
+          k * binaryRate n.p + Law.overhead 8 2 k ∧
+        (((triple_push n).iid k).withIndex s).BlackwellDominates (bitChannel n) ∧
+        (bitChannel n).Simulates (((triple_push n).iid k).withIndex s) ε :=
+  universal_experiment n e
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation
