@@ -1234,6 +1234,45 @@ example (n : Noise) (μ : Law Bool) (d : ℕ) :
       2 ≤ d ∧ Weak.HasEvent μ (Interactive.Copies.rate n) :=
   Interactive.Copies.fixed_iff
 
+namespace SharedCoin
+open Interactive.Copies
+
+noncomputable def privateCoin (n : Noise) : Law Bool :=
+  coin (rate n) (rate_mem n).1 ((rate_mem n).2.trans (by norm_num))
+
+/-- At the price tie, 26 conversation partitions give 22 distinct
+sets of conditional action laws. Eight are maximal under inclusion. -/
+example :
+    let n := Interactive.Copies.switchNoise
+    let μ := privateCoin n
+    (partitions n μ).ncard = 26 ∧ (profiles n μ).ncard = 22 ∧
+      {p | Maximal (· ∈ profiles n μ) p}.ncard = 8 := by
+  let n := Interactive.Copies.switchNoise
+  have a : (privateCoin n).p true = rate n := rfl
+  obtain ⟨b,c⟩ := profile_count a
+  change (partitions n _).ncard = _ ∧ (profiles n _).ncard = _ ∧ _
+  rw [partition_count a,b,c]
+  simp [Plan.count,Plan.classCount,Plan.maximalCount,n]
+
+/-- At the same tie, two optimal transcripts on one law are
+indistinguishable to every randomized decision problem on the
+bits. A pair of error caps separates their deterministic guesses. -/
+example :
+    let n := Interactive.Copies.switchNoise
+    let μ := privateCoin n
+    let r := record (true,true) .split
+    let t := record (true,true) .bit
+    maxExcess (Interactive.Copies.raw n μ r) = Interactive.Copies.value n ∧
+    maxExcess (Interactive.Copies.raw n μ t) = Interactive.Copies.value n ∧
+    (Dialogue.signal μ μ r).decisions = (Dialogue.signal μ μ t).decisions ∧
+    ∃ e : Bool → ℝ, (∃ d, ∀ j, (law n μ μ).error (Masks.parity j) r d ≤ e j) ∧
+      ¬∃ d, ∀ j, (law n μ μ).error (Masks.parity j) t d ≤ e j := by
+  let n := Interactive.Copies.switchNoise
+  exact split_choice (i := (true,true)) (μ := privateCoin n) (n := n) rfl
+    (allowed_iff.mpr ⟨le_rfl,order_limits.1.le⟩)
+
+end SharedCoin
+
 /-- Either relax the common bias or let a joint encoder see both
 reports. Taking the cheaper option gives the unrestricted price. -/
 example (n : Noise) :

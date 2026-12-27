@@ -52,7 +52,7 @@ import Rati.Condensation.ParityBinaryRisk
 import Rati.Condensation.ParityDialogueGain
 import Rati.Condensation.ParityDialogueRiskNumbers
 import Rati.Condensation.ParityDialogueSize
-import Rati.Condensation.ParityInteractiveCopiesForecast
+import Rati.Condensation.ParityInteractiveCopiesChoice
 import Rati.Condensation.ParityInteractiveEvents
 import Rati.Condensation.ParityInteractiveOneForecast
 import Rati.Condensation.ParityInteractiveOneMaskForecast
