@@ -9,8 +9,8 @@ import Rati.Condensation.MomentRoot
 /-!
 # Local independence matches every low-degree moment
 
-For a realized message whose single-position posteriors are
-positive laws, match against their product distribution.
+The conditional tuple law factors even when cells have zero
+posterior mass. Match low-degree tests against independent draws.
 -/
 
 noncomputable section
@@ -45,30 +45,46 @@ theorem Independent.log_tuple (a : Independent ν z s r)
   rw [log_div d.ne' (ν.mass_pos s w).ne',t,e]
   ring
 
-theorem Independent.tuple (a : Independent ν z s r) (f : ∀ i, post ν z s v i = (p i).p.prob)
-    {j : Fin k → Fin n} (l : Injective j) (b : k ≤ r) :
-    ν.posterior (view j ∘ z) s (s v) = (tensor (p ∘ j)).p.prob := by
+omit [Fintype E] in
+theorem Independent.product_tuple [Finite E] (a : Independent ν z s r)
+    {j : Fin k → Fin n} (l : Injective j) (b : k ≤ r) (v : F) :
+    ν.posterior (view j ∘ z) s (s v) = fun x => ∏ i, post ν z s v (j i) (x i) := by
+  let _ := Fintype.ofFinite E
   obtain ⟨G,jG,ρ,u,e,t⟩ := ν.slice_at s v
   let q := view j ∘ z ∘ u
-  let P := tensor (p ∘ j)
-  have y (w : G) : ρ.mass q (q w) = P.p (q w) := by
-    refine log_injOn_pos (ρ.mass_pos _ _) (P.pos _) ?_
+  let P := fun x : Fin k → E => ∏ i, post ν z s v (j i) (x i)
+  have n (i) : ∑ y, post ν z s v (j i) y = 1 := by rw [post,t,ρ.mass_sum]
+  have d : ∑ x, P x = 1 := by
+    unfold P
+    rw [← Fintype.prod_sum (fun i => post ν z s v (j i))]
+    simp only [n,Finset.prod_const_one]
+  have y (w : G) : ρ.mass q (q w) = P (q w) := by
     have m := a.log_tuple l b (u w)
     have r' : post ν z s (u w) = post ν z s v := by unfold post; rw [e]
+    have h (i) : 0 < post ν z s v (j i) (q w i) := by
+      rw [← r']
+      exact ν.posterior_pos (fresh z (j i)) s (u w)
+    unfold P
+    refine log_injOn_pos (ρ.mass_pos _ _) (Finset.prod_pos (s := Finset.univ) fun i _ => h i) ?_
     rw [e,r',t] at m
-    simp only [f] at m
-    change _ = log ((tensor (p ∘ j)).p (q w))
-    rw [tensor_apply,log_prod (fun i _ => (((p ∘ j) i).pos (q w i)).ne')]
+    rw [log_prod (fun i _ => (h i).ne')]
     exact m
-  have g (x) (_ : x ∈ Finset.univ) : ρ.mass q x ≤ P.p x := by
+  have g (x) (_ : x ∈ Finset.univ) : ρ.mass q x ≤ P x := by
     rcases (ρ.mass_nonneg q x).eq_or_lt with r'|r'
     · rw [← r']
-      exact P.p.nonneg _
+      exact Finset.prod_nonneg fun i _ => ν.posterior_nonneg (fresh z (j i)) (x i) s (s v)
     obtain ⟨w,rfl⟩ := (ρ.mass_pos_iff _ _).mp r'
     exact (y w).le
   rw [t]
   exact funext fun x => (Finset.sum_eq_sum_iff_of_le g).mp
-    ((ρ.mass_sum q).trans P.p.sum_eq_one.symm) x (Finset.mem_univ _)
+    ((ρ.mass_sum q).trans d.symm) x (Finset.mem_univ _)
+
+theorem Independent.tuple (a : Independent ν z s r) (f : ∀ i, post ν z s v i = (p i).p.prob)
+    {j : Fin k → Fin n} (l : Injective j) (b : k ≤ r) :
+    ν.posterior (view j ∘ z) s (s v) = (tensor (p ∘ j)).p.prob := by
+  rw [a.product_tuple l b]
+  simp only [f]
+  rfl
 
 theorem Independent.moments (a : Independent ν z s r) (f : ∀ i, post ν z s v i = (p i).p.prob) :
     Agree r (ν.posterior z s (s v)) (tensor p).p.prob := by
