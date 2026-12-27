@@ -37,6 +37,7 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum |
 | What is the new minimum? | [Pinning by equal pairwise information](PARITY_PINNING.md) gives the score for all $0<p<1/2$. [All optimizers](PARITY_EQUALITY.md) are gates or ordered flags |
 | Can a smaller mask simulate a larger one? | [The event probabilities decide](PARITY_SIGNALS.md). Three message labels suffice, with [a sharp example](PARITY_SIGNALS.md#a-sharp-three-label-example) |
+| What changes with one reply? | [The exact budget region, two forecasts at one price](PARITY_DIALOGUE.md) and [when two public messages suffice](../Rati/Condensation/ParityInteractiveOptimal.lean) |
 | What can two senders do separately? | [One threshold at $0.08911933\ldots$](PARITY_PARALLEL.md), a full budget region and an exact [test for fixed masks](PARITY_PARALLEL.md#holding-the-laws-fixed) |
 | When can two copies of the same biased coin help? | [Exactly above $0.16010956\ldots$](PARITY_BINARY.md). One scalar equation gives the exact best score for every $0<p<1/2$ |
 | How well does an optimal shared record predict parity? | [Optimal one-pair errors](CONDENSATION_FRONTIERS.md#an-operational-separation) differ by over 31 percentage points on the same source. [Long-word errors](CONDENSATION_BLOCKS.md#what-can-be-predicted-from-the-message-alone) range from $p$ to $1/2$ in the limit |

@@ -8,6 +8,7 @@ import Rati.Condensation.Market
 import Rati.Condensation.Check
 import Rati.Condensation.Coupling
 import Rati.Condensation.ContinuousMinimum
+import Rati.Condensation.TwoReaderComponents
 import Rati.Condensation.TwoReaderRefinement
 import Rati.Condensation.TwoReaderTension
 import Rati.Condensation.BlockGap
@@ -48,6 +49,10 @@ import Rati.Condensation.ParityWordNext
 import Rati.Condensation.ParityWordExample
 import Rati.Condensation.ParityOnset
 import Rati.Condensation.ParityBinaryRisk
+import Rati.Condensation.ParityDialogueGain
+import Rati.Condensation.ParityDialogueRiskNumbers
+import Rati.Condensation.ParityDialogueSize
+import Rati.Condensation.ParityInteractiveOptimal
 import Rati.Condensation.ParityParallelAtomBounds
 import Rati.Condensation.ParityParallelComparison
 import Rati.Condensation.ParityParallelEntropy

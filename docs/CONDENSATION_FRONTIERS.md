@@ -48,6 +48,8 @@ Below $p_\star$ only gates win, at $p_\star$ gates and flags tie, and above it o
 
 **Who can compute the message?** If each sender sees only its own report and both messages are retained, the same symmetric information equation solves a [different converse](PARITY_PARALLEL.md). A whole bit costs $h(p)$ and the balanced marks cost $B(p)$. A joint encoder with identical binary laws adds the gate at $h(p)/2$. The two switches are levels $1$ and $1/2$ of the same decreasing ratio $B(p)/h(p)$. The first occurs near $0.08911933$. At that switch the four-label shared record has exactly one bit of entropy.
 
+**What is a reply worth?** Allowing one reply strictly lowers the separate price $P$ to $D$. The two joint-encoder optima are [the same operation on these two prices](PARITY_DIALOGUE.md#the-models-fit-together). With identical binary laws take $\min\{h(p)/2,P\}$. With unrestricted independent laws take $\min\{h(p)/2,D\}$. The [same information curve](PARITY_DIALOGUE.md#one-equation-for-both-prices) evaluates $D$ and the unrestricted minimum. At $p=0.09537653\ldots$ two protocols using the same binary masks and first message give sharply different forecasts at equal cost. At $p_\star$ the reply first matches the joint optimum.
+
 **Only nine worlds are needed.** Allow any finite local reports retaining their bits at the original mutual information. The [smallest optimal experiment](CONDENSATION_PRIVATE.md) above the crossing has three reports per reader. Every optimal flag partition projects locally onto this same table. At the crossing nine worlds are necessary and sufficient for the prediction separation below.
 
 ## An operational separation

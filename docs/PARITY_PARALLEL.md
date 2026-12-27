@@ -4,6 +4,8 @@ At noise $p=0.09$, give each reader a private nine-sided die. Each reader announ
 
 Why does the extra face hurt? The nine-sided die can mark with probability $2/9$. On the ten-sided grid, $1/5$ leaves too much dependence and $3/10$ costs too much to send. The same calculation explains which masks are interchangeable, how much randomness is enough and what a joint encoder can do better.
 
+Allowing [one of the senders to reply](PARITY_DIALOGUE.md) changes the optimum at every noise. The two models use the same local marks. The second sender can now withhold a redundant message when the first mark fires.
+
 ## What each sender knows
 
 Two fair bits $B,C$ disagree with probability $0<p<1/2$. The reports are $X=(B,U)$ and $Y=(C,V)$ with arbitrary finite masks $U,V$ independent of each other and the pair of bits. Use nats and write $h$ for binary entropy, $I=\log 2-h(p)$.

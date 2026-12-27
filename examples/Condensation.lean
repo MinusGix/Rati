@@ -1147,6 +1147,55 @@ example (n : Noise) :
       Masks.optimum n < Masks.Parallel.value n :=
   ⟨Masks.Parallel.binary_formula n,Masks.Parallel.equality_iff n,Masks.Parallel.joint_advantage n⟩
 
+section Conversation
+open Masks
+
+/-- Even with unequal budgets the value of a reply has a simple domain. -/
+example (n : Noise) {l r : ℝ} (hl : 0 ≤ l) (hr : 0 ≤ r) :
+    Dialogue.jointFloor n l r < Parallel.jointFloor n l r ↔
+      l ∈ Set.Ioo 0 (Real.binEntropy n.p) ∧ r ∈ Set.Ioo 0 (Real.binEntropy n.p) :=
+  Dialogue.gain_iff n hl hr
+
+/-- Add the agreement gate to either communication model. -/
+example (n : Noise) :
+    (commonValue Bool n.p, optimum n) =
+      (min (Real.binEntropy n.p / 2) (Parallel.value n),
+        min (Real.binEntropy n.p / 2) (Dialogue.value n)) :=
+  Dialogue.gate_pair n
+
+/-- Changing just the cap in one scalar equation evaluates both minima. -/
+example (n : Noise) {t : ℝ} (h : t ∈ Dialogue.allowances n) :
+    (Dialogue.balance n (Dialogue.fullPrice n) t = 0 ↔ t = Dialogue.value n) ∧
+    (Dialogue.balance n (Real.binEntropy n.p / 2) t = 0 ↔ t = optimum n) :=
+  ⟨Dialogue.dialogue_root n h, Dialogue.joint_root n h⟩
+
+example : Dialogue.switchNoise.p ∈
+    Set.Ioo (0.095376534502827770 : ℝ) 0.095376534502827774 := by
+  simpa [Dialogue.lowP, Dialogue.highP] using Dialogue.switch_bracket
+
+example (n : Noise) : (∃ μ : Law Bool, Dialogue.Attains n μ (uniform Unit)) ↔
+    n.p ≤ Dialogue.switchNoise.p :=
+  Dialogue.one_sided n
+
+/-- On one source the same optimal price can buy two good predictions
+or two poor ones. The four bounds here are certified in Lean. -/
+example :
+    let n := Dialogue.switchNoise
+    ∃ μ ν : Law Bool, ∃ e f : Bool → ℝ, Dialogue.Profile n μ ν e ∧ Dialogue.Profile n μ ν f ∧
+      e false < 0.086 ∧ e true < 0.010 ∧ 0.314 < f false ∧ 0.307 < f true := by
+  obtain ⟨μ,ν,a,b⟩ := Dialogue.same_source
+  obtain ⟨u,v,w,z⟩ := Dialogue.switch_errors
+  exact ⟨μ,ν,_,_,a,b,u.2.trans (by norm_num),v.2.trans (by norm_num),
+    lt_trans (by norm_num) w.1,lt_trans (by norm_num) z.1⟩
+
+/-- Arbitrary finite conversations retaining the complete transcript. -/
+example (n : Noise) (d : ℕ) :
+    (∃ z ∈ (Interactive.protocol d).attainable n, maxExcess z = optimum n) ↔
+      2 ≤ d ∧ star.p ≤ n.p :=
+  Interactive.rounds_iff n d
+
+end Conversation
+
 /-- No extra randomness can give another optimizer. The marked branch
 allows priority, both marks, or a separate disagreement label. -/
 example {n : Noise} {μ : Law Bool} {E S : Type} [Fintype E] {ρ : Law E}
