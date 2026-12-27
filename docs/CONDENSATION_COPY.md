@@ -4,7 +4,7 @@ Both readers know the same word $X_1,\ldots,X_n$ of iid letters of law $\mu$. At
 
 For **any finite law with real probabilities**, a single successful pair test at any positive word length gives arbitrarily high inspection orders. Each fixed order works at every sufficiently large length. The same deterministic map must pass every test at the chosen length and order. At a new length or order we may use a different map.
 
-For shared bits with bias $p$ the successful biases are surprisingly sparse.
+For shared bits the [complete polynomial test](CONDENSATION_BITS.md) classifies all biases $p$. Here are three useful cases.
 
 * Every bias works for single positions as soon as $n\ge 2$. Shift the word one place.
 * No rational bias other than $1/2$ works for pairs. No transcendental bias works either.

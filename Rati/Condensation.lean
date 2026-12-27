@@ -51,6 +51,9 @@ import Rati.Condensation.OneGap
 import Rati.Condensation.PriceBounds
 import Rati.Condensation.SquareCopy
 import Rati.Condensation.RationalPair
+import Rati.Condensation.ThreeDraws
+import Rati.Condensation.RadicalFamily
+import Rati.Condensation.RadicalFair
 import Rati.Condensation.RootWindow
 import Rati.Condensation.HiddenUniform
 import Rati.Condensation.ParityExactRadius

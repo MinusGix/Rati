@@ -428,6 +428,37 @@ example {σ : Law Bool} {n d : ℕ} (p : σ.p true ^ 2 = 1 / 2)
     ExactCode σ (fun _ => id) (withTag σ id σ) n (2 ^ d) 0 :=
   square_copy p l
 
+open Polynomial in
+/-- An integer Bézout test at the irreducible polynomial decides the bit case. -/
+example {σ : Law Bool} {Q : ℤ[X]} (i : Irreducible Q) (z : aeval (σ.p true) Q = 0) :
+    FreeOrders (ExactCode σ (fun _ => id) (withTag σ id σ)) ↔
+      Law.BitPoly.Passes Q :=
+  bit_irreducible_iff i z
+
+example {σ : Law Bool} {d : ℕ} {q : ℚ} (l : 0 < d) (e : σ.p true ^ d = q) :
+    FreeOrders (ExactCode σ (fun _ => id) (withTag σ id σ)) ↔
+      ∃ k s : ℕ, d = 2 ^ k * s ∧ q = (1 / 2) ^ s :=
+  rational_power_iff l e
+
+/-- A uniform draw from an irrational source does not ensure a free pair. -/
+example : ∃ σ : Law Bool,
+    FreeFraction (ExactCode σ (fun _ => id) (withTag σ id (Law.uniformOn Bool))) ∧
+    ¬ ∃ n : ℕ, 0 < n ∧ Supplies σ σ n 2 := by
+  obtain ⟨σ,h⟩ := half_exists (d := 3) (by decide)
+  exact ⟨σ,cube_gap h⟩
+
+/-- The different rules in the pair tests can be replaced by a single rule. -/
+example {S : Set (Law Bool)} :
+    CommonPair S ↔ S.Finite ∧ ∀ σ ∈ S, ∀ τ ∈ S, CommonPair {σ, τ} :=
+  common_iff_pairwise
+
+example : ∃ σ τ ρ : Law Bool,
+    CommonPair {σ, τ} ∧ CommonPair {τ, ρ} ∧ ¬ CommonPair {σ, ρ} := by
+  obtain ⟨σ,a⟩ := half_exists (d := 1) (by decide)
+  obtain ⟨τ,b⟩ := half_exists (d := 2) (by decide)
+  obtain ⟨ρ,c⟩ := half_exists (d := 4) (by decide)
+  exact ⟨σ,τ,ρ,three_radicals (by simpa using a) b c⟩
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords
