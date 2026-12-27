@@ -4,6 +4,8 @@ Pick two fair bits that disagree with probability $0<p<1/2$. Take $n$ independen
 
 Yes. Ten can grow to any $k=o(n)$. This is [the sharp cutoff](CONDENSATION_ORDER.md). Hiding every set comprising even one per cent of the word requires strictly more per pair. You can also choose something much more informative than silence. The same result holds for every randomized readout of the [distinguished bit](CONDENSATION_EXPERIMENTS.md#the-parity-result) $B$. The message can answer every such query for the **chosen readout**, with precisely the intended information.
 
+The [general exact theorem](CONDENSATION_GENERAL.md) handles any finite two-reader source, including forbidden transitions, with a one-draw test at each budget. Here the test reduces to a single bit, and one can also determine the extra cost at finite length.
+
 ## The quantifiers
 
 Fix a finite channel $K$ from one pair to a label. Let $R(p)$ be the [limiting excess](CONDENSATION_BLOCKS.md#the-binary-formula) in nats per pair. [`exact_iff_bit`](../Rati/Condensation/ParityExact.lean) equates these conditions.
@@ -35,7 +37,7 @@ The [approximate construction](CONDENSATION_FINITE.md) gives an overhead of orde
 
 ## Why exact correction works
 
-The general [rate theorem](../Rati/Condensation/ExactRate.lean) starts with a positive mixture $\mu=\sum_b w_b P_b$ of positive laws on $N$ states. All posteriors have the same divergence $D(P_b\Vert\mu)=I$. Parity has two posteriors related by swapping the bits' values. A [finite independent seed](../Rati/Condensation/MixtureReadout.lean) turns any random readout into a function of the fine label without changing the price or divergences.
+The [positive-mixture construction](../Rati/Condensation/ExactRate.lean) starts with a positive mixture $\mu=\sum_b w_b P_b$ of positive laws on $N$ states. All posteriors have the same divergence $D(P_b\Vert\mu)=I$. Parity has two posteriors related by swapping the bits' values. A [finite independent seed](../Rati/Condensation/MixtureReadout.lean) turns any random readout into a function of the fine label without changing the price or divergences.
 
 Write $P_h$ for the product posterior of a fine word $h$. The obstacle is that sampling a small list of words usually perturbs the state law. Fixing it naively can reveal extra information about a selected pair. The solution is to keep the errors invisible to all tests involving up to $k$ letters throughout the construction.
 

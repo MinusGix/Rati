@@ -48,6 +48,7 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | When is a constant shared record optimal? | [Sharp onset for long words](CONDENSATION_SILENCE.md) with finite tests for any mask laws. |
 | How soon does grouping help? | [Two pairs](CONDENSATION_TWO.md) strictly improve both prediction and cost at every interior noise. |
 | How much does a better forecast cost? | [The prediction curve](CONDENSATION_PREDICTION.md) gives the exact long-word excess and a closed-form price rule, with a strict gap at every finite length for positive error budgets |
+| Which observations can a public message realize on any finite source? | [One forecast test](CONDENSATION_GENERAL.md) decides exact views on all small groups. [A chain rule](CONDENSATION_PROJECTION.md) prices information hidden by both reports. |
 | Does encoding many pairs together help? | [The limit is strictly cheaper](CONDENSATION_BLOCKS.md) at every imperfect finite pair, even with arbitrary independent masks at any fixed length |
 | How much can masks save as the reports approach independence? | [Sharp savings near independence](PARITY_HIGH_NOISE.md) gives a two-sided estimate with an explicit pair of identical binary masks |
 | What does symmetry cost? | [Symmetry and bundles](PARITY_SYMMETRY.md) gives the Lean optimum for a symmetric bit, a general bound for joint errors and exact small examples |

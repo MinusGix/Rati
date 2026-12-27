@@ -2,9 +2,9 @@
 
 Imagine choosing a shared message today and learning tomorrow which decision a third reader needs to make. It matters whether the message can answer that question. It also matters whether the reader can use the rest of the message to answer **other** questions.
 
-For noisy parity there is an exact answer at the [optimal long-word cost](CONDENSATION_BLOCKS.md#the-binary-formula). Pick any finite randomized rule on the reference bit. **The complete public observation can be made equivalent to the output of that rule**, to arbitrary accuracy. Conversely every attainable finite experiment is of this form. The criterion is unchanged by independent private masks at either reader, of arbitrary finite size at each word length.
+For noisy parity there is an exact answer at the [optimal long-word cost](CONDENSATION_BLOCKS.md#the-binary-formula). Pick any finite randomized rule on the reference bit. **The complete public observation can be made exactly equivalent to the output of that rule.** Conversely every attainable finite experiment is of this form. The criterion is unchanged by independent private masks at either reader, of arbitrary finite size at each word length.
 
-This is about the state at a uniformly sampled position. The public observation includes the entire message and the index. Giving away the earlier pairs as well changes the answer.
+The observation at a uniformly sampled position includes the entire message and the index. Giving away the earlier pairs as well changes the answer. For [arbitrary finite sources](CONDENSATION_GENERAL.md), the same test that handles one random position also decides exact simultaneous realization on small tuples. [Merging states with identical reports](CONDENSATION_PROJECTION.md) gives a chain rule for the price.
 
 ## The parity result
 
@@ -18,7 +18,7 @@ For example, take $p=1/5$, so $q=1/8$. Mark half the ones from $B$ and none of t
 
 A suitable message can produce the mark **exactly** at every positive length with [logarithmic extra entropy](CONDENSATION_FINITE.md). Conversely, an observer with just the mark and fresh randomness can simulate the whole message and index to any prescribed accuracy in each state. By [decision comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss), any extra advantage the message gives on a task with rewards in $[0,1]$ is at most that error. This works simultaneously for every such task and prior on the four states. A signal that distinguishes $01$ from $10$ cannot be attained at this cost.
 
-With a different price bound, the two simulations can [both be exact](CONDENSATION_EXACT.md). One message then works for every choice of up to [$k=o(n)$ positions at once](CONDENSATION_ORDER.md), including decisions that depend on all the chosen pairs jointly.
+Allow a suitable sublinear overhead and [both simulations can be exact](CONDENSATION_EXACT.md). One message then works for every choice of up to [$k=o(n)$ positions at once](CONDENSATION_ORDER.md), including decisions that depend on all the chosen pairs jointly. For a fixed readout, [the sharp price](CONDENSATION_PRICES.md) depends on whether the bit can be recovered from it.
 
 Write $\delta(P,Q)$ for the smallest worst-row total variation error of a randomized simulation of $Q$ from $P$. Let $M$ denote the entire message and its index, and let $L$ be a proposed finite experiment. The least possible limiting tolerance for **both** $\delta(M,L)$ and $\delta(L,M)$ is precisely
 $$
@@ -44,10 +44,11 @@ This is the [three-coordinate tension cost](CONDENSATION_BLOCKS.md#the-many-pair
 For a target $L$ with $d$ outputs, a cost budget $v$ and a tolerance $t$, the following are equivalent.
 
 1. Some $Q$ satisfies $P(Q)\le v$ and $\delta(Q,L)\le t$.
-2. For every $\varepsilon>0$, at every sufficiently large length $n$, a code with exact recovery at both readers has worst excess at most $n(v+\varepsilon)$. Its public experiment $M$ satisfies $\delta(M,L)\le t$ and $\delta(L,M)\le t+\varepsilon$.
+2. For every $\varepsilon>0$, at every sufficiently large length $n$, a code with exact recovery at both readers has worst excess at most $n(v+\varepsilon)$. Its public experiment $M$ satisfies $\delta(M,L)\le t$ and $\delta(L,M)\le t$.
 3. The same holds with $t+\varepsilon$ in both directions.
+4. One fixed channel on the same label alphabet is within worst-row total variation $t$ of $L$ and admits [exact views on all small tuples](CONDENSATION_GENERAL.md) at limiting price $v$.
 
-[`Region.codes` and `region_iff`](../Rati/Condensation/Attainable.lean) prove this equivalence. The price charges entropy for the slots. There is no fixed bit length guarantee. The encoder may use a finite extension of the source, and a simulator is a single randomized rule independent of the hidden state. At $t=0$ the simulation **from** the public message is exact. The general guarantee allows slack in the opposite direction and in the price. For noisy parity the [exact singleton theorem](CONDENSATION_SINGLE.md) removes the reverse error slack with $O(1+\log n)$ total price overhead.
+[`region_iff_sharp` and `region_iff_exact`](../Rati/Condensation/ExactRegion.lean) include the boundary. [`region_iff`](../Rati/Condensation/Attainable.lean) handles vanishing slack. The price charges entropy for the slots. There is no fixed bit length guarantee. The encoder may use a finite extension of the source, and a simulator is a single randomized rule independent of the hidden state. At $t=0$ both simulations can be exact. The [approximate construction](CONDENSATION_FINITE.md) offers a logarithmic overhead for arbitrary targets when reverse error can vanish with length.
 
 [At most $Nd+2$ values of $Q$ suffice](../Rati/Condensation/FiniteSimulation.lean). Keep the $N$ source probabilities, two conditional entropies and $d-1$ output probabilities per state while increasing $H(Z\mid Q)$ weakly. This is a reduction of the mixture of posterior laws. The resulting [compact table](../Rati/Condensation/ExperimentRegion.lean) has rows summing to $\mu$ and can include zero columns. The bound concerns a single auxiliary. It places no restriction on the finite block alphabets.
 

@@ -44,6 +44,7 @@ import Rati.Condensation.ParityDecisionSignals
 import Rati.Condensation.ParityPublicCompute
 import Rati.Condensation.ParityFiniteReadout
 import Rati.Condensation.ParityPublicOperational
+import Rati.Condensation.HiddenUniform
 import Rati.Condensation.ParityExactRadius
 import Rati.Condensation.ParityPublicExact
 import Rati.Condensation.ParityOrderSilence

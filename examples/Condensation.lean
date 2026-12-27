@@ -240,6 +240,55 @@ example (μ : Law (Fin 3)) {n : ℕ} (hn : 0 < n) :
         ((μ.iid n).prod (α.prod β)).bestExcess (masked (words n broken)) / n :=
   eventually_beats_all_masks μ broken (no_model μ) hn
 
+open Rati.Learning TwoReader.Experiment
+
+/-- A noisy target may have forbidden outputs. The same one-draw
+budget test decides exactness on all sufficiently small tuples. -/
+example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
+    (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (v : ℝ) :
+    ExactAt μ x K v ↔ Dominated μ x K v :=
+  exact_iff_dominated
+
+/-- Even the three-row obstruction permits exact silence at the
+limiting price. Every inspected tuple has its original law conditional
+on the public message. No finite positive length attains the price. -/
+example (μ : Law (Fin 3)) {ε : ℝ} (e : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ n r : ℕ, 1 ≤ r → (r : ℝ) ≤ δ * n →
+      ∃ (F S : Type) (_ : Fintype F) (_ : Fintype S) (ν : Law F)
+        (z : F → Fin n → Fin 3) (s : F → S) (h : ν.Push (μ.iid n) z),
+        objective ν (fun i => words n broken i ∘ z) s ≤ n * (singleRate μ broken + ε) ∧
+        h.Silent s r := by
+  obtain ⟨δ,d,b⟩ := (exact_blank.mpr (le_refl (singleRate μ broken))) ε e
+  refine ⟨δ,d,fun n r l k => ?_⟩
+  obtain ⟨F,S,i,j,ν,z,s,y,h,c,m⟩ := b n r l k
+  exact ⟨F,S,i,j,ν,z,s,h,c,Law.Push.silent_exact.mpr ⟨y,m⟩⟩
+
+/-- One channel attains the closest worst-row approximation.
+It can be held fixed as the price allowance shrinks. -/
+example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
+    (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) {v : ℝ}
+    (b : singleRate μ x ≤ v) :
+    ∃ L : Channel E D ℝ, ExactAt μ x L v ∧ (∀ z, tvDist (K z) (L z) ≤ minimumError μ x K v) ∧
+      L.deficiency K = minimumError μ x K v :=
+  closest K b
+
+/-- Averaging a channel over any projection preserving both
+reports subtracts the same amount from price and information. -/
+example {E Z X D : Type} [Fintype E] [Fintype Z] [Fintype D] [Nonempty D]
+    {μ : Law E} {ρ : Law Z} {r : Z → E} (p : ρ.Push μ r)
+    (x : Bool → E → X) (K : Channel Z D ℝ) :
+    minimumPrice ρ (fun i => x i ∘ r) K 0 - mutualInfo ρ.p K =
+      minimumPrice μ x (K.comp p.conditional) 0 - mutualInfo μ.p (K.comp p.conditional) :=
+  projection_balance x p K
+
+/-- Neither reader sees the independent fair coin. The public
+observer wants the coin itself, with worst-row error at most a. -/
+example {E X : Type} [Fintype E] (μ : Law E) (x : Bool → E → X) {a : ℝ} (h : 0 ≤ a) :
+    minimumPrice (μ.prod Private.fairBit) (fun i => x i ∘ Prod.fst)
+        (Channel.ofDet Prod.snd) a =
+      singleRate μ x + (Real.log 2 - Real.binEntropy (min a (1/2))) :=
+  hidden_coin μ x Private.fairBit rfl h
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords
