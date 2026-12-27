@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityInteractiveTarget
+import Rati.Condensation.ParityMarkSecant
 
 /-!
 # Entropy bounds for marks of probability at most one third
@@ -37,23 +38,11 @@ variable {x y q r : ℝ}
 /-- The slope at the right endpoint of the small interval. -/
 theorem third_slope (a : 0 ≤ x) (l : x ≤ y) (b : y ≤ 1 / 3) :
     log 2 * (y-x) ≤ binEntropy y - binEntropy x := by
-  rcases l.eq_or_lt with rfl|lt
-  · simp
-  have u := a.trans_lt lt
-  have v : y < 1 := by linarith only [b]
-  have k := strictConcave_binEntropy.concaveOn.le_slope_of_hasDerivAt
-    ⟨a,lt.le.trans v.le⟩ ⟨u.le,v.le⟩ lt (hasDerivAt_binEntropy u.ne' v.ne)
-  rw [slope_def_field,← log_div (sub_pos.mpr v).ne' u.ne'] at k
-  exact (le_div_iff₀ (sub_pos.mpr lt)).mp ((log_le_log (by norm_num)
-    ((le_div_iff₀ u).mpr (by linarith only [b]))).trans k)
+  exact entropy_step (by norm_num) a l (by linarith only [b])
 
 theorem side_slope (n : Noise) (a : 0 ≤ x) (l : x ≤ y) (b : y ≤ 1 / 3) :
     log 2 * (y-x) ≤ 2*(side n.p y - side n.p x) := by
-  have m (t : ℝ) (p : 0 ≤ t) (u : t ≤ 1) := third_slope (mul_nonneg p a)
-    (mul_le_mul_of_nonneg_left l p) ((mul_le_of_le_one_left (a.trans l) u).trans b)
-  unfold side
-  linarith only [m _ n.pos.le (by linarith only [n.small]),
-    m (1-n.p) (by linarith only [n.small]) (by linarith only [n.pos])]
+  exact side_step n (by norm_num) a l (by linarith only [b])
 
 theorem side_concave (n : Noise) : ConcaveOn ℝ (Icc (0 : ℝ) 1) (side n.p) := by
   refine ⟨convex_Icc _ _,?_⟩
