@@ -8,6 +8,8 @@ At noise $p=1/5$, there exist two codes on **250,000 pairs** with all three prop
 
 The [Lean example](../examples/Condensation.lean) in `PublicDecisions` proves existence and checks the constants. The [calculator](../examples/parity_actions.py) estimates the bounds for other lengths. Neither constructs the large codebooks. The length is a sufficient condition and may be quite conservative.
 
+For parity there is also an [exact singleton construction](CONDENSATION_SINGLE.md) at the same logarithmic order of overhead. It applies to every named position and gives exact equality of the experiments for every readout of the bit. The numerical estimates here use the explicit approximate construction.
+
 ## A guarantee at every length
 
 Let $Z$ have a positive law $\mu$ on $N$ states, with two reports $X,Y$ determined by $Z$. Fix a channel $K$ with $d$ possible outputs. The [single-draw test](CONDENSATION_EXPERIMENTS.md#the-finite-optimization-behind-the-result) asks whether an auxiliary at price at most $v$ can simulate $K$ to worst-row total variation error $a$.

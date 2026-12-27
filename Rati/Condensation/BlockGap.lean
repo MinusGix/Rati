@@ -101,19 +101,28 @@ theorem privateSum_words (n : ℕ) :
     privateSum (μ.iid n) (words n x) = n * privateSum μ x := by
   simp only [privateSum,words,iid_given,mul_add]
 
+/-- Any refinement of both words preserving their mutual information
+retains a uniform fraction of the unrefined gap. -/
+theorem word_refinement_gap {n : ℕ} {ν : Law F} {p : F → Fin n → E} {y : Bool → F → Y}
+    (no : ¬ HasPerfect x μ) (hn : 0 < n) (h : ν.Push (μ.iid n) p)
+    (f : ∀ i, Function.FactorsThrough (words n x i ∘ p) (y i))
+    (g : info ν y ≤ info (μ.iid n) (words n x)) :
+    n * singleRate μ x + retained μ x * (blockValue μ x n - n * singleRate μ x) ≤
+      ν.bestExcess y := by
+  have g := refinement_gap (μ.iid n) (words n x) h f g
+  rw [singleRate_words,privateSum_words,← mul_add,mul_assoc,mul_left_comm _ (n : ℝ)] at g
+  have pos := add_pos_of_pos_of_nonneg (singleRate_pos μ x no) (privateSum_nonneg μ x)
+  rw [retained,← le_sub_iff_add_le',div_mul_eq_mul_div,div_le_iff₀ pos]
+  exact le_of_mul_le_mul_left g (Nat.cast_pos.mpr hn)
+
 /-- The bound is uniform in both mask laws and both mask sizes,
 with a fraction independent of block length as well. -/
 theorem masked_gap {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V)
     (no : ¬ HasPerfect x μ) {n : ℕ} (hn : 0 < n) :
     n * singleRate μ x + retained μ x * (blockValue μ x n - n * singleRate μ x) ≤
-      ((μ.iid n).prod (α.prod β)).bestExcess (masked (words n x)) := by
-  have g := refinement_gap (μ.iid n) (words n x)
-    ((μ.iid n).prod_fst (α.prod β)) (y := masked (words n x))
+      ((μ.iid n).prod (α.prod β)).bestExcess (masked (words n x)) :=
+  word_refinement_gap μ x no hn ((μ.iid n).prod_fst (α.prod β))
     (fun _ _ _ h => congrArg Prod.fst h) (info_masked _ _ _ _).le
-  rw [singleRate_words,privateSum_words,← mul_add,mul_assoc,mul_left_comm _ (n : ℝ)] at g
-  have pos := add_pos_of_pos_of_nonneg (singleRate_pos μ x no) (privateSum_nonneg μ x)
-  rw [retained,← le_sub_iff_add_le',div_mul_eq_mul_div,div_le_iff₀ pos]
-  exact le_of_mul_le_mul_left g (Nat.cast_pos.mpr hn)
 
 open Filter Topology in
 /-- A long enough unmasked block beats *every* independently masked

@@ -441,6 +441,19 @@ example (n : Noise) :
         binaryRate n.p + Words.Order.lower n * √((r:ℝ)/k) ≤ v :=
   exact_masks_root n _ rfl
 
+open Real TwoReader.Experiment in
+/-- At order one the surcharge grows logarithmically. Matching bounds
+hold simultaneously on every single position, including length one. -/
+example (n : Noise) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k : ℕ, 0 < k →
+      ExactCode (Masks.square n) read (bitChannel n) k 1
+        (binaryRate n.p + C * ((1 + log k) / k)) ∧
+      ∀ {v : ℝ}, ExactCode (Masks.square n) read (bitChannel n) k 1 v →
+        binaryRate n.p + c * ((1 + log k) / k) ≤ v := by
+  obtain ⟨c,C,u,w,h⟩ := exact_finite_price n (bitChannel n) rfl
+  refine ⟨c,C,u,w,fun k e => ?_⟩
+  simpa only [Words.Order.overhead,↓reduceIte] using h k 1 le_rfl e
+
 namespace PublicDecisions
 open Public
 
