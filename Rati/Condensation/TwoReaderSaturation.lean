@@ -38,6 +38,64 @@ theorem Saturated.of_equal {s : E → S} (eq : objective μ x s = t)
     exact h
   exact .inr (by rw [same]; exact b.symm.trans eq)
 
+section
+
+variable {Y : Finset Bool → Type} {a : (D : Finset Bool) → E → Y D}
+  {v : ℝ × ℝ × ℝ}
+
+/-- Every private slot is charged by a tight constraint. The budgets
+need not be equal and the shared record may be randomized. -/
+def BudgetTight (c t : ℝ × ℝ × ℝ) :=
+  (c.1 = t.1 ∧ c.2.1 = t.2.1) ∨ c.2.2 = t.2.2
+
+theorem saturated_iff {s : E → S} :
+    Saturated μ x s t ↔ maxExcess (sharedCosts μ x s) = t ∧
+      BudgetTight (sharedCosts μ x s) (t,t,t) := by
+  unfold Saturated BudgetTight
+  rw [objective_eq_maxExcess]
+  simp only [sharedCosts, Bool.forall_bool]
+
+/-- If each binding budget can grow by at most ε, neither slot
+can carry more than ε of uncertainty beyond its raw inputs. -/
+theorem BudgetTight.surplus_le (dec : Decodes x a)
+    (sat : BudgetTight (sharedCosts μ x (a Finset.univ)) v)
+    {ε : ℝ} (b : excesses μ x a ≤ (v.1 + ε, v.2.1 + ε, v.2.2 + ε)) (i : Bool) :
+    privateSurplus μ x a i ≤ ε := by
+  rw [excesses_eq μ dec] at b
+  rcases sat with ⟨l,r⟩|j
+  · rw [l,r] at b
+    cases i
+    · exact le_of_add_le_add_left b.1
+    exact le_of_add_le_add_left b.2.1
+  have k := b.2.2
+  dsimp only at k
+  rw [j,add_assoc] at k
+  have h := le_of_add_le_add_left k
+  cases i
+  · exact (le_add_of_nonneg_right (surplus_nonneg μ x a true)).trans h
+  exact (le_add_of_nonneg_left (surplus_nonneg μ x a false)).trans h
+
+theorem private_forced (dec : Decodes x a) (b : excesses μ x a ≤ v)
+    (sat : BudgetTight (sharedCosts μ x (a Finset.univ)) v) (i : Bool) :
+    Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w,x i w)) :=
+  (surplus_zero μ i).mp ((BudgetTight.surplus_le dec sat (ε := 0) (by simpa using b) i).antisymm
+    (surplus_nonneg μ x a i))
+
+/-- When joint cost attains the maximum, it stays maximal for
+every decodable pair of slots. The exact penalty is their sum. -/
+theorem joint_penalty (dec : Decodes x a)
+    (low : maxExcess (sharedCosts μ x (a Finset.univ)) ≤ t)
+    (j : (sharedCosts μ x (a Finset.univ)).2.2 = t) :
+    worst μ x a = t + privateSurplus μ x a false + privateSurplus μ x a true := by
+  rw [worst_eq_maxExcess,excesses_eq μ dec,j,maxExcess]
+  have h := maxExcess_le.mp low
+  apply max_eq_right
+  refine max_le ((add_le_add_left h.1 _).trans
+    (le_add_of_nonneg_right (surplus_nonneg μ x a true))) ?_
+  exact add_le_add_left (h.2.1.trans (le_add_of_nonneg_right (surplus_nonneg μ x a false))) _
+
+end
+
 /-- It suffices to recognize the shared partitions with budget at most
 t and prove saturation on those partitions. The empty slot is free. -/
 theorem optimal_of_saturation {Y : Finset Bool → Type} {a : (B : Finset Bool) → E → Y B}
@@ -49,17 +107,8 @@ theorem optimal_of_saturation {Y : Finset Bool → Type} {a : (B : Finset Bool) 
   constructor
   · intro eq
     have form := recognize ((lower μ dec).trans_eq eq)
-    have le := (worst_le_iff μ dec t).mp eq.le
-    simp only [sharedCosts] at le
-    refine ⟨form,fun i => (surplus_zero μ i).mp ?_⟩
-    have h (j) := surplus_nonneg μ x a j
-    rcases (pay form).2 with both|joint
-    · rw [both,both,sub_self] at le
-      cases i
-      · exact le.1.antisymm (h _)
-      exact le.2.1.antisymm (h _)
-    rw [joint,sub_self] at le
-    cases i <;> linarith only [le.2.2,h false,h true]
+    exact ⟨form,private_forced dec (maxExcess_le.mp eq.le)
+      (saturated_iff.mp (pay form)).2⟩
   rintro ⟨form,priv⟩
   rw [worst_eq_maxExcess,no_surplus μ dec priv]
   exact (pay form).1

@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityInteractiveOneMaskExact
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # Private records and the exact mask requirement at one active mask
@@ -27,31 +28,13 @@ theorem records_iff (push : ρ.Push (law n μ (uniform Unit)) proj)
     worst ρ (fun i => obs i ∘ proj) a = value n ↔
       Form n μ s ∧ ∀ i, Function.FactorsThrough (a {i})
         (fun w => (a Finset.univ w,obs i (proj w))) := by
-  rw [worst_eq_maxExcess]
-  constructor
-  · intro opt
-    have f := of_rectangle h.rectangular
-      ((maxExcess_mono (Protocol.table_le push dec e)).trans_eq opt)
-    obtain ⟨_,k,b⟩ := f.costs
-    let x := fun i => obs i ∘ proj
-    let u := privateSurplus ρ x a
-    have up : ∀ i, 0 ≤ u i := surplus_nonneg ρ x a
-    have c := maxExcess_le.mp opt.le
-    rw [excesses_eq ρ dec,sharedCosts_eq push e] at c
-    have cl : (raw n μ s).1 + u false ≤ value n := c.1
-    have cr : (raw n μ s).2.1 + u true ≤ value n := c.2.1
-    have cj : (raw n μ s).2.2 + u false + u true ≤ value n := c.2.2
-    refine ⟨f,fun i => (surplus_zero ρ (x := x) (a := a) i).mp
-      (le_antisymm ?_ (up i))⟩
-    change u i ≤ 0
-    cases i
-    · rcases b with l|l
-      · linarith only [l,cl]
-      linarith only [l,cj,up true]
-    linarith only [k,cr]
-  rintro ⟨f,g⟩
-  rw [no_surplus ρ dec g,sharedCosts_eq push e]
-  exact f.price
+  apply optimal_of_saturation (x := fun i => obs i ∘ proj) dec
+  · rw [objective_eq_maxExcess,sharedCosts_eq push e]
+    exact of_rectangle h.rectangular
+  intro f
+  rw [saturated_iff,sharedCosts_eq push e]
+  obtain ⟨_,k,b⟩ := f.costs
+  exact ⟨f.price,b.imp (fun l => ⟨l,k⟩) id⟩
 
 theorem compress (push : ρ.Push (law n μ (uniform Unit)) proj)
     (dec : Decodes (fun i => obs i ∘ proj) a) (sent : Public d proj (a Finset.univ))

@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityDialogueExact
+import Rati.Condensation.TwoReaderSaturation
 
 /-!
 # All optimal shared and private records with one reply
@@ -31,15 +32,11 @@ theorem records_iff (h : Binding n t) (push : ρ.Push (law n μ ν) proj)
   constructor
   · intro c
     have ok := (exact_iff n _ _ _ _ h).mp ((Protocol.table_le push dec same).trans c)
-    refine ⟨ok,fun i => (surplus_zero ρ (x := fun i => obs i ∘ proj) (a := a) i).mp ?_⟩
+    refine ⟨ok,private_forced (x := fun i => obs i ∘ proj) dec c ?_⟩
     obtain ⟨q,l,r,k,d,m⟩ := ok
     obtain ⟨x,y,_⟩ := h.spent l k d
-    rw [excesses_eq ρ dec] at c
-    simp only [e,m.costs n _ _,prices,x,y] at c
-    refine le_antisymm ?_ (surplus_nonneg ρ _ _ i)
-    cases i
-    · exact le_of_add_le_add_left (c.1.trans_eq (add_zero _).symm)
-    exact le_of_add_le_add_left (c.2.1.trans_eq (add_zero _).symm)
+    rw [e,m.costs n _ _]
+    exact .inl ⟨x,y⟩
   rintro ⟨ok,d⟩
   rw [no_surplus ρ dec d,e]
   exact (exact_iff n _ _ _ _ h).mpr ok
