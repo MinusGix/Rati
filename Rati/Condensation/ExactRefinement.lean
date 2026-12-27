@@ -29,6 +29,23 @@ def ExactCodeOn (h : ν.Push (μ.iid n) p) (y : Bool → F → Y) (K : Channel E
       (u : G → F) (s : G → S) (d : G → Fin n → D) (w : ρ.Push ν u),
     objective ρ (fun i => y i ∘ u) s ≤ n * v ∧ (w.comp h).ExactViews s d K r
 
+theorem ExactCodeOn.mono {h : ν.Push (μ.iid n) p} (a : ExactCodeOn h y K r v)
+    {m : ℕ} {u : ℝ} (b : v ≤ u) (k : m ≤ r) : ExactCodeOn h y K m u := by
+  obtain ⟨G,S,_,_,ρ,f,s,d,w,c,t⟩ := a
+  exact ⟨G,S,inferInstance,inferInstance,ρ,f,s,d,w,c.trans
+    (mul_le_mul_of_nonneg_left b (Nat.cast_nonneg _)),t.read,fun _ _ i l => t.law i (l.trans k),
+    fun _ _ i l => t.recover i (l.trans k)⟩
+
+/-- Absorb an intermediate extension of the source into the code. -/
+theorem ExactCodeOn.comp {G : Type} [Fintype G] {ρ : Law G} {f : G → F}
+    {h : ν.Push (μ.iid n) p} (w : ρ.Push ν f)
+    (a : ExactCodeOn (w.comp h) (fun i => y i ∘ f) K r v) : ExactCodeOn h y K r v := by
+  obtain ⟨A,S,_,_,σ,g,s,d,l,b,e⟩ := a
+  exact ⟨A,S,inferInstance,inferInstance,σ,f ∘ g,s,d,l.comp w,b,e⟩
+
+theorem exact_on_id :
+    ExactCodeOn (μ.iid n).push_id (words n x) K r v ↔ ExactCode μ x K n r v := Iff.rfl
+
 theorem ExactCodeOn.best_bound {h : ν.Push (μ.iid n) p}
     (a : ExactCodeOn h y K r v) : ν.bestExcess y ≤ n * v := by
   obtain ⟨G,S,i,j,ρ,u,s,d,w,f,_⟩ := a
