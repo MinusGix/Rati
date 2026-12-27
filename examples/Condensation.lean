@@ -1194,6 +1194,20 @@ example (n : Noise) (d : ℕ) :
       2 ≤ d ∧ star.p ≤ n.p :=
   Interactive.rounds_iff n d
 
+/-- Arbitrarily many public messages. Six suffice for the minimum
+over all finite masks. At and above the gate switch two suffice. -/
+example (n : Noise) :
+    IsLeast (maxExcess '' (⋃ d, (Interactive.protocol d).attainable n))
+      (Interactive.price n 6) ∧ Interactive.price n 2 = Dialogue.value n :=
+  ⟨by rw [Interactive.six]; exact Interactive.all_minimum n, Interactive.two n⟩
+
+/-- At a fixed noise below the switch, no sequence of larger
+conversations or mask alphabets can approach the joint optimum. -/
+example (n : Noise) :
+    (∃ ε : ℝ, 0 < ε ∧ ∀ d z, z ∈ (Interactive.protocol d).attainable n →
+      optimum n + ε ≤ maxExcess z) ↔ n.p < star.p :=
+  Interactive.uniform_gap n
+
 end Conversation
 
 /-- No extra randomness can give another optimizer. The marked branch

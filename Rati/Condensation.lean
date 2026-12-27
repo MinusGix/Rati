@@ -52,7 +52,7 @@ import Rati.Condensation.ParityBinaryRisk
 import Rati.Condensation.ParityDialogueGain
 import Rati.Condensation.ParityDialogueRiskNumbers
 import Rati.Condensation.ParityDialogueSize
-import Rati.Condensation.ParityInteractiveOptimal
+import Rati.Condensation.ParityInteractiveGap
 import Rati.Condensation.ParityParallelAtomBounds
 import Rati.Condensation.ParityParallelComparison
 import Rati.Condensation.ParityParallelEntropy
