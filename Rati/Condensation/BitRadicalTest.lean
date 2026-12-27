@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Rati.Condensation.BitRadical
-import Mathlib.Algebra.Field.ZMod
+public import Rati.Condensation.BitBase
 import Mathlib.Data.Nat.Factors
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -25,18 +25,10 @@ variable {d q M a : ℕ}
 every one of its prime factors must divide the base. -/
 theorem constant_prime (l : 0 < d) (p : q.Prime) (h : q ∣ a)
     (v : IsCoprime (radical M d) (C (a : ℤ))) : q ∣ M := by
-  let _ : Fact q.Prime := ⟨p⟩
-  let f := Int.castRingHom (ZMod q)
-  have s := v.map (Polynomial.mapRingHom f)
-  change IsCoprime ((radical M d).map f) ((C (a : ℤ)).map f) at s
-  have e : f (a : ℤ) = 0 := by simpa [f] using (ZMod.natCast_eq_zero_iff _ q).mpr h
-  rw [map_C,e,C_0,isCoprime_zero_right] at s
-  have c := coeff_eq_zero_of_natDegree_lt (n := d)
-    ((natDegree_eq_zero_of_isUnit s).trans_lt l)
-  rw [radical,Polynomial.map_sub,Polynomial.map_one,Polynomial.map_mul,map_C,
-    Polynomial.map_pow,map_X,coeff_sub,coeff_one,coeff_C_mul_X_pow] at c
-  have z : (M : ZMod q) = 0 := by simpa [l.ne',f] using c
-  exact (ZMod.natCast_eq_zero_iff M q).mp z
+  have v := base_dvd_iff.mp (prime_base p h v) d l
+  rw [radical,coeff_sub,coeff_one,coeff_C_mul_X_pow] at v
+  have u : (q : ℤ) ∣ (M : ℤ) := by simpa [l.ne'] using v
+  exact_mod_cast u
 
 theorem constant_coprime (p : M.Prime) (l : 0 < d) (a0 : 0 < a) :
     IsCoprime (radical M d) (C (a : ℤ)) ↔ ∃ k : ℕ, a = M ^ k := by
