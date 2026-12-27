@@ -14,6 +14,7 @@ import Rati.Learning.Information
 import Rati.Learning.FiniteSample
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
+import Rati.Learning.QaryFano
 import Rati.Learning.Deficiency
 import Rati.Learning.ComparisonContinuity
 import Rati.Learning.ResidualTests
