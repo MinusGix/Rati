@@ -64,17 +64,7 @@ theorem of_approx (u : ∀ δ, 0 < δ → Region μ x K (v + δ) (a + δ)) :
 tolerance can be taken arbitrarily close to the same number. -/
 theorem Region.codes (r : Region μ x K v a) (e : 0 < ε) :
     ∀ᶠ k : ℕ in atTop, ∀ [NeZero k], Code μ x K k (v + ε) a (a + ε) := by
-  obtain ⟨F,B,i,j,ν,p,q,h,t,G,g⟩ := r
-  let L := G.comp (h.observe q)
-  have u : Dominated μ x L v := ⟨F,B,i,j,ν,p,q,h,t,G,rfl⟩
-  have w : K.Simulates L a := by
-    classical
-    refine ⟨Channel.id,fun y => ?_⟩
-    rw [Channel.id_comp,tvDist_symm]
-    exact g y
-  have z : L.Simulates K a := by
-    classical
-    exact ⟨Channel.id,by rw [Channel.id_comp]; exact g⟩
+  obtain ⟨_,u,z,w⟩ := r.via
   filter_upwards [u.exact e] with k c hk
   obtain ⟨A,S,l,m,ρ,y,s,d,cost,f,b⟩ := c
   exact ⟨A,S,l,m,ρ,y,s,d,cost,by simpa only [zero_add] using f.trans z,w.trans b⟩

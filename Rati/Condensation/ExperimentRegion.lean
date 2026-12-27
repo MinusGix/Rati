@@ -100,4 +100,16 @@ theorem region_closed (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) 
   ext z
   simp only [mem_ofPred_eq,region_tables,mem_image,Prod.exists,exists_and_right,exists_eq_right]
 
+omit [Nonempty D] in
+/-- At positive tolerance use the actual output of the simulator.
+With this common output alphabet the same error works both ways. -/
+theorem Region.via (r : Region μ x K v a) :
+    ∃ L : Channel E D ℝ, Dominated μ x L v ∧ L.Simulates K a ∧ K.Simulates L a := by
+  classical
+  obtain ⟨F,B,i,j,ν,p,q,h,c,G,u⟩ := r
+  refine ⟨G.comp (h.observe q),⟨F,B,i,j,ν,p,q,h,c,G,rfl⟩,
+    ⟨Channel.id,by rw [Channel.id_comp]; exact u⟩,Channel.id,fun i => ?_⟩
+  rw [Channel.id_comp,tvDist_symm]
+  exact u i
+
 end Rati.Condensation.TwoReader.Experiment

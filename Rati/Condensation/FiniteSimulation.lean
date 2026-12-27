@@ -36,12 +36,14 @@ private theorem joint (G : Channel B D ℝ) (a : E) (d : D) :
 
 variable [Nonempty D]
 
-/-- Preserve the actual output channel of a postprocessing, with
-weakly lower price and an alphabet independent of the input code. -/
-theorem reduce (G : Channel B D ℝ) :
+/-- Each retained label uses a row of the original postprocessing.
+In particular deterministic rules stay deterministic. -/
+theorem reduce_with_map (G : Channel B D ℝ) :
     ∃ (A : Type) (_ : Fintype A) (ρ : Law A) (r : A → E) (s : A → Alphabet E D)
-        (w : ρ.Push μ r) (H : Channel (Alphabet E D) D ℝ),
-      price x w s ≤ price x h q ∧ H.comp (w.observe s) = G.comp (h.observe q) := by
+        (w : ρ.Push μ r) (f : Alphabet E D → B),
+      price x w s ≤ price x h q ∧
+      (⟨fun j => G (f j)⟩ : Channel (Alphabet E D) D ℝ).comp (w.observe s) =
+        G.comp (h.observe q) := by
   classical
   let d := Classical.arbitrary D
   let M := Finset.univ.erase d
@@ -55,11 +57,12 @@ theorem reduce (G : Channel B D ℝ) :
     omega
   obtain ⟨A,i,ρ,r,s,f,w,priv,u,_,keep⟩ := reduce_conditionals x id h q c size
   let H : Channel (Alphabet E D) D ℝ := ⟨fun j => G (f j)⟩
-  refine ⟨A,i,ρ,r,s,w,H,?_,?_⟩
+  refine ⟨A,i,ρ,r,s,w,f,?_,?_⟩
   · rw [price_rates,price_rates]
     dsimp only [Function.id_comp] at u ⊢
     rw [priv,priv]
     exact max_le_max (max_le_max (by gcongr) (by gcongr)) (by gcongr)
+  change H.comp (w.observe s) = G.comp (h.observe q)
   ext a b
   have t (v) (hv : v ∈ M) : H.comp (w.observe s) a v = G.comp (h.observe q) a v :=
     mul_left_cancel₀ (μ.pos _).ne'
@@ -73,5 +76,14 @@ theorem reduce (G : Channel B D ℝ) :
       Finset.sum_congr (s₁ := M) rfl t] at l
     exact add_right_cancel l
   exact t b (Finset.mem_erase.mpr ⟨e,Finset.mem_univ _⟩)
+
+/-- Preserve the actual output channel of a postprocessing, with
+weakly lower price and an alphabet independent of the input code. -/
+theorem reduce (G : Channel B D ℝ) :
+    ∃ (A : Type) (_ : Fintype A) (ρ : Law A) (r : A → E) (s : A → Alphabet E D)
+        (w : ρ.Push μ r) (H : Channel (Alphabet E D) D ℝ),
+      price x w s ≤ price x h q ∧ H.comp (w.observe s) = G.comp (h.observe q) := by
+  obtain ⟨A,i,ρ,r,s,w,f,b,u⟩ := reduce_with_map x h q G
+  exact ⟨A,i,ρ,r,s,w,⟨fun j => G (f j)⟩,b,u⟩
 
 end Rati.Condensation.TwoReader.Experiment
