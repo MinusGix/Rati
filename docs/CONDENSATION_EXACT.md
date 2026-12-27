@@ -29,7 +29,7 @@ The [four fixed binary bets](../Rati/Condensation/ParityExactMasks.lean) still d
 
 At $p=1/5$, one message can realize a flip of the distinguished bit with probability $1/6$ and another an erasure with probability $1/3$. Both have **exactly** $70\%$ accuracy for predicting either report. The best gain on switching from the first to the second is $1/18$ with two actions and $1/15$ with three. Changing the erasure rate to $1/7$ attains the maximum gap $1/70$. [`exact_pair` and `exact_bonus`](../Rati/Condensation/ParityPublicExact.lean) transfer the [sharp action formula](CONDENSATION_ACTIONS.md) to pairs of actual messages of the same length.
 
-The [other finite construction](CONDENSATION_FINITE.md) gives a smaller overhead of order $\log n$ for the whole block and a quantitative bound on extra decision value. It gives an explicit example at length 250,000. That cutoff applies to its approximate comparison.
+The [approximate construction](CONDENSATION_FINITE.md) gives an overhead of order $\log n$ for the whole block and a quantitative bound on extra decision value. It gives an explicit example at length 250,000. That cutoff applies to its approximate comparison.
 
 ## Why exact correction works
 
@@ -58,7 +58,7 @@ $$
 +\left[23+\log M+\log(1+32(2+N))+4\log C+3M\right]m(t).
 $$
 
-This sufficient bound tends to zero and can be loose. The general sufficient hypothesis is on the **fine** posteriors. The target can merge their labels or randomize them.
+This sufficient bound tends to zero and can be loose. A [construction with several reserves](CONDENSATION_ROOT.md#building-a-matching-message) improves the bound to $O(\sqrt{t})$ per pair, which has [matching order](../Rati/Condensation/ParityRoot.lean) for the distinguished bit through any $2\le k\le n$. The general sufficient hypothesis is on the **fine** posteriors. The target can merge their labels or randomize them.
 
 ## Checking the statements
 

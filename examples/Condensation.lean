@@ -427,6 +427,20 @@ example (n : Noise) {A : Type} [Fintype A] [Nonempty A] (K : Channel (Bool × Bo
         Tendsto (fun k => (r k : ℝ) / (k : ℝ)) atTop (𝓝 0) :=
   exact_masks_order_iff n K r b α β
 
+open Rati.Learning TwoReader.Experiment in
+/-- The extra price per pair of exact product copies of the best public
+bit has order √(r/k) for every 2 ≤ r ≤ k. The same constants work for
+arbitrary independent private tapes. -/
+example (n : Noise) :
+    ∃ C : ℝ, 0 < C ∧ 0 < Words.Order.lower n ∧ ∀ k r : ℕ, 2 ≤ r → r ≤ k →
+      ∀ {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V),
+      ExactCodeOn (((Masks.square n).iid k).prod_fst (α.prod β))
+        (masked (words k read)) (bitChannel n) r (binaryRate n.p + C * √((r:ℝ)/k)) ∧
+      ∀ {v : ℝ}, ExactCodeOn (((Masks.square n).iid k).prod_fst (α.prod β))
+        (masked (words k read)) (bitChannel n) r v →
+        binaryRate n.p + Words.Order.lower n * √((r:ℝ)/k) ≤ v :=
+  exact_masks_root n _ rfl
+
 namespace PublicDecisions
 open Public
 

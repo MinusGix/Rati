@@ -15,6 +15,8 @@ Choose a fixed finite channel $K$ from pairs to labels and any sequence $1\le k(
 
 [`exact_order_iff` and `exact_masks_order_iff`](../Rati/Condensation/ParityOrder.lean) prove this with or without arbitrary independent private masks, whose laws and sizes can change with $n$. The channel is fixed here. The obstruction to a positive fraction is uniform even over varying channels and alphabets.
 
+There is a [matching finite price bound](CONDENSATION_ROOT.md) when $K$ is equivalent to the bit. For $2\le k\le n$, the extra cost per pair has order $\sqrt{k/n}$. The upper bound extends to every readout of the bit, even for $k=1$.
+
 Three useful special cases clarify the quantifiers.
 
 * **Silence.** When $K$ is constant, the law of the message is identical under every assignment of values to any selected tuple. The [silence theorem](../Rati/Condensation/ParityOrderSilence.lean) gives the same cutoff with no auxiliary labels or decoder.
@@ -75,7 +77,7 @@ In particular,
 * [silence](../Rati/Condensation/ParityOrderSilence.lean) requires $\Delta\ge k[(2w-1)I-R]$ with strictly positive coefficient,
 * [the distinguished bit](../Rati/Condensation/ParityOrderSlope.lean) has $m=M$ and $\ell=\log((2-3p)/(1-p))>M$, giving $\Delta\ge (k-1)(2w-1)(\ell-M)/(2w)$.
 
-The second bound picks up the case where the first vanishes. These are lower bounds on the price at a specified length. The exact minimum surcharge at each length is a separate question.
+The second bound picks up the case where the first vanishes. For the bit a [quadratic test](CONDENSATION_ROOT.md#a-test-for-how-rare-a-message-must-be) strengthens the dependence on $k$ from $k-1$ to a constant times $\sqrt{nk}$ for $k\ge2$. These are lower bounds on the price at a specified length. The exact minimum surcharge at each length is a separate question.
 
 ## Why the converse works
 
