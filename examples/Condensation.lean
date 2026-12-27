@@ -1363,6 +1363,31 @@ example :
     linarith only [t,r.1]
   linarith only [r.2]
 
+/-- At 14% noise with the actual prior, 37 rounds cannot improve
+on repeating the best single reply. With 38 rounds one can. -/
+example :
+    let n : Noise := ⟨0.14,by norm_num,by norm_num⟩
+    let better (N : ℕ) [NeZero N] :=
+      ∃ ε < Uncertain.regret n (Uncertain.total 0) (Uncertain.disagreement n 0),
+      ∃ s : Fin N → Mode,
+        Uncertain.Scheduled n (privateCoin n) (true,true) (Uncertain.contamination n 0) s ε
+    ¬ better 37 ∧ better 38 := by
+  let n : Noise := ⟨0.14,by norm_num,by norm_num⟩
+  have u : Disclosure.bit.limit.p < n.p :=
+    Disclosure.bit.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have h := Uncertain.contaminated n (true,true) (show (0 : ℝ) ∈ Set.Icc 0 1 by norm_num)
+  have f := Uncertain.schedule_improves (μ := privateCoin n) h rfl u
+  have r := (Uncertain.fourteen n rfl).1
+  refine ⟨fun v => ?_, (f 38).mpr (by exact_mod_cast r.2)⟩
+  have a := (f 37).mp v
+  exact r.1.not_gt (by exact_mod_cast a)
+
+/-- Now require a single schedule per source that works even before
+the family of future priors is specified. -/
+example : ¬ Uncertain.ImprovesAll 40 ∧ Uncertain.ImprovesAll 41 := by
+  rw [Uncertain.fixed_iff,Uncertain.fixed_iff]
+  decide
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both

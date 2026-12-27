@@ -139,6 +139,27 @@ $$
 $$
 The draw is fair exactly when the deterministic choices tie. Then it halves the loss. At 15% disagreement, with the noisy-pair prior, choose `both` about 46.28% of the time. The worst loss drops from about $0.001238$ to $0.000665$. Allow 30% contamination and the optimal draw is fair.
 
+## How many repetitions make a second reply useful?
+
+Fix one task in advance of scoring, common to $n$ rounds. Commit to the whole sequence of replies before learning the task. Each round uses its own optimal conversation and the observer knows which one. Average the resulting decision values. This needs no public draw. It differs from [encoding the whole block together](CONDENSATION_BLOCKS.md).
+
+After $p_B$, use `both` on $k$ rounds and the strongest disagreement mark on the others. With $a,b$ from the lottery calculation, the [exact worst loss](../Rati/Condensation/ParityInteractiveCopiesSchedule.lean) is $\max\{(1-k/n)a,kb/n\}$. No other schedule with $k$ uses of `both` improves on it. The [rounding rule](LEARNING_COMPARISON.md#rounding-a-lottery-to-a-schedule) gives
+$$
+k=\left\lfloor (n+1)\frac{a}{a+b}\right\rfloor.
+$$
+If the quantity inside the floor is integral, $k-1$ also works. The best loss is within a factor $1+1/n$ of the public lottery.
+
+Even one use of `both` helps exactly when $n>b/a$. The [extreme values](../Rati/Condensation/ParityInteractiveCopiesRatios.lean) of the ratio for the prior ranges above are
+
+| Noise | Noisy prior, largest ratio | All priors, smallest ratio |
+|---|---:|---:|
+| $p_B<p\le p_H$ | $(1-q)/q^2$ | $(1-q)^2(1+q)/((2-q)q^2)$ |
+| $p_H<p<1/2$ | $1/(1-q)$ | $1$ |
+
+At 14% noise the [shortest useful schedules](../Rati/Condensation/ParityInteractiveCopiesScheduleExample.lean) have 38 and 20 rounds, respectively. At 15% they both take only **two** rounds. In fact [two suffice](../Rati/Condensation/ParityInteractiveCopiesThreshold.lean) everywhere above $p_H$ for every prior range under consideration.
+
+The hardest case is $p_H$ itself. Across all $p>p_B$, [41 rounds suffice](../Rati/Condensation/ParityInteractiveCopiesFixedSchedule.lean) even if the prior range is unknown at scheduling time. Use `both` once and the strongest available disagreement mark 40 times. No shorter schedule works uniformly. If the evaluation always ranges over all priors, the sharp uniform length [drops to 22](../Rati/Condensation/ParityInteractiveCopiesPeakSchedule.lean). The source noise, hence the optimal coin and the available replies, is known in both versions.
+
 ## Reproduce the checks
 
-`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.
+`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws and checks all schedule counts through 80 rounds. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.

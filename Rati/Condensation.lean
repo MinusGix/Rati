@@ -54,8 +54,8 @@ import Rati.Condensation.ParityDialogueRiskNumbers
 import Rati.Condensation.ParityDialogueSize
 import Rati.Condensation.ParityInteractiveCopiesChoice
 import Rati.Condensation.ParityInteractiveCopiesMinimax
-import Rati.Condensation.ParityInteractiveCopiesFractionExample
-import Rati.Condensation.ParityInteractiveCopiesLottery
+import Rati.Condensation.ParityInteractiveCopiesScheduleExample
+import Rati.Condensation.ParityInteractiveCopiesFixedSchedule
 import Rati.Condensation.ParityInteractiveEvents
 import Rati.Condensation.ParityInteractiveOneForecast
 import Rati.Condensation.ParityInteractiveOneMaskForecast

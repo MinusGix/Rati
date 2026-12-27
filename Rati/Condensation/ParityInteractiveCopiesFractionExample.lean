@@ -13,6 +13,19 @@ namespace Rati.Condensation.NoisyParity.Masks.Interactive.Copies
 open Real Set Priority Priority.Diagonal TwoReader
 
 open Rati.Condensation.Bracket
+/-- Check a pair of rational test biases against the equal-coin
+pinning equation at a specified noise. -/
+theorem balanced_bracket {p l r : ℚ} {n : Noise} (e : n.p = p)
+    (a : l ∈ Ioo (0 : ℚ) 1) (b : r ∈ Ioo (0 : ℚ) 1)
+    (u : (Trial.otherB p l).hi < (Trial.jointB p l l).lo)
+    (v : (Trial.jointB p r r).hi < (Trial.otherB p r).lo) :
+    balanced n ∈ Ioo (l : ℝ) r := by
+  obtain ⟨_,s,t,_⟩ := Trial.cost_estimates e a a
+  obtain ⟨_,f,g,_⟩ := Trial.cost_estimates e b b
+  rw [← e] at s t f g
+  exact ⟨(balance_sign n (Trial.unit a)).1.mp (sub_neg.mpr (s.lt t u)),
+    (balance_sign n (Trial.unit b)).2.2.mp (sub_pos.mpr (g.lt f v))⟩
+
 namespace Uncertain
 
 private def lo : ℚ := 0.138434668804502
@@ -25,11 +38,7 @@ theorem fifteen (n : Noise) (h : n.p = 0.15) :
   have a : lo ∈ Ioo (0 : ℚ) 1 := by decide +kernel
   have b : hi ∈ Ioo (0 : ℚ) 1 := by decide +kernel
   have e : n.p = ((0.15 : ℚ) : ℝ) := by norm_num [h]
-  obtain ⟨_,s,t,_⟩ := Trial.cost_estimates e a a
-  obtain ⟨_,f,g,_⟩ := Trial.cost_estimates e b b
-  rw [← e] at s t f g
-  have x := (balance_sign n (Trial.unit a)).1.mp (sub_neg.mpr (s.lt t (by decide +kernel)))
-  have y := (balance_sign n (Trial.unit b)).2.2.mp (sub_pos.mpr (g.lt f (by decide +kernel)))
+  obtain ⟨x,y⟩ := balanced_bracket e a b (by decide +kernel) (by decide +kernel)
   norm_num [lo,hi] at x y
   have r := zero_lt_one.trans (denominator n)
   rw [tieFraction,mem_Ioo,lt_div_iff₀ r,div_lt_iff₀ r,h]

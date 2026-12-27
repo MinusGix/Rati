@@ -107,6 +107,24 @@ The bound is attained by putting the remaining probability on $X$. Balance the t
 
 [The general lower bound](../Rati/Learning/AdvanceChoice.lean) also handles lotteries on the other rules. The [uniqueness theorem](../Rati/Learning/BalancedChoice.lean) applies when the other substitutes are strictly worse on a task witnessing $b$. See [what this implies for the choice of a parity reply](PARITY_REPLIES.md#choosing-the-reply-by-lottery).
 
+## Rounding a lottery to a schedule
+
+If one common task is scored on $n$ rounds, the average payoff of a [fixed schedule](../Rati/Learning/Schedule.lean) equals the lottery payoff at its empirical frequencies. Each round uses the rule assigned in advance for that position. With $k$ uses of $Y$ and $n-k$ uses of $X$, the worst loss is
+$$
+L_n(k)=\max\{(1-k/n)a,kb/n\}.
+$$
+Any schedule using $Y$ exactly $k$ times has loss at least this large, even if it includes other rules.
+
+Write $w=a/(a+b)$ and $L=ab/(a+b)$. The [optimal count](../Rati/Learning/Rounding.lean) is $\lfloor(n+1)w\rfloor$. If $(n+1)w$ is an integer, one less ties. This is asymmetric rounding. For example at $w=0.14$ and $n=4$, rounding $nw=0.56$ to the nearest integer gives one use of $Y$, but zero is strictly better.
+
+To see where the extra one comes from, ask which counts meet the bound $L_n(k)\le(1+1/n)L$. The two inequalities reduce to
+$$
+k\le(n+1)w\le k+1.
+$$
+There is always such a count. Any two solutions tie at the bound, and all other counts are strictly worse. The schedule matches the ideal lottery exactly when $nw$ is an integer. For $a\le b$, a strict improvement on $X$ is possible exactly when $n>b/a$. In that case even using $Y$ just once helps.
+
+The task must be common to the rounds. Here the reward of a rule is optimized separately on each round. No claim is made about arbitrary joint encoders or about an adversary who picks a new task for each position.
+
 ## Checks
 
 Run `lake build Rati.Learning examples.CondensationAudit`. The [worked examples](../examples/Condensation.lean) include optimal replies that tie on randomized decisions and differ on deterministic error caps. The [numerical comparison](../examples/parity_public_masks.py) uses `--lp` to optimize both sides separately on small transcript tables.

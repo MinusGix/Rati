@@ -238,6 +238,37 @@ def dominates(left, right):
     return k == "stop" or m == k or m in ("bit", "split") or (m == "heavy" and k == "rare")
 
 
+def check_schedule(p, q):
+    """Enumerate all counts through 80 rounds for each prior range."""
+    if p <= BIT:
+        return
+    for c in (0, 0.12, 0.29, 0.30, 0.8, 1):
+        t, d = (1+c)/2, (1-c)*p/2+c
+        # Use the same product on the shared cap so an exact tie stays a tie.
+        cap = t*q*q*(1-q)/(2-q)
+        b = min(cap, d*q*q)
+        if p <= HEAVY:
+            a = q**3*min(t/(1+q), d)
+            b *= (1-q)/q
+        else:
+            a = min(cap, d*q*q*(1-q))
+        w = a/(a+b)
+        first = None
+        for n in range(1, 81):
+            scores = [max((n-k)*a, k*b)/n for k in range(n+1)]
+            value = min(scores)
+            if first is None and value < a*(1-1e-10):
+                first = n
+            k = int((n+1)*w)
+            if scores[k] > value*(1+1e-10) or value > (1+1/n)*w*b*(1+1e-10):
+                raise ArithmeticError((p, c, n, value, k, scores[k]))
+        if first != int(b/a)+1 or first > (2 if p > HEAVY else 22 if c == 1 else 41):
+            raise ArithmeticError((p, c, first, b/a))
+        samples = {(0.14, 0): 38, (0.14, 1): 20, (HEAVY, 0): 41, (HEAVY, 1): 22}
+        if samples.get((p, c), first) != first:
+            raise ArithmeticError((p, c, first))
+
+
 def check_draw(p, prior, c, source, loss, tol):
     """Reveal the choice of protocol to the observer. Check the joint
     channel against every allowed rule by two independent optimizations.
@@ -333,6 +364,7 @@ def compare(p, q, plans):
 def copies(p, lp=False):
     q = min(full(p)[0], pin(p))
     t = side(p, q)
+    check_schedule(p, q)
     actual = conversations(p, q, t)
     plans = {}
     for mode, send, pairs in predicted(p, q):
