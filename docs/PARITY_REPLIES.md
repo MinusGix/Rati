@@ -88,6 +88,42 @@ $$
 $$
 in the order of the first table. Use the [loss formula](../Rati/Condensation/ParityInteractiveCopiesPenalty.lean) on these two states and multiply by $q$, the hit probability conditional on the marked bit. For a specified prior use the [weighted version](../Rati/Condensation/ParityInteractiveCopiesPrior.lean) with $a,b$ above.
 
+## How much can the prior be wrong?
+
+At $p=0.15$ a disagreement on the rare face is the unique safest reply for the stated law. How much uncertainty about the law should change that recommendation?
+
+Keep the original compression problem. For evaluating future decisions only, allow priors of the form
+$$
+(1-c)\pi_p+c\,\nu,\qquad 0\le c\le1,
+$$
+where $\pi_p$ is the noisy-pair law and $\nu$ is an arbitrary distribution on all four bit pairs. At $c=0$ the observer knows the prior. At $c=1$ every prior is possible.
+
+On the marked row the maximum total probability is $T=(1+c)/2$. The maximum possible disagreement mass is $D=(1-c)p/2+c$. Write $q$ for the optimal coin bias as before. The [same selection theorem](../Rati/Condensation/ParityInteractiveCopiesSelection.lean) gives the whole interpolation.
+
+| Noise | Sharp worst loss | Safest reply |
+|---|---:|---|
+| $p_C\le p\le p_B$ | $0$ | `bit` or available `split` |
+| $p_B<p\le p_H$ | $q^3\min\{T/(1+q),D\}$ | `heavy` |
+| $p_H<p<1/2$ | $q^2(1-q)\min\{T/(2-q),D\}$ | `rare`, also `both` if $D\ge T/(2-q)$ |
+
+In the last phase the condition for a tie is exactly $c\ge c_*(p)$ with
+$$
+c_*(p)=\frac{1-(2-q)p}{(2-q)(2-p)-1}.
+$$
+At 15% noise Lean [bounds the threshold](../Rati/Condensation/ParityInteractiveCopiesFractionExample.lean) between $0.29492467797745$ and $0.29492467797746$. Even 29% arbitrary mass leaves `rare` the unique safest answer. At 30% both marks are equally safe. Neither answer reveals the other's information.
+
+This threshold [decreases strictly](../Rati/Condensation/ParityInteractiveCopiesFraction.lean) to zero as $p$ tends to $1/2$. Its supremum in the last phase is
+$$
+\frac{1-p_H}{3-p_H}\approx0.29957161.
+$$
+Every positive $c$ below this ceiling has a [unique crossing](../Rati/Condensation/ParityInteractiveCopiesTie.lean) in that phase. For larger $c$, including the ceiling, the two answers tie throughout. At $p_H$ itself `heavy` still fits and wins.
+
+### Why two bounds suffice
+
+Against a fixed alternative, the loss depends on how much prior mass can be assigned to each state while making silence ambiguous. For `rare`, an equal posterior after silence requires a disagreement share of $1/(2-q)$ on the marked row. If that share is reachable, total mass binds. Otherwise disagreement mass binds. This is the [binary interval comparison](LEARNING_COMPARISON.md#partial-information-about-the-prior).
+
+The [general result](../Rati/Condensation/ParityInteractiveCopiesUncertain.lean) uses only the two bounds $T,D$ and the ability to realize every disagreement mass between $pT$ and $D$ at total mass $T$. The [contamination model](../Rati/Condensation/ParityInteractiveCopiesContamination.lean) has this property. Each pair of answers admits [one optimal simulator](../Rati/Condensation/ParityInteractiveCopiesSimulation.lean) for the entire family, even if the priors themselves form a nonconvex set. This says nothing about changing the underlying price, mask, or opening when the noise is uncertain.
+
 ## Reproduce the checks
 
-`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, and priors with missing states. The classifications and formulas above are Lean theorems.
+`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie. The classifications and formulas above are Lean theorems.

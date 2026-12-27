@@ -166,8 +166,8 @@ def signal(partition, q):
     return out
 
 
-def simulate(k, target, prior=None):
-    """Minimize the largest (or prior-averaged) row TV of a garbling.
+def simulate(k, target, prior=None, c=1):
+    """Minimize the worst average TV over priors (1-c)*prior + c*arbitrary.
 
     One stochastic row per source output. Use positive parts of the
     residuals, whose sum is TV because both rows have mass one.
@@ -181,13 +181,14 @@ def simulate(k, target, prior=None):
     eq = np.pad(rows, ((0, 0), (0, n*s)))
     le = np.hstack((-np.kron(k, np.eye(s)), -np.eye(n*s)))
     rhs = -target.ravel()
-    if prior is None:
+    if c:
         eq = np.pad(eq, ((0, 0), (0, 1)))
         cap = np.hstack((np.zeros((n, r*s)), np.kron(np.eye(n), np.ones((1, s))),
                          -np.ones((n, 1))))
         le = np.vstack((np.pad(le, ((0, 0), (0, 1))), cap))
         rhs = np.r_[rhs, np.zeros(n)]
-        cost = np.r_[np.zeros((r+n)*s), 1.0]
+        fixed = np.zeros(n) if c == 1 else (1-c)*np.asarray(prior)
+        cost = np.r_[np.zeros(r*s), np.repeat(fixed, s), c]
     else:
         cost = np.r_[np.zeros(r*s), np.repeat(prior, s)]
     sol = linprog(cost, le, rhs, eq, np.ones(r), **HIGHS)
@@ -196,7 +197,7 @@ def simulate(k, target, prior=None):
     return sol.fun
 
 
-def decision_gap(k, target, prior):
+def decision_gap(k, target, prior, c):
     """Optimize the reward table directly. Use target labels as actions.
     Payoffs include the prior mass. One epigraph bound per source output
     enforces the best possible action after observing that output.
@@ -208,13 +209,15 @@ def decision_gap(k, target, prior):
     s = target.shape[1]
     le = np.hstack((np.kron(k.T, np.eye(s)), -np.repeat(np.eye(r), s, axis=0)))
     cost = np.r_[-target.ravel(), np.ones(r)]
-    if prior is None:
+    if c:
         # Each row of the table is bounded by that state's prior weight.
+        row_weights = np.repeat(np.eye(n), s, axis=0)
         le = np.vstack((np.pad(le, ((0, 0), (0, n))),
-                        np.hstack((np.eye(n*s), np.zeros((n*s, r)), -np.repeat(np.eye(n), s, axis=0)))))
+                        np.hstack((np.eye(n*s), np.zeros((n*s, r)), -row_weights))))
         cost = np.r_[cost, np.zeros(n)]
         eq = np.r_[np.zeros(n*s+r), np.ones(n)]
-        sol = linprog(cost, le, np.zeros(len(le)), [eq], [1], **HIGHS)
+        rhs = np.r_[np.zeros(r*s), (1-c)*np.repeat(prior, s)]
+        sol = linprog(cost, le, rhs, [eq], [c], **HIGHS)
     else:
         bounds = [(0, x) for x in prior for _ in range(s)] + [(0, None)]*r
         sol = linprog(cost, le, np.zeros(len(le)), bounds=bounds, **HIGHS)
@@ -257,38 +260,42 @@ def compare(p, q, plans):
     replies = {m: f for (m, x, j), f in plans.items() if m != "full" and not x and not j}
     silence = {"stop": (1, 1), "both": (1-q, 1), "rare": (1, 1-q), "heavy": (1, q),
                "bit": (0, 0), "split": (0, 0)}
-    for prior in (None, ((1-p)/2, p/2, p/2, (1-p)/2), (0.1, 0.1, 0.79, 0.01),
-                  (0.1, 0.1, 0.4, 0.4), (0.2, 0, 0, 0.8)):
+    base = ((1-p)/2, p/2, p/2, (1-p)/2)
+    crit = (1-(2-q)*p)/((2-q)*(2-p)-1)
+    cases = [(base, c) for c in (0, 0.12, 0.29, crit, 0.30, 0.8, 1)]
+    cases += [(w, 0) for w in ((0.1, 0.1, 0.79, 0.01), (0.1, 0.1, 0.4, 0.4), (0.2, 0, 0, 0.8))]
+    for prior, c in cases:
         loss = {}
+        total = (1-c)*(prior[2]+prior[3])+c
         for m, k in product(replies, repeat=2):
             f, g = replies[m], replies[k]
-            d = gaps[f, g] if prior is None else simulate(channels[f], channels[g], prior)
+            d = gaps[f, g] if c == 1 else simulate(channels[f], channels[g], prior, c)
             x, y = silence[m]
             u, v = silence[k]
-            scale = 0 if x*y == 0 else (1/(x+y) if prior is None
-                                         else min(prior[3]/y, prior[2]/x))
+            scale = 0 if x*y == 0 else min(total/(x+y), ((1-c)*prior[3]+c)/y,
+                                           ((1-c)*prior[2]+c)/x)
             expected = q*scale*max(0, x*y-min(y*u, x*v))
-            gap = decision_gap(channels[f], channels[g], prior)
+            gap = decision_gap(channels[f], channels[g], prior, c)
             if max(abs(d-expected), abs(gap-expected)) > tol:
-                raise ArithmeticError((p, m, k, prior, d, gap, expected))
+                raise ArithmeticError((p, m, k, prior, c, d, gap, expected))
             loss[m] = max(loss.get(m, 0), d)
         if not replies:
             continue
         # Near p = 0.45 the last two losses differ by less than 1e-9.
         best_loss = min(loss.values())
         winners = {m for m in replies if loss[m] <= best_loss*(1+1e-8)+5e-13}
-        if prior is not None and min(prior[2:]) == 0:
+        if min(prior[2:]) == 0:
             want = set(replies)
         elif p <= BIT:
             want = {"bit", "split"} & set(replies)
         elif p <= HEAVY:
             want = {"heavy"}
-        elif prior is None or prior[2] == prior[3]:
+        elif c >= crit or prior[2] == prior[3]:
             want = {"both", "rare"}
         else:
             want = {"rare"} if prior[2] < prior[3] else {"both"}
         if winners != want:
-            raise ArithmeticError((p, prior, winners, want))
+            raise ArithmeticError((p, prior, c, winners, want))
     print(f"  LP verified {len(gaps)} ordered pairs, {counts[0]} classes, {counts[1]} maximal.")
 
 

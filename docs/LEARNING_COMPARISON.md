@@ -63,6 +63,25 @@ $$
 * If $T=D_t$, the overlap reduces to $\min(s_1t_0,s_0t_1)$. In any finite state space [exact simulation of another disclosure](../Rati/Learning/DisclosureOrder.lean) requires $s_i\le t_i$ for every state, except when silence already identifies at most one state.
 * [Noisy-parity replies](PARITY_REPLIES.md#committing-before-the-task-is-known) turn into these binary signals after the first mark. The comparison concerns the hidden bits, with the private coins averaged out.
 
+## Partial information about the prior
+
+Suppose the prior belongs to a nonempty compact convex family $W$. One simulator must handle all those priors. The [family comparison](../Rati/Learning/PriorFamily.lean) gives
+$$
+\min_G\,\max_{\pi\in W}\sum_x\pi(x)\,\mathrm{TV}\big((G\circ K)_x,L_x\big)
+=\max_{\pi\in W,\,0\le u\le1}\big[V(L,\pi,u)-V(K,\pi,u)\big].
+$$
+Both sides attain their optima. Taking the full simplex gives uniform error and a singleton gives average error at a known prior. The theorem also works for unnormalized nonnegative weights. The [tolerance equivalence](../Rati/Learning/WeightedSimulation.lean) needs convexity alone.
+
+**Why mixtures matter.** A constant observation and a perfect bit have identical decision value under either point mass. A single simulator that must match both point masses still has worst error $1/2$. The fair prior witnesses this gap. [`endpoint_gap`](../Rati/Learning/DisclosureBand.lean) checks the counterexample. For any collection of priors the simulator can be tested just on that collection, but the general decision test must include its convex hull.
+
+The family of weighted payoff tables is convex. For each table, list the payoff margins of all deterministic rules relative to the target plus the allowed tolerance. If some coordinate is nonnegative in each list, [finite minimax](../Rati/Math/FiniteSeparation.lean) gives one probability vector with nonnegative average on every list. This [lottery over decision rules](../Rati/Learning/ConvexTests.lean) implements the simulator.
+
+For a binary disclosure, fix $\pi_0\in[l,h]$ and $\pi_0+\pi_1=t$, where $0\le l\le h\le t$. The [exact answer](../Rati/Learning/DisclosureBand.lean) for positive silence rates is
+$$
+D\min\left\{\frac{t}{s_0+s_1},\frac{h}{s_1},\frac{t-l}{s_0}\right\}.
+$$
+Project $t s_1/(s_0+s_1)$ onto $[l,h]$ to obtain a maximizing mass for state zero. The same choice works for every target. In the [parity example](PARITY_REPLIES.md#how-much-can-the-prior-be-wrong) this determines exactly how far the prior can move before two replies tie.
+
 ## One changed branch
 
 Draw $i$ from a first channel $A$ on state $x$. Run $B_i$ on a second state $y$ and keep both the tag $i$ and its answer. Replace $B_i$ with $C_i$ on just one tag $i$. The resulting [exact formula](../Rati/Learning/TaggedDeficiency.lean) is

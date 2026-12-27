@@ -1323,6 +1323,26 @@ example :
   rw [ite_eq_right t.not_ge,ite_eq_right u.not_ge,ite_eq_right t.not_ge,ite_eq_right u.not_ge] at h
   exact h.trans ⟨And.right,by rintro rfl; exact ⟨r,rfl⟩⟩
 
+/-- At 15% noise, the simultaneous marks are minimax at 30%
+contamination but still suboptimal at 29%. The opening stays fixed. -/
+example :
+    let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+    let wins (c : ℝ) := Uncertain.Protects n (privateCoin n) (true,true)
+      (Uncertain.contamination n c) .both
+      (Uncertain.rareCap (rate n) (Uncertain.total c) (Uncertain.disagreement n c))
+    ¬ wins 0.29 ∧ wins 0.30 := by
+  let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+  have a : (privateCoin n).p (true,true).2 = rate n := rfl
+  have u : Disclosure.heavy.limit.p < n.p :=
+    Disclosure.heavy.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have h := Uncertain.fifteen n rfl
+  have f (c : ℝ) (b : c ∈ Set.Icc (0 : ℝ) 1) :=
+    (Uncertain.late_policy (i := (true,true)) a u b).2 .both
+  exact ⟨fun v => by
+    have w := ((f 0.29 (by norm_num) |>.mp v).resolve_left (by decide)).2
+    linarith only [w,h.1],
+    (f 0.30 (by norm_num)).mpr (.inr ⟨rfl,by linarith only [h.2]⟩)⟩
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both
