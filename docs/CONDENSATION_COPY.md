@@ -12,7 +12,7 @@ For shared bits the [complete polynomial test](CONDENSATION_BITS.md) classifies 
 
 See the [examples](../examples/Condensation.lean) in `CondensationExamples.Words`, [SquareCopy](../Rati/Condensation/SquareCopy.lean) and the [rational obstruction and fair construction](CONDENSATION_ZERO.md). All these free tests include simulation of the whole public message about the inspected states. [Independent finite private masks](../Rati/Condensation/ZeroRefinement.lean) leave the literal zero test unchanged.
 
-[Changing the label law](CONDENSATION_ROWS.md) can break the implication from pairs to unbounded order. What survives for any channel is extension in length. A literal zero code on $m$ letters through a positive order gives the same order at every $n\ge4m^2$.
+[Changing the label law](CONDENSATION_ROWS.md) can break the implication from pairs to unbounded order. On one source all [positive integer cutoffs](CONDENSATION_ORDERS.md) occur. What survives for any channel is extension in length. A literal zero code on $m$ letters through a positive order gives the same order at every $n\ge4m^2$.
 
 ## A local test for a simultaneous problem
 

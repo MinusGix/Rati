@@ -58,6 +58,8 @@ import Rati.Condensation.BitRationalRows
 import Rati.Condensation.RationalPowerRows
 import Rati.Condensation.RadicalDyadic
 import Rati.Condensation.CubePair
+import Rati.Condensation.BitCutoffs
+import Rati.Condensation.BitFieldRows
 import Rati.Condensation.RootWindow
 import Rati.Condensation.HiddenUniform
 import Rati.Condensation.ParityExactRadius

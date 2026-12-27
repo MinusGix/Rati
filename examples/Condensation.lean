@@ -494,6 +494,32 @@ example : ∃ σ τ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧ τ.p true = 3 * σ.p t
       ExactCode σ (fun _ => id) (withTag σ id τ) n r 0 ↔ r ≤ 2 :=
   cube_two_exists
 
+/-- One source and one binary tag for every prescribed positive cutoff. -/
+example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧ ∀ r : ℕ,
+    ∃ τ : Law Bool, τ.p true = Int.fract (Law.BitPoly.stepSize 3 r * σ.p true) ∧
+      ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,
+        ExactCode σ (fun _ => id) (withTag σ id τ) n k 0 ↔ k ≤ r + 1 :=
+  cube_hierarchy
+
+open Polynomial Law.BitPoly in
+/-- A separate integer derivative test for each row probability. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Channel Bool D ℝ}
+    {Q : ℤ[X]} (i : Irreducible Q) (z : aeval (σ.p true) Q = 0)
+    (l : IsUnit (eval 0 Q)) (b : IsUnit (eval 1 Q)) (r : ℕ) :
+    (∃ n : ℕ, 0 < n ∧ ExactCode σ (fun _ => id) K n (r + 1) 0) ↔
+      directPrice σ (fun _ => id) K = 0 ∧ ∀ e d, OrderValue Q (σ.p true) r (K e d) :=
+  bit_order_iff σ.push_id (fun _ _ _ a => a) (both_info σ) i z l b
+
+open Polynomial Law.BitPoly in
+/-- Every repeatable channel samples its entries in one intermediate field. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Channel Bool D ℝ}
+    {Q : ℤ[X]} (i : Irreducible Q) (z : aeval (σ.p true) Q = 0)
+    (l : IsUnit (eval 0 Q)) (b : IsUnit (eval 1 Q)) :
+    FreeOrders (ExactCode σ (fun _ => id) K) ↔
+      (∃ m, ExactCode σ (fun _ => id) K (m + 1) 1 0) ∧
+        ∀ e d, K e d ∈ repeatField (σ.p true) :=
+  bit_repeat_field_iff σ.push_id (fun _ _ _ a => a) (both_info σ) i z l b
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords
