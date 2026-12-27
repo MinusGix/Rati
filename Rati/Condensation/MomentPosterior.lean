@@ -89,8 +89,8 @@ def atMessage (ν : Law F) (z : F → E) (s : F → S) (v : F) : ProbDist E ℝ 
     obtain ⟨G,j,σ,t,_,l⟩ := ν.slice_at s v
     rw [l,σ.mass_sum]
 
-theorem posterior_cap (h : ν.Push (μ.iid n) z) (s : F → S) (v : F) (x : Fin n → E) :
-    ν.mass s (s v) * ν.posterior z s (s v) x ≤ (μ.iid n).p x := by
+theorem posterior_cap {z : F → E} (h : ν.Push μ z) (s : F → S) (v : F) (x : E) :
+    ν.mass s (s v) * ν.posterior z s (s v) x ≤ μ.p x := by
   rw [ν.posterior_weight,← h x]
   apply Finset.sum_le_sum
   intro i _

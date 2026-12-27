@@ -31,23 +31,36 @@ theorem linear_update (x : Fin n → E) (i : Fin n) (y : E) :
 
 variable [Fintype E] {p : Fin n → Law E}
 
-theorem peak_one (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) (i : Fin n) :
-    (a * A * jump A D) * (tensor p).p.expect (fun x => kernel (linearScore f x)) ≤
-      (tensor p).p.expect (fun x => f i (x i) * probe A (linearScore f x)) := by
+theorem peak_one_shift (t : ℝ) (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) (i : Fin n) :
+    (a * A * jump A D) * (tensor p).p.expect (fun x => kernel (linearScore f x + t)) ≤
+      (tensor p).p.expect (fun x => f i (x i) * probe A (linearScore f x + t)) := by
   rw [← ProbDist.expect_const_mul,← avg_expect p i
-    (fun x => f i (x i) * probe A (linearScore f x))]
+    (fun x => f i (x i) * probe A (linearScore f x + t))]
   refine (tensor p).p.expect_mono fun x => ?_
   obtain ⟨v,w⟩ := (b i).bounds (x i)
   simp only [avg,linear_update,update_self]
+  have k (y : E) : linearScore f x - f i (x i) + f i y + t =
+      linearScore f x - f i (x i) + t + f i y := by ring
+  simp only [k]
   exact (b i).gain u (by linarith only [w]) (by linarith only [v])
+
+theorem peak_one (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) (i : Fin n) :
+    (a * A * jump A D) * (tensor p).p.expect (fun x => kernel (linearScore f x)) ≤
+      (tensor p).p.expect (fun x => f i (x i) * probe A (linearScore f x)) := by
+  simpa only [add_zero] using peak_one_shift 0 b u i
+
+theorem peak_sum_shift (t : ℝ) (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) :
+    n * ((a * A * jump A D) * (tensor p).p.expect (fun x => kernel (linearScore f x + t))) ≤
+      (tensor p).p.expect (fun x => linearScore f x * probe A (linearScore f x + t)) := by
+  have t := Finset.sum_le_sum (s := Finset.univ) (fun i _ => peak_one_shift t b u i)
+  rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at t
+  refine t.trans_eq ?_
+  simp only [linearScore,Finset.sum_mul,expect_partial]
 
 theorem peak_sum (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) :
     n * ((a * A * jump A D) * (tensor p).p.expect (fun x => kernel (linearScore f x))) ≤
       (tensor p).p.expect (fun x => linearScore f x * probe A (linearScore f x)) := by
-  have t := Finset.sum_le_sum (s := Finset.univ) (fun i _ => peak_one b u i)
-  rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at t
-  refine t.trans_eq ?_
-  simp only [linearScore,Finset.sum_mul,expect_partial]
+  simpa only [add_zero] using peak_sum_shift 0 b u
 
 theorem peak_rms (b : ∀ i, Peak (p i) (f i) A D a V) :
     RMS (tensor p).p (linearScore f) (√n * (1 + √V)) := by
@@ -69,15 +82,20 @@ def peakFactor (A D a V : ℝ) :=
 theorem peakFactor_pos (u : 0 < A) (v : 0 < a) (D V : ℝ) : 0 < peakFactor A D a V :=
   div_pos (by positivity) (mul_pos (mul_pos v u) (jump_pos D u))
 
-theorem peak_small (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) (v : 0 < a) (h : 0 < n) :
-    √n * (tensor p).p.expect (fun x => kernel (linearScore f x)) ≤ peakFactor A D a V := by
-  have j : RMS (tensor p).p (fun x => probe A (linearScore f x)) (exp ((1 + A)/2)) :=
-    ⟨(exp_pos _).le,((tensor p).p.expect_mono (fun x => probe_sq A (linearScore f x))).trans_eq
+theorem peak_small_shift (t : ℝ) (b : ∀ i, Peak (p i) (f i) A D a V)
+    (u : 0 < A) (v : 0 < a) (h : 0 < n) :
+    √n * (tensor p).p.expect (fun x => kernel (linearScore f x + t)) ≤ peakFactor A D a V := by
+  have j : RMS (tensor p).p (fun x => probe A (linearScore f x + t)) (exp ((1 + A)/2)) :=
+    ⟨(exp_pos _).le,((tensor p).p.expect_mono (fun x => probe_sq A (linearScore f x + t))).trans_eq
       ((tensor p).p.expect_const _)⟩
-  have k := (peak_sum b u).trans ((peak_rms b).mul_le j)
+  have k := (peak_sum_shift t b u).trans ((peak_rms b).mul_le j)
   apply (le_div_iff₀ (mul_pos (mul_pos v u) (jump_pos D u))).mpr
   apply le_of_mul_le_mul_left _ (sqrt_pos.mpr (Nat.cast_pos.mpr h))
   rw [← mul_assoc,← mul_assoc (√n) (√n),mul_self_sqrt (Nat.cast_nonneg _)]
   linarith only [k]
+
+theorem peak_small (b : ∀ i, Peak (p i) (f i) A D a V) (u : 0 < A) (v : 0 < a) (h : 0 < n) :
+    √n * (tensor p).p.expect (fun x => kernel (linearScore f x)) ≤ peakFactor A D a V := by
+  simpa only [add_zero] using peak_small_shift 0 b u v h
 
 end Rati.Condensation.Law.Marginal
