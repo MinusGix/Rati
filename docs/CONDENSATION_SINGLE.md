@@ -25,7 +25,7 @@ For each fixed $p$ there are positive constants $c,C$ such that for **all** $1\l
 
 Even [dropping every requirement on public observations](CONDENSATION_LENGTH.md) leaves the order $1+\log n$ from the first line. So the jump at two positions persists if the starting point is the unrestricted optimum.
 
-The constants work for all finite independent private masks, even if both laws change with $n$. More generally the upper bound holds for every fixed randomized readout $K$ of the bit, with $C$ allowed to depend on $K$. The matching lower bound here holds for any $K$ having the same decision sets as $B$.
+The constants work for all finite independent private masks, even if both laws change with $n$. More generally the upper bound holds for every fixed randomized readout $K$ of the bit, with $C$ allowed to depend on $K$. The matching lower bound here holds for any $K$ having the same decision sets as $B$. A [strict readout](CONDENSATION_OVERLAP.md) keeps the logarithmic order for every fixed $k$, with sharp order $k\log(en/k)$ as $k$ grows.
 
 [`exact_finite_price` and `exact_masks_finite_price`](../Rati/Condensation/ParityFinitePrice.lean) use the [per-pair scale](../Rati/Condensation/ParityOrderScale.lean) $F(n,k)/n$. This gives the order of the optimum. The constants and exact minimum at a specified length remain separate questions.
 

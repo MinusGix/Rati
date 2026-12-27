@@ -10,6 +10,8 @@ $$
 
 Here and below $e$ is the base of the natural logarithm. The code uses the equivalent per-pair expression $\omega(k/n)$ with $\omega(t)=t(1-\log t)$. The bound holds uniformly under arbitrary finite independent private masks. It applies to every exact encoding even if $K$ lies outside the [attainable family](CONDENSATION_EXPERIMENTS.md).
 
+For every fixed **strict garbling** the [matching construction](CONDENSATION_OVERLAP.md) now gives $\Delta\le C_{p,K} k\log(en/k)$. It uses short lists of private forecasts, the same sort of additional information whose cost the converse measures. For silence, [`Order.silent_price`](../Rati/Condensation/ParityStrictPrice.lean) states both bounds directly.
+
 ## A more general statement
 
 Let $q_i$ be the conditional law of $Z_i$ given $S$. The [one-pair defect](CONDENSATION_LENGTH.md#the-budget-for-a-message) $d$ is zero only at the two posteriors of $B$. Fix any $\delta>0$. The same conclusion with constant $c_{p,\delta}$ holds under just two conditions.

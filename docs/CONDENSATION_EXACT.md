@@ -21,7 +21,7 @@ Fix a finite channel $K$ from one pair to a label. Let $R(p)$ be the [limiting e
 
 For a prescribed sequence $1\le k(n)\le n$, [`exact_order_iff`](../Rati/Condensation/ParityOrder.lean) gives both conditions. The channel must be a readout of the bit, and $k(n)/n\to0$. The converse holds even if the only requirement on each tuple is conditional independence given the full message, in which case only the size condition remains.
 
-The [complete order of the extra price](CONDENSATION_SINGLE.md) for the bit is $1+\log n$ for singletons and $\sqrt{nk}$ for $2\le k\le n$, in total. Both upper bounds hold for every fixed readout.
+The [complete order of the extra price](CONDENSATION_SINGLE.md) for the bit is $1+\log n$ for singletons and $\sqrt{nk}$ for $2\le k\le n$, in total. Every fixed readout that loses some of the bit's information has [extra total price of order $k\log(en/k)$](CONDENSATION_OVERLAP.md). This includes exact silence.
 
 All the equalities above are exact at finite length. The **price** approaches the optimum. [No fixed positive length](CONDENSATION_BLOCKS.md) attains that limiting price. The construction uses a finite randomized encoder and proves existence. It supplies neither a fast coding algorithm nor a bound on the running time of a decoder.
 

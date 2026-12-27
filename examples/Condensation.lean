@@ -483,6 +483,29 @@ example (n : Noise) {D : Type} [Fintype D] (K : Channel (Bool × Bool) D ℝ)
   obtain ⟨c,b,l⟩ := Words.Latent.lower n e
   exact ⟨c,b,fun _ _ u t _ a => l.plain n a u t⟩
 
+open Rati.Learning TwoReader.Experiment Law.Marginal in
+/-- A strict garbling achieves the converse at every length and order.
+The constants work simultaneously for all finite private mask laws. -/
+example (n : Noise) {D : Type} [Fintype D] (K : Channel (Bool × Bool) D ℝ)
+    (g : (bitChannel n).BlackwellDominates K) (e : K.decisions ≠ (bitChannel n).decisions) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k r : ℕ, 1 ≤ r → r ≤ k →
+      ∀ {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V),
+      ExactCodeOn (((Masks.square n).iid k).prod_fst (α.prod β))
+        (masked (words k read)) K r (binaryRate n.p + C * modulus (r / (k : ℝ))) ∧
+      ∀ {v : ℝ}, ExactCodeOn (((Masks.square n).iid k).prod_fst (α.prod β))
+        (masked (words k read)) K r v →
+        binaryRate n.p + c * modulus (r / (k : ℝ)) ≤ v :=
+  exact_masks_strict_price n K g e
+
+open Law.Marginal in
+/-- The entire message can hide every choice of r pairs at this price. -/
+example (n : Noise) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k r : ℕ, 1 ≤ r → r ≤ k →
+      Words.Order.SilentCode n k r (binaryRate n.p + C * modulus (r / (k : ℝ))) ∧
+      ∀ {v : ℝ}, Words.Order.SilentCode n k r v →
+        binaryRate n.p + c * modulus (r / (k : ℝ)) ≤ v :=
+  Words.Order.silent_price n
+
 namespace PublicDecisions
 open Public
 

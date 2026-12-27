@@ -23,7 +23,7 @@ $$
 
 [`exact_root` and `exact_masks_root`](../Rati/Condensation/ParityRoot.lean) give the two bounds simultaneously. The **same constants** work for every pair of finite independent private masks, with arbitrary sizes and biases. Both the source and observation requirements are exact at finite length. The constants need not be optimal.
 
-The upper bound holds more widely, for every randomized readout of $B$ and $1\le k\le n$. The lower bound here needs equivalence to $B$. In particular, [silence has its own lower bound](CONDENSATION_ORDER.md#what-a-named-position-costs). Requiring only an approximate view or selecting positions after seeing the message changes the problem.
+The upper bound holds more widely, for every randomized readout of $B$ and $1\le k\le n$. The lower bound here needs equivalence to $B$. The [sharper price for every fixed strict readout](CONDENSATION_OVERLAP.md), including silence, has order $k\log(en/k)$ in total. Requiring only an approximate view or selecting positions after seeing the message changes the problem.
 
 ## A test for how rare a message must be
 
