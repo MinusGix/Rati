@@ -30,9 +30,13 @@ theorem ExactAt.mono (h : ExactAt μ x K v) (l : v ≤ a) : ExactAt μ x K a := 
   obtain ⟨δ,b,f⟩ := h ε e
   exact ⟨δ,b,fun n r p k => (f n r p k).mono (add_le_add l le_rfl) le_rfl⟩
 
-theorem exact_of_read {F B : Type} [Fintype F] {ν : Law F} {p : F → E}
+theorem presentation_of_read {F B : Type} [Fintype F] {ν : Law F} {p : F → E}
     (x : Bool → E → X) (h : ν.Push μ p) (q : F → B) {t : F → D}
-    (d : Function.FactorsThrough t q) : ExactAt μ x (h.observe t) (price x h q) := by
+    (d : Function.FactorsThrough t q) :
+    ∃ (J A U : Type) (_ : Fintype J) (_ : Fintype A) (_ : Fintype U)
+      (σ : Law J) (ξ : Law A) (κ : Law U) (z : J × A → E) (w : J × A → D)
+      (f : J × A → B) (y : J → A → U → A) (b : J → A → U → B) (s : (σ.prod ξ).Push μ z),
+      Presentation ξ κ z w f y b ∧ s.observe w = h.observe t ∧ price x s f = price x h q := by
   obtain ⟨J,A,i,k,σ,ξ,u,r⟩ := components ν p t
   let z := p ∘ u
   let w := t ∘ u
@@ -50,6 +54,12 @@ theorem exact_of_read {F B : Type} [Fintype F] {ν : Law F} {p : F → E}
   have m : price x s f = price x h q := by
     rw [price_rates,price_rates]
     simp only [e,g]
+  exact ⟨J,A,U,i,k,j,σ,ξ,κ,z,w,f,y,b,s,l,o,m⟩
+
+theorem exact_of_read {F B : Type} [Fintype F] {ν : Law F} {p : F → E}
+    (x : Bool → E → X) (h : ν.Push μ p) (q : F → B) {t : F → D}
+    (d : Function.FactorsThrough t q) : ExactAt μ x (h.observe t) (price x h q) := by
+  obtain ⟨J,A,U,i,k,j,σ,ξ,κ,z,w,f,y,b,s,l,o,m⟩ := presentation_of_read x h q d
   rw [← o,← m]
   exact l.exactAt σ s x
 
