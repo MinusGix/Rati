@@ -36,13 +36,10 @@ theorem OnLine.map_line (h : μ.OnLine φ a b t) (e : E) :
   rw [line, h.prob]
   split <;> simp <;> ring
 
-theorem IsolatedEvent.polynomial (u : μ.IsolatedEvent n r q) (h : μ.OnLine φ a b t) :
-    ∃ p : R[X], p.natDegree ≤ n ∧ (eval 0 p = 0 ∨ eval 0 p = 1) ∧
-      (X - C t) ^ (r + 1) ∣ p.map φ - C q := by
-  obtain ⟨f, g⟩ := u
-  refine ⟨event (line a b) f, event_degree a b f, ?_, ?_⟩
-  · rw [event_zero]
-    split <;> simp
+theorem Marginal.Centered.event_dvd {f : (Fin n → E) → Bool}
+    (g : Centered (fun _ => μ) r (fun w => (if f w then 1 else 0) - q))
+    (h : μ.OnLine φ a b t) :
+    (X - C t) ^ (r + 1) ∣ (event (line a b) f).map φ - C q := by
   let w := fun e => (line a b e).map φ
   have l : ∑ i, w i = 1 := by
     rw [show ∑ i, w i = (∑ i, line a b i).map φ from (Polynomial.map_sum _ _ _).symm,
@@ -58,5 +55,13 @@ theorem IsolatedEvent.polynomial (u : μ.IsolatedEvent n r q) (h : μ.OnLine φ 
   convert d using 1
   refine Finset.sum_congr rfl fun v _ => ?_
   split <;> simp [sub_mul]
+
+theorem IsolatedEvent.polynomial (u : μ.IsolatedEvent n r q) (h : μ.OnLine φ a b t) :
+    ∃ p : R[X], p.natDegree ≤ n ∧ (eval 0 p = 0 ∨ eval 0 p = 1) ∧
+      (X - C t) ^ (r + 1) ∣ p.map φ - C q := by
+  obtain ⟨f, g⟩ := u
+  refine ⟨event (line a b) f, event_degree a b f, ?_, g.event_dvd h⟩
+  rw [event_zero]
+  split <;> simp
 
 end Rati.Condensation.Law
