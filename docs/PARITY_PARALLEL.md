@@ -67,6 +67,8 @@ The rates cross because the first message costs the second reader. For any feasi
 
 ## Holding the laws fixed
 
+Two questions about fixed laws have different tests. To **match all budgets**, [compare the event probabilities](PARITY_SIGNALS.md). Three labels per local message suffice, and two need not. To **beat the best unmasked worst-case price**, the following interval describes every possible pair of laws.
+
 Let $p_c$ solve $h(p_c)=\log 2/2$, so $p_c\simeq0.11002786443835955$. The unmasked choice changes there from sending a bit to silence. Let $a$ be the smallest atom in **either** mask. Define $a_c$ by $s_{p_c}(a_c)=\log 2/2$ on $[0,1/2]$. The [certified cutoff](../Rati/Condensation/ParityParallelAtomBounds.lean) is $a_c\simeq0.27574173492130323$.
 
 * There is a gain at some noise **iff** $a<a_c$. For uniform laws at least one side must have four or more outcomes. One uniform four-point law with the other side deterministic suffices.
@@ -100,6 +102,8 @@ This [law](../Rati/Condensation/ParityGridLaw.lean) realizes every grid event. T
 * **Shannon entropy.** The entropy of the displayed construction is [minimal and strictly below two bits](../Rati/Condensation/ParityGridEntropy.lean), for any $d$. After deleting any $k$ atoms, at least $\lfloor d/2^k\rfloor/d$ mass must remain. To see the induction, either a deleted atom is at most this large and the previous bound applies, or the required event must lie wholly in the remaining atoms. The constructed law meets every tail bound. Supporting lines give the entropy comparison. The two-bit estimate follows recursively because each split costs at most one bit and the remaining mass is at most half.
 
 This saves randomness **for the entire budget region at every noise**. Both lower bounds hold even if the replacement only has to match all budgets at $p=1/4$ and may do better. At that noise $s_p(1/2)<h(p)$. Ask for the exact costs of one mark with the other sender silent. The [fixed-law equality theorem](../Rati/Condensation/ParityParallelLaws.lean) forces the corresponding event up to probability $1/2$. Complements give the rest. [`Parallel.replace_grid`](../Rati/Condensation/ParityParallelReproduce.lean) combines the two directions. This is an entropy bound on the source of private randomness. Generating exact samples from fair bits is a separate question.
+
+The [simulation theorem](PARITY_SIGNALS.md#why-later-decisions-are-preserved) strengthens the budget comparison. One replacement works at all noises and preserves every decision about the bits. In particular the two grid laws simulate one another. The [sharp cutoff](PARITY_SIGNALS.md#when-does-a-difference-become-visible) for using a single noise as a universal test is $p>0.19856067314540499\ldots$.
 
 ## Reproduce the examples
 

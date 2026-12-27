@@ -51,13 +51,15 @@ import Rati.Condensation.ParityBinaryRisk
 import Rati.Condensation.ParityParallelAtomBounds
 import Rati.Condensation.ParityParallelComparison
 import Rati.Condensation.ParityParallelEntropy
+import Rati.Condensation.ParityParallelErasureExample
 import Rati.Condensation.ParityParallelGridExample
 import Rati.Condensation.ParityParallelOnset
 import Rati.Condensation.ParityParallelPeak
 import Rati.Condensation.ParityParallelPlain
 import Rati.Condensation.ParityParallelRecords
-import Rati.Condensation.ParityParallelReproduce
+import Rati.Condensation.ParityParallelSimulate
 import Rati.Condensation.ParityParallelSize
+import Rati.Condensation.ParityParallelUniversal
 import Rati.Condensation.ParityRiskBudget
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins

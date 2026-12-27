@@ -1074,21 +1074,57 @@ example (n : Noise) (p : n.p = 0.09) :
     ¬ Masks.Parallel.Wins n (Masks.uniform (Fin 10)) (Masks.uniform (Fin 10)) :=
   Masks.Parallel.nine_ten p
 
-/-- Eight weighted outcomes reproduce the entire 255-point budget
-region at every noise. Matching it even at 1/4 forces at least eight
-outcomes per sender. -/
+section
+open Masks.Parallel
+
+/-- A fixed pair of laws only needs two event probabilities per side. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    ∃ q r s t, CanReveal μ q r ∧ CanReveal ν s t ∧
+      IsLeast (maxExcess '' available n μ ν) (maxExcess (revealCosts n q r s t)) :=
+  reveal_minimum n μ ν
+
+/-- For two independent coins of bias 1/64 this price requires all
+three labels on each side. See also binary_too_small. -/
+example :
+    IsLeast (maxExcess '' available quarter rareCoin rareCoin)
+      ((63/64 : ℝ)^2 * (Real.log 2 - Real.binEntropy (1/4))) :=
+  rare_minimum
+
+/-- One cost comparison at noise 1/4 decides whether simultaneous
+replacement is possible, retaining every decision about the bits. -/
+example {U V W Z : Type} [Fintype U] [Fintype V] [Fintype W] [Fintype Z]
+    (μ : Law U) (ν : Law V) (σ : Law W) (τ : Law Z) :
+    Simulates Set.univ μ ν σ τ ↔ Reproduces quarter μ ν σ τ :=
+  simulates_quarter
+
+example (n : Noise) :
+    UniversalTest n ↔ lastExposure.p < n.p :=
+  universal_iff n
+
+example (n : Noise) :
+    IsLeast (maxExcess '' available n (Masks.uniform Bool) (Masks.uniform Bool)) (plain n) ∧
+    (Reproduces n (Masks.uniform Bool) (Masks.uniform Bool) (Masks.uniform Unit)
+      (Masks.uniform Unit) ↔ n.p ≤ lastExposure.p) :=
+  ⟨small_minimum n Bool Bool (by decide) (by decide),fair_hidden n⟩
+
+end
+
+/-- Eight weighted outcomes simulate the 255-point grid in both
+directions at every noise. Matching just the budgets at 1/4 forces
+at least eight outcomes per sender. -/
 example :
     ∃ (U : Type) (_ : Fintype U) (μ : Law U), Fintype.card U = 8 ∧ μ.H id < 2 * Real.log 2 ∧
-      ∀ n, Masks.Parallel.Reproduces n (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) μ μ ∧
-        Masks.Parallel.Reproduces n μ μ (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) := by
+      Masks.Parallel.Simulates Set.univ (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) μ μ ∧
+      Masks.Parallel.Simulates Set.univ μ μ
+        (Masks.uniform (Fin 255)) (Masks.uniform (Fin 255)) := by
   have g : Masks.EventGrid (Masks.uniform (Fin 255)) 255 := by
     simpa using Masks.uniform_grid (Fin 255)
   obtain ⟨U,i,μ,h,c,a⟩ := Masks.EventGrid.optimal g.1
   have upper := (c 8).mpr (by decide)
   have lower := mt (c 7).mp (by decide)
-  refine ⟨U,i,μ,by omega,a.trans_lt (Masks.EventGrid.entropy_lt_two _),fun n => ?_⟩
-  exact ⟨Masks.Parallel.grid_reproduces g g ⟨h.covers,h.covers⟩,
-    Masks.Parallel.grid_reproduces h h ⟨g.covers,g.covers⟩⟩
+  refine ⟨U,i,μ,by omega,a.trans_lt (Masks.EventGrid.entropy_lt_two _),?_⟩
+  exact ⟨(Masks.Parallel.simulates_grid g g h h).mpr ⟨dvd_refl _,dvd_refl _⟩,
+    (Masks.Parallel.simulates_grid h h g g).mpr ⟨dvd_refl _,dvd_refl _⟩⟩
 
 example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
     (h : Masks.Parallel.Reproduces Masks.Parallel.quarter
