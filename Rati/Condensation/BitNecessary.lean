@@ -18,7 +18,7 @@ open Polynomial
 
 variable {p : ℝ} {Q F G : ℤ[X]}
 
-private theorem nonzero (i : Irreducible Q) (z : aeval p Q = 0)
+theorem eval_ne_zero (i : Irreducible Q) (z : aeval p Q = 0)
     {e : ℤ} (l : p ≠ e) : eval e Q ≠ 0 := by
   intro h
   obtain ⟨f,a⟩ := dvd_iff_isRoot.mpr (show IsRoot Q e from h)
@@ -63,7 +63,8 @@ theorem passes_of_flat (i : Irreducible Q) (z : aeval p Q = 0) (l : 0 < p) (u : 
     (a : aeval p F = p) (b : aeval p (derivative F) = 0)
     (x : eval 0 F = 0 ∨ eval 0 F = 1) (y : eval 1 F = 0 ∨ eval 1 F = 1) :
     Passes Q := by
-  exact passes_of_dvd (nonzero i z (by simpa using l.ne')) (nonzero i z (by simpa using u.ne))
+  exact passes_of_dvd (eval_ne_zero i z (by simpa using l.ne'))
+    (eval_ne_zero i z (by simpa using u.ne))
     (int_dvd i z (H := X - F) (by rw [map_sub, aeval_X, a, sub_self])) (int_dvd i z b) x y
 
 end Rati.Condensation.Law.BitPoly
