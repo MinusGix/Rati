@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityLatentSide
+import Rati.Condensation.ForecastCut
 
 /-!
 # The orientation restores a small defect
@@ -52,15 +53,8 @@ theorem restored (m : LossBound p C) (h : Function.FactorsThrough s t)
 
 /-- For any prescribed entropy tolerance there is a positive
 error tolerance that works for every signal alphabet. -/
-theorem tolerance (e : 0 < ε) : ∃ η : ℝ, 0 < η ∧ η ≤ 1/2 ∧ binEntropy η < ε := by
-  have a := (isOpen_lt binEntropy_continuous continuous_const).mem_nhds
-    (show (0:ℝ) ∈ {x | binEntropy x < ε} by simpa using e)
-  obtain ⟨r,u,h⟩ := Metric.mem_nhds_iff.mp a
-  have t : 0 < min (r/2) (1/2) := by positivity
-  refine ⟨min (r/2) (1/2),t,min_le_right _ _,h ?_⟩
-  change min (r/2) (1/2) ∈ Metric.ball (0:ℝ) r
-  rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos t]
-  exact (min_le_left _ _).trans_lt (half_lt_self u)
+theorem tolerance (e : 0 < ε) : ∃ η : ℝ, 0 < η ∧ η ≤ 1/2 ∧ binEntropy η < ε :=
+  Law.Forecast.tolerance e
 
 theorem sufficient (m : LossBound p C) (h : Function.FactorsThrough s t) (j : Bool)
     {η : ℝ} (l : η ≤ 1 / 2)

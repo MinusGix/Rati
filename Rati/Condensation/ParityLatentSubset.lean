@@ -24,21 +24,8 @@ variable (p : Noise) {F S T U Y : Type} [Fintype F] {ν : Law F}
     {B : Finset (Fin n)} {b : F → Fin n → Bool} {τ : ℝ}
 
 theorem select (I : Finset (Fin n)) (g : Finset (Fin n) → ℝ) (u : g ∅ = 0) (a : ℝ) :
-    ∃ A ⊆ I, a * A.card ≤ g A ∧ ∀ i ∈ I, g (insert i A) - g A ≤ max a 0 := by
-  classical
-  let f := fun B => g B - a * B.card
-  obtain ⟨A,m,d⟩ := Finset.exists_max_image I.powerset f ⟨∅,by simp⟩
-  have l := Finset.mem_powerset.mp m
-  have b := d ∅ (by simp)
-  rw [show f ∅ = 0 by simp [f,u]] at b
-  refine ⟨A,l,sub_nonneg.mp b,fun i e => ?_⟩
-  by_cases h : i ∈ A
-  · rw [Finset.insert_eq_of_mem h,sub_self]
-    exact le_max_right _ _
-  have w := d (insert i A) (Finset.mem_powerset.mpr (Finset.insert_subset e l))
-  unfold f at w
-  rw [Finset.card_insert_of_notMem h,Nat.cast_add,Nat.cast_one] at w
-  exact le_max_of_le_left (by linarith only [w])
+    ∃ A ⊆ I, a * A.card ≤ g A ∧ ∀ i ∈ I, g (insert i A) - g A ≤ max a 0 :=
+  Law.Forecast.select I g u a
 
 theorem whole_nonneg : 0 ≤ whole p ν z s A := by
   induction A using Finset.induction_on with

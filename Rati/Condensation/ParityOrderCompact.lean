@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Rati.Condensation.ParityOrderAtom
 import Rati.Condensation.ParityOrderDefect
 import Rati.Condensation.ConditionalPeak
+import Rati.Condensation.PosteriorTransfer
 
 /-!
 # Uniform stability of the two posterior information bounds
@@ -25,24 +26,8 @@ is bounded above by a fixed multiple of the nonnegative cost. -/
 theorem compact_comparison {X : Type} [TopologicalSpace X] {s : Set X}
     {f g : X → ℝ} (c : IsCompact s) (u : Continuous f) (v : Continuous g)
     (l : ∀ x ∈ s, 0 ≤ f x) (e : ∀ x ∈ s, f x = 0 → g x < 0) :
-    ∃ C : ℝ, 0 < C ∧ ∀ x ∈ s, g x ≤ C * f x := by
-  let t := s ∩ {x | 0 ≤ g x}
-  have h : IsCompact t := c.inter_right (isClosed_le continuous_const v)
-  by_cases a : t.Nonempty
-  · obtain ⟨i,m,d⟩ := h.exists_isMinOn a u.continuousOn
-    obtain ⟨j,q,b⟩ := h.exists_isMaxOn a v.continuousOn
-    have k : 0 < f i := (l i m.1).lt_of_ne fun z => (e i m.1 z.symm).not_ge m.2
-    let C := (g j + 1) / f i
-    have p : 0 < C := div_pos (add_pos_of_nonneg_of_pos q.2 zero_lt_one) k
-    refine ⟨C,p,fun x y => ?_⟩
-    by_cases r : 0 ≤ g x
-    · have w : x ∈ t := ⟨y,r⟩
-      refine (b w).trans (le_trans ?_ (mul_le_mul_of_nonneg_left (d w) p.le))
-      rw [show C * f i = g j + 1 from div_mul_cancel₀ _ k.ne']
-      exact le_add_of_nonneg_right zero_le_one
-    exact (le_of_not_ge r).trans (mul_nonneg p.le (l x y))
-  exact ⟨1,zero_lt_one,fun x y => (le_of_not_ge fun z => a ⟨x,y,z⟩).trans
-    (mul_nonneg zero_le_one (l x y))⟩
+    ∃ C : ℝ, 0 < C ∧ ∀ x ∈ s, g x ≤ C * f x :=
+  Law.compact_comparison c u v l e
 
 theorem comparison {ε : ℝ} (e : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ q ∈ Seed.weights State,

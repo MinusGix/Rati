@@ -46,6 +46,27 @@ theorem posterior_ac (h : Function.FactorsThrough s t) (ν : Law F) (z : F → E
   rw [← h r,← j]
   exact (ν.posterior_pos _ _ _).ne'
 
+theorem refinement (h : Function.FactorsThrough s t) (ν : Law F) (z : F → E) :
+    ν.p.expect (fun v => divergence (ν.posterior z t (t v)) (ν.posterior z s (s v))) =
+      ν.given z s - ν.given z t := by
+  have g : ∀ v, ∑ x, ν.posterior z s (s v) x = 1 :=
+    fun v => (atMessage ν z s v).sum_eq_one
+  let f := Function.extend t s (fun _ => s (Classical.choice ν.nonempty))
+  have e (v) : f (t v) = s v := h.extend_apply _ _
+  have d := expected_on ν z t (fun b => ν.posterior z s (f b)) (fun v => by rw [e]; exact g v)
+  simp only [e,← ν.given_log] at d
+  exact d
+
+theorem tv_change (h : Function.FactorsThrough s t) (ν : Law F) (z : F → E) :
+    ν.p.expect (fun v => 2 * (tvDist (atMessage ν z s v) (atMessage ν z t v))^2) ≤
+      ν.given z s - ν.given z t := by
+  refine le_trans ?_ (refinement h ν z).le
+  apply ν.p.expect_mono
+  intro v
+  rw [tvDist_symm]
+  have a := posterior_ac h ν z v
+  exact (pinsker_ineq _ _ a).trans_eq (equal_kl a).symm
+
 omit [Fintype E] in
 theorem change_sq [Finite E] (h : Function.FactorsThrough s t) (ν : Law F) (z : F → E) (x : E) :
     ν.p.expect (fun v => 2 * (ν.posterior z t (t v) x - ν.posterior z s (s v) x)^2) ≤
@@ -55,12 +76,6 @@ theorem change_sq [Finite E] (h : Function.FactorsThrough s t) (ν : Law F) (z :
   have a := ν.p.expect_mono fun v => event_sq (posterior_ac h ν z v) {x}
   simp only [Finset.sum_singleton,atMessage] at a
   refine a.trans_eq ?_
-  have g : ∀ v, ∑ x, ν.posterior z s (s v) x = 1 :=
-    fun v => (atMessage ν z s v).sum_eq_one
-  let f := Function.extend t s (fun _ => s (Classical.choice ν.nonempty))
-  have e (v) : f (t v) = s v := h.extend_apply _ _
-  have d := expected_on ν z t (fun b => ν.posterior z s (f b)) (fun v => by rw [e]; exact g v)
-  simp only [e,← ν.given_log] at d
-  exact d
+  exact refinement h ν z
 
 end Rati.Condensation.Law.Relative

@@ -49,28 +49,9 @@ def Transfer (ε L : ℝ) := ∀ {F S T : Type} [Fintype F] (ν : Law F)
     L * ν.p.expect (fun v => tvDist (atMessage ν x s v) (atMessage ν x (fun w => (t w,s w)) v))
 
 theorem transfer (e : 0 < ε) : ∃ L, 0 < L ∧ Transfer p ε L := by
-  let f := fun x : (State → ℝ) × (State → ℝ) => (1/2:ℝ) * ∑ i, |x.1 i - x.2 i|
-  let g := fun x : (State → ℝ) × (State → ℝ) => defect p x.1 - defect p x.2 - ε
-  have u : Continuous f := by unfold f; fun_prop
-  have v : Continuous g :=
-    ((continuous_defect p |>.comp continuous_fst).sub
-      ((continuous_defect p).comp continuous_snd)).sub continuous_const
-  have a (x : (State → ℝ) × (State → ℝ)) : 0 ≤ f x := by unfold f; positivity
-  have z (x : (State → ℝ) × (State → ℝ)) (b : f x = 0) : g x < 0 := by
-    have k := (mul_eq_zero.mp b).resolve_left (by norm_num : (1/2:ℝ) ≠ 0)
-    have h : x.1 = x.2 := funext fun i => sub_eq_zero.mp (abs_eq_zero.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg (fun i _ => abs_nonneg _)).mp k i (Finset.mem_univ _)))
-    simp only [g,h,sub_self,zero_sub,neg_lt_zero,e]
-  have c := Seed.weights_compact State
-  obtain ⟨L,l,d⟩ := compact_comparison (c.prod c) u v (fun x _ => a x) (fun x _ => z x)
+  obtain ⟨L,l,d⟩ := posterior_control (continuous_defect p) e
   refine ⟨L,l,fun {F S T} _ ν x s t => ?_⟩
-  let b := fun v => (t v, s v)
-  have r := ν.p.expect_mono fun w => d (ν.posterior x s (s w),ν.posterior x b (b w))
-    ⟨ν.posterior_simplex x s w,ν.posterior_simplex x b w⟩
-  simp only [g,ProbDist.expect_sub,single_eq,ProbDist.expect_const,
-    ProbDist.expect_const_mul] at r
-  rw [sub_le_iff_le_add,sub_le_iff_le_add] at r
-  exact r.trans_eq (by unfold b f tvDist atMessage; ring)
+  simpa only [single_eq] using d ν x s (fun v => (t v,s v))
 
 theorem total_bound (d : Transfer p τ L)
     (j : ∀ i, single p ν (fresh z i) (fun v => (t v, s v)) ≤ M)
