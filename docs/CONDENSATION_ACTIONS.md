@@ -81,7 +81,7 @@ For $0<u,v<1/2$ the separation is strict exactly when $x<a$.
 
 ## From readouts to actual codes
 
-The same [sharp limiting loss](CONDENSATION_FINITE.md#a-converse-for-growing-alphabets) holds for pairs of efficient codes even when their message alphabets grow or their lengths differ. At $p=1/5$, [two length-250,000 codes](CONDENSATION_FINITE.md) separate three-action and two-action decisions by at least $1/500$. They each predict either bit with accuracy between $70\%$ and $70.5\%$.
+The same [sharp limiting loss](CONDENSATION_FINITE.md#a-converse-for-growing-alphabets) holds for pairs of efficient codes even when their message alphabets grow or their lengths differ. At $p=1/5$, [two length-250,000 codes](CONDENSATION_FINITE.md) separate three-action and two-action decisions by at least $1/500$. They each predict either bit with accuracy between $70\%$ and $70.5\%$. At every sufficiently large length for a given price allowance, [other codes](CONDENSATION_EXACT.md#decisions-and-simulation-error) predict both bits at exactly $70\%$ and realize the exact gains above.
 
 ## Reproducing the checks
 

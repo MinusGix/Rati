@@ -56,9 +56,9 @@ The [sharp action formula](CONDENSATION_ACTIONS.md) applies to **arbitrary suffi
 $$
 \frac{[1-3p]_+^2}{8(2-3p)}+\varepsilon.
 $$
-The constant cannot be reduced. At every sufficiently large common length there are codes within $\varepsilon$ of $r(p)$ whose three-action advantage comes within $\varepsilon$ of that constant. At $p=1/5$ it is $1/70$, attained in the limit using the same flip and a different erasure rate, $1/7$.
+The constant cannot be reduced. At every sufficiently large common length there are codes within $\varepsilon$ of $r(p)$ whose three-action advantage [equals that constant exactly](CONDENSATION_EXACT.md#decisions-and-simulation-error). At $p=1/5$ it is $1/70$, using the same flip and a different erasure rate, $1/7$.
 
-Thus two actions suffice uniformly in the limit exactly for $p\ge1/3$. The [upper bound](../Rati/Condensation/ParityPublicOperational.lean) uses rigidity of efficient auxiliaries to approximate each code by a readout on its own alphabet. It has no explicit cutoff for the price slack. The [lower bound](../Rati/Condensation/ParityPublicFinite.lean) uses the finite construction above. These results do not assert exact equality for an arbitrary finite code.
+Thus two actions suffice uniformly in the limit exactly for $p\ge1/3$. The [upper bound](../Rati/Condensation/ParityPublicOperational.lean) uses rigidity of efficient auxiliaries to approximate each code by a readout on its own alphabet. It has no explicit cutoff for the price slack. The [quantitative lower bound](../Rati/Condensation/ParityPublicFinite.lean) uses the finite construction above. [Exact attainment](../Rati/Condensation/ParityPublicExact.lean) uses a larger price allowance. These results do not assert exact equality for an arbitrary finite code.
 
 ## Why the overhead is small
 

@@ -374,15 +374,23 @@ example (n : Noise) {ε : ℝ} (e : 0 < ε) :
   universal_experiment n e
 
 open Rati.Learning TwoReader.Experiment in
-/-- Choose any randomized rule on the fair bit. At every sufficiently
-large length, a shared message generates its output exactly. The
-output alone can simulate the entire public observation to tolerance ε. -/
+/-- A randomized readout of the fair bit and the entire public
+observation simulate one another exactly. Only the price has slack. -/
 example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
     (G : Channel Bool A ℝ) {ε : ℝ} (e : 0 < ε) :
     ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
-      Code (Masks.square n) read (G.comp (bitChannel n)) k (binaryRate n.p + ε) 0 ε := by
-  have h := (attainable_iff_bit n (G.comp (bitChannel n))).mpr ⟨G,rfl⟩
-  exact (attainable_iff.mp h).exact e
+      Code (Masks.square n) read (G.comp (bitChannel n)) k (binaryRate n.p + ε) 0 0 :=
+  (exact_radius n _).mp (Channel.deficiency_zero.mpr ⟨G,rfl⟩).le _ e
+
+open Rati.Learning TwoReader.Experiment in
+/-- Simultaneous exact views on all tuples of up to r(k) distinct
+positions, for any positive sublinear order r. -/
+example (n : Noise) {A : Type} [Fintype A] (G : Channel Bool A ℝ) {ε : ℝ} (e : 0 < ε)
+    (r : ℕ → ℕ) (a : ∀ᶠ k in atTop, 1 ≤ r k)
+    (b : Tendsto (fun k => (r k : ℝ) / (k : ℝ)) atTop (𝓝 0)) :
+    ∀ᶠ k in atTop, ExactCode (Masks.square n) read (G.comp (bitChannel n)) k (r k)
+      (binaryRate n.p + ε) :=
+  (exact_of_bit n _ ⟨G,rfl⟩).vanishing e r a b
 
 open Rati.Learning TwoReader.Experiment in
 /-- The best simultaneous error for a proposed experiment, even
@@ -393,8 +401,8 @@ example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
     (α : ∀ k, Law (U k)) (β : ∀ k, Law (V k)) :
     (bitChannel n).deficiency K ≤ a ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
       CodeOn (((Masks.square n).iid k).prod_fst ((α k).prod (β k))) (masked (words k read)) K
-        (binaryRate n.p + ε) (a + ε) (a + ε) :=
-  masked_bit n K α β
+        (binaryRate n.p + ε) a a :=
+  exact_masked_radius n K α β
 
 namespace PublicDecisions
 open Public
@@ -494,6 +502,31 @@ example : IsGreatest (premia fifth) (1 / 70) := by
   rw [bonus_eq] at h
   norm_num [fifth] at h
   exact h
+
+/-- Exact accuracy and decision gains, now for two entire messages
+of the same length. The cutoff depends on the price allowance. -/
+example {ε : ℝ} (e : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
+      ∃ (S T : Type) (_ : Fintype S) (_ : Fintype T)
+          (P : Channel (Bool × Bool) (S × Fin k) ℝ)
+          (Q : Channel (Bool × Bool) (T × Fin k) ℝ),
+        Published (Masks.square fifth) read k (binaryRate fifth.p + ε) P ∧
+        Published (Masks.square fifth) read k (binaryRate fifth.p + ε) Q ∧
+        (∀ i, P.bayesValue (prior fifth) (predict i) = 7 / 10 ∧
+          Q.bayesValue (prior fifth) (predict i) = 7 / 10) ∧
+        IsGreatest (values fifth Bool P Q) (1 / 18) ∧
+        IsGreatest (values fifth (Option Bool) P Q) (1 / 15) ∧
+        IsGreatest (P.gains Q (prior fifth).prob) (1 / 15) := by
+  obtain ⟨a,c,_,r,h,t,d⟩ := equal_accuracy
+  filter_upwards [exact_pair fifth a c e] with k w i
+  obtain ⟨S,T,j,m,P,Q,p,q,f,g⟩ := w
+  refine ⟨S,T,j,m,P,Q,p,q,?_,?_⟩
+  · intro l
+    rw [Channel.bayes_of_decisions f,Channel.bayes_of_decisions g]
+    exact r l
+  rw [values_of_decisions fifth Bool f g,values_of_decisions fifth (Option Bool) f g,
+    Channel.gains_of_decisions f g]
+  exact ⟨h,t,d⟩
 
 end PublicDecisions
 
