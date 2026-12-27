@@ -15,7 +15,7 @@ Choose a fixed finite channel $K$ from pairs to labels and any sequence $1\le k(
 
 [`exact_order_iff` and `exact_masks_order_iff`](../Rati/Condensation/ParityOrder.lean) prove this with or without arbitrary independent private masks, whose laws and sizes can change with $n$. The channel is fixed here. The obstruction to a positive fraction is uniform even over varying channels and alphabets.
 
-For $K$ equivalent to the bit there is a [matching finite price bound](CONDENSATION_SINGLE.md). The extra cost per pair has order $(1+\log n)/n$ for $k=1$ and [order $\sqrt{k/n}$](CONDENSATION_ROOT.md) for $2\le k\le n$. For every strict readout of the bit, including silence, [the matching finite bounds](CONDENSATION_OVERLAP.md) give order $(k/n)\log(en/k)$ for the extra price per pair. The [converse](CONDENSATION_HIDDEN.md) also applies to any experiment with different decision sets.
+For $K$ equivalent to the bit there is a [matching finite price bound](CONDENSATION_SINGLE.md). The extra cost per pair has order $(1+\log n)/n$ for $k=1$ and [order $\sqrt{k/n}$](CONDENSATION_ROOT.md) for $2\le k\le n$. For every strict readout of the bit, including silence, [the matching finite bounds](CONDENSATION_OVERLAP.md) give order $(k/n)\log(en/k)$ for the extra price per pair. The [converse](CONDENSATION_HIDDEN.md) also applies to any experiment with different decision sets. For a target the bit cannot simulate the sharper lower bound is linear in $n$ in total, even for $k=1$. See [the full table and the quantitative comparison](CONDENSATION_PRICES.md).
 
 Three useful special cases clarify the quantifiers.
 

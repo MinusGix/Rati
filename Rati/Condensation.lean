@@ -51,6 +51,7 @@ import Rati.Condensation.ParityFinitePrice
 import Rati.Condensation.ParityLength
 import Rati.Condensation.ParityLatentPrice
 import Rati.Condensation.ParityStrictPrice
+import Rati.Condensation.ParityPriceClasses
 import Rati.Condensation.ParityDistortionNumbers
 import Rati.Condensation.ParityDistortionRefinement
 import Rati.Condensation.ParityDistortionRule

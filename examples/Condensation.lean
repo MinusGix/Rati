@@ -506,6 +506,27 @@ example (n : Noise) :
         binaryRate n.p + c * modulus (r / (k : ℝ)) ≤ v :=
   Words.Order.silent_price n
 
+open Rati.Learning TwoReader.Experiment in
+/-- Any finite public experiment. The two Blackwell comparisons select
+the order of the finite surcharge. Neither alphabet size nor zeros in
+the target restrict this statement. -/
+example (n : Noise) {D : Type} [Fintype D] (K : Channel (Bool × Bool) D ℝ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k r : ℕ, 1 ≤ r → r ≤ k →
+      ExactCode (Masks.square n) read K k r (binaryRate n.p + C * priceScale n K k r) ∧
+      ∀ {v : ℝ}, ExactCode (Masks.square n) read K k r v →
+        binaryRate n.p + c * priceScale n K k r ≤ v :=
+  public_price_plain n K
+
+open Rati.Learning TwoReader.Experiment in
+/-- The lower bound is uniform in the target and the tolerated
+forward error. The reverse error can be arbitrary. -/
+example (n : Noise) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {D : Type} [Fintype D] [Nonempty D] (K : Channel (Bool × Bool) D ℝ)
+      {k : ℕ} [NeZero k] {v ε η : ℝ}, Code (Masks.square n) read K k v ε η →
+        (max ((bitChannel n).deficiency K - ε) 0)^2 ≤ C * (v - binaryRate n.p) := by
+  obtain ⟨C,u,a⟩ := Words.Distance.controls n
+  exact ⟨C,u,fun _ => fun {_} [_] {_ _ _} h => a.code n u h⟩
+
 namespace PublicDecisions
 open Public
 

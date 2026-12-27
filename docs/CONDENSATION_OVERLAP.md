@@ -6,7 +6,7 @@ Suppose an observer can pick **any two** positions in a long sequence of indepen
 * Erase that bit with probability $10^{-6}$ independently at each chosen position. The price now grows like $\log n$ above $nR$.
 * Hide both positions completely. The extra price still grows like $\log n$.
 
-The erasure probability in the second example is fixed as $n$ grows. These are statements about order of growth. They give no assurance that erasure helps at a particular length.
+The erasure probability in the second example is fixed as $n$ grows. These are statements about order of growth. They give no assurance that erasure helps at a particular length. [The full table](CONDENSATION_PRICES.md) also covers readouts the bit cannot simulate.
 
 ## The theorem
 
