@@ -20,24 +20,30 @@ open Real Set Rati.Learning
 variable {E F S : Type} [Fintype E] [Fintype F] {μ : Law E} {ν : Law F} {z : F → E}
     {k : ℝ}
 
-theorem expected (ν : Law F) (z : F → E) (s : F → S) (P : S → Law E) :
-    ν.p.expect (fun v => divergence (ν.posterior z s (s v)) (P (s v)).p.prob) =
-      ν.p.expect (fun v => -log ((P (s v)).p (z v))) - ν.given z s := by
+theorem expected_on (ν : Law F) (z : F → E) (s : F → S) (P : S → E → ℝ)
+    (m : ∀ v, ∑ x, P (s v) x = 1) :
+    ν.p.expect (fun v => divergence (ν.posterior z s (s v)) (P (s v))) =
+      ν.p.expect (fun v => -log (P (s v) (z v))) - ν.given z s := by
   obtain ⟨K,i,w,B,j,ξ,e,h,l,d⟩ := ν.decompose s
   have r (f : F → ℝ) : ν.p.expect f = (w.compound ξ).p.expect (f ∘ e) := (h.expect f).symm
-  rw [r,r (fun v => -log ((P (s v)).p (z v))),compound_expect,
+  rw [r,r (fun v => -log (P (s v) (z v))),compound_expect,
     compound_expect,d,← ProbDist.expect_sub]
   refine w.p.expect_congr fun a => ?_
   let f := fun b => z (e ⟨a,b⟩)
   have t (b : B a) := w.posterior_compound ξ ν z s h l ⟨a,b⟩
   have u : ∀ b : B a, divergence (ν.posterior z s (s (e ⟨a,b⟩)))
-      (P (s (e ⟨a,b⟩))).p.prob =
-      (ξ a).p.expect (fun b => -log ((P (s (e ⟨a,b⟩))).p (f b))) - (ξ a).H f := by
+      (P (s (e ⟨a,b⟩))) =
+      (ξ a).p.expect (fun b => -log (P (s (e ⟨a,b⟩)) (f b))) - (ξ a).H f := by
     intro b
-    rw [t,divergence_mass _ _ _ (P _).p.sum_eq_one]
+    rw [t,divergence_mass _ _ _ (m (e ⟨a,b⟩))]
     exact congrArg (· - _) ((ξ a).p.expect_congr fun b' => by rw [(l ⟨a,b⟩ ⟨a,b'⟩).mpr rfl])
   simp only [Function.comp_apply,u,ProbDist.expect_const]
   rfl
+
+theorem expected (ν : Law F) (z : F → E) (s : F → S) (P : S → Law E) :
+    ν.p.expect (fun v => divergence (ν.posterior z s (s v)) (P (s v)).p.prob) =
+      ν.p.expect (fun v => -log ((P (s v)).p (z v))) - ν.given z s :=
+  expected_on ν z s (fun a => (P a).p.prob) (fun _ => (P _).p.sum_eq_one)
 
 theorem concentration_cost (h : ν.Push μ z) (s : F → S) (P : S → Law E)
     (u : 0 < k) (y : ∀ v, k * windowMass (P (s v)) μ (ν.mass s (s v)) ≤ 1) :
