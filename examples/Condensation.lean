@@ -459,6 +459,41 @@ example : ∃ σ τ ρ : Law Bool,
   obtain ⟨ρ,c⟩ := half_exists (d := 4) (by decide)
   exact ⟨σ,τ,ρ,three_radicals (by simpa using a) b c⟩
 
+/-- Any successful literal code works at every sufficiently large length. -/
+example {E X D : Type} [Fintype E] [Fintype D] {μ : Law E} {x : Bool → E → X}
+    {K : Rati.Learning.Channel E D ℝ} {m n r : ℕ}
+    (h : ExactCode μ x K m r 0) (p : 0 < m) (k : 1 ≤ r) (l : (2 * m) ^ 2 ≤ n) :
+    ExactCode μ x K n r 0 :=
+  h.longer p k l
+
+/-- Every rational channel on a shared bit has the same unbounded
+and positive-fraction tests, whatever the bias. -/
+example {D : Type} [Fintype D] (σ : Law Bool) {K : Rati.Learning.Channel Bool D ℝ}
+    (h : RationalRows K) :
+    FreeFraction (ExactCode σ (fun _ => id) K) ↔ FreeOrders (ExactCode σ (fun _ => id) K) :=
+  rational_bit_fraction_iff h σ.push_id (fun _ _ _ a => a) (both_info σ)
+
+/-- All channels on the cube root of half. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Rati.Learning.Channel Bool D ℝ}
+    (h : σ.p true ^ 3 = 1 / 2) :
+    FreeOrders (ExactCode σ (fun _ => id) K) ↔
+      directPrice σ (fun _ => id) K = 0 ∧ RowPowers 2 K :=
+  odd_half_orders_iff σ.push_id (fun _ _ _ a => a) (both_info σ) (by decide) h
+
+/-- The sixth root retains every probability in the square-root ring. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Rati.Learning.Channel Bool D ℝ}
+    (h : σ.p true ^ 6 = 1 / 2) :
+    FreeOrders (ExactCode σ (fun _ => id) K) ↔
+      directPrice σ (fun _ => id) K = 0 ∧
+        ∀ e y, Law.BitPoly.Value (σ.p true ^ 3) (K e y) :=
+  half_rows_iff (a := 1) σ.push_id (fun _ _ _ a => a) (both_info σ) (by decide) h
+
+/-- A different tag can stop at exactly two positions. -/
+example : ∃ σ τ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧ τ.p true = 3 * σ.p true - 2 ∧
+    ∀ᶠ n : ℕ in atTop, ∀ r : ℕ,
+      ExactCode σ (fun _ => id) (withTag σ id τ) n r 0 ↔ r ≤ 2 :=
+  cube_two_exists
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

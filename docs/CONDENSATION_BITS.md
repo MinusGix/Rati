@@ -4,6 +4,8 @@ Both readers know an iid bit word of bias $0<p<1$. A deterministic rule adds a s
 
 [One successful pair](CONDENSATION_COPY.md) gives every fixed inspection order at all sufficiently large lengths. The same test decides whether one can append this label at literally zero cost in the [two-reader problem](CONDENSATION_ZERO.md), including with independent finite private masks.
 
+For **other label laws**, see the [row criteria](CONDENSATION_ROWS.md). They give the complete answer for arbitrary finite labels at all biases with a rational power, and for rational labels at every bias. An extra bit of a different bias can stop at exactly two inspections.
+
 ## The test
 
 A transcendental bias fails. For an algebraic bias take its primitive irreducible polynomial $Q\in\mathbb Z[X]$ of either sign. Keep **integer** coefficients throughout. There are three tests.
