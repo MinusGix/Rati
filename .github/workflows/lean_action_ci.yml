@@ -22,6 +22,8 @@ jobs:
         run: |
           find Rati -name '*.lean' -print0 | xargs -0 lake build
           lake test
+      - name: Check singular learning bridges and examples
+        run: lake build RatiSLT RatiSLTExamples
       # docgen-action deploys on every push. Keep checking the same API
       # documentation when Pages is disabled, without attempting a deploy.
       - name: Build API documentation without publishing
@@ -50,7 +52,7 @@ jobs:
           lake build doc-gen4/coreDocs
           # Resolve Git URLs once per package before thousands of docInfo
           # jobs become ready. Lake shares these jobs within one invocation.
-          mapfile -t sources < <(jq -r '(.name, .packages[].name) | "@\(.):srcUri.github"' ../../lake-manifest.json)
+          mapfile -t sources < <(jq -r '(.name, (.packages[] | select(.type == "git") | .name)) | "@\(.):srcUri.github"' ../../lake-manifest.json)
           lake build "${sources[@]}" Rati:docs
           test -s .lake/build/doc/index.html
       - uses: leanprover-community/docgen-action@v1

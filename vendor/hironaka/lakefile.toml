@@ -9,7 +9,6 @@ license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 defaultTargets = ["Hironaka"]
-enableArtifactCache = true
 
 [leanOptions]
 pp.unicode.fun = true

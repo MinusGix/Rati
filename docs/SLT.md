@@ -1,0 +1,128 @@
+# Singular learning theory in Rati
+
+Suppose a coin always lands heads. A learner models the probability of heads as
+$\exp(-(xy)^2)$. Either parameter can explain the data perfectly by being zero.
+The excess loss is $x^2y^2$, and the area of the nearly perfect fits in
+$[-1,1]^2$ scales as $\sqrt{\varepsilon}\,|\log \varepsilon|$.
+The learning coefficient is $1/2$ and the multiplicity is $2$.
+
+The [product coin](../RatiSLTExamples/ProductCoin.lean) proves this for any positive
+number of factors. The coefficient stays $1/2$ and the multiplicity counts the
+factors. The result holds for every fixed positive batch size. It uses sublevel
+volumes directly. The coin assigns zero probability to tails at a perfect fit,
+so the example makes no claim about the hypotheses of the general free energy theorem.
+
+## Build and test
+
+Run the following commands at the Rati root with [elan](https://github.com/leanprover/elan)
+installed. Lake uses Lean and Mathlib 4.36 for all targets.
+
+```sh
+lake exe cache get
+lake build RatiSLT RatiSLTExamples
+```
+
+| Command | Scope |
+| --- | --- |
+| `lake build` | Rati's default library |
+| `lake test` | Rati's ordinary examples |
+| `lake build RatiSLT.Blackwell` | Blackwell comparison and its dependencies |
+| `lake build RatiSLTExamples.ProductCoin` | Singular coin example |
+| `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
+| `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |
+
+The [local check](../tools/check_slt.sh) builds SLT, the bridges and examples,
+`Rati.Learning` and `Rati.Irrationality.Influence`. It then loads both theories
+together and [checks 14 results](../tools/CheckSLT.lean), including analytic
+monomialization and the free energy formulas. It fails if any of these results
+depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+
+Each run prints its log directory under `.lake/slt-checks/`. Check `build.log`
+for compiler messages and `axioms.log` for the audit. On Linux with cgroup v2,
+`memory.tsv` samples the whole cgroup every four seconds. The total includes
+file cache. The peak and event counters can include earlier runs. Compare
+the first and last `oom_kill` counts to see if the kernel killed a process
+during the check. To reduce parallelism, override the default of three Lean
+threads with `LEAN_NUM_THREADS=2 bash tools/check_slt.sh`.
+
+Working on a single bridge requires only the SLT modules that it imports.
+The default Rati target has no imports from SLT or Hironaka. CI uses stock
+Lean to check the bridges alongside Rati, and builds the full SLT library
+when the vendored sources or workspace configuration change. The full build
+can also be started manually.
+
+## Where to extend the theory
+
+- [Measure](../Rati/Learning/Measure.lean) turns a finite Rati distribution
+  into a Mathlib `PMF`. Integration against `q.toPMF.toMeasure` recovers
+  `q.expect` on a finite discrete space.
+- [Finite](../RatiSLT/Finite.lean) proves that SLT's excess loss is
+  $D_{\mathrm{KL}}(q\Vert p_w)-D_{\mathrm{KL}}(q\Vert p_{w_0})$ when both
+  models cover the support of the data. This also works for misspecified models.
+- [Batching](../RatiSLT/Batching.lean) proves that grouping independent draws
+  into batches of size $T>0$ scales excess loss by $T$ and preserves both
+  sublevel-volume exponents.
+- [Blackwell](../RatiSLT/Blackwell.lean) compares realizable experiments on
+  the same parameter region with the same prior. If $L$ is a garbling of $K$,
+  KL data processing gives $\mathcal L_L(w) \leq \mathcal L_K(w)$.
+  When both exponent pairs exist, $\lambda_L \leq \lambda_K$. At equality
+  the multiplicity can only increase. A reconstruction channel gives equality
+  of the losses and transfers existence of the exponents in either direction.
+  Recovery is needed only on the region under study and at the reference point.
+
+Keep general finite probability and decision theory in `Rati/Learning/`.
+Use `RatiSLT/` for comparisons that need both libraries. Changes to SLT itself
+can be made directly in `vendor/slt/SLT/`. Import the smallest useful module
+so that routine bridge work stays independent of the full resolution proof.
+
+## Upstream sources
+
+Both dependencies are editable Git subtrees. Their upstream Apache 2.0
+licenses, authorship notices and histories are retained.
+
+| Local package | Upstream snapshot |
+| --- | --- |
+| [SLT](../vendor/slt/) | [resolutionorg/slt v4.35.0](https://github.com/resolutionorg/slt/tree/139da97691c25ef5b49ee7736734be4619719bd8) |
+| [Hironaka](../vendor/hironaka/) | [resolutionorg/hironaka v4.35.0](https://github.com/resolutionorg/hironaka/tree/044d89c9455859446fc5e986667319f910e15f4b) |
+
+Rati carries Lean 4.36 compatibility changes to both packages. Hironaka is
+local because the upstream release needs source changes in the analytic
+resolution proofs imported by SLT. Hironaka's library reports deprecation
+and linter warnings without treating them as errors. The upstream challenge
+files are statement templates and are outside the library targets.
+
+For an upgrade, merge the selected upstream revision with
+`git subtree pull --prefix=vendor/slt https://github.com/resolutionorg/slt <tag>`
+and analogously for Hironaka. Reconcile the local path dependency, toolchain
+and Mathlib revision, refresh the package manifests from Hironaka to SLT to
+the root, and run the three SLT targets before committing the port.
+
+## Choosing a compiler
+
+Stock Lean 4.36 is the default and the compiler used by CI. To try
+[slean 1.24.0](https://github.com/vjeux/slean) with elan, use a separate
+worktree for its build artifacts. In that worktree, run
+
+```sh
+SLEAN_CDN=0 elan run vjeux/slean:v4.36.0-slean.1.24.0 lake build Rati.Learning RatiSLTExamples
+```
+
+We timed `lake build Rati.Learning RatiSLTExamples` on a four-vCPU Linux
+machine with 16 GiB of RAM and `LEAN_NUM_THREADS=4`. Both compilers started
+with separate copies of the same cached Mathlib packages, no project outputs,
+and no other build running. This workload compiles 100 project modules,
+including the learning library and seven SLT modules.
+
+| Wall time | Lean 4.36 | slean 1.24.0 |
+| --- | ---: | ---: |
+| First project build | 96.13 s | 144.25 s |
+| Comment in `ProductCoin` | 5.64 s | 5.77 s |
+| Comment in `Finite` | 6.01 s | 4.74 s |
+| New theorem in `Finite` | 12.32 s | 11.01 s |
+| No changes | 2.03 s | 0.12 s |
+
+The first build was timed once per compiler. The other rows are medians
+of three runs per compiler, alternating which ran first. A comment rebuilt
+one module. Adding a public theorem rebuilt five modules. These results
+cover this workload only. They exclude installation, cache downloads and the
+full resolution proof.

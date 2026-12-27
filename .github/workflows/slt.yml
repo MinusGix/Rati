@@ -1,0 +1,37 @@
+name: Full SLT library
+
+on:
+  push:
+    paths:
+      - 'vendor/**'
+      - 'tools/CheckSLT.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/slt.yml'
+  pull_request:
+    paths:
+      - 'vendor/**'
+      - 'tools/CheckSLT.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/slt.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          use-mathlib-cache: 'true'
+          build: 'true'
+          build-args: SLT RatiSLT RatiSLTExamples
+      - name: Audit the combined theory
+        run: lake env lean tools/CheckSLT.lean

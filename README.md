@@ -207,7 +207,11 @@ lake build       # Build the library imported by Rati.lean
 lake test        # Check the Lean examples, including their guards
 ```
 
-Some modules sit outside the [root imports](Rati.lean). To check one, run `lake build Rati.Cartesian.Structure`. To include every research module, use the [CI command](.github/workflows/lean_action_ci.yml).
+[Singular learning theory](docs/SLT.md) has separate targets in the same workspace.
+Run `lake build RatiSLT RatiSLTExamples` for the finite inference results and product coin.
+Run `bash tools/check_slt.sh` for the full theory, resolution proofs and axiom audit.
+
+Some modules sit outside the [root imports](Rati.lean). To check one, run `lake build Rati.Cartesian.Structure`. To include every module under `Rati/`, use the [CI command](.github/workflows/lean_action_ci.yml).
 
 ```sh
 find Rati -name '*.lean' -print0 | xargs -0 lake build

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Build the SLT integration and retain local diagnostics across retries.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-3}
+mkdir -p .lake/slt-checks
+out=$(mktemp -d ".lake/slt-checks/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+echo "Checking SLT with $LEAN_NUM_THREADS Lean threads. Logs are in $out"
+
+# These are counters for the entire Linux cgroup. A full file cache can
+# raise memory.current even when the processes themselves are small.
+cg=/sys/fs/cgroup
+sample_memory() {
+  local peak=NA limit=NA
+  if [[ -r $cg/memory.peak ]]; then read -r peak < "$cg/memory.peak"; fi
+  if [[ -r $cg/memory.max ]]; then read -r limit < "$cg/memory.max"; fi
+  awk -v OFS="\t" -v t="$(date -u +%FT%TZ)" -v peak="$peak" -v limit="$limit" '
+    NR == 1 { total = $1 }
+    { count[$1] = $2 }
+    END { print t, total, peak, limit, count["anon"], count["file"], count["kernel"],
+          count["max"], count["oom"], count["oom_kill"] }
+  ' "$cg/memory.current" "$cg/memory.stat" "$cg/memory.events" >> "$out/memory.tsv"
+}
+if [[ -r $cg/memory.current && -r $cg/memory.stat && -r $cg/memory.events ]]; then
+  printf 'utc\ttotal_bytes\tpeak_bytes\tlimit_bytes\tanon_bytes\tfile_bytes\tkernel_bytes\tmax_events\toom\toom_kill\n' > "$out/memory.tsv"
+  sample_memory
+  (while sleep 4; do sample_memory; done) &
+  sampler=$!
+  trap 'kill "$sampler" 2>/dev/null || true; sample_memory' EXIT
+fi
+
+# Keep replayed upstream warnings in the log without flooding the terminal.
+lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples SLT 2>&1 |
+  tee "$out/build.log" |
+  awk '/ Built |^✖|^error|^Build completed/ {print; fflush()}'
+lake env lean tools/CheckSLT.lean 2>&1 | tee "$out/axioms.log"

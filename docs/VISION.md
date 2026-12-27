@@ -204,11 +204,11 @@ Standard Kolmogorov measure theory assumes an external, complete $\sigma$-algebr
 
 ### 5. Singular Learning Theory (SLT)
 
-**Targets & Formalization Strategy:**
-- Full classical SLT relies on **Hironaka's resolution of singularities**, which is huge (though tackling targeted algebraic/blowup fragments in Lean is increasingly plausible over time).
-- **Near-term / Structural SLT:** Formalize the **volume-scaling / zeta-function** formulation:
-  - Define the RLCT $\lambda$ and multiplicity $m$ from small-loss volume scaling $V(\varepsilon) = \mu(\{w : K(w) < \varepsilon\}) \sim c\,\varepsilon^\lambda |\log \varepsilon|^{m-1}$ (or poles of $\zeta(z) = \int K(w)^z \varphi(w)\,dw$).
-  - Prove free-energy / Bayesian generalization theorems directly from volume scaling, and compute exact RLCTs and phase transitions for concrete toy singular models (e.g., $K(x, y) = x^2 y^2$, rank-1 matrix factorization, simple ReLU/linear networks).
+The [SLT integration](SLT.md) connects finite experiments to the geometry of small-loss parameter sets. The shared workspace includes Resolution's [SLT](../vendor/slt/) and [Hironaka](../vendor/hironaka/) libraries.
+
+- **Proved in Rati.** Excess loss is a difference of KL divergences under support containment. Fixed positive batch sizes preserve both volume exponents. For realizable models, Blackwell garbling can only lower the learning coefficient or, when it stays equal, increase the multiplicity.
+- **Worked model.** The [product coin](../RatiSLTExamples/ProductCoin.lean) has loss $(w_1 \cdots w_d)^2$, learning coefficient $1/2$ and multiplicity $d$ for every positive $d$.
+- **Next questions.** Characterize when a garbling strictly lowers the coefficient. Compute the exponents for matrix factorization models and relate the resulting geometry to decision risk.
 - **Searching for a More Natural Language:**
   - Asymptotics in $n \to \infty$ feel like forcing a structural/geometric phenomenon back into numeric land.
   - Explore non-asymptotic formulations:
