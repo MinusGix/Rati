@@ -54,6 +54,24 @@ private theorem power_exp (e : Even k) (l : k ≤ r) (v : 0 < (r : ℝ)) (x : �
   exact a.trans (exp_le_exp.mpr ((mul_le_mul_of_nonneg_right (Nat.cast_le.mpr l)
     (div_nonneg (abs_nonneg _) v.le)).trans_eq (mul_div_cancel₀ _ v.ne')))
 
+/-- Even moments of a centered sum, at any nonnegative tilt. -/
+theorem product_moment {w : Fin n → E → ℝ}
+    (h : ∀ i, (p i).p.expect (w i) = 0) (b : ∀ i x, |w i x| ≤ 1)
+    (e : Even k) (l : k ≤ r) (v : 0 < (r : ℝ)) (c : 0 ≤ t) :
+    (tensor p).p.expect (fun x => (t / r * linearScore w x)^k) ≤
+      2 * exp (n * (2 * t^2)) := by
+  have u₁ := (tensor p).p.expect_mono (fun x => power_exp e l v (t * linearScore w x))
+  rw [ProbDist.expect_add] at u₁
+  simp only [mul_div_right_comm] at u₁
+  have m := product_exp (p := p) (f := fun i a => -w i a)
+    (by intro i; simp only [ProbDist.expect,mul_neg,Finset.sum_neg_distrib]
+        exact neg_eq_zero.mpr (h i))
+    (fun i x => by rw [abs_neg]; exact b _ _) c
+  have neg (x) : linearScore (fun i a => -w i a) x = -linearScore w x := Finset.sum_neg_distrib _
+  simp only [neg,mul_neg] at m
+  rw [two_mul]
+  exact u₁.trans (add_le_add (product_exp (p := p) (f := w) h b c) m)
+
 theorem even_mean (p : ProbDist E ℝ) (g : E → ℝ) (e : Even k) :
     (p.expect g)^k ≤ p.expect (fun x => g x ^ k) := by
   by_cases l : k = 0
@@ -96,17 +114,6 @@ theorem tilt_moment (z : Agree r P.prob ((ρ.iid n).mass (fun v i => y (v i) i))
       (tensor p).p.expect (fun x => (t / r * linearScore w x)^k) :=
     d.trans (ρ.iid n |>.group_on (fun x i => y (x i) i) Finset.univ
       (fun _ => Finset.mem_univ _) (fun x => g x ^ k))
-  refine (q.trans_eq u').trans ?_
-  have u₁ := (tensor p).p.expect_mono (fun x => power_exp e l v (t * linearScore w x))
-  rw [ProbDist.expect_add] at u₁
-  simp only [mul_div_right_comm] at u₁
-  have m := product_exp (p := p) (f := fun i a => -w i a)
-    (by intro i; simp only [ProbDist.expect,mul_neg,Finset.sum_neg_distrib]
-        exact neg_eq_zero.mpr (h i))
-    (fun i x => by rw [abs_neg]; exact b' _ _) c
-  have neg (x) : linearScore (fun i a => -w i a) x = -linearScore w x := Finset.sum_neg_distrib _
-  simp only [neg,mul_neg] at m
-  rw [two_mul]
-  exact u₁.trans (add_le_add (product_exp (p := p) (f := w) h b' c) m)
+  exact (q.trans_eq u').trans (product_moment (p := p) h b' e l v c)
 
 end Rati.Condensation.Law.Marginal
