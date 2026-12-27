@@ -44,6 +44,14 @@ theorem rename (h : Transcript d s) (e : ∀ w z, t w = t z ↔ s w = s z) : Tra
   | left h f m => exact .left h f fun w z => (e w z).trans (m w z)
   | right h g m => exact .right h g fun w z => (e w z).trans (m w z)
 
+/-- Run the original protocol after each sender applies a local map. -/
+theorem localize {K L : Type} (h : Transcript d s) (u : K → I) (v : L → J) :
+    Transcript d (s ∘ Prod.map u v) := by
+  induction h with
+  | stop e => exact .stop fun w z => e _ _
+  | left _ f e ih => exact .left ih (fun a i => f a (u i)) fun w z => e _ _
+  | right _ g e ih => exact .right ih (fun a j => g a (v j)) fun w z => e _ _
+
 theorem rectangular (h : Transcript d s) : Rectangular s := by
   induction h with
   | stop e => exact fun w z _ => e _ _
