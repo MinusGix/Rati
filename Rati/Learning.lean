@@ -14,6 +14,8 @@ import Rati.Learning.FiniteSample
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
 import Rati.Learning.Deficiency
+import Rati.Learning.ComparisonContinuity
+import Rati.Learning.ResidualTests
 import Rati.Learning.TaggedDeficiency
 import Rati.Learning.DisclosureBand
 import Rati.Learning.TaggedGains
