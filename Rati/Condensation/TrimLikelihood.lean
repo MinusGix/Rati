@@ -37,16 +37,14 @@ structure Trim (μ : Law E) (r : ℕ) (η R : ℝ) (p : Fin n → Law E)
   cap : ∀ x, (tensor p).p x * a x ≤ R * (μ.iid n).p x
   moments : Agree r (fun x => (tensor p).p x * a x) (fun x => (1 - η) * (tensor p).p x)
 
-theorem trim_likelihood [NeZero n] (r : ℕ)
-    (e : η ∈ Ioc (0 : ℝ) (1 / 2)) (c : 0 ≤ C) (l : ∀ i x, 1 ≤ C * (p i).p x)
+theorem likelihood_tail {t : ℝ} (e : 0 ≤ t)
     (m : ∀ i, klDiv (p i).p μ.p = I)
     (b : ∀ i x, |log ((p i).p x / μ.p x) - I| ≤ B) :
-    ∃ a, Trim μ r η (exp (n * (I + deviation B (tilt r n C η)))) p a := by
-  let t := tilt r n C η
+    let R := exp (n * (I + deviation B t))
+    let bad := fun x => if R * (μ.iid n).p x < (tensor p).p x then (1 : ℝ) else 0
+    (tensor p).p.expect bad ≤ exp (-(n * t ^ 2)) := by
+  intro R bad
   let f := fun (i : Fin n) x => log ((p i).p x / μ.p x) - I
-  let R := exp (n * (I + deviation B t))
-  let bad := fun x => if R * (μ.iid n).p x < (tensor p).p x then (1 : ℝ) else 0
-  have d (x) : bad x ∈ Icc 0 1 := by unfold bad; split <;> simp
   have a (i) : (p i).p.expect (f i) = 0 := by
     unfold f
     rw [ProbDist.expect_sub,ProbDist.expect_const,sub_eq_zero]
@@ -62,7 +60,18 @@ theorem trim_likelihood [NeZero n] (r : ℕ)
     simp only [f,Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,
       Fintype.card_fin,nsmul_eq_mul]
     linarith only [k]
-  have k := tail p f a b (sqrt_nonneg _) bad (fun x => (d x).2) u
+  exact tail p f a b e bad (fun x => by unfold bad; split <;> simp) u
+
+theorem trim_likelihood [NeZero n] (r : ℕ)
+    (e : η ∈ Ioc (0 : ℝ) (1 / 2)) (c : 0 ≤ C) (l : ∀ i x, 1 ≤ C * (p i).p x)
+    (m : ∀ i, klDiv (p i).p μ.p = I)
+    (b : ∀ i x, |log ((p i).p x / μ.p x) - I| ≤ B) :
+    ∃ a, Trim μ r η (exp (n * (I + deviation B (tilt r n C η)))) p a := by
+  let t := tilt r n C η
+  let R := exp (n * (I + deviation B t))
+  let bad := fun x => if R * (μ.iid n).p x < (tensor p).p x then (1 : ℝ) else 0
+  have d (x) : bad x ∈ Icc 0 1 := by unfold bad; split <;> simp
+  have k := likelihood_tail (show 0 ≤ t from sqrt_nonneg _) m b
   have z : 0 ≤ degreeCost r n C := zero_le_one.trans (degree_one c)
   obtain ⟨v,h,q⟩ := balanced c l e d
     ((mul_le_mul_of_nonneg_right k z).trans (tilt_tail c e))

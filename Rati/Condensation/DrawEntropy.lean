@@ -22,8 +22,8 @@ theorem cost_bound (d : Draw X) : d.cost ≤ log d.size := d.law.H_card _
 
 theorem cost_nonneg (d : Draw X) : 0 ≤ d.cost := d.law.H_nonneg _
 
-theorem mix_cost (d q : Draw X) {a : ℝ} (h : a ∈ Ioo (0 : ℝ) 1) :
-    (d.mix q h).cost ≤ log 2 + a * d.cost + q.cost := by
+theorem mix_cost_le (d q : Draw X) {a : ℝ} (h : a ∈ Ioo (0 : ℝ) 1) :
+    (d.mix q h).cost ≤ log 2 + (a * d.cost + (1 - a) * q.cost) := by
   let w := TwoReader.toss a h
   let u := fun b : Bool => if b then d else q
   let p := fun b => (u b).law
@@ -34,7 +34,11 @@ theorem mix_cost (d q : Draw X) {a : ℝ} (h : a ∈ Ioo (0 : ℝ) 1) :
   have z : w.p.expect (fun i => (u i).cost) = a * d.cost + (1 - a) * q.cost := by
     simp [w,u,ProbDist.expect,TwoReader.toss]
   rw [z]
-  linarith only [e,mul_nonneg h.1.le q.cost_nonneg]
+  exact add_le_add e le_rfl
+
+theorem mix_cost (d q : Draw X) {a : ℝ} (h : a ∈ Ioo (0 : ℝ) 1) :
+    (d.mix q h).cost ≤ log 2 + a * d.cost + q.cost := by
+  linarith only [d.mix_cost_le q h,mul_nonneg h.1.le q.cost_nonneg]
 
 theorem normalize (p : A → ℝ) {m : ℝ} (h : 0 < m) (l : ∀ x, 0 ≤ p x)
     (a : ∑ x, p x = m) :
