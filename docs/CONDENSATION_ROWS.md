@@ -91,7 +91,7 @@ The rationality requirement here is on the **requested probabilities**. The [fin
 
 ## All labels when a power of the bias is rational
 
-The clearest case is $p^d=1/2$. Write $d=b\,2^a$ with $b$ odd. By [`half_rows_iff`](../Rati/Condensation/RadicalRows.lean), the exact criterion for arbitrarily high free orders is
+The clearest case is $p^d=1/2$. Write $d=b\,2^a$ with $b$ odd. By [`half_rows_iff`](../Rati/Condensation/RadicalRows.lean) and [`half_fraction_iff`](../Rati/Condensation/RadicalRate.lean), the exact criterion for a positive fraction is the same as for arbitrarily high free orders,
 
 $$
 \boxed{\quad \text{direct price}=0,\qquad K(e,y)\in\mathbb Z[p^b]\text{ for every entry}.\quad}
@@ -103,7 +103,7 @@ $$
 
 For the construction, take the AND of $b$ inputs. It has bias $p^b$ and can copy itself because its degree is a power of two. Its polynomial has a unique positive root. Sample all rows using the [positive value criterion](../Rati/Condensation/BitValues.lean), then [repeat them through this intermediate law](../Rati/Condensation/RowSampling.lean).
 
-For **any** $p^d=q\in\mathbb Q$, with $d>0$, [`rational_power_rows_iff`](../Rati/Condensation/RationalPowerRows.lean) first allows the full-letter case. Otherwise it requires direct price zero and integers $a\ge0$, odd $b>0$ and $s>0$ such that $d=b\,2^a s$, $q=2^{-s}$ and the entries lie in $\mathbb Z[p^b]$. This covers representations with redundant exponents.
+For **any** $p^d=q\in\mathbb Q$, with $d>0$, [`rational_power_rows_iff`](../Rati/Condensation/RationalPowerRows.lean) first allows the full-letter case. Otherwise it requires direct price zero and integers $a\ge0$, odd $b>0$ and $s>0$ such that $d=b\,2^a s$, $q=2^{-s}$ and the entries lie in $\mathbb Z[p^b]$. This covers representations with redundant exponents. [`rational_power_fraction_iff`](../Rati/Condensation/RadicalRate.lean) promotes every such success to a fixed positive inspection fraction, even for irrational labels.
 
 ### Why the odd part appears
 
@@ -130,4 +130,4 @@ For the second example in the opening table, $c_1=3$ and $b=3$. Order three woul
 
 ## Verified boundary
 
-The results above are existence and impossibility theorems in Lean. The row tests are conditional on the stated common-part hypotheses. The length extension is unconditional. These proofs do not optimize the first successful length. A positive inspection fraction for copying $1/\sqrt2$ remains undecided here. The endpoint and residue bounds apply at individual finite orders. They are necessary conditions. With unit endpoints the [higher derivative test](CONDENSATION_ORDERS.md) gives a necessary and sufficient condition.
+The results above are existence and impossibility theorems in Lean. The row tests are conditional on the stated common-part hypotheses. The length extension is unconditional. These proofs do not optimize the first successful length. The [short-seed theorem](CONDENSATION_RATE.md) gives a positive inspection fraction for copying $1/\sqrt2$ and bounds every limiting fraction from above. The endpoint and residue bounds apply at individual finite orders. They are necessary conditions. With unit endpoints the [higher derivative test](CONDENSATION_ORDERS.md) gives a necessary and sufficient condition.

@@ -55,7 +55,8 @@ import Rati.Condensation.ThreeDraws
 import Rati.Condensation.RadicalFamily
 import Rati.Condensation.RadicalFair
 import Rati.Condensation.BitRationalRows
-import Rati.Condensation.RationalPowerRows
+import Rati.Condensation.SeedLength
+import Rati.Condensation.SquareLimit
 import Rati.Condensation.RadicalDyadic
 import Rati.Condensation.CubePair
 import Rati.Condensation.BitCutoffs
