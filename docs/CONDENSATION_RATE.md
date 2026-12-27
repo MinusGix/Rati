@@ -2,11 +2,11 @@
 
 Take a shared word of independent bits, each true with probability $p=1/\sqrt2$. Both readers must print the word and append another bit to each position. One deterministic map has to make every inspected tuple look like independent pairs of independent $p$-bits.
 
-**A positive fraction of the positions works.** The earlier [six-input rule](CONDENSATION_COPY.md) gave a concrete pair test and a way to reach each fixed order. The [new construction](../Rati/Condensation/RadicalRate.lean) gives one constant $L$ such that every $n\ge Lr$ works for order $r\ge1$. The best fraction is open. Every limit of achievable fractions is [strictly below $0.220055728876719106$](../Rati/Condensation/SquareLimit.lean).
+**A positive fraction of the positions works.** The earlier [six-input rule](CONDENSATION_COPY.md) gave a concrete pair test and a way to reach each fixed order. The [square-root construction](../Rati/Condensation/RadicalRate.lean) gives one constant $L$ such that every $n\ge Lr$ works for order $r\ge1$. The best fraction is open. Every limit of achievable fractions is [strictly below $0.220055728876719106$](../Rati/Condensation/SquareLimit.lean).
 
 ## The classification
 
-Suppose that **some positive power of the shared bias is rational**. The requested channel can have arbitrary real entries and any finite label alphabet. Under the [common-part hypotheses](CONDENSATION_ROWS.md#a-common-reduction-for-all-finite-channels),
+Take **any shared bit**, including a bias with no rational power. The requested channel can have arbitrary real entries and any finite label alphabet. Under the [common-part hypotheses](CONDENSATION_ROWS.md#a-common-reduction-for-all-finite-channels),
 
 $$
 \text{arbitrarily high free orders}
@@ -14,7 +14,9 @@ $$
 \text{a fixed positive fraction is free}.
 $$
 
-[`rational_power_fraction_iff`](../Rati/Condensation/RadicalRate.lean) turns the [arithmetic test for unbounded orders](CONDENSATION_ROWS.md) into a rate test. The forward implication starts with successes at any positive lengths, possibly very sparse. The conclusion holds at **every** $n\ge Lr$. In both statements the price is literally zero.
+[`bit_fraction_iff`](../Rati/Condensation/BitFraction.lean) turns the [arithmetic test for unbounded orders](CONDENSATION_ORDERS.md) into a rate test. The forward implication starts with successes at any positive lengths, possibly very sparse. The conclusion holds at **every** $n\ge Lr$. In both statements the price is literally zero.
+
+The [general proof](CONDENSATION_CONSENSUS.md) works even if **no** finite word yields a fair bit. In particular, for self-copying the test is simply [one successful pair](../Rati/Condensation/BitFraction.lean). The quartic $1+13X-90X^2+150X^3-75X^4$ has a root in $(0.328,0.329)$ that supports a positive fraction of copies, yet every finite event of rational probability has probability zero or one.
 
 When $p^d=1/2$ and $d=b\,2^a$ with $b$ odd, the test is direct price zero and
 
@@ -32,17 +34,19 @@ The source can be more general for the upper bound. [`radical_sampling`](../Rati
 
 Let $X$ have $m$ independent letters of law $\sigma$. Ask for $n$ output letters $Y=f(X)$ with a prescribed nonconstant law $\kappa$. There are two budgets in [`SeparateTuples`](../Rati/Condensation/SeparateTuples.lean). Inspect **any** $r$ input positions and **any** $r$ output positions, with no requirement that they match. The selected outputs must be independent draws of $\kappa$ and independent of the selected inputs.
 
-For any repeatable tag on a bit with a rational power, [`sharp_seed_length`](../Rati/Condensation/SeedLength.lean) bounds the minimum $m$, uniformly for $2\le r\le n$, by
+For any repeatable nonconstant finite tag on any bit, [`sharp_bit_seed_length`](../Rati/Condensation/BitSeedLength.lean) bounds the minimum $m$, uniformly for $2\le r\le n$, by
 
 $$
 c\,r\log(en/r)\ \le\ m_{\min}(n,r)\ \le\ A\,r\log(en/r).
 $$
 
-The constants depend only on the two laws and logs are natural. The **lower bound** even holds when nobody sees any input letters. It applies to any finite source law. The **upper bound** passes the two separate inspections. [`rational_power_short_iff`](../Rati/Condensation/SeedLength.lean) shows that admitting such short seeds is itself equivalent to unbounded free orders. For $p^d=1/2$, [`half_short_iff`](../Rati/Condensation/SeedLength.lean) simply asks whether every tag probability belongs to $\mathbb Z[p^b]$.
+The constants depend only on the two laws and logs are natural. The **lower bound** even holds when nobody sees any input letters. It applies to any finite source law. The **upper bound** passes the two separate inspections. [`bit_short_iff`](../Rati/Condensation/BitSeedLength.lean) shows that admitting such short seeds is itself equivalent to unbounded free orders. For $p^d=1/2$, [`half_short_iff`](../Rati/Condensation/SeedLength.lean) simply asks whether every tag probability belongs to $\mathbb Z[p^b]$.
 
 The lower bound starts at two because repetition can supply identical one-position marginals. The length $m$ can exceed $n$ in this separate sampling problem. To use the actual shared word as the seed, take $r/n$ small enough that $A(r/n)(1-\log(r/n))\le1$, pad with unused inputs and inspect matching positions. This [single step](../Rati/Condensation/ShortSeeds.lean) yields the positive fraction.
 
 ## Why an irrational probability can be exact
+
+Here is the simpler [proof for biases with a rational power](../Rati/Condensation/RadicalRate.lean). The [general construction](CONDENSATION_CONSENSUS.md#the-role-of-the-other-roots) replaces the square-root step by interpolation at all conjugates.
 
 A fixed finite table of fair bits can only return dyadic probabilities. Instead, use two disjoint pieces of the original word. The first selects a table. The second supplies an isolated uniform index into that table. Some tables are biased a tiny amount above the target and some below. Their means are exact even after fixing the inspected inputs.
 
@@ -115,4 +119,4 @@ In particular a pair requires at least six positions. Along any successful seque
 
 ## Verified boundary
 
-The results linked above are Lean theorems. [Worked examples](../examples/Condensation.lean) use the public import. The constants are independent of $n,r$ but can depend strongly on the fixed laws. Neither an efficient sampler nor the optimal leading constant is supplied. For shared biases outside the classes covered here and in the [row](CONDENSATION_ROWS.md) and [order](CONDENSATION_ORDERS.md) guides, it remains open here whether unbounded free orders always give a fixed positive fraction.
+The results linked above are Lean theorems. [Worked examples](../examples/Condensation.lean) use the public import. The constants are independent of $n,r$ but can depend strongly on the fixed laws. Neither an efficient sampler nor the optimal leading constant is supplied. For a larger finite common alphabet, the [rational classification](CONDENSATION_RATIONAL.md) gives the equivalence for rational laws and channels. The arbitrary finite alphabet question remains open here.

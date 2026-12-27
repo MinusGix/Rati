@@ -45,7 +45,7 @@ Thus **any** repeatable channel beyond a free full letter requires both unit end
 
 ### One or two positions
 
-For the [general test](CONDENSATION_ORDERS.md#two-tests-for-a-general-channel), use higher derivatives at any fixed order or a single condition on conjugates for all orders at once.
+For the [general test](CONDENSATION_ORDERS.md#two-tests-for-a-general-channel), use higher derivatives at any fixed order or a single condition on conjugates for all orders at once. For a common bit, the latter also decides whether a [positive fraction](CONDENSATION_CONSENSUS.md) works. Even the absence of every nontrivial uniform draw is compatible with a positive fraction of copies.
 
 Assume both endpoints are units. Apply the following tests independently to every row entry, in addition to the direct price test. Zero entries are allowed.
 

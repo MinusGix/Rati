@@ -551,6 +551,44 @@ example {D : Type} [Fintype D] [Nontrivial D] (κ : Law D) (σ : Law Bool) :
         c * inspectionSize n r ≤ m :=
   seed_lower κ σ
 
+open Polynomial Law.BitPoly Law.Marginal.Consensus in
+/-- All product tests share one mixture and one radix, even when
+the defining polynomial has several roots in the open unit interval. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {κ : Law D} {Q : ℤ[X]}
+    (h : Bias Q (σ.p true)) (t : ∀ d, RepeatValue Q (σ.p true) (κ.p d)) :
+    ∃ ρ : Interior Q → Law D, ∃ g : ℕ, 0 < g ∧ IsCoprime Q (C (g:ℤ)) ∧
+      ∀ N : ℕ, 1 < N → g ∣ N → ProductGrid σ κ ρ N := by
+  obtain ⟨P⟩ := h.profiles t
+  exact ⟨P.law,P.product_grid⟩
+
+/-- No rationality hypotheses on the channel or on the common bit. -/
+example {E X D : Type} [Fintype E] [Fintype D] {μ : Law E} {σ : Law Bool}
+    {x : Bool → E → X} {j : E → Bool} {K : Channel E D ℝ}
+    (u : μ.Push σ j) (read : ∀ i, Function.FactorsThrough j (x i))
+    (common : info μ x = μ.H j) :
+    FreeFraction (ExactCode μ x K) ↔ FreeOrders (ExactCode μ x K) :=
+  bit_fraction_iff u read common
+
+open Law.Marginal in
+/-- Arbitrarily high matching inspections already give optimal length
+even for two independently chosen sets of inspected positions. -/
+example {D : Type} [Fintype D] [Nontrivial D] {σ : Law Bool} {κ : Law D}
+    (h : FreeOrders (ExactCode σ (fun _ => id) (withTag σ id κ))) :
+    ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∀ {n r : ℕ}, 2 ≤ r → r ≤ n →
+      (∀ {m : ℕ} {f : (Fin m → Bool) → Fin n → D}, Tuples (σ.iid m) f κ id r →
+        c * inspectionSize n r ≤ m) ∧
+      (∃ m : ℕ, (m : ℝ) ≤ A * inspectionSize n r ∧
+        ∃ f : (Fin m → Bool) → Fin n → D, SeparateTuples σ κ r r f) :=
+  sharp_bit_seed_length h
+
+/-- Copying and extracting a nontrivial uniform law are incomparable.
+The cube root of half gives the other direction in `cube_gap`. -/
+example : ∃ σ : Law Bool, FreeFraction (ExactCode σ (fun _ => id) (withTag σ id σ)) ∧
+    (∀ n : ℕ, 1 < n → ¬ σ.DrawsUniform n) ∧
+    ∀ n : ℕ, 0 < n → ∀ q : ℚ, σ.p true ^ n ≠ q := by
+  obtain ⟨σ,_,z,h,_,u⟩ := quartic_gap
+  exact ⟨σ,h,u,fun _ => quartic_no_power z⟩
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords
