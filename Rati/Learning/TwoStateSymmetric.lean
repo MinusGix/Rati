@@ -100,55 +100,74 @@ abbrev erased := (erase u hu).comp (symmetric c hc)
 theorem erased_dominates : (erased hc hu).BlackwellDominates (flipped hc hu) :=
   ⟨fairFill,by rw [erased,← Channel.comp_assoc,fill]⟩
 
-/-- Amount by which a flip can hurt relative to an erasure at
-identical accuracy on a fair bit. -/
-def loss (c u : ℝ) := (1 - 2 * u) * (crossover c u - c)
+/-- Flip probability u and erasure probability 2v after a
+common input crossover c. -/
+def peak (c u v : ℝ) := (1 - 2 * v) * (crossover c u - c)
 
-include hc hu in
-theorem loss_nonneg : 0 ≤ loss c u :=
-  mul_nonneg (by linarith only [hu.2]) (sub_nonneg.mpr (crossover_le hc hu).1)
+variable {v : ℝ} (hv : v ∈ Icc 0 (1 / 2 : ℝ))
 
-theorem fair_tie : gap (flipped hc hu) (erased hc hu) (1 / 2) = 0 := by
-  have g := (crossover_le hc hu).2
-  rw [gap,erased,flipped,cascade,curve_erased,curve_symmetric,curve_symmetric]
-  rw [max_eq_right (by norm_num : (2:ℝ) * (1 / 2) - 1 ≤ 0),
-    max_eq_right (by linarith only [hc.2] : 1 / 2 - (1 - c) ≤ 0),
-    max_eq_left (sub_nonneg.mpr hc.2),
-    max_eq_right (by linarith only [g] : 1 / 2 - (1 - crossover c u) ≤ 0),
-    max_eq_left (sub_nonneg.mpr g)]
-  unfold crossover
+include hc hu hv in
+theorem peak_nonneg : 0 ≤ peak c u v :=
+  mul_nonneg (by linarith only [hv.2]) (sub_nonneg.mpr (crossover_le hc hu).1)
+
+/-- In this interval guessing uses both outputs of the flip. -/
+theorem middle_gap {t : ℝ} (h : t ∈ Icc (crossover c u) (1 - crossover c u)) :
+    gap (flipped hc hu) (erased hc hv) t =
+      crossover c u - c - 2 * v * (min t (1 - t) - c) := by
+  have l := (crossover_le hc hu).1
+  rw [gap,erased,flipped,cascade,curve_erased,curve_symmetric,curve_symmetric,
+    max_eq_right (by linarith only [l,h.2] : t - (1 - c) ≤ 0),
+    max_eq_left (sub_nonneg.mpr (l.trans h.1)),max_eq_right (sub_nonpos.mpr h.2),
+    max_eq_left (sub_nonneg.mpr h.1)]
+  rcases le_total t (1 - t) with a|a
+  · rw [min_eq_left a,max_eq_right (by linarith only [a] : 2 * t - 1 ≤ 0)]
+    ring
+  rw [min_eq_right a,max_eq_left (by linarith only [a] : 0 ≤ 2 * t - 1)]
   ring
 
-theorem left_gap :
-    gap (flipped hc hu) (erased hc hu) (crossover c u) = loss c u := by
-  obtain ⟨l,r⟩ := crossover_le hc hu
-  rw [gap,erased,flipped,cascade,curve_erased,curve_symmetric,curve_symmetric]
-  rw [max_eq_right (by linarith only [r] : 2 * crossover c u - 1 ≤ 0),
-    max_eq_right (by linarith only [r,hc.2] : crossover c u - (1 - c) ≤ 0),
-    max_eq_left (sub_nonneg.mpr l),
-    max_eq_right (by linarith only [r] : crossover c u - (1 - crossover c u) ≤ 0)]
-  simp [loss]
-
-theorem right_gap :
-    gap (flipped hc hu) (erased hc hu) (1 - crossover c u) = loss c u := by
-  obtain ⟨l,r⟩ := crossover_le hc hu
-  rw [gap,erased,flipped,cascade,curve_erased,curve_symmetric,curve_symmetric]
-  rw [max_eq_left (by linarith only [r] : 0 ≤ 2 * (1 - crossover c u) - 1),
-    max_eq_right (by linarith only [l] : 1 - crossover c u - (1 - c) ≤ 0),
-    max_eq_left (by linarith only [r,hc.2] : 0 ≤ 1 - crossover c u - c),
-    sub_self,max_self,
-    max_eq_left (by linarith only [r] : 0 ≤ 1 - crossover c u - crossover c u)]
-  unfold loss crossover
+theorem left_peak :
+    gap (flipped hc hu) (erased hc hv) (crossover c u) = peak c u v := by
+  have m : crossover c u ≤ 1 - crossover c u := by linarith only [(crossover_le hc hu).2]
+  rw [middle_gap hc hu hv ⟨le_rfl,m⟩,min_eq_left m,peak]
   ring
 
-theorem uniform_loss : (flipped hc hu).deficiency (erased hc hu) = loss c u := by
-  have f (y) : gap (flipped hc hu) (erased hc hu) (cut (flipped hc hu) y) = loss c u := by
+theorem right_peak :
+    gap (flipped hc hu) (erased hc hv) (1 - crossover c u) = peak c u v := by
+  have m : crossover c u ≤ 1 - crossover c u := by linarith only [(crossover_le hc hu).2]
+  rw [middle_gap hc hu hv ⟨m,le_rfl⟩,sub_sub_cancel,min_eq_right m,peak]
+  ring
+
+theorem uniform_peak : (flipped hc hu).deficiency (erased hc hv) = peak c u v := by
+  have f (y) : gap (flipped hc hu) (erased hc hv) (cut (flipped hc hu) y) = peak c u v := by
     have eq : flipped hc hu = symmetric _ (crossover_mem hc hu) := cascade hc hu
     cases y
     · rw [show cut (flipped hc hu) false = _ from
-        (congrArg (cut · false) eq).trans (cut_false _),left_gap]
+        (congrArg (cut · false) eq).trans (cut_false _),left_peak]
     rw [show cut (flipped hc hu) true = _ from
-      (congrArg (cut · true) eq).trans (cut_true _),right_gap]
-  simp only [TwoState.exact,f,finMax_const,max_eq_right (loss_nonneg hc hu)]
+      (congrArg (cut · true) eq).trans (cut_true _),right_peak]
+  simp only [TwoState.exact,f,finMax_const,max_eq_right (peak_nonneg hc hu hv)]
+
+/-- Specialize to equal guessing accuracy at the fair prior. -/
+def loss (c u : ℝ) := peak c u u
+
+include hc hu in
+theorem loss_nonneg : 0 ≤ loss c u := peak_nonneg hc hu hu
+
+theorem fair_tie : gap (flipped hc hu) (erased hc hu) (1 / 2) = 0 := by
+  have g := (crossover_le hc hu).2
+  rw [middle_gap hc hu hu ⟨g,by linarith only [g]⟩,
+    min_eq_left (by norm_num : (1:ℝ) / 2 ≤ 1 - 1 / 2),crossover]
+  ring
+
+theorem left_gap :
+    gap (flipped hc hu) (erased hc hu) (crossover c u) = loss c u :=
+  left_peak hc hu hu
+
+theorem right_gap :
+    gap (flipped hc hu) (erased hc hu) (1 - crossover c u) = loss c u :=
+  right_peak hc hu hu
+
+theorem uniform_loss : (flipped hc hu).deficiency (erased hc hu) = loss c u :=
+  uniform_peak hc hu hu
 
 end Rati.Learning.Channel.TwoState

@@ -57,13 +57,18 @@ theorem decline_bound {s : ℝ} (hs : s ∈ Icc 0 (1 / 2 : ℝ)) (x : Bool) (i :
   refine three_bounds (by norm_num) (by norm_num) ⟨hs.1,hs.2.trans (by norm_num)⟩
     ⟨by linarith only [hs.2],by linarith only [hs.1]⟩ ?_ ?_ x i <;> unfold fairWeights <;> ring
 
-theorem decline_gap :
-    (erased hc hu).optimum (decline (crossover c u)) -
-    (flipped hc hu).optimum (decline (crossover c u)) = loss c u := by
+theorem decline_peak {v : ℝ} (hv : v ∈ Icc 0 (1 / 2 : ℝ)) :
+    (erased hc hv).optimum (decline (crossover c u)) -
+    (flipped hc hu).optimum (decline (crossover c u)) = peak c u v := by
   have t := (crossover_le hc hu).2
   rw [decline,three_gap _ _ (by norm_num) (by norm_num) (by linarith only [t]),
-    left_gap,right_gap]
+    left_peak,right_peak]
   ring
+
+theorem decline_gap :
+    (erased hc hu).optimum (decline (crossover c u)) -
+    (flipped hc hu).optimum (decline (crossover c u)) = loss c u :=
+  decline_peak hc hu hu
 
 /-- The fair prior alone witnesses the full uniform deficiency.
 The three-action game attains it. -/
@@ -82,7 +87,7 @@ theorem strict (a : c < 1 / 2) (b : 0 < u) (g : u < 1 / 2) :
   have p : 0 < 1 - 2 * c := by linarith only [a]
   have q : 0 < 1 - 2 * u := by linarith only [g]
   have v : 0 < loss c u := by
-    rw [loss,crossover,add_sub_cancel_left]
+    rw [loss,peak,crossover,add_sub_cancel_left]
     exact mul_pos q (mul_pos p b)
   have d : 1 < 2 * (1 - crossover c u) := by
     unfold crossover
