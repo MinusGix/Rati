@@ -1223,6 +1223,26 @@ example (n : Noise) {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     Dialogue.value n ≤ worst ρ (fun i => Masks.obs i ∘ proj) a :=
   Interactive.records_lower n push dec messages
 
+/-- Equality for arbitrary finite transcripts forces the very same
+partition as an optimal reply, even on the original source. -/
+example (n : Noise) {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (D : Finset Bool) → E → Y D} {d : ℕ}
+    (push : ρ.Push (Masks.law n μ ν) proj) (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (messages : Interactive.Public d proj (a Finset.univ)) :
+    worst ρ (fun i => Masks.obs i ∘ proj) a = Dialogue.value n ↔
+      Interactive.OptimalShared n μ ν proj (a Finset.univ) ∧
+      ∀ i, Function.FactorsThrough (a {i}) (fun w => (a Finset.univ w,Masks.obs i (proj w))) :=
+  Interactive.optimal_records_iff push dec messages
+
+/-- An arbitrary number of turns cannot replace a missing event
+probability if the goal is to attain the free-law optimum. -/
+example (n : Noise) (d : ℕ) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    (∃ z ∈ (Interactive.protocol d).available n μ ν, maxExcess z = Dialogue.value n) ↔
+    2 ≤ d ∧ ∃ q r, Dialogue.Wins n q r ∧
+      ((Weak.HasEvent μ q ∧ Weak.HasEvent ν r) ∨ (Weak.HasEvent ν q ∧ Weak.HasEvent μ r)) :=
+  Interactive.events_iff
+
 open Interactive.ThirdTurn in
 /-- The mask probabilities matter. With both ternary laws fixed,
 exactly three messages attain the arbitrary-depth minimum. -/

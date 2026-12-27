@@ -112,6 +112,14 @@ Assume a transcript costs strictly less. Follow a branch through its messages an
 
 [The induction](../Rati/Condensation/ParityInteractiveTrace.lean) uses only the transcript and its prefixes. In particular it does not need a bound on the number of messages or the size of the alphabets.
 
+### What equality forces
+
+Suppose a finite conversation attains $D$. [One message and one reply reproduce its **entire partition**](../Rati/Condensation/ParityInteractiveOrder.lean) with the original mask laws. The senders can relabel the transcript without changing what any observer can infer. In particular the three-label classification and the prediction switch above exhaust the possibilities, up to order, bit orientation and names of labels.
+
+To see where rigidity enters, follow the same branch allowing ties. As long as both widths are strictly below $r$, their sum stays strictly below $q+r$. At the end this would leave too much dependence. At the first step reaching $r$, the speaker must have had **no previous exit** and the other speaker must already have reached $q$. The same conclusion holds if there is no majority label. These two messages already spend both singleton budgets. By [rectangularity](../Rati/Condensation/TwoReaderRectangle.lean), every proper refinement would raise at least one of them. This [rules out any further distinctions](../Rati/Condensation/ParityInteractiveTight.lean).
+
+[On an extension](../Rati/Condensation/ParityInteractiveRecords.lean) the private record for each reader must be determined by its own report and the shared record. Together with decodability and the winning partition this is sufficient. For prescribed laws and any limit $d$, [attaining $D$](../Rati/Condensation/ParityInteractiveEvents.lean) is equivalent to $d\ge2$ and the presence of the two winning event probabilities in either order. The certain event is always available for a full reply.
+
 ## A fixed law that needs exactly three messages
 
 Keep $p=1/8$ and give each sender an independent copy of the **same** mask with probabilities
