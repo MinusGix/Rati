@@ -17,6 +17,7 @@ import Rati.Learning.Deficiency
 import Rati.Learning.ComparisonContinuity
 import Rati.Learning.ResidualTests
 import Rati.Learning.UniversalTests
+import Rati.Learning.SimulationKL
 import Rati.Learning.TwoStateSeparation
 import Rati.Learning.TwoStateCrossover
 import Rati.Learning.TwoStateRisk
