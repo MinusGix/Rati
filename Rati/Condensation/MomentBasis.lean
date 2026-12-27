@@ -19,7 +19,7 @@ namespace BitMoments
 
 variable {n m r s : ℕ} {σ : Law Bool} {E : Type} [Fintype E] {μ : Law E}
 
-private theorem expand {P : ((Fin n → Bool) → ℝ) → Prop}
+theorem expand {P : ((Fin n → Bool) → ℝ) → Prop}
     (base : ∀ a : Finset (Fin n), a.card ≤ s → ∀ c : ℝ, P (fun w => c * allOn a w))
     (add : ∀ f g, P f → P g → P (fun x => f x + g x))
     {A a : Finset (Fin n)} (h : Disjoint A a) (l : A.card + a.card ≤ s)

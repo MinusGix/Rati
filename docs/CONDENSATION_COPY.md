@@ -4,11 +4,12 @@ Both readers know the same word $X_1,\ldots,X_n$ of iid letters of law $\mu$. At
 
 For **any finite law with real probabilities**, a single successful pair test at any positive word length gives arbitrarily high inspection orders. Each fixed order works at every sufficiently large length. The same deterministic map must pass every test at the chosen length and order. At a new length or order we may use a different map.
 
-For shared bits the [complete polynomial test](CONDENSATION_BITS.md) classifies all biases $p$. Here are three useful cases.
+For a shared bit, [one pair already gives a positive fraction](../Rati/Condensation/BitFraction.lean). The [complete polynomial test](CONDENSATION_BITS.md) classifies all biases $p$.
 
 * Every bias works for single positions as soon as $n\ge 2$. Shift the word one place.
 * No rational bias other than $1/2$ works for pairs. No transcendental bias works either.
 * $p=1/\sqrt{2}$ works. A rule on six inputs gives a pair on 49 positions. It also gives every order $2^d$ for $n\ge 4(6^d+1)^2$. A [different construction](CONDENSATION_RATE.md) gives every order $k$ from $n\ge Lk$ for an absolute constant $L$. For a fair bit one can take $L=6$.
+* A [quartic bias](CONDENSATION_CONSENSUS.md) between $0.328$ and $0.329$ works through a positive fraction even though no finite word supplies any nontrivial uniform draw.
 
 See the [examples](../examples/Condensation.lean) in `CondensationExamples.Words`, [SquareCopy](../Rati/Condensation/SquareCopy.lean) and the [rational obstruction and fair construction](CONDENSATION_ZERO.md). All these free tests include simulation of the whole public message about the inspected states. [Independent finite private masks](../Rati/Condensation/ZeroRefinement.lean) leave the literal zero test unchanged.
 

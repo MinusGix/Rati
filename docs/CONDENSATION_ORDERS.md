@@ -56,8 +56,10 @@ $$
 \text{one position works and all entries belong to }L_p.
 $$
 
+For **every** bias, [`bit_fraction_iff` and `bit_fraction_field_iff`](../Rati/Condensation/BitFraction.lean) give exactly the same tests for a **fixed positive fraction**. The [proof](CONDENSATION_CONSENSUS.md) also gives optimal seed length up to constant factors.
+
 * $L_p=\mathbb Q(p)$ [exactly when](../Rati/Condensation/BitFieldTest.lean) $Q$ and $Q'$ are coprime in $\mathbb Z[X]$. This recovers the self-copy test.
-* If the degree is prime and the coprimality test fails, $L_p=\mathbb Q$. Thus **even for arbitrary real targets**, unbounded orders imply a positive fraction. [`prime_orders_iff` and `prime_fraction_iff`](../Rati/Condensation/BitFieldRows.lean) reduce this case to the [denominator test](CONDENSATION_ROWS.md#rational-labels-at-any-bias).
+* If the degree is prime and the coprimality test fails, $L_p=\mathbb Q$. [`prime_orders_iff` and `prime_fraction_iff`](../Rati/Condensation/BitFieldRows.lean) reduce this case to the [denominator test](CONDENSATION_ROWS.md#rational-labels-at-any-bias).
 * With composite degree there may be a genuine intermediate field. At $p=2^{-1/6}$ the surviving entries are exactly the probabilities in $\mathbb Z[1/\sqrt2]$. An AND of three inputs exposes the repeatable bias $p^3$.
 * Whenever the endpoints pass and coprimality fails, binary tags have [arbitrarily large finite cutoffs](../Rati/Condensation/BitCutoffs.lean) on that source. This last result allows gaps between cutoffs. The radical formula above proves that there are no gaps in its own family.
 
@@ -104,4 +106,4 @@ Finally, a multiplier can vanish at a conjugate $t$ and still be one at $p$ exac
 
 The [Lean examples](../examples/Condensation.lean) in `CondensationExamples.Words` check the cutoff formula, finite test and field criterion through the public import. The results are exact existence and impossibility theorems. The polynomial and field tests here are mathematical equivalences. They do not provide an executable number-field solver or an efficient block construction.
 
-The proof that the finite-order derivative test suffices assumes unit endpoints. If an endpoint fails, the [endpoint bound](CONDENSATION_ROWS.md#the-endpoint-bound) limits the possible orders, and there may still be a finite sampling question. For all fixed orders together the classification covers every common bit. If a positive power of the bias is rational, [unbounded orders imply a positive fraction](CONDENSATION_RATE.md) for every finite channel. This includes copying $1/\sqrt2$. The general growth question remains open here.
+The proof that the finite-order derivative test suffices assumes unit endpoints. If an endpoint fails, the [endpoint bound](CONDENSATION_ROWS.md#the-endpoint-bound) limits the possible orders, and there may still be a finite sampling question. For all fixed orders together the classification covers every common bit. The remaining rate question for a shared bit is how large a fraction works. For instance, [the square-root bound](CONDENSATION_RATE.md#the-all-true-input) is only an upper bound.
