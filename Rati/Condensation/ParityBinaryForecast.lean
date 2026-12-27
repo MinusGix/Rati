@@ -46,42 +46,37 @@ variable (high : crossing.p ≤ n.p) (push : ρ.Push (law n μ μ) proj)
     (same : ∀ w z, s w = s z ↔ announce i m (turn b (proj w)) = announce i m (turn b (proj z)))
 include push face same high
 
+/-- Every error budget for a common prediction, including the
+price of choosing a side on a disagreement label. -/
+theorem frontier : ρ.ErrorFrontier (fun j => parity j ∘ proj) s
+    (fun j => forecast n m (j ^^ b)) (conflict n m) := by
+  have k := (frontier_raw face high m).pull (push.comp (turn_push n μ b))
+  have a := (k.same (t := s) (fun w z => (same w z).symm)).reindex b
+  have e : (fun j => parity (j ^^ b) ∘ (turn b ∘ proj)) =
+      fun j => parity j ∘ proj := by
+    funext j w
+    cases b <;> cases j <;> rfl
+  rw [e] at a
+  exact a
+
 theorem errors :
-    ρ.BayesErrors (fun j => parity j ∘ proj) s (fun j => forecast n m (j ^^ b)) := by
-  have k := (bayes face high m).pull (push.comp (turn_push n μ b))
-  have e := k.same (t := s) (fun w z => (same w z).symm)
-  intro j
-  cases b <;> cases j
-  · exact e false
-  · exact e true
-  · exact e true
-  exact e false
+    ρ.BayesErrors (fun j => parity j ∘ proj) s (fun j => forecast n m (j ^^ b)) :=
+  (frontier high push face same).errors
 
 theorem common : CommonRule ρ proj s (baseError n.p (bias n)) := by
-  let f := announce i m ∘ (turn b ∘ proj)
-  let x := fun j => parity j ∘ proj
-  have a : Function.FactorsThrough f s := fun w z => (same w z).mp
-  have c : Function.FactorsThrough s f := fun w z => (same w z).mpr
-  have h (j : Bool) (d : Bool × Bool → Bool) :
-      ρ.error (x j) f d = (law n μ μ).error (parity (j ^^ b)) (announce i m) d := by
-    rw [← (push.comp (turn_push n μ b)).error]
-    cases b <;> cases j <;> rfl
+  have k := frontier high push face same
+  obtain ⟨d,u⟩ := k.attain b
   constructor
-  · obtain ⟨d,u⟩ := Law.change_decoder (μ := ρ) (x := x) a (guess i.1 .priority false)
-    exact ⟨d,fun j => (u j).trans ((h _ _).trans (common_error face m _))⟩
-  intro d
-  obtain ⟨g,w⟩ := Law.change_decoder (μ := ρ) (x := x) c d
-  change _ ≤ ρ.error (x false) s d + ρ.error (x true) s d
-  rw [← w,← w,h,h]
-  cases b
-  · exact one_rule face high m g
-  rw [add_comm]
-  exact one_rule face high m g
+  · refine ⟨d,fun j => (u j).trans ?_⟩
+    cases b <;> cases m <;> cases j <;> simp [Law.favor,forecast,conflict]
+  intro f
+  apply le_trans _ (k.sum.2 ⟨f,rfl⟩)
+  cases b <;> cases m <;> simp [forecast,conflict] <;> linarith
 
 /-- Only the disagreement split precludes a simultaneous Bayes rule. -/
 theorem simultaneous_iff :
     ρ.Predicts (fun j => parity j ∘ proj) s (fun j => forecast n m (j ^^ b)) ↔ m ≠ .opposite := by
-  rw [(common high push face same).predicts_iff (errors high push face same)]
-  cases m <;> cases b <;> simp [Bool.forall_bool,forecast,(bonus_pos n).ne']
+  rw [(frontier high push face same).predicts_iff]
+  simp [conflict,(bonus_pos n).ne']
 
 end Rati.Condensation.NoisyParity.Masks.Binary

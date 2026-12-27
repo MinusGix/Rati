@@ -2,7 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParityPrediction
+import Rati.Condensation.ParityRiskPair
 
 /-!
 # Prediction costs of ordered announcements
@@ -20,34 +20,6 @@ open Real Set Priority Weak Rati.Learning
 variable {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
     {u : Bool × U → Bool} {v : Bool × V → Bool} {n : Noise} {q r : ℝ}
 
-private def mix (p : ℝ) (g : Bool → ℝ) := p * g true + (1 - p) * g false
-
-private theorem binary (α : Law U) (f : U → Bool) (g : Bool → ℝ) :
-    ∑ i, α.p i * g (f i) = mix (α.mass f true) g := by
-  have e : α.mass f false = 1 - α.mass f true := by
-    rw [eq_sub_iff_add_eq,← α.p.sum_eq_one,Law.mass,Law.mass,← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun i _ => by cases f i <;> simp
-  rw [← α.group_on f Finset.univ (fun _ => Finset.mem_univ _) g,Fintype.sum_bool,mix,e]
-
-private theorem paired (n : Noise) (μ : Law U) (ν : Law V)
-    (u : Bool × U → Bool) (v : Bool × V → Bool)
-    (g : Bool → Bool → Bool → Bool → ℝ) :
-    (law n μ ν).p.expect (fun w => g w.1.1 w.2.1 (u w.1) (v w.2)) =
-      ∑ b, ∑ c, cell n b c * mix (Local.onBit μ u b) (fun a =>
-        mix (Local.onBit ν v c) (fun t => g b c a t)) := by
-  rw [ProbDist.expect,Fintype.sum_prod_type]
-  simp_rw [law_apply,Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
-  intro b _
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro c _
-  unfold Local.onBit
-  rw [← binary,Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [← binary,mul_assoc,Finset.mul_sum]
-
 /-- Reduction in error due to the first and second announcements
 respectively, compared to always predicting the opposite bit. -/
 def firstGain (p q : ℝ) (i : Bool) := (if i then 1 - 2*p else 1) * q / 2
@@ -61,8 +33,6 @@ def rate (p q r : ℝ) (i : Bool) := 1/2 - firstGain p q i - secondGain p q r i
 def Marks (μ : Law U) (u : Bool × U → Bool) (b : Bool) (q : ℝ) :=
   ∀ j, Local.onBit μ u j = if j = b then q else 0
 
-def vote (b a : Bool) : ℝ := if a = b then 1 else 0
-
 theorem vote_le (b a c : Bool) : vote b a - vote b c ≤ 1 := by
   unfold vote
   split_ifs <;> norm_num
@@ -72,21 +42,10 @@ theorem rule (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
     (law n μ ν).error (parity i) (Local.flags u v) d =
       1/2 - firstGain n.p q i * (vote b (d (true,false)) - vote b (d (false,false))) -
       secondGain n.p q r i * (vote b (d (false,true)) - vote b (d (false,false))) := by
-  let g (x y a t : Bool) : ℝ :=
-    if (if i then y else x) = b then 1 - vote b (d (a,(!a && t)))
-    else vote b (d (a,(!a && t)))
-  have e : (law n μ ν).error (parity i) (Local.flags u v) d =
-      (law n μ ν).p.expect (fun w => g w.1.1 w.2.1 (u w.1) (v w.2)) := by
-    apply ProbDist.expect_congr
-    intro w
-    have a (x y : Bool) : @ite ℝ (x = y) (Classical.propDecidable _) 0 1 =
-        (if x = b then 1 - vote b y else vote b y) := by
-      cases x <;> cases y <;> cases b <;> simp [vote]
-    exact a (parity i w) (d (Local.flags u v w))
-  rw [e,paired]
+  refine (error_eq n μ ν u v b i (fun a t => d (a,(!a && t)))).trans ?_
   simp only [l _,h _]
   cases b <;> cases i <;>
-    simp [cell,mix,g,firstGain,secondGain] <;> ring
+    simp [cell,mix,firstGain,secondGain] <;> ring
 
 /-- Predict the marked bit on either announcement and its opposite
 on silence. Both readers can use this same rule. -/
