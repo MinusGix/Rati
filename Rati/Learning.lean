@@ -16,6 +16,11 @@ import Rati.Learning.Minimax
 import Rati.Learning.Deficiency
 import Rati.Learning.ComparisonContinuity
 import Rati.Learning.ResidualTests
+import Rati.Learning.UniversalTests
+import Rati.Learning.TwoStateSeparation
+import Rati.Learning.TwoStateCrossover
+import Rati.Learning.IntermediateBit
+import Rati.Learning.IntermediateExtremes
 import Rati.Learning.TaggedDeficiency
 import Rati.Learning.DisclosureBand
 import Rati.Learning.TaggedGains

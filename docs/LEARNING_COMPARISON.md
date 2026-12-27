@@ -38,7 +38,21 @@ Subtract row minima and divide the row ranges by their total to get a prior. Thu
 
 The [convex certificate](../Rati/Learning/SimulationHull.lean) starts with each deterministic conversion of $K$. In each state it allows moving $\varepsilon$ units of mass between two actions. Intermediate tables can be signed. The best such move adds exactly $\varepsilon R(v)$. If every test scores $L$ below some such table, [finite separation](../Rati/Math/FiniteSeparation.lean) puts $L$ in their convex hull. Mixing the deterministic conversions gives one stochastic simulator. This proof uses ordinary real finite-dimensional convexity.
 
-## When a fixed list of bets suffices
+## Fixing the tests before seeing the rival
+
+**Every finite reference $K$ admits a fixed finite list of decision problems.** For every finite rival $L$, the largest of their value differences equals $\delta(K,L)$ exactly. One can choose all the priors, actions and unit rewards before knowing even the size of the rival alphabet. [`finite_tests`](../Rati/Learning/UniversalTests.lean) is an existence result with a large bound.
+
+Here is the argument for $n$ states and $m$ reference outputs. Start from a worst task, multiply each reward by its prior weight and cap the score at each reference output by its current optimum $b_y$. Each action is now a column $v$ obeying $r=2n+m$ inequalities
+$$
+0\le v_x\le\pi_x,\qquad \sum_x K(y\mid x)v_x\le b_y.
+$$
+
+1. [Replace the actions](../Rati/Learning/MenuActions.lean) by one feasible column for each possible pattern of tight inequalities, padding unused patterns by duplicates. This preserves the reference optimum and can only improve the payoff of every rival. There are at most $2^r$ actions.
+2. Now let [the prior, caps and all columns vary together](../Rati/Learning/MenuTables.lean). For a fixed rival rule the margin over $\sum_y b_y$ is affine. The same argument gives at most $2^{2m+2+r2^r}$ tasks for all rivals and rules at once. The optimal rival rule is among the rules considered.
+
+Both steps use the same [polytope lemma](../Rati/Math/ActiveConstraints.lean). If a linear objective is maximized at a point, any feasible point satisfying all the same tight constraints is also optimal. Otherwise moving a little beyond the maximizer, away from that point, would increase the objective. The next two cases give much smaller lists.
+
+### Independent columns
 
 Suppose the $m$ columns of $K$ are linearly independent as vectors on the $n$ states. This is [statistical completeness](../Rati/Learning/Complete.lean). Knowing the expectation of a function of the signal in every state determines that function.
 
@@ -50,6 +64,50 @@ Choose the following bets **before** seeing the rival table $L$ or its alphabet.
 Thus **$n$ fixed yes-or-no bets suffice** for exact simulation of any finite rival. Each has optimum zero under $K$. If the optimal values under $L$ are at most $\varepsilon\ge0$, then $\delta(K,L)\le2\varepsilon$ with the specified stakes. [Repairing signed rows](../Rati/Learning/Reconstruction.lean) by normalizing their positive parts costs at most $\varepsilon$, and the residuals cost at most another $\varepsilon$. The bets can have large stakes. The bound uses those stakes, before any normalization to unit rewards.
 
 [`state_tests` and `state_tests_iff`](../Rati/Learning/ResidualTests.lean) prove the count. [`binary_tests`](../Rati/Learning/BinaryTests.lean) gives a version with one residual test for each state and no choice of coordinates. The [fair bit for long parity messages](CONDENSATION_DECISIONS.md#one-simulator-for-every-decision) has two independent columns over four states, so four bets suffice there.
+
+## Two states and any number of observations
+
+Write $t$ for the prior on state zero and $G(t)$ for the improvement in optimal **guessing accuracy** from switching from $K$ to $L$. It is the difference of two piecewise linear curves
+$$
+G(t)=C_L(t)-C_K(t),\qquad
+C_K(t)=\sum_y [tK(y\mid 0)-(1-t)K(y\mid 1)]_+.
+$$
+The common term $1-t$ cancels. This is the same information as in a binary testing risk curve. For the relation with optimal ROC curves see [Reid and Williamson, Section 6.3](https://arxiv.org/pdf/0901.0356#page=40).
+
+For each output $y$ choose the prior $t_y$ that makes the states tie at that output
+$$
+t_y=\frac{K(y\mid1)}{K(y\mid0)+K(y\mid1)}.
+$$
+Use zero for a null column. A **single** simulator can meet the two [row errors](../Rati/Learning/RowErrors.lean) $d,e\ge0$ exactly when
+$$
+G(t_y)\le t_y d+(1-t_y)e\quad\text{for all }y.
+$$
+Thus $\delta(K,L)=\max\{0,\max_y G(t_y)\}$. Only $m$ ordinary guesses are needed. The [proof](../Rati/Learning/TwoStateComparison.lean) uses two facts. [Every two-state decision](../Rati/Learning/TwoStateHull.lean) can be decomposed into scaled binary bets and a common baseline. Between consecutive reference knots $C_K$ is affine and $C_L$ is convex, so the endpoint bounds suffice.
+
+**What changes when the prior is fixed?** Add $(0,0)$ and $(1,0)$ to the points $(t_y,G(t_y))$. At the specified prior $t$, the largest possible decision gain is the height of their [upper concave envelope](../Rati/Learning/TwoStatePrior.lean). Draw the highest chord through that vertical line. Its two endpoints ask for two guesses at different odds. In likelihood order the optimal decisions switch at those two thresholds, so there are only **three** relevant actions. [`sharp_three`](../Rati/Learning/TwoStateThreeActions.lean) works for any nonempty compact convex family of priors. One simulator must serve the entire family.
+
+With only two actions and $0<t<1$, the best gain instead equals the largest of zero and
+$$
+G(s)\min\left\{\frac{t}{s},\frac{1-t}{1-s}\right\},\qquad s\in\{t\}\cup\{t_y\}.
+$$
+Null denominators impose no constraint. This follows by [subtracting a common baseline](../Rati/Learning/TwoStateBinary.lean) and [checking the knots and $t$](../Rati/Learning/TwoStateBinaryTests.lean). At a point mass all gains vanish.
+
+For example, observe a fair bit with a flip probability $1/4$, or with erasure probability $1/2$. Both give $75\%$ accuracy. The [erasure can simulate the flip](../Rati/Learning/TwoStateSymmetric.lean) by filling the blanks with fair guesses. In the other direction the best two-action advantage is $1/12$. Add an option to decline for $3/4$ credit. The flip still earns $3/4$, while the erasure now earns $7/8$, achieving the [full advantage](../Rati/Learning/TwoStateSeparation.lean) of $1/8$.
+
+## Many states seen through one bit
+
+Suppose the two observations are $K\circ C$ and $L\circ C$ where $C$ produces one bit from a possibly large state. With an unrestricted prior [just two original states suffice](../Rati/Learning/IntermediateExtremes.lean). Choose the states with the smallest and largest chances of bit one. Every other pair of rows is the same mixture of these two pairs. If the two extremal chances are $c$ and $1-c$ with $c\le1/2$, then [the exact answer](../Rati/Learning/TwoStateCrossover.lean) is
+$$
+\delta(K\circ C,L\circ C)=(1-2c)\,\delta(K,L).
+$$
+
+For a restricted prior, form a new family of nonnegative weights on the bit. For each permitted original prior $\pi$, take all $z_x\in[-\pi_x,\pi_x]$ giving
+$$
+a=\sum_x C(0\mid x)z_x\ge0,\qquad b=-\sum_x C(1\mid x)z_x\ge0.
+$$
+Use $(a,b)$ as **unnormalized** weights. The [whole set of value differences](../Rati/Learning/IntermediateBit.lean) is unchanged, even for a prescribed number of actions. In particular three actions suffice under any fixed original prior.
+
+To see why, take two actions with weighted payoff difference $z$. Their projected rewards differ by $(a,-b)$. Every point of the [rectangle between the two reward pairs](../Rati/Learning/RewardRectangle.lean) is achievable, by interpolating with zero and full reward. This [lifts any table](../Rati/Learning/RewardWidths.lean) with row budgets $a,b$, up to irrelevant row constants. Conversely choose a best action for each projected state. [Raise low rewards](../Rati/Learning/RewardTrim.lean) to the floor set by the other state's best action. Every changed action is still dominated by one of these two. Subtracting the floors leaves exactly the two permitted row ranges.
 
 ## One binary question
 
