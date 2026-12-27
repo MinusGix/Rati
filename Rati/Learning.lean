@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import Rati.Learning.Channel
 import Rati.Learning.Decisions
+import Rati.Learning.DecisionInvariance
 import Rati.Learning.Cancellation
 import Rati.Learning.Disclosure
 import Rati.Learning.DisclosureOrder

@@ -60,7 +60,8 @@ theorem append_payoff (a : (S × T) × Fin (k + l) → A) :
 
 variable [Fintype A] [Nonempty A]
 
-private theorem attains {Y : Type} [Fintype Y] (M : Channel E Y ℝ) (v : E → A → ℝ) :
+theorem _root_.Rati.Learning.Channel.optimum_attained {Y : Type} [Fintype Y]
+    (M : Channel E Y ℝ) (v : E → A → ℝ) :
     ∃ d, M.optimum v = M.payoff v d := by
   classical
   exact finMax_exists _
@@ -71,7 +72,7 @@ theorem append_optimum :
     (k + l : ℕ) * ((h.append_words g).withIndex (Prod.map s t)).optimum u =
       k * (h.withIndex s).optimum u + l * (g.withIndex t).optimum u := by
   apply le_antisymm
-  · obtain ⟨a,b⟩ := attains ((h.append_words g).withIndex (Prod.map s t)) u
+  · obtain ⟨a,b⟩ := Channel.optimum_attained ((h.append_words g).withIndex (Prod.map s t)) u
     rw [b,h.append_payoff g]
     conv_rhs => lhs; rw [← ρ.p.expect_const ((k:ℝ) * _)]
     conv_rhs => rhs; rw [← ν.p.expect_const ((l:ℝ) * _)]
@@ -80,8 +81,8 @@ theorem append_optimum :
         ((h.withIndex s).payoff_le_optimum u _) (Nat.cast_nonneg k))
       (ν.p.expect_mono fun _ => mul_le_mul_of_nonneg_left
         ((g.withIndex t).payoff_le_optimum u _) (Nat.cast_nonneg l))
-  obtain ⟨a,e⟩ := attains (h.withIndex s) u
-  obtain ⟨b,f⟩ := attains (g.withIndex t) u
+  obtain ⟨a,e⟩ := Channel.optimum_attained (h.withIndex s) u
+  obtain ⟨b,f⟩ := Channel.optimum_attained (g.withIndex t) u
   let d := fun w : (S × T) × Fin (k + l) =>
     Sum.elim (fun i => a (w.1.1,i)) (fun j => b (w.1.2,j)) (finSumFinEquiv.symm w.2)
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (((h.append_words g).withIndex
