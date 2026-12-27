@@ -160,6 +160,34 @@ At 14% noise the [shortest useful schedules](../Rati/Condensation/ParityInteract
 
 The hardest case is $p_H$ itself. Across all $p>p_B$, [41 rounds suffice](../Rati/Condensation/ParityInteractiveCopiesFixedSchedule.lean) even if the prior range is unknown at scheduling time. Use `both` once and the strongest available disagreement mark 40 times. No shorter schedule works uniformly. If the evaluation always ranges over all priors, the sharp uniform length [drops to 22](../Rati/Condensation/ParityInteractiveCopiesPeakSchedule.lean). The source noise, hence the optimal coin and the available replies, is known in both versions.
 
+## What if the competitor can change the opening?
+
+At 15% noise, with no prior information, `stop` is worse than `rare` if the rival must keep the opening. Allow the rival to choose either marked bit and either speaker. Now **all ten price-optimal transcript partitions have exactly the same worst loss**, about $0.109794$. Some of them are still strictly more informative than others.
+
+This holds for **every noise strictly above $p_C$**. The [theorem](../Rati/Condensation/ParityInteractiveCopiesGlobalConversations.lean) covers all deterministic optimum conversations, arbitrary transcript alphabets and arbitrary finite turn counts. The rival may choose the best price-optimal conversation for the particular prior and task. The [worst rival](../Rati/Condensation/ParityInteractiveCopiesGlobalRival.lean) always keeps the same speaker order, marks the opposite bit and sends the strongest affordable disagreement flag.
+
+Put $t=1-q$ and $s=1-t^2$. Every deterministic choice has the following worst loss with an unknown prior.
+
+| Noise | Rival's answer on a hit | Worst loss |
+|---|---|---:|
+| $p_C<p\le p_B$ | `bit` | $qt$ |
+| $p_B<p\le p_H$ | `heavy` | $qt^2(2+t)/(1+t+t^2)$ |
+| $p_H<p<1/2$ | `rare` | $t^2s/(1+t^2)$ |
+
+At $p_C$ the formula for `bit` holds on the repeat-on-miss menu. The comparison with `full` at the crossing and earlier noises is outside this theorem.
+
+### Why silence can tie a better signal
+
+The observer always knows whether **neither reader marked**. In the order of the rival's two bits, write 0 for a match with the rival's mark and 1 for a mismatch. Conditional on states $00,01,10,11$, the [probabilities of this event](../Rati/Condensation/ParityInteractiveCopiesGlobalRows.lean) are $1,t,t,t^2$. That single event suffices to [simulate any opposite opening](../Rati/Condensation/ParityInteractiveCopiesGlobalUpper.lean) within the stated error. A rival keeping the same marked bit can gain at most $5q/8$.
+
+There are [two matching tests](../Rati/Condensation/ParityInteractiveCopiesGlobalLower.lean). One asks which of the two agreements occurred, with prior weights $t^2,1$ on $00,11$. The other adds weight $t$ on $01$. On the original opening, even a perfect answer on the hit branch cannot improve on always guessing $11$. The rival can gain
+$$
+\max\left\{\frac{t^2s}{1+t^2},\frac{t^2s+tqv}{1+t+t^2}\right\},
+$$
+where $v$ is the rival's chance of flagging disagreement given a hit and disagreement. Its best choices are $1,t,q$ in the three phases. The three-state test wins in the first two, the two-state test in the last.
+
+This equality concerns worst loss over tasks. The [order of experiments](#how-many-different-optima) still detects strict improvements on individual tasks.
+
 ## Reproduce the checks
 
 `lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws and checks all schedule counts through 80 rounds. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.

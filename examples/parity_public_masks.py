@@ -295,6 +295,24 @@ def check_draw(p, prior, c, source, loss, tol):
     return 3
 
 
+def check_openings(p, q, plans, gaps, tol):
+    """Check the global worst rival. At the crossing itself we
+    restrict both sides to the repeat-on-miss menu.
+    """
+    if p < COPIES:
+        return
+    menu = {a: f for a, f in plans.items() if a[0] != "full"}
+    t = 1-q
+    mode = "bit" if p <= BIT else "heavy" if p <= HEAVY else "rare"
+    v = {"bit": 1, "heavy": t, "rare": q}[mode]
+    expected = max(t*t*(1-t*t)/(1+t*t), (t*t*(1-t*t)+t*q*v)/(1+t+t*t))
+    for (m, flip, swap), f in menu.items():
+        rival = menu[mode, 2-flip, swap]
+        worst = max(gaps[f, g] for g in menu.values())
+        if max(abs(worst-expected), abs(gaps[f, rival]-expected)) > tol:
+            raise ArithmeticError((p, m, flip, swap, expected, worst, gaps[f, rival]))
+
+
 def compare(p, q, plans):
     """Check the entire Blackwell order, including reversed speakers.
     Then compare every hit rule with every alternative at fixed opening.
@@ -302,6 +320,7 @@ def compare(p, q, plans):
     channels = {f: signal(f, q) for f in set(plans.values())}
     gaps = {(f, g): simulate(k, t) for f, k in channels.items() for g, t in channels.items()}
     tol = 2e-10
+    check_openings(p, q, plans, gaps, tol)
     for a, b in product(plans, repeat=2):
         if (gaps[plans[a], plans[b]] <= tol) != dominates(a, b):
             raise ArithmeticError((p, a, b, gaps[plans[a], plans[b]]))

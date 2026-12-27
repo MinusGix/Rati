@@ -1388,6 +1388,32 @@ example : ¬ Uncertain.ImprovesAll 40 ∧ Uncertain.ImprovesAll 41 := by
   rw [Uncertain.fixed_iff,Uncertain.fixed_iff]
   decide
 
+/-- Let the rival change the marked bit as well as the answer.
+Now even stopping has the very same worst loss as marking rare
+disagreements, despite strictly less information. -/
+example :
+    let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+    let μ := privateCoin n
+    let t := 1-rate n
+    let s (m : Mode) := record (true,true) m
+    IsGreatest (Global.gains n μ (s .stop)) (t^2*(1-t^2)/(1+t^2)) ∧
+    IsGreatest (Global.gains n μ (s .rare)) (t^2*(1-t^2)/(1+t^2)) := by
+  let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+  have u : Disclosure.heavy.limit.p < n.p :=
+    Disclosure.heavy.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have b := order_limits.2.2.1.trans u
+  have z := order_limits.1.trans (order_limits.2.1.trans b)
+  have e : (privateCoin n).p true = rate n := rfl
+  have f (m : Mode) (a : Allowed n m) :
+      IsGreatest (Global.gains n (privateCoin n) (record (true,true) m))
+        ((1-rate n)^2*(1-(1-rate n)^2)/(1+(1-rate n)^2)) := by
+    have k : Form n (privateCoin n) (record (true,true) m) :=
+      .inl ⟨(true,true),e,m,a,fun _ _ => Iff.rfl⟩
+    have j := Global.conversations e z k.two k.price
+    rw [Global.radius_eq z.le,ite_eq_right b.not_ge,ite_eq_right u.not_ge] at j
+    exact j
+  exact ⟨f .stop (allowed_iff.mpr z.le),f .rare (allowed_iff.mpr z.le)⟩
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both
