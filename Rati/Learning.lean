@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Learning.Channel
+import Rati.Learning.Disclosure
 import Rati.Learning.Information
 import Rati.Learning.FiniteSample
 import Rati.Learning.Extraction
