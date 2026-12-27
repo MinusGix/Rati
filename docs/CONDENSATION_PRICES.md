@@ -65,4 +65,4 @@ $$
 
 Indeed $S$ and $T^n$ are equivalent experiments about the whole state word and $T^n$ is readable from $S$. This fixes each reader's conditional entropy given the message. Only the entropy of the public label can change the price. The [independent label word](../Rati/Condensation/ExactProduct.lean) attains equality for the minimum. See [`full_price` and `exact_full_iff`](../Rati/Condensation/ExactFull.lean).
 
-This endpoint also explains why the table classifies **orders**, even for equivalent observations. Appending independent public randomness leaves every decision unchanged, yet at full inspection its entropy is charged at every position.
+This endpoint also explains why the table classifies **orders**, even for equivalent observations. Appending independent public randomness leaves every decision unchanged, yet at full inspection its entropy is charged at every position. On a sufficiently small fraction of positions the [relabeling theorem](CONDENSATION_LABELS.md#changing-the-labels-of-an-informative-signal) gives an exponentially small charge in the inspection size whenever the original observation is informative.

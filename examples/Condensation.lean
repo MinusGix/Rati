@@ -324,6 +324,16 @@ example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
   obtain ⟨A,p,b⟩ := price_root μ x K
   exact ⟨A,p,fun {_ _} l k => ⟨b l k,fun {_} a => a.minimum l k⟩⟩
 
+/-- The inspection fraction stays fixed as the price tolerance
+tends to zero. Extra labels are affordable on a nonconstant
+common part. A constant part requires a constant output. -/
+example {E X D : Type} [Fintype E] [Fintype D] (μ : Law E)
+    (x : Bool → E → X) (K : Channel E D ℝ) :
+    FixedFraction (ExactCode μ x K) (singleRate μ x) ↔
+      HasPerfect x μ ∧ (μ.push_id.observe (part x Finset.univ)).decisions = K.decisions ∧
+        (info μ x = 0 → entropy (K.marginal μ.p) = 0) := by
+  rw [fraction_iff,direct_zero_iff,and_assoc]
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

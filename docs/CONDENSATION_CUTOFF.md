@@ -56,7 +56,7 @@ For any sequence eventually satisfying $1\le k(n)\le n$, the [order theorems](..
 * **Independence alone** is possible with total price $nR+o(n)$ iff the source permits perfect condensation or $k(n)/n\to0$. In the perfect case [`perfect_product`](../Rati/Condensation/PerfectCommon.lean) gives the full component word at price exactly zero.
 * **A prescribed exact view $K$ on an imperfect source** is possible at that price iff some minimizing $Q$ simulates $K$ **and** $k(n)/n\to0$. The equivalence includes independent private masks. The forward direction about which $K$ are attainable for more general refinements also assumes their joint reports give no additional state information beyond the original reports.
 
-The price condition means that for every $\varepsilon>0$ all sufficiently long words admit a code of cost at most $n(R+\varepsilon)$. Each code works simultaneously for every preselected tuple. No approximation of the specified tuple laws is allowed. The perfect case for independence alone places no requirement on which label the observer sees.
+The price condition means that for every $\varepsilon>0$ all sufficiently long words admit a code of cost at most $n(R+\varepsilon)$. Each code works simultaneously for every preselected tuple. No approximation of the specified tuple laws is allowed. For a **prescribed label on a perfect source**, [a fixed positive fraction](CONDENSATION_LABELS.md) is possible exactly when the label and the component simulate each other, with one exception. A constant component requires a constant label. In every positive case the total cost decays at least exponentially.
 
 ## What a loss of information costs
 
