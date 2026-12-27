@@ -55,42 +55,42 @@ theorem Path.next (h : Path x y s u v) (m : u ≤ a)
 variable [Finite S]
 
 theorem Crosses.bound (k : Crosses x y s u v (width x u / 2) (width y v / 2))
-    (p : Target n q r) (cheap : Axis.cost n x y s < Dialogue.value n)
-    (h : Path x y s u v) (a : q ≤ width x u) (b : q ≤ width y v)
+    (p : Target n q r) (cheap : Counterexample n x y s)
+    (h : Path x y s u v) (a : q < width x u) (b : q < width y v)
     (i : width x u ≤ 1 / 3) (j : width y v ≤ 1 / 3) : width x u + width y v < q + r := by
   obtain ⟨l,c,d,e,f,g,a',c',d',l₁,l₂⟩ := k
   have m : width x u ≤ 1 := by linarith only [i]
   have w : width y v ≤ 1 := by linarith only [j]
-  exact p.pivot a b i j a' c' (width_le x f) (width_nonneg y d) d'
+  exact p.pivot a b.le i j a' c' (width_le x f) (width_nonneg y d) d'
     (first_cheap cheap m w h.fst) (layers_cheap cheap (e.trans f) g m w l₁ h.fst)
-    (layers_cheap (flipped cheap) g f w m l₂ h.snd)
+    (layers_cheap cheap.swap g f w m l₂ h.snd)
 
 /-- Neither side can approach the short reply rate from above.
 The two widths also satisfy a stronger joint budget. -/
 structure Narrow (q r a b : ℝ) : Prop where
   fst : a < r
   snd : b < r
-  sum : a + b ≤ q + r
+  sum : a + b < q + r
 
 theorem Narrow.swap {a b : ℝ} (k : Narrow q r a b) : Narrow q r b a :=
   ⟨k.snd,k.fst,by rw [add_comm]; exact k.sum⟩
 
 theorem Path.bound (h : Path x y s u v) (p : Target n q r)
-    (cheap : Axis.cost n x y s < Dialogue.value n)
+    (cheap : Counterexample n x y s)
     (i : width x u < r) (j : width y v < r) : Narrow q r (width x u) (width y v) := by
   refine ⟨i,j,?_⟩
   rcases le_or_gt (width x u) q with l|a
-  · exact add_le_add l j.le
+  · exact add_lt_add_of_le_of_lt l j
   rcases le_or_gt (width y v) q with l|b
   · linarith only [i,l]
   rcases h.cuts (width x u / 2) (width y v / 2) (by linarith only [p.pos,a])
     (by linarith only [p.pos,b]) (.inl (by linarith only [p.pos,a])) with k|k
-  · exact (k.bound p cheap h a.le b.le (i.le.trans p.small) (j.le.trans p.small)).le
+  · exact k.bound p cheap h a b (i.le.trans p.small) (j.le.trans p.small)
   rw [add_comm]
-  exact (k.bound p (flipped cheap) h.swap b.le a.le (j.le.trans p.small) (i.le.trans p.small)).le
+  exact k.bound p cheap.swap h.swap b a (j.le.trans p.small) (i.le.trans p.small)
 
 theorem Path.advance (h : Path x y s u v) (p : Target n q r)
-    (cheap : Axis.cost n x y s < Dialogue.value n)
+    (cheap : Counterexample n x y s)
     (small : Narrow q r (width x u) (width y v)) (m : u ≤ a)
     (k : width x a ≤ 1) (l : Reads s a v) (j : Reads (s ∘ Prod.swap) v a) :
     Path x y s a v ∧ Narrow q r (width x a) (width y v) := by
@@ -98,8 +98,14 @@ theorem Path.advance (h : Path x y s u v) (p : Target n q r)
   have b := small.snd.le.trans p.small
   have z : width y v ≤ 1 := by linarith only [b]
   have old := first_cheap cheap (by linarith only [i]) z h.fst
-  have step := layers_cheap (flipped cheap) le_rfl m z k h.snd j
-  have w := p.no_jump (width_nonneg x u) (width_le x m) k b small.sum old step
+  have step := layers_cheap cheap.swap le_rfl m z k h.snd j
+  have w : width x a < r := by
+    by_contra! l
+    obtain ⟨u0,t⟩ := p.jump_only (width_nonneg x u) small.fst k b small.sum.le old step l
+    have e : miss a false = a := by
+      funext j
+      cases e : a j <;> simp [miss,hit,e]
+    exact cheap.swap.exhausted p t u0 h.fst j (.inr ⟨false,by rwa [e],by rwa [e]⟩)
   have next := h.next m l j
   exact ⟨next,next.bound p cheap w small.snd⟩
 

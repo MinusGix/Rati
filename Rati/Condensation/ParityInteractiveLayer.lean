@@ -44,7 +44,7 @@ theorem late (l : r ≤ y) (u : y ≤ 1) : Dialogue.value n ≤ Priority.left n.
     (p.pos.trans p.ordered).le g h
   exact (le_min p.second.ge p.full).trans m.le
 
-theorem close (a : 0 ≤ x) (u : y ≤ 1 / 3) (cheap : Priority.left n.p x y < Dialogue.value n) :
+theorem close (a : 0 ≤ x) (u : y ≤ 1 / 3) (cheap : Priority.left n.p x y ≤ Dialogue.value n) :
     y ≤ q + x := by
   rcases le_or_gt y q with h|h
   · exact h.trans (le_add_of_nonneg_right a)
@@ -54,29 +54,37 @@ theorem close (a : 0 ≤ x) (u : y ≤ 1 / 3) (cheap : Priority.left n.p x y < D
     linarith only [b,cheap,p.first,left_delta n x y,mul_le_mul_of_nonneg_left k a])
     (log_pos (by norm_num))
 
-/-- A large final split cannot jump across the reply rate. The
-earlier exits are public, so either group of exits costs enough. -/
-theorem no_jump (a : 0 ≤ b) (k : b ≤ x) (u : x ≤ 1) (v : y ≤ 1 / 3)
-    (s : b + y ≤ q + r) (old : Priority.left n.p b y < Dialogue.value n)
-    (new : layer n y x y b < 2 * Dialogue.value n) : x < r := by
-  by_contra! l
+/-- The only way to reach or pass the short reply rate is to do
+it in a single message, after the other sender has reached q. -/
+theorem jump_only (a : 0 ≤ b) (k : b < r) (u : x ≤ 1) (v : y ≤ 1 / 3)
+    (s : b + y ≤ q + r) (old : Priority.left n.p b y ≤ Dialogue.value n)
+    (new : layer n y x y b ≤ 2 * Dialogue.value n) (l : r ≤ x) : b = 0 ∧ y = q := by
   have m := p.close a v old
   have d : y-q ≤ min b (x-b) := le_min (by linarith only [m]) (by linarith only [s,l])
-  have h : 0 ≤ peakH n x := binEntropy_nonneg
-    (mul_nonneg (by linarith only [n.small]) (a.trans k))
-    ((mul_le_of_le_one_left (a.trans k) (sub_le_self _ n.pos.le)).trans u)
-  have g : peakH n x ≤ (1-y)*2*log 2 :=
-    binEntropy_le_log_two.trans (by
-      linarith only [mul_nonneg (show 0 ≤ 1 - 2*y by linarith only [v]) (log_pos
-        (by norm_num : (1:ℝ) < 2)).le])
-  have c := mul_le_mul d g h (le_min a (sub_nonneg.mpr k))
+  have pos := (p.pos.trans p.ordered).trans_le l
+  have h : 0 < peakH n x := binEntropy_pos
+    (mul_pos (by linarith only [n.small]) pos)
+    ((mul_lt_of_lt_one_left pos (sub_lt_self _ n.pos)).trans_le u)
+  have g : peakH n x < (1-y)*2*log 2 := by
+    apply binEntropy_le_log_two.trans_lt
+    exact lt_mul_of_one_lt_left (log_pos (by norm_num)) (by linarith only [v])
   simp only [layer,sub_self,zero_mul,add_zero] at new
-  linarith only [c,p.late l u,left_delta n q x,left_delta n y x,new]
+  have c := p.late l u
+  have eq : b = 0 := by
+    by_contra! nonzero
+    have w := lt_min (lt_of_le_of_ne a (Ne.symm nonzero))
+      (sub_pos.mpr (k.trans_le l))
+    have i := (mul_le_mul_of_nonneg_right d h.le).trans_lt (mul_lt_mul_of_pos_left g w)
+    linarith only [i,c,left_delta n q x,left_delta n y x,new]
+  rw [eq,min_eq_left (by linarith only [pos]),mul_zero] at new
+  refine ⟨eq,le_antisymm (by linarith only [m,eq]) ?_⟩
+  exact le_of_mul_le_mul_right (show q*peakH n x ≤ y*peakH n x by
+    linarith only [c,left_delta n q x,left_delta n y x,new]) h
 
 /-- If either width exceeds q, the other must be small enough that
 the entropy of splitting the former can cover the cost of waiting. -/
 theorem split_pays (a : q ≤ x) (i : x ≤ 1 / 3) (j : y ≤ 1 / 3) (t : 0 ≤ y)
-    (cheap : Priority.left n.p x y < Dialogue.value n) :
+    (cheap : Priority.left n.p x y ≤ Dialogue.value n) :
     y * peakH n x ≤ (1-y) * 2 * log 2 * x := by
   have m := p.close (p.pos.le.trans a) j cheap
   have h : 0 ≤ x := p.pos.le.trans a

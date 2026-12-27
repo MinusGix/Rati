@@ -2,7 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.ParityInteractiveAccount
+import Rati.Condensation.ParityInteractiveTight
 import Rati.Condensation.ParityInteractivePivot
 
 /-!
@@ -25,29 +25,24 @@ theorem Reads.lower (m : Reads s u v) (n : Noise) (a : width x u ≤ 1) (b : wid
   simp only [layer,sub_self,zero_mul,min_eq_right (width_nonneg y v),mul_zero,add_zero] at h
   linarith only [h,cost_fst n x y s]
 
-theorem first_cheap (cheap : Axis.cost n x y s < Dialogue.value n)
+theorem first_cheap (cheap : Counterexample n x y s)
     (h : width x u ≤ 1) (k : width y v ≤ 1) (m : Reads s u v) :
-    Priority.left n.p (width x u) (width y v) < Dialogue.value n :=
-  (m.lower n h k).trans_lt cheap
+    Priority.left n.p (width x u) (width y v) ≤ Dialogue.value n :=
+  (m.lower n h k).trans cheap.cheap
 
 theorem layers_cheap {a : I → Bool} {b : J → Bool}
-    (cheap : Axis.cost n x y s < Dialogue.value n)
+    (cheap : Counterexample n x y s)
     (i : u ≤ a) (j : v ≤ b) (h : width x a ≤ 1) (k : width y b ≤ 1)
     (m : Reads s u v) (l : Reads s a b) :
-    layer n (width x a) (width y b) (width x u) (width y v) < 2 * Dialogue.value n :=
-  (layer_le n x y i j h k m l).trans_lt
-    (mul_lt_mul_of_pos_left ((cost_fst n x y s).trans_lt cheap) (by norm_num))
-
-omit [Finite S] in
-theorem flipped (cheap : Axis.cost n x y s < Dialogue.value n) :
-    Axis.cost n y x (s ∘ Prod.swap) < Dialogue.value n := by
-  rwa [Axis.cost_swap]
+    layer n (width x a) (width y b) (width x u) (width y v) ≤ 2 * Dialogue.value n :=
+  (layer_le n x y i j h k m l).trans
+    (mul_le_mul_of_nonneg_left ((cost_fst n x y s).trans cheap.cheap) (by norm_num))
 
 /-- If no label can continue the silent branch, all labels cost the
 bit entropy in each row. A small old group pays an extra amount
 which covers the discount due to the other side's previous exits. -/
 theorem majority [Finite T] (p : Target n q r)
-    (cheap : Axis.cost n x y s < Dialogue.value n)
+    (cheap : Counterexample n x y s)
     (a : width x u ≤ 1 / 3) (b : width y v ≤ 1 / 3)
     (l : Reads s u v) (f : I → T) (t : T)
     (size : 2 * x.marginal.mass f t = width x u)
@@ -65,18 +60,26 @@ theorem majority [Finite T] (p : Target n q r)
   have g := account n y x (s := s ∘ Prod.swap) (u := v) (a := v) le_rfl
     (by linarith only [b]) k (fun _ => 0) (fun i z => Law.H_mono _ (read i z))
     (fun i _ => Law.H_nonneg _ _) c o (γ := 0) (fun i => by simpa using o (!i))
-  have d := (cost_fst n y x (s ∘ Prod.swap)).trans_lt (flipped cheap)
+  have d := (cost_fst n y x (s ∘ Prod.swap)).trans cheap.swap.cheap
   have small := first_cheap cheap (by linarith only [a]) (by linarith only [b]) l
   have e := p.close (width_nonneg x u) b small
-  have w : binEntropy n.p ≤ (1-width y v)*(3/2)*log 2 := by
-    apply binEntropy_le_log_two.trans
+  have w : binEntropy n.p < (1-width y v)*(3/2)*log 2 := by
+    apply (binEntropy_lt_log_two.mpr (by linarith only [n.small])).trans_le
     have m : 1 ≤ (1-width y v)*(3/2) := by linarith only [b]
     exact le_mul_of_one_le_left (log_pos (by norm_num : (1 : ℝ) < 2)).le m
-  have i := mul_le_mul_of_nonneg_left w (width_nonneg x u)
   have j := mul_le_mul_of_nonneg_right e (Diagonal.entropy_pos n).le
   have h := p.full
   rw [bit_reply] at h
-  linarith only [g,d,i,j,h]
+  have z : width x u = 0 := by
+    by_contra! k
+    have i := mul_lt_mul_of_pos_left w (lt_of_le_of_ne (width_nonneg x u) k.symm)
+    linarith only [g,d,i,j,h]
+  have t : width y v = q := by
+    apply le_antisymm (by linarith only [e,z])
+    apply le_of_mul_le_mul_right _ (Diagonal.entropy_pos n)
+    rw [z] at g
+    linarith only [g,d,h]
+  exact cheap.swap.exhausted p t z l read (.inl low)
 
 /-- One surviving rectangle already accounts for this much
 dependence, regardless of what the other branches reveal. -/
