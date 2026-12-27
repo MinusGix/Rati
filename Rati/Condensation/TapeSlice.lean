@@ -51,16 +51,16 @@ theorem piece_support {u v : U} (b : 0 < piece κ q a u v) : q v = q u ∧ 0 < a
   exact (lt_irrefl _ b).elim
 
 omit [Fintype E] in
-theorem piece_cell [DecidableEq E] (x : U → E) (h : ∀ u, a u ≤ 2) (u : U) (t : E) :
+theorem piece_cell [DecidableEq E] (x : U → E) {B : ℝ} (h : ∀ u, a u ≤ B) (u : U) (t : E) :
     ∑ v, piece κ q a u v * (if x v = t then 1 else 0) ≤
-      2 * κ.posterior x q (q u) t := by
+      B * κ.posterior x q (q u) t := by
   rw [posterior,Law.mass,Finset.sum_div,Finset.mul_sum]
   apply Finset.sum_le_sum
   intro v _
   by_cases e : q v = q u
   · by_cases l : x v = t
     · simp only [piece,e,l,↓reduceIte,mul_one]
-      rw [← mul_div_assoc,mul_comm (2 : ℝ)]
+      rw [← mul_div_assoc,mul_comm B]
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (h _) (κ.p.nonneg _))
         (κ.mass_nonneg _ _)
     simp [piece,e,l]
@@ -69,25 +69,33 @@ theorem piece_cell [DecidableEq E] (x : U → E) (h : ∀ u, a u ≤ 2) (u : U) 
 end
 
 open Classical in
-theorem piece_cap (m : Normalized (fun _ => κ) r η a)
+theorem piece_cap_of_bound {B : ℝ} (p₀ : 0 ≤ B) (m : ∀ v, a v ≤ B)
     (b : ∀ u, 0 < a u → (∑ i, score κ μ (x i) (q i) (u i)) ≤ A)
     (u : Fin n → U) (t : Fin n → E) :
     ∑ v, piece (κ.iid n) (applyWord q) a u v * (if applyWord x v = t then 1 else 0) ≤
-      2 * exp A * (μ.iid n).p t := by
+      B * exp A * (μ.iid n).p t := by
   let p := piece (κ.iid n) (applyWord q) a u
   by_cases l : ∃ v, 0 < p v ∧ applyWord x v = t
   · obtain ⟨v,k,rfl⟩ := l
     obtain ⟨e,j⟩ := piece_support (κ.iid n) (applyWord q) a k
     refine (piece_cell (κ.iid n) (applyWord q) a (applyWord x)
-      (fun v => (m.1 v).1.2) u (applyWord x v)).trans ?_
+      m u (applyWord x v)).trans ?_
     rw [← e,← exp_score,← mul_assoc]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-      (exp_le_exp.mpr (b v j)) zero_le_two) ((μ.iid n).p.nonneg _)
+      (exp_le_exp.mpr (b v j)) p₀) ((μ.iid n).p.nonneg _)
   refine le_trans (Finset.sum_nonpos fun v _ => ?_)
-    (mul_nonneg (mul_nonneg zero_le_two (exp_pos _).le) ((μ.iid n).p.nonneg _))
+    (mul_nonneg (mul_nonneg p₀ (exp_pos _).le) ((μ.iid n).p.nonneg _))
   by_cases e : applyWord x v = t
   · rw [ite_eq_left e,mul_one]
     exact le_of_not_gt fun h => l ⟨v,h,e⟩
   simp [e]
+
+open Classical in
+theorem piece_cap (m : Normalized (fun _ => κ) r η a)
+    (b : ∀ u, 0 < a u → (∑ i, score κ μ (x i) (q i) (u i)) ≤ A)
+    (u : Fin n → U) (t : Fin n → E) :
+    ∑ v, piece (κ.iid n) (applyWord q) a u v * (if applyWord x v = t then 1 else 0) ≤
+      2 * exp A * (μ.iid n).p t :=
+  piece_cap_of_bound zero_le_two (fun v => (m.1 v).1.2) b u t
 
 end Rati.Condensation.Law.Marginal.Tape
