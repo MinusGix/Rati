@@ -21,7 +21,7 @@ private def r₁ : ℚ := 0.2718865172556825401
 private def q₂ : ℚ := 0.1997257767832998138
 private def r₂ : ℚ := 0.2718865172556825460
 
-private theorem full_estimate {n : Noise} {p q : ℚ} (e : n.p = p) (h : q ∈ Ioo (0 : ℚ) 1) :
+theorem full_estimate {n : Noise} {p q : ℚ} (e : n.p = p) (h : q ∈ Ioo (0 : ℚ) 1) :
     Holds (scale (1-q/2) (Bracket.binary p)) (Priority.left n.p q 1) := by
   rw [bit_reply,e]
   have k := (binary_spec (Trial.noise_mem e)).scale
