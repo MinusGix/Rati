@@ -35,19 +35,27 @@ theorem IsolatedDraw.join {g : (Fin k → D) → F} (a : IsolatedDraw μ κ r f)
     ∃ h : (Fin (k * m) → E) → F, IsolatedDraw μ ν t h :=
   ⟨_, a.comp b (ι := fun i j => finProdFinEquiv (i, j)) finProdFinEquiv.injective l⟩
 
+/-- The same nested rule works for a whole family of input laws. -/
+theorem iterate_on {S : Set (Law E)} {g : (Fin m → E) → E}
+    (a : ∀ μ ∈ S, IsolatedDraw μ μ 1 g) (d : ℕ) :
+    ∃ h : (Fin (m ^ d) → E) → E, ∀ μ ∈ S, IsolatedDraw μ μ (2 ^ d - 1) h := by
+  induction d with
+  | zero =>
+    rw [pow_zero,pow_zero]
+    exact ⟨_,fun μ _ => IsolatedDraw.one μ⟩
+  | succ d ih =>
+    obtain ⟨h,b⟩ := ih
+    rw [pow_succ]
+    have e : 0 < 2 ^ d := by positivity
+    refine ⟨_,fun μ u => (a μ u).comp (b μ u)
+      (ι := fun i j => finProdFinEquiv (i,j)) finProdFinEquiv.injective ?_⟩
+    rw [pow_succ,Nat.sub_add_cancel e]
+    omega
+
 /-- A single copy hiding one input bootstraps to all powers of two. -/
 theorem IsolatedDraw.iterate {g : (Fin m → E) → E} (a : IsolatedDraw μ μ 1 g) (d : ℕ) :
     ∃ h : (Fin (m ^ d) → E) → E, IsolatedDraw μ μ (2 ^ d - 1) h := by
-  induction d with
-  | zero =>
-    rw [pow_zero, pow_zero]
-    exact ⟨_, IsolatedDraw.one μ⟩
-  | succ d ih =>
-    obtain ⟨h, b⟩ := ih
-    rw [pow_succ]
-    apply a.join b
-    have e : 0 < 2 ^ d := by positivity
-    rw [pow_succ, Nat.sub_add_cancel e]
-    omega
+  obtain ⟨h,b⟩ := iterate_on (S := {μ}) (g := g) (by simpa using a) d
+  exact ⟨h,b μ rfl⟩
 
 end Rati.Condensation.Law.Marginal
