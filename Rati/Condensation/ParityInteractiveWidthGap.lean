@@ -50,6 +50,20 @@ theorem width_gap {a : ℝ} (gap : ∀ z, Width x z → z ≤ a ∨ b ≤ z)
   rw [← left_zero]
   exact endpoint zero_le_one hb e u.2 (by rwa [left_zero]) (by rwa [left_zero,side_one])
 
+/-- Recover a finite representative on the prescribed source from any
+public scheme, discarding excess private information. -/
+theorem public_table {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
+    {z : ℝ × ℝ × ℝ} {d : ℕ} (h : z ∈ (protocol d).available n μ ν) :
+    ∃ (A : Type) (_ : Finite A) (f : World U V → A), Transcript d f ∧
+      tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) f ≤ z := by
+  classical
+  obtain ⟨E,_,ρ,proj,Y,a,push,dec,⟨A,g,k,e⟩,rfl⟩ := h
+  let f := Set.rangeFactorization g
+  have eq (w z) : f w = f z ↔ g w = g z := Subtype.ext_iff
+  have m := Protocol.table_le push dec (s := f)
+    (fun w z => (e w z).trans (eq _ _).symm)
+  exact ⟨_,inferInstance,f,k.rename eq,m⟩
+
 /-- A lower bound for partitions on the two given axes applies
 also to decodable private records on arbitrary extensions. -/
 theorem on_source {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
@@ -57,12 +71,7 @@ theorem on_source {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
     (lower : ∀ {A : Type} [Finite A] {f : World U V → A}, Transcript d f →
       t ≤ Axis.cost n (Axis.ofMask μ) (Axis.ofMask ν) f)
     (h : z ∈ (protocol d).available n μ ν) : t ≤ maxExcess z := by
-  classical
-  obtain ⟨E,_,ρ,proj,Y,a,push,dec,⟨A,g,k,e⟩,rfl⟩ := h
-  let f := Set.rangeFactorization g
-  have eq (w z) : f w = f z ↔ g w = g z := Subtype.ext_iff
-  have m := Protocol.table_le push dec (s := f)
-    (fun w z => (e w z).trans (eq _ _).symm)
-  exact (lower (k.rename eq)).trans (maxExcess_mono m)
+  obtain ⟨_,_,_,k,m⟩ := public_table h
+  exact (lower k).trans (maxExcess_mono m)
 
 end Rati.Condensation.NoisyParity.Masks.Interactive
