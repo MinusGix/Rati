@@ -3,7 +3,8 @@
 Two readers both see a fair bit. Ask the observer to see that bit and a fresh independent fair bit at each inspected position.
 
 * For the **whole word** of length $n$, printing the extra bits costs $n\log 2$ nats.
-* There is a **fixed positive fraction** of the word for which the total cost goes to zero exponentially. Every tuple through that size has exactly the right distribution. The observer's entire public message is simulable from the labels on any chosen tuple, as an experiment about the states on that tuple.
+* For **up to $\lfloor n/6\rfloor$ positions** the total cost is [exactly zero](CONDENSATION_ZERO.md). Every tuple through that size has exactly the right distribution. The observer's entire public message is simulable from the labels on any chosen tuple, as an experiment about the states on that tuple.
+* If the shared bit and the new bit instead have the same rational nonuniform bias, the total cost is [positive and exponentially small](CONDENSATION_ZERO.md#turning-impossibility-into-a-price-bound) from pairs through some fixed positive fraction.
 * If neither reader sees anything and the source is constant, asking for just the fresh bits costs at least $k(\log 2)/2$ nats for $k$ inspected positions, even with independent private masks.
 
 The difference is whether the public message already has to carry information. In the first example the shared word supplies randomness outside the positions under inspection. The new labels need only look fresh on every selected tuple. They can depend on the rest of the word.

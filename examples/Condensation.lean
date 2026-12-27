@@ -334,6 +334,32 @@ example {E X D : Type} [Fintype E] [Fintype D] (μ : Law E)
         (info μ x = 0 → entropy (K.marginal μ.p) = 0) := by
   rw [fraction_iff,direct_zero_iff,and_assoc]
 
+/-! A fresh-looking copy of a shared bit. -/
+
+/-- At least a sixth of the positions can be tested simultaneously
+at literally zero cost on a fair bit. -/
+example {n r : ℕ} (μ : Law Bool) (fair : μ.IsUniform) (p : 1 ≤ r) (k : 6 * r ≤ n) :
+    ExactCode μ (fun _ => id) (withTag μ id μ) n r 0 :=
+  fair_copy μ fair p k
+
+/-- With bias 2/3 a single position still works, but any two fail
+at zero cost, however long the word. -/
+example {n r : ℕ} (μ : Law Bool) (bias : μ.p true = 2 / 3) (k : 2 ≤ n) :
+    ExactCode μ (fun _ => id) (withTag μ id μ) n r 0 ↔ r ≤ 1 :=
+  biased_copy_iff (a := 1) (b := 2) (u := true) (by decide) (by decide)
+    (by norm_num [bias]) k
+
+/-- For a uniform common part, one free nonempty inspection
+suffices for a positive fraction. This works for any requested
+signal, including a different split in each row. -/
+example {E J X D : Type} [Fintype E] [Fintype J] [Fintype D]
+    (μ : Law E) (σ : Law J) (x : Bool → E → X) (j : E → J) (K : Channel E D ℝ)
+    (u : μ.Push σ j) (b : σ.IsUniform) (f : ∀ i, Function.FactorsThrough j (x i))
+    (common : info μ x = μ.H j) :
+    FreeFraction (ExactCode μ x K) ↔ directPrice μ x K = 0 ∧
+      ∃ m : ℕ, Law.HasDenominator (Fintype.card J ^ (m + 1)) (K.marginal μ.p) :=
+  (uniform_free_iff u b f common).trans (uniform_one_iff u b f common)
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

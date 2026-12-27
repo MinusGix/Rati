@@ -46,6 +46,8 @@ import Rati.Condensation.ParityFiniteReadout
 import Rati.Condensation.ParityPublicOperational
 import Rati.Condensation.ExactOrder
 import Rati.Condensation.PositiveOrder
+import Rati.Condensation.UniformZero
+import Rati.Condensation.OneGap
 import Rati.Condensation.RootWindow
 import Rati.Condensation.HiddenUniform
 import Rati.Condensation.ParityExactRadius
