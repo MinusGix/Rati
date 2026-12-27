@@ -46,6 +46,12 @@ For the informative code the reverse arrow from $(M,I)$ to $B$ is exact even at 
 
 This compares conditional experiments at a sampled position. It gives no simulation of the joint law of the entire hidden word and its message, or a separate guarantee at each fixed position.
 
+## How many actions reveal the difference?
+
+Two attainable observations may predict either bit equally well. At $p=1/5$, flipping the public bit with probability $1/6$ and erasing it with probability $1/3$ both give $70\%$ accuracy. Still, a decision with two possible actions can gain $1/18$ by switching to the erasure. Allowing a third action raises the largest gain to $1/15$.
+
+The [sharp action bounds](CONDENSATION_ACTIONS.md) apply to every pair of attainable observations, with the actual source prior. Three actions always suffice. Two suffice for every pair exactly when $p\ge1/3$. The guide gives the largest gain a binary test can miss, a finite formula for a specified pair, and a [calculator](../examples/parity_actions.py).
+
 ## Why the two prediction errors agree
 
 At any fixed length, let $e_X,e_Y$ be the two Bayes errors per position. Each decoder may use the whole shared message. They can choose different rules. At the optimal limiting cost, the exact set of simultaneous limits is

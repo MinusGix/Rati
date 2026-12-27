@@ -396,6 +396,52 @@ example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
         (binaryRate n.p + ε) (a + ε) (a + ε) :=
   masked_bit n K α β
 
+namespace PublicDecisions
+open Public
+
+private noncomputable def fifth : Noise := ⟨1 / 5,by norm_num,by norm_num⟩
+private theorem sixth : (1 : ℝ) / 6 ∈ Set.Icc 0 (1 / 2 : ℝ) := by norm_num
+private theorem fourteenth : (1 : ℝ) / 14 ∈ Set.Icc 0 (1 / 2 : ℝ) := by norm_num
+
+/-- Flip with probability 1/6 or erase with probability 1/3.
+Both attainable observations predict either bit with 70% accuracy.
+A third action increases the largest gain from 1/18 to 1/15. -/
+example :
+    let K := noisy fifth sixth
+    let L := missing fifth sixth
+    Available fifth K ∧ Available fifth L ∧ L.BlackwellDominates K ∧
+      (∀ i, K.bayesValue (prior fifth) (predict i) = 7 / 10 ∧
+        L.bayesValue (prior fifth) (predict i) = 7 / 10) ∧
+      IsGreatest (values fifth Bool K L) (1 / 18) ∧
+      IsGreatest (values fifth (Option Bool) K L) (1 / 15) ∧
+      IsGreatest (K.gains L (prior fifth).prob) (1 / 15) := by
+  have b : binaryValue fifth (1 / 6) (1 / 6) = 1 / 18 := by
+    rw [equal_value fifth sixth]
+    norm_num [advantage,charge,room,span,fifth]
+  have d : advantage fifth (1 / 6) (1 / 6) = 1 / 15 := by norm_num [advantage,span,fifth]
+  rw [← b,← d]
+  have g := Public.full fifth sixth sixth
+  refine ⟨noisy_available _ _,missing_available _ _,simulate_noisy _ _,?_,
+    binary _ _ _,⟨ternary _ _ _,fun _ h => g.2 (Public.subset _ _ h)⟩,g⟩
+  intro i
+  rw [noisy_accuracy,missing_accuracy]
+  norm_num [span,fifth]
+
+/-- With erasure probability 1/7 the additive gap is as large
+as possible among all pairs of attainable observations. -/
+example :
+    IsGreatest (losses fifth) (1 / 70) ∧
+    advantage fifth (1 / 6) (1 / 14) - binaryValue fifth (1 / 6) (1 / 14) = 1 / 70 ∧
+    (missing fifth fourteenth).BlackwellDominates (noisy fifth sixth) := by
+  refine ⟨?_,?_,ordered _ _ _ (by norm_num)⟩
+  · have h := sharp_bonus fifth
+    rw [bonus_eq] at h
+    norm_num [fifth] at h
+    exact h
+  norm_num [advantage,binaryValue,charge,room,span,fifth,edgeValue]
+
+end PublicDecisions
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation

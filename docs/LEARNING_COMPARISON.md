@@ -147,6 +147,12 @@ Both sides attain their optima. Taking the full simplex gives uniform error and 
 
 The family of weighted payoff tables is convex. For each table, list the payoff margins of all deterministic rules relative to the target plus the allowed tolerance. If some coordinate is nonnegative in each list, [finite minimax](../Rati/Math/FiniteSeparation.lean) gives one probability vector with nonnegative average on every list. This [lottery over decision rules](../Rati/Learning/ConvexTests.lean) implements the simulator.
 
+### A shortcut for two states
+
+For any two-state experiment and a prior restricted to an interval, start with a knot where the guessing gain is largest, including $0,1$ among the knots. Clip that prior to the permitted interval. [The best chord at that single prior](../Rati/Learning/TwoStateProjection.lean) gives the worst loss for the entire interval. The [geometric reason](../Rati/Learning/TwoStateRoof.lean) is that the upper concave envelope is largest at any highest knot. Moving along either side away from that knot cannot increase its height.
+
+With two actions and a prior band strictly inside $(0,1)$, one [rescaled guess per reference column plus the two ends of the band](../Rati/Learning/TwoStateBinaryBand.lean) suffices. The [optimal parity readouts](CONDENSATION_ACTIONS.md) illustrate both computations. Their prior band arises from the disagreement states even though the original prior is fixed.
+
 For a binary disclosure, fix $\pi_0\in[l,h]$ and $\pi_0+\pi_1=t$, where $0\le l\le h\le t$. The [exact answer](../Rati/Learning/DisclosureBand.lean) for positive silence rates is
 $$
 D\min\left\{\frac{t}{s_0+s_1},\frac{h}{s_1},\frac{t-l}{s_0}\right\}.

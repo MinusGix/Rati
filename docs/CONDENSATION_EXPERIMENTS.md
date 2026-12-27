@@ -26,6 +26,8 @@ At tolerance zero, the test is simply whether $L=G\circ B$ for a stochastic matr
 
 There is no conflict with [the history theorem](CONDENSATION_DECISIONS.md#one-simulator-for-every-decision). With earlier pairs available, every sufficiently efficient message is close to $B$ in both directions. Without the past, the observer might see as little as a constant experiment. Neither assertion identifies the law of the entire hidden word given the message.
 
+Two different attainable observations can give the same prediction accuracy and still differ in other decisions. The [action comparison](CONDENSATION_ACTIONS.md) gives exact formulas for any pair of readouts and proves when a third action helps.
+
 ## The finite optimization behind the result
 
 Let $Z$ have a positive law $\mu$ on $N$ states, and let $X,Y$ be the reports to recover. For a single-draw auxiliary $Q$ put
