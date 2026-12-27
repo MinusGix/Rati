@@ -1,9 +1,11 @@
 """Decision gains between two readouts of the optimal public parity bit.
 
 python3 -B examples/parity_actions.py
+python3 -B examples/parity_actions.py --length 250000
 python3 -B examples/parity_actions.py --lp  # also needs SciPy
 
-The default checks use rational arithmetic. The optional linear programs
+The default checks use rational arithmetic. The optional length estimate
+uses floating point to evaluate bounds on the code. The linear programs
 use the four original states and enumerate all binary output rules for the
 target. See docs/CONDENSATION_ACTIONS.md for the definitions and Lean proofs.
 """
@@ -11,6 +13,7 @@ target. See docs/CONDENSATION_ACTIONS.md for the definitions and Lean proofs.
 from argparse import ArgumentParser
 from fractions import Fraction as Q
 from itertools import combinations, product
+from math import log, log1p, sqrt
 from typing import NamedTuple
 
 HALF = Q(1, 2)
@@ -113,10 +116,44 @@ def check_pair(p, k, l, lp):
     return result
 
 
+def finite_bounds(length, outputs, states=4):
+    """Extra nats per position and error in unit rewards at the source prior.
+
+    Evaluate Experiment.penalty without constructing any words or codebook.
+    See docs/CONDENSATION_FINITE.md and ParityPublicFinite.lean.
+    """
+    if min(length, states, outputs) < 1:
+        raise ValueError("Expected positive length and alphabet sizes")
+    atoms = states * (states * outputs + 2)
+    sample = log1p(8 * (1 + log(2) + length * log(states)) * (length + 1)**2)
+    penalty = 2 * atoms * log1p(length) + sample + 2 * log1p(states * length)
+    error = sqrt((states * outputs - 1 + log(states)) / (2 * length))
+    return penalty / length, error
+
+
+def finite_example(length):
+    """The equal-accuracy targets. Each complete message can improve on its target."""
+    price, error = zip(finite_bounds(length, 2), finite_bounds(length, 3), strict=True)
+    result = gains(Q(1, 5), flip(Q(1, 6)), erase(Q(1, 3)))
+    separation = float(result.full - result.binary) - sum(error)
+    print(f"Length {length}, p=1/5, flip 1/6, erase 1/3")
+    print(f"  Extra nats per pair at most {max(price):.8g} (estimate)")
+    print(f"  Accuracy interval 70% to {min(1, .70 + max(error)):.6%} (estimate)")
+    if separation > 0:
+        print(f"  Three-action margin at least {separation:.8g} (estimate)")
+    else:
+        print("  These bounds do not separate the action counts at this length")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--lp", action="store_true", help="compare to four-state linear programs")
+    parser.add_argument("--length", type=int, help="estimate finite bounds for this many pairs")
     args = parser.parse_args()
+    if args.length is not None:
+        if args.length < 1:
+            parser.error("length must be positive")
+        finite_example(args.length)
     p = Q(1, 5)
     for e, expected in [(Q(1, 3), Gains(Q(1, 12), Q(1, 18), Q(1, 15))),
                         (Q(1, 7), Gains(Q(3, 28), Q(1, 14), Q(3, 35)))]:

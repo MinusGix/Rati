@@ -42,6 +42,8 @@ import Rati.Condensation.ParitySolution
 import Rati.Condensation.ParityBlockNumbers
 import Rati.Condensation.ParityDecisionSignals
 import Rati.Condensation.ParityPublicCompute
+import Rati.Condensation.ParityFiniteReadout
+import Rati.Condensation.ParityPublicOperational
 import Rati.Condensation.ParityDistortionNumbers
 import Rati.Condensation.ParityDistortionRefinement
 import Rati.Condensation.ParityDistortionRule

@@ -79,6 +79,10 @@ For $0<u,v<1/2$ the separation is strict exactly when $x<a$.
 
 **Why no asymmetric pair improves it.** Shift $t$ to $s=Tt-p/2$. The informative interval becomes $[0,R]$ and the prior band becomes $[a,R-a]$. The scaled gap $Tg(t)$ is the difference of [two concave Bayes errors](../Rati/Learning/TwoStateRisk.lean) bounded between zero and $\min(s,R-s)$. If every binary task earns at most $B$, the gap is bounded by $B$ on the band and by $(1+2d)B$ at distance $d$ from it. A [chord inequality](../Rati/Math/TentChords.lean) shows that at any point in the band the highest chord can exceed $B$ by at most $a^2/[2(1+2a)]$. [The application](../Rati/Condensation/ParityPublicPremium.lean) treats chords with a nonpositive endpoint separately. Their positive contribution already fits a single binary test.
 
+## From readouts to actual codes
+
+The same [sharp limiting loss](CONDENSATION_FINITE.md#a-converse-for-growing-alphabets) holds for pairs of efficient codes even when their message alphabets grow or their lengths differ. At $p=1/5$, [two length-250,000 codes](CONDENSATION_FINITE.md) separate three-action and two-action decisions by at least $1/500$. They each predict either bit with accuracy between $70\%$ and $70.5\%$.
+
 ## Reproducing the checks
 
 The [Lean examples](../examples/Condensation.lean) check both $p=1/5$ cases. The [calculator](../examples/parity_actions.py) takes two rows of rational probabilities for each readout. It uses the shifted coordinates above. The optional SciPy check optimizes over the four original states and enumerates every binary rule on the target alphabet up to swapping the action labels.
@@ -86,6 +90,7 @@ The [Lean examples](../examples/Condensation.lean) check both $p=1/5$ cases. The
 ```sh
 lake build Rati.Condensation.ParityPublicCompute examples.CondensationAudit
 python3 -B examples/parity_actions.py
+python3 -B examples/parity_actions.py --length 250000
 python3 -B examples/parity_actions.py --lp
 ```
 

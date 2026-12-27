@@ -406,7 +406,7 @@ private theorem fourteenth : (1 : ℝ) / 14 ∈ Set.Icc 0 (1 / 2 : ℝ) := by no
 /-- Flip with probability 1/6 or erase with probability 1/3.
 Both attainable observations predict either bit with 70% accuracy.
 A third action increases the largest gain from 1/18 to 1/15. -/
-example :
+private theorem equal_accuracy :
     let K := noisy fifth sixth
     let L := missing fifth sixth
     Available fifth K ∧ Available fifth L ∧ L.BlackwellDominates K ∧
@@ -439,6 +439,61 @@ example :
     norm_num [fifth] at h
     exact h
   norm_num [advantage,binaryValue,charge,room,span,fifth,edgeValue]
+
+open Real Rati.Learning TwoReader.Experiment
+
+private theorem log_bound {x : ℝ} (h : 0 < x) (k : ℕ) (u : x ≤ 2 ^ k) :
+    log x ≤ (k:ℝ) * 0.6932 :=
+  (log_le_log h u).trans ((log_pow _ _).trans_le
+    (mul_le_mul_of_nonneg_left Masks.Weak.ln_two.2 (Nat.cast_nonneg k)))
+
+private theorem finite_price (d : ℕ) (l : d ≤ 3) :
+    Experiment.penalty 4 d 250000 ≤ (250000:ℕ) * (0.0065:ℝ) := by
+  have le : supportSize 4 d ≤ 56 := by unfold supportSize; omega
+  refine (totalCost_mono le le_rfl).trans
+    ((totalCost_bound 56 4 250000 1 250000 4 (by decide) (by decide)).trans ?_)
+  push_cast
+  linarith only [log_bound (x := 250000+1) (by norm_num) 18 (by norm_num),
+    log_bound (x := 1+8*(2+4)) (by norm_num) 6 (by norm_num),
+    log_bound (x := 4+1) (by norm_num) 3 (by norm_num)]
+
+/-- These are the two complete public messages at a specified finite
+length. The binary prediction accuracies now lie in a short interval.
+One three-action task gains at least 1/500 more than every binary task. -/
+example :
+    ∃ (S T : Type) (_ : Fintype S) (_ : Fintype T)
+        (P : Channel (Bool × Bool) (S × Fin 250000) ℝ)
+        (Q : Channel (Bool × Bool) (T × Fin 250000) ℝ),
+      Published (Masks.square fifth) read 250000 (binaryRate fifth.p + 0.0065) P ∧
+      Published (Masks.square fifth) read 250000 (binaryRate fifth.p + 0.0065) Q ∧
+      Separation fifth P Q (1 / 500) ∧ ∀ i,
+        P.bayesValue (prior fifth) (predict i) ∈ Set.Icc 0.70 0.705 ∧
+        Q.bayesValue (prior fifth) (predict i) ∈ Set.Icc 0.70 0.705 := by
+  obtain ⟨a,c,_,r,h,t,_⟩ := equal_accuracy
+  have l : rewardError (Fintype.card Bool) 250000 ≤ 0.0041 := by
+    rw [rewardError,sqrt_le_iff]
+    norm_num [leakage,Law.alphabetLoss]
+    linarith only [log_bound (x := 4) (by norm_num) 2 (by norm_num)]
+  have u : rewardError (Fintype.card (Option Bool)) 250000 ≤ 0.005 := by
+    rw [rewardError,sqrt_le_iff]
+    norm_num [leakage,Law.alphabetLoss]
+    linarith only [log_bound (x := 4) (by norm_num) 2 (by norm_num)]
+  obtain ⟨S,T,j,m,P,Q,p,q,s,g⟩ := finite_separation fifth 250000 a c h.2 t.1 (g := 1 / 500)
+    (by linarith only [l,u]) (finite_price _ (by simp)) (finite_price _ (by simp))
+  refine ⟨S,T,j,m,P,Q,p,q,s,fun i => ?_⟩
+  obtain ⟨v,w⟩ := g i
+  rw [(r i).1] at v
+  rw [(r i).2] at w
+  exact ⟨⟨by linarith only [v.1],by linarith only [v.2,l]⟩,
+    ⟨by linarith only [w.1],by linarith only [w.2,u]⟩⟩
+
+/-- Even when the observation alphabets grow with block length,
+the sharp limiting loss from using two actions is 1/70. -/
+example : IsGreatest (premia fifth) (1 / 70) := by
+  have h := operational fifth
+  rw [bonus_eq] at h
+  norm_num [fifth] at h
+  exact h
 
 end PublicDecisions
 

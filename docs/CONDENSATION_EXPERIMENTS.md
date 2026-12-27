@@ -16,7 +16,7 @@ For example, take $p=1/5$, so $q=1/8$. Mark half the ones from $B$ and none of t
 | --- | ---: | ---: | ---: | ---: |
 | Mark | $1/16$ | $1/4$ | $1/4$ | $7/16$ |
 
-A suitable message can produce the mark **exactly** at every sufficiently large length. Conversely, an observer with just the mark and fresh randomness can simulate the whole message and index to any prescribed accuracy in each state. By [decision comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss), any extra advantage the message gives on a task with rewards in $[0,1]$ is at most that error. This works simultaneously for every such task and prior on the four states. A signal that distinguishes $01$ from $10$ cannot be attained at this cost.
+A suitable message can produce the mark **exactly** at every positive length with [logarithmic extra entropy](CONDENSATION_FINITE.md). Conversely, an observer with just the mark and fresh randomness can simulate the whole message and index to any prescribed accuracy in each state. By [decision comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss), any extra advantage the message gives on a task with rewards in $[0,1]$ is at most that error. This works simultaneously for every such task and prior on the four states. A signal that distinguishes $01$ from $10$ cannot be attained at this cost.
 
 Write $\delta(P,Q)$ for the smallest worst-row total variation error of a randomized simulation of $Q$ from $P$. Let $M$ denote the entire message and its index, and let $L$ be a proposed finite experiment. The least possible limiting tolerance for **both** $\delta(M,L)$ and $\delta(L,M)$ is precisely
 $$
@@ -52,6 +52,8 @@ For a target $L$ with $d$ outputs, a cost budget $v$ and a tolerance $t$, the fo
 For the converse, reveal the public message, the sampled position and the earlier **states**. The chain rule bounds the price of this auxiliary by the cost per position of the original code. It can ignore the prefix to do anything the public observer could do. Compactness closes the region when cost and error approach their limits. In particular, failure of the single-draw test rules out even a subsequence with vanishing slack in just the forward direction.
 
 ## How to hide exactly the right information
+
+The [finite-length construction](CONDENSATION_FINITE.md#why-the-overhead-is-small) gives logarithmic extra entropy and a reverse error penalty of order $1/\sqrt n$ for every target, including asymmetric ones. A complementary argument using independent copies explains how hiding part of a signal works.
 
 An ordinary cover of $Q$ already lets a reader draw $L$ when $L=G\circ Q$. The problem is that it may reveal all of $Q$. Simply applying $G$ to the public message can spoil the price paid by the two readers.
 
