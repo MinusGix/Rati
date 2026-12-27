@@ -48,15 +48,12 @@ theorem ExactCode.row_event (a : ExactCode μ x K (n + 1) (r + 1) 0)
   refine ⟨fun w => decide (f w = d),?_⟩
   simpa only [hit,decide_eq_true_eq] using h d
 
-/-- A code of price zero through a positive order either
-already works on a whole letter or has a proper random split. -/
-theorem ExactCode.split (a : ExactCode μ x K n r 0) (l : 0 < n) (i : 1 ≤ r)
-    (no : ¬ ExactCode μ x K 1 1 0) : ∃ e d, K e d ∈ Ioo (0 : ℝ) 1 := by
+/-- With no nontrivial row probabilities the direct test suffices
+even for a full letter. -/
+theorem full_of_no_split (b : directPrice μ x K = 0)
+    (h : ¬∃ e d, K e d ∈ Ioo (0 : ℝ) 1) : ExactCode μ x K 1 1 0 := by
   classical
-  have b := a.zero_direct l i
   obtain ⟨G, _, ρ, p, t, g, rfl⟩ := μ.realize_channel K
-  by_contra h
-  apply no
   have z : FactorsThrough t p := by
     intro v w e
     by_contra k
@@ -67,5 +64,21 @@ theorem ExactCode.split (a : ExactCode μ x K n r 0) (l : 0 < n) (i : 1 ≤ r)
       lt_of_lt_of_le (lt_add_of_pos_right _ ((observe_possible ..).mpr ⟨w, e.symm, rfl⟩)) u⟩
   rw [direct_observe, price, (ρ.given_zero_iff _ _).mpr z, sub_zero] at b
   exact (exact_full_iff x g t zero_lt_one).mpr b.le
+
+theorem ExactCode.no_split (a : ExactCode μ x K 1 1 0)
+    (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i))
+    (common : info μ x = μ.H j) : ¬∃ e d, K e d ∈ Ioo (0 : ℝ) 1 := by
+  rintro ⟨e,d,h⟩
+  obtain ⟨f,c⟩ := a.row_event (n := 0) (r := 0) u read common e d
+  have v := c.trivial (s := ∅) (by simp)
+    (fun x y _ => by rw [Subsingleton.elim x y]) (fun _ => j e)
+  split at v <;> linarith only [v,h.1,h.2]
+
+/-- A code of price zero through a positive order either
+already works on a whole letter or has a proper random split. -/
+theorem ExactCode.split (a : ExactCode μ x K n r 0) (l : 0 < n) (i : 1 ≤ r)
+    (no : ¬ ExactCode μ x K 1 1 0) : ∃ e d, K e d ∈ Ioo (0 : ℝ) 1 := by
+  by_contra h
+  exact no (full_of_no_split (a.zero_direct l i) h)
 
 end Rati.Condensation.TwoReader.Experiment
