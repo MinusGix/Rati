@@ -45,33 +45,44 @@ theorem Arrangement.overlap (b : Arrangement n m) (p : Injective j) (l : k ≤ r
 variable {E D : Type} [Fintype E] [Fintype D] {μ : Law E} {κ : Law D}
     {f : (Fin m → E) → D}
 
-theorem IsolatedDraw.spread (h : IsolatedDraw μ κ r f)
-    (b : Arrangement n m) :
-    Tuples (μ.iid n) (fun w i => (w i, f (view (b.pick i) w))) (μ.prod κ) id (r + 1) := by
+omit [Fintype D] in
+/-- The current letter can choose the row, since the input part
+of any prescribed tuple fixes all those choices. -/
+theorem spread_rows {G : Type} [Fintype G] {ρ : Law G} {t : G → E × D}
+    {q : E → D → ℝ} {g : E → (Fin m → E) → D}
+    (h : ∀ e d, Centered (fun _ => μ) r (fun w => hit d (g e w) - q e d))
+    (a : ∀ e d, ρ.mass t (e, d) = μ.p e * q e d) (b : Arrangement n m) :
+    Tuples (μ.iid n) (fun w i => (w i, g (w i) (view (b.pick i) w))) ρ t (r + 1) := by
   classical
   intro k j p l v
   let x := Prod.fst ∘ v
   let y := Prod.snd ∘ v
-  let a := hit x ∘ view j
-  have z := h.multiply (fun i => b.inj (j i)) ((uses_view j).comp (hit x))
-    (fun i _ => b.overlap p l i) y
-  have u : (μ.iid n).p.expect a = (μ.iid k).p x := by
+  let u := hit x ∘ view j
+  have z := multiply_rows (g := g ∘ x) (d := y) (q := fun i => q (x i) (y i))
+    (fun i => h (x i) (y i)) (fun i => b.inj (j i)) ((uses_view j).comp (hit x))
+    (fun i _ => b.overlap p l i)
+  have c : (μ.iid n).p.expect u = (μ.iid k).p x := by
     apply Eq.trans ((tensor_view (fun _ => μ) p).expect (hit x))
     simp [hit, mul_ite, tensor_apply, iid_apply]
-  change (μ.iid n).mass _ v = _
-  rw [show word k (id : E × D → _) = id from rfl, Law.push_id,
-    iid_apply]
-  simp only [Law.prod_apply, Finset.prod_mul_distrib]
-  change _ = (μ.iid k).p x * ∏ i, κ.p (y i)
-  rw [← u]
+  change (μ.iid n).mass _ v = (ρ.iid k).mass (word k t) v
+  rw [iid_mass,show (∏ i, ρ.mass t (v i)) = ∏ i, μ.p (x i) * q (x i) (y i)
+    from Finset.prod_congr rfl fun i _ => a _ _,Finset.prod_mul_distrib]
+  change _ = (μ.iid k).p x * ∏ i, q (x i) (y i)
+  rw [← c]
   refine Eq.trans ?_ z
-  rw [Law.mass, ProbDist.expect]
+  rw [Law.mass,ProbDist.expect]
   refine Finset.sum_congr rfl fun w _ => ?_
-  have c : (∏ i, hit (y i) (f (view (b.pick (j i)) w))) =
-      hit y (fun i => f (view (b.pick (j i)) w)) := prod_hit _ _
-  dsimp only [comp_apply]
-  rw [c]
+  have o : (∏ i, hit (y i) (g (x i) (view (b.pick (j i)) w))) =
+      hit y (fun i => g (x i) (view (b.pick (j i)) w)) := prod_hit _ _
+  simp only [comp_apply] at o ⊢
+  rw [o]
   by_cases e : ∀ i, w (j i) = (v i).1 <;>
     simp [hit, view, x, y, funext_iff, Prod.ext_iff, forall_and, mul_ite, e]
+
+theorem IsolatedDraw.spread (h : IsolatedDraw μ κ r f)
+    (b : Arrangement n m) :
+    Tuples (μ.iid n) (fun w i => (w i, f (view (b.pick i) w))) (μ.prod κ) id (r + 1) :=
+  spread_rows (q := fun _ => κ.p) (g := fun _ => f) (fun _ => h)
+    (fun e d => by rw [Law.push_id,prod_apply]) b
 
 end Rati.Condensation.Law.Marginal

@@ -22,10 +22,15 @@ open Classical in
 /-- Indicator for a prescribed outcome. -/
 def hit (a b : D) : ℝ := if b = a then 1 else 0
 
+/-- A deterministic draw from one row of a channel. The row can
+assign zero probability to some of the labels. -/
+def IsolatedRow (μ : Law E) (q : D → ℝ) (r : ℕ) (f : (Fin m → E) → D) :=
+  ∀ d, Centered (fun _ => μ) r (fun w => hit d (f w) - q d)
+
 /-- A deterministic draw with law κ independent of every
 input tuple of length at most r. -/
 def IsolatedDraw (μ : Law E) (κ : Law D) (r : ℕ) (f : (Fin m → E) → D) :=
-  ∀ d, Centered (fun _ => μ) r (fun w => hit d (f w) - κ.p d)
+  IsolatedRow μ κ.p r f
 
 theorem IsolatedDraw.mono (a : IsolatedDraw μ κ r f) (b : s ≤ r) :
     IsolatedDraw μ κ s f :=

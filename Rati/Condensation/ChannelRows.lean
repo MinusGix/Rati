@@ -51,6 +51,24 @@ theorem shared_rule_row (μ : Law E) (ν : Law F) (j : E → J) (f : J × F → 
   have h := shared_rule_joint μ.push_id ν (f ∘ Prod.map j id) e d
   exact (congrArg (· / μ.p e) h).trans (mul_div_cancel_left₀ _ (μ.pos _).ne')
 
+/-- What remains after fixing the inspected letter is an exact row sampler. -/
+theorem ExactCodeOn.row_sample {z : F → Fin (m + 1) → E}
+    {h : ν.Push (μ.iid (m + 1)) z} (a : ExactCodeOn h y K 1 0)
+    (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i)) (common : info μ x = μ.H j)
+    (f : ∀ i, FactorsThrough (words (m + 1) x i ∘ z) (y i))
+    (same : info ν y ≤ info (μ.iid (m + 1)) (words (m + 1) x))
+    (e : E) :
+    ∃ q : (Fin m → J) → D, (σ.iid m).mass q = (K e : D → ℝ) := by
+  have o := a.shared_zero le_rfl (Nat.succ_pos _) read common f same
+  have l := (direct_zero_iff.mp (direct_shared read common)).2.symm.trans
+    (direct_zero_iff.mp o).2
+  obtain ⟨U,_,τ,g,rfl⟩ := shared_rule μ j l
+  have c := (labelMap_iff (μ.prod_fst τ) u l read common f same).mp a
+  obtain ⟨q,b⟩ := c.sampler
+  refine ⟨fun z => q (j e,z),funext fun d => ?_⟩
+  exact (mul_left_cancel₀ (σ.pos (j e)).ne' (((shared_rule_joint σ.push_id _ q (j e) d).symm.trans
+    (b (j e,d))).trans (shared_rule_joint u _ g _ _))).trans (shared_rule_row μ τ j g e d).symm
+
 theorem ExactCodeOn.row_counts {z : F → Fin (m + 1) → E}
     {h : ν.Push (μ.iid (m + 1)) z} (a : ExactCodeOn h y K 1 0)
     (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i)) (common : info μ x = μ.H j)
@@ -58,18 +76,30 @@ theorem ExactCodeOn.row_counts {z : F → Fin (m + 1) → E}
     (same : info ν y ≤ info (μ.iid (m + 1)) (words (m + 1) x))
     (p : HasDenominator M σ.p) (e : E) :
     HasDenominator (M ^ m) (K e) := by
-  have o := a.shared_zero le_rfl (Nat.succ_pos _) read common f same
-  have l := (direct_zero_iff.mp (direct_shared read common)).2.symm.trans
-    (direct_zero_iff.mp o).2
-  obtain ⟨U,_,τ,g,rfl⟩ := shared_rule μ j l
-  have c := (labelMap_iff (μ.prod_fst τ) u l read common f same).mp a
-  obtain ⟨q,b⟩ := c.sampler
-  intro d
-  have v : (σ.iid m).mass (fun z => q (j e,z)) d = τ.mass (fun z => g (j e,z)) d :=
-    mul_left_cancel₀ (σ.pos (j e)).ne' (((shared_rule_joint σ.push_id _ q (j e) d).symm.trans
-      (b (j e,d))).trans (shared_rule_joint u _ g _ _))
-  rw [shared_rule_row,← v]
-  exact p.map_word _ d
+  obtain ⟨q,b⟩ := a.row_sample u read common f same e
+  exact b ▸ p.map_word q
+
+/-- The same source of randomness can sample different rows according
+to the common letter. -/
+theorem code_of_sampling (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i))
+    (common : info μ x = μ.H j) (v : directPrice μ x K = 0)
+    {κ : Law A} (s : Supplies σ κ n r)
+    (p : ∀ e, ∃ g : A → D, κ.mass g = (K e : D → ℝ)) : ExactCode μ x K n r 0 := by
+  have e := (direct_zero_iff.mp (direct_shared read common)).2.symm.trans
+    (direct_zero_iff.mp v).2
+  obtain ⟨U,_,τ,f,rfl⟩ := shared_rule μ j e
+  have c (y) : ∃ g : A → D, κ.mass g = τ.mass (fun z => f (y,z)) := by
+    obtain ⟨w,rfl⟩ := u.surjective y
+    obtain ⟨g,b⟩ := p w
+    exact ⟨g, funext fun d => (congrFun b d).trans (shared_rule_row μ τ j f _ d)⟩
+  choose g t using c
+  refine exact_on_id.mp ((labelMap_iff (μ.prod_fst τ) u e read common
+    (fun _ _ _ l => l) le_rfl).mpr ?_)
+  apply s.labels (f := fun z => g z.1 z.2)
+  rintro ⟨i,y⟩
+  refine (shared_rule_joint σ.push_id _ (fun z => g z.1 z.2) i y).trans
+    (Eq.trans ?_ (shared_rule_joint u _ f i y).symm)
+  exact congrArg (σ.p i * ·) (congrFun (t i) y)
 
 /-- One uniform draw from some fixed block suffices to make
 all compatible channels free through a positive fraction. -/
@@ -77,9 +107,6 @@ theorem free_of_rows (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i))
     (common : info μ x = μ.H j) (a : σ.DrawsUniform M) (l : 0 < M)
     (v : directPrice μ x K = 0) (p : ∀ e, HasDenominator (M ^ m) (K e)) :
     FreeFraction (ExactCode μ x K) := by
-  have e := (direct_zero_iff.mp (direct_shared read common)).2.symm.trans
-    (direct_zero_iff.mp v).2
-  obtain ⟨U,_,τ,f,rfl⟩ := shared_rule μ j e
   let _ : NeZero (M^m) := ⟨by positivity⟩
   let η := uniformOn (Fin (M^m))
   have b : η.IsUniform := uniformOn_uniform
@@ -87,18 +114,8 @@ theorem free_of_rows (u : μ.Push σ j) (read : ∀ i, FactorsThrough j (x i))
     intro w
     exact ⟨1,by rw [b.value,Fintype.card_fin,mul_inv_cancel₀ (by positivity),Nat.cast_one]⟩
   obtain ⟨L,q,s⟩ := draw_supply_rate a l h
-  have c (y) : HasDenominator (Fintype.card (Fin (M^m))) (τ.mass (fun z => f (y,z))) := by
-    obtain ⟨w,rfl⟩ := u.surjective y
-    intro v
-    rw [Fintype.card_fin,← shared_rule_row μ τ j f]
-    exact p w v
-  choose g t using fun y => b.sample (τ.mass_sum _) (c y)
-  refine ⟨L,q,fun n r d k => exact_on_id.mp ((labelMap_iff (μ.prod_fst τ) u e read common
-    (fun _ _ _ e => e) le_rfl).mpr ?_)⟩
-  apply (s d k).labels (f := fun z => g z.1 z.2)
-  rintro ⟨i,y⟩
-  refine (shared_rule_joint σ.push_id _ (fun z => g z.1 z.2) i y).trans
-    (Eq.trans ?_ (shared_rule_joint u _ f i y).symm)
-  exact congrArg (σ.p i * ·) (congrFun (t i) y)
+  refine ⟨L,q,fun n r d k => code_of_sampling u read common v (s d k) ?_⟩
+  intro e
+  exact b.sample (K e).sum_eq_one (by rw [Fintype.card_fin]; exact p e)
 
 end Rati.Condensation.TwoReader.Experiment
