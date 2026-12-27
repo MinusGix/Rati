@@ -15,7 +15,7 @@ Choose a fixed finite channel $K$ from pairs to labels and any sequence $1\le k(
 
 [`exact_order_iff` and `exact_masks_order_iff`](../Rati/Condensation/ParityOrder.lean) prove this with or without arbitrary independent private masks, whose laws and sizes can change with $n$. The channel is fixed here. The obstruction to a positive fraction is uniform even over varying channels and alphabets.
 
-For $K$ equivalent to the bit there is a [matching finite price bound](CONDENSATION_SINGLE.md). The extra cost per pair has order $(1+\log n)/n$ for $k=1$ and [order $\sqrt{k/n}$](CONDENSATION_ROOT.md) for $2\le k\le n$. Both upper bounds extend to every fixed readout of the bit.
+For $K$ equivalent to the bit there is a [matching finite price bound](CONDENSATION_SINGLE.md). The extra cost per pair has order $(1+\log n)/n$ for $k=1$ and [order $\sqrt{k/n}$](CONDENSATION_ROOT.md) for $2\le k\le n$. Both upper bounds extend to every fixed readout of the bit. For any experiment with different decision sets there is a [lower bound of order $(k/n)\log(en/k)$](CONDENSATION_HIDDEN.md).
 
 Three useful special cases clarify the quantifiers.
 

@@ -20,7 +20,9 @@ open Real Set TwoReader Masks Rati.Learning Law Law.Local
 variable (p : Noise) {F S : Type} [Fintype F] {ν : Law F} {n r : ℕ}
     {z : F → Fin n → Bool × Bool} {s : F → S} {i : Fin n} {A B : Finset (Fin n)}
 
-private theorem compact_comparison {X : Type} [TopologicalSpace X] {s : Set X}
+/-- A continuous test strictly negative on a compact zero set
+is bounded above by a fixed multiple of the nonnegative cost. -/
+theorem compact_comparison {X : Type} [TopologicalSpace X] {s : Set X}
     {f g : X → ℝ} (c : IsCompact s) (u : Continuous f) (v : Continuous g)
     (l : ∀ x ∈ s, 0 ≤ f x) (e : ∀ x ∈ s, f x = 0 → g x < 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ x ∈ s, g x ≤ C * f x := by

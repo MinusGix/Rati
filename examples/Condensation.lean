@@ -472,6 +472,17 @@ example (n : Noise) :
         k * binaryRate n.p ∈ Set.Icc (c * (1 + log k)) (C * (1 + log k)) :=
   masked_length n
 
+open Rati.Learning TwoReader.Experiment Law.Marginal in
+/-- A fixed public experiment inequivalent to the bit incurs at least
+order r log(ek/r) total overhead for exact views up to order r. -/
+example (n : Noise) {D : Type} [Fintype D] (K : Channel (Bool × Bool) D ℝ)
+    (e : K.decisions ≠ (bitChannel n).decisions) :
+    ∃ c : ℝ, 0 < c ∧ ∀ k r : ℕ, 1 ≤ r → r ≤ k → ∀ {v : ℝ},
+      ExactCode (Masks.square n) read K k r v →
+        binaryRate n.p + c * modulus (r / (k : ℝ)) ≤ v := by
+  obtain ⟨c,b,l⟩ := Words.Latent.lower n e
+  exact ⟨c,b,fun _ _ u t _ a => l.plain n a u t⟩
+
 namespace PublicDecisions
 open Public
 
