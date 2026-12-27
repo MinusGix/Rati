@@ -44,8 +44,8 @@ theorem reply :
   ring
 
 include hs in
-theorem max_silent :
-    (s false + s true) * silent u s ≤ s false * s true * spread u := by
+theorem silent_bound (x : Bool) :
+    silent u s ≤ s x * (finMax (u x) - finMin (u x)) := by
   obtain ⟨i,f⟩ := finMax_exists (u false)
   obtain ⟨j,g⟩ := finMax_exists (u true)
   have p : silent u s ≤ s true * (finMax (u true) - finMin (u true)) := by
@@ -56,8 +56,16 @@ theorem max_silent :
     have t := finMin_le (fun z => s false * cost u false z + s true * cost u true z) j
     rw [show cost u true j = 0 by rw [cost,g,sub_self],mul_zero,add_zero] at t
     exact t.trans (mul_le_mul_of_nonneg_left (bound u false j) (hs false).1)
+  cases x
+  · exact q
+  exact p
+
+include hs in
+theorem max_silent :
+    (s false + s true) * silent u s ≤ s false * s true * spread u := by
   rw [spread,Fintype.sum_bool]
-  linarith only [mul_le_mul_of_nonneg_left p (hs false).1,mul_le_mul_of_nonneg_left q (hs true).1]
+  linarith only [mul_le_mul_of_nonneg_left (silent_bound u s hs true) (hs false).1,
+    mul_le_mul_of_nonneg_left (silent_bound u s hs false) (hs true).1]
 
 private theorem regret (K : Channel Bool Z ℝ) (x : Bool) :
     (∑ z, K x z * cost u x z) = finMax (u x) - (K x).expect (u x) := by
