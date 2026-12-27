@@ -34,11 +34,7 @@ theorem Wins.profile (w : Wins n q r) (u : Weak.HasEvent μ q) (v : Weak.HasEven
     fun a j => !a && j.1 && k j.2,fun _ _ => Iff.rfl⟩,?_,?_⟩
   · rw [Priority.worst_eq,hl,hk]
     exact (phase n x y).mpr w
-  apply Risk.predict_marked _ x.1 y.1 w.readable
-  refine ⟨f,g,Or.inl ?_,?_⟩
-  · simp [rate_ofMask,onBit,f,g,hl,hk]
-    simp [Law.mass]
-  simp [flags,priority,Local.reply,Masks.reply,flag,f,g,Bool.and_assoc]
+  exact Risk.predict_marked (priority_ordered hl hk) x.1 y.1 w.readable
 
 /-- Both predictions are attained without changing the source,
 either mask law or even the first mark rate. -/

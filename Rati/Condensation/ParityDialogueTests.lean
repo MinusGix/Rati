@@ -52,4 +52,18 @@ theorem silent_bound :
     (rect_nonneg n (sub_nonneg.mpr (rate_mem _ _ _).2) (sub_nonneg.mpr (rate_mem _ _ _).2)
       (rate_mem _ _ _).1 (rate_mem _ _ _).1))
 
+variable {U V : Type} [Fintype U] [Fintype V] {μ : Law U} {ν : Law V}
+
+/-- The canonical priority announcement is an ordered test, on
+the original source with these very events. -/
+theorem priority_ordered {l : U → Bool} {k : V → Bool} (hl : μ.mass l true = q)
+    (hk : ν.mass k true = r) :
+    Ordered (Axis.ofMask μ) (Axis.ofMask ν) (priority l k) q r := by
+  let f := fun i : Bool × U => i.1 && l i.2
+  let g := fun j : Bool × V => j.1 && k j.2
+  refine ⟨f,g,Or.inl ?_,?_⟩
+  · simp [rate_ofMask,onBit,f,g,hl,hk]
+    simp [Law.mass]
+  simp [flags,priority,Local.reply,Masks.reply,flag,f,g,Bool.and_assoc]
+
 end Rati.Condensation.NoisyParity.Masks.Dialogue
