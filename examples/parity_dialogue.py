@@ -1,8 +1,9 @@
-"""One reply, two transitions and an independent finite cross-check.
+"""One message, one reply and independent finite cross-checks.
 
 Run python3 -B examples/parity_dialogue.py. Prices use nats. These are
 floating-point illustrations. Lean proves the converse, the root formula,
-the switch bracket and the error intervals in ParityDialogue*.lean.
+the switch brackets and prediction results in the ParityInteractive and
+ParityDialogue modules.
 """
 
 from collections import defaultdict
@@ -13,6 +14,7 @@ from parity_erasure import partitions
 from parity_pinning import balance, binary, bisect, pin_score
 
 REPLY = 0.09537653450282777
+SINGLE = 0.09813935147448572
 
 
 def full(p):
@@ -51,13 +53,13 @@ def cells(p, q, r):
             for j, v in enumerate([1-r, r]*2) if u*v]
 
 
-def inspect(p, q, r):
+def inspect(p, q, r, message=None):
     """Price and optimal bit errors by grouping the actual transcript."""
     rows = cells(p, q, r)
     marginal = [defaultdict(float) for _ in range(6)]
     bits = [defaultdict(lambda: [0.0, 0.0]) for _ in range(2)]
     for i, j, w in rows:
-        s = (i == 3, i != 3 and j == 3)
+        s = (i == 3, i != 3 and j == 3) if message is None else message(i, j)
         for table, key in zip(marginal, (i, j, s, (i, s), (j, s), (i, j)), strict=True):
             table[key] += w
         bits[0][s][i//2] += w
@@ -105,7 +107,52 @@ def check(a, b):
         raise ArithmeticError((a, b))
 
 
+def dual(p):
+    """Exchange the bit's conditional entropy with its mutual information."""
+    if not 0 < p < 0.5:
+        raise ValueError("Expected 0 < p < 1/2")
+    info = log(2) - binary(p)
+    return bisect(0.5, lambda d: binary(d) <= info)
+
+
+def side(p, q):
+    return (binary(p*q) + binary((1-p)*q))/2
+
+
+def single(p):
+    """Use the full bit at equality. The second optimum is tested separately."""
+    q = 2*dual(p)
+    if side(p, q) >= binary(p) or p == SINGLE:
+        return binary(p), 1.0
+    return side(p, q), q
+
+
+def check_single():
+    check(bisect(0.11, lambda p: side(p, 2*dual(p)) > binary(p)), SINGLE)
+    print("noise          one mark      price        errors")
+    for p in (0.01, 0.09, REPLY, SINGLE, 0.10, 0.15, 0.25, 0.49):
+        check(dual(dual(p)), p)
+        t, q = single(p)
+        coin = 2*dual(p)
+        # Both sides have the same binary law. Check all 15 partitions of
+        # either sender's four reports. A full-bit protocol ignores the coin.
+        candidates = [inspect(p, coin, coin, lambda i, j: f[(i, j)[speaker]])[0]
+                      for speaker in (0, 1) for f in partitions(4)]
+        check(min(map(max, candidates)), t)
+        for width in ([1.0, coin] if p == SINGLE else [q]):
+            send = (lambda i, j: i//2) if width == 1 else (lambda i, j: i == 3)
+            (a, b, c), (u, v) = inspect(p, coin, coin, send)
+            check(a, 0)
+            check(b, t)
+            check(c, 0 if width == 1 else t)
+            check(u, (1 - width)/2)
+            check(v, (1 - (1 - 2*p)*width)/2)
+            print(f"{p:.10f}   {width:.8f}   {t:.8f}   {u:.8f} {v:.8f}")
+    print("Checked all 15 partitions in both directions on each of eight sources.")
+
+
 def main():
+    check_single()
     switch = bisect(0.11, lambda p: residual(p, full(p)[1]) < 0)
     check(switch, REPLY)
     print("noise          marks q,r                 reply        joint        errors")

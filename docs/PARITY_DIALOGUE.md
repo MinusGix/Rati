@@ -17,14 +17,17 @@ Write $h$ for binary entropy, $I=\log 2-h(p)$, $P$ for the [separate price](PARI
 
 | Permitted shared record | Minimum |
 |---|---:|
+| No public messages | $I$ |
+| [One public message](#one-message-and-the-entropy-dual), either sender | $L$ |
 | Both separate messages $(f(X),g(Y))$ | $P$ |
 | First message and reply $(f(X),g(f(X),Y))$ | $D$ |
-| [Any finite public transcript](#why-two-messages-suffice), either sender first | $D$ |
+| [Any finite public transcript allowing at least two messages](#why-two-messages-suffice), either sender first | $D$ |
 | Joint encoder, identical binary mask laws | $\min\{h(p)/2,P\}$ |
 | Joint encoder, arbitrary independent mask laws | $\min\{h(p)/2,D\}$ |
 
 The last two minima each offer the [agreement gate](PARITY_SOLUTION.md) as an additional choice. The gate [announces one agreement](../Rati/Condensation/ParitySquareGate.lean), for instance $S=\mathbf{1}\{B=C=1\}$. Lean proves [both identities together](../Rati/Condensation/ParityDialogueJoint.lean). This describes **values**. It does not classify every joint encoder as a communication protocol.
 
+* [Only the first two public messages](../Rati/Condensation/ParityInteractivePrices.lean) strictly lower the price with freely chosen laws. Separate messages beat one sender exactly above $0.08911933\ldots$.
 * [One reply strictly beats separate messages](../Rati/Condensation/ParityDialogueComparison.lean) for every $0<p<1/2$.
 * A reply matches the unrestricted optimum exactly when $p\ge p_\star=0.15895568287\ldots$. Above $p_\star$ it even beats a joint encoder restricted to two identical binary laws.
 * The reply changes form earlier, at $p_{\rm R}=0.09537653450\ldots$. This lies strictly between the [separate switch](../Rati/Condensation/ParityDialogueRange.lean) at $0.08911933\ldots$ and $p_\star$.
@@ -47,6 +50,29 @@ Here $A=H(S\mid X)$ is the price of the reply, $s=H(S\mid Y)$ the price of the f
 **Converse.** For every message and reply in the indicated order there is a point $(A,s,J)$ no more expensive in any coordinate. The proof [retains a frequent branch](../Rati/Condensation/ParityDialogueReduction.lean), bounds both conditional entropies and charges the remaining dependence in its silent rectangle. There is a separate bound when a frequent label is missing. [Two binary laws suffice](../Rati/Condensation/ParityDialogueRegion.lean) for every feasible budget triple. So does a single three-outcome law used independently on both sides.
 
 For nonnegative singleton budgets $l,b$, choose the **largest** $q\in[0,1]$ with $s(q)\le b$, then the largest $r\in[0,1]$ with $A(q,r)\le l$. The [exact joint floor](../Rati/Condensation/ParityDialogueEnvelope.lean) is $J(q,r)$. A reply [strictly reduces this floor](../Rati/Condensation/ParityDialogueGain.lean) precisely when both $l,b$ lie in $(0,h(p))$.
+
+## One message and the entropy dual
+
+[Silence costs $I$](../Rati/Condensation/ParityInteractiveSingle.lean). For one message the sender can mark a one on a private event of probability $q$. The sender pays zero, the receiver pays $s(q)$, and the pair pays $I+s(q)-h(q/2)$. The [one-message converse](../Rati/Condensation/ParityInteractiveOneRoot.lean) leaves just two candidates,
+$$
+h(d)=I,\quad 0<d<1/2,\qquad L=\min\{h(p),s(2d)\}.
+$$
+The full bit costs $h(p)$. At width $2d$ the entropy of the mark is $I$, so the receiver and pair tie. The map $p\mapsto d$ is an involution. Its fixed point $h(p)=\log 2/2$ is the unmasked switch at about $0.11003$. The one-message switch comes earlier.
+
+Lean [isolates the unique crossing](../Rati/Condensation/ParityInteractiveOneSwitch.lean) at
+$$
+0.098139351474485722<p_1<0.098139351474485725.
+$$
+Below it only the full bit wins. Above it only the partial mark wins. At equality both win. [Every optimizing alphabet](../Rati/Condensation/ParityInteractiveOneOrder.lean) gives one of these partitions up to renaming and choice of bit and sender. With prescribed laws, [one of the two masks must contain an event of probability $2d$](../Rati/Condensation/ParityInteractiveOneLaws.lean) strictly above the switch. Either sender can use a full bit through the switch.
+
+| At $p_1$ | Price | Error on the sender's bit | Error on the other bit |
+|---|---:|---:|---:|
+| Send the bit | $0.32097537$ | $0$ | $9.81\%$ |
+| Mark at $q\simeq0.24529992$ | $0.32097537$ | $37.74\%$ | $40.14\%$ |
+
+These are rounded evaluations of [the exact Bayes errors](../Rati/Condensation/ParityInteractiveOneForecast.lean), $(1-q)/2$ and $(1-(1-2p)q)/2$. Strict concavity gives $h(1/2-p)+h(p)>\log 2$, so $2d<1-2p$. Both errors on the partial branch exceed $p$. The [private allowances](../Rati/Condensation/ParityInteractiveOneRecords.lean) also differ. The receiver has no surplus in either case. The full-bit sender can spend up to $h(p)$ on additional private entropy, whereas a partial mark leaves no surplus.
+
+The [one-message peak](../Rati/Condensation/ParityInteractiveOnePeak.lean) is at $p_1$. The [reply peak](../Rati/Condensation/ParityDialoguePeak.lean) is at $p_{\rm R}$. Beyond it both partial widths shrink strictly. The [seven-model comparison](PARITY_MODELS.md) places these maxima alongside the separate, joint and long-word optima.
 
 ## One equation for both prices
 
@@ -168,6 +194,6 @@ There is a useful [general observation about shared records](../Rati/Condensatio
 
 ## Reproduce the example
 
-`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) and their logical dependencies. `python3 -B examples/parity_dialogue.py` [evaluates the roots](../examples/parity_dialogue.py), recovers the two predictions by grouping the actual table and compares the price with all 72,465 message and reply partitions on each of four binary-mask sources. This floating-point comparison is a cross-check. The Lean results cover all finite alphabets.
+`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) and their logical dependencies. `python3 -B examples/parity_dialogue.py` [evaluates the roots](../examples/parity_dialogue.py), checks all 15 partitions of each sender’s report on eight binary-mask sources, recovers the two predictions by grouping the actual table and compares the price with all 72,465 message and reply partitions on each of four binary-mask sources. This floating-point comparison is a cross-check. The Lean results cover all finite alphabets.
 
 `python3 -B examples/parity_conversations.py` [checks the prescribed ternary example](../examples/parity_conversations.py) independently. It splits rectangles of the six-by-six report table along either axis. Leaf contributions add in all three coordinates, so each subproblem can discard dominated triples and any coordinate above a known feasible cap. Repeated splits by one sender count as one message. It compares two turns, three turns and unlimited turns with floating-point arithmetic.

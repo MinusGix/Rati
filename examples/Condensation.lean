@@ -1150,6 +1150,51 @@ example (n : Noise) :
 section Conversation
 open Masks
 
+/-- The complete price curve for retained transcripts with freely
+chosen finite private laws. -/
+example (n : Noise) (d : ℕ) :
+    Interactive.price n d = (if d = 0 then Weak.information n else if d = 1 then
+      min (Real.binEntropy n.p) (side n.p (Interactive.OneWay.mark n)) else Dialogue.value n) ∧
+    (Interactive.price n (d+1) < Interactive.price n d ↔ d < 2) :=
+  ⟨Interactive.prices n d,Interactive.drops n d⟩
+
+/-- A single sender can use the entropy dual of the noise. -/
+example (n : Noise) :
+    let q := Interactive.OneWay.mark n
+    Real.binEntropy (q/2) = Weak.information n ∧ q < 1 - 2*n.p ∧
+      Interactive.OneWay.dual (Interactive.OneWay.dual n) = n :=
+  ⟨(Interactive.OneWay.mark_iff n
+    (Set.Ioo_subset_Icc_self (Interactive.OneWay.mark_mem n))).mp rfl,
+    Interactive.OneWay.mark_lt_corr n,Interactive.OneWay.dual_dual n⟩
+
+example : Interactive.OneWay.switchNoise.p ∈
+    Set.Ioo (0.098139351474485722 : ℝ) 0.098139351474485725 := by
+  simpa [Interactive.OneWay.lowP,Interactive.OneWay.highP] using Interactive.OneWay.bracket
+
+example (n : Noise) :
+    (Parallel.value n < Interactive.price n 1 ↔ Parallel.threshold.p < n.p) ∧
+    (Interactive.price n 1 < Parallel.plain n ↔ Interactive.OneWay.switchNoise.p < n.p) :=
+  ⟨Interactive.separate_gain n,Interactive.OneWay.helps_iff⟩
+
+/-- Once the partial mark wins, either mask must supply the event. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    (∃ z ∈ (Interactive.protocol 1).available n μ ν, maxExcess z = Interactive.price n 1) ↔
+      n.p ≤ Interactive.OneWay.switchNoise.p ∨
+        Weak.HasEvent μ (Interactive.OneWay.mark n) ∨ Weak.HasEvent ν (Interactive.OneWay.mark n) :=
+  Interactive.OneWay.events_iff
+
+/-- A single uniqueness result covers six one-pair models and
+the long-block limit. -/
+example (m : Masks.Model) (n : Noise) :
+    Masks.Model.cost n m ≤ m.height ∧ (Masks.Model.cost n m = m.height ↔ n = m.hardest) :=
+  m.peak n
+
+example (d : ℕ) (hd : 2 ≤ d) (n : Noise) :
+    Interactive.price n d ≤ Dialogue.value Dialogue.switchNoise ∧
+    (Interactive.price n d = Dialogue.value Dialogue.switchNoise ↔ n = Dialogue.switchNoise) := by
+  rw [(Interactive.reply_iff n).mpr hd]
+  exact Dialogue.peak n
+
 /-- Even with unequal budgets the value of a reply has a simple domain. -/
 example (n : Noise) {l r : ℝ} (hl : 0 ≤ l) (hr : 0 ≤ r) :
     Dialogue.jointFloor n l r < Parallel.jointFloor n l r ↔
