@@ -69,6 +69,15 @@ theorem cost_flip (s : I × J → S) :
     (tableCosts n x y s).2.1 = (tableCosts n y x (s ∘ Prod.swap)).1 := by
   exact ((Axis.swap n y x).given s Prod.snd).symm
 
+theorem tableCosts_swap (s : I × J → S) :
+    tableCosts n y x (s ∘ Prod.swap) = ((tableCosts n x y s).2.1,
+      (tableCosts n x y s).1,(tableCosts n x y s).2.2) := by
+  have l := cost_flip n x y s
+  have k := cost_flip n y x (s ∘ Prod.swap)
+  change (tableCosts n y x (s ∘ Prod.swap)).2.1 = (tableCosts n x y s).1 at k
+  simp only [tableCosts] at l k ⊢
+  rw [← l,k,(Axis.swap n y x).H s,add_right_comm _ ((Axis.table n x y).given s Prod.snd)]
+
 theorem cost_fst (s : I × J → S) :
     (tableCosts n x y s).1 ≤ Axis.cost n x y s :=
   (le_max_left _ _).trans (le_max_left _ _)

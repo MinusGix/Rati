@@ -26,15 +26,6 @@ theorem EitherOrder.two (h : EitherOrder n x y s) : Transcript 2 s := by
   · exact marked k
   exact (marked k).swap
 
-private theorem reverse :
-    tableCosts n y x (s ∘ Prod.swap) = ((tableCosts n x y s).2.1,
-      (tableCosts n x y s).1,(tableCosts n x y s).2.2) := by
-  have l := cost_flip n x y s
-  have k := cost_flip n y x (s ∘ Prod.swap)
-  change (tableCosts n y x (s ∘ Prod.swap)).2.1 = (tableCosts n x y s).1 at k
-  simp only [tableCosts] at l k ⊢
-  rw [← l,k,(Axis.swap n y x).H s,add_right_comm _ ((Axis.table n x y).given s Prod.snd)]
-
 /-- Both singleton costs are tight regardless of which side started. -/
 theorem EitherOrder.costs (h : EitherOrder n x y s) :
     ∃ t ≤ Dialogue.value n, tableCosts n x y s = (Dialogue.value n,Dialogue.value n,t) := by
@@ -47,7 +38,7 @@ theorem EitherOrder.costs (h : EitherOrder n x y s) :
   rcases k with k|k
   · exact (k.costs n x y).trans e
   have z := (k.costs n y x).trans e
-  rw [reverse,Prod.mk.injEq,Prod.mk.injEq] at z
+  rw [tableCosts_swap,Prod.mk.injEq,Prod.mk.injEq] at z
   exact Prod.ext z.2.1 (Prod.ext z.1 z.2.2)
 
 theorem EitherOrder.price (h : EitherOrder n x y s) :

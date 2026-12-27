@@ -90,8 +90,8 @@ theorem rule (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
 
 /-- Predict the marked bit on either announcement and its opposite
 on silence. Both readers can use this same rule. -/
-theorem both (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
-    (lo : 0 ≤ q) (low : 0 ≤ r) (small : (1 - n.p) * q ≤ 1 - 2 * n.p) :
+theorem both_of_gain (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
+    (lo : 0 ≤ q) (gain : ∀ i, 0 ≤ secondGain n.p q r i) :
     (law n μ ν).Predicts parity (Local.flags u v) (rate n.p q r) := by
   let d (w : Bool × Bool) := if w.1 || w.2 then b else !b
   refine ⟨d,fun i => ⟨?_,fun f => ?_⟩⟩
@@ -100,12 +100,17 @@ theorem both (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
   have a : 0 ≤ firstGain n.p q i := by
     unfold firstGain
     exact div_nonneg (mul_nonneg (by split <;> linarith [n.small]) lo) zero_le_two
-  have c : 0 ≤ secondGain n.p q r i := by
-    unfold secondGain
-    exact div_nonneg (mul_nonneg (by split <;> linarith [n.pos]) low) zero_le_two
+  have c := gain i
   rw [rule n l h,rate]
   linarith only [mul_le_mul_of_nonneg_left (vote_le b (f (true,false)) (f (false,false))) a,
     mul_le_mul_of_nonneg_left (vote_le b (f (false,true)) (f (false,false))) c]
+
+theorem both (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
+    (lo : 0 ≤ q) (low : 0 ≤ r) (small : (1 - n.p) * q ≤ 1 - 2 * n.p) :
+    (law n μ ν).Predicts parity (Local.flags u v) (rate n.p q r) := by
+  refine both_of_gain n l h lo (fun i => ?_)
+  unfold secondGain
+  exact div_nonneg (mul_nonneg (by split <;> linarith [n.pos]) low) zero_le_two
 
 theorem aligned_marks (h : Local.Aligned q r
     (Local.rate (Axis.ofMask μ) u false) (Local.rate (Axis.ofMask μ) u true)
