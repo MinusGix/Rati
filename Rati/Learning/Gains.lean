@@ -32,6 +32,16 @@ theorem gains_zero {w : X → ℝ} (h : ∀ x, 0 ≤ w x) : 0 ∈ K.gains L w :=
   unfold optimum payoff
   simp [score,ProbDist.expect,finMax_const]
 
+theorem test_rows {X A : Type*} {w : X → ℝ} {u : X → A → ℝ} (h : ∀ x, 0 ≤ w x)
+    (a : ∀ x z, u x z ∈ Icc 0 (w x)) :
+    ∃ v : X → A → ℝ, v ∈ Icc 0 1 ∧ ∀ x z, w x * v x z = u x z := by
+  refine ⟨fun x z => u x z / w x,⟨fun x z => div_nonneg (a x z).1 (h x),
+    fun x z => div_le_one_of_le₀ (a x z).2 (h x)⟩,fun x z => ?_⟩
+  rcases (h x).eq_or_lt with b|b
+  · rw [← b,zero_mul]
+    exact (a x z).1.antisymm ((a x z).2.trans_eq b.symm)
+  exact mul_div_cancel₀ _ b.ne'
+
 /-- For a probability vector, these are exactly the differences
 in optimal Bayes value for rewards in the unit interval. -/
 theorem gains_iff (π : ProbDist X ℝ) {r : ℝ} :
@@ -40,16 +50,9 @@ theorem gains_iff (π : ProbDist X ℝ) {r : ℝ} :
         UnitPayoff u ∧ r = L.bayesValue π u - K.bayesValue π u := by
   constructor
   · rintro ⟨D,fd,hd,v,h,rfl⟩
-    let u (x : X) (a : D) := v x a / π x
-    refine ⟨D,fd,hd,u,fun x a => ⟨div_nonneg (h x a).1 (π.nonneg x),
-      div_le_one_of_le₀ (h x a).2 (π.nonneg x)⟩,?_⟩
-    have t : weighted π u = v := by
-      funext x a
-      change π x * (v x a / π x) = v x a
-      rcases (π.nonneg x).eq_or_lt with b|b
-      · rw [← b,zero_mul]
-        exact (h x a).1.antisymm ((h x a).2.trans_eq b.symm)
-      exact mul_div_cancel₀ _ b.ne'
+    obtain ⟨u,g,e⟩ := test_rows π.nonneg h
+    refine ⟨D,fd,hd,u,fun x a => ⟨g.1 x a,g.2 x a⟩,?_⟩
+    have t : weighted π u = v := funext fun x => funext (e x)
     rw [bayesValue,bayesValue,t]
   rintro ⟨D,_,_,u,h,rfl⟩
   exact mem_gains K L (v := weighted π u) fun x a =>

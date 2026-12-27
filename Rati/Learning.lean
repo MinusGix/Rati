@@ -15,7 +15,7 @@ import Rati.Learning.Extraction
 import Rati.Learning.Minimax
 import Rati.Learning.Deficiency
 import Rati.Learning.TaggedDeficiency
-import Rati.Learning.DisclosureGains
+import Rati.Learning.DisclosureBand
 import Rati.Learning.TaggedGains
 import Rati.Learning.Coordinate
 import Rati.Learning.RobustInference
