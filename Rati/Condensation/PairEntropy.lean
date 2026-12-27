@@ -45,13 +45,8 @@ theorem Independent.pair_at (a : Independent ν z s r) (b : 2 ≤ r)
       2 * √n * (n * (L ^ 2 + V)) * (-log (ν.mass s (s v)) - n * I) +
       (n:ℝ) ^ 2 * Z +
         ∑ x, ν.posterior z s (s v) x * (linearScore (fun _ => f) x ^ 2)^2 := by
-  have u : ∑ x, ν.posterior z s (s v) x = 1 := by
-    obtain ⟨G,j,σ,t,_,l⟩ := ν.slice_at s v
-    rw [l,σ.mass_sum]
-  let q : ProbDist (Fin n → E) ℝ :=
-    ⟨ν.posterior z s (s v),fun x => ν.posterior_nonneg z x s (s v),u⟩
-  exact Agree.pair_estimate (q := q) (a.moments w) b (ν.mass_pos s v)
-    (posterior_cap h s v) g L
+  exact Agree.pair_estimate (q := atMessage ν z s v) (a.moments w) b
+    (ν.mass_pos s v) (posterior_cap h s v) g L
 
 theorem Independent.pair_mean (a : Independent ν z s r) (b : 2 ≤ r)
     (h : ν.Push (μ.iid n) z) (c : 0 ≤ C) (m : ∀ x, 1 ≤ C * μ.p x)

@@ -81,6 +81,14 @@ theorem Independent.moments (a : Independent ν z s r) (f : ∀ i, post ν z s v
   rw [t,ρ.group_on (z ∘ u) Finset.univ (fun _ => Finset.mem_univ _) (g ∘ view j)]
   exact (d.expect g).trans ((tensor_view p b).expect g).symm
 
+/-- The state law given one realized message. -/
+def atMessage (ν : Law F) (z : F → E) (s : F → S) (v : F) : ProbDist E ℝ where
+  prob := ν.posterior z s (s v)
+  nonneg := fun x => ν.posterior_nonneg z x s (s v)
+  sum_eq_one := by
+    obtain ⟨G,j,σ,t,_,l⟩ := ν.slice_at s v
+    rw [l,σ.mass_sum]
+
 theorem posterior_cap (h : ν.Push (μ.iid n) z) (s : F → S) (v : F) (x : Fin n → E) :
     ν.mass s (s v) * ν.posterior z s (s v) x ≤ (μ.iid n).p x := by
   rw [ν.posterior_weight,← h x]
