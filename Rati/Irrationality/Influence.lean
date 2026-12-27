@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Irrationality.ClosedLoop
+import Rati.Learning.DataProcessing
 import Rati.Irrationality.TimeInconsistency
 
 /-!
@@ -423,31 +424,8 @@ theorem influence_cap_kl_le {Θ : Type*} [Fintype Θ]
 `AbsCont p q` through any Markov channel `K` cannot increase KL divergence. -/
 theorem klDiv_bind_le {Θ Y : Type*} [Fintype Θ] [Fintype Y]
     (p q : ProbDist Θ ℝ) (habs : AbsCont p q) (K : Channel Θ Y ℝ) :
-    klDiv (p.bind K.kernel) (q.bind K.kernel) ≤ klDiv p q := by
-  unfold klDiv
-  calc ∑ y : Y, (p.bind K.kernel y) * Real.log (p.bind K.kernel y / q.bind K.kernel y)
-      ≤ ∑ y : Y, ∑ θ : Θ, (p θ * K θ y) * Real.log ((p θ * K θ y) / (q θ * K θ y)) := by
-        refine Finset.sum_le_sum fun y _ => ?_
-        simp only [ProbDist.bind_apply]
-        refine log_sum_ineq Finset.univ
-          (fun θ => p θ * K θ y) (fun θ => q θ * K θ y)
-          (fun θ _ => mul_nonneg (p.nonneg θ) ((K θ).nonneg y))
-          (fun θ _ => mul_nonneg (q.nonneg θ) ((K θ).nonneg y))
-          (fun θ _ hne => mul_ne_zero (habs θ (left_ne_zero_of_mul hne))
-            (right_ne_zero_of_mul hne))
-    _ = ∑ θ : Θ, ∑ y : Y, (p θ * K θ y) * Real.log ((p θ * K θ y) / (q θ * K θ y)) :=
-        Finset.sum_comm
-    _ = ∑ θ : Θ, p θ * Real.log (p θ / q θ) := by
-        refine Finset.sum_congr rfl fun θ _ => ?_
-        have hterm : ∀ y : Y,
-            (p θ * K θ y) * Real.log ((p θ * K θ y) / (q θ * K θ y)) =
-              K θ y * (p θ * Real.log (p θ / q θ)) := by
-          intro y
-          by_cases hK : K θ y = 0
-          · simp [hK]
-          · rw [mul_div_mul_right _ _ hK]
-            ring
-        simp_rw [hterm, ← Finset.sum_mul, (K θ).sum_eq_one, one_mul]
+    klDiv (p.bind K.kernel) (q.bind K.kernel) ≤ klDiv p q :=
+  K.klDiv_bind_le p q habs
 
 lemma influence_joint_support {Θ Y : Type*} [Fintype Θ] [Fintype Y]
     (μ : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) (M_u M_nat : Channel Θ Θ ℝ)

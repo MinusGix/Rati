@@ -11,6 +11,7 @@ import Rati.Learning.Disclosure
 import Rati.Learning.DisclosureOrder
 import Rati.Learning.Tagged
 import Rati.Learning.Information
+import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax

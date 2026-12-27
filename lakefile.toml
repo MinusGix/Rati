@@ -11,6 +11,10 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 [[require]]
+name = "slt"
+path = "vendor/slt"
+
+[[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
@@ -22,3 +26,10 @@ name = "Rati"
 name = "examples"
 globs = ["examples.+"]
 leanOptions = { weak.linter.hashCommand = false }
+
+[[lean_lib]]
+name = "RatiSLT"
+
+[[lean_lib]]
+name = "RatiSLTExamples"
+globs = ["RatiSLTExamples.+"]
