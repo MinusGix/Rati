@@ -55,18 +55,23 @@ private theorem initial (N : ℕ) :
     exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (zero_le_one.trans
       (logSize_one j))).trans (y n j (by omega))
 
-theorem log_constant :
+theorem log_from_gap {a : ℝ} (v : 0 < a) (b : ℝ) :
     ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → c * logSize n ≤
-      max (gap p n) (logSlope p * (log n - 2 * logLoss p)) := by
-  obtain ⟨N,y⟩ := exists_nat_gt (exp (1 + 4 * logLoss p))
+      max (gap p n) (a * (log n - b)) := by
+  obtain ⟨N,y⟩ := exists_nat_gt (exp (1 + 2 * b))
   obtain ⟨c,u,h⟩ := initial p N
-  refine ⟨min c (logSlope p / 2),lt_min u (half_pos (logSlope_pos p)),fun n l => ?_⟩
+  refine ⟨min c (a / 2),lt_min u (half_pos v),fun n l => ?_⟩
   have k := zero_le_one.trans (logSize_one l)
   rcases le_total n N with b|b
   · exact le_max_of_le_left ((mul_le_mul_of_nonneg_right (min_le_left _ _) k).trans (h n l b))
   have m := (lt_log_iff_exp_lt (Nat.cast_pos.mpr l)).mpr (y.trans_le (Nat.cast_le.mpr b))
   refine le_max_of_le_right ((mul_le_mul_of_nonneg_right (min_le_right _ _) k).trans ?_)
   unfold logSize
-  linarith only [mul_lt_mul_of_pos_left m (logSlope_pos p)]
+  linarith only [mul_lt_mul_of_pos_left m v]
+
+theorem log_constant :
+    ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 0 < n → c * logSize n ≤
+      max (gap p n) (logSlope p * (log n - 2 * logLoss p)) :=
+  log_from_gap p (logSlope_pos p) _
 
 end Rati.Condensation.NoisyParity.Words.Order

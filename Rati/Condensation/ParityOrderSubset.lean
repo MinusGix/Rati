@@ -34,18 +34,24 @@ theorem whole_step (e : i ∉ A) :
   rw [whole,whole,step,step,step,k,k,Finset.sum_insert e]
   ring
 
+omit [Fintype F] in
+theorem reveal_read (z : F → Fin n → State) (s : F → S) (A : Finset (Fin n)) (b : Bool) :
+    Function.FactorsThrough (reveal (word n (read b) ∘ z) s A) (reveal z s A) :=
+    fun _ _ h => Local.eq.mpr ⟨fun j m => congrArg (read b) ((Local.eq.mp h).1 j m),
+      (Local.eq.mp h).2⟩
+
+theorem single_le_increment (e : i ∉ A) :
+    single p ν (fresh z i) (reveal z s A) ≤ whole p ν z s (insert i A) - whole p ν z s A := by
+  rw [whole_step p e]
+  have a := reveal_read z s A
+  exact sub_le_sub (add_le_add (mul_le_mul_of_nonneg_left
+    (add_le_add (ν.given_le _ (a false)) (ν.given_le _ (a true))) (price_pos p).le) le_rfl) le_rfl
+
 theorem whole_mono (ν : Law F) (z : F → Fin n → State) (s : F → S) (i : Fin n)
     (A : Finset (Fin n)) : whole p ν z s A ≤ whole p ν z s (insert i A) := by
   by_cases e : i ∈ A
   · rw [Finset.insert_eq_of_mem e]
-  rw [← sub_nonneg,whole_step p e]
-  have a (b : Bool) : Function.FactorsThrough
-      (reveal (word n (read b) ∘ z) s A) (reveal z s A) :=
-    fun _ _ h => Local.eq.mpr ⟨fun j m => congrArg (read b) ((Local.eq.mp h).1 j m),
-      (Local.eq.mp h).2⟩
-  refine (single_nonneg p ν (fresh z i) (reveal z s A)).trans ?_
-  exact sub_le_sub (add_le_add (mul_le_mul_of_nonneg_left
-    (add_le_add (ν.given_le _ (a false)) (ν.given_le _ (a true))) (price_pos p).le) le_rfl) le_rfl
+  exact sub_nonneg.mp ((single_nonneg p _ _ _).trans (single_le_increment p e))
 
 theorem whole_le (A : Finset (Fin n)) :
     whole p ν z s A ≤ whole p ν z s Finset.univ := by
