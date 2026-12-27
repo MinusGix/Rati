@@ -20,7 +20,7 @@ variable {I J : Type} [Fintype I] [Fintype J] (n : Noise) {x : Axis I} {y : Axis
 private theorem distinguish (μ : Law I) {t : ℝ} (disjoint : ∀ i, u i = true → w i = false)
     (p : μ.mass u true = t * a) (q : μ.mass w true = t * b) :
     μ.H (fun i => if u i then none else some (w i)) =
-      binEntropy (t*(a+b)) + t * splitCost a b := by
+      binEntropy (t*(a+b)) + t * pairEntropy a b := by
   let f i := if u i then none else some (w i)
   have left : μ.mass f none = t*a := by
     rw [← p]
@@ -39,7 +39,7 @@ private theorem distinguish (μ : Law I) {t : ℝ} (disjoint : ∀ i, u i = true
   simp only [Fintype.sum_option,Fintype.sum_bool,left,right] at total
   have e : μ.mass f (some false) = 1-t*(a+b) := by linarith only [total]
   change μ.H f = _
-  rw [Law.H_sum,Fintype.sum_option,Fintype.sum_bool,left,right,e,← split_scale,splitCost,
+  rw [Law.H_sum,Fintype.sum_option,Fintype.sum_bool,left,right,e,← scale_pair,pairEntropy,
     ← mul_add,binEntropy_eq_negMulLog_add_negMulLog_one_sub]
   ring
 
@@ -53,7 +53,7 @@ private theorem cond (h : rate x u false = 0 ∧ rate x u true = a) (k : Bool) :
 private theorem column (h : Tests x y u v w a c b) (j : J) :
     (conditional n x (y.bit j)).H (fun i => play u v w (i,j)) =
       if v j then binEntropy (weight n (y.bit j)*a)
-      else binEntropy (weight n (y.bit j)*(a+b)) + weight n (y.bit j)*splitCost a b := by
+      else binEntropy (weight n (y.bit j)*(a+b)) + weight n (y.bit j)*pairEntropy a b := by
   let μ := conditional n x (y.bit j)
   cases e : v j
   · simp only [Bool.false_eq_true,↓reduceIte]
@@ -82,7 +82,7 @@ theorem Tests.other (h : Tests x y u v w a c b) :
   rw [cost_flip,rows]
   simp only [Function.comp_apply,Prod.swap_prod_mk,column n h]
   rw [by_cases_sum y v (fun k => binEntropy (weight n k*a))
-    (fun k => binEntropy (weight n k*(a+b)) + weight n k*splitCost a b),
+    (fun k => binEntropy (weight n k*(a+b)) + weight n k*pairEntropy a b),
     h.middle.1,h.middle.2]
   simp only [weight,↓reduceIte,Bool.false_eq_true,Priority.left,surcharge]
   ring

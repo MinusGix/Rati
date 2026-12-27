@@ -33,7 +33,7 @@ private theorem reply_bound :
   have t := (binary_spec (show ((1-1/8)*(1/128) : ℚ) ∈ Ioo 0 1 by decide +kernel)).scale
     (k := (11/64)/2) (by decide +kernel)
   have e := (k.1.add (s.add t)).lt (exact_rat 0.252) (by decide +kernel)
-  rw [sample,surcharge,split_eq (by norm_num),show (1:ℝ)/128 + 11/64 = 23/128 by norm_num]
+  rw [sample,surcharge,pair_eq (by norm_num),show (1:ℝ)/128 + 11/64 = 23/128 by norm_num]
   norm_num at e ⊢
   linarith only [e]
 
