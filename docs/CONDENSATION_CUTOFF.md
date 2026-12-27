@@ -112,4 +112,4 @@ $$
 $$
 For $k\ge\tau n$ the left side stays a positive fraction of $n$. The first step lets us make the right side smaller than that fraction if $\Delta/n$ is sufficiently small. This proves the gap.
 
-For [noisy parity](CONDENSATION_ORDER.md) more is known, including [matching finite price bounds](CONDENSATION_PRICES.md) which distinguish a lossless forecast from every fixed loss of information. The cutoff above does not require that classification.
+For every imperfect source, the [square-root theorem](CONDENSATION_ROOT_GENERAL.md) gives matching finite bounds on fully informative minimizers from triples onward. For [noisy parity](CONDENSATION_ORDER.md) more is known, including [matching finite price bounds](CONDENSATION_PRICES.md) which distinguish a lossless forecast from every fixed loss of information. The cutoff above does not require that classification.

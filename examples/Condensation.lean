@@ -314,6 +314,16 @@ example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
       ExactAt μ x K (singleRate μ x) ∧ mutualInfo μ.p K = singleRate μ x + info μ x :=
   maximal_iff μ x K
 
+/-- One constant for all lengths and all orders. The lower
+endpoint already applies to the shortest nonempty inspection. -/
+example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
+    (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) :
+    ∃ A : ℝ, 0 < A ∧ ∀ {n r : ℕ}, 1 ≤ r → r ≤ n →
+      ExactCode μ x K n r (minimumPrice μ x K 0 + A * Real.sqrt ((r:ℝ) / n)) ∧
+      ∀ {v : ℝ}, ExactCode μ x K n r v → minimumPrice μ x K 0 ≤ v := by
+  obtain ⟨A,p,b⟩ := price_root μ x K
+  exact ⟨A,p,fun {_ _} l k => ⟨b l k,fun {_} a => a.minimum l k⟩⟩
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

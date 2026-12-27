@@ -4,6 +4,8 @@ Suppose that for one randomly selected position, you can make the public record 
 
 A striking case is silence. Whatever the reports, you can approach the unconstrained price while keeping the whole public record exactly independent of every preselected $k=o(n)$ states. The readers still recover their reports exactly with their private records. [The three-row example](../examples/Condensation.lean) in `CondensationExamples.Words` does this on a source where even the unconstrained price is strictly above its limit at every positive finite length.
 
+At any requested finite signal’s own minimum price, a [square-root bound](CONDENSATION_ROOT_GENERAL.md) controls the extra cost for **every** length and inspection size. On an imperfect source it is sharp from triples onward whenever the signal is itself a minimizing forecast.
+
 ## The test uses just one draw
 
 Let $Z$ have finite support with law $\mu$. Give the readers the reports $X=x(Z)$ and $Y=y(Z)$. Fix a finite channel $K$ from $Z$ to a label $T$. Choose a finite forecast $Q$ of $Z$ by a randomized rule. Measure its cost in nats by

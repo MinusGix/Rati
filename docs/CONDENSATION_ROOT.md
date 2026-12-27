@@ -6,6 +6,8 @@ One observer will name two positions in a long record and bet on the four bits t
 
 The [one-position price](CONDENSATION_SINGLE.md) is lower. Exactness separately at every named pair costs order $1+\log n$ in total. The [combined theorem](../Rati/Condensation/ParityFinitePrice.lean) covers every positive length and inspection size.
 
+For [any finite two-reader source](CONDENSATION_ROOT_GENERAL.md), a square-root upper bound holds at every target’s own minimum price. On imperfect sources a matching lower bound holds for minimizing forecasts starting at triples.
+
 ## The finite theorem
 
 Use $n$ independent copies of the fair bit pair with disagreement probability $0<p<1/2$. Let $R$ be the [limiting price per pair](CONDENSATION_BLOCKS.md#the-binary-formula) in nats. Given the distinguished bit $B=b$, the posterior $P_b$ puts $a=1-3p/2$ on $(b,b)$, and $p/2$ on each of the other three states. The prior $\mu$ is the average of the two posteriors.
