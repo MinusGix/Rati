@@ -104,4 +104,19 @@ theorem deficiency_triangle [Nonempty A] (K : Channel Θ Y ℝ) (L : Channel Θ 
     (M : Channel Θ A ℝ) : K.deficiency M ≤ K.deficiency L + L.deficiency M :=
   simulates_iff_deficiency.mp (Simulates.trans (best_simulation K L).1 (best_simulation L M).1)
 
+/-- An improved observation or an easier target can only lower
+the uniform price of simulation. -/
+theorem deficiency_mono {W : Type*} [Fintype W] [Nonempty W] {P : Channel Θ W ℝ}
+    (l : K.BlackwellDominates M) (r : P.BlackwellDominates L) :
+    K.deficiency L ≤ M.deficiency P := by
+  have h := ((simulates_zero.mpr l).trans ((best_simulation M P).1 :
+    M.Simulates P _)).trans (simulates_zero.mpr r)
+  exact simulates_iff_deficiency.mp (by simpa only [zero_add,add_zero] using h)
+
+theorem deficiency_congr [Nonempty A] {W : Type*} [Fintype W] [Nonempty W] {P : Channel Θ W ℝ}
+    (l : K.BlackwellDominates M) (l' : M.BlackwellDominates K)
+    (r : L.BlackwellDominates P) (r' : P.BlackwellDominates L) :
+    K.deficiency L = M.deficiency P :=
+  le_antisymm (deficiency_mono l r') (deficiency_mono l' r)
+
 end Rati.Learning.Channel
