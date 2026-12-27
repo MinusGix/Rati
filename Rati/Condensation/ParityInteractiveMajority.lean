@@ -17,13 +17,18 @@ variable {n : Noise} {I J S T : Type} [Fintype I] [Fintype J] [Finite S]
   {x : Axis I} {y : Axis J} {s : I × J → S} {u : I → Bool} {v : J → Bool}
   {q r : ℝ}
 
+/-- The final transcript has to pay for any earlier cut, even when
+other messages are interleaved. -/
+theorem Reads.lower (m : Reads s u v) (n : Noise) (a : width x u ≤ 1) (b : width y v ≤ 1) :
+    Priority.left n.p (width x u) (width y v) ≤ Axis.cost n x y s := by
+  have h := layer_le n x y le_rfl le_rfl a b m m
+  simp only [layer,sub_self,zero_mul,min_eq_right (width_nonneg y v),mul_zero,add_zero] at h
+  linarith only [h,cost_fst n x y s]
+
 theorem first_cheap (cheap : Axis.cost n x y s < Dialogue.value n)
     (h : width x u ≤ 1) (k : width y v ≤ 1) (m : Reads s u v) :
-    Priority.left n.p (width x u) (width y v) < Dialogue.value n := by
-  have a := layer_le n x y le_rfl le_rfl h k m m
-  have b := width_nonneg y v
-  simp only [layer,sub_self,zero_mul,min_eq_right b,mul_zero,add_zero] at a
-  linarith only [a,(cost_fst n x y s).trans_lt cheap]
+    Priority.left n.p (width x u) (width y v) < Dialogue.value n :=
+  (m.lower n h k).trans_lt cheap
 
 theorem layers_cheap {a : I → Bool} {b : J → Bool}
     (cheap : Axis.cost n x y s < Dialogue.value n)
