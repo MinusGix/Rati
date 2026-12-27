@@ -1194,8 +1194,7 @@ example (n : Noise) (d : ℕ) :
       2 ≤ d ∧ star.p ≤ n.p :=
   Interactive.rounds_iff n d
 
-/-- Arbitrarily many public messages. Six suffice for the minimum
-over all finite masks. At and above the gate switch two suffice. -/
+/-- Compactness alone already gives a six-message bound. -/
 example (n : Noise) :
     IsLeast (maxExcess '' (⋃ d, (Interactive.protocol d).attainable n))
       (Interactive.price n 6) ∧ Interactive.price n 2 = Dialogue.value n :=
@@ -1207,6 +1206,22 @@ example (n : Noise) :
     (∃ ε : ℝ, 0 < ε ∧ ∀ d z, z ∈ (Interactive.protocol d).attainable n →
       optimum n + ε ≤ maxExcess z) ↔ n.p < star.p :=
   Interactive.uniform_gap n
+
+/-- The lower bound holds before the four-report reduction. The
+price is achieved by one reply for every imperfect flip rate. -/
+example (n : Noise) (d : ℕ) :
+    (Interactive.price n d = Dialogue.value n ↔ 2 ≤ d) ∧
+      IsLeast ((fun z => maxExcess z - optimum n) '' (⋃ k, (Interactive.protocol k).attainable n))
+        (max 0 (Dialogue.value n - Real.binEntropy n.p / 2)) :=
+  ⟨Interactive.reply_iff n,Interactive.gap_minimum n⟩
+
+example (n : Noise) {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
+    {μ : Law U} {ν : Law V} {ρ : Law E} {proj : E → Masks.World U V}
+    {Y : Finset Bool → Type} {a : (D : Finset Bool) → E → Y D} {d : ℕ}
+    (push : ρ.Push (Masks.law n μ ν) proj) (dec : Decodes (fun i => Masks.obs i ∘ proj) a)
+    (messages : Interactive.Public d proj (a Finset.univ)) :
+    Dialogue.value n ≤ worst ρ (fun i => Masks.obs i ∘ proj) a :=
+  Interactive.records_lower n push dec messages
 
 end Conversation
 

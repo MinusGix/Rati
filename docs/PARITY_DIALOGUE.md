@@ -19,10 +19,11 @@ Write $h$ for binary entropy, $I=\log 2-h(p)$, $P$ for the [separate price](PARI
 |---|---:|
 | Both separate messages $(f(X),g(Y))$ | $P$ |
 | First message and reply $(f(X),g(f(X),Y))$ | $D$ |
+| [Any finite public transcript](#why-two-messages-suffice), either sender first | $D$ |
 | Joint encoder, identical binary mask laws | $\min\{h(p)/2,P\}$ |
 | Joint encoder, arbitrary independent mask laws | $\min\{h(p)/2,D\}$ |
 
-The two minima in the last column each offer the [agreement gate](PARITY_SOLUTION.md) as an additional choice. The gate [announces one agreement](../Rati/Condensation/ParitySquareGate.lean), for instance $S=\mathbf{1}\{B=C=1\}$. Lean proves [both identities together](../Rati/Condensation/ParityDialogueJoint.lean). This describes **values**. It does not classify every joint encoder as a communication protocol.
+The last two minima each offer the [agreement gate](PARITY_SOLUTION.md) as an additional choice. The gate [announces one agreement](../Rati/Condensation/ParitySquareGate.lean), for instance $S=\mathbf{1}\{B=C=1\}$. Lean proves [both identities together](../Rati/Condensation/ParityDialogueJoint.lean). This describes **values**. It does not classify every joint encoder as a communication protocol.
 
 * [One reply strictly beats separate messages](../Rati/Condensation/ParityDialogueComparison.lean) for every $0<p<1/2$.
 * A reply matches the unrestricted optimum exactly when $p\ge p_\star=0.15895568287\ldots$. Above $p_\star$ it even beats a joint encoder restricted to two identical binary laws.
@@ -43,7 +44,7 @@ J(q,r)=I+A(q,r)+s(q)-H(u,v,w).
 $$
 Here $A=H(S\mid X)$ is the price of the reply, $s=H(S\mid Y)$ the price of the first message, and $J=I(X;Y\mid S)$ the remaining dependence. This last equality uses that $S$ is determined by the reports. Extra uncertainty in decodable private slots adds [nonnegative surcharges](../Rati/Condensation/TwoReaderPrivate.lean).
 
-**Converse.** For every allowed conversation there is a point $(A,s,J)$ no more expensive in any coordinate. The proof [retains a frequent branch](../Rati/Condensation/ParityDialogueReduction.lean), bounds both conditional entropies and charges the remaining dependence in its silent rectangle. There is a separate bound when a frequent label is missing. [Two binary laws suffice](../Rati/Condensation/ParityDialogueRegion.lean) for every feasible budget triple. So does a single three-outcome law used independently on both sides.
+**Converse.** For every message and reply in the indicated order there is a point $(A,s,J)$ no more expensive in any coordinate. The proof [retains a frequent branch](../Rati/Condensation/ParityDialogueReduction.lean), bounds both conditional entropies and charges the remaining dependence in its silent rectangle. There is a separate bound when a frequent label is missing. [Two binary laws suffice](../Rati/Condensation/ParityDialogueRegion.lean) for every feasible budget triple. So does a single three-outcome law used independently on both sides.
 
 For nonnegative singleton budgets $l,b$, choose the **largest** $q\in[0,1]$ with $s(q)\le b$, then the largest $r\in[0,1]$ with $A(q,r)\le l$. The [exact joint floor](../Rati/Condensation/ParityDialogueEnvelope.lean) is $J(q,r)$. A reply [strictly reduces this floor](../Rati/Condensation/ParityDialogueGain.lean) precisely when both $l,b$ lie in $(0,h(p))$.
 
@@ -72,7 +73,7 @@ Lean proves [a unique reply switch](../Rati/Condensation/ParityDialogueSwitch.le
 $$
 0.095376534502827770<p_{\rm R}<0.095376534502827774.
 $$
-[All optimal records](../Rati/Condensation/ParityDialogueRecords.lean) have the ordered mark partition up to relabeling, with zero private surcharges. Both singleton prices are tight. The [only winning rates](../Rati/Condensation/ParityDialoguePhase.lean) are
+[All optimal one-reply records](../Rati/Condensation/ParityDialogueRecords.lean) have the ordered mark partition up to relabeling, with zero private surcharges. Both singleton prices are tight. The [only winning rates](../Rati/Condensation/ParityDialoguePhase.lean) are
 
 * Below the switch, $(Q,1)$. The cost vector is $(D,D,0)$.
 * Above the switch, $(q(D),r(D))$, with $0<q(D)<r(D)<1/3$. The vector is $(D,D,D)$.
@@ -81,6 +82,35 @@ $$
 For [fixed mask laws](../Rati/Condensation/ParityDialogueLaws.lean) the events must actually exist. Up through the switch only the first side needs randomness. Strictly above it [both sides need randomness](../Rati/Condensation/ParityDialogueSize.lean). Two different binary laws suffice, and a common law needs at least three outcomes.
 
 Both strategies have [exactly three labels](../Rati/Condensation/ParityDialogueTranscript.lean). The full reply gives $I+D$ information about each report, the partial reply gives $I$. With a full reply the [Bayes errors](../Rati/Condensation/ParityDialogueForecast.lean) are $p(1-Q/2)$ and $pQ/2$. With a partial reply both exceed $p$. The target here is prediction from the shared record alone. Exact reconstruction with private records holds throughout.
+
+## Why two messages suffice
+
+If the independent laws can be chosen freely, [no finite public conversation can beat $D$](../Rati/Condensation/ParityInteractiveCollapse.lean) at **any** $0<p<1/2$. Two messages are necessary and sufficient. The least excess over the joint optimum is exactly
+$$
+D-\min\{h(p)/2,D\}=\max\{0,D-h(p)/2\}.
+$$
+The lower bound holds on the original source, with any private records on any finite extension. Attaining it may require choosing new mask laws. Here the price is the maximum of the three costs. The full budget region above concerns a single reply.
+
+The difficulty is that each side can send a little, let the other side speak, then send more. The transcript keeps the **time** at which each sender spoke. That extra information has a price.
+
+Take $q=q(D)$ and the **short** $r=r(D)$, even in the regime where a full reply wins. [These rates](../Rati/Condensation/ParityInteractiveTarget.lean) satisfy
+$$
+0<q<r\le 1/3,\qquad s(q)=A(q,r)=D,\qquad A(q,1),J(q,r)\ge D.
+$$
+Assume a transcript costs strictly less. Follow a branch through its messages and write $x,y$ for twice the marginal probabilities of the rows and columns already excluded. The surviving rectangle consists of all pairs of reports still present.
+
+* **A branch survives.** [At each turn](../Rati/Condensation/ParityInteractiveMajority.lean) some label must retain more than half the sender's original probability. Otherwise, distinguishing all the small labels costs at least as much as a full reply, after charging for earlier exits.
+* **Splitting is expensive.** Suppose the excluded widths were $u,v$ at an earlier time. In a row still present, the transcript distinguishes early column exits, later ones and survivors. A row that left in between still sees the early exits. [Averaging these charges](../Rati/Condensation/ParityInteractiveAccount.lean) gives
+  $$
+  2H(S\mid X)\ge 2A(x,y)
+  +2(1-x)\log 2\,\min\{v,y-v\}
+  +(x-u)\frac{v}{y}h((1-p)y),
+  $$
+  with the last term zero for $y=0$. Swap the senders for the other bound.
+* **The total is limited.** The charges [keep each width below $r$](../Rati/Condensation/ParityInteractiveLayer.lean). Look at the first message where either sender reaches half its final excluded width. Apply the two bounds [just before and just after](../Rati/Condensation/ParityInteractivePivot.lean) that message. This forces $x+y\le q+r$.
+* **Silence carries dependence.** At the end the surviving rectangle alone contributes at least $J(x,y)$ to $I(X;Y\mid S)$. [Spreading the widths apart](../Rati/Condensation/ParityInteractiveSpread.lean) at fixed total can only decrease this lower bound. Thus $J(x,y)\ge J(q,r)\ge D$, a contradiction.
+
+[The induction](../Rati/Condensation/ParityInteractiveTrace.lean) uses only the transcript and its prefixes. In particular it does not need a bound on the number of messages or the size of the alphabets.
 
 ## Can longer conversations attain the joint price?
 
@@ -93,7 +123,7 @@ There is also a [strictly positive gap](../Rati/Condensation/ParityInteractiveGa
 1. **Control the source.** Consider any class of allowed tables closed under local input maps and changes of label names, containing the constant table. [Compression and padding preserve this restriction](../Rati/Condensation/ParityTableClass.lean). To fill a zero-mass position copy an existing row or column. Each class then gives a [compact minimum](../Rati/Condensation/ParityTableMinimum.lean) over four reports per side. The minimum uses at most three mask outcomes per sender and sixteen transcript labels.
 2. **Control the conversation.** To reproduce a target transcript, ask a sender to announce the [common part](../Rati/Condensation/TwoReaderTurn.lean) of its own input and the target, with the current transcript known on both sides. This is the most it can announce while preserving the target partition. Switch speakers after each message. If neither can split a class any further, no finite conversation can. Every productive step removes a row or column from each unfinished rectangle. [At most $m+n-2$ messages suffice](../Rati/Condensation/TwoReaderDepth.lean) on an $m$ by $n$ table.
 
-Together these prove [six messages suffice](../Rati/Condensation/ParityInteractiveMinimum.lean) for the minimum over all finite conversations, with no prior bound on message count, labels or masks. The [two-message minimum is $D$](../Rati/Condensation/ParityInteractiveTwo.lean) even with either starting sender. The six-message bound alone leaves open whether further messages improve on $D$ below $p_\star$.
+Together these prove [six messages suffice](../Rati/Condensation/ParityInteractiveMinimum.lean) for the minimum over all finite conversations, with no prior bound on message count, labels or masks. The [two-message minimum is $D$](../Rati/Condensation/ParityInteractiveTwo.lean) even with either starting sender. The [direct entropy argument](#why-two-messages-suffice) sharpens six to two for this particular objective.
 
 There is a useful [general observation about shared records](../Rati/Condensation/SharedPart.lean). Within each label, join worlds that agree on one reader's report and take connected components. Revealing the component costs neither reader anything extra. Every refinement with that property factors through this one. In the two-reader problem the joint cost falls by the extra entropy revealed. A [connected optimum exists](../Rati/Condensation/TwoReaderComponents.lean) on an extension with at most two extra worlds. Every rectangle is connected on a full table. The three-cell label of the gate is connected too, yet it is missing a corner. This is exactly where the public transcript restriction matters.
 
