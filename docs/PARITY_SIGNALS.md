@@ -79,6 +79,8 @@ There is a stronger quantifier here. Pick **any set of noises**. Suppose the pro
 
 The simulation concerns decisions about the **bits**. It works for every prior and can use randomized postprocessing. The cost guarantees are for the specified noisy-parity sources, with the local private reports reconstructed under their own laws. There is no assertion that the new messages recover the old private random variables. A [different Blackwell comparison](../Rati/Condensation/ParityVary.lean) treats the noise itself as the unknown state.
 
+If exact simulation fails, [the decision loss](LEARNING_COMPARISON.md#one-binary-question) has a closed form for the same three-label source and any finite target. A single prior makes the bit fair on silence and attains the worst loss against every target. The [public reply problem](PARITY_REPLIES.md) applies this formula to one branch of a conversation.
+
 ## A sharp three-label example
 
 Choose one atom of mass $a$ on the left and one of mass $b$ on the right. Put

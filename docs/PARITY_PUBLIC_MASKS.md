@@ -83,6 +83,8 @@ There is a [stronger obstruction](../Rati/Condensation/ParityInteractiveCopiesMi
 
 For copies of one binary law this pins the smaller face probability. The [proof](../Rati/Condensation/ParityInteractiveCopiesTrace.lean) follows a surviving transcript label. A cut excluding a small event on each bit at the same rate has to pay for the coin itself. Even [discounting that price](../Rati/Condensation/ParityInteractiveCopiesBounds.lean) by all prior exits cannot make it affordable. Once both sides have made a nonempty small cut, the second cannot be wider than the first. The dependence of the surviving rectangle forces the required event probabilities.
 
+The [complete reply classification](PARITY_REPLIES.md) goes further. At $p_C$ there are 26 optimal transcript partitions on that very source, including both speaking orders. Three optional replies then disappear one at a time. The last one disappears just above $p=0.14460459\ldots$. The [best advance choice](PARITY_REPLIES.md#committing-before-the-task-is-known) depends on whether the observer knows the prior.
+
 ## One guess or two
 
 The hit-only reply in the one-mask problem distinguishes a disagreement of probability $\delta=pq/2$. The separate decisions for the two bits disagree exactly there. Let $e_X,e_Y$ be the two Bayes errors with this reply. The complete lower boundary for **one deterministic guess** consists of
@@ -91,10 +93,10 @@ $$
 $$
 Every other rule is at least as bad as one of these pairs in both coordinates. The second pair equalizes the two errors. The first has the same errors as stopping. Thus answering on a hit improves the minimum worst error while leaving the minimum sum unchanged.
 
-The same conclusion about two corners applies to the [disagreement label of the joint binary encoder](../Rati/Condensation/ParityBinaryForecast.lean) with $\delta=pq^2/2$ when both rare faces must occur. The [common decision theorem](../Rati/Condensation/BinaryErrorFrontier.lean) evaluates any increasing objective at the two corners. For nonnegative weights $a,b$ the extra cost is $\min(a,b)\delta$. The theorem covers deterministic guesses. Randomized guesses can interpolate between the corners.
+The same conclusion about two corners applies to the [disagreement label of the joint binary encoder](../Rati/Condensation/ParityBinaryForecast.lean) with $\delta=pq^2/2$ when both rare faces must occur. The [common decision theorem](../Rati/Condensation/BinaryErrorFrontier.lean) evaluates any increasing objective at the two corners. For nonnegative weights $a,b$ the extra cost is $\min(a,b)\delta$. The theorem covers deterministic guesses. [Randomized guesses](../Rati/Condensation/RandomizedFrontier.lean) can interpolate between the corners. With two copies of a binary law there can be [four deterministic compromises](PARITY_REPLIES.md#a-common-prediction).
 
 ## Reproduce the checks
 
 Run `lake build examples.CondensationAudit` for the [worked examples](../examples/Condensation.lean) and the logical dependency check. Run `python3 -B examples/parity_public_masks.py` for the [independent numerical check](../examples/parity_public_masks.py). It compares all 408 rectangular partitions of the four-by-two table and recursively enumerates the optimal public partitions of the four-by-four table for each sample bias. It checks every common binary guess on the proposed optimal transcripts.
 
-The enumeration uses floating point. At this stage the additional changes in the number of optimal partitions above $p_C$ are numerical observations. The proofs above establish the optimum, the event and depth requirements, the complete one-mask classification and the displayed prediction guarantees.
+The enumeration uses floating point. Lean proves the [number of optimal partitions](../Rati/Condensation/ParityInteractiveCopiesCount.lean) and the [number of distinct experiments](../Rati/Condensation/ParityInteractiveCopiesProfiles.lean) at every noise. With SciPy and NumPy installed, add `--lp` for independent checks of the [comparison and regret formulas](PARITY_REPLIES.md#reproduce-the-checks).

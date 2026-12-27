@@ -1,0 +1,81 @@
+# How much does an observation buy?
+
+A learner sees an observation, then chooses an action. Can a smaller signal support all the same decisions? If one can sometimes do better with the original, what is the largest possible improvement?
+
+Take finite nonempty state, observation and action spaces. A channel $K$ gives an observation $y$ with probability $K(y\mid x)$ in state $x$. A prior $\pi$ and rewards $0\le u(x,a)\le1$ define the optimal expected value
+$$
+V(K,\pi,u)=\sum_y\max_a\sum_x \pi(x)K(y\mid x)u(x,a).
+$$
+[Optimizing separately at each observation](../Rati/Learning/Payoff.lean) avoids division by zero on impossible signals. A deterministic rule attains this value. A randomized rule can be useful when several constraints have to hold at once.
+
+## Simulation is the worst decision loss
+
+Let $K$ be the available signal and $L$ the desired one. A simulator $G$ reads the output of $K$ and randomly generates an output in the alphabet of $L$. Set $\mathrm{TV}(p,q)=\tfrac12\sum_i|p_i-q_i|$. The **directed deficiency** is
+$$
+\delta(K,L)
+=\min_G\max_x\mathrm{TV}\big((G\circ K)_x,L_x\big)
+=\max_{\pi,u}\big[V(L,\pi,u)-V(K,\pi,u)\big].
+$$
+
+The direction matters. A perfect signal can simulate a constant one for free. In the reverse direction a binary state can cost $1/2$, witnessed by guessing a fair bit.
+
+This is the finite randomization criterion of [Le Cam](https://doi.org/10.1214/aoms/1177700372). At zero it gives [Blackwell's comparison of experiments](https://doi.org/10.1214/aoms/1177729032). [`best_simulation` and `worst_problem`](../Rati/Learning/Deficiency.lean) prove attainment of **both** extrema. The worst case only needs as many actions as $L$ has outputs. The upper bound covers every finite action space. Deficiency satisfies the directed triangle inequality, so losses add along a series of replacements.
+
+Here are four ways to use the result.
+
+* **Exact simulation.** [`decisions_le`](../Rati/Learning/Decisions.lean) compares the sets of conditional action distributions for every finite action space. Inclusion is equivalent to a single stochastic simulator.
+* **One objective at a time.** [`blackwell_optimum_iff`](../Rati/Learning/Randomization.lean) compares optimal deterministic payoffs. Each task can use a different rule.
+* **Approximate simulation.** [`bayes_iff`](../Rati/Learning/BayesComparison.lean) compares bounded rewards for every prior up to an additive tolerance.
+* **One specified prior.** [`gains_iff`](../Rati/Learning/Gains.lean) describes exactly the attainable value differences. It absorbs the prior into the payoffs, so row $x$ ranges from $0$ to $\pi(x)$. This also works with unnormalized weights on part of an experiment.
+
+### Why the quantifiers can be reversed
+
+A simulator with error at most $\varepsilon$ in each state loses at most $\varepsilon$ in expected reward. Randomly choosing a rule cannot beat the best deterministic one for that reward. Conversely, fix a real test table $v$. Its total row range is
+$$
+R(v)=\sum_x\left(\max_a v(x,a)-\min_a v(x,a)\right).
+$$
+Subtract row minima and divide the row ranges by their total to get a prior. Thus the decision inequalities allow a loss of $\varepsilon R(v)$ for this test. Constant rows need no weight.
+
+The [convex certificate](../Rati/Learning/SimulationHull.lean) starts with each deterministic conversion of $K$. In each state it allows moving $\varepsilon$ units of mass between two actions. Intermediate tables can be signed. The best such move adds exactly $\varepsilon R(v)$. If every test scores $L$ below some such table, [finite separation](../Rati/Math/FiniteSeparation.lean) puts $L$ in their convex hull. Mixing the deterministic conversions gives one stochastic simulator. This proof uses ordinary real finite-dimensional convexity.
+
+## One binary question
+
+Suppose a binary signal $D_s$ reveals the true bit or says nothing. Put $s_i=\Pr[\text{silent}\mid i]$. For a target $T$ with **any finite output alphabet**, define
+$$
+O_s(T)=\sum_z\min\{s_1 T(z\mid0),s_0 T(z\mid1)\},\qquad
+D=[s_0s_1-O_s(T)]_+ .
+$$
+Then
+$$
+\delta(D_s,T)=\frac{D}{s_0+s_1},\qquad
+\max_u [V(T,\pi,u)-V(D_s,\pi,u)]
+=D\min\left\{\frac{\pi_0}{s_1},\frac{\pi_1}{s_0}\right\}.
+$$
+Both losses are zero if either silence rate vanishes, because even silence then identifies the bit. All formulas use zero for division by zero in Lean.
+
+The [uniform](../Rati/Learning/DisclosureGap.lean) and [specified-prior](../Rati/Learning/DisclosureGains.lean) results use the same guessing task. When both rates are positive, use
+$$
+\pi_*=\frac{(s_1,s_0)}{s_0+s_1}.
+$$
+**After silence the bit is fair.** For this one prior the gain in correct guessing probability is $(s_0s_1-O_s(T))/(s_0+s_1)$. If it is negative, a constant reward gives zero. The [regret bound](../Rati/Learning/SilentRegret.lean) shows that no other decision problem can do better. The prior works simultaneously against all targets. For a specified prior, scale the rewards for the two correct guesses to equalize their weighted contributions after silence.
+
+* If $T$ is perfect, $O_s(T)=0$. The worst loss is $s_0s_1/(s_0+s_1)$, exactly the uncertainty term in [coordinate recovery](LEARNING_COORDINATES.md#why-the-factors-multiply).
+* If $T=D_t$, the overlap reduces to $\min(s_1t_0,s_0t_1)$. In any finite state space [exact simulation of another disclosure](../Rati/Learning/DisclosureOrder.lean) requires $s_i\le t_i$ for every state, except when silence already identifies at most one state.
+* [Noisy-parity replies](PARITY_REPLIES.md#committing-before-the-task-is-known) turn into these binary signals after the first mark. The comparison concerns the hidden bits, with the private coins averaged out.
+
+## One changed branch
+
+Draw $i$ from a first channel $A$ on state $x$. Run $B_i$ on a second state $y$ and keep both the tag $i$ and its answer. Replace $B_i$ with $C_i$ on just one tag $i$. The resulting [exact formula](../Rati/Learning/TaggedDeficiency.lean) is
+$$
+\delta(A\mathbin{\triangleright} B,A\mathbin{\triangleright} C)
+=\max_x A(i\mid x)\,\delta(B_i,C_i).
+$$
+The upper bound keeps every other answer. The matching lower bound fixes a maximizing $x$ and uses a worst task on $y$. The simulator is free to change the tag.
+
+For a specified joint prior $w(x,y)$, use the unnormalized weights $w_i(y)=\sum_x A(i\mid x)w(x,y)$. [`tagged_gains`](../Rati/Learning/TaggedGains.lean) identifies the **whole set** of achievable gains with that for the changed branch under $w_i$. Correlation between $x$ and $y$ is allowed. If several branches change, the sum of the branch bounds is an upper bound. One task need not simultaneously witness each branch's worst case.
+
+Two other cancellation results are useful at zero loss. [`branch_iff`](../Rati/Learning/Cancellation.lean) allows an arbitrary common miss signal, provided every relevant hit state occurs on some positive-probability hit. [`tagged_iff`](../Rati/Learning/Tagged.lean) compares all branches at once when the first experiment is complete, meaning that the expectations of a function in all states determine the function on the output alphabet.
+
+## Checks
+
+Run `lake build Rati.Learning examples.CondensationAudit`. The [worked examples](../examples/Condensation.lean) include optimal replies that tie on randomized decisions and differ on deterministic error caps. The [numerical comparison](../examples/parity_public_masks.py) uses `--lp` to optimize both sides separately on small transcript tables.

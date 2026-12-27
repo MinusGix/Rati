@@ -97,6 +97,8 @@ G_d(t)=0\ \Longleftrightarrow\ t=\min\{d,D\},
 $$
 Use $d=T$ for the conversation and $d=h(p)/2$ for the joint encoder. The same bisection evaluates both prices. The reply switch is $F(T)=I$. The gate switch is $F(h(p)/2)=I$.
 
+The [equal binary law case](PARITY_REPLIES.md) has a further distinction. On the same bias, a first hit can leave room for six possible answers of equal total price. Their usefulness for later decisions varies with the noise.
+
 ## Which protocols win?
 
 Lean proves [a unique reply switch](../Rati/Condensation/ParityDialogueSwitch.lean) with

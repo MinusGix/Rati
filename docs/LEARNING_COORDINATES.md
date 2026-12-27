@@ -44,6 +44,10 @@ $$
 $$
 The upper bound sums over outputs using the geometric mean of the two joint masses. The lower bound uses posterior variance, exactly the quantity in the recovery proof below. The same inequalities [pin a pair of local marks](PARITY_BINARY.md) in the condensation problem and bound their prediction margins.
 
+## The same uncertainty as a decision loss
+
+When $u,v$ are in $[0,1]$, interpret them as probabilities that a signal stays silent on bit zero and bit one, revealing the bit otherwise. The quantity $uv/(u+v)$ below is then the [exact worst decision loss](LEARNING_COMPARISON.md#one-binary-question) against perfect information. A prior that makes the bit fair after silence witnesses it. This also measures the value of a [reply in the parity problem](PARITY_REPLIES.md).
+
 ## Why the factors multiply
 
 For a single bit, let $u,v$ be its two current nonnegative likelihood weights, including the prior. The mass discounted for a wrong guess is at most
