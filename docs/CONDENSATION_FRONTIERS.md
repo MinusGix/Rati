@@ -4,7 +4,7 @@ A pair of instruments reports two fair bits $B_1,B_2$ which disagree with probab
 
 Starting with a count table instead of bit labels? [Recover the bits and fit the noise](PARITY_RECOVERY.md) from nine counts. For a sample, [test whether private masks help](PARITY_SAMPLING.md) with control over the chance of a wrong answer. On any finite experiment [the forecast partitions](CONDENSATION_FORECASTS.md) identify which local distinctions can be discarded at fixed total correlation.
 
-For a numerical comparison across encoders, [seven prices for the same pair](PARITY_MODELS.md) gives the hardest noise in each model and the common information identity behind the switches.
+For a numerical comparison across encoders, [nine prices for the same pair](PARITY_MODELS.md) gives the hardest noise in each model and the common information identity behind the switches.
 
 Nine questions about this experiment give different answers. See the [decision guide](CONDENSATION_DECISIONS.md) for a two-row table that handles any finite additive task.
 

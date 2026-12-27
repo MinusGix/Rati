@@ -13,7 +13,7 @@ The errors are the best possible using just the transcript. Lean checks [the tie
 
 Two fair bits $B,C$ disagree with probability $0<p<1/2$. Write $X=(B,U)$ and $Y=(C,V)$ for the reports. The finite masks $U,V$ are independent of one another and of the bits. Every reader must recover its complete report from the shared record and its private record. We minimize the maximum of the excesses for the two readers and the pair. The [model](../Rati/Condensation/ParityDialogueModel.lean) allows arbitrary finite alphabets, extensions of the source and decodable private records. Here the two mask laws can be chosen freely unless stated otherwise.
 
-Write $h$ for binary entropy, $I=\log 2-h(p)$, $P$ for the [separate price](PARITY_PARALLEL.md) and $D$ for the price with a reply.
+Write $h$ for binary entropy, $I=\log 2-h(p)$, $P$ for the [separate price](PARITY_PARALLEL.md), $D$ for the price with a reply and $T$ for the price of answering a miss with the entire second bit.
 
 | Permitted shared record | Minimum |
 |---|---:|
@@ -22,6 +22,8 @@ Write $h$ for binary entropy, $I=\log 2-h(p)$, $P$ for the [separate price](PARI
 | Both separate messages $(f(X),g(Y))$ | $P$ |
 | First message and reply $(f(X),g(f(X),Y))$ | $D$ |
 | [Any finite public transcript allowing at least two messages](#why-two-messages-suffice), either sender first | $D$ |
+| [Conversation with only one active mask](PARITY_PUBLIC_MASKS.md#one-active-mask) | $\min\{T,L\}$ |
+| [Conversation, identical binary mask laws](PARITY_PUBLIC_MASKS.md#two-copies-of-the-same-binary-law) | $\min\{T,P\}$ |
 | Joint encoder, identical binary mask laws | $\min\{h(p)/2,P\}$ |
 | Joint encoder, arbitrary independent mask laws | $\min\{h(p)/2,D\}$ |
 
@@ -72,7 +74,9 @@ Below it only the full bit wins. Above it only the partial mark wins. At equalit
 
 These are rounded evaluations of [the exact Bayes errors](../Rati/Condensation/ParityInteractiveOneForecast.lean), $(1-q)/2$ and $(1-(1-2p)q)/2$. Strict concavity gives $h(1/2-p)+h(p)>\log 2$, so $2d<1-2p$. Both errors on the partial branch exceed $p$. The [private allowances](../Rati/Condensation/ParityInteractiveOneRecords.lean) also differ. The receiver has no surplus in either case. The full-bit sender can spend up to $h(p)$ on additional private entropy, whereas a partial mark leaves no surplus.
 
-The [one-message peak](../Rati/Condensation/ParityInteractiveOnePeak.lean) is at $p_1$. The [reply peak](../Rati/Condensation/ParityDialoguePeak.lean) is at $p_{\rm R}$. Beyond it both partial widths shrink strictly. The [seven-model comparison](PARITY_MODELS.md) places these maxima alongside the separate, joint and long-word optima.
+The [one-message peak](../Rati/Condensation/ParityInteractiveOnePeak.lean) is at $p_1$. The [reply peak](../Rati/Condensation/ParityDialoguePeak.lean) is at $p_{\rm R}$. Beyond it both partial widths shrink strictly. The [nine-model comparison](PARITY_MODELS.md) places these maxima alongside the separate, joint and long-word optima.
+
+For a prescribed pair of masks the [one-message budget test](../Rati/Condensation/ParityInteractiveOneRegion.lean) reduces the choice of sender and message to two event probabilities on one law. Its [strict saving interval](../Rati/Condensation/ParityInteractiveOneWindow.lean) has the same upper endpoint as for separate messages. Its lower endpoint reaches $p_1$ [exactly when at least one law supplies the critical mark](../Rati/Condensation/ParityInteractiveOneStart.lean). Both models give the same test for whether the laws help at any noise. It depends only on the smallest atom of either law.
 
 ## One equation for both prices
 

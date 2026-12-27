@@ -37,7 +37,8 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum |
 | What is the new minimum? | [Pinning by equal pairwise information](PARITY_PINNING.md) gives the score for all $0<p<1/2$. [All optimizers](PARITY_EQUALITY.md) are gates or ordered flags |
 | Can a smaller mask simulate a larger one? | [The event probabilities decide](PARITY_SIGNALS.md). Three message labels suffice, with [a sharp example](PARITY_SIGNALS.md#a-sharp-three-label-example) |
-| Which communication patterns help? | [Seven optima and their hardest noises](PARITY_MODELS.md), [one sender and the entropy dual](PARITY_DIALOGUE.md#one-message-and-the-entropy-dual) |
+| Which communication patterns help? | [Nine optima and their hardest noises](PARITY_MODELS.md), [one sender and the entropy dual](PARITY_DIALOGUE.md#one-message-and-the-entropy-dual) |
+| Which reader needs a private coin? | [One active mask and two copies of one binary law](PARITY_PUBLIC_MASKS.md), [a shared prediction can cost more](PARITY_PUBLIC_MASKS.md#one-guess-or-two) |
 | What changes with one reply? | [The exact budget region, two forecasts at one price](PARITY_DIALOGUE.md) and [why two messages suffice with free laws](PARITY_DIALOGUE.md#why-two-messages-suffice), [a fixed law needing three](PARITY_DIALOGUE.md#a-fixed-law-that-needs-exactly-three-messages) |
 | What can two senders do separately? | [One threshold at $0.08911933\ldots$](PARITY_PARALLEL.md), a full budget region and an exact [test for fixed masks](PARITY_PARALLEL.md#holding-the-laws-fixed) |
 | When can two copies of the same biased coin help? | [Exactly above $0.16010956\ldots$](PARITY_BINARY.md). One scalar equation gives the exact best score for every $0<p<1/2$ |

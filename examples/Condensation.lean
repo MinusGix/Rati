@@ -1183,7 +1183,66 @@ example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law 
         Weak.HasEvent μ (Interactive.OneWay.mark n) ∨ Weak.HasEvent ν (Interactive.OneWay.mark n) :=
   Interactive.OneWay.events_iff
 
-/-- A single uniqueness result covers six one-pair models and
+/-- Prescribing the laws gives a window for a single message.
+Its upper endpoint is unchanged by allowing separate messages. -/
+example (n : Noise) {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V) :
+    Interactive.OneWay.fixed n μ ν < Parallel.plain n ↔
+      n.p ∈ Set.Ioo (Interactive.OneWay.firstNoise μ ν) (Parallel.stop μ ν).p :=
+  Interactive.OneWay.interval
+
+/-- The cheaper of two ways to use one coin already wins against
+any finite public conversation with that mask restriction. -/
+example (n : Noise) :
+    IsLeast (maxExcess '' Interactive.OneMask.attainable n)
+      (min (Dialogue.fullPrice n) (Interactive.price n 1)) :=
+  Interactive.OneMask.formula n ▸ Interactive.OneMask.minimum n
+
+example : Interactive.OneMask.switchNoise.p ∈
+    Set.Ioo (0.108884312081055000 : ℝ) 0.108884312081055005 := by
+  simpa [Interactive.OneMask.lowP,Interactive.OneMask.highP] using Interactive.OneMask.bracket
+
+/-- Paying for a reply on a hit can leave the price unchanged.
+It creates a genuine conflict if the same guess must serve both bits. -/
+example (n : Noise) {U : Type} [Fintype U] (μ : Law U)
+    (u : Bool × U → Bool) (h : Interactive.OneMask.switchNoise.p ≤ n.p)
+    (k : Parallel.Pure (Axis.ofMask μ) u (Interactive.OneMask.width n)) :
+    let s := Interactive.OneMask.record u false true
+    let ρ := law n μ (uniform Unit)
+    let e := Interactive.OneMask.errors n false true
+    maxExcess (Interactive.OneMask.raw n μ s) = Interactive.OneMask.value n ∧
+    ρ.BayesErrors Masks.parity s e ∧ ¬ ρ.Predicts Masks.parity s e := by
+  have p : Interactive.OneMask.Allowed n false true := .inr ⟨h,rfl⟩
+  have a := Interactive.OneMask.frontier k p
+  have f : Interactive.OneMask.Form n μ (Interactive.OneMask.record u false true) :=
+    ⟨_,_,_,k,p,fun _ _ => Iff.rfl⟩
+  exact ⟨f.price,a.errors,fun b => (Interactive.OneMask.conflict_pos n).ne'
+    (a.predicts_iff.mp b)⟩
+
+/-- Two independent samples from one binary law. Either use one
+mask with a reply or send two marks separately. -/
+example (n : Noise) :
+    IsLeast (maxExcess '' Interactive.Copies.attainable n)
+      (min (Interactive.OneMask.value n) (Parallel.value n)) :=
+  Interactive.Copies.choice n ▸ Interactive.Copies.minimum n
+
+example : Interactive.Copies.switchNoise.p ∈
+    Set.Ioo (0.099088836897359515 : ℝ) 0.099088836897359519 := by
+  simpa [Interactive.Copies.lowP,Interactive.Copies.highP] using Interactive.Copies.bracket
+
+example (n : Noise) (μ : Law Bool) (d : ℕ) :
+    (∃ z ∈ (Interactive.protocol d).available n μ μ, maxExcess z = Interactive.Copies.value n) ↔
+      2 ≤ d ∧ Weak.HasEvent μ (Interactive.Copies.rate n) :=
+  Interactive.Copies.fixed_iff
+
+/-- Either relax the common bias or let a joint encoder see both
+reports. Taking the cheaper option gives the unrestricted price. -/
+example (n : Noise) :
+    Masks.optimum n = min (commonValue Bool n.p) (Dialogue.value n) ∧
+    (max (commonValue Bool n.p) (Dialogue.value n) < Interactive.Copies.value n ↔
+      n.p ∈ Set.Ioo Dialogue.switchNoise.p Diagonal.crossing.p) :=
+  ⟨Interactive.Copies.joint_choice n,(Interactive.Copies.windows n).1⟩
+
+/-- A single uniqueness result covers eight one-pair models and
 the long-block limit. -/
 example (m : Masks.Model) (n : Noise) :
     Masks.Model.cost n m ≤ m.height ∧ (Masks.Model.cost n m = m.height ↔ n = m.hardest) :=
