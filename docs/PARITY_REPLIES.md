@@ -188,6 +188,33 @@ where $v$ is the rival's chance of flagging disagreement given a hit and disagre
 
 This equality concerns worst loss over tasks. The [order of experiments](#how-many-different-optima) still detects strict improvements on individual tasks.
 
+## When partial knowledge breaks the tie
+
+Keep all price-optimal conversations available to the rival. Suppose $p>p_H$ and the evaluation prior is $(1-c)\pi_p+c\nu$, where $\pi_p$ is the original noisy-pair law and $\nu$ is arbitrary. The initial result is surprising. With $c=0$ all ten partitions tie. With $c=1$ all ten tie again. In between, **the four `rare` partitions can strictly beat the other six**.
+
+For example, at $p=0.15$ the advantage starts just above **12.8577%** contamination, peaks at **19.0021%**, and falls to zero at complete uncertainty. At $c=0.25$ the worst loss is about $0.105229$ with `rare` and $0.105848$ with `stop` or `both`. The [worked example](../examples/Condensation.lean) proves the strict comparison. Lean also [encloses both turning points and the peak height](../Rati/Condensation/ParityInteractiveCopiesGlobalLateExample.lean).
+
+Put $t=1-q$, $s=1-t^2$, $R=(1-p)s/2$ and $F=pt/2$. The [exact advantage](../Rati/Condensation/ParityInteractiveCopiesGlobalLateTriangle.lean) of `rare` over either other answer is
+$$
+\frac{q^2}{t(1+t^2)}
+\min\{(1-c)F,\ \max\{0,c\,t^2-(1-c)R\}\}.
+$$
+It first becomes positive after $c_0=R/(R+t^2)$. Its [unique maximum](../Rati/Condensation/ParityInteractiveCopiesGlobalLatePeak.lean) is at $c_1=(R+F)/(R+F+t^2)$. A worst rival always keeps the speaker order and asks for `both` marks on the **opposite** bit. With no prior information the `rare` rival from the previous section is equally effective.
+
+**Which rule to choose if you might face either kind of competitor?** The advantage starts strictly before the [fixed-opening tie](#how-much-can-the-prior-be-wrong), so $c_0<c_*(p)$ throughout this phase. For every $c<1$, `rare` is the [only reply that is minimax in both comparisons](../Rati/Condensation/ParityInteractiveCopiesGlobalLateOverlap.lean). At $c=1$ `both` joins it. This recommendation concerns deterministic replies.
+
+### Where the three lines come from
+
+The simulator sees whether neither reader marked. Let $x$ be the probability of imitating a nonempty answer after this event. Write $a=(1-c)(1-p)/2$, $b=(1-c)p/2$ and $\lambda=a-t^2(a+c)$. For $L(x)=a s+b q-\lambda x$ the exact worst loss is the **minimum** of these three numbers.
+
+| Choice of $x$ | Loss | What sets the value of $x$ |
+|---|---|---|
+| $s/(1+t^2)$ | $L(x)$ for `rare`, $L(x)+b(q-tx)$ otherwise | The two agreement errors match |
+| $q/t$ | $L(x)$ | A disagreement row receives the desired mass $q$ |
+| $2tq$ | $L(x)+b(tx-q)$ | The two single marks both fill their capacity |
+
+The [simulators](../Rati/Condensation/ParityInteractiveCopiesGlobalLateUpper.lean) cover every rival. The extra label in `rare` identifies one disagreement exactly. At the first choice of $x$ it can repair a deficit in that row without changing the other three. At the other two choices there is no deficit to repair. A matching [four-action decision](../Rati/Condensation/ParityInteractiveCopiesGlobalLateStakes.lean) puts the entire uncertain fraction on the agreement states. The [split between them](../Rati/Condensation/ParityInteractiveCopiesGlobalLateSplit.lean) makes a constant action optimal for the original conversation. This proves [attainment against arbitrary optimal transcripts](../Rati/Condensation/ParityInteractiveCopiesGlobalLateConversations.lean).
+
 ## Reproduce the checks
 
-`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws and checks all schedule counts through 80 rounds. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.
+`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws and checks all schedule counts through 80 rounds. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. It also optimizes the reward table independently for a fixed opening and across all openings at eight contamination levels in the last phase. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.

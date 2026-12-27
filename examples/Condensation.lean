@@ -1414,6 +1414,29 @@ example :
     exact j
   exact ⟨f .stop (allowed_iff.mpr z.le),f .rare (allowed_iff.mpr z.le)⟩
 
+/-- With 25% of the prior unknown, the same two replies separate.
+The opponent may still change either speaker or the marked bit. -/
+example :
+    let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+    let μ := privateCoin n
+    let g (m : Mode) := Global.competing n μ (Uncertain.contamination n 0.25)
+      (record (true,true) m)
+    ∃ x y, IsGreatest (g .rare) x ∧ IsGreatest (g .stop) y ∧ x < y := by
+  let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+  have u : Disclosure.heavy.limit.p < n.p :=
+    Disclosure.heavy.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  let l : Global.Late.LawData := ⟨n,u,0.25,by norm_num⟩
+  have e : (privateCoin n).p true = l.q := rfl
+  have f (m : Mode) (a : Repeats n m) :
+      IsGreatest (Global.competing n (privateCoin n) (Uncertain.contamination n 0.25)
+        (record (true,true) m)) (l.loss (decide (m = .rare))) :=
+    l.cost e (a := (true,false,m)) a (Rati.Learning.Channel.BlackwellDominates.refl _)
+      (Rati.Learning.Channel.BlackwellDominates.refl _)
+  refine ⟨l.loss true,l.loss false,f .rare (l.late_modes.mpr (.inr (.inr rfl))),
+    f .stop (l.late_modes.mpr (.inl rfl)),l.prefer_iff.mpr ⟨?_,?_⟩⟩
+  · exact (l.fifteen rfl).1.2.trans (by norm_num [l])
+  norm_num [l]
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both

@@ -56,7 +56,7 @@ import Rati.Condensation.ParityInteractiveCopiesChoice
 import Rati.Condensation.ParityInteractiveCopiesMinimax
 import Rati.Condensation.ParityInteractiveCopiesScheduleExample
 import Rati.Condensation.ParityInteractiveCopiesFixedSchedule
-import Rati.Condensation.ParityInteractiveCopiesGlobalConversations
+import Rati.Condensation.ParityInteractiveCopiesGlobalLateExample
 import Rati.Condensation.ParityInteractiveEvents
 import Rati.Condensation.ParityInteractiveOneForecast
 import Rati.Condensation.ParityInteractiveOneMaskForecast

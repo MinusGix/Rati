@@ -313,6 +313,47 @@ def check_openings(p, q, plans, gaps, tol):
             raise ArithmeticError((p, m, flip, swap, expected, worst, gaps[f, rival]))
 
 
+def check_late(p, q, plans, channels, prior, tol):
+    """Compare all openings by both simulation and bounded decisions.
+    The opponent's two simultaneous marks realize the worst case.
+    """
+    if p <= HEAVY:
+        return 0
+    t = 1-q
+    s = 1-t*t
+    rise, fall = (1-p)*s/2, p*t/2
+    onset, crest = rise/(rise+t*t), (rise+fall)/(rise+fall+t*t)
+    low, middle, high = s/(1+t*t), q/t, 2*t*q
+    cases = (0, 0.12, onset, (onset+crest)/2, crest, 0.25, 0.6, 1)
+    for c in cases:
+        a, b = (1-c)*(1-p)/2, (1-c)*p/2
+        tilt = a-t*t*(a+c)
+
+        def line(x):
+            return a*s+b*q-tilt*x
+
+        outer = min(line(middle), line(high)+b*(t*high-q))
+        plain = min(outer, line(low)+b*(q-t*low))
+        rare = min(outer, line(low))
+        triangle = (middle-low)*min((1-c)*fall, max(0, (c-onset)*(rise+t*t)))
+        if abs(plain-rare-triangle) > tol:
+            raise ArithmeticError((p, c, plain, rare, triangle))
+        gaps = {}
+        for f, g in product(channels, repeat=2):
+            d = simulate(channels[f], channels[g], prior, c)
+            gap = decision_gap(channels[f], channels[g], prior, c)
+            if abs(d-gap) > tol:
+                raise ArithmeticError((p, c, f, g, d, gap))
+            gaps[f, g] = d
+        for (mode, flip, swap), f in plans.items():
+            rival = plans["both", 2-flip, swap]
+            worst = max(gaps[f, g] for g in channels)
+            expected = rare if mode == "rare" else plain
+            if max(abs(worst-expected), abs(gaps[f, rival]-expected)) > tol:
+                raise ArithmeticError((p, c, mode, flip, swap, expected, worst, gaps[f, rival]))
+    return len(cases) * len(channels)**2
+
+
 def compare(p, q, plans):
     """Check the entire Blackwell order, including reversed speakers.
     Then compare every hit rule with every alternative at fixed opening.
@@ -337,6 +378,7 @@ def compare(p, q, plans):
     silence = {"stop": (1, 1), "both": (1-q, 1), "rare": (1, 1-q), "heavy": (1, q),
                "bit": (0, 0), "split": (0, 0)}
     base = ((1-p)/2, p/2, p/2, (1-p)/2)
+    varied = check_late(p, q, plans, channels, base, tol)
     crit = (1-(2-q)*p)/((2-q)*(2-p)-1)
     cases = [(base, c) for c in (0, 0.12, 0.29, crit, 0.30, 0.8, 1)]
     cases += [(w, 0) for w in ((0.1, 0.1, 0.79, 0.01), (0.1, 0.1, 0.4, 0.4), (0.2, 0, 0, 0.8))]
@@ -377,7 +419,7 @@ def compare(p, q, plans):
         if p > BIT and min(prior[2:]) > 0:
             draws += check_draw(p, prior, c, source, loss, tol)
     print(f"  LP verified {len(gaps)} ordered pairs, {counts[0]} classes, "
-          f"{counts[1]} maximal, {draws} public draws.")
+          f"{counts[1]} maximal, {draws} public draws, {varied} late prior checks.")
 
 
 def copies(p, lp=False):

@@ -31,15 +31,21 @@ namespace Uncertain
 private def lo : ℚ := 0.138434668804502
 private def hi : ℚ := 0.138434668804503
 
-/-- At 15% source noise, allowing 29% arbitrary prior mass
-still leaves a unique winner. At 30% the two replies tie. -/
-theorem fifteen (n : Noise) (h : n.p = 0.15) :
-    tieFraction n ∈ Ioo (0.29492467797745 : ℝ) 0.29492467797746 := by
+/-- A reusable enclosure for the optimal coin at 15% noise. -/
+theorem bias_fifteen (n : Noise) (h : n.p = 0.15) :
+    balanced n ∈ Ioo (0.138434668804502 : ℝ) 0.138434668804503 := by
   have a : lo ∈ Ioo (0 : ℚ) 1 := by decide +kernel
   have b : hi ∈ Ioo (0 : ℚ) 1 := by decide +kernel
   have e : n.p = ((0.15 : ℚ) : ℝ) := by norm_num [h]
   obtain ⟨x,y⟩ := balanced_bracket e a b (by decide +kernel) (by decide +kernel)
-  norm_num [lo,hi] at x y
+  norm_num [lo,hi,mem_Ioo] at x y ⊢
+  exact ⟨x,y⟩
+
+/-- At 15% source noise, allowing 29% arbitrary prior mass
+still leaves a unique winner. At 30% the two replies tie. -/
+theorem fifteen (n : Noise) (h : n.p = 0.15) :
+    tieFraction n ∈ Ioo (0.29492467797745 : ℝ) 0.29492467797746 := by
+  obtain ⟨x,y⟩ := bias_fifteen n h
   have r := zero_lt_one.trans (denominator n)
   rw [tieFraction,mem_Ioo,lt_div_iff₀ r,div_lt_iff₀ r,h]
   constructor <;> linarith only [x,y]

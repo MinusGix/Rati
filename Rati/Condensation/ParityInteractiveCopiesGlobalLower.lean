@@ -34,11 +34,11 @@ variable {q z : ℝ} (h : Small q) (p : z ∈ Icc (0 : ℝ) (1 - q))
 
 include h p
 
-theorem test_stable : Stable q (test q z) := by
+theorem test_stable : Stable q true (test q z) := by
   have a := tail_pos h
   rintro ⟨x,y⟩
   cases x <;> cases y <;>
-    simp only [test,four,base] <;> refine ⟨?_,?_,?_,?_⟩ <;>
+    simp only [test,four,base,↓reduceIte] <;> refine ⟨?_,?_,?_,?_⟩ <;>
     linarith only [p.2,a,mul_nonneg a.le a.le]
 
 theorem test_spread (b o : Bool) :
@@ -68,7 +68,7 @@ theorem test_le (b o : Bool) (a : m ≠ .full) (l : k ≠ .full) :
   have u := (Channel.best_simulation (view μ r (!b,o,m)) (view μ r (b,o,k))).1
   have v := u.optimum_le (reward b o (test q z))
   rw [← test_advantage]
-  exact (witness e h (test_stable h p) b o a l).trans
+  exact (witness e h (test_stable h p) b o a (by simp [strong,Mode.covers]) l).trans
     ((sub_le_iff_le_add'.mpr v).trans (mul_le_mul_of_nonneg_left (test_spread h p b o)
       Channel.deficiency_nonneg))
 
