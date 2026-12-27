@@ -34,20 +34,23 @@ theorem rate_one : rate x u d = 1 ↔ ∀ i, x.bit i = d → u i = true := by
   rw [eq_comm,← sub_eq_zero,← rate_compl,rate_zero]
   simp
 
-theorem full_width (w : width x (miss f a) = 1) (cheap : charge n x y f ≤ binEntropy n.p) :
-    Bit x f := by
-  obtain ⟨p,same⟩ := exact_charge n x y w le_rfl (cheap.trans_eq (side_one n.p).symm)
-  have step {c d : Bool} (l : rate x (miss f a) c = 0) (r : rate x (miss f a) d = 1)
-      (sep : c ≠ d) : Bit x f := by
-    have h (i) : miss f a i = decide (x.bit i = d) := by
+theorem Pure.bit (p : Pure x u 1) : Bit x u := by
+  have step {c d : Bool} (l : rate x u c = 0) (r : rate x u d = 1)
+      (sep : c ≠ d) : Bit x u := by
+    have h (i) : u i = decide (x.bit i = d) := by
       by_cases e : x.bit i = d
       · simp [e,(rate_one x).mp r i e]
       have b : x.bit i = c := by revert e sep; cases x.bit i <;> cases c <;> cases d <;> decide
       simp [e,(rate_zero x).mp l i b]
     intro i j
-    rw [same,h,h]
+    rw [h,h]
     cases x.bit i <;> cases x.bit j <;> cases d <;> decide
   rcases p with ⟨l,r⟩|⟨l,r⟩ <;> exact step l r (by decide)
+
+theorem full_width (w : width x (miss f a) = 1) (cheap : charge n x y f ≤ binEntropy n.p) :
+    Bit x f := by
+  obtain ⟨p,same⟩ := exact_charge n x y w le_rfl (cheap.trans_eq (side_one n.p).symm)
+  exact fun i j => (same i j).trans (p.bit x i j)
 
 theorem Bit.price (h : Bit x f) : charge n x y f = binEntropy n.p := by
   rw [charge_congr n x y h,charge_flag,

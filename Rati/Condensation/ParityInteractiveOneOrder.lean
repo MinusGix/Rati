@@ -55,7 +55,7 @@ theorem Test.price (h : Test x s q) (b : Best n q) (y : Axis J) :
     Axis.cost n x y s = Interactive.price n 1 :=
   (congrArg maxExcess (h.costs n y)).trans ((cost_eq n b.mem).trans ((rates b.mem).mpr b))
 
-private theorem classify [Finite S] (h : Function.FactorsThrough s Prod.fst)
+theorem classify_left [Finite S] (h : Function.FactorsThrough s Prod.fst)
     (ok : Axis.cost n x y s ≤ Interactive.price n 1) : ∃ q, Best n q ∧ Test x s q := by
   obtain ⟨i⟩ := x.marginal.nonempty
   obtain ⟨j⟩ := y.marginal.nonempty
@@ -92,10 +92,10 @@ theorem optimal_iff (h : Transcript 1 s) :
     have g : Axis.cost n x y f ≤ Interactive.price n 1 :=
       (congrArg maxExcess (tableCosts_congr n x y e)).trans_le k.le
     rcases (h.rename e).one with a|a
-    · obtain ⟨q,p,u,i,l⟩ := classify a g
+    · obtain ⟨q,p,u,i,l⟩ := classify_left a g
       exact ⟨q,p,.inl ⟨u,i,fun w z => (e _ _).symm.trans (l w z)⟩⟩
     have w : Function.FactorsThrough (f ∘ Prod.swap) Prod.fst := fun _ _ k => a k
-    obtain ⟨q,p,u,i,l⟩ := classify w ((Axis.cost_swap n y x f).trans_le g)
+    obtain ⟨q,p,u,i,l⟩ := classify_left w ((Axis.cost_swap n y x f).trans_le g)
     exact ⟨q,p,.inr ⟨u,i,fun w z => (e _ _).symm.trans (l w z)⟩⟩
   rintro ⟨q,p,m|m⟩
   · exact m.price p y
