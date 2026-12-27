@@ -18,6 +18,7 @@ import Rati.Learning.TaggedDeficiency
 import Rati.Learning.DisclosureBand
 import Rati.Learning.TaggedGains
 import Rati.Learning.Coordinate
+import Rati.Learning.BalancedChoice
 import Rati.Learning.RobustInference
 import Rati.Learning.ActiveProbing
 import Rati.Learning.NonRealizable
