@@ -404,6 +404,29 @@ example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
         (binaryRate n.p + ε) a a :=
   exact_masked_radius n K α β
 
+/-- Silence against every joint decision is possible precisely up to
+sublinear size. The message law stays fixed under every assignment
+to each tuple, even at finite length. -/
+example (n : Noise) (r : ℕ → ℕ) (b : ∀ᶠ k in atTop, 1 ≤ r k ∧ r k ≤ k) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop, Words.Order.SilentCode n k (r k)
+        (binaryRate n.p + ε)) ↔
+      Tendsto (fun k => (r k : ℝ) / (k : ℝ)) atTop (𝓝 0) :=
+  Words.Order.silent_order_iff n r b
+
+open Rati.Learning TwoReader.Experiment in
+/-- The channel obstruction and the size obstruction are separate.
+Arbitrary independent private tapes change neither condition. -/
+example (n : Noise) {A : Type} [Fintype A] [Nonempty A] (K : Channel (Bool × Bool) A ℝ)
+    (r : ℕ → ℕ) (b : ∀ᶠ k in atTop, 1 ≤ r k ∧ r k ≤ k)
+    {U V : ℕ → Type} [∀ k, Fintype (U k)] [∀ k, Fintype (V k)]
+    (α : ∀ k, Law (U k)) (β : ∀ k, Law (V k)) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop,
+      ExactCodeOn (((Masks.square n).iid k).prod_fst ((α k).prod (β k)))
+        (masked (words k read)) K (r k) (binaryRate n.p + ε)) ↔
+      (bitChannel n).BlackwellDominates K ∧
+        Tendsto (fun k => (r k : ℝ) / (k : ℝ)) atTop (𝓝 0) :=
+  exact_masks_order_iff n K r b α β
+
 namespace PublicDecisions
 open Public
 

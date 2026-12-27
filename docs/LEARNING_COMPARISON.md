@@ -24,6 +24,7 @@ This is the finite randomization criterion of [Le Cam](https://doi.org/10.1214/a
 Here are four ways to use the result.
 
 * **Exact simulation.** [`decisions_le`](../Rati/Learning/Decisions.lean) compares the sets of conditional action distributions for every finite action space. Inclusion is equivalent to a single stochastic simulator.
+* **Equality under one prior.** For finite experiments with a common full-support prior, [`decisions_iff_posterior`](../Rati/Condensation/DecisionPosterior.lean) identifies equality of decision sets with equality in distribution of the random posterior. If one experiment can already simulate the other, `recover_iff` reduces the reverse check to a single equality of conditional state entropies. The [exact subword theorem](CONDENSATION_ORDER.md#one-entropy-test-per-tuple) applies this to whole messages.
 * **One objective at a time.** [`blackwell_optimum_iff`](../Rati/Learning/Randomization.lean) compares optimal deterministic payoffs. Each task can use a different rule.
 * **Approximate simulation.** [`bayes_iff`](../Rati/Learning/BayesComparison.lean) compares bounded rewards for every prior up to an additive tolerance.
 * **One specified prior.** [`gains_iff`](../Rati/Learning/Gains.lean) describes exactly the attainable value differences. It absorbs the prior into the payoffs, so row $x$ ranges from $0$ to $\pi(x)$. This also works with unnormalized weights on part of an experiment.

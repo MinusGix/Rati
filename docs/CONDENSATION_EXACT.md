@@ -2,7 +2,7 @@
 
 Pick two fair bits that disagree with probability $0<p<1/2$. Take $n$ independent pairs. Can an efficient message tell you **nothing** about any ten pairs, even if you can use the whole message to make a joint decision about them?
 
-Yes. Ten can grow to any $k=o(n)$. You can also choose something much more informative than silence. The same result holds for every randomized readout of the [distinguished bit](CONDENSATION_EXPERIMENTS.md#the-parity-result) $B$. The message can answer every such query for the **chosen readout**, with precisely the intended information.
+Yes. Ten can grow to any $k=o(n)$. This is [the sharp cutoff](CONDENSATION_ORDER.md). Hiding every set comprising even one per cent of the word requires strictly more per pair. You can also choose something much more informative than silence. The same result holds for every randomized readout of the [distinguished bit](CONDENSATION_EXPERIMENTS.md#the-parity-result) $B$. The message can answer every such query for the **chosen readout**, with precisely the intended information.
 
 ## The quantifiers
 
@@ -18,6 +18,8 @@ Fix a finite channel $K$ from one pair to a label. Let $R(p)$ be the [limiting e
 [`ExactViews`](../Rati/Condensation/ExactViews.lean) requires one decoder for the whole word. The reverse rule can depend on the positions. The experiment averages over the other source positions with their original law. The theorem allows dependencies across the full label word. Choosing positions after seeing the message can bias the selected states.
 
 [`ExactAt.vanishing`](../Rati/Condensation/ExactCode.lean) gives the result for each sublinear sequence $k(n)\ge1$. For any fixed price allowance it also gives a positive fraction of the block. [`ExactViews.sampled`](../Rati/Condensation/ExactSample.lean) recovers the original observer with an independent uniform index. [`exact_masks_iff_bit`](../Rati/Condensation/ParityExactMasks.lean) allows arbitrary independent private masks with laws and sizes varying with length.
+
+For a prescribed sequence $1\le k(n)\le n$, [`exact_order_iff`](../Rati/Condensation/ParityOrder.lean) gives both conditions. The channel must be a readout of the bit, and $k(n)/n\to0$. The converse holds even if the only requirement on each tuple is conditional independence given the full message, in which case only the size condition remains.
 
 All the equalities above are exact at finite length. The **price** approaches the optimum. [No fixed positive length](CONDENSATION_BLOCKS.md) attains that limiting price. The construction uses a finite randomized encoder and proves existence. It supplies neither a fast coding algorithm nor a bound on the running time of a decoder.
 

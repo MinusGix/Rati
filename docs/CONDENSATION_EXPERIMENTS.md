@@ -18,7 +18,7 @@ For example, take $p=1/5$, so $q=1/8$. Mark half the ones from $B$ and none of t
 
 A suitable message can produce the mark **exactly** at every positive length with [logarithmic extra entropy](CONDENSATION_FINITE.md). Conversely, an observer with just the mark and fresh randomness can simulate the whole message and index to any prescribed accuracy in each state. By [decision comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss), any extra advantage the message gives on a task with rewards in $[0,1]$ is at most that error. This works simultaneously for every such task and prior on the four states. A signal that distinguishes $01$ from $10$ cannot be attained at this cost.
 
-With a different price bound, the two simulations can [both be exact](CONDENSATION_EXACT.md). One message then works for every choice of up to $k=o(n)$ positions at once, including decisions that depend on all the chosen pairs jointly.
+With a different price bound, the two simulations can [both be exact](CONDENSATION_EXACT.md). One message then works for every choice of up to [$k=o(n)$ positions at once](CONDENSATION_ORDER.md), including decisions that depend on all the chosen pairs jointly.
 
 Write $\delta(P,Q)$ for the smallest worst-row total variation error of a randomized simulation of $Q$ from $P$. Let $M$ denote the entire message and its index, and let $L$ be a proposed finite experiment. The least possible limiting tolerance for **both** $\delta(M,L)$ and $\delta(L,M)$ is precisely
 $$
