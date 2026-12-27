@@ -106,19 +106,8 @@ theorem retained_le_joint [Finite S] :
     contribution (away n x y s z).retained ≤
       information n + μ.given s Prod.fst + μ.given s Prod.snd - μ.H s := by
   dsimp only
-  let := Fintype.ofFinite S
-  let μ := Axis.table n x y
-  have nonneg (a : S) : 0 ≤ contribution (piece μ s a) := by
-    let D := away n x y s a
-    rw [show piece μ s a = D.retained from (away_retained n x y s a).symm]
-    have r (i) : 0 ≤ row D.retained i := Finset.sum_nonneg (fun _ _ => D.retained_nonneg _)
-    have c (j) : 0 ≤ col D.retained j := Finset.sum_nonneg (fun _ _ => D.retained_nonneg _)
-    simpa using forbidden D.retained D.retained_nonneg ∅ (by simp) _ _
-      (∑ w, D.retained w) (fun i => ⟨r i,le_rfl⟩) (fun j => ⟨c j,le_rfl⟩) le_rfl
   rw [away_retained]
-  have h := Finset.single_le_sum (f := fun a => contribution (piece μ s a))
-    (fun a _ => nonneg a) (Finset.mem_univ z)
-  exact h.trans_eq (Cells.joint s n x y)
+  exact piece_le_joint s n x y z
 
 theorem joint_le [Finite S] :
     contribution (away n x y s z).retained ≤ Axis.cost n x y s :=

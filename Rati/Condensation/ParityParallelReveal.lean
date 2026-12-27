@@ -38,9 +38,8 @@ def Reduction (q r : ℝ) (S : Set Noise := univ) :=
   ∀ F, IncreasingHomogeneous F →
     F (1-q) (1-r) ≤ ∑ z, F (output x f false z) (output x f true z)
 
-theorem sum_output (b : Bool) : ∑ z, output (Axis.ofMask μ) f b z = 1 := by
-  simp_rw [output_mask]
-  exact μ.mass_sum _
+theorem sum_output (b : Bool) : ∑ z, output (Axis.ofMask μ) f b z = 1 :=
+  output_sum _ f b
 
 theorem reduce_popular {z : A} (pop : 1 / 2 ≤ (Axis.ofMask μ).marginal.mass f z) :
     ∃ q r, Reduction μ f q r := by

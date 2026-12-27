@@ -30,6 +30,10 @@ structure Noise where
 
 namespace Noise
 
+theorem p_injective : Function.Injective Noise.p := by
+  rintro ⟨_,_,_⟩ ⟨_,_,_⟩ rfl
+  rfl
+
 variable (n : Noise)
 
 def weight (w : World) := if left w = right w then (1 - n.p) / 8 else n.p / 8

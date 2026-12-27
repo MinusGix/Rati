@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityParallelAligned
+import Rati.Condensation.ParityProtocol
 import Rati.Condensation.ParityEventLaws
 
 /-!
@@ -35,34 +36,38 @@ theorem separate_of {A B : Type} {f : Bool × U → A} {g : Bool × V → B} {s 
   rw [same]
   simp [send,Set.rangeFactorization]
 
+def protocol : Protocol where
+  accepts := Separate
+  rename := by
+    rintro _ _ _ _ _ _ _ _ ⟨A,B,i,j,f,g,h⟩ k
+    exact ⟨A,B,i,j,f,g,fun a b => (k a b).trans (h a b)⟩
+
 /-- The cost vectors attainable for these two mask laws. The
 extension, label types and decodable private slots are arbitrary. -/
 def available (n : Noise) (μ : Law U) (ν : Law V) : Set (ℝ × ℝ × ℝ) :=
-  {z | ∃ (E : Type) (_ : Fintype E) (ρ : Law E) (proj : E → World U V)
-      (Y : Finset Bool → Type) (a : (D : Finset Bool) → E → Y D),
-    ρ.Push (law n μ ν) proj ∧ Decodes (fun i => obs i ∘ proj) a ∧
-    Separate proj (a Finset.univ) ∧ excesses ρ (fun i => obs i ∘ proj) a = z}
+  protocol.available n μ ν
+
+theorem compress_widths (push : ρ.Push (law n μ ν) proj)
+    (dec : Decodes (fun i => obs i ∘ proj) a) (sep : Separate proj (a Finset.univ)) :
+    ∃ q, Width (Axis.ofMask μ) q ∧ ∃ r, Width (Axis.ofMask ν) r ∧
+      markCosts n q r ≤ excesses ρ (fun i => obs i ∘ proj) a := by
+  obtain ⟨A,B,_,_,f,g,same⟩ := sep
+  obtain ⟨q,hq,r,hr,le⟩ := reduce_widths n (Axis.ofMask μ) (Axis.ofMask ν) f g
+  exact ⟨q,hq,r,hr,le.trans (Protocol.table_le push dec same)⟩
 
 theorem compress (push : ρ.Push (law n μ ν) proj) (dec : Decodes (fun i => obs i ∘ proj) a)
     (sep : Separate proj (a Finset.univ)) :
     ∃ q ∈ Icc (0 : ℝ) 1, ∃ r ∈ Icc (0 : ℝ) 1,
       markCosts n q r ≤ excesses ρ (fun i => obs i ∘ proj) a := by
-  obtain ⟨A,B,_,_,f,g,same⟩ := sep
-  have key := sharedCosts_le ρ dec
-  rw [sharedCosts_eq push same] at key
-  obtain ⟨q,hq,r,hr,le⟩ := reduce n (Axis.ofMask μ) (Axis.ofMask ν) f g
-  exact ⟨q,hq,r,hr,le.trans key⟩
+  obtain ⟨q,hq,r,hr,le⟩ := compress_widths push dec sep
+  exact ⟨q,hq.bounds _,r,hr.bounds _,le⟩
 
 /-- Any fixed pair of local messages achieves its raw cost vector.
 The target alphabets need not be enumerated. -/
 theorem sent {A B : Type} (n : Noise) (μ : Law U) (ν : Law V)
     (f : Bool × U → A) (g : Bool × V → B) :
-    tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) (send f g) ∈ available n μ ν := by
-  let s := send f g
-  let τ := law n μ ν
-  refine ⟨_,inferInstance,τ,id,_,raw obs s,τ.push_id,raw_decodes obs s,
-    separate_of (f := f) (g := g) (by simp [raw,s]),?_⟩
-  exact (raw_excesses τ obs s).trans (sharedCosts_eq τ.push_id (f := s) (fun _ _ => Iff.rfl))
+    tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) (send f g) ∈ available n μ ν :=
+  protocol.sent n μ ν (send f g) (separate_of (f := f) (g := g) (fun _ _ => Iff.rfl))
 
 theorem marks (n : Noise) {q r : ℝ} (u : Weak.HasEvent μ q) (v : Weak.HasEvent ν r) :
     markCosts n q r ∈ available n μ ν := by

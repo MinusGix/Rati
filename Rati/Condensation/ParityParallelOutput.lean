@@ -54,6 +54,19 @@ theorem message_row (z : A) (j : J) :
 
 variable [Fintype A]
 
+theorem output_sum (b : Bool) : ∑ z, output x f b z = 1 := by
+  rw [← show 2*x.marginal.mass x.bit b = 1 by rw [x.fair]; norm_num]
+  simp only [output,rate,← Finset.mul_sum]
+  congr 1
+  unfold Law.mass
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Finset.sum_eq_single (f j)]
+  · simp [hit]
+  · exact fun z _ ne => by simp [hit,Ne.symm ne]
+  simp
+
 theorem charge_sum :
     charge n x y f = ∑ z, entry n.p (output x f false z) (output x f true z) := by
   have m (j : J) := Axis.fst n y x j

@@ -220,6 +220,39 @@ theorem joint :
   dsimp only
   rw [partition, table_info]
 
+/-- Every label contributes a nonnegative amount of conditional
+information. The statement also covers a label of mass zero. -/
+theorem contribution_nonneg (p : I × J → ℝ) (hp : ∀ w, 0 ≤ p w) :
+    0 ≤ contribution p := by
+  have r (i) : 0 ≤ row p i := Finset.sum_nonneg (fun _ _ => hp _)
+  have c (j) : 0 ≤ col p j := Finset.sum_nonneg (fun _ _ => hp _)
+  simpa using forbidden p hp ∅ (by simp) _ _ (∑ w, p w)
+    (fun i => ⟨r i,le_rfl⟩) (fun j => ⟨c j,le_rfl⟩) le_rfl
+
+omit [Fintype S] in
+theorem piece_nonneg (z : S) : 0 ≤ contribution (piece μ s z) := by
+  apply contribution_nonneg
+  intro w
+  classical
+  exact ite_nonneg (μ.pos w).le le_rfl
+
+omit [Fintype S] in
+theorem piece_le_joint [Finite S] (z : S) :
+    let α := Axis.table n x y
+    contribution (piece α s z) ≤
+      log 2 - binEntropy n.p + α.given s Prod.fst + α.given s Prod.snd - α.H s := by
+  let _ := Fintype.ofFinite S
+  exact (Finset.single_le_sum (fun i _ => piece_nonneg (Axis.table n x y) s i)
+    (Finset.mem_univ z)).trans_eq (joint s n x y)
+
+omit [Fintype S] in
+theorem joint_nonneg [Finite S] :
+    let α := Axis.table n x y
+    0 ≤ log 2 - binEntropy n.p + α.given s Prod.fst + α.given s Prod.snd - α.H s := by
+  let _ := Fintype.ofFinite S
+  exact (Finset.sum_nonneg (fun i _ => piece_nonneg (Axis.table n x y) s i)).trans_eq
+    (joint s n x y)
+
 /-- Conditional entropy from the masses in each row. Switching the report
 used as x gives the corresponding column formula. -/
 theorem conditional {E : Type} [Fintype E] (ρ : Law E) (x : E → I) (label : E → S)

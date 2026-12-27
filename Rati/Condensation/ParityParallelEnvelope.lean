@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityParallelRegion
+import Rati.Condensation.ParityMarkBounds
 
 /-!
 # The least joint budget for separate messages
@@ -70,12 +71,7 @@ theorem interior {z : ℝ × ℝ × ℝ} (ok : z ∈ attainable n)
   have c : joint n.p q v ≤ joint n.p (firstMark n r) (firstMark n l) := k.2.2.trans le.2.2
   obtain ⟨x,ex⟩ := first_below n ro hr
   obtain ⟨y,ey⟩ := first_below n lo hl
-  have qeq := b.eq_or_lt.resolve_right fun lt =>
-    c.not_gt ((joint_anti n (le_refl _) x.2.le a y.2.le).trans_lt
-      (joint_strict_left n (a.trans_lt y.2) hq.2 x.2.le lt))
-  have veq := a.eq_or_lt.resolve_right fun lt =>
-    c.not_gt ((joint_strict_right n x.2 hv.2 y.2.le lt).trans_le
-      (joint_anti n b x.2.le le_rfl hv.2))
+  obtain ⟨qeq,veq⟩ := joint_forces n x.2 y.2 b a c
   rw [markCosts,qeq,veq,ex,ey] at k
   exact le.antisymm k
 

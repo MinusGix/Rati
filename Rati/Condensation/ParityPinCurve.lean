@@ -102,10 +102,6 @@ def independence : PinInterval := ⟨1 / 2,by linarith only [star.hp.2],le_rfl�
 theorem markCurve_end : markCurve independence = (0,0) := by
   simp [markCurve,independence]
 
-private theorem noise_injective : Function.Injective Noise.p := by
-  rintro ⟨_,_,_⟩ ⟨_,_,_⟩ rfl
-  rfl
-
 private theorem unique_on_branch {f : PinInterval → ℝ} {g : Noise → ℝ} {x : ℝ}
     (c : Continuous f) (zero : f independence = 0)
     (matchAt : ∀ n h, f (branchPoint n h) = g n)
@@ -124,13 +120,13 @@ private theorem unique_on_branch {f : PinInterval → ℝ} {g : Noise → ℝ} {
   have e : g n = x := (matchAt n p.2.1).symm.trans hp
   have high : star.p < n.p := by
     refine lt_of_le_of_ne p.2.1 fun eq => ?_
-    have same : n = crossingNoise := noise_injective eq.symm
+    have same : n = crossingNoise := Noise.p_injective eq.symm
     exact inside.2.ne (e.symm.trans (congrArg g same))
   refine ⟨n,⟨high,e⟩,?_⟩
   rintro m ⟨hi,h⟩
   rcases lt_trichotomy m.p n.p with l|eq|l
   · exact ((down hi.le l).ne (e.trans h.symm)).elim
-  · exact noise_injective eq
+  · exact Noise.p_injective eq
   exact ((down high.le l).ne (h.trans e.symm)).elim
 
 /-- Each event probability strictly between zero and the first mark
@@ -164,7 +160,7 @@ theorem first_before_second {n m : Noise} (a : star.p ≤ n.p) (b : star.p ≤ m
   by_contra! h
   have less := (pinScore_pinned n a).biases.2.1
   rcases h.eq_or_lt with same|lt
-  · have e := noise_injective same
+  · have e := Noise.p_injective same
     rw [e] at eq
     exact less.ne eq
   exact less.not_ge ((marks_fall b lt).2.le.trans_eq eq.symm)
@@ -200,7 +196,7 @@ theorem score_inverse_below {t : ℝ} (ht : t ∈ Ioo 0 (binEntropy star.p / 2))
   rintro m ⟨hi,h⟩
   rcases lt_trichotomy m.p n.p with l|eq|l
   · exact ((pinScore_rises l hp.2.le).ne (h.trans a.symm)).elim
-  · exact noise_injective eq
+  · exact Noise.p_injective eq
   exact ((pinScore_rises l hi.le).ne (a.trans h.symm)).elim
 
 end Rati.Condensation.NoisyParity.Masks.Priority
