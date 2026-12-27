@@ -1271,6 +1271,32 @@ example :
   exact split_choice (i := (true,true)) (μ := privateCoin n) (n := n) rfl
     (allowed_iff.mpr ⟨le_rfl,order_limits.1.le⟩)
 
+/-- At 14% disagreement, answering on the common face of a
+disagreement is the unique robust choice when the first speaker,
+marked bit and reply on a miss are fixed. -/
+example :
+    let n : Noise := ⟨0.14,by norm_num,by norm_num⟩
+    let μ := privateCoin n
+    let q := rate n
+    let c := q ^ 3 / (1 + q)
+    IsLeast {e | ∃ m, Protects n μ (true,true) m e} c ∧
+    ∀ m, Protects n μ (true,true) m c ↔ m = .heavy := by
+  let n : Noise := ⟨0.14,by norm_num,by norm_num⟩
+  have b : Interactive.Copies.switchNoise.p ≤ n.p := by
+    refine Interactive.Copies.bracket.2.le.trans ?_
+    norm_num [Interactive.Copies.highP,n]
+  have t : ¬ n.p ≤ Disclosure.bit.limit.p := by
+    apply not_le.mpr
+    exact Disclosure.bit.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have u : n.p ≤ Disclosure.heavy.limit.p := by
+    exact le_trans (by norm_num [Disclosure.lo,n]) Disclosure.heavy.bracket.1.le
+  have a : (privateCoin n).p (true,true).2 = rate n := rfl
+  have r : regret n = rate n ^ 3 / (1 + rate n) := by simp [regret,t,u,heavyLoss]
+  refine ⟨r ▸ minimax (i := (true,true)) a b,fun m => ?_⟩
+  have c := protects_regret (i := (true,true)) (m := m) a
+  rw [r,Robust,ite_eq_right t,ite_eq_left u] at c
+  exact c.trans ⟨fun h => h.2,by rintro rfl; exact ⟨⟨by decide,allowed_iff.mpr ⟨b,u⟩⟩,rfl⟩⟩
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both
