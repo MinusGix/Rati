@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityInteractivePrices
 import Rati.Condensation.ParityInteractiveOnePeak
+import Rati.Condensation.ParityInteractiveCopiesComparison
+import Rati.Condensation.ParityInteractiveCopiesNumbers
+import Rati.Condensation.ParityInteractiveOneMaskNumbers
 import Rati.Condensation.ParityDialoguePeak
 import Rati.Condensation.ParityDialogueNumbers
 import Rati.Condensation.ParityBinaryPeak
@@ -13,18 +16,18 @@ import Rati.Condensation.ParityBlockLink
 import Rati.Condensation.ParityBlockPeak
 
 /-!
-# Comparing the hardest noises and prices across seven models
+# Comparing the hardest noises and prices across nine models
 -/
 
 noncomputable section
 namespace Rati.Condensation.NoisyParity.Masks
 open Real Set Priority
 
-/-- Six one-pair models and the long-word limit. The first four
+/-- Eight one-pair models and the long-word limit. The first six
 retain the entire public transcript. The joint encoders see both
 reports. The last entry is a limit per pair. -/
 inductive Model
-  | plain | single | separate | conversation | commonBinary | joint | limit
+  | plain | single | oneMask | separate | copies | conversation | commonBinary | joint | limit
 
 namespace Model
 
@@ -33,7 +36,9 @@ open Interactive
 def cost (n : Noise) : Model → ℝ
   | plain => Parallel.plain n
   | single => price n 1
+  | oneMask => OneMask.value n
   | separate => Parallel.value n
+  | copies => Copies.value n
   | conversation => Dialogue.value n
   | commonBinary => commonValue Bool n.p
   | joint => optimum n
@@ -42,7 +47,9 @@ def cost (n : Noise) : Model → ℝ
 def hardest : Model → Noise
   | plain => Parallel.pivot
   | single => OneWay.switchNoise
+  | oneMask => OneMask.switchNoise
   | separate => Parallel.threshold
+  | copies => Copies.switchNoise
   | conversation => Dialogue.switchNoise
   | commonBinary => Diagonal.crossing
   | joint => crossingNoise
@@ -79,6 +86,8 @@ theorem peak (a : Model) (n : Noise) :
       (price n 1 = price OneWay.switchNoise 1 ↔ n = OneWay.switchNoise)
     rw [OneWay.before le_rfl]
     exact OneWay.peak n
+  | oneMask => exact OneMask.peak n
+  | copies => exact Copies.peak n
   | separate => exact pack (f := Parallel.value) (Parallel.peak n) rfl
   | conversation => exact Dialogue.peak n
   | commonBinary =>
@@ -91,11 +100,13 @@ theorem peak (a : Model) (n : Noise) :
 theorem locations :
     (hardest separate).p < (hardest conversation).p ∧
     (hardest conversation).p < (hardest single).p ∧
-    (hardest single).p < (hardest plain).p ∧
+    (hardest single).p < (hardest copies).p ∧
+    (hardest copies).p < (hardest oneMask).p ∧
+    (hardest oneMask).p < (hardest plain).p ∧
     (hardest plain).p < (hardest limit).p ∧
     (hardest limit).p < (hardest joint).p ∧
     (hardest joint).p < (hardest commonBinary).p :=
-  ⟨Dialogue.threshold_lt_switch,OneWay.order.1,OneWay.order.2,
+  ⟨Dialogue.threshold_lt_switch,OneWay.order.1,Copies.order.1,Copies.order.2,OneMask.order.2,
     Parallel.pivot_bracket.2.trans (lt_trans (by norm_num [Parallel.pivotHi]) Words.peak_bounds.1),
     Words.peak_before_star,Diagonal.after_star⟩
 
@@ -112,22 +123,62 @@ theorem comparison (n : Noise) :
   ⟨Words.below_one_pair n,congrArg Prod.swap (Dialogue.gate_pair n),
     Dialogue.beats_separate n,separate_gain n,OneWay.helps_iff,Dialogue.versus_binary n⟩
 
+/-- Three minima describe the effects of interaction, different
+mask biases, and joint access to both reports. -/
+theorem choices (n : Noise) :
+    cost n copies = min (cost n oneMask) (cost n separate) ∧
+    cost n joint = min (cost n commonBinary) (cost n conversation) ∧
+    cost n commonBinary = min (binEntropy n.p / 2) (cost n copies) :=
+  ⟨Copies.choice n,Copies.joint_choice n,Copies.with_gate n⟩
+
+/-- Two layers of prices. The bottom and middle prices are exactly
+the lower of their neighboring alternatives. -/
+theorem order (n : Noise) :
+    cost n limit < cost n joint ∧
+    max (cost n commonBinary) (cost n conversation) ≤ cost n copies ∧
+    max (cost n oneMask) (cost n separate) ≤ cost n single ∧
+    cost n single ≤ cost n plain := by
+  refine ⟨Words.below_one_pair n,max_le ((Copies.with_gate n).trans_le
+    (min_le_right _ _)) (Copies.free_le n),max_le ((OneMask.formula n).trans_le
+      (min_le_right _ _)) (one_lower n),?_⟩
+  change price n 1 ≤ min (binEntropy n.p) (Weak.information n)
+  exact le_min ((OneWay.formula n).trans_le (min_le_left _ _))
+    ((OneWay.gain n).le.trans_eq (OneWay.silence n))
+
+/-- The two intervals where both alternatives in a layer strictly
+improve on the model above them. -/
+theorem windows (n : Noise) :
+    (max (cost n commonBinary) (cost n conversation) < cost n copies ↔
+      n.p ∈ Ioo (hardest conversation).p (hardest commonBinary).p) ∧
+    (max (cost n oneMask) (cost n separate) < cost n single ↔
+      n.p ∈ Ioo (hardest separate).p (hardest oneMask).p) :=
+  Copies.windows n
+
 /-- Strict order of the worst-case prices. The peak heights and
 peak locations give different orderings. -/
 theorem heights :
     height limit < height joint ∧ height joint < height commonBinary ∧
-    height commonBinary < height conversation ∧ height conversation < height separate ∧
-    height separate < height single ∧ height single < height plain := by
-  refine ⟨(Words.below_one_pair Words.peakNoise).trans_le (peak joint _).1,?_,?_,
-    (Dialogue.beats_separate Dialogue.switchNoise).trans_le (peak separate _).1,?_,?_⟩
+    height commonBinary < height conversation ∧ height conversation < height copies ∧
+    height copies < height separate ∧ height separate < height oneMask ∧
+    height oneMask < height single ∧ height single < height plain := by
+  refine ⟨(Words.below_one_pair Words.peakNoise).trans_le (peak joint _).1,?_,?_,?_,?_,?_,?_,?_⟩
   · change optimum crossingNoise < commonValue Bool Diagonal.crossing.p
     rw [(Masks.peak _).2.mpr rfl,(binary_peak _).2.mpr rfl]
     exact div_lt_div_of_pos_right (Parallel.flip_lt (n := crossingNoise) Diagonal.after_star)
       (by norm_num)
   · exact binary_peak_bracket.2.trans (lt_trans (by norm_num) Dialogue.switch_price.1)
-  · change Parallel.value Parallel.threshold < price OneWay.switchNoise 1
-    rw [Parallel.before le_rfl,OneWay.before le_rfl]
-    exact Parallel.flip_lt (Dialogue.threshold_lt_switch.trans OneWay.order.1)
+  · change Dialogue.value Dialogue.switchNoise < Copies.value Copies.switchNoise
+    rw [(Dialogue.full_iff _).mpr le_rfl,Copies.early le_rfl]
+    exact Dialogue.full_price_strict (OneWay.order.1.trans Copies.order.1)
+  · change Copies.value Copies.switchNoise < Parallel.value Parallel.threshold
+    rw [Copies.late le_rfl]
+    exact Parallel.falls le_rfl Copies.threshold_lt
+  · exact Parallel.cost_bracket.2.trans (lt_trans
+      (by norm_num [Parallel.costHi,OneMask.tLo]) OneMask.switch_bounds.2.1)
+  · change OneMask.value OneMask.switchNoise < price OneWay.switchNoise 1
+    rw [OneMask.single le_rfl]
+    have p := peak single OneMask.switchNoise
+    exact p.1.lt_of_ne fun e => OneMask.order.1.ne' (congrArg Noise.p (p.2.mp e))
   · change price OneWay.switchNoise 1 < Parallel.plain Parallel.pivot
     rw [OneWay.before le_rfl,Parallel.plain_bit le_rfl]
     exact Parallel.flip_lt OneWay.order.2
