@@ -49,6 +49,7 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | How soon does grouping help? | [Two pairs](CONDENSATION_TWO.md) strictly improve both prediction and cost at every interior noise. |
 | How much does a better forecast cost? | [The prediction curve](CONDENSATION_PREDICTION.md) gives the exact long-word excess and a closed-form price rule, with a strict gap at every finite length for positive error budgets |
 | When does a fresh label cost exactly zero? | [Uniform and biased shared words](CONDENSATION_ZERO.md) separate literal zero from exponentially small cost, even with independent private masks. |
+| Can a finite table decide this for an unbounded number of inspections? | [The rational classification](CONDENSATION_RATIONAL.md) proves unbounded orders are equivalent to a positive fraction. `Weights.priceClass` also tests for exponential cost and for a positive excess per letter. |
 | Which observations can a public message realize on any finite source? | [One forecast test](CONDENSATION_GENERAL.md) decides exact views on all small groups. [The original graph](CONDENSATION_CUTOFF.md) determines all available deterministic facts and the exception to the sublinear cutoff. [A chain rule](CONDENSATION_PROJECTION.md) prices information hidden by both reports. |
 | Does encoding many pairs together help? | [The limit is strictly cheaper](CONDENSATION_BLOCKS.md) at every imperfect finite pair, even with arbitrary independent masks at any fixed length |
 | How much can masks save as the reports approach independence? | [Sharp savings near independence](PARITY_HIGH_NOISE.md) gives a two-sided estimate with an explicit pair of identical binary masks |
@@ -533,6 +534,7 @@ General common subalgebras may lack a convenient generating random variable. Ope
 |---|---|---|
 | Checked | Shared events and common knowledge | [Event algebras](../Rati/Condensation/CommonEvents.lean) commute with restriction exactly under the path condition. [Common knowledge and posterior agreement](../Rati/Condensation/CommonKnowledge.lean) use the same components |
 | Checked | Components and finite probability | Compute the common part, derive the Shannon inequalities and characterize equality |
+| Checked | Literal zero and limiting price on rational input tables | [Decide free orders](../Rati/Condensation/CheckFree.lean), [classify the price](../Rati/Condensation/CheckPrice.lean) and [bound it uniformly over private masks](../Rati/Condensation/PriceBounds.lean) |
 | Checked | Perfect models and canonical existence | Prove the reduction for finite extensions and give exact failure witnesses for rational tables |
 | Checked | [Minimum error over all finite models](CONDENSATION_MINIMUM.md) | Bound the support and independent seed, attain the minimum and prove continuity through changes of support |
 | Checked | Couplings and approximate correspondence | Prove the general tree estimate and the directional bound from singleton and total scores |

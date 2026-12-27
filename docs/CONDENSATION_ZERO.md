@@ -81,4 +81,4 @@ If the total price is $V$, [a deterministic decoder](../Rati/Condensation/Transl
 
 For example, if a free single inspection works at length $m$ and the common law has denominator $N$, take $L=N^{\max(n,mk)}$. The denominator of the target pair $(J,T)$ divides $N^m$ by that single inspection. For copying, $m=2$ suffices. This explains the lower bound at the top of the page. The [exponential upper bound](CONDENSATION_LABELS.md) has a different source. It follows from decision equivalence and positive shared entropy.
 
-The two classification results cover uniform common parts and the stated divisibility condition. A general classification for other nonuniform laws remains open here.
+The [full rational classification](CONDENSATION_RATIONAL.md) covers every rational common law. A finite test on the component weights and channel entries decides whether unbounded orders are free. The test also distinguishes positive exponentially small cost from a positive gap per letter at a fixed fraction.

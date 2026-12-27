@@ -48,6 +48,7 @@ import Rati.Condensation.ExactOrder
 import Rati.Condensation.PositiveOrder
 import Rati.Condensation.UniformZero
 import Rati.Condensation.OneGap
+import Rati.Condensation.PriceBounds
 import Rati.Condensation.RootWindow
 import Rati.Condensation.HiddenUniform
 import Rati.Condensation.ParityExactRadius

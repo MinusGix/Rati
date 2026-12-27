@@ -360,6 +360,53 @@ example {E J X D : Type} [Fintype E] [Fintype J] [Fintype D]
       ∃ m : ℕ, Law.HasDenominator (Fintype.card J ^ (m + 1)) (K.marginal μ.p) :=
   (uniform_free_iff u b f common).trans (uniform_one_iff u b f common)
 
+namespace Tables
+
+/-- Two common laws with three letters and the same reduced total, ten. -/
+def first : Weights (Fin 3) where
+  weight e := if e = 0 then 2 else if e = 1 then 3 else 5
+  positive e := by split_ifs <;> decide
+
+def second : Weights (Fin 3) where
+  weight e := if e = 0 then 1 else if e = 1 then 3 else 6
+  positive e := by split_ifs <;> decide
+
+def tag (q : ℕ) [NeZero q] : Channel (Fin 3) (Fin 3 × Fin q) ℚ :=
+  ⟨fun e => (ProbDist.dirac e).prod ProbDist.uniform⟩
+
+def reports : Bool → Fin 3 → Fin 3 := fun _ => id
+
+#guard first.freeBase reports = 10
+#guard second.freeBase reports = 1
+#guard first.freeTest reports (tag 2)
+#guard first.freeTest reports (tag 5)
+#guard !first.freeTest reports (tag 3)
+#guard !second.freeTest reports (tag 2)
+#guard second.freeTest reports (tag 1)
+#guard !first.freeTest reports (Channel.ofDet (fun _ => true))
+
+#guard first.priceClass reports (tag 2) = .free
+#guard second.priceClass reports (tag 2) = .exponential
+#guard first.priceClass reports (Channel.ofDet (fun _ => true)) = .gap
+
+-- Repeated reports give one letter per component. Each common letter
+-- aggregates two of the four equiprobable input rows.
+def repeated : Bool → Bool × Bool → Bool := fun _ => Prod.fst
+
+#guard (equalWeights (Bool × Bool)).freeBase repeated = 2
+#guard !(diagonal.freeTest coins (Channel.ofDet (fun _ => true)))
+
+example : FreeFraction (ExactCode first.law reports (Weights.asReal (tag 2))) :=
+  (first.freeTest_fraction reports _).mp (by decide +kernel)
+
+example {n : ℕ} (l : 0 < n) :
+    ¬ ExactCode second.law reports (Weights.asReal (tag 2)) n 1 0 := by
+  have no : ¬ second.freeTest reports (tag 2) := by decide +kernel
+  exact fun h => no ((second.freeTest_order reports (tag 2) le_rfl
+    (by decide +kernel)).mpr ⟨n,l,h⟩)
+
+end Tables
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

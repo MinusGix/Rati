@@ -9,6 +9,8 @@ Two readers both see a fair bit. Ask the observer to see that bit and a fresh in
 
 The difference is whether the public message already has to carry information. In the first example the shared word supplies randomness outside the positions under inspection. The new labels need only look fresh on every selected tuple. They can depend on the rest of the word.
 
+For rational input tables the [three outcomes are decidable in Lean](CONDENSATION_RATIONAL.md). The arithmetic of the common part determines whether the exponentially small price can be exactly zero.
+
 ## A complete test at the limiting price
 
 Let $Z$ have a finite law on its positive support, $X,Y$ be the two reports, $J$ their [common part](CONDENSATION_CUTOFF.md) and $K$ the channel producing the requested finite signal $T$. The unconstrained limiting price is $R$. A [fixed fraction](../Rati/Condensation/PositiveOrder.lean) means that **one** $\delta>0$ works for **every** $\varepsilon>0$. For all sufficiently large $n$, a code of total price at most $n(R+\varepsilon)$ must work for all tuples through size $\lfloor\delta n\rfloor$.
