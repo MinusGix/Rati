@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.StochasticAsymptotics
@@ -37,7 +38,7 @@ theorem tendstoInMeasure_finite_pi_zero {Ω ι : Type*} [MeasurableSpace Ω] [Fi
   have hi i := (tendstoInMeasure_iff_norm.mp (h i)) ε hε
   have hsum : Tendsto (fun n ↦ ∑ i, P {ω | ε ≤ ‖X n ω i‖}) atTop (𝓝 0) := by
     simpa only [Pi.zero_apply, sub_zero, Finset.sum_const_zero] using
-      tendsto_finset_sum Finset.univ (fun i _ ↦ hi i)
+      tendsto_finsetSum Finset.univ (fun i _ ↦ hi i)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
     (fun _ ↦ bot_le) fun n ↦ ?_
   refine (measure_mono ?_).trans (measure_iUnion_fintype_le P _)

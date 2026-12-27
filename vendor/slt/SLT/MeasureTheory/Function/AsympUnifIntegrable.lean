@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
@@ -283,7 +284,8 @@ private theorem AsympUnifIntegrable.tailExpectation_limit_le (hX : AsympUnifInte
         refine liminf_le_liminf (Eventually.of_forall fun n ↦ lintegral_mono fun ω ↦ ?_)
         refine (cutoff_bounds M _).2.trans ?_
         exact indicator_le_indicator_of_subset
-          (fun x (hx : M < |x|) ↦ show M₀ < |x| from (le_max_left M₀ 0).trans_lt hx)
+          (show {x : ℝ | M < |x|} ⊆ {x : ℝ | M₀ < |x|} from
+            fun _ hx ↦ (le_max_left M₀ 0).trans_lt hx)
           (fun _ ↦ zero_le) _
     _ ≤ ENNReal.ofReal ε := by
         refine (liminf_le_liminf hM₀).trans_eq ?_

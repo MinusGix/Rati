@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.VolumeScaling.Laplace.Asymptotic
@@ -649,7 +650,7 @@ private theorem integrableOn_tail_pow_exp (hfin : μ K ≠ ⊤)
     refine setIntegral_mono_set (hg_int _ (le_max_right _ _)) ?_ ?_
     · exact ae_restrict_of_forall_mem measurableSet_Ioi
         (fun ε hε => hg_nonneg _ (le_max_right _ _) ε hε)
-    · exact (Set.Ioi_subset_Ioi hmax).eventuallyLE
+    · exact (Set.Ioi_subset_Ioi hmax).eventuallySubset
   have hT_meas : Measurable T := hT_anti.measurable
   -- our function equals `T ∘ f` a.e. on `K`
   have hcomp : (fun x => ∫ ε in Ioi (f x), g ε) =ᵐ[μ.restrict K] (T ∘ f) := by
@@ -668,7 +669,7 @@ private theorem integrableOn_tail_pow_exp (hfin : μ K ≠ ⊤)
   rw [Real.norm_of_nonneg hnn]
   exact setIntegral_mono_set (hg_int 0 le_rfl)
     (ae_restrict_of_forall_mem measurableSet_Ioi (fun ε hε => hg_nonneg 0 le_rfl ε hε))
-    (Set.Ioi_subset_Ioi hx).eventuallyLE
+    (Set.Ioi_subset_Ioi hx).eventuallySubset
 
 /-- **The Bochner composed layer cake (`<` form).** For a finite measure `ν`,
 a measurable a.e.-nonnegative `f`, and `g ≥ 0` integrable near `0`, the
@@ -740,7 +741,7 @@ private theorem integral_tail_eq_integral_meas_le (ν : Measure α) [IsFiniteMea
     rw [Real.norm_of_nonneg hJnn, intervalIntegral.integral_of_le hx0, hC]
     exact setIntegral_mono_set hg_int
       (ae_restrict_of_forall_mem measurableSet_Ioi (fun ε hε => hg_nn ε hε.le))
-      Set.Ioc_subset_Ioi_self.eventuallyLE
+      Set.Ioc_subset_Ioi_self.eventuallySubset
   -- tail = total − initial, a.e.
   have htail : (fun x => ∫ ε in Ioi (f x), g ε)
       =ᵐ[ν] fun x => C - ∫ ε in (0 : ℝ)..f x, g ε := by

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.FiniteSuccession.Defs
@@ -321,7 +322,7 @@ variable {M : AnalyticManifold.{u} 𝕜 E} (S : FiniteSuccession M)
 case `a = 0`). -/
 def stageMapLE {a b : Fin (S.length + 1)} (hab : a ≤ b) :
     AnalyticMap (S.stage b) (S.stage a) :=
-  Nat.leRecOn (C := fun k => (hk : k < S.length + 1) →
+  Nat.leRecOn (motive := fun k => (hk : k < S.length + 1) →
       AnalyticMap (finStages M S.later ⟨k, hk⟩) (S.stage a))
     (n := a.1) (m := b.1) hab
     (fun {k} f hk => (f (Nat.lt_of_succ_lt hk)).comp (S.map ⟨k, Nat.lt_of_succ_lt_succ hk⟩))

@@ -1,3 +1,4 @@
+# Modified by Rati contributors for the shared Lean 4.36 workspace.
 name = "slt"
 version = "0.1.0"
 keywords = ["math"]
@@ -17,12 +18,11 @@ maxSynthPendingDepth = 3               # Mathlib's setting
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[require]]
 name = "hironaka"
-git = "https://github.com/resolutionorg/hironaka"
-rev = "v4.35.0"
+path = "../hironaka"
 
 [[lean_lib]]
 name = "SLT"

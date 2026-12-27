@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.Sheaf.ContMDiff
@@ -66,7 +67,7 @@ theorem contMDiffSheafCommRing.isUnit_stalk_iff {x : M}
     let V : Opens M := ⟨Subtype.val '' V₀, U.2.isOpenMap_subtype_val V₀ hV₀⟩
     have hUV : V ≤ U := Subtype.coe_image_subset (U : Set M) V₀
     have hV : V₀ = Set.range (Set.inclusion hUV) := by
-      convert! (Set.range_inclusion hUV).symm
+      rw [Set.range_inclusion hUV]
       ext y
       change _ ↔ y ∈ Subtype.val ⁻¹' Subtype.val '' V₀
       rw [Set.preimage_image_eq _ Subtype.coe_injective]

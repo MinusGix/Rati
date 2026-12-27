@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.SingularIntegrals.Density.Reduced
@@ -95,7 +96,7 @@ private theorem continuousAt_lintegral_indicator {d : ℕ} {S : Set (Fin d → �
     · have he : ∀ᶠ s in 𝓝 t, A y < s := Ioi_mem_nhds (lt_of_le_of_ne (not_lt.mp hty) hy.symm)
       have heq : ∀ᶠ s in 𝓝 t,
           (Ioo (0 : ℝ) (A y)).indicator (fun s ↦ ENNReal.ofReal (F (s, y))) s = 0 :=
-        he.mono fun s hs ↦ Set.indicator_of_notMem (fun hx ↦ (not_lt.mpr hs.le) hx.2) _
+        he.mono fun s hs ↦ Set.indicator_of_notMem (fun (hx : s ∈ Ioo 0 (A y)) ↦ (not_lt.mpr hs.le) hx.2) _
       simpa only [Set.indicator_of_notMem (show t ∉ Ioo (0 : ℝ) (A y) from fun hx ↦ hty hx.2)]
         using tendsto_const_nhds.congr' (heq.mono fun _ h ↦ h.symm)
 

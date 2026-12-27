@@ -1,3 +1,4 @@
+# Modified by Rati contributors for the shared Lean 4.36 workspace.
 # Hironaka's resolution of singularities in characteristic zero, formalized in Lean 4 over Mathlib:
 # the library `Hironaka`
 # (schemes, analytic manifolds and analytic spaces) and the worked examples `HironakaExamples`.
@@ -22,11 +23,11 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[lean_lib]]
+# Keep porting warnings visible while accepting upstream uses of deprecated Mathlib names.
 name = "Hironaka"
-leanOptions = { warningAsError = true }
 
 [[lean_lib]]
 name = "HironakaExamples"

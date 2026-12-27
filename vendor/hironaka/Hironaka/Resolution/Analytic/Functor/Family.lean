@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.FiniteSuccession.Functor.LocalCover
@@ -402,7 +403,9 @@ theorem finite_nonempty_pullback_inclusion {M : AnalyticManifold.{u} 𝕜 E} (T 
     (U : Opens M) (hfin : Finite {j // T.F.hyp j ≠ ∅}) :
     Finite {j // (T.pullback (M.inclusion U) (isLocalDiffeomorph_inclusion M U)).F.hyp j ≠ ∅} := by
   have hfin' : {j | T.F.hyp j ≠ ∅}.Finite := Set.finite_coe_iff.mp hfin
-  refine Set.finite_coe_iff.mpr (hfin'.subset ?_)
+  refine Set.finite_coe_iff.mpr (show Set.Finite
+    {j | (T.pullback (M.inclusion U) (isLocalDiffeomorph_inclusion M U)).F.hyp j ≠ ∅} from ?_)
+  refine hfin'.subset ?_
   intro j hj he
   exact hj (by change ⇑(M.inclusion U) ⁻¹' T.F.hyp j = ∅; rw [he, Set.preimage_empty])
 

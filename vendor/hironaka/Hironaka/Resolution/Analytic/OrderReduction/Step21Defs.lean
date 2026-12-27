@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.Snc.Defs
@@ -45,7 +46,8 @@ namespace HypersurfaceFamily
 variable {M : Type u} (F : HypersurfaceFamily M) (hF : Finite {j // F.hyp j ≠ ∅})
 
 /-- The finite set of nonempty members of a family with finitely many of them. -/
-def nonemptyFinset : Finset F.ι := (Set.finite_coe_iff.mp hF).toFinset
+def nonemptyFinset : Finset F.ι :=
+  (show Set.Finite {j : F.ι | F.hyp j ≠ ∅} from Set.finite_coe_iff.mp hF).toFinset
 
 theorem mem_nonemptyFinset (j : F.ι) : j ∈ F.nonemptyFinset hF ↔ F.hyp j ≠ ∅ :=
   Set.Finite.mem_toFinset _

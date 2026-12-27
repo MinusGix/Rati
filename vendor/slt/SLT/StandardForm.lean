@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.SamplewiseResolution
@@ -305,7 +306,7 @@ theorem exists_empiricalProcessLimit {d : ℕ} {X : Type*} [MeasurableSpace X]
     refine ⟨{v | dist (v : Fin d → ℝ) u < ρ},
       isOpen_lt (continuous_subtype_val.dist continuous_const) continuous_const,
       by simpa using hρ, ?_⟩
-    obtain ⟨E, -⟩ := hrep _ (fun v hv ↦ le_of_lt hv)
+    obtain ⟨E, -⟩ := hrep {v | dist (v : Fin d → ℝ) u < ρ} (fun v hv ↦ le_of_lt hv)
       (fun v _ w _ ↦ le_of_eq (Subtype.dist_eq v w).symm)
     exact ⟨E⟩
   have hmemLp : ∀ α (u : cube d α.radius), MemLp (fun x ↦ L.a α x u) 2 q := by

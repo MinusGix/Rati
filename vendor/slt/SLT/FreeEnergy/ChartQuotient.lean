@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.LocalQuotient
@@ -120,6 +121,7 @@ theorem exists_analytic_quotient_of_chart {s : ℝ≥0∞} [Fact (1 ≤ s)] (hs 
     have hO : IsOpen (Metric.ball a₀ (ε a₀) ∩ Metric.ball a₁ (ε a₁)) :=
       Metric.isOpen_ball.inter Metric.isOpen_ball
     refine Set.EqOn.of_subset_closure
+      (t := Metric.ball a₀ (ε a₀) ∩ Metric.ball a₁ (ε a₁))
       (s := (Metric.ball a₀ (ε a₀) ∩ Metric.ball a₁ (ε a₁)) ∩ {u | P u ≠ 0}) ?_
       (fun v hv ↦ (hG a₀ h₀ v hv.1).1.continuousAt.continuousWithinAt)
       (fun v hv ↦ (hG a₁ h₁ v hv.2).1.continuousAt.continuousWithinAt) inter_subset_left

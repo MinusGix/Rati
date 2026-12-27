@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.SingularIntegrals.Resolution
@@ -773,7 +774,7 @@ theorem le_chartIntegral_of_traceMass_pos {α : R.ι} (hT : 0 < R.essentialTrace
         rw [integral_const_mul, hBox_def, integral_box_eq_integral_cube]
         simp only [hgt]
     _ ≤ ∫ u in Box, G u := setIntegral_mono_on hgint (hGint.mono_set hBox_sub) hBoxmeas hpt
-    _ ≤ ∫ u in cube d (R.b α), G u := setIntegral_mono_set hGint hGnonneg hBox_sub.eventuallyLE
+    _ ≤ ∫ u in cube d (R.b α), G u := setIntegral_mono_set hGint hGnonneg hBox_sub.eventuallySubset
     _ = R.chartIntegral α β n := rfl
 
 end ResolutionAtlas

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.IdealSheaf.Order
@@ -112,7 +113,9 @@ theorem derivative_stalkIdeal_eq_span {U : Opens M} {k : ℕ}
   have hbφ : b ∈ φ.source := hV hb
   rw [hf b (hVU hb), ← range_germ_map (homOfLE hVU) hb f,
     Ideal.derivative_span_eq_of_span _ (coordDerivStalk_mem_span ψ φ hφ hbφ)]
-  refine congrArg Ideal.span (congrArg (_ ∪ ·) (congrArg Set.iUnion (funext fun i => ?_)))
+  refine congrArg Ideal.span ?_
+  congr 1
+  refine congrArg Set.iUnion (funext fun i => ?_)
   rw [← Set.range_comp]
   refine congrArg Set.range (funext fun j => ?_)
   exact coordDerivStalk_germ E ψ φ hφ hbφ V hV hb i _

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.SingularIntegrals.LocalType
@@ -208,7 +209,7 @@ on the others. -/
   if P j = 0 then 0 else P j - η
 
 /-- The box `∏_j [t_j, t_j + η]` around `P` with the shift `t = faceShift P η`. -/
-@[expose] def _root_.faceBox (P : Fin d → ℝ) (η : ℝ) : Set (Fin d → ℝ) :=
+@[expose] noncomputable def _root_.faceBox (P : Fin d → ℝ) (η : ℝ) : Set (Fin d → ℝ) :=
   pi univ fun j ↦ Icc (faceShift P η j) (faceShift P η j + η)
 
 /-- The set of coordinates vanishing at `P`. -/
@@ -570,7 +571,7 @@ theorem chartMeasure_isBigO_of_forall (α : R.ι) {E : Set (Fin d → ℝ)} (hE 
     obtain ⟨P, hP, hu'⟩ := mem_iUnion₂.mp (ht hu)
     exact mem_iUnion₂.mpr ⟨P, hP, ⟨hu', hEc hu⟩, hf⟩
   rw [← ENNReal.toReal_sum fun P _ ↦ ne_top_of_le_ne_top (R.chartMeasure_cube_ne_top α)
-    (measure_mono fun u hu ↦ hu.1.2)]
+    (measure_mono (inter_subset_left.trans inter_subset_right))]
   refine ENNReal.toReal_mono (ENNReal.sum_ne_top.mpr fun P _ ↦ ne_top_of_le_ne_top
     (R.chartMeasure_cube_ne_top α) (measure_mono fun u hu ↦ hu.1.2)) ?_
   exact (measure_mono hcover).trans (measure_biUnion_finset_le _ _)
@@ -669,7 +670,7 @@ theorem hasLocalSingularityType_of_atlas (hW : MeasurableSet W) (hKm : Measurabl
     filter_upwards [Ioo_mem_nhdsGT R.δ_pos] with ε hε
     rw [sublevelVol, R.priorMeasure_inter_sublevel_eq_sum hW hKm hA inter_subset_left hε.2,
       ENNReal.toReal_sum fun α _ ↦ ne_top_of_le_ne_top (R.chartMeasure_cube_ne_top α)
-        (measure_mono fun u hu ↦ hu.1.1)]
+        (measure_mono (inter_subset_left.trans inter_subset_left))]
     simp only [hEeq]
   rw [Filter.EventuallyEq.isTheta_congr_left hV]
   obtain ⟨α₀, P₀, hP₀, hgP₀, hl₀, hm₀, hw₀⟩ := hrep
@@ -771,7 +772,7 @@ theorem moreSingular_chartType_of_center (hW : MeasurableSet W) (hKm : Measurabl
     Real.norm_of_nonneg (sublevelVol_nonneg _ _ _ _), sublevelVol,
     R.priorMeasure_inter_sublevel_eq_sum hW hKm hA inter_subset_left hε.2,
     ENNReal.toReal_sum fun β _ ↦ ne_top_of_le_ne_top (R.chartMeasure_cube_ne_top β)
-      (measure_mono fun u hu ↦ hu.1.1)]
+      (measure_mono (inter_subset_left.trans inter_subset_left))]
   refine le_trans ?_ (Finset.single_le_sum (fun β _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ α))
   refine ENNReal.toReal_mono (ne_top_of_le_ne_top (R.chartMeasure_cube_ne_top α)
     (measure_mono fun u hu ↦ hu.1.1)) (measure_mono (inter_subset_inter_left _ fun u hu ↦ ?_))

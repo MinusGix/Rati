@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.BlowUp.Charts
@@ -271,7 +272,8 @@ include hc in
 /-- `u_{σ i} · D_k(u) = (g ∘ π_i)(u)_{τ k}`. -/
 theorem mul_liftDir (k : Fin c) {u : Fin n → 𝕜} (hu : blowUpChartMap σ i u ∈ V₁) :
     u (σ i) * liftDir σ τ i g k u = g (blowUpChartMap σ i u) (τ k) :=
-  mul_coordQuot (σ i) _ (fun _ hv h0 => normalComp_eq_zero hc k hv h0) hu
+  mul_coordQuot (σ i) _ (N := blowUpChartMap σ i ⁻¹' V₁)
+    (fun _ hv h0 => normalComp_eq_zero hc k hv h0) hu
 
 variable (hV₂ : IsOpen V₂) {g' : (Fin n → 𝕜) → (Fin n → 𝕜)} (hg₁ : Set.BijOn g V₁ V₂)
   (hg' : AnalyticOnNhd 𝕜 g' V₂) (hgg' : ∀ x ∈ V₁, g' (g x) = x)

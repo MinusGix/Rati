@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.Analysis.SpecialFunctions.Pow.LogBounds
@@ -495,7 +496,7 @@ private theorem mconv_logPowerDensity {lam c₁ c₂ C₁ C₂ : ℝ} (n : ℕ) 
         rw [hρ₁]
         simp only
         unfold logPowerDensity
-        rw [indicator_of_notMem (fun h ↦ ht h.1), mul_zero, ENNReal.ofReal_zero]
+        rw [indicator_of_notMem (fun (h : t ∈ Ioo 0 c₁) ↦ ht h.1), mul_zero, ENNReal.ofReal_zero]
       simp [h0]
   simp_rw [hfiber]
   have hmeas : Measurable (Function.uncurry fun t p ↦
@@ -923,7 +924,7 @@ private theorem lower_bound_core {s c₀ n : ℝ} (hs : 0 < s) (hc₀ : 0 < c₀
     _ ≤ _ :=
         setIntegral_mono_set hint
           ((ae_restrict_iff' measurableSet_Ioo).mpr (Filter.Eventually.of_forall hnonneg))
-          hsub.eventuallyLE
+          hsub.eventuallySubset
 
 /-- The `t`-integral behind the upper bound of [Wat09, Theorem 4.7]: for `0 < c ≤ n c₀` and `n ≥ 2`,
 `log (c/t) ≤ log n + |log (c₀/t)|` on `(0, c)`, and the resulting integral is

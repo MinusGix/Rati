@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Resolution.Analytic.Principalization.DisjoinInput
@@ -85,7 +86,8 @@ theorem finite_nonempty_restrictTriple
     (hW : IsCompact (closure (W : Set M))) :
     Finite {j // (restrictTriple T W).F.hyp j ≠ ∅} := by
   have hfin := T.isSnc.finite_of_isCompact hW
-  refine Set.finite_coe_iff.mpr (hfin.subset fun j hj => ?_)
+  refine Set.finite_coe_iff.mpr (show Set.Finite {j | (restrictTriple T W).F.hyp j ≠ ∅} from ?_)
+  refine hfin.subset fun j hj => ?_
   obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hj
   exact ⟨x.1, hx, subset_closure x.2⟩
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott, Claude
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.PartialResolution.Structural.Terminal
@@ -280,7 +281,7 @@ theorem _root_.Analytic.IsMonomialChart.exists_resolutionChartData {K : (Fin n �
         (hcube.image hΦc).measure_lt_top).ne
       (fun z hz => ((hψdiff z (hcubeW' hz.1)).hasFDerivAt.hasFDerivWithinAt).congr
         (hΦeq.mono inter_subset_left) (hΦeq hz.1))
-      ((hc'.injOn.mono fun z hz =>
+      ((hc'.injOn.mono fun z (hz : z ∈ s₀) =>
         (⟨hcubeW' hz.1, hz.2⟩ : z ∈ W' ∧ monomialEval z (h.filter fun k => b k = 0) ≠ 0)).congr
         (hΦeq.mono inter_subset_left).symm)
   set Nz := Metric.closedBall (0 : Fin n → ℝ) ϱ ∩

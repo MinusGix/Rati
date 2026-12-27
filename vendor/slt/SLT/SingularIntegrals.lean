@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.FrozenKernel
@@ -505,7 +506,7 @@ theorem normalCrossingIntegral_bounds_of_nonneg {d : ℕ} (k h : Fin d → ℕ) 
     have hstep₁ : ∫ x in cube d b', zIntegrand k h β p n (ext ξ) (ext φ) x
         ≤ ∫ x in cube d b, zIntegrand k h β p n (ext ξ) (ext φ) x :=
       setIntegral_mono_set hint ((ae_restrict_mem hcube).mono fun x hx ↦ hnonneg x hx)
-        hsub.eventuallyLE
+        hsub.eventuallySubset
     have hstep₂ : ∫ x in cube d b', zIntegrand₀ k h (3 * β / 2) p n x *
           (exp (-(β * ‖ξ‖ ^ 2 / 2)) * (φ x₀ / 2))
         ≤ ∫ x in cube d b', zIntegrand k h β p n (ext ξ) (ext φ) x := by

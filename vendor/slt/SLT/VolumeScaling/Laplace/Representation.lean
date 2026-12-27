@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.VolumeScaling.Laplace.Scale
@@ -107,7 +108,7 @@ private theorem lintegral_exp_kernel_inner {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ 
   have hset : (Ici t ∩ Ioi 0 : Set ℝ) =ᵐ[volume] (Ioi t : Set ℝ) := by
     have h2 : (Ici t ∩ Ioi 0 : Set ℝ) =ᵐ[volume] (Ioi t ∩ Ioi 0 : Set ℝ) :=
       MeasureTheory.ae_eq_set_inter (Ioi_ae_eq_Ici (a := t)).symm
-        Filter.EventuallyEq.rfl
+        Filter.EventuallyEqSet.rfl
     rwa [Ioi_inter_Ioi, sup_eq_left.mpr ht] at h2
   have hint : IntegrableOn (fun ε => s * Real.exp (-(s * ε))) (Ioi t) := by
     simpa [IntegrableOn, neg_mul] using (exp_neg_integrableOn_Ioi t hs).const_mul s

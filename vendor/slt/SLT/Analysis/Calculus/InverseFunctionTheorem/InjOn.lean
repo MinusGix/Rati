@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Claude
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -63,7 +64,7 @@ theorem Set.InjOn.injOn_det_fderiv_ne_zero [FiniteDimensional ℝ E] {f : E → 
     (hinj : InjOn f (s ∩ f ⁻¹' t)) (hs : IsOpen s) (hf : ContDiffOn ℝ 1 f s)
     (hcl : MapsTo f s (closure t)) : InjOn f {x | x ∈ s ∧ (fderiv ℝ f x).det ≠ 0} := by
   have hstrict : ∀ x ∈ s, HasStrictFDerivAt f (fderiv ℝ f x) x := fun x hx =>
-    (hf.contDiffAt (hs.mem_nhds hx)).hasStrictFDerivAt one_ne_zero
+    (hf.contDiffAt (hs.mem_nhds hx)).hasStrictFDerivAt_fderiv one_ne_zero
   have hsurj : ∀ x, (fderiv ℝ f x).det ≠ 0 → ((fderiv ℝ f x : E →L[ℝ] E) : E →ₗ[ℝ] E).range = ⊤ :=
     fun x hx => LinearMap.range_eq_top.mpr ((Module.End.isUnit_iff _).mp
       ((LinearMap.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hx))).2

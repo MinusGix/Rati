@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.FiniteSuccession.Functor.Triple
@@ -76,7 +77,7 @@ variable (c : OpenEmbeddingChain.{u} 𝕜 E)
 /-- The composite embedding `X n → X m` for `n ≤ m`, `ι (m-1) ∘ ⋯ ∘ ι n`
 (`Nat.leRecOn`). -/
 def iter : ∀ {n m : ℕ}, n ≤ m → AnalyticMap (c.X n) (c.X m) := fun {n _} h =>
-  Nat.leRecOn (C := fun k => AnalyticMap (c.X n) (c.X k)) h (fun {k} g => (c.ι k).comp g)
+  Nat.leRecOn (motive := fun k => AnalyticMap (c.X n) (c.X k)) h (fun {k} g => (c.ι k).comp g)
     ContMDiffMap.id
 
 /-- The composite from a piece to itself is the identity. -/

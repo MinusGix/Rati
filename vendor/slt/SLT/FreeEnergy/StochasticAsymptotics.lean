@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.FrozenKernel
@@ -351,10 +352,12 @@ theorem _root_.MeasureTheory.tendstoInDistribution_comp_of_continuousOn_Ioi {Ω 
   -- assemble
   have hZc : (P' {ω' | Z ω' < c}).toReal ≤ δ := by
     refine ENNReal.toReal_le_of_le_ofReal hδ.le ?_
-    exact (measure_mono fun ω' (hω' : Z ω' < c) ↦ hω'.le).trans hk.le
+    exact (measure_mono (show {ω' | Z ω' < c} ⊆ {ω' | Z ω' ≤ c} from
+      Set.preimage_mono (f := Z) Iio_subset_Iic_self)).trans hk.le
   have hXc : (P {ω | X n ω < c}).toReal ≤ δ := by
     refine ENNReal.toReal_le_of_le_ofReal hδ.le ?_
-    exact (measure_mono fun ω (hω : X n ω < c) ↦ hω.le).trans hn₁.le
+    exact (measure_mono (show {ω | X n ω < c} ⊆ {ω | X n ω ≤ c} from
+      Set.preimage_mono (f := X n) Iio_subset_Iic_self)).trans hn₁.le
   have hA := abs_integral_sub_le_of_eqOn (P := P) F (hgceq c) (X n)
     (F.continuous.comp_aestronglyMeasurable (hgm.comp_aemeasurable (hXm n)).aestronglyMeasurable)
     (F.continuous.comp_aestronglyMeasurable

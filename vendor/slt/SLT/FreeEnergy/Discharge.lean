@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.FreeEnergy.SamplewiseResolution
@@ -314,8 +315,10 @@ theorem ae_continuousOn_tail (I : FundamentalConditionI s q f K W)
     (hcont : ∀ᵐ x ∂q, ContinuousOn (f x) W) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᵐ x ∂q, ContinuousOn (fun w ↦ f x w / Real.sqrt (K w)) {w | w ∈ W ∧ δ ≤ K w} := by
   filter_upwards [hcont] with x hx
-  refine (hx.mono fun w hw ↦ hw.1).div
-    (Real.continuous_sqrt.comp_continuousOn (I.continuousOn_K.mono fun w hw ↦ hw.1)) fun w hw ↦ (Real.sqrt_pos.mpr (hδ.trans_le hw.2)).ne'
+  have hsub : {w | w ∈ W ∧ δ ≤ K w} ⊆ W := fun _ hw ↦ hw.1
+  exact (hx.mono hsub).div
+    (Real.continuous_sqrt.comp_continuousOn (I.continuousOn_K.mono hsub))
+    fun w hw ↦ (Real.sqrt_pos.mpr (hδ.trans_le hw.2)).ne'
 
 /-- [Hit26, Equation (5.0.5)]: [Wat09, Theorem 5.9] for
 `ψ_n`, the empirical process of `f/√K`, on the compact `{K ≥ δ}`, under fundamental condition I and

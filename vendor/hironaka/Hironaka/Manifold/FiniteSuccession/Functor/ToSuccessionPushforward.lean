@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.FiniteSuccession.Functor.Pushforward
@@ -284,6 +285,7 @@ theorem heq_mapOf_cons_succ (P : PushforwardStage ψ s T₀) (hne : Z.Nonempty) 
   heq_blowUpπ_imageVal_of_eq (stageAux_cons_succ hZ R P hne i (Nat.lt_succ_of_lt hi))
     ((FiniteSuccession.cons _ hZ R).centerSub (i + 1) hi)
 
+set_option maxHeartbeats 400000 in
 /-- **The peeling lemma**: for a nonempty first centre `Z`, the push-forward of `cons hZ R` started
 at `P` is `cons` of the pushed-forward centre `(j_0)_* Z` and the push-forward of `R` started at the
 first blow-up step. -/

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Manifold.IdealSheaf.Basic
@@ -139,7 +140,8 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
     filter_upwards [(continuous_subtype_val.tendsto q₀).eventually (W.2.eventually_mem hpW)]
       with x hx
     change extendSection 𝕜 E g (Φ x.1) = extendSection 𝕜 E (sectionOfContMDiffOn _ W hW) x.1
-    rw [extendSection_of_mem 𝕜 E _ hx, sectionOfContMDiffOn_apply]
+    rw [extendSection_of_mem 𝕜 E (sectionOfContMDiffOn _ W hW) hx,
+      sectionOfContMDiffOn_apply]
     rfl
   -- the stalks at `p` of `Φ₀^*J` and `ι₀^*J`
   have hkey : ∀ J : AnalyticManifold.IdealSheaf M,
@@ -365,7 +367,8 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
           with x hx
         change extendSection 𝕜 E (chartSection E ψ e' he' i) (Φ x.1) =
           extendSection 𝕜 E (sectionOfContMDiffOn _ W (hWi i)) x.1
-        rw [extendSection_of_mem 𝕜 E _ hx, sectionOfContMDiffOn_apply,
+        rw [extendSection_of_mem 𝕜 E (sectionOfContMDiffOn _ W (hWi i)) hx,
+          sectionOfContMDiffOn_apply,
           extendSection_of_mem 𝕜 E _ (hΦ.apply_mem_source hx.1)]
         rfl
       rw [hgerm, ← map_sub]

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.RingHom
@@ -80,8 +81,8 @@ theorem reesAlgebra.coeff_mem_pow (p : reesAlgebra I) (n : ℕ) : (p : R[X]).coe
 theorem reesAlgebra.eq_monomial_of_mem_grading {n : ℕ} {p : reesAlgebra I}
     (hp : p ∈ reesAlgebra.grading I n) :
     (p : R[X]) = monomial n ((p : R[X]).coeff n) ∧ (p : R[X]).coeff n ∈ I ^ n := by
-  refine ⟨Polynomial.ext fun j => ?_, reesAlgebra.coeff_mem_pow p n⟩
-  rw [coeff_monomial]
+  refine ⟨AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_, reesAlgebra.coeff_mem_pow p n⟩
+  rw [coeff_monomial_apply]
   split_ifs with h
   · rw [h]
   · exact reesAlgebra.coeff_eq_zero_of_mem_grading hp (Ne.symm h)
@@ -89,7 +90,7 @@ theorem reesAlgebra.eq_monomial_of_mem_grading {n : ℕ} {p : reesAlgebra I}
 /-- An element of the Rees algebra that is a monomial of degree `i` lies in the `i`-th piece. -/
 theorem reesAlgebra.mem_grading_of_coe_eq_monomial {i : ℕ} {p : reesAlgebra I} {c : R}
     (hp : (p : R[X]) = monomial i c) : p ∈ reesAlgebra.grading I i :=
-  fun j hj => by rw [hp, coeff_monomial, ite_eq_right (Ne.symm hj)]
+  fun j hj => by rw [hp, coeff_monomial_apply, ite_eq_right (Ne.symm hj)]
 
 /-- The `n`-th piece consists of the monomials `c tⁿ`, `c ∈ I ^ n`. -/
 theorem reesAlgebra.mem_grading_iff_exists {n : ℕ} {p : reesAlgebra I} :

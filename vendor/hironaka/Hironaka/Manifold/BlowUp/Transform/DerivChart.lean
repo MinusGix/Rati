@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Algebra.Local.Chart
@@ -230,7 +231,7 @@ theorem chartRingHom_chartDerivRing_eq_coordDerivStalk (j : Fin n) (g : chartRin
         refine Finset.sum_congr rfl fun m _ => ?_
         rw [Derivation.smul_apply, smul_eq_mul, κ.awayPderiv_algebraMap j m f]
         rfl
-      rw [hL, map_add, map_sum, hχ]
+      rw [hL, χ.map_add, map_sum, hχ]
       have hR : ∀ m, coordDerivStalk E ψ Φ hΦ.mem_maximalAtlas ha' (τ j)
           (germMap π h.contMDiff a' (κ.x m)) * germMap π h.contMDiff a' (κ.pderiv m f) =
             if m < j then coord E ψ Φ hΦ.mem_maximalAtlas ha' (τ m) *
@@ -284,11 +285,11 @@ theorem chartRingHom_chartDerivRing_eq_coordDerivStalk (j : Fin n) (g : chartRin
   · intro z w hz hw ihz ihw
     change χ (κ.chartDerivRing r j (⟨z, hz⟩ + ⟨w, hw⟩)) =
       coordDerivStalk E ψ Φ hΦ.mem_maximalAtlas ha' (τ j) (χ (⟨z, hz⟩ + ⟨w, hw⟩))
-    rw [map_add, map_add, ihz, ihw, map_add, map_add]
+    rw [map_add, χ.map_add, ihz, ihw, χ.map_add, map_add]
   · intro z w hz hw ihz ihw
     change χ (κ.chartDerivRing r j (⟨z, hz⟩ * ⟨w, hw⟩)) =
       coordDerivStalk E ψ Φ hΦ.mem_maximalAtlas ha' (τ j) (χ (⟨z, hz⟩ * ⟨w, hw⟩))
-    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul, ihz, ihw,
+    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, χ.map_add, map_mul, map_mul, ihz, ihw,
       map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul, add_comm]
 
 end Formulas

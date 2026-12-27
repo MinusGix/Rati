@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Mathlib.Analysis.Meromorphic.Basic
@@ -123,11 +124,13 @@ theorem exists_meromorphic_glue (ζ : ℂ → ℂ) (a : ℝ) {P : Set ℂ} (hPc 
       have : (N : ℝ) ≤ M := by exact_mod_cast hNM
       linarith
     have hf : AnalyticOnNhd ℂ (G N) ({z : ℂ | a - N < z.re} \ P) := fun z hz ↦
-      DifferentiableOn.analyticAt (fun w hw ↦ (hGd N w hw.1 hw.2).differentiableWithinAt)
+      DifferentiableOn.analyticAt (fun w (hw : w ∈ {z : ℂ | a - N < z.re} \ P) ↦
+          (hGd N w hw.1 hw.2).differentiableWithinAt)
         ((hopen N).mem_nhds hz)
     have hg : AnalyticOnNhd ℂ (G M) ({z : ℂ | a - N < z.re} \ P) := fun z hz ↦
       DifferentiableOn.analyticAt
-        (fun w hw ↦ (hGd M w (hNM' w hw.1) hw.2).differentiableWithinAt)
+        (fun w (hw : w ∈ {z : ℂ | a - N < z.re} \ P) ↦
+          (hGd M w (hNM' w hw.1) hw.2).differentiableWithinAt)
         ((hopen N).mem_nhds hz)
     refine hf.eqOn_of_preconnected_of_eventuallyEq hg
       (isPreconnected_halfPlane_diff_countable _ hPc) (z₀ := ((a + 1 : ℝ) : ℂ))

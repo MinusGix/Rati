@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.Resolution.Chart.Family
@@ -99,7 +100,7 @@ variable {K φ : (Fin d → ℝ) → ℝ} {W : Set (Fin d → ℝ)} (R : SLTReso
 /-! ## The inverse of `π` off the exceptional set -/
 
 /-- A measurable null set containing the exceptional set. -/
-@[expose] def nullExceptional : Set (Fin d → ℝ) := toMeasurable volume R.exceptional
+@[expose] noncomputable def nullExceptional : Set (Fin d → ℝ) := toMeasurable volume R.exceptional
 
 theorem subset_nullExceptional : R.exceptional ⊆ R.nullExceptional :=
   subset_toMeasurable _ _
@@ -295,7 +296,7 @@ variable {R} (F : R.ChartFamily)
 
 /-- The part of the open orthant of a piece off the preimage of the exceptional set, where
 `π ∘ e.symm` is injective. -/
-@[expose] def Piece.good {F : R.ChartFamily} (α : F.Piece) : Set (Fin d → ℝ) :=
+@[expose] noncomputable def Piece.good {F : R.ChartFamily} (α : F.Piece) : Set (Fin d → ℝ) :=
   openOrthant α.radius α.orthant \
     (R.π ∘ (F.chart α.chart).extension.symm) ⁻¹' R.nullExceptional
 

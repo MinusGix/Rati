@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Resolution.Algebraic.Monomial.State
@@ -124,7 +125,7 @@ variable {ρ σ : ℕ → ℕ} {D P : MonomialState} (h : Rel ρ σ D P)
 include h
 
 theorem injOn_of_subset {T : Finset ℕ} (hT : ∀ c ∈ T, c < D.nextComp) : Set.InjOn ρ T :=
-  h.mono.injOn.mono hT
+  h.mono.injOn.mono fun _ hc => hT _ hc
 
 theorem injOn_face {T : Finset ℕ} (hT : T ∈ D.nerve) : Set.InjOn ρ T :=
   h.injOn_of_subset fun _ hc => D.lt_nextComp_of_mem hT hc

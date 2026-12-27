@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Analytic.ConvSeries.Radius
@@ -73,7 +74,8 @@ theorem ennreal_tsum_eq_tsum_sum_degreeSet (g : (Fin n →₀ ℕ) → ℝ≥0�
   rw [← (Equiv.sigmaFiberEquiv fun ν : Fin n →₀ ℕ => ν.degree).tsum_eq, ENNReal.tsum_sigma']
   refine tsum_congr fun d => ?_
   have : Fintype {ν : Fin n →₀ ℕ // ν.degree = d} :=
-    Fintype.ofFinset (degreeSet n d) fun _ => mem_degreeSet
+    Fintype.ofFinset (p := {ν : Fin n →₀ ℕ | ν.degree = d})
+      (degreeSet n d) fun _ => mem_degreeSet
   rw [tsum_fintype, Finset.sum_subtype (degreeSet n d) (fun _ => mem_degreeSet) g]
   rfl
 

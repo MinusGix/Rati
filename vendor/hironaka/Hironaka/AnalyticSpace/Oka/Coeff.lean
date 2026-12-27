@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.AnalyticSpace.Oka.PolySection
@@ -98,7 +99,7 @@ theorem sum_mul_polyOfCoeff_eq_zero_iff {q N d : ℕ} (P : Fin q → Polynomial 
         ∑ jk : Fin q × Fin N, coeffMat P (d + N) N l jk * c jk.1 jk.2 = 0 := by
   constructor
   · intro h l
-    have := congrArg (fun Q => Polynomial.coeff Q l) h
+    have := congrArg (fun Q : Polynomial R => Q.coeff l) h
     simp only [Polynomial.coeff_zero] at this
     rw [coeff_sum_mul_polyOfCoeff] at this
     exact this

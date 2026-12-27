@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.Resolution.PieceTransport
@@ -472,7 +473,7 @@ theorem SLTResolution.isSingularityType
     refine absurd (hvol δ hδ) (not_lt.mpr (le_of_eq ?_))
     exact setLIntegral_measure_zero _ _
       (measure_mono_null (inter_subset_inter_right W
-        (fun w (hw : K w < δ) ↦ hw.le : {w | K w < δ} ⊆ {w | K w ≤ δ})) hnull)
+        (Set.preimage_mono (f := K) Set.Iio_subset_Iic_self)) hnull)
   · have : Nonempty R.M := ⟨F.centre (Classical.arbitrary F.Piece).chart⟩
     obtain ⟨ρ, hρ, hT⟩ := F.exists_isSingularityType hW hKc hK hφ hφc
     obtain ⟨hl, hm⟩ := F.rlct_eq_and_mult_eq ρ hρ hW hKc hK hφ hφc

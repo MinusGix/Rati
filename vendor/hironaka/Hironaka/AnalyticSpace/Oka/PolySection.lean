@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.AnalyticSpace.Oka.Model
@@ -85,7 +86,7 @@ theorem natDegree_polyOfCoeff_lt {N : ℕ} (c : Fin N → R) (hN : 0 < N) :
 
 theorem polyOfCoeff_eq_zero_iff {N : ℕ} (c : Fin N → R) : polyOfCoeff c = 0 ↔ ∀ k, c k = 0 := by
   refine ⟨fun h k => ?_, fun h => by simp [polyOfCoeff, h]⟩
-  simpa [coeff_polyOfCoeff] using congrArg (Polynomial.coeff · (k : ℕ)) h
+  simpa [coeff_polyOfCoeff] using congrArg (fun P : Polynomial R => P.coeff k) h
 
 end Algebra
 

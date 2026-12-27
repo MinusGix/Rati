@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Mathlib.Algebra.Order.Antidiag.Finsupp
@@ -226,7 +227,8 @@ theorem hasSum_sum_degreeSet {g : (Fin m →₀ ℕ) → E} {a : E} (hg : HasSum
   have he := (Equiv.hasSum_iff (Equiv.sigmaFiberEquiv fun ν : Fin m →₀ ℕ => ν.degree)).mpr hg
   refine he.sigma fun n => ?_
   have : Fintype {ν : Fin m →₀ ℕ // ν.degree = n} :=
-    Fintype.ofFinset (degreeSet m n) fun _ => mem_degreeSet
+    Fintype.ofFinset (p := {ν : Fin m →₀ ℕ | ν.degree = n})
+      (degreeSet m n) fun _ => mem_degreeSet
   rw [Finset.sum_subtype (degreeSet m n) (fun _ => mem_degreeSet) g]
   exact hasSum_fintype fun c : {ν : Fin m →₀ ℕ // ν.degree = n} => g c.1
 
@@ -239,7 +241,8 @@ theorem hasSum_sum_antidiagonal {h : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) �
     (Equiv.sigmaFiberEquiv fun p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) => p.1 + p.2)).mpr hh
   refine he.sigma fun ν => ?_
   have : Fintype {p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) // p.1 + p.2 = ν} :=
-    Fintype.ofFinset (Finset.HasAntidiagonal.antidiagonal ν)
+    Fintype.ofFinset (p := {p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) | p.1 + p.2 = ν})
+      (Finset.HasAntidiagonal.antidiagonal ν)
       fun _ => Finset.HasAntidiagonal.mem_antidiagonal
   rw [Finset.sum_subtype (Finset.HasAntidiagonal.antidiagonal ν)
     (fun _ => Finset.HasAntidiagonal.mem_antidiagonal) h]

@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import Hironaka.Resolution.Analytic.Functor.Family
@@ -98,7 +99,7 @@ theorem isInducing_prodMk (hg₂ : IsCoprodOfOpenEmbeddings g₂) :
     have hopen : IsOpen (⇑p₁ '' Z₀) := by
       rw [himg]
       exact (Φ.toOpenPartialHomeomorph.isOpen_image_iff_of_subset_source
-        fun w hw => hw.1.2).mpr hZ₀o
+        fun w (hw : w ∈ Z₀) => hw.1.2).mpr hZ₀o
     refine ⟨(⇑p₁ '' Z₀) ×ˢ V j, (hopen.prod (hVclo j).2).mem_nhds ⟨⟨z, hzZ₀, rfl⟩, hj⟩, ?_⟩
     rintro w ⟨⟨w', hw', hww'⟩, hw₂⟩
     have hw'₂ : w' ∈ p₂ ⁻¹' V j := hw'.2

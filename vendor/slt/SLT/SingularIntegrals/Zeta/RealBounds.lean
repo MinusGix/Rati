@@ -3,6 +3,7 @@ Copyright (c) 2026 Resolution. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rohan Hitchcock
 -/
+-- Modified by Rati contributors for Lean 4.36.
 module
 
 public import SLT.SingularIntegrals.TypeOfAtlas
@@ -268,7 +269,7 @@ theorem monomialMellinProduct_le_sum (α : R.ι) {b c : ℝ}
         ((ae_restrict_mem measurableSet_Icc).mono fun u hu ↦
           mul_nonneg
             (Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hu.1 j) _)
-            (R.weight_nonneg α u hu)) hsub.eventuallyLE
+            (R.weight_nonneg α u hu)) hsub.eventuallySubset
     _ ≤ ∑ γ, R.realChartMellin γ x :=
       Finset.single_le_sum (fun γ _ ↦ R.realChartMellin_nonneg γ x) (Finset.mem_univ α)
 
