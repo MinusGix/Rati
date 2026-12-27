@@ -4,6 +4,8 @@ Suppose an observer can use the **entire** public message to bet on any chosen s
 
 **No.** In fact, for any positive fraction, some set that small must contain a dependence between pairs after conditioning on the message. This is true even if we allow the message to tell us something different about each individual pair.
 
+[The general proof](CONDENSATION_CUTOFF.md) now gives this obstruction for every finite source without perfect condensation. This page specializes to noisy parity and follows the more quantitative bounds available there.
+
 ## The sharp cutoff
 
 Write $Z_i=(X_i,Y_i)$ for independent copies of two fair bits which disagree with probability $0<p<1/2$. Let $R=R(p)$ be the [limiting excess per pair](CONDENSATION_BLOCKS.md#the-binary-formula). Use nats throughout.

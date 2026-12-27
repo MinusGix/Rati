@@ -289,6 +289,31 @@ example {E X : Type} [Fintype E] (μ : Law E) (x : Bool → E → X) {a : ℝ} (
       singleRate μ x + (Real.log 2 - Real.binEntropy (min a (1/2))) :=
   hidden_coin μ x Private.fairBit rfl h
 
+/-- Any deterministic label available at the limiting price can be
+computed by either reader from a single report. -/
+example {E X D : Type} [Fintype E] [Fintype D] [DecidableEq D] [Nonempty D]
+    (μ : Law E) (x : Bool → E → X) (f : E → D) :
+    ExactAt μ x (Channel.ofDet f) (singleRate μ x) ↔
+      ∀ i, Function.FactorsThrough f (x i) :=
+  readers_iff μ x f
+
+/-- On the three-row obstruction, even conditional independence
+with unspecified marginals has a sharp cutoff. -/
+example (μ : Law (Fin 3)) (k : ℕ → ℕ) (b : ∀ᶠ n in atTop, 1 ≤ k n ∧ k n ≤ n) :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,
+      IndependentCode μ broken n (k n) (singleRate μ broken + ε)) ↔
+      Tendsto (fun n => (k n : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
+  rw [independent_orders k b,or_iff_right (no_model μ)]
+
+/-- At the minimum, using the requested signal as the forecast itself
+is possible exactly when the signal preserves all the information of
+a minimizer. -/
+example {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
+    (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) :
+    directPrice μ x K = singleRate μ x ↔
+      ExactAt μ x K (singleRate μ x) ∧ mutualInfo μ.p K = singleRate μ x + info μ x :=
+  maximal_iff μ x K
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

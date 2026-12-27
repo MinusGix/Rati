@@ -38,6 +38,8 @@ $$
 $$
 The factors on the right come from one use of the requested channel. This is necessary and sufficient. For a constant label it says exactly that the selected states keep their original law.
 
+[Information at the minimum](CONDENSATION_CUTOFF.md#what-a-loss-of-information-costs) identifies when the requested label itself is a minimizing forecast. On every imperfect source, a fixed loss of information costs at least order $k\log(en/k)$ extra nats for exact observations through $2\le k\le n$.
+
 ## A whole region, including its boundary
 
 Allow a worst-row total variation error $a\ge 0$ in simulating $K$ from $Q$. You can select **one** channel $L$ on the original label alphabet with
@@ -62,4 +64,4 @@ The converse follows already from one random position. Reveal the earlier states
 4. **Repair the full law.** [Decompose the remaining error](../Rati/Condensation/TapeInteraction.lean) into terms centered in at least $k+1$ positions. [Transfer mass along the paths](../Rati/Condensation/TapeTransfer.lean) inside each component. Each transfer stays within a possible label. Centering keeps every required short marginal unchanged even conditional on the public row. A [reserve](../Rati/Condensation/TapeReserve.lean) keeps the corrected weights nonnegative. This step handles zero transitions without introducing forbidden outputs.
 5. **Reassemble the code.** Average over component words. Check [the posterior formula](../Rati/Condensation/TapeViews.lean) for every public row and [the entropy bounds](../Rati/Condensation/TapeCost.lean) for both readers. The [allowance](../Rati/Condensation/TapeBudget.lean) tends to zero as $k/n$ tends to zero.
 
-[Noisy parity](CONDENSATION_EXACT.md) admits a particularly simple one-draw test at its limiting price. It also has [matching bounds on the extra price at finite length](CONDENSATION_PRICES.md). The universal equivalence above does not assert that those bounds or the necessity of $k/n\to0$ extend to every source. For example, constant reports and a constant target allow the full word at zero cost.
+[Noisy parity](CONDENSATION_EXACT.md) admits a particularly simple one-draw test at its limiting price. It also has [matching bounds on the extra price at finite length](CONDENSATION_PRICES.md). At the unconstrained price, the [sharp cutoff](CONDENSATION_CUTOFF.md) extends to **every imperfect source**. Even conditional independence alone through a fixed positive fraction of positions would cost strictly more per position. For a perfect source the common part itself works on the whole word at zero price.
