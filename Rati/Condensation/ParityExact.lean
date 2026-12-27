@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ExactRate
+import Rati.Condensation.ExactRegion
 import Rati.Condensation.ParityAttainable
 
 /-!
@@ -39,17 +40,17 @@ variable {D : Type} [Fintype D] (K : Channel (Bool × Bool) D ℝ)
 exactly on all sufficiently small subwords at once. -/
 theorem exact_of_bit (g : (bitChannel n).BlackwellDominates K) :
     ExactAt (square n) read K (binaryRate n.p) := by
-  refine (raised_mixture n).exactAt (raised_information n) read ?_ g
-  change Experiment.price read (triple_push n) label ≤ _
-  rw [Experiment.price_eq read (triple_push n) label (fun _ _ e => e),triple_cost]
+  apply Dominated.exactAt
+  rw [← region_zero,region_iff_bit,Channel.simulates_zero]
+  exact g
 
 theorem exact_iff_bit [Nonempty D] :
     ExactAt (square n) read K (binaryRate n.p) ↔ (bitChannel n).BlackwellDominates K :=
-  ⟨fun h => (attainable_iff_bit n K).mp h.attainable,exact_of_bit n K⟩
+  Experiment.exact_iff_attainable.trans (attainable_iff_bit n K)
 
 theorem exact_iff_attainable [Nonempty D] :
     ExactAt (square n) read K (binaryRate n.p) ↔
-      Attainable (square n) read K (binaryRate n.p) := by
-  rw [exact_iff_bit,attainable_iff_bit]
+      Attainable (square n) read K (binaryRate n.p) :=
+  Experiment.exact_iff_attainable
 
 end Rati.Condensation.NoisyParity.Words

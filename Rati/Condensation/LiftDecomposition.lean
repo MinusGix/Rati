@@ -48,31 +48,36 @@ theorem avg_bound {p : Fin n → Law E} (u : ∀ x, |f x| ≤ M) (i : Fin n) (x)
   exact ((p i).p.expect_mono (f := fun v => f (Function.update x i v))
     (fun _ => (abs_le.mp (u _)).2)).trans_eq ((p i).p.expect_const M)
 
-private theorem lift_aux (a : Mixture w P μ) (l : 1 ≤ C)
-    (b : ∀ v y, μ.p y / (P v).p y ≤ C)
+/-- A bound proved on pure interactions and stable under addition
+extends to arbitrary functions with zero small marginals. -/
+structure InteractionBound (μ : Law E) (r : ℕ) (C : ℝ)
+    (T : ((Fin n → E) → ℝ) → ℝ → Prop) : Prop where
+  zero : ∀ {f B}, (∀ x, f x = 0) → 0 ≤ B → T f B
+  add : ∀ {f g M B}, T f M → T g B → T (fun x => f x + g x) (M+B)
+  pure : ∀ {s f M}, ZeroOn μ s f → r < s.card → (∀ x, |f x| ≤ M) → T f (M * C ^ s.card)
+
+variable {T : ((Fin n → E) → ℝ) → ℝ → Prop}
+
+private theorem lift_aux (a : InteractionBound μ r C T) (l : 1 ≤ C)
     (t : Finset (Fin n)) {k : ℕ} (y : s.card + k = r + 1) (d : Disjoint s t)
     (u : ZeroOn μ s f) (z : Centered (fun _ => μ) r f) (m : 0 ≤ M)
     (v : ∀ x, |f x| ≤ M) (j : Uses (s ∪ t) f) :
-    Lift w P μ r f (M * C ^ (r + 1) * count 2 t.card k) := by
+    T f (M * C ^ (r + 1) * count 2 t.card k) := by
   have done {s : Finset (Fin n)} {g : (Fin n → E) → ℝ} {M : ℝ} {n' : ℕ}
       (y : s.card + 0 = r + 1) (u : ZeroOn μ s g) (v : ∀ x, |g x| ≤ M) :
-      Lift w P μ r g (M * C ^ (r + 1) * count 2 n' 0) := by
+      T g (M * C ^ (r + 1) * count 2 n' 0) := by
     rw [Nat.add_zero] at y
-    simpa only [y,count_zero,mul_one] using lift_interaction a b u (by omega : r < s.card) v
+    simpa only [y,count_zero,mul_one] using a.pure u (by omega : r < s.card) v
   induction t using Finset.induction_on generalizing s f k M with
   | empty =>
     cases k with
     | zero => exact done y u v
     | succ k =>
       rw [Finset.union_empty] at j
-      refine ⟨fun _ _ => 0,fun _ _ => ?_,?_,?_⟩
-      · rw [Finset.card_empty,count,abs_zero]
-        have := zero_lt_one.trans_le l
-        positivity
-      · intro a t r g b
-        simp
-      intro x
-      simp [z.trivial (by omega : s.card ≤ r) j x]
+      refine a.zero (z.trivial (by omega : s.card ≤ r) j) ?_
+      rw [Finset.card_empty,count]
+      have := zero_lt_one.trans_le l
+      positivity
   | @insert i t e ih =>
     cases k with
     | zero => exact done y u v
@@ -96,7 +101,7 @@ private theorem lift_aux (a : Mixture w P μ) (l : 1 ≤ C)
         u.difference (z.sub (z.avg i)) (add_nonneg m m)
         (fun x => (abs_sub _ _).trans (add_le_add (v x) (G x))) H
       rw [Finset.card_insert_of_notMem e,count]
-      have sum := p.add w
+      have sum := a.add p w
       rw [show M * C ^ (r+1) * count 2 t.card (k+1) +
           (M+M) * C ^ (r+1) * count 2 t.card k =
           M * C ^ (r+1) * (count 2 t.card (k+1) + 2 * count 2 t.card k) by ring] at sum
@@ -107,6 +112,16 @@ def liftCost (r n : ℕ) (C : ℝ) := C ^ (r+1) * count 2 n (r+1)
 theorem lift_one (l : 1 ≤ C) : 1 ≤ liftCost r n C :=
   one_le_mul_of_one_le_of_one_le (one_le_pow₀ l) (count_one zero_le_two _ _)
 
+theorem InteractionBound.extend (a : InteractionBound μ r C T) (l : 1 ≤ C)
+    (z : Centered (fun _ => μ) r f) (m : 0 ≤ M) (v : ∀ x, |f x| ≤ M) :
+    T f (M * liftCost r n C) := by
+  have y : (∅ : Finset (Fin n)).card + (r+1) = r+1 := by simp
+  have u : ZeroOn μ ∅ f := by intro i h; simp at h
+  have j : Uses (∅ ∪ Finset.univ) f :=
+    fun _ _ h => congrArg f (funext fun i => h i (by simp))
+  have k := lift_aux a l Finset.univ y (by simp) u z m v j
+  simpa only [Finset.card_univ,Fintype.card_fin,liftCost,mul_assoc] using k
+
 /-- Move a bounded perturbation of the source density into the
 individual posteriors with a polynomial loss in the bound. Every
 test of at most r positions has exactly its old expectation. -/
@@ -114,11 +129,8 @@ theorem Centered.lift (z : Centered (fun _ => μ) r f) (a : Mixture w P μ)
     (l : 1 ≤ C) (b : ∀ v y, μ.p y / (P v).p y ≤ C)
     (m : 0 ≤ M) (v : ∀ x, |f x| ≤ M) :
     Lift w P μ r f (M * liftCost r n C) := by
-  have y : (∅ : Finset (Fin n)).card + (r+1) = r+1 := by simp
-  have u : ZeroOn μ ∅ f := by intro i h; simp at h
-  have j : Uses (∅ ∪ Finset.univ) f :=
-    fun _ _ h => congrArg f (funext fun i => h i (by simp))
-  have k := lift_aux a l b Finset.univ y (by simp) u z m v j
-  simpa only [Finset.card_univ,Fintype.card_fin,liftCost,mul_assoc] using k
+  apply InteractionBound.extend (T := Lift w P μ r) _ l z m v
+  refine ⟨fun {g B} h e => ?_,fun t u => t.add u,fun u j k => lift_interaction a b u j k⟩
+  exact ⟨fun _ _ => 0,fun _ _ => by simpa using e,fun _ _ _ _ _ => by simp,fun x => by simp [h x]⟩
 
 end Rati.Condensation.Law.Marginal

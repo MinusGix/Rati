@@ -24,14 +24,7 @@ theorem exact_masks_iff_bit {U V : ℕ → Type} [∀ k, Fintype (U k)] [∀ k, 
     ExactOn (fun k => ((square n).iid k).prod_fst ((α k).prod (β k)))
         (fun k => masked (words k read)) K (binaryRate n.p) ↔
       (bitChannel n).BlackwellDominates K := by
-  rw [← attainable_iff_bit]
-  constructor
-  · intro h
-    exact attainable_iff.mpr (h.dominated (fun _ _ _ _ e => congrArg Prod.fst e)
-      (fun _ => (info_masked _ _ _ _).le) (fun _ => masked_gain _ _ _ _))
-  intro h
-  exact ((exact_iff_attainable n K).mpr h).refine (fun _ _ _ _ e => congrArg Prod.fst e)
-    (fun _ => (info_masked _ _ _ _).le)
+  rw [exact_masks_iff α β,← region_zero,region_iff_bit,Channel.simulates_zero]
 
 /-- Exact subword attainability and the old single-position limit
 are the same set for every finite choice of target alphabet. -/

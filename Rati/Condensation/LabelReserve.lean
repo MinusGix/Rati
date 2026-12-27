@@ -51,7 +51,7 @@ theorem lot_moments {v : Lot E n} {y : Fin n → F}
     (fun _ => Finset.mem_univ _) f).trans (h i k f u)
 
 omit [Fintype F] in
-private theorem remainder {f : (Fin n → E) → ℝ} {i : Fin n → F}
+theorem reserve_moments {f : (Fin n → E) → ℝ} {i : Fin n → F}
     (k : Centered (P ∘ i) r f)
     (q : 0 < b i → Agree r (Q i) (block P i)) (p : 0 ≤ b i) :
     Agree r (fun x => block P i x - b i * Q i x + block P i x * f x)
@@ -84,7 +84,7 @@ theorem Share.fill (h : Share w r m b) (p : m < 1) (o : ∀ y, b y < 1)
     unfold T
     linarith only [z i x,e]
   obtain ⟨v,w',p',g'⟩ := h.compl.reserve (sub_pos.mpr p) (fun y => sub_pos.mpr (o y))
-    T nn (fun y => remainder (H y) (q y) (h.mem y).1)
+    T nn (fun y => reserve_moments (H y) (q y) (h.mem y).1)
   refine ⟨v,w',p',fun x => ?_⟩
   have base : (w.iid n).p.expect (fun i => block P i x) = (μ.iid n).p x := a.words x
   rw [g']

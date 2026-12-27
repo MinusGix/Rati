@@ -72,12 +72,13 @@ abbrev Lot (E : Type) (n : ℕ) := Draw (Draw (Fin n → E))
 
 def lotMass (v : Lot E n) := combine v (fun q => q.law.mass q.get)
 
-theorem Share.main (h : Share w r m b) (o : 0 < m) (v : (Fin n → F) → Lot E n)
+theorem Share.main_by (h : Share w r m b) (o : 0 < m) (v : (Fin n → F) → Lot E n)
     {good : LabelRow F E n → Prop}
     (a : ∀ y, 0 < b y → ∀ j, Same r ((v y).get j) (Draw.ofLaw (tensor (P ∘ y))) ∧
       good (y, (v y).get j)) :
     ∃ d : Draw (LabelRow F E n), Matched w P r d ∧ (∀ i, good (d.get i)) ∧
-      ∀ x, m * stateMass d x = (w.iid n).p.expect (fun y => b y * lotMass (v y) x) := by
+      ∀ f : (Fin n → F) → (Fin n → E) → ℝ, m * d.eval (fun a => a.2.eval (f a.1)) =
+        (w.iid n).p.expect (fun y => b y * (v y).eval (fun q => q.eval (f y))) := by
   obtain ⟨y,z,k,_,e⟩ := h.select o
   let d := y.bind (fun j => (v j).map (Prod.mk j))
   refine ⟨d,⟨fun i => (a _ (k i.1) i.2).1,?_⟩,fun i => (a _ (k i.1) i.2).2,fun x => ?_⟩
@@ -85,16 +86,29 @@ theorem Share.main (h : Share w r m b) (o : 0 < m) (v : (Fin n → F) → Lot E 
     unfold d
     rw [Draw.map_eval,Draw.bind_eval,← z l g u]
     exact y.law.p.expect_congr fun i => (v (y.get i)).law.p.expect_const (g (y.get i))
-  unfold stateMass combine d
+  unfold d
   rw [Draw.bind_eval]
-  exact e (fun i => lotMass (v i) x)
+  exact e (fun i => (v i).eval (fun q => q.eval (x i)))
 
-theorem Share.reserve (h : Share w r m b) (o : 0 < m) (l : ∀ y, 0 < b y)
+theorem Share.main (h : Share w r m b) (o : 0 < m) (v : (Fin n → F) → Lot E n)
+    {good : LabelRow F E n → Prop}
+    (a : ∀ y, 0 < b y → ∀ j, Same r ((v y).get j) (Draw.ofLaw (tensor (P ∘ y))) ∧
+      good (y, (v y).get j)) :
+    ∃ d : Draw (LabelRow F E n), Matched w P r d ∧ (∀ i, good (d.get i)) ∧
+      ∀ x, m * stateMass d x = (w.iid n).p.expect (fun y => b y * lotMass (v y) x) := by
+  classical
+  obtain ⟨d,u,j,t⟩ := h.main_by o v a
+  refine ⟨d,u,j,fun x => ?_⟩
+  simpa only [atom_eval,stateMass,lotMass,combine,rowMass]
+    using t (fun _ y => if y = x then 1 else 0)
+
+theorem Share.reserve_by (h : Share w r m b) (o : 0 < m) (l : ∀ y, 0 < b y)
     (f : (Fin n → F) → (Fin n → E) → ℝ) (j : ∀ y x, 0 ≤ f y x)
     (a : ∀ y, Agree r (f y) (fun x => b y * block P y x)) :
     ∃ d : Draw (LabelRow F E n), Matched w P r d ∧
       d.cost ≤ log ((Fintype.card F : ℝ) ^ n + 1) ∧
-      ∀ x, m * stateMass d x = (w.iid n).p.expect (fun y => f y x) := by
+      ∀ g : (Fin n → F) → (Fin n → E) → ℝ, m * d.eval (fun a => a.2.eval (g a.1)) =
+        (w.iid n).p.expect (fun y => ∑ x, f y x * g y x) := by
   have t (y) : ∑ x, f y x = b y := (a y).total.trans (by
     rw [← Finset.mul_sum]; simp [block,ProbDist.sum_eq_one])
   choose q e using fun y => Draw.normalize (f y) (l y) (j y) (t y)
@@ -104,11 +118,20 @@ theorem Share.reserve (h : Share w r m b) (o : 0 < m) (l : ∀ y, 0 < b y)
   · change b _ * (q (y.get i)).eval k = b _ * (tensor (P ∘ y.get i)).p.expect k
     rw [e,a _ g k w]
     simp only [block,ProbDist.expect,Finset.mul_sum,mul_assoc]
-  refine (s (fun i => (q i).law.mass (q i).get x)).trans ?_
-  apply ProbDist.expect_congr
-  intro i
+  refine (s (fun i => (q i).eval (x i))).trans ?_
+  exact (w.iid n).p.expect_congr fun i => e i (x i)
+
+theorem Share.reserve (h : Share w r m b) (o : 0 < m) (l : ∀ y, 0 < b y)
+    (f : (Fin n → F) → (Fin n → E) → ℝ) (j : ∀ y x, 0 ≤ f y x)
+    (a : ∀ y, Agree r (f y) (fun x => b y * block P y x)) :
+    ∃ d : Draw (LabelRow F E n), Matched w P r d ∧
+      d.cost ≤ log ((Fintype.card F : ℝ) ^ n + 1) ∧
+      ∀ x, m * stateMass d x = (w.iid n).p.expect (fun y => f y x) := by
   classical
-  rw [← atom_eval,e]
-  simp [mul_ite]
+  obtain ⟨d,u,t,k⟩ := h.reserve_by o l f j a
+  refine ⟨d,u,t,fun x => ?_⟩
+  simpa only [atom_eval,stateMass,combine,rowMass,
+    mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',Finset.mem_univ,↓reduceIte]
+    using k (fun _ y => if y = x then 1 else 0)
 
 end Rati.Condensation.Law.Marginal
