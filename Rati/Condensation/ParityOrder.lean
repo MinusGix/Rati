@@ -30,19 +30,8 @@ theorem exact_order_iff :
       ExactCode (square p) read K n (k n) (binaryRate p.p + ε)) ↔
       (bitChannel p).BlackwellDominates K ∧
         Tendsto (fun n => (k n : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
-  constructor
-  · intro a
-    constructor
-    · rw [← Channel.simulates_zero,Channel.simulates_iff_deficiency,exact_radius]
-      intro ε e
-      filter_upwards [b,a _ e] with n l c i
-      exact c.sampled l.1
-    apply vanishing p k (b.mono fun _ l => l.2)
-    intro ε e
-    filter_upwards [b,a _ e] with n l c
-    exact feasible_of_exact p c l.1
-  rintro ⟨u,h⟩ ε e
-  exact (exact_of_bit p K u).vanishing e _ (b.mono fun _ l => l.1) h
+  rw [← exact_iff_bit,exact_iff_dominated,← rate_eq]
+  exact Experiment.order_iff k b (imperfect p)
 
 theorem exact_masks_order_iff {U V : ℕ → Type} [∀ n, Fintype (U n)] [∀ n, Fintype (V n)]
     (α : ∀ n, Law (U n)) (β : ∀ n, Law (V n)) :
@@ -51,30 +40,15 @@ theorem exact_masks_order_iff {U V : ℕ → Type} [∀ n, Fintype (U n)] [∀ n
         (masked (words n read)) K (k n) (binaryRate p.p + ε)) ↔
       (bitChannel p).BlackwellDominates K ∧
         Tendsto (fun n => (k n : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
-  constructor
-  · intro a
-    constructor
-    · rw [← Channel.simulates_zero,Channel.simulates_iff_deficiency,exact_masked_radius p K α β]
-      intro ε e
-      filter_upwards [b,a _ e] with n l c i
-      exact c.sampled l.1
-    apply vanishing p k (b.mono fun _ l => l.2)
-    intro ε e
-    filter_upwards [b,a _ e] with n l c
-    exact feasible_of_refine p c l.1 (fun _ _ _ j => congrArg Prod.fst j)
-      (info_masked _ _ _ _).le
-  intro a ε e
-  filter_upwards [(exact_order_iff p K k b).mpr a _ e] with n c
-  exact c.masked _ _
+  rw [← exact_iff_bit,exact_iff_dominated,← rate_eq]
+  exact Experiment.masked_order_iff k b (imperfect p) α β
 
 /-- Even allowing different posterior laws at different positions
 does not extend the range of conditional independence. -/
 theorem independence_order_iff :
     (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, Feasible p n (k n) (binaryRate p.p + ε)) ↔
       Tendsto (fun n => (k n : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
-  refine ⟨Order.vanishing p k (b.mono fun _ l => l.2),fun h ε e => ?_⟩
-  have c := (exact_order_iff p (bitChannel p) k b).mpr ⟨Channel.BlackwellDominates.refl _,h⟩
-  filter_upwards [b,c _ e] with n l a
-  exact feasible_of_exact p a l.1
+  rw [← rate_eq]
+  exact (independent_orders k b).trans (or_iff_right (imperfect p))
 
 end Rati.Condensation.NoisyParity.Words
