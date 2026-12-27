@@ -124,6 +124,21 @@ Against a fixed alternative, the loss depends on how much prior mass can be assi
 
 The [general result](../Rati/Condensation/ParityInteractiveCopiesUncertain.lean) uses only the two bounds $T,D$ and the ability to realize every disagreement mass between $pT$ and $D$ at total mass $T$. The [contamination model](../Rati/Condensation/ParityInteractiveCopiesContamination.lean) has this property. Each pair of answers admits [one optimal simulator](../Rati/Condensation/ParityInteractiveCopiesSimulation.lean) for the entire family, even if the priors themselves form a nonconvex set. This says nothing about changing the underlying price, mask, or opening when the noise is uncertain.
 
+## Choosing the reply by lottery
+
+Allow an external public draw to select the reply. Keep the opening and the answer on a miss fixed. The prior and reward table are independent of the realized draw. The observer sees the draw before acting. Each selected conversation pays the optimum price. **The draw itself is free in this variant.** Sending a fresh coin in the original conversation would incur a charge.
+
+Through $p_B$, [zero regret](../Rati/Condensation/ParityInteractiveCopiesLottery.lean) requires and suffices that all mass go to `bit` and the available `split`. After that, only two decisions matter. Take $X$ to be `heavy` while it fits, then `rare`. Let $Y$ be `both`. Write $a$ for the deterministic loss in the preceding table and put
+$$
+b_0=q^2\min\{T(1-q)/(2-q),D\},\qquad
+b=\begin{cases}(1-q)b_0/q & p\le p_H,\\ b_0 & p>p_H.\end{cases}
+$$
+These are the [two directed losses](../Rati/Condensation/ParityInteractiveCopiesLossPair.lean) of $X$ against $Y$ and $Y$ against $X$. The [unique optimal lottery](../Rati/Condensation/ParityInteractiveCopiesLottery.lean) assigns probability $a/(a+b)$ to `both` and the remainder to $X$. Its worst loss is
+$$
+\frac{a}{2}\ \le\ \frac{ab}{a+b}\ <\ a.
+$$
+The draw is fair exactly when the deterministic choices tie. Then it halves the loss. At 15% disagreement, with the noisy-pair prior, choose `both` about 46.28% of the time. The worst loss drops from about $0.001238$ to $0.000665$. Allow 30% contamination and the optimal draw is fair.
+
 ## Reproduce the checks
 
-`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie. The classifications and formulas above are Lean theorems.
+`lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) including 14% and 15% disagreement. `python3 -B examples/parity_public_masks.py` independently enumerates the optimal partitions and common guesses at sample laws. Add `--lp` with NumPy and SciPy installed to solve for the best stochastic conversions between the actual transcript channels. For each fixed opening it also optimizes the reward table independently. The numerical checks include both speaker orders, the cutoffs, priors with missing states and partial uncertainty at the predicted tie and tagged channels for three public draws per nondegenerate late case. The classifications and formulas above are Lean theorems.

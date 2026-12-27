@@ -238,6 +238,32 @@ def dominates(left, right):
     return k == "stop" or m == k or m in ("bit", "split") or (m == "heavy" and k == "rare")
 
 
+def check_draw(p, prior, c, source, loss, tol):
+    """Reveal the choice of protocol to the observer. Check the joint
+    channel against every allowed rule by two independent optimizations.
+    """
+    import numpy as np
+
+    mark = "heavy" if p <= HEAVY else "rare"
+    a, b = loss[mark], loss["both"]
+    if min(a, b) == 0:
+        return 0
+    share = a/(a+b)
+    for w in (share, 0.5, 0.75):
+        k = np.hstack(((1-w)*source[mark], w*source["both"]))
+        worst = 0
+        for mode, g in source.items():
+            d = simulate(k, g, prior, c)
+            gap = decision_gap(k, g, prior, c)
+            if abs(d-gap) > tol:
+                raise ArithmeticError((p, prior, c, w, mode, d, gap))
+            worst = max(worst, d)
+        expected = max((1-w)*a, w*b)
+        if abs(worst-expected) > tol:
+            raise ArithmeticError((p, prior, c, w, worst, expected))
+    return 3
+
+
 def compare(p, q, plans):
     """Check the entire Blackwell order, including reversed speakers.
     Then compare every hit rule with every alternative at fixed opening.
@@ -264,6 +290,8 @@ def compare(p, q, plans):
     crit = (1-(2-q)*p)/((2-q)*(2-p)-1)
     cases = [(base, c) for c in (0, 0.12, 0.29, crit, 0.30, 0.8, 1)]
     cases += [(w, 0) for w in ((0.1, 0.1, 0.79, 0.01), (0.1, 0.1, 0.4, 0.4), (0.2, 0, 0, 0.8))]
+    source = {m: channels[f] for m, f in replies.items()}
+    draws = 0
     for prior, c in cases:
         loss = {}
         total = (1-c)*(prior[2]+prior[3])+c
@@ -296,7 +324,10 @@ def compare(p, q, plans):
             want = {"rare"} if prior[2] < prior[3] else {"both"}
         if winners != want:
             raise ArithmeticError((p, prior, c, winners, want))
-    print(f"  LP verified {len(gaps)} ordered pairs, {counts[0]} classes, {counts[1]} maximal.")
+        if p > BIT and min(prior[2:]) > 0:
+            draws += check_draw(p, prior, c, source, loss, tol)
+    print(f"  LP verified {len(gaps)} ordered pairs, {counts[0]} classes, "
+          f"{counts[1]} maximal, {draws} public draws.")
 
 
 def copies(p, lp=False):

@@ -95,6 +95,18 @@ For a specified joint prior $w(x,y)$, use the unnormalized weights $w_i(y)=\sum_
 
 Two other cancellation results are useful at zero loss. [`branch_iff`](../Rati/Learning/Cancellation.lean) allows an arbitrary common miss signal, provided every relevant hit state occurs on some positive-probability hit. [`tagged_iff`](../Rati/Learning/Tagged.lean) compares all branches at once when the first experiment is complete, meaning that the expectations of a function in all states determine the function on the output alphabet.
 
+## Choosing the experiment in advance
+
+There is a third occurrence of $ab/(a+b)$. Suppose an observer can publicly choose a rule before learning a task. The task is fixed independently of the draw and the observer knows the selected rule when acting. Measure regret against someone who knows the task when choosing the rule.
+
+Suppose $X$ can replace every rule except $Y$ without loss on any task. Let $a>0$ be the largest advantage of $Y$ over $X$ and $b>0$ that of $X$ over $Y$. A lottery assigning probability $w$ to $Y$ has worst loss at least
+$$
+\max\{(1-w)a,wb\}.
+$$
+The bound is attained by putting the remaining probability on $X$. Balance the terms to get $w=a/(a+b)$ and loss $ab/(a+b)$. Thus the same quantity describes the hardest prior after silence and the easiest lottery before a task.
+
+[The general lower bound](../Rati/Learning/AdvanceChoice.lean) also handles lotteries on the other rules. The [uniqueness theorem](../Rati/Learning/BalancedChoice.lean) applies when the other substitutes are strictly worse on a task witnessing $b$. See [what this implies for the choice of a parity reply](PARITY_REPLIES.md#choosing-the-reply-by-lottery).
+
 ## Checks
 
 Run `lake build Rati.Learning examples.CondensationAudit`. The [worked examples](../examples/Condensation.lean) include optimal replies that tie on randomized decisions and differ on deterministic error caps. The [numerical comparison](../examples/parity_public_masks.py) uses `--lp` to optimize both sides separately on small transcript tables.

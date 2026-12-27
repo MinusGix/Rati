@@ -1343,6 +1343,26 @@ example :
     linarith only [w,h.1],
     (f 0.30 (by norm_num)).mpr (.inr ⟨rfl,by linarith only [h.2]⟩)⟩
 
+/-- When selecting the reply with an external public coin, the
+very same threshold makes a fair draw optimal. -/
+example :
+    let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+    let share (c : ℝ) :=
+      let l := Uncertain.losses n (Uncertain.total c) (Uncertain.disagreement n c)
+      Rati.Learning.Choice.share l.1 l.2
+    share 0.29 < 1/2 ∧ share 0.30 = 1/2 := by
+  let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+  have u : Disclosure.heavy.limit.p < n.p :=
+    Disclosure.heavy.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have r := Uncertain.fifteen n rfl
+  have b := Uncertain.contaminated n (true,true) (show (0.29 : ℝ) ∈ Set.Icc 0 1 by norm_num)
+  have v := Uncertain.lottery_half (order_limits.2.2.1.trans u) b.pos b.positive
+  refine ⟨lt_of_le_of_ne v.2.1 (fun e => ?_),
+    (Uncertain.fair_iff u (c := 0.30) (by norm_num)).mpr ?_⟩
+  · have t := (Uncertain.fair_iff u (c := 0.29) (by norm_num)).mp e
+    linarith only [t,r.1]
+  linarith only [r.2]
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both
