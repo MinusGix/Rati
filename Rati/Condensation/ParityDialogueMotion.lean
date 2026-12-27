@@ -37,10 +37,7 @@ theorem full_rate_strict (up : n.p < m.p) : fullRate n < fullRate m := by
     rw [bit_reply] at c ⊢
     unfold fullPrice at c
     nlinarith only [a.2,Parallel.flip_lt up,c,b]
-  by_contra! le
-  have u := (side_rises m).monotoneOn (Ioo_subset_Icc_self (full_mem m)) a le
-  exact h.not_ge ((left_anti m le (right_mem_Icc.mpr zero_le_one)).trans
-    ((full_eq m).symm.trans_le u))
+  exact (full_sign m (Ioo_subset_Icc_self (full_unit n))).1.mp h
 
 theorem full_price_strict (up : n.p < m.p) : fullPrice n < fullPrice m :=
   (Parallel.side_mono up.le (Ioo_subset_Icc_self (full_unit n))).trans_lt

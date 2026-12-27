@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityInteractiveOneRoot
 import Rati.Condensation.ParityTrialCosts
+import Rati.Condensation.ParityNoiseInterval
 
 /-!
 # Where a single mark first competes with a full bit
@@ -92,23 +93,15 @@ theorem root_exists :
   have r : side hi.p (mark hi) - binEntropy hi.p < 0 :=
     sub_neg.mpr ((side_rises hi ⟨(mark_mem hi).1.le,b.le.trans u.2⟩ u b).trans e)
   have t : lo.p < hi.p := Rat.cast_lt.mpr (by decide +kernel : lowP < highP)
-  let P := Icc lo.p hi.p
-  let f : P → Noise := fun x => ⟨x,lo.pos.trans_le x.2.1,x.2.2.trans_lt hi.small⟩
-  let L : P := ⟨lo.p,left_mem_Icc.mpr t.le⟩
-  let R : P := ⟨hi.p,right_mem_Icc.mpr t.le⟩
-  let g (x : P) := side (f x).p (mark (f x)) - binEntropy (f x).p
-  have c : Continuous g := by
-    have a : Continuous fun x => (f x).p := continuous_subtype_val
-    have b := continuous_mark f a
-    unfold g side
-    fun_prop
-  have : PreconnectedSpace P := isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
-  obtain ⟨x,_,e⟩ := isPreconnected_univ.intermediate_value
-    (mem_univ R) (mem_univ L) c.continuousOn (show (0:ℝ) ∈ Icc (g R) (g L) from ⟨r.le,l.le⟩)
-  have a : L ≠ x := fun h => l.ne ((congrArg g h).trans e).symm
-  have b : x ≠ R := fun h => r.ne ((congrArg g h.symm).trans e)
-  exact ⟨f x,⟨lt_of_le_of_ne x.2.1 (fun h => a (Subtype.ext h)),
-    lt_of_le_of_ne x.2.2 (fun h => b (Subtype.ext h))⟩,sub_eq_zero.mp e⟩
+  have f := Noise.meet (fun n => binEntropy n.p) (fun n => side n.p (mark n))
+    t (sub_pos.mp l) (sub_neg.mp r)
+  suffices ∃ n : Noise, n.p ∈ Ioo lo.p hi.p ∧ binEntropy n.p = side n.p (mark n) by
+    obtain ⟨n,h,g⟩ := this
+    exact ⟨n,h,g.symm⟩
+  apply f
+  intro P _ g hg _
+  have k := continuous_mark g hg
+  exact ⟨binEntropy_continuous.comp hg,by unfold side; fun_prop⟩
 
 def switchNoise := root_exists.choose
 

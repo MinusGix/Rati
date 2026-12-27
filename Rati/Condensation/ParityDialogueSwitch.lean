@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityDialogueBracket
 import Rati.Condensation.ParityDialogueContinuity
+import Rati.Condensation.ParityNoiseInterval
 
 /-!
 # The unique switch from a full to a partial reply
@@ -16,22 +17,13 @@ open Real Set Priority Priority.Diagonal TwoReader
 /-- The crossing lies in an interval of width four times ten to
 the minus eighteen. Only the two endpoint signs use computation. -/
 theorem exists_switch : ∃ n : Noise, n.p ∈ Ioo (lowP : ℝ) highP ∧ gap n = 0 := by
-  let K := Icc (lowP : ℝ) highP
-  have h : (lowP : ℝ) ≤ highP := by norm_num [lowP,highP]
-  have a : 0 < (lowP : ℝ) := by norm_num [lowP]
-  have b : (highP : ℝ) ≤ 1 / 10 := by norm_num [highP]
-  let f : K → Noise := fun p => ⟨p,a.trans_le p.2.1,
-    (p.2.2.trans b).trans_lt (by norm_num)⟩
-  let u : K := ⟨_,left_mem_Icc.mpr h⟩
-  let v : K := ⟨_,right_mem_Icc.mpr h⟩
-  have c := continuous_gap f continuous_subtype_val (fun p => p.2.2.trans b)
-  have l : gap (f u) < 0 := low_test rfl
-  have r : 0 < gap (f v) := high_test rfl
-  have : PreconnectedSpace K := isPreconnected_iff_preconnectedSpace.mp isPreconnected_Icc
-  obtain ⟨p,_,e⟩ := isPreconnected_univ.intermediate_value (mem_univ u) (mem_univ v)
-    c.continuousOn (show (0 : ℝ) ∈ Icc _ _ from ⟨l.le,r.le⟩)
-  exact ⟨f p,⟨p.2.1.lt_of_ne fun k => (low_test (n := f p) k.symm).ne e,
-    p.2.2.lt_of_ne fun k => (high_test (n := f p) k).ne e.symm⟩,e⟩
+  let a : Noise := ⟨lowP,by norm_num [lowP],by norm_num [lowP]⟩
+  let b : Noise := ⟨highP,by norm_num [highP],by norm_num [highP]⟩
+  have hl : a.p < b.p := Rat.cast_lt.mpr (by decide +kernel : lowP < highP)
+  apply Noise.meet gap (fun _ => 0) hl (low_test rfl) (high_test rfl)
+  intro P _ f hf h
+  have bound : b.p ≤ 1/10 := by norm_num [b,highP]
+  exact ⟨continuous_gap f hf (fun p => (h p).2.trans bound),continuous_const⟩
 
 def switchNoise := exists_switch.choose
 

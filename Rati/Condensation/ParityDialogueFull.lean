@@ -98,14 +98,25 @@ theorem full_necessary (hq : q ∈ Icc (0 : ℝ) 1)
   exact (full_forces n hq h.1.2).eq_or_lt.resolve_right fun l =>
     h.1.1.not_gt ((full_eq n).trans_lt (full_strict n l))
 
+/-- Signs on the entire unit interval, including the descending
+part of the side entropy. -/
+theorem full_sign (hq : q ∈ Icc (0 : ℝ) 1) :
+    (side n.p q < Priority.left n.p q 1 ↔ q < fullRate n) ∧
+    (Priority.left n.p q 1 < side n.p q ↔ fullRate n < q) := by
+  rcases lt_trichotomy q (fullRate n) with l|e|r
+  · have a := side_rises n ⟨hq.1,l.le.trans (full_mem n).2.le⟩
+      (Ioo_subset_Icc_self (full_mem n)) l
+    have c := a.trans_le (full_le n l.le)
+    exact ⟨iff_of_true c l,iff_of_false c.not_gt l.not_gt⟩
+  · rw [e,← full_eq]
+    simp [fullPrice]
+  have b : fullPrice n < side n.p q := lt_of_not_ge fun h => r.not_ge (full_forces n hq h)
+  have c := (full_strict n r).trans ((full_eq n).symm.trans_lt b)
+  exact ⟨iff_of_false c.not_gt r.not_gt,iff_of_true c r⟩
+
 theorem full_unique (hq : q ∈ Icc (0 : ℝ) 1)
     (e : side n.p q = Priority.left n.p q 1) : q = fullRate n := by
-  rcases lt_trichotomy q (fullRate n) with l|k|r
-  · have c := side_rises n ⟨hq.1,l.le.trans (full_mem n).2.le⟩
-      (Ioo_subset_Icc_self (full_mem n)) l
-    exact (c.not_ge ((full_le n l.le).trans_eq e.symm)).elim
-  · exact k
-  have a := (e.trans_lt (full_strict n r)).trans_eq (full_eq n).symm
-  exact (r.not_ge (full_forces n hq a.le)).elim
+  exact le_antisymm (le_of_not_gt fun l => e.not_gt ((full_sign n hq).2.mpr l))
+    (le_of_not_gt fun l => e.not_lt ((full_sign n hq).1.mpr l))
 
 end Rati.Condensation.NoisyParity.Masks.Dialogue
