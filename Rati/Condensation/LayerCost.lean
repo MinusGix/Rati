@@ -15,7 +15,7 @@ open Real Set Rati.Learning
 
 variable {n r N M : ℕ} {U I B C x : ℝ}
 
-private theorem sample_more (d : ℕ) (p : 0 < d) {a e u : ℝ}
+theorem sample_more (d : ℕ) (p : 0 < d) {a e u : ℝ}
     (h : 0 < e) (l : 1 ≤ u) (b : 0 < a) (w : a ≤ u * e) :
     Cover.sampleCost d e ≤ Cover.sampleCost d a + 2 * log u := by
   have g := zero_lt_one.trans_le l
