@@ -26,12 +26,7 @@ def table (n : Noise) (μ : Law U) (ν : Law V) (c : Code U V) :=
 def price (n : Noise) (μ : Law U) (ν : Law V) (c : Code U V) := maxExcess (table n μ ν c)
 
 theorem table_mem (n : Noise) (μ : Law U) (ν : Law V) (c : Code U V) :
-    table n μ ν c ∈ available n μ ν := by
-  let s := send c.1 c.2
-  let ρ := law n μ ν
-  refine ⟨_,inferInstance,ρ,id,_,raw obs s,ρ.push_id,raw_decodes obs s,
-    separate_of (f := c.1) (g := c.2) (by simp [raw,s]),?_⟩
-  exact (raw_excesses ρ obs s).trans (sharedCosts_eq ρ.push_id (f := s) (fun _ _ => Iff.rfl))
+    table n μ ν c ∈ available n μ ν := sent n μ ν c.1 c.2
 
 private def name {I A : Type} (f : I → A) (i : I) := {j | f j = f i}
 

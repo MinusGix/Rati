@@ -18,12 +18,6 @@ variable {U : Type} [Fintype U] {μ : Law U} {x y : ℝ} {d : ℕ}
 def EventGrid (μ : Law U) (d : ℕ) : Prop :=
   0 < d ∧ ∀ q : ℝ, HasEvent μ q ↔ ∃ k : ℕ, k ≤ d ∧ q = k / (d : ℝ)
 
-theorem event_bounds (h : HasEvent μ x) : x ∈ Icc (0 : ℝ) 1 := by
-  have low {t} (a : HasEvent μ t) : 0 ≤ t := by
-    obtain ⟨u,rfl⟩ := a
-    exact μ.mass_nonneg _ _
-  exact ⟨low h,sub_nonneg.mp (low h.compl)⟩
-
 theorem event_uniform (U : Type) [Fintype U] [Nonempty U]
     (h : HasEvent (uniform U) x) :
     ∃ k : ℕ, x = k / (Fintype.card U : ℝ) := by

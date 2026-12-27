@@ -53,20 +53,27 @@ theorem compress (push : ρ.Push (law n μ ν) proj) (dec : Decodes (fun i => ob
   obtain ⟨q,hq,r,hr,le⟩ := reduce n (Axis.ofMask μ) (Axis.ofMask ν) f g
   exact ⟨q,hq,r,hr,le.trans key⟩
 
+/-- Any fixed pair of local messages achieves its raw cost vector.
+The target alphabets need not be enumerated. -/
+theorem sent {A B : Type} (n : Noise) (μ : Law U) (ν : Law V)
+    (f : Bool × U → A) (g : Bool × V → B) :
+    tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) (send f g) ∈ available n μ ν := by
+  let s := send f g
+  let τ := law n μ ν
+  refine ⟨_,inferInstance,τ,id,_,raw obs s,τ.push_id,raw_decodes obs s,
+    separate_of (f := f) (g := g) (by simp [raw,s]),?_⟩
+  exact (raw_excesses τ obs s).trans (sharedCosts_eq τ.push_id (f := s) (fun _ _ => Iff.rfl))
+
 theorem marks (n : Noise) {q r : ℝ} (u : Weak.HasEvent μ q) (v : Weak.HasEvent ν r) :
     markCosts n q r ∈ available n μ ν := by
   obtain ⟨l,hl⟩ := u
   obtain ⟨k,hk⟩ := v
   let f := fun i : Bool × U => i.1 && l i.2
   let g := fun j : Bool × V => j.1 && k j.2
-  let s := send f g
-  let τ := law n μ ν
-  refine ⟨_,inferInstance,τ,id,_,raw obs s,τ.push_id,raw_decodes obs s,
-    separate_of (f := f) (g := g) (by simp [raw,s]),?_⟩
-  change excesses τ obs (raw obs s) = _
-  rw [raw_excesses]
-  refine (sharedCosts_eq τ.push_id (s := s) (f := s) (fun _ _ => Iff.rfl)).trans
-    (aligned n (Axis.ofMask μ) (Axis.ofMask ν) f g (Or.inl ?_))
+  have ok := sent n μ ν f g
+  suffices k : tableCosts n (Axis.ofMask μ) (Axis.ofMask ν) (send f g) = markCosts n q r from
+    k ▸ ok
+  refine aligned n (Axis.ofMask μ) (Axis.ofMask ν) f g (Or.inl ?_)
   simp only [rate_ofMask,onBit,f,g,Bool.false_and,Bool.true_and,hl,hk]
   simp [Law.mass]
 

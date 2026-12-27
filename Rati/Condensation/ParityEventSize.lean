@@ -101,4 +101,12 @@ theorem common_binary (hq : q ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1) 
   exact ⟨μ,a,(show 1-q = r by linarith only [e]) ▸ a.compl⟩
 
 end Weak
+
+theorem event_bounds {U : Type} [Fintype U] {μ : Law U} {x : ℝ}
+    (h : HasEvent μ x) : x ∈ Icc (0 : ℝ) 1 := by
+  have low {t} (a : HasEvent μ t) : 0 ≤ t := by
+    obtain ⟨u,rfl⟩ := a
+    exact μ.mass_nonneg _ _
+  exact ⟨low h,sub_nonneg.mp (low h.compl)⟩
+
 end Rati.Condensation.NoisyParity.Masks

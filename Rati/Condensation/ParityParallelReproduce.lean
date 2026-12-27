@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityParallelGrid
-import Rati.Condensation.ParityParallelLaws
+import Rati.Condensation.ParityParallelVisible
 import Rati.Condensation.ParityGridEntropy
 import Rati.Condensation.ParityTrialCosts
 
@@ -18,43 +18,6 @@ open Real Set Priority Priority.Diagonal Local TwoReader
 variable {U V W Z : Type} [Fintype U] [Fintype V] [Fintype W] [Fintype Z]
   {μ : Law U} {ν : Law V} {σ : Law W} {τ : Law Z} {n : Noise} {d e : ℕ}
 
-/-- Every separate budget feasible with μ and ν remains feasible
-with σ and τ. Different codes may meet the different budgets. -/
-def Reproduces (n : Noise) (μ : Law U) (ν : Law V) (σ : Law W) (τ : Law Z) : Prop :=
-  ∀ z ∈ available n μ ν, ∃ w ∈ available n σ τ, w ≤ z
-
-/-- The second law supplies every event size of the first. -/
-def Supplies (μ : Law U) (σ : Law W) :=
-  ∀ q, Weak.HasEvent μ q → Weak.HasEvent σ q
-
-private theorem small_events
-    (test : ∀ q, q ∈ Icc (0 : ℝ) (1 / 2) → Weak.HasEvent μ q → Weak.HasEvent σ q) :
-    Supplies μ σ := by
-  intro q h
-  have b := event_bounds h
-  rcases le_total q (1 / 2) with a|a
-  · exact test q ⟨b.1,a⟩ h
-  simpa using (test (1-q) ⟨sub_nonneg.mpr b.2,by linarith only [a]⟩ h.compl).compl
-
-/-- When every mark up to one half costs less than a whole bit, the
-boundary of just this region determines both event spectra. -/
-theorem Reproduces.supplies (h : Reproduces n μ ν σ τ)
-    (high : side n.p (1 / 2) < binEntropy n.p) : Supplies μ σ ∧ Supplies ν τ := by
-  have use {q : ℝ} (hq : q ∈ Icc (0 : ℝ) (1 / 2)) :
-      q ∈ Ico (0 : ℝ) 1 ∧ side n.p q < binEntropy n.p :=
-    ⟨⟨hq.1,hq.2.trans_lt (by norm_num)⟩,
-      ((side_rises n).monotoneOn hq ⟨by norm_num,le_rfl⟩ hq.2).trans_lt high⟩
-  have a := use (q := 0) ⟨le_rfl,by norm_num⟩
-  constructor
-  · apply small_events
-    intro q hq hit
-    exact ((fixed_region (use hq).1 a.1 (use hq).2 a.2).mp
-      (h _ (marks n hit (Weak.HasEvent.empty ν)))).1
-  apply small_events
-  intro q hq hit
-  exact ((fixed_region a.1 (use hq).1 a.2 (use hq).2).mp
-    (h _ (marks n (Weak.HasEvent.empty μ) hit))).2
-
 /-- One fixed noise that exposes every event probability. -/
 def quarter : Noise := ⟨1/4,by norm_num,by norm_num⟩
 
@@ -66,11 +29,25 @@ theorem quarter_test : side quarter.p (1 / 2) < binEntropy quarter.p := by
   rw [s]
   simpa only [Rat.cast_div,Rat.cast_ofNat,Rat.cast_one] using a.lt b (by decide +kernel)
 
+/-- All budget comparisons at all noises are decided at one noise. -/
+theorem quarter_iff : Reproduces quarter μ ν σ τ ↔ ∀ n, Reproduces n μ ν σ τ :=
+  ⟨fun h => reproduce (h.supplies quarter_test).1 (h.supplies quarter_test).2,
+    fun h => h quarter⟩
+
+theorem all_iff :
+    (∀ n, Reproduces n μ ν σ τ) ↔ Supplies μ σ ∧ Supplies ν τ :=
+  quarter_iff.symm.trans (reproduce_iff quarter_test)
+
 theorem grid_reproduces (g : EventGrid μ d) (h : EventGrid ν e) :
     EventGrid.Covers σ d ∧ EventGrid.Covers τ e → Reproduces n μ ν σ τ := by
-  rintro ⟨a,b⟩ z ok
-  obtain ⟨i,j,hi,hj,le⟩ := (grid_iff g h).mp ⟨z,ok,le_rfl⟩
-  exact ⟨_,marks n (a i hi) (b j hj),le⟩
+  rintro ⟨a,b⟩
+  apply reproduce
+  · intro q e
+    obtain ⟨i,k,rfl⟩ := (g.2 q).mp e
+    exact a _ k
+  intro q e
+  obtain ⟨j,k,rfl⟩ := (h.2 q).mp e
+  exact b _ k
 
 theorem grid_test (g : EventGrid μ d) (h : EventGrid ν e) :
     Reproduces quarter μ ν σ τ ↔ EventGrid.Covers σ d ∧ EventGrid.Covers τ e := by
