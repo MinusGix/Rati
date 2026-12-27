@@ -25,28 +25,41 @@ structure Represents (w : Law F) (P : F → Law E) (t : F → D) (r : ℕ)
   valid : ∀ i, Valid w t r (d.get i).1 ∧ Correct P r (d.get i).2
   source : ∀ g, d.eval (fun l => output l g) = ∑ x, q x * g x
 
-theorem from_book (j : ∀ i, Valid w t r (u.get i))
-    (e : ∀ i y, 0 ≤ b i y)
-    (g : ∀ i, Agree r (accepted P b i) (block P i)) :
-    ∃ d, Represents w P t r (total u (accepted P b)) d ∧ d.cost ≤ log u.size := by
-  obtain ⟨a',v',w'⟩ := layer (P := P) (r := r) (a := accepted P b) zero_lt_one
-    (fun i y => mul_nonneg ((tensor _).p.nonneg _) (e i y))
+theorem from_matched {q : (Fin n → F) → (Fin n → E) → ℝ}
+    (j : ∀ i, Valid w t r (u.get i))
+    (e : ∀ i y, 0 ≤ q i y)
+    (g : ∀ i, Agree r (q i) (block P i)) :
+    ∃ d, Represents w P t r (total u q) d ∧ d.cost ≤ log u.size := by
+  obtain ⟨a',v',w'⟩ := layer (P := P) (r := r) (a := q) zero_lt_one e
     (fun i => by simpa only [one_mul] using g i)
   refine ⟨u.map (fun z => (z,a')),⟨fun i => ⟨j i,v'⟩,fun x => ?_⟩,u.cost_bound⟩
   exact (one_mul _).symm.trans (w' u x)
 
+theorem from_book (j : ∀ i, Valid w t r (u.get i))
+    (e : ∀ i y, 0 ≤ b i y)
+    (g : ∀ i, Agree r (accepted P b i) (block P i)) :
+    ∃ d, Represents w P t r (total u (accepted P b)) d ∧ d.cost ≤ log u.size :=
+  from_matched j (fun i y => mul_nonneg ((tensor _).p.nonneg _) (e i y)) g
+
 variable {q j o : (Fin n → E) → ℝ} {d k : Draw (Layer F E n)}
 
-theorem Represents.mix (m : Represents w P t r q d) (l : Represents w P t r j k)
-    (e : ∀ y, q y + j y = 2 * o y) :
-    ∃ f, Represents w P t r o f ∧ f.cost ≤ log 2 + (d.cost + k.cost) / 2 := by
-  have a : (1/2:ℝ) ∈ Ioo (0:ℝ) 1 := by norm_num
-  refine ⟨d.mix k a,⟨Draw.mix_all d k a
+theorem Represents.blend {a : ℝ} (h : a ∈ Ioo (0 : ℝ) 1)
+    (m : Represents w P t r q d) (l : Represents w P t r j k)
+    (e : ∀ y, a * q y + (1 - a) * j y = o y) :
+    ∃ f, Represents w P t r o f ∧ f.cost ≤ log 2 + (a * d.cost + (1 - a) * k.cost) := by
+  refine ⟨d.mix k h,⟨Draw.mix_all d k h
     (p := fun x => Valid w t r x.1 ∧ Correct P r x.2) m.valid l.valid,?_⟩,?_⟩
   · intro g
     rw [Draw.mix_eval,m.source,l.source,Finset.mul_sum,Finset.mul_sum,← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun y _ => by linarith only [congrArg (· * g y) (e y)]
-  linarith only [d.mix_cost_le k a]
+  exact d.mix_cost_le k h
+
+theorem Represents.mix (m : Represents w P t r q d) (l : Represents w P t r j k)
+    (e : ∀ y, q y + j y = 2 * o y) :
+    ∃ f, Represents w P t r o f ∧ f.cost ≤ log 2 + (d.cost + k.cost) / 2 := by
+  obtain ⟨f,u,v⟩ := m.blend (a := 1/2) (o := o) (by constructor <;> norm_num) l
+    (fun y => by linarith only [e y])
+  exact ⟨f,u,by linarith only [v]⟩
 
 theorem Represents.finish (a : Represents w P t r (μ.iid n).p.prob d) : Design w P μ t r d :=
   ⟨a.valid,a.source⟩

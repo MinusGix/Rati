@@ -3,9 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.RootFee
-import Rati.Condensation.ExactMessage
-import Rati.Condensation.ExactCode
-import Rati.Condensation.MixtureReadout
+import Rati.Condensation.ExactRate
 
 /-!
 # Exact product observations at square-root overhead
@@ -71,12 +69,10 @@ theorem Regular.root_code (p : Regular w P μ I B C) (x : Bool → E → X) (t :
       (price x p.mean.push Sigma.fst +
         rootFee (Fintype.card F) (Fintype.card E) B C * √((r:ℝ)/n)) := by
   obtain ⟨d,l,c⟩ := p.root_design t k e
-  have u := l.publish
-  refine ⟨_,_,inferInstance,inferInstance,law (release d),state (release d),Sigma.fst,
-    word n t ∘ hidden (release d),u.push,?_,u.exact p.mean⟩
+  apply l.code p x k
   have g : (0:ℝ) < n := Nat.cast_pos.mpr (k.trans e)
-  rw [← root_ratio g] at c
-  exact (u.cost k x p.mean p.info).trans (by linarith only [l.release_cost,c])
+  rw [mul_left_comm (n:ℝ),root_ratio g]
+  exact c
 
 theorem Mixture.root_code (a : Mixture w P μ) (c : ∀ i, klDiv (P i).p μ.p = I)
     (x : Bool → E → X) {v : ℝ} (p : price x a.push Sigma.fst ≤ v)

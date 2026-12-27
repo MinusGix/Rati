@@ -25,6 +25,16 @@ variable {E F D : Type} [Fintype E] [Fintype F] {n r : ℕ}
 
 open Record TwoReader TwoReader.Experiment
 
+theorem Design.code {d : Draw (Layer F E n)} {t : F → D} (h : Design w P μ t r d)
+    (a : Regular w P μ I B C) (x : Bool → E → X) (k : 1 ≤ r)
+    (c : d.cost - n * I + 3 * listCost (Fintype.card F) n r ≤ n * v) :
+    ExactCode μ x (a.mean.push.observe (t ∘ Sigma.fst)) n r
+      (price x a.mean.push Sigma.fst + v) := by
+  have u := h.publish
+  refine ⟨_,_,inferInstance,inferInstance,law (release d),state (release d),Sigma.fst,
+    word n t ∘ hidden (release d),u.push,?_,u.exact a.mean⟩
+  exact (u.cost k x a.mean a.info).trans (by linarith only [h.release_cost,c])
+
 theorem Regular.code (a : Regular w P μ I B C) (x : Bool → E → X) (t : F → D)
     {z : ℝ} (q : Scale n r z) :
     ExactCode μ x (a.mean.push.observe (t ∘ Sigma.fst)) n r
@@ -34,16 +44,14 @@ theorem Regular.code (a : Regular w P μ I B C) (x : Bool → E → X) (t : F �
     have h := q.one_n
     norm_num [e] at h⟩
   obtain ⟨d,l,c⟩ := a.design t r n q.mem
-  have u := l.publish
-  refine ⟨_,_,inferInstance,inferInstance,law (release d),state (release d),Sigma.fst,
-    word n t ∘ hidden (release d),u.push,?_,u.exact a.mean⟩
+  apply l.code a x q.positive
   have i : 0 ≤ I := by
     obtain ⟨j⟩ := w.nonempty
     rw [← a.info j]
     exact klDiv_nonneg fun v _ => (μ.pos v).ne'
   have b := q.table_le (B := B) (Fintype.card_pos_iff.mpr w.nonempty)
     (Fintype.card_pos_iff.mpr μ.nonempty) i a.size
-  exact (u.cost q.positive x a.mean a.info).trans (by linarith only [l.release_cost,c,b])
+  exact (add_le_add (sub_le_sub c le_rfl) le_rfl).trans b
 
 theorem Regular.exactAt (a : Regular w P μ I B C) (x : Bool → E → X) (t : F → D)
     (p : price x a.mean.push Sigma.fst ≤ v) :

@@ -21,16 +21,43 @@ variable {E F D : Type} [Fintype E] [Fintype F] {n r : ℕ}
     {a b f : (Fin n → F) → (Fin n → E) → ℝ}
     {v u : Book F n}
 
-theorem portion_law (d : ∀ i, Valid w t r (v.get i))
-    (p : Mixture w P μ) (g : ∀ i, Portion μ (P ∘ i) r U R (a i) (b i)) :
-    Agree r (total v (accepted P b)) (μ.iid n).p.prob := by
+theorem matched_law {q : (Fin n → F) → (Fin n → E) → ℝ}
+    (d : ∀ i, Valid w t r (v.get i))
+    (p : Mixture w P μ) (g : ∀ i, Agree r (q i) (block P i)) :
+    Agree r (total v q) (μ.iid n).p.prob := by
   intro s h f j
   rw [total,combine_test]
   refine ((v.law.p.expect_congr fun i => ?_).trans (v.law.p.expect_const _))
-  change ∑ y, combine (flatten (v.get i)) (accepted P b) y * f y = (μ.iid n).p.expect f
+  change ∑ y, combine (flatten (v.get i)) q y * f y = (μ.iid n).p.expect f
   rw [combine_test]
   refine Eq.trans ?_ (((d i).local_law h _ (j.tensor_expect P)).trans (p.mean_word f))
-  exact ProbDist.expect_congr _ fun l => (g _).moments h f j
+  exact ProbDist.expect_congr _ fun l => g _ h f j
+
+theorem portion_law (d : ∀ i, Valid w t r (v.get i))
+    (p : Mixture w P μ) (g : ∀ i, Portion μ (P ∘ i) r U R (a i) (b i)) :
+    Agree r (total v (accepted P b)) (μ.iid n).p.prob :=
+  matched_law d p fun i => (g i).moments
+
+theorem matched_lift {q : (Fin n → F) → (Fin n → E) → ℝ} {ε : ℝ}
+    (w' : Full w v) (d : ∀ i, Valid w t r (v.get i))
+    (j : ∀ i, Valid w t r (u.get i)) (h : 0 ≤ ε) (p : Regular w P μ I B C)
+    (g : ∀ i, Agree r (q i) (block P i))
+    (l : ∀ y, |(total v q y - total u q y) / (μ.iid n).p y| ≤
+      ε / liftCost r n C) :
+    ∃ f : (Fin n → F) → (Fin n → E) → ℝ,
+      (∀ i y, |f i y| ≤ ε) ∧ (∀ i, Centered (P ∘ i) r (f i)) ∧
+        ∀ y, total v (accepted P f) y = total v q y - total u q y := by
+  have r' : Agree r (total v q) (total u q) :=
+    fun _ e k t' => (matched_law d p.mean g e k t').trans (matched_law j p.mean g e k t').symm
+  have o : 0 < liftCost r n C := zero_lt_one.trans_le (lift_one p.size)
+  have m (i y) : μ.p y / (P i).p y ≤ C :=
+    (div_le_iff₀ ((P i).pos _)).mpr ((μ.p.le_one _).trans (p.lower _ _))
+  obtain ⟨f,k,c,y⟩ := (r'.sub_centered (μ := μ)).lift p.mean p.size m
+    (div_nonneg h o.le) l
+  rw [div_mul_cancel₀ _ o.ne'] at k
+  refine ⟨f,k,c,fun x => ?_⟩
+  exact (w' (fun j => accepted P f j x)).trans ((y x).trans
+    (mul_div_cancel₀ _ ((μ.iid n).pos x).ne'))
 
 theorem portion_lift (w' : Full w v) (d : ∀ i, Valid w t r (v.get i))
     (j : ∀ i, Valid w t r (u.get i)) (h : 1 ≤ U) (p : Regular w P μ I B C)
@@ -39,18 +66,8 @@ theorem portion_lift (w' : Full w v) (d : ∀ i, Valid w t r (v.get i))
       allowance U / liftCost r n C) :
     ∃ f : (Fin n → F) → (Fin n → E) → ℝ,
       (∀ i y, |f i y| ≤ allowance U) ∧ (∀ i, Centered (P ∘ i) r (f i)) ∧
-        ∀ y, total v (accepted P f) y = total v (accepted P b) y - total u (accepted P b) y := by
-  have r' : Agree r (total v (accepted P b)) (total u (accepted P b)) :=
-    fun _ e k t' => (portion_law d p.mean g e k t').trans (portion_law j p.mean g e k t').symm
-  have o : 0 < liftCost r n C := zero_lt_one.trans_le (lift_one p.size)
-  have m (i y) : μ.p y / (P i).p y ≤ C :=
-    (div_le_iff₀ ((P i).pos _)).mpr ((μ.p.le_one _).trans (p.lower _ _))
-  obtain ⟨f,k,c,y⟩ := (r'.sub_centered (μ := μ)).lift p.mean p.size m
-    (div_nonneg (allowance_spec h).1.le o.le) l
-  rw [div_mul_cancel₀ _ o.ne'] at k
-  refine ⟨f,k,c,fun x => ?_⟩
-  exact (w' (fun j => accepted P f j x)).trans ((y x).trans
-    (mul_div_cancel₀ _ ((μ.iid n).pos x).ne'))
+        ∀ y, total v (accepted P f) y = total v (accepted P b) y - total u (accepted P b) y :=
+  matched_lift w' d j (allowance_spec h).1.le p (fun i => (g i).moments) l
 
 theorem portion_next {ρ : Fin n → Law E} {a b f : (Fin n → E) → ℝ}
     (h : 1 ≤ U) (w : Remainder ρ r U a) (g : Portion μ ρ r U R a b)

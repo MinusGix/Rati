@@ -46,15 +46,24 @@ private theorem add_unit {x : ℝ} (p : 0 ≤ x) : log (exp x + 1) ≤ log 2 + x
   exact log_le_log (by positivity) (by linarith only [Real.one_le_exp p])
 
 include a in
+theorem Scale.capped_le {z : ℝ} (m : 0 < M) (v : 0 < N) (i : 0 ≤ I) (c : 1 ≤ C) (p : 0 ≤ z) :
+    tableCost M N r n C t (exp (n * I + z)) - n * I + 3 * listCost M n r ≤
+      z + linearCost M N C * (n * modulus t) := by
+  have h := add_unit (add_nonneg (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) i) p)
+  unfold tableCost linearCost
+  linarith only [a.sample_le c v,a.reserve_le m,a.list_le M,a.log_two,h]
+
+include a in
 theorem Scale.table_le (m : 0 < M) (v : 0 < N) (i : 0 ≤ I) (c : 1 ≤ C) :
     tableCost M N r n C t (exp (n * (I + deviation B (tilt r n C t)))) -
       n * I + 3 * listCost M n r ≤ n * surcharge M N B C t := by
   have u : 0 ≤ deviation B (tilt r n C t) := by unfold deviation tilt; positivity
-  have h := add_unit (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (add_nonneg i u))
+  have h := a.capped_le m v i c (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) u)
   have j : n * deviation B (tilt r n C t) ≤ n * deviation B (√((2*C+4)*modulus t)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (a.tilt_le c) (by positivity))
       (Nat.cast_nonneg _)
-  unfold tableCost surcharge linearCost
-  linarith only [a.sample_le c v,a.reserve_le m,a.list_le M,a.log_two,h,j]
+  rw [mul_add (n:ℝ) I]
+  unfold surcharge
+  linarith only [h,j]
 
 end Rati.Condensation.Law.Marginal
