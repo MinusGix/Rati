@@ -53,6 +53,7 @@ import Rati.Condensation.ParityDialogueGain
 import Rati.Condensation.ParityDialogueRiskNumbers
 import Rati.Condensation.ParityDialogueSize
 import Rati.Condensation.ParityInteractiveCollapse
+import Rati.Condensation.ParityInteractiveThirdMinimum
 import Rati.Condensation.ParityParallelAtomBounds
 import Rati.Condensation.ParityParallelComparison
 import Rati.Condensation.ParityParallelEntropy

@@ -89,7 +89,7 @@ If the independent laws can be chosen freely, [no finite public conversation can
 $$
 D-\min\{h(p)/2,D\}=\max\{0,D-h(p)/2\}.
 $$
-The lower bound holds on the original source, with any private records on any finite extension. Attaining it may require choosing new mask laws. Here the price is the maximum of the three costs. The full budget region above concerns a single reply.
+The lower bound holds on the original source, with any private records on any finite extension. Attaining it may require choosing new mask laws. [A fixed law can require three messages](#a-fixed-law-that-needs-exactly-three-messages). Here the price is the maximum of the three costs. The full budget region above concerns a single reply.
 
 The difficulty is that each side can send a little, let the other side speak, then send more. The transcript keeps the **time** at which each sender spoke. That extra information has a price.
 
@@ -112,6 +112,37 @@ Assume a transcript costs strictly less. Follow a branch through its messages an
 
 [The induction](../Rati/Condensation/ParityInteractiveTrace.lean) uses only the transcript and its prefixes. In particular it does not need a bound on the number of messages or the size of the alphabets.
 
+## A fixed law that needs exactly three messages
+
+Keep $p=1/8$ and give each sender an independent copy of the **same** mask with probabilities
+$$
+\underbrace{1/128}_{\text{rare}},\qquad
+\underbrace{22/128}_{\text{regular}},\qquad
+\underbrace{105/128}_{\text{other}}.
+$$
+Write $a=1/128$ and $c=22/128$. Test for a one with the indicated mask outcome, stopping at the first success.
+
+| Allowed conversation | Optimal tests in order | Exact minimum | Nats |
+|---|---|---:|---:|
+| [Two messages](../Rati/Condensation/ParityInteractiveThirdTurn.lean) | $X$ regular, $Y$ regular | $s(c)$ | $0.263573604$ |
+| [Any number](../Rati/Condensation/ParityInteractiveThirdMinimum.lean) | $X$ rare, $Y$ regular, $X$ regular | $A(a,c)$ | $0.261919752$ |
+
+Lean proves **exactly three messages are necessary and sufficient**. The saving is $a\,h((1-p)c)/2$. The converse includes either starting sender, any finite message alphabets and all decodable private records on extensions. Four transcript labels suffice, including silence. Choosing the mask probabilities freely would lower the price further, to $D\simeq0.255353$ with just two messages.
+
+Here is what splitting the first sender's mark does in general. Use two disjoint mask events of masses $a,b$ on the first side and a middle event of mass $c$ on the second side. Test in the order $a,c,b$. With $x=a+b>0$ the [exact costs](../Rati/Condensation/ParityInteractiveThreeCosts.lean) are
+$$
+\begin{aligned}
+H(S\mid X)&=A(a,c),\\
+H(S\mid Y)&=A(c,x)+\tfrac12(1-(1-p)c)x\,h(a/x)+\tfrac c2 h((1-p)a),\\
+I(X;Y\mid S)&=J(c,x).
+\end{aligned}
+$$
+Compared with letting $Y$ go first, the early mark discounts the first cost. The second reader pays for the timing on a miss and for the early mark even on a hit. The change in transcript entropy [exactly cancels](../Rati/Condensation/ParityInteractiveSplit.lean) these changes in the joint cost.
+
+**Why no fourth message helps here.** At a price below $A(a,c)$ a [branch survives](../Rati/Condensation/ParityInteractiveWindow.lean) with both excluded widths below $1/4$. If either width stays at most $2a$, the silent rectangle alone costs too much. So both must eventually include at least one regular atom. Look at the first regular exit. If the other side already excluded at most one rare report, the price is at least $A(a,c)$. If it excluded both rare reports, it must later add a regular one. Distinguishing [early exit, regular exit and silence](../Rati/Condensation/ParityInteractiveThirdRates.lean) then costs at least $0.262$ nats on that side of the calculation. Both cases rule out a lower price.
+
+This is a statement about the **prescribed** law. It leaves open how many messages other finite laws can require.
+
 ## Can longer conversations attain the joint price?
 
 [Every complete deterministic public transcript](../Rati/Condensation/TwoReaderTranscript.lean) partitions the input table into rectangles. If $(x,y)$ and $(x',y')$ have the same transcript then $(x,y')$ does too. The gate puts both disagreement pairs together and separates one of their crosses. This prevents any number of retained public messages from implementing the gate.
@@ -130,3 +161,5 @@ There is a useful [general observation about shared records](../Rati/Condensatio
 ## Reproduce the example
 
 `lake build examples.CondensationAudit` checks the [worked examples](../examples/Condensation.lean) and their logical dependencies. `python3 -B examples/parity_dialogue.py` [evaluates the roots](../examples/parity_dialogue.py), recovers the two predictions by grouping the actual table and compares the price with all 72,465 message and reply partitions on each of four binary-mask sources. This floating-point comparison is a cross-check. The Lean results cover all finite alphabets.
+
+`python3 -B examples/parity_conversations.py` [checks the prescribed ternary example](../examples/parity_conversations.py) independently. It splits rectangles of the six-by-six report table along either axis. Leaf contributions add in all three coordinates, so each subproblem can discard dominated triples and any coordinate above a known feasible cap. Repeated splits by one sender count as one message. It compares two turns, three turns and unlimited turns with floating-point arithmetic.

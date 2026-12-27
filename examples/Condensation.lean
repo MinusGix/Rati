@@ -1223,6 +1223,23 @@ example (n : Noise) {U V E : Type} [Fintype U] [Fintype V] [Fintype E]
     Dialogue.value n ≤ worst ρ (fun i => Masks.obs i ∘ proj) a :=
   Interactive.records_lower n push dec messages
 
+open Interactive.ThirdTurn in
+/-- The mask probabilities matter. With both ternary laws fixed,
+exactly three messages attain the arbitrary-depth minimum. -/
+example (d : ℕ) :
+    (∃ z ∈ (Interactive.protocol d).available source mask mask,
+      maxExcess z = Priority.left source.p (1/128) (11/64)) ↔ 3 ≤ d :=
+  messages d
+
+open Interactive.ThirdTurn in
+example :
+    (∃ z ∈ (Interactive.protocol 3).available source mask mask,
+      ∀ t ∈ (Interactive.protocol 2).available source mask mask,
+        maxExcess z + 0.0015 < maxExcess t) ∧
+    IsLeast (maxExcess '' (⋃ d, (Interactive.protocol d).available source mask mask))
+      (Priority.left source.p (1/128) (11/64)) :=
+  ⟨third_beats_two,exact_minimum⟩
+
 end Conversation
 
 /-- No extra randomness can give another optimizer. The marked branch
