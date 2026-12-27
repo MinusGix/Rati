@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ParityFlagLines
-import Rati.Condensation.ParityLocalRule
+import Rati.Condensation.ParityMarked
 
 /-!
 # Recovering the priority partition
@@ -24,23 +24,15 @@ variable {n : Noise} {I J S D : Type} [Fintype I] [Fintype J]
 /-- Up to renaming labels, the shared partition comes from two flags
 on the same bit value, at the two pinned rates. -/
 def InOrder (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) : Prop :=
-  ∃ u v, Local.Aligned (firstMark n (pinScore n)) (secondMark n (pinScore n))
-      (Local.rate x u false) (Local.rate x u true) (Local.rate y v false) (Local.rate y v true) ∧
-    ∀ a b, s a = s b ↔ Local.flags u v a = Local.flags u v b
+  Local.Marked x y s (firstMark n (pinScore n)) (secondMark n (pinScore n))
 
 /-- Either reader can have priority. -/
 def PinnedTable (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S) : Prop :=
   InOrder n x y s ∨ InOrder n y x (s ∘ Prod.swap)
 
 theorem cost_congr {t : I × J → D} (same : ∀ a b, s a = s b ↔ t a = t b) :
-    Axis.cost n x y s = Axis.cost n x y t := by
-  let μ := Axis.table n x y
-  have c {B : Type} (f : I × J → B) : μ.given s f = μ.given t f :=
-    congrArg (· - μ.H f) (μ.H_congr (by simp [same]))
-  change max (max (μ.given s Prod.fst) (μ.given s Prod.snd))
-    (_ + μ.given s Prod.fst + μ.given s Prod.snd - μ.H s) = _
-  rw [c,c,μ.H_congr same]
-  rfl
+    Axis.cost n x y s = Axis.cost n x y t :=
+  congrArg TwoReader.maxExcess (Local.tableCosts_congr n x y same)
 
 theorem InOrder.optimal (ord : InOrder n x y s) (h : High n) :
     Axis.cost n x y s ≤ pinScore n := by

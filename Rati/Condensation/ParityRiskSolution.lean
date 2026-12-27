@@ -25,15 +25,8 @@ variable {S E : Type} [Fintype E] {ρ : Law E} {proj : E → World U V} {s : E �
 private theorem ordered {f : World U V → S} (hi : star.p ≤ n.p)
     (ord : InOrder n (Axis.ofMask μ) (Axis.ofMask ν) f) :
     (law n μ ν).Predicts parity f (pinned n) := by
-  obtain ⟨a,b,rates,same⟩ := ord
   obtain ⟨p,e,_⟩ := (pinScore_pinned n hi).biases
-  simp only [Local.rate_ofMask] at rates
-  have aligned : ∃ z, Marks μ a z (first n) ∧ Marks ν b z (second n) := by
-    rcases rates with ⟨l,r,h,k⟩|⟨l,r,h,k⟩
-    · exact ⟨true,by rintro (_|_) <;> [exact l; exact r], by rintro (_|_) <;> [exact h; exact k]⟩
-    exact ⟨false,by rintro (_|_) <;> [exact r; exact l], by rintro (_|_) <;> [exact k; exact h]⟩
-  obtain ⟨z,l,h⟩ := aligned
-  exact (both n l h p.le (p.trans e).le (readable hi)).same (fun w t => (same w t).symm)
+  exact predict_marked ord p.le (p.trans e).le (readable hi)
 
 variable (push : ρ.Push (law n μ ν) proj)
 include push

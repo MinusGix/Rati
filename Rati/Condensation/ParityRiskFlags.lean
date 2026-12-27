@@ -107,4 +107,21 @@ theorem both (n : Noise) {b : Bool} (l : Marks μ u b q) (h : Marks ν v b r)
   linarith only [mul_le_mul_of_nonneg_left (vote_le b (f (true,false)) (f (false,false))) a,
     mul_le_mul_of_nonneg_left (vote_le b (f (false,true)) (f (false,false))) c]
 
+theorem aligned_marks (h : Local.Aligned q r
+    (Local.rate (Axis.ofMask μ) u false) (Local.rate (Axis.ofMask μ) u true)
+    (Local.rate (Axis.ofMask ν) v false) (Local.rate (Axis.ofMask ν) v true)) :
+    ∃ z, Marks μ u z q ∧ Marks ν v z r := by
+  simp only [Local.rate_ofMask] at h
+  rcases h with ⟨a,b,c,d⟩|⟨a,b,c,d⟩
+  · exact ⟨true,by rintro (_|_) <;> [exact a; exact b], by rintro (_|_) <;> [exact c; exact d]⟩
+  exact ⟨false,by rintro (_|_) <;> [exact b; exact a], by rintro (_|_) <;> [exact d; exact c]⟩
+
+theorem predict_marked {S : Type} {f : World U V → S}
+    (ord : Local.Marked (Axis.ofMask μ) (Axis.ofMask ν) f q r)
+    (l : 0 ≤ q) (k : 0 ≤ r) (small : (1 - n.p) * q ≤ 1 - 2 * n.p) :
+    (law n μ ν).Predicts parity f (rate n.p q r) := by
+  obtain ⟨a,b,rates,same⟩ := ord
+  obtain ⟨z,i,j⟩ := aligned_marks rates
+  exact (both n i j l k small).same (fun w t => (same w t).symm)
+
 end Rati.Condensation.NoisyParity.Masks.Risk
