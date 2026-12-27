@@ -63,19 +63,27 @@ theorem Selection.reindex {r : F ≃ E} (p : ν.Push μ r) (s : Selection ν m n
 
 /-- Neither the selection functions nor the balanced draw need to be
 chosen afresh when the law varies. -/
+theorem isolate_row {K : Type} {f g : (Fin t → E) → D}
+    (z : ∀ x, f x ≠ g x) (l : m ≤ 2 ^ k) (u : (Fin m → E) → K) :
+    ∃ y : (Fin (k * t + Fintype.card D ^ k) → E) → K,
+      ∀ (μ : Law E) (κ : K → ℝ), (∀ d, (μ.iid t).mass f d = (μ.iid t).mass g d) →
+        (∀ d, CountCentered μ (fun w => hit d (u w) - κ d)) → IsolatedRow μ κ 1 y := by
+  obtain ⟨a,h⟩ := selection_of_pair z l
+  let e := (Law.append E (k * t) (Fintype.card D ^ k)).symm
+  refine ⟨fun w => u (view (a ((Law.flatten E k t).symm (e w).1)) (e w).2), fun μ κ eq b d => ?_⟩
+  obtain ⟨s,p⟩ := h (μ.iid t) eq
+  obtain ⟨q,v⟩ := s.reindex (μ.iid_groups k t)
+  have t := q.centered (b d)
+  unfold Selection.run at t
+  rw [v,p] at t
+  exact t
+
 theorem isolate_of_pair {K : Type} [Fintype K] {f g : (Fin t → E) → D}
     (z : ∀ x, f x ≠ g x) (l : m ≤ 2 ^ k) (u : (Fin m → E) → K) :
     ∃ y : (Fin (k * t + Fintype.card D ^ k) → E) → K,
       ∀ (μ : Law E) (κ : Law K), (∀ d, (μ.iid t).mass f d = (μ.iid t).mass g d) →
         BalancedDraw μ κ u → IsolatedDraw μ κ 1 y := by
-  obtain ⟨a,h⟩ := selection_of_pair z l
-  let e := (Law.append E (k * t) (Fintype.card D ^ k)).symm
-  refine ⟨fun w => u (view (a ((Law.flatten E k t).symm (e w).1)) (e w).2), fun μ κ eq b => ?_⟩
-  obtain ⟨s,p⟩ := h (μ.iid t) eq
-  obtain ⟨q,v⟩ := s.reindex (μ.iid_groups k t)
-  have d := q.draw b
-  unfold Selection.run at d
-  rw [v,p] at d
-  exact d
+  obtain ⟨y,h⟩ := isolate_row z l u
+  exact ⟨y,fun μ κ => h μ κ.p⟩
 
 end Rati.Condensation.Law.Marginal
