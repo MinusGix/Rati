@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.BlockLower
-import Rati.Condensation.MixtureEntropy
+import Rati.Condensation.PosteriorBound
 
 /-!
 # A finite minimum for the regularized two-reader value
@@ -36,12 +36,14 @@ abbrev Labels (E : Type) [Fintype E] := Fin (Fintype.card E + 2)
 variable {μ} {ν : Law F} {p : F → E}
 
 /-- Include a finite family of statistics in the sparsification.
-Every new symbol can be read as one of the old ones. -/
-theorem reduce_auxiliary_costs (push : ν.Push μ p) (q : F → B) {J : Type} [Fintype J]
+Each surviving symbol has the same posterior on the source
+as the original symbol to which it maps. -/
+theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Type} [Fintype J]
     (cost : J → E → B → ℝ) {L : Type} [Fintype L]
     (size : Fintype.card E + 2 + Fintype.card J ≤ Fintype.card L) :
     ∃ (G : Type) (_ : Fintype G) (ρ : Law G) (r : G → E) (s : G → L) (d : L → B),
       ρ.Push μ r ∧ tension ρ (fun i => x i ∘ r) s ≤ tension ν (fun i => x i ∘ p) q ∧
+      (∀ a, ρ.posterior r s (s a) = ν.posterior p q (d (s a))) ∧
       ∀ i, ρ.p.expect (fun a => cost i (r a) (d (s a))) =
         ν.p.expect (fun a => cost i (p a) (q a)) := by
   obtain ⟨K,_,w,A,_,σ,u,h,same,split⟩ := ν.decompose q
@@ -75,7 +77,12 @@ theorem reduce_auxiliary_costs (push : ν.Push μ p) (q : F → B) {J : Type} [F
   have joint : ν.given (reports x ∘ p) q ≤ ρ.given (reports x ∘ r) s := by
     rw [split,cond]
     simpa [ProbDist.expect,c,Finset.sum_neg_distrib] using le
-  refine ⟨G,inferInstance,ρ,r,s,d,law,?_,avg⟩
+  have post (a : G) : ρ.posterior r s (s a) = ν.posterior p q (d (s a)) := by
+    have tag (v w : G) : s v = s w ↔ v.1 = w.1 := j.injective.eq_iff
+    rw [recover]
+    exact (τ.posterior_compound (fun l => σ (e l)) ρ r s ρ.push_id tag a).trans
+      (w.posterior_compound σ ν p q h same ⟨e a.1,a.2⟩).symm
+  refine ⟨G,inferInstance,ρ,r,s,d,law,?_,post,avg⟩
   rw [tension_rates,tension_rates]
   have jr : ρ.H (reports (fun i => x i ∘ r)) = μ.H (reports x) := law.H (reports x)
   have jp : ν.H (reports (fun i => x i ∘ p)) = μ.H (reports x) := push.H (reports x)
@@ -85,6 +92,18 @@ theorem reduce_auxiliary_costs (push : ν.Push μ p) (q : F → B) {J : Type} [F
   rw [priv,priv,jr,jp,show ρ.H (x false ∘ r) = _ from law.H (x false),
     show ρ.H (x true ∘ r) = _ from law.H (x true),push.H,push.H]
   exact max_le_max (max_le_max (by gcongr) (by gcongr)) (by gcongr)
+
+/-- Include a finite family of statistics in the sparsification.
+Every new symbol can be read as one of the old ones. -/
+theorem reduce_auxiliary_costs (push : ν.Push μ p) (q : F → B) {J : Type} [Fintype J]
+    (cost : J → E → B → ℝ) {L : Type} [Fintype L]
+    (size : Fintype.card E + 2 + Fintype.card J ≤ Fintype.card L) :
+    ∃ (G : Type) (_ : Fintype G) (ρ : Law G) (r : G → E) (s : G → L) (d : L → B),
+      ρ.Push μ r ∧ tension ρ (fun i => x i ∘ r) s ≤ tension ν (fun i => x i ∘ p) q ∧
+      ∀ i, ρ.p.expect (fun a => cost i (r a) (d (s a))) =
+        ν.p.expect (fun a => cost i (p a) (q a)) := by
+  obtain ⟨G,i,ρ,r,s,d,h,b,_,f⟩ := reduce_auxiliary_posteriors x push q cost size
+  exact ⟨G,i,ρ,r,s,d,h,b,f⟩
 
 /-- Retain the two conditional entropies and increase the joint one
 weakly. This improves all three coordinates by the same amount. -/
