@@ -407,6 +407,27 @@ example {n : ℕ} (l : 0 < n) :
 
 end Tables
 
+/-- One successful pair is a complete test for unbounded copying order,
+even for shared letters with arbitrary real probabilities. -/
+example {E : Type} [Fintype E] (μ : Law E) :
+    FreeOrders (ExactCode μ (fun _ => id) (withTag μ id μ)) ↔
+      ∃ n : ℕ, 0 < n ∧ Supplies μ μ n 2 :=
+  copy_orders_iff
+
+example {σ : Law Bool} {n r : ℕ} (p : Transcendental ℚ (σ.p true)) (l : 2 ≤ n) :
+    ExactCode σ (fun _ => id) (withTag σ id σ) n r 0 ↔ r ≤ 1 :=
+  transcendental_copy_iff p l
+
+/-- An explicit irrational exception. Both tests use the same six-input rule. -/
+example {σ : Law Bool} (p : σ.p true ^ 2 = 1 / 2) :
+    ExactCode σ (fun _ => id) (withTag σ id σ) 49 2 0 :=
+  square_pair p
+
+example {σ : Law Bool} {n d : ℕ} (p : σ.p true ^ 2 = 1 / 2)
+    (l : (2 * (6 ^ d + 1)) ^ 2 ≤ n) :
+    ExactCode σ (fun _ => id) (withTag σ id σ) n (2 ^ d) 0 :=
+  square_copy p l
+
 end CondensationExamples.Words
 
 namespace CondensationExamples.ParityWords

@@ -8,6 +8,7 @@ For a word of length $n\ge 2$ the following cases are proved in Lean.
 * **A fair bit.** One deterministic map of the word works for every tuple through $\lfloor n/6\rfloor$ positions at zero cost. The fraction is a sufficient bound.
 * **Any rational nonuniform bit.** Already two positions are impossible at zero cost. For bias $b/(a+b)$ in lowest terms, choose the name of the bit so that $b>1$. For every $2\le k\le\delta n$ and all sufficiently large $n$, every exact code costs at least
   $1/(2(a+b)^n)$ nats in total, and some exact code costs at most $A e^{-cn}$. Here $\delta,c,A>0$ depend only on the bias. Both bounds hold for arbitrary independent finite private masks at each length. The exponential rates need not match.
+* **Transcendental and algebraic biases.** [The pair test](CONDENSATION_COPY.md) fails for every transcendental bias. At $p=1/\sqrt 2$ pairs work on 49 positions and arbitrarily high orders work on longer words.
 * **The entire word.** Without private masks the price is $nH(J)$ for every bias, where $J$ denotes the shared bit.
 
 See [the checked examples](../examples/Condensation.lean), [`Supplies.one` and `biased_copy_iff`](../Rati/Condensation/TagCopy.lean), [`fair_copy`](../Rati/Condensation/TagUniform.lean), [`biased_copy_price`](../Rati/Condensation/OneGap.lean) and [`full_tag`](../Rati/Condensation/SharedTags.lean). The difference between zero and exponentially small concerns the **price**. Every inspected law is exact throughout.

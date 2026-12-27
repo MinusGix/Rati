@@ -57,6 +57,8 @@ For the middle price bound, the common and output letter together have denominat
 
 A separate [uniform draw theorem](../Rati/Condensation/DrawCriterion.lean) explains the gcd. For a rational law with $N>1$, a deterministic map of a finite iid word can give **some** uniform draw on at least two outcomes exactly when $g=1$. In that case it can give a uniform draw on $N$ outcomes.
 
+This has a direct counterpart in the theory of Bernoulli measures on Cantor space. The condition $g=1$ is the **Weak Divisibility Condition** of Akin, Dougherty, Mauldin and Yingst. Their [Theorems 5.6 and 5.9](https://math.unt.edu/~mauldin/papers/no142.pdf#page=38) give the obstruction and the equivalence with a uniform Bernoulli measure under continuous maps. A finite partition into equal-weight word classes supplies such a map by applying it on disjoint blocks. Conversely, one output letter of a continuous map on the compact product depends on finitely many inputs. This explains the overlap with the finite draw theorem. The Lean proof below works directly with finite words. The additional inspection requirement in Rati is that the labels work simultaneously with the original inputs on every chosen tuple, with the entire public message simulable.
+
 For necessity, if a prime divides the gcd, just one letter survives modulo that prime. The group containing the constant word on that letter has nonzero weight modulo the prime. Every other group has weight zero modulo the prime.
 
 For sufficiency, the problem is to divide indivisible word atoms into $N$ groups with exactly equal integer weight. Here is the construction in [`word_partition`](../Rati/Condensation/WordReserve.lean). Write $H=\max_i W_i$, $M=H^2$, and $v_{ij}=W_iW_j$ for ordered pairs with $i\ne j$. Use words of length $2(3+2s)$ for a sufficiently large $s$. The heaviest atom has weight $M^{3+2s}$.
@@ -71,5 +73,7 @@ For sufficiency, the problem is to divide indivisible word atoms into $N$ groups
 4. **Why can the transfers be realized simultaneously?** All group errors sum to zero. Use one group to balance the sum of the coefficients for every kind of word. This leaves its total correction correct and fits the reserve. [Reassign](../Rati/Condensation/WeightTransfer.lean) the individual reserved words to obtain [exact balance](../Rati/Condensation/BalanceWeights.lean).
 
 Finally use a uniform draw from each disjoint block of a fixed length. The [uniform construction](CONDENSATION_ZERO.md#why-the-construction-works-for-composite-alphabet-sizes) supplies sufficiently many uniform labels per block. A set of $k$ inspected positions touches at most $k$ blocks. [SupplyBlocks](../Rati/Condensation/SupplyBlocks.lean) handles the last partial block and [ChannelRows](../Rati/Condensation/ChannelRows.lean) converts the draws into the requested rows.
+
+For a nontrivial rational alphabet this same gcd also decides [whether a second track of the **same** law can be free on pairs](CONDENSATION_COPY.md). Here the two-position test is sufficient even if $N$ is large.
 
 The test is executable. The proof supplies existence of a positive fraction. Finding the largest possible fraction, the shortest block, or an efficient encoder remains a separate problem.
