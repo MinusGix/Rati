@@ -48,6 +48,7 @@ import Rati.Condensation.ParityExactRadius
 import Rati.Condensation.ParityPublicExact
 import Rati.Condensation.ParityOrderSilence
 import Rati.Condensation.ParityFinitePrice
+import Rati.Condensation.ParityLength
 import Rati.Condensation.ParityDistortionNumbers
 import Rati.Condensation.ParityDistortionRefinement
 import Rati.Condensation.ParityDistortionRule

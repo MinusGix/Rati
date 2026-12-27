@@ -454,6 +454,24 @@ example (n : Noise) :
   refine ⟨c,C,u,w,fun k e => ?_⟩
   simpa only [Words.Order.overhead,↓reduceIte] using h k 1 le_rfl e
 
+open Real in
+/-- Dropping every condition on the meaning of the public message
+still leaves a logarithmic total cost above the asymptotic line. -/
+example (n : Noise) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k : ℕ, 0 < k →
+      blockValue (Masks.square n) read k - k * binaryRate n.p ∈
+        Set.Icc (c * (1 + log k)) (C * (1 + log k)) :=
+  block_length n
+
+open Real in
+/-- Neither tape law nor alphabet has to stay fixed as the length changes. -/
+example (n : Noise) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ k : ℕ, 0 < k →
+      ∀ {U V : Type} [Fintype U] [Fintype V] (α : Law U) (β : Law V),
+      (((Masks.square n).iid k).prod (α.prod β)).bestExcess (masked (words k read)) -
+        k * binaryRate n.p ∈ Set.Icc (c * (1 + log k)) (C * (1 + log k)) :=
+  masked_length n
+
 namespace PublicDecisions
 open Public
 

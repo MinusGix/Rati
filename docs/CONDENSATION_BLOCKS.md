@@ -10,6 +10,8 @@ $$
 
 At the [one-pair crossing](PARITY_PEAK.md) this is about $0.06465$ nats per pair, versus $0.21897$ even with the best independent masks for one pair. The saving comes from sharing a description across positions. The readers still recover every bit.
 
+For this binary source and $0<p<1/2$, the [unrestricted total](CONDENSATION_LENGTH.md) satisfies $V_n=nV_\infty+\Theta_p(1+\log n)$. The same bounds work with arbitrarily large independent private masks.
+
 **The general result.** Either a perfect model exists already for one pair, or the per-pair limit $r$ is positive and **strictly below the cost at every finite length**. Even if the two readers can choose their own arbitrarily large independent private masks for a fixed length, a sufficiently long unmasked block beats all those choices. This is a statement about eventual improvement. It leaves the order of adjacent lengths open.
 
 Already at [length two](CONDENSATION_TWO.md), an explicit code with identical, independent binary masks beats the unrestricted single-pair optimum in cost per pair and both forecasts.

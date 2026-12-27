@@ -29,6 +29,11 @@ def ExactCodeOn (h : ν.Push (μ.iid n) p) (y : Bool → F → Y) (K : Channel E
       (u : G → F) (s : G → S) (d : G → Fin n → D) (w : ρ.Push ν u),
     objective ρ (fun i => y i ∘ u) s ≤ n * v ∧ (w.comp h).ExactViews s d K r
 
+theorem ExactCodeOn.best_bound {h : ν.Push (μ.iid n) p}
+    (a : ExactCodeOn h y K r v) : ν.bestExcess y ≤ n * v := by
+  obtain ⟨G,S,i,j,ρ,u,s,d,w,f,_⟩ := a
+  exact ((best_le (x := y) w (raw_decodes _ s)).trans_eq (raw_worst _ _ _)).trans f
+
 theorem ExactCode.refine (c : ExactCode μ x K n r v) (h : ν.Push (μ.iid n) p)
     (reads : ∀ i, Function.FactorsThrough (words n x i ∘ p) (y i))
     (same : info ν y ≤ info (μ.iid n) (words n x)) :
