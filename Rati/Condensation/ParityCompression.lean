@@ -81,10 +81,10 @@ def cost (s : I × J → S) :=
   let b := μ.given s Prod.snd
   max (max a b) (log 2 - binEntropy n.p + a + b - μ.H s)
 
-/-- Compress only the rows. If the cost of the column reader stays
-tight then the whole joint law of that column and the label survives. -/
-theorem reduce_rows (s : I × J → S) :
-    ∃ (K : Type) (_ : Fintype K) (z : Axis K) (t : K × J → S),
+/-- Retain the row map so local restrictions on the encoder survive compression. -/
+theorem reduce_rows_map (s : I × J → S) :
+    ∃ (K : Type) (_ : Fintype K) (z : Axis K) (t : K × J → S) (e : K → I),
+      t = s ∘ Prod.map e id ∧
       Fintype.card K ≤ 4 ∧ cost n z y t ≤ cost n x y s ∧
       (table n z y).given t Prod.snd ≤ (table n x y).given s Prod.snd ∧
       ((table n z y).given t Prod.snd = (table n x y).given s Prod.snd →
@@ -98,7 +98,7 @@ theorem reduce_rows (s : I × J → S) :
   let ρ := table n z y
   let proj := fun w : K × J => (e w.1, w.2)
   let t := s ∘ proj
-  refine ⟨K,inst,z,t,card,?_⟩
+  refine ⟨K,inst,z,t,e,rfl,card,?_⟩
   have row (f : I × J → ℝ) (le : z.marginal.p.expect (rowCost n x y f ∘ e) ≤
       x.marginal.p.expect (rowCost n x y f)) : ρ.p.expect (f ∘ proj) ≤ μ.p.expect f :=
     (change_rows n x y z e bits f).trans_le (le.trans_eq (row_expect n x y f).symm)
@@ -124,6 +124,17 @@ theorem reduce_rows (s : I × J → S) :
   change log 2 - binEntropy n.p + ρ.given t Prod.fst + ρ.given t Prod.snd - ρ.H t ≤
     log 2 - binEntropy n.p + μ.given s Prod.fst + μ.given s Prod.snd - μ.H s
   linarith only [A, C, same, ρ.given_swap t Prod.snd, μ.given_swap s Prod.snd]
+
+/-- Compress only the rows. If the cost of the column reader stays
+tight then the whole joint law of that column and the label survives. -/
+theorem reduce_rows (s : I × J → S) :
+    ∃ (K : Type) (_ : Fintype K) (z : Axis K) (t : K × J → S),
+      Fintype.card K ≤ 4 ∧ cost n z y t ≤ cost n x y s ∧
+      (table n z y).given t Prod.snd ≤ (table n x y).given s Prod.snd ∧
+      ((table n z y).given t Prod.snd = (table n x y).given s Prod.snd →
+        (table n x y).SameLaw (fun w => (s w,w.2)) (table n z y) (fun w => (t w,w.2))) := by
+  obtain ⟨K,_,z,t,_,_,h⟩ := reduce_rows_map n x y s
+  exact ⟨K,inferInstance,z,t,h⟩
 
 theorem cost_swap (s : J × I → S) :
     cost n x y (s ∘ Prod.swap) = cost n y x s := by

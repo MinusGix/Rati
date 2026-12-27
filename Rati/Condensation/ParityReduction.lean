@@ -81,9 +81,10 @@ theorem reveal {ρ : Law E} {proj : E → World U V}
   obtain ⟨I,inst,x,e,h,reads,_,right,le⟩ := reveal_bits push s
   exact ⟨I,inst,x,e,h,reads,right,le⟩
 
-private theorem relabel (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S)
+/-- Relabel without changing the partition or its price. -/
+theorem relabel_same (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S)
     (hi : Fintype.card I ≤ 4) (hj : Fintype.card J ≤ 4) :
-    ∃ t : I × J → Fin 16, cost n x y t = cost n x y s := by
+    ∃ t : I × J → Fin 16, (∀ w z, t w = t z ↔ s w = s z) ∧ cost n x y t = cost n x y s := by
   classical
   have small : Fintype.card (Set.range s) ≤ Fintype.card (Fin 16) := by
     apply (Fintype.card_range_le s).trans
@@ -98,7 +99,13 @@ private theorem relabel (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S)
     have h : α.H (fun w => (t w,g w)) = α.H (fun w => (s w,g w)) :=
       α.H_congr (by simp [same])
     rw [Law.given, Law.given, h]
-  exact ⟨t, by unfold cost; dsimp only; rw [given, given, α.H_congr same]⟩
+  exact ⟨t, same, by unfold cost; dsimp only; rw [given, given, α.H_congr same]⟩
+
+private theorem relabel (n : Noise) (x : Axis I) (y : Axis J) (s : I × J → S)
+    (hi : Fintype.card I ≤ 4) (hj : Fintype.card J ≤ 4) :
+    ∃ t : I × J → Fin 16, cost n x y t = cost n x y s := by
+  obtain ⟨t,_,eq⟩ := relabel_same n x y s hi hj
+  exact ⟨t,eq⟩
 
 /-- Arbitrary alphabets, extensions and exactly decodable private slots
 are all covered. Both axes and the shared alphabet are bounded in the result. -/
