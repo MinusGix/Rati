@@ -18,12 +18,15 @@ variable {E F X B A : Type} [Fintype E] [Fintype F] [Fintype B] [Nonempty B]
 
 /-- Joint distribution of the hidden state and a bounded label.
 Whole columns are allowed to vanish. -/
-abbrev Table (μ : Law E) := ↥(Weighted.allowed μ (Prod.fst : E × ValueLabels E → E))
+abbrev JointTable (μ : Law E) (L : Type) [Fintype L] :=
+  ↥(Weighted.allowed μ (Prod.fst : E × L → E))
+
+abbrev Table (μ : Law E) := JointTable μ (ValueLabels E)
 
 theorem compact (μ : Law E) : CompactSpace (Table μ) :=
   isCompact_iff_compactSpace.mp (Weighted.compact _ _)
 
-def signal (t : Table μ) : Channel E (ValueLabels E) ℝ where
+def signal {L : Type} [Fintype L] (t : JointTable μ L) : Channel E L ℝ where
   kernel e := {
     prob j := t.val (e,j) / μ.p e
     nonneg j := div_nonneg (t.property.1.1 _) (μ.pos _).le

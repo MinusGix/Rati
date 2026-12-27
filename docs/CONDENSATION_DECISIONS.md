@@ -42,6 +42,8 @@ By [finite comparison](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-l
 
 For the informative code the reverse arrow from $(M,I)$ to $B$ is exact even at finite length. Return $M_I$. [`cover_experiment` and `universal_experiment`](../Rati/Condensation/ParityHistory.lean) prove this and the vanishing error in the other direction. The [general stability argument](../Rati/Condensation/BlockComparison.lean) applies whenever all optimal one-position auxiliaries are equivalent. To control a comparison against any fixed reference, choose a bounded task witnessing the worst loss and [preserve its optimized score](../Rati/Condensation/AuxiliaryValue.lean). On $N$ source atoms, [at most $N+3$ labels](../Rati/Condensation/ComparisonStability.lean) suffice for the worst comparison in either direction. Compactness then gives the uniform slack.
 
+**Which public observations can occur?** Precisely all randomized postprocessings of $B$, up to vanishing two-way simulation error. The [public experiment theorem](CONDENSATION_EXPERIMENTS.md) gives a construction for each one. For a target outside that set, the least limiting two-way error is the directed deficiency from $B$ to the target. [`quantitative_cover`](../Rati/Condensation/ParityCoverRate.lean) gives an explicit finite error bound for the informative code.
+
 This compares conditional experiments at a sampled position. It gives no simulation of the joint law of the entire hidden word and its message, or a separate guarantee at each fixed position.
 
 ## Why the two prediction errors agree

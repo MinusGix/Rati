@@ -123,7 +123,7 @@ The [research vision](docs/VISION.md) gives the wider context. Expand a topic be
 
 | Question | Start here |
 |---|---|
-| How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [the limit for many pairs](docs/CONDENSATION_BLOCKS.md), [when long words beat all short private masks](Rati/Condensation/BlockGap.lean), [one decision table for all finite tasks](docs/CONDENSATION_DECISIONS.md) |
+| How do recoverability, compression and prediction differ? | [Overview and research directions](docs/CONDENSATION_FRONTIERS.md), [two optima with very different prediction errors](Rati/Condensation/ParityRiskSolution.lean), [the limit for many pairs](docs/CONDENSATION_BLOCKS.md), [when long words beat all short private masks](Rati/Condensation/BlockGap.lean), [one decision table for all finite tasks](docs/CONDENSATION_DECISIONS.md), [all attainable public experiments](docs/CONDENSATION_EXPERIMENTS.md) |
 | Which local distinctions can be discarded? | [Forecast partitions, private costs and a finite decision region](docs/CONDENSATION_FORECASTS.md), [support bounds](Rati/Condensation/MaskValue.lean) |
 | Can we infer noisy parity from counts alone? | [A nine-cell example](docs/PARITY_RECOVERY.md), [exact recognition](Rati/Condensation/ParityCheck.lean), [covariance fit](Rati/Condensation/ParityScan.lean) |
 | When can we tell from a sample whether private masks help? | [A decision with an error bound](docs/PARITY_SAMPLING.md), [why the test must sometimes abstain](Rati/Condensation/ParityAbstention.lean), [matching sample costs for learning the bits](docs/LEARNING_COORDINATES.md) |

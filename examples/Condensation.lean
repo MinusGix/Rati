@@ -373,6 +373,29 @@ example (n : Noise) {ε : ℝ} (e : 0 < ε) :
         (bitChannel n).Simulates (((triple_push n).iid k).withIndex s) ε :=
   universal_experiment n e
 
+open Rati.Learning TwoReader.Experiment in
+/-- Choose any randomized rule on the fair bit. At every sufficiently
+large length, a shared message generates its output exactly. The
+output alone can simulate the entire public observation to tolerance ε. -/
+example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
+    (G : Channel Bool A ℝ) {ε : ℝ} (e : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
+      Code (Masks.square n) read (G.comp (bitChannel n)) k (binaryRate n.p + ε) 0 ε := by
+  have h := (attainable_iff_bit n (G.comp (bitChannel n))).mpr ⟨G,rfl⟩
+  exact (attainable_iff.mp h).exact e
+
+open Rati.Learning TwoReader.Experiment in
+/-- The best simultaneous error for a proposed experiment, even
+with fresh private masks of arbitrary size at every length. -/
+example (n : Noise) {A : Type} [Fintype A] [Nonempty A]
+    (K : Channel (Bool × Bool) A ℝ) {a : ℝ}
+    {U V : ℕ → Type} [∀ k, Fintype (U k)] [∀ k, Fintype (V k)]
+    (α : ∀ k, Law (U k)) (β : ∀ k, Law (V k)) :
+    (bitChannel n).deficiency K ≤ a ↔ ∀ ε : ℝ, 0 < ε → ∀ᶠ k : ℕ in atTop, ∀ [NeZero k],
+      CodeOn (((Masks.square n).iid k).prod_fst ((α k).prod (β k))) (masked (words k read)) K
+        (binaryRate n.p + ε) (a + ε) (a + ε) :=
+  masked_bit n K α β
+
 end CondensationExamples.ParityWords
 
 namespace CondensationExamples.Perturbation

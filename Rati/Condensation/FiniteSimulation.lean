@@ -1,0 +1,77 @@
+/-
+Copyright (c) 2026 Rati Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Rati.Condensation.ComparisonTables
+import Rati.Condensation.ExperimentPrice
+
+/-!
+# A finite alphabet for simulating an arbitrary target
+
+An n-state source and an m-output target need at most nm + 2 labels,
+including on the optimal boundary. Only m - 1 probabilities per row
+need to be preserved.
+-/
+
+noncomputable section
+namespace Rati.Condensation.TwoReader.Experiment
+open Real Set Rati.Learning Law
+
+variable {E F B X D : Type} [Fintype E] [Fintype F] [Fintype B] [Fintype D]
+    {μ : Law E} {ν : Law F} {p : F → E}
+    (x : Bool → E → X) (h : ν.Push μ p) (q : F → B)
+
+abbrev Alphabet (E D : Type) [Fintype E] [Fintype D] :=
+  Fin (Fintype.card E * Fintype.card D + 2)
+
+open Classical in
+private theorem joint (G : Channel B D ℝ) (a : E) (d : D) :
+    ν.p.expect (fun i => if p i = a then G (q i) d else 0) =
+      μ.p a * G.comp (h.observe q) a d := by
+  refine (h.observe_weighted q (fun i b => if i = a then G b d else 0) id).symm.trans ?_
+  simp only [Channel.comp_apply,Channel.payoff,Channel.score,Channel.weighted,
+    ProbDist.expect,id_eq,mul_ite,mul_zero,Finset.sum_ite_irrel,Finset.sum_const_zero,
+    Finset.sum_ite_eq',Finset.mem_univ,↓reduceIte,Finset.mul_sum]
+  simp only [mul_left_comm]
+
+variable [Nonempty D]
+
+/-- Preserve the actual output channel of a postprocessing, with
+weakly lower price and an alphabet independent of the input code. -/
+theorem reduce (G : Channel B D ℝ) :
+    ∃ (A : Type) (_ : Fintype A) (ρ : Law A) (r : A → E) (s : A → Alphabet E D)
+        (w : ρ.Push μ r) (H : Channel (Alphabet E D) D ℝ),
+      price x w s ≤ price x h q ∧ H.comp (w.observe s) = G.comp (h.observe q) := by
+  classical
+  let d := Classical.arbitrary D
+  let M := Finset.univ.erase d
+  let c := fun (i : E × ↥M) (a : E) (b : B) => if a = i.1 then G b i.2 else 0
+  have size : Fintype.card E + 2 + Fintype.card (E × ↥M) ≤ Fintype.card (Alphabet E D) := by
+    simp only [M,Alphabet,Fintype.card_fin,Fintype.card_prod,Fintype.card_coe,
+      Finset.card_erase_of_mem (Finset.mem_univ d),Finset.card_univ]
+    have z : Fintype.card E * (Fintype.card D - 1) + Fintype.card E =
+        Fintype.card E * Fintype.card D := by
+      rw [← Nat.mul_succ,Nat.succ_eq_add_one,Nat.sub_add_cancel (Fintype.card_pos (α := D))]
+    omega
+  obtain ⟨A,i,ρ,r,s,f,w,priv,u,_,keep⟩ := reduce_conditionals x id h q c size
+  let H : Channel (Alphabet E D) D ℝ := ⟨fun j => G (f j)⟩
+  refine ⟨A,i,ρ,r,s,w,H,?_,?_⟩
+  · rw [price_rates,price_rates]
+    dsimp only [Function.id_comp] at u ⊢
+    rw [priv,priv]
+    exact max_le_max (max_le_max (by gcongr) (by gcongr)) (by gcongr)
+  ext a b
+  have t (v) (hv : v ∈ M) : H.comp (w.observe s) a v = G.comp (h.observe q) a v :=
+    mul_left_cancel₀ (μ.pos _).ne'
+      (((joint w s H a v).symm.trans (keep (a,⟨v,hv⟩))).trans (joint h q G a v))
+  by_cases e : b = d
+  · subst b
+    have l := (H.comp (w.observe s) a).sum_eq_one.trans
+      (G.comp (h.observe q) a).sum_eq_one.symm
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ d),
+      ← Finset.add_sum_erase _ (fun j => G.comp (h.observe q) a j) (Finset.mem_univ d),
+      Finset.sum_congr (s₁ := M) rfl t] at l
+    exact add_right_cancel l
+  exact t b (Finset.mem_erase.mpr ⟨e,Finset.mem_univ _⟩)
+
+end Rati.Condensation.TwoReader.Experiment

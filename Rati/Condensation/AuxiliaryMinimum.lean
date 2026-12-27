@@ -35,14 +35,15 @@ abbrev Labels (E : Type) [Fintype E] := Fin (Fintype.card E + 2)
 
 variable {μ} {ν : Law F} {p : F → E}
 
-/-- Include a finite family of statistics in the sparsification.
-Each surviving symbol has the same posterior on the source
-as the original symbol to which it maps. -/
-theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Type} [Fintype J]
+/-- Preserve two private entropies, weakly increase one further conditional
+entropy, and retain selected statistics of the source and the label. -/
+theorem reduce_conditionals {Y : Type} (y : E → Y) (push : ν.Push μ p) (q : F → B)
+    {J : Type} [Fintype J]
     (cost : J → E → B → ℝ) {L : Type} [Fintype L]
     (size : Fintype.card E + 2 + Fintype.card J ≤ Fintype.card L) :
     ∃ (G : Type) (_ : Fintype G) (ρ : Law G) (r : G → E) (s : G → L) (d : L → B),
-      ρ.Push μ r ∧ tension ρ (fun i => x i ∘ r) s ≤ tension ν (fun i => x i ∘ p) q ∧
+      ρ.Push μ r ∧ (∀ i, ρ.given (x i ∘ r) s = ν.given (x i ∘ p) q) ∧
+      ν.given (y ∘ p) q ≤ ρ.given (y ∘ r) s ∧
       (∀ a, ρ.posterior r s (s a) = ν.posterior p q (d (s a))) ∧
       ∀ i, ρ.p.expect (fun a => cost i (r a) (d (s a))) =
         ν.p.expect (fun a => cost i (p a) (q a)) := by
@@ -50,7 +51,7 @@ theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Typ
   let c := fun {T : Type} (a : E → T) k => (σ k).H (fun v => a (p (u ⟨k,v⟩)))
   let f := fun i k => (σ k).p.expect (fun v => cost i (p (u ⟨k,v⟩)) (q (u ⟨k,v⟩)))
   obtain ⟨M,_,τ,e,card,law,keep,le⟩ := w.compound_thin σ (h.comp push)
-    (Sum.elim (fun i => c (x i)) f) (fun k => -c (reports x) k)
+    (Sum.elim (fun i => c (x i)) f) (fun k => -c y k)
   let G := Σ l, A (e l)
   let ρ := τ.compound (fun l => σ (e l))
   let r := fun z : G => p (u ⟨e z.1,z.2⟩)
@@ -74,7 +75,7 @@ theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Typ
     exact τ.compound_given (fun l => σ (e l)) (a ∘ r)
   have priv (i : Bool) : ρ.given (x i ∘ r) s = ν.given (x i ∘ p) q :=
     (cond _).trans ((keep (.inl i)).trans (split (x i ∘ p)).symm)
-  have joint : ν.given (reports x ∘ p) q ≤ ρ.given (reports x ∘ r) s := by
+  have joint : ν.given (y ∘ p) q ≤ ρ.given (y ∘ r) s := by
     rw [split,cond]
     simpa [ProbDist.expect,c,Finset.sum_neg_distrib] using le
   have post (a : G) : ρ.posterior r s (s a) = ν.posterior p q (d (s a)) := by
@@ -82,7 +83,22 @@ theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Typ
     rw [recover]
     exact (τ.posterior_compound (fun l => σ (e l)) ρ r s ρ.push_id tag a).trans
       (w.posterior_compound σ ν p q h same ⟨e a.1,a.2⟩).symm
-  refine ⟨G,inferInstance,ρ,r,s,d,law,?_,post,avg⟩
+  exact ⟨G,inferInstance,ρ,r,s,d,law,priv,joint,post,avg⟩
+
+/-- Include a finite family of statistics in the sparsification.
+Each surviving symbol has the same posterior on the source
+as the original symbol to which it maps. -/
+theorem reduce_auxiliary_posteriors (push : ν.Push μ p) (q : F → B) {J : Type} [Fintype J]
+    (cost : J → E → B → ℝ) {L : Type} [Fintype L]
+    (size : Fintype.card E + 2 + Fintype.card J ≤ Fintype.card L) :
+    ∃ (G : Type) (_ : Fintype G) (ρ : Law G) (r : G → E) (s : G → L) (d : L → B),
+      ρ.Push μ r ∧ tension ρ (fun i => x i ∘ r) s ≤ tension ν (fun i => x i ∘ p) q ∧
+      (∀ a, ρ.posterior r s (s a) = ν.posterior p q (d (s a))) ∧
+      ∀ i, ρ.p.expect (fun a => cost i (r a) (d (s a))) =
+        ν.p.expect (fun a => cost i (p a) (q a)) := by
+  obtain ⟨G,i,ρ,r,s,d,law,priv,joint,post,avg⟩ :=
+    reduce_conditionals x (reports x) push q cost size
+  refine ⟨G,i,ρ,r,s,d,law,?_,post,avg⟩
   rw [tension_rates,tension_rates]
   have jr : ρ.H (reports (fun i => x i ∘ r)) = μ.H (reports x) := law.H (reports x)
   have jp : ν.H (reports (fun i => x i ∘ p)) = μ.H (reports x) := push.H (reports x)
@@ -116,22 +132,31 @@ theorem reduce_auxiliary (push : ν.Push μ p) (q : F → B) :
 
 variable (μ) {L : Type} [Fintype L]
 
-def tableTension (w : E × L → ℝ) : ℝ :=
+/-- Use the common information rate for a chosen state variable.
+Taking the pair of reports gives tension. Taking the entire state
+also accounts for what both reports forget. -/
+def tableRates {Y : Type} (y : E → Y) (w : E × L → ℝ) : ℝ :=
   let cond := fun {T : Type} (f : E → T) =>
     Weighted.entropy w (fun z => (f z.1,z.2)) - Weighted.entropy w Prod.snd
-  let common := μ.H (reports x) - cond (reports x)
+  let common := μ.H y - cond y
   max (max (cond (x false) + common - μ.H (x false))
       (cond (x true) + common - μ.H (x true)))
     (cond (x false) + cond (x true) + common - μ.H (reports x))
 
-theorem continuous_table : Continuous (tableTension (L := L) μ x) := by
-  unfold tableTension
+theorem continuous_tableRates {Y : Type} (y : E → Y) :
+    Continuous (tableRates (L := L) μ x y) := by
+  unfold tableRates
   have c {T : Type} (f : E → T) := (Weighted.continuous_entropy
     (fun z : E × L => (f z.1,z.2))).sub (Weighted.continuous_entropy Prod.snd)
-  have j := continuous_const (y := μ.H (reports x)) |>.sub (c (reports x))
+  have j := continuous_const (y := μ.H y) |>.sub (c y)
   exact (((c (x false)).add j |>.sub continuous_const).max
     ((c (x true)).add j |>.sub continuous_const)).max
     ((((c (x false)).add (c (x true))).add j).sub continuous_const)
+
+def tableTension (w : E × L → ℝ) := tableRates μ x (reports x) w
+
+theorem continuous_table : Continuous (tableTension (L := L) μ x) :=
+  continuous_tableRates μ x (reports x)
 
 variable {μ}
 
@@ -141,7 +166,7 @@ theorem table_eq {w : E × L → ℝ} {e : F → E × L}
       tension ν (fun i => x i ∘ (Prod.fst ∘ e)) (Prod.snd ∘ e) := by
   have j : ν.H (reports (fun i => x i ∘ (Prod.fst ∘ e))) = μ.H (reports x) := h.H (reports x)
   rw [tension_rates,commonRate,j,h.H,h.H]
-  simp only [tableTension,Weighted.entropy_eq m,given]
+  simp only [tableTension,tableRates,Weighted.entropy_eq m,given]
   rfl
 
 /-- The infimum is attained. The bounds refer to source atoms and

@@ -41,7 +41,7 @@ import Rati.Condensation.ParityPartner
 import Rati.Condensation.ParitySolution
 import Rati.Condensation.ParityBlockNumbers
 import Rati.Condensation.ParityDecisionSignals
-import Rati.Condensation.ParityHistory
+import Rati.Condensation.ParityAttainable
 import Rati.Condensation.ParityDistortionNumbers
 import Rati.Condensation.ParityDistortionRefinement
 import Rati.Condensation.ParityDistortionRule
