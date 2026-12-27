@@ -26,7 +26,9 @@ variable {E F G A U S X D C : Type} [Fintype E] [Fintype F] [Fintype G] [Fintype
     {b : A → C} {a : A → E} {K : Channel E C ℝ} {L : Channel E D ℝ}
 
 omit [Fintype C] in
-private theorem with_seed {j : Fin k → Fin n} (u : Injective j)
+/-- Apply a fresh independent seed at each inspected position.
+The original tuple may have been produced by an arbitrary code. -/
+theorem SameLaw.with_seed {j : Fin k → Fin n} (u : Injective j)
     (l : ν.SameLaw (view j ∘ y) (δ.iid k) (word k b)) (κ : Law U) (f : C × U → G)
     (e : (δ.prod κ).Push ρ (f ∘ Prod.map b id)) :
     (ν.prod (κ.iid n)).Push (ρ.iid k)
@@ -52,7 +54,7 @@ theorem Push.ExactViews.coupling {h : ν.Push (μ.iid n) z}
   refine ⟨U,inferInstance,κ,fun w i => t (d (y w.1 i,w.2 i)),?_⟩
   intro k j u r'
   obtain ⟨l,q⟩ := (h.exact_iff_posterior o w.read).mp w u r'
-  have m := with_seed u l κ d e
+  have m := l.with_seed u κ d e
   refine ⟨m.mass (word k t),fun w v => ?_⟩
   refine (congrFun ((ν.prod_fst (κ.iid n)).posterior_pull (view j ∘ z) s _) v).trans
     ((q w.1 v).trans ?_)

@@ -54,4 +54,10 @@ theorem HasDenominator.eq_of_close {B : Type} {q : B → ℝ} {d : D} {b : B}
   apply mul_left_cancel₀ (by positivity : (M : ℝ) ≠ 0)
   rw [← l,← r,show x = y by omega]
 
+theorem HasDenominator.iid (a : HasDenominator M μ.p) (n : ℕ) :
+    HasDenominator (M ^ n) (μ.iid n).p := by
+  intro d
+  rw [← (μ.iid n).push_id d]
+  exact a.map_word id d
+
 end Rati.Condensation.Law
