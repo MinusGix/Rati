@@ -53,18 +53,18 @@ theorem hidden_budget {y : Bool → E → Y}
   linarith only [a,b,same,residual_mono μ s refines,joint_gap μ x s,joint_gap μ y s,
     hiddenEntropy_nonneg μ y s]
 
-private theorem cost_gap {y : Bool → E → Y}
+/-- Refining the reports retains a fixed fraction of the original
+excess over the limiting price for the same public message. -/
+theorem message_gap {y : Bool → E → Y}
     (refines : ∀ i, Function.FactorsThrough (x i) (y i))
     (same : info μ y ≤ info μ x) :
-    singleRate μ x * (μ.bestExcess x - singleRate μ x) ≤
+    singleRate μ x * (objective μ x s - singleRate μ x) ≤
       (objective μ y s - singleRate μ x) * (singleRate μ x + privateSum μ x) := by
   have h := (tension_refinement μ s refines same).trans (tension_le _ _ _)
-  have k : μ.bestExcess x ≤ objective μ x s :=
-    (best_le (x := x) μ.push_id (raw_decodes x s)).trans_eq (raw_worst μ x s)
   have a := hidden_budget μ x s refines same
-  rw [objective_eq_tension] at k
+  rw [objective_eq_tension μ x s]
   linarith only [slack_sum μ x s h,mul_le_mul_of_nonneg_left
-    (k.trans (add_le_add h a)) (singleRate_nonneg μ x)]
+    (add_le_add h a) (singleRate_nonneg μ x)]
 
 /-- Under any refinement preserving mutual information, the new
 minimum must retain a fixed proportion of the old excess above the
@@ -80,7 +80,11 @@ theorem refinement_gap {ν : Law F} {p : F → E} {y : Bool → F → Y}
   have r : ρ.Push μ (p ∘ q) := k.comp push
   have eq : info ρ u = info μ x := info_pull r x
   have same' : info ρ v ≤ info ρ u := (info_pull k y).trans_le (same.trans_eq eq.symm)
-  have c := cost_gap ρ u t (y := v) (fun i _ _ e => refines i e) same'
+  have k' : ρ.bestExcess u ≤ objective ρ u t :=
+    (best_le (x := u) ρ.push_id (raw_decodes u t)).trans_eq (raw_worst ρ u t)
+  have c := (mul_le_mul_of_nonneg_left (sub_le_sub k' le_rfl)
+    (singleRate_nonneg ρ u)).trans
+      (message_gap ρ u t (y := v) (fun i _ _ e => refines i e) same')
   have b : ρ.bestExcess u = μ.bestExcess x := r.bestExcess x
   have a : singleRate ρ u = singleRate μ x :=
     singleRate_refinement μ x r (fun _ _ _ e => e) eq.le
