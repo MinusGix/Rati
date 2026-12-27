@@ -124,11 +124,12 @@ theorem Admissible.cross_pow (a : Admissible P) (m : ℕ) :
 
 /-- A fallback label of probability T^m P can be replaced near
 the roots by any integer polynomial positive there. -/
-theorem Window.mix (w : Window Q W) (m : ℕ)
+theorem Window.mix_factor (w : Window Q W) (m : ℕ)
     (a : ∀ t ∈ Icc (0 : ℝ) 1, 0 < aeval t P)
     (b : ∀ t ∈ Icc (0 : ℝ) 1, aeval t Q = 0 → 0 < aeval t H) :
-    ∀ᶠ k : ℕ in atTop, Admissible
-      (cross ^ m * P + (cross * W) ^ k * (H - cross ^ m * P)) := by
+    ∀ᶠ k : ℕ in atTop, ∃ A : ℤ[X],
+      (∀ t ∈ Icc (0 : ℝ) 1, 0 < aeval t A) ∧
+      cross ^ m * P + (cross * W) ^ k * (H - cross ^ m * P) = cross ^ m * A := by
   have h := w.correct (H := W ^ m * (H - cross ^ m * P)) a (by
     intro t v q
     have y := (w.peak t v).mpr q
@@ -141,10 +142,18 @@ theorem Window.mix (w : Window Q W) (m : ℕ)
   obtain ⟨N,s⟩ := eventually_atTop.mp h
   refine (eventually_ge_atTop (N + m)).mono fun k l => ?_
   let d := k - m
-  have c := (of_positive (s d (by unfold d; omega))).cross_pow m
-  rw [show k = d + m by unfold d; omega, pow_add]
-  convert c using 1
-  rw [mul_pow]
+  refine ⟨_, s d (by unfold d; omega), ?_⟩
+  rw [show k = d + m by unfold d; omega, pow_add, mul_pow]
   ring
+
+theorem Window.mix (w : Window Q W) (m : ℕ)
+    (a : ∀ t ∈ Icc (0 : ℝ) 1, 0 < aeval t P)
+    (b : ∀ t ∈ Icc (0 : ℝ) 1, aeval t Q = 0 → 0 < aeval t H) :
+    ∀ᶠ k : ℕ in atTop, Admissible
+      (cross ^ m * P + (cross * W) ^ k * (H - cross ^ m * P)) := by
+  refine (w.mix_factor m a b).mono fun _ h => ?_
+  obtain ⟨A,v,e⟩ := h
+  rw [e]
+  exact (of_positive v).cross_pow m
 
 end Rati.Condensation.Law.BitPoly

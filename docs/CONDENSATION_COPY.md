@@ -8,11 +8,11 @@ For shared bits the [complete polynomial test](CONDENSATION_BITS.md) classifies 
 
 * Every bias works for single positions as soon as $n\ge 2$. Shift the word one place.
 * No rational bias other than $1/2$ works for pairs. No transcendental bias works either.
-* $p=1/\sqrt{2}$ works. A rule on six inputs gives a pair on 49 positions. It also gives every order $2^d$ for $n\ge 4(6^d+1)^2$. In contrast, a fair bit works already for $n\ge 6k$ at order $k$.
+* $p=1/\sqrt{2}$ works. A rule on six inputs gives a pair on 49 positions. It also gives every order $2^d$ for $n\ge 4(6^d+1)^2$. A [different construction](CONDENSATION_RATE.md) gives every order $k$ from $n\ge Lk$ for an absolute constant $L$. For a fair bit one can take $L=6$.
 
 See the [examples](../examples/Condensation.lean) in `CondensationExamples.Words`, [SquareCopy](../Rati/Condensation/SquareCopy.lean) and the [rational obstruction and fair construction](CONDENSATION_ZERO.md). All these free tests include simulation of the whole public message about the inspected states. [Independent finite private masks](../Rati/Condensation/ZeroRefinement.lean) leave the literal zero test unchanged.
 
-[Changing the label law](CONDENSATION_ROWS.md) can break the implication from pairs to unbounded order. What survives for any channel is extension in length. A literal zero code on $m$ letters through a positive order gives the same order at every $n\ge4m^2$.
+[Changing the label law](CONDENSATION_ROWS.md) can break the implication from pairs to unbounded order. On one source all [positive integer cutoffs](CONDENSATION_ORDERS.md) occur. What survives for any channel is extension in length. A literal zero code on $m$ letters through a positive order gives the same order at every $n\ge4m^2$.
 
 ## A local test for a simultaneous problem
 
@@ -82,4 +82,4 @@ $\tfrac12+(2p-1)(M-L)$, identifying bits with numbers. The difference $M-L$ indi
 
 Lean [checks all twelve cases in the kernel](../Rati/Condensation/SquareSix.lean). The [checker](../Rati/Condensation/QuadraticDraw.lean) tallies word weights as integer pairs in the basis $1,z$ for odds $z=p/(1-p)$ satisfying $z^2=2z+1$. The $7\times 7$ plane supplies exactly six other positions on each line.
 
-These bounds leave open the shortest successful rule, the best inspection order at a given length and whether this irrational bias supports a positive fraction. Unbounded order alone does not give a positive fraction by the nesting argument.
+The [short-seed construction](CONDENSATION_RATE.md) proves a positive fraction for this same bias. [A converse](../Rati/Condensation/TagVolume.lean) rules out pairs below six positions. For any sequence of achievable orders with $r/n\to x$ and $n\to\infty$, [`square_limit_bound`](../Rati/Condensation/SquareLimit.lean) gives $x<0.220055728876719106$. The best fraction and the shortest successful rule remain open here.

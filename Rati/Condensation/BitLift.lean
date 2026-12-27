@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Rati.Condensation.BitWindow
+public import Rati.Condensation.BitInterior
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.Ring
@@ -34,63 +34,68 @@ theorem fill_eval [DecidableEq D] (u : D) (H : D → ℤ[X])
     aeval p (fill u H d) = aeval p (H d) := by
   by_cases h : d = u <;> simp [fill,h,s]
 
-private theorem small_base (D : Type) [Fintype D] :
-    ∃ m : ℕ, ∀ A : D → ℤ[X], (∀ d, A d = 0 ∨ A d = cross ^ m) →
-      ∀ t ∈ Icc (0 : ℝ) 1, aeval t (∑ i, A i) < 1 := by
-  obtain ⟨m,b⟩ := damp (A := C (Fintype.card D : ℤ)) (B := cross) (fun t v _ => by
-    rw [abs_of_nonneg (cross_le v).1]
-    exact (cross_le v).2.trans_lt (by norm_num))
-  refine ⟨m, fun A a t l => ?_⟩
-  have h := (abs_lt.mp (b t l)).2
-  rw [map_mul,aeval_C] at h
-  have s : ∑ _ : D, aeval t (cross ^ m) =
-      algebraMap ℤ ℝ (Fintype.card D : ℤ) * aeval t (cross ^ m) := by simp
-  rw [map_sum]
-  refine lt_of_le_of_lt (Finset.sum_le_sum fun i _ => ?_) (s.trans_lt h)
-  rcases a i with u|u
-  · rw [u,map_zero,map_pow]
-    exact pow_nonneg (cross_le l).1 _
-  rw [u]
-
 /-- Simultaneous interpolation with integer coefficients. At the roots,
 each nonzero label is positive. Elsewhere a fallback distribution takes
 over, preserving the total and making all word counts nonnegative. -/
-theorem lift_partition (l : IsUnit (eval 0 Q)) (r : IsUnit (eval 1 Q))
+theorem lift_full (l : IsUnit (eval 0 Q)) (r : IsUnit (eval 1 Q))
     {H : D → ℤ[X]} (s : ∑ i, H i = 1)
     (a : ∀ d, H d ≠ 0 → ∀ t ∈ Icc (0 : ℝ) 1, aeval t Q = 0 → 0 < aeval t (H d)) :
-    ∃ P : D → ℤ[X], (∑ d, P d = 1) ∧ (∀ d, Admissible (P d)) ∧
+    ∃ P : D → ℤ[X], (∑ d, P d = 1) ∧ (∀ d, FullLayers (P d)) ∧
       ∀ d, Q ^ 2 ∣ P d - H d := by
   classical
   obtain ⟨W,w⟩ := window l r
   obtain ⟨u,h⟩ : ∃ u, H u ≠ 0 := by
     by_contra! e
     simp [e] at s
-  obtain ⟨m,b⟩ := small_base D
-  let A (d : D) := if H d = 0 then (0 : ℤ[X]) else cross ^ m
-  have v (d) : A d = 0 ∨ A d = cross ^ m := by unfold A; split <;> simp
+  obtain ⟨U,t,b⟩ := small_cross (Fintype.card D)
+  let A (d : D) := if H d = 0 then (0 : ℤ[X]) else cross * U
+  have v (d) : A d = 0 ∨ A d = cross * U := by unfold A; split <;> simp
+  have small (x : ℝ) (l : x ∈ Icc (0 : ℝ) 1) :
+      aeval x (∑ d, A d) < 1 := by
+    rw [map_sum]
+    have s : ∑ _ : D, aeval x (cross * U) =
+        (Fintype.card D : ℝ) * aeval x (cross * U) := by simp
+    refine lt_of_le_of_lt (Finset.sum_le_sum fun i _ => ?_) (s.trans_lt (b x l))
+    rcases v i with h|h
+    · rw [h,map_zero,map_mul]
+      exact mul_nonneg (cross_le l).1 (t x l).le
+    rw [h]
   let B := fill u A
   let P (k : ℕ) (d : D) := B d + (cross * W)^k * (H d - B d)
-  have good : ∀ᶠ k : ℕ in atTop, ∀ d, Admissible (P k d) := by
+  have good : ∀ᶠ k : ℕ in atTop, ∀ d, FullLayers (P k d) := by
     refine eventually_all.mpr fun d => ?_
     by_cases e : d = u
     · subst d
-      have c (t : ℝ) (y : t ∈ Icc (0 : ℝ) 1) : 0 < aeval t (B u) := by
-        simp only [B,fill,ite_true,map_add,map_sub,map_one,A,h,ite_false,map_pow]
-        exact add_pos_of_nonneg_of_pos (pow_nonneg (cross_le y).1 _)
-          (sub_pos.mpr (b A v t y))
-      simpa only [pow_zero,one_mul,P] using w.mix 0 c (a u h)
+      have c (x : ℝ) (y : x ∈ Icc (0 : ℝ) 1) : 0 < aeval x (B u) := by
+        simp only [B,fill,ite_true,map_add,map_sub,map_one,A,h,ite_false]
+        exact add_pos_of_nonneg_of_pos (by rw [map_mul]; exact mul_nonneg (cross_le y).1 (t _ y).le)
+          (sub_pos.mpr (small x y))
+      refine (w.correct (H := H u - B u) c ?_).mono fun k h => full_of_positive h
+      simpa using a u h
     by_cases f : H d = 0
-    · have c : Admissible 0 := ⟨0,fun n _ k => by simp [layer]⟩
+    · have c := FullLayers.zero
       exact Eventually.of_forall fun k => by simpa [P,B,fill,e,A,f] using c
-    have g : B d = cross ^ m := by simp [B,fill,e,A,f]
-    have c (t : ℝ) (_ : t ∈ Icc (0 : ℝ) 1) : 0 < aeval t (1 : ℤ[X]) := by simp
-    simpa only [P,g,mul_one] using w.mix m c (a d f)
+    have g : B d = cross * U := by simp [B,fill,e,A,f]
+    refine (w.mix_factor 1 t (a d f)).mono fun k h => ?_
+    obtain ⟨L,b,e⟩ := h
+    simp only [pow_one] at e
+    dsimp only [P]
+    rw [g, e]
+    exact full_cross b
   obtain ⟨k,c⟩ := good.exists
   refine ⟨P k,?_,c,fun d => ?_⟩
   · simp only [P, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
       B, sum_fill,s,sub_self,mul_zero,add_zero]
   rw [show P k d - H d = ((cross * W)^k - 1) * (H d - B d) by unfold P; ring]
   exact dvd_mul_of_dvd_left (w.flat.trans (sub_one_dvd_pow_sub_one _ _)) _
+
+theorem lift_partition (l : IsUnit (eval 0 Q)) (r : IsUnit (eval 1 Q))
+    {H : D → ℤ[X]} (s : ∑ i, H i = 1)
+    (a : ∀ d, H d ≠ 0 → ∀ t ∈ Icc (0 : ℝ) 1, aeval t Q = 0 → 0 < aeval t (H d)) :
+    ∃ P : D → ℤ[X], (∑ d, P d = 1) ∧ (∀ d, Admissible (P d)) ∧
+      ∀ d, Q ^ 2 ∣ P d - H d := by
+  obtain ⟨P,o,g,c⟩ := lift_full l r s a
+  exact ⟨P,o,fun d => (g d).admissible,c⟩
 
 /-- The integer polynomial value ring of a real bias. -/
 def Value (p y : ℝ) := ∃ H : ℤ[X], aeval p H = y

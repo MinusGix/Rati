@@ -4,7 +4,7 @@ Both readers know an iid bit word of bias $0<p<1$. A deterministic rule adds a s
 
 [One successful pair](CONDENSATION_COPY.md) gives every fixed inspection order at all sufficiently large lengths. The same test decides whether one can append this label at literally zero cost in the [two-reader problem](CONDENSATION_ZERO.md), including with independent finite private masks.
 
-For **other label laws**, see the [row criteria](CONDENSATION_ROWS.md). They give the complete answer for arbitrary finite labels at all biases with a rational power, and for rational labels at every bias. An extra bit of a different bias can stop at exactly two inspections.
+For **other label laws**, see the [row criteria](CONDENSATION_ROWS.md). The [general order test](CONDENSATION_ORDERS.md) classifies all finite labels at every bias for unbounded orders. An extra bit of a different bias can stop at any prescribed positive order on the same cube-root source.
 
 ## The test
 
@@ -21,7 +21,7 @@ All three are necessary and sufficient. Bézout over the rationals would lose th
 * `bit_irreducible_iff` uses a given irreducible polynomial. If a test fails, `failed_bit_iff` gives the exact cutoff of one for every $n\ge 2$.
 * `bit_orders_iff` allows **any** passing polynomial with root $p$ as a positive certificate. Even a reducible polynomial works.
 
-The tests decide existence. The Lean proofs construct rules by existence arguments. The [six-input example](CONDENSATION_COPY.md) has a much smaller explicit rule than the general construction guarantees. The shortest possible lengths and the positive-fraction question for irrational biases remain open here.
+The tests decide existence. The Lean proofs construct rules by existence arguments. The [six-input example](CONDENSATION_COPY.md) has a much smaller explicit rule than the general construction guarantees. If a positive power of $p$ is rational, the [same copy test decides a positive fraction](CONDENSATION_RATE.md). This covers $1/\sqrt2$ and all the iterated square roots of a half. The shortest possible lengths remain open here.
 
 ## A family with a closed form
 

@@ -480,19 +480,76 @@ example {σ : Law Bool} {D : Type} [Fintype D] {K : Rati.Learning.Channel Bool D
       directPrice σ (fun _ => id) K = 0 ∧ RowPowers 2 K :=
   odd_half_orders_iff σ.push_id (fun _ _ _ a => a) (both_info σ) (by decide) h
 
-/-- The sixth root retains every probability in the square-root ring. -/
+/-- The sixth root retains the square-root ring at a positive inspection fraction. -/
 example {σ : Law Bool} {D : Type} [Fintype D] {K : Rati.Learning.Channel Bool D ℝ}
     (h : σ.p true ^ 6 = 1 / 2) :
-    FreeOrders (ExactCode σ (fun _ => id) K) ↔
+    FreeFraction (ExactCode σ (fun _ => id) K) ↔
       directPrice σ (fun _ => id) K = 0 ∧
         ∀ e y, Law.BitPoly.Value (σ.p true ^ 3) (K e y) :=
-  half_rows_iff (a := 1) σ.push_id (fun _ _ _ a => a) (both_info σ) (by decide) h
+  half_fraction_iff (a := 1) σ.push_id (fun _ _ _ a => a) (both_info σ) (by decide) h
 
 /-- A different tag can stop at exactly two positions. -/
 example : ∃ σ τ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧ τ.p true = 3 * σ.p true - 2 ∧
     ∀ᶠ n : ℕ in atTop, ∀ r : ℕ,
       ExactCode σ (fun _ => id) (withTag σ id τ) n r 0 ↔ r ≤ 2 :=
   cube_two_exists
+
+/-- One source and one binary tag for every prescribed positive cutoff. -/
+example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧ ∀ r : ℕ,
+    ∃ τ : Law Bool, τ.p true = Int.fract (Law.BitPoly.stepSize 3 r * σ.p true) ∧
+      ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,
+        ExactCode σ (fun _ => id) (withTag σ id τ) n k 0 ↔ k ≤ r + 1 :=
+  cube_hierarchy
+
+open Polynomial Law.BitPoly in
+/-- A separate integer derivative test for each row probability. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Channel Bool D ℝ}
+    {Q : ℤ[X]} (i : Irreducible Q) (z : aeval (σ.p true) Q = 0)
+    (l : IsUnit (eval 0 Q)) (b : IsUnit (eval 1 Q)) (r : ℕ) :
+    (∃ n : ℕ, 0 < n ∧ ExactCode σ (fun _ => id) K n (r + 1) 0) ↔
+      directPrice σ (fun _ => id) K = 0 ∧ ∀ e d, OrderValue Q (σ.p true) r (K e d) :=
+  bit_order_iff σ.push_id (fun _ _ _ a => a) (both_info σ) i z l b
+
+open Polynomial Law.BitPoly in
+/-- Every repeatable channel samples its entries in one intermediate field. -/
+example {σ : Law Bool} {D : Type} [Fintype D] {K : Channel Bool D ℝ}
+    {Q : ℤ[X]} (i : Irreducible Q) (z : aeval (σ.p true) Q = 0)
+    (l : IsUnit (eval 0 Q)) (b : IsUnit (eval 1 Q)) :
+    FreeOrders (ExactCode σ (fun _ => id) K) ↔
+      (∃ m, ExactCode σ (fun _ => id) K (m + 1) 1 0) ∧
+        ∀ e d, K e d ∈ repeatField (σ.p true) :=
+  bit_repeat_field_iff σ.push_id (fun _ _ _ a => a) (both_info σ) i z l b
+
+/-- Free copying at a positive fraction for the square root of half. -/
+example {σ : Law Bool} (p : σ.p true ^ 2 = 1 / 2) :
+    FreeFraction (ExactCode σ (fun _ => id) (withTag σ id σ)) :=
+  square_fraction p
+
+/-- Even one input word can limit how many outputs can be inspected. -/
+example {σ : Law Bool} {n r t : ℕ} (p : σ.p true ^ 2 = 1 / 2)
+    (v : ExactCode σ (fun _ => id) (withTag σ id σ) n r 0) (h : 2 * t ≤ r) :
+    (∑ k ∈ Finset.range (t+1), n.choose k) ^ 2 ≤ 2 ^ n :=
+  square_volume p v h
+
+/-- Every channel is covered when the common bias has a rational power. -/
+example {σ : Law Bool} {d : ℕ} {q : ℚ} (l : 0 < d) (h : σ.p true ^ d = q)
+    {D : Type} [Fintype D] (K : Channel Bool D ℝ) :
+    FreeFraction (ExactCode σ (fun _ => id) K) ↔ FreeOrders (ExactCode σ (fun _ => id) K) :=
+  rational_power_fraction_iff σ.push_id (fun _ _ _ a => a) (both_info σ) l h
+
+open Law.Marginal in
+/-- The stronger conclusion for tags allows separate inspections of both words. -/
+example {σ κ : Law Bool} (p : σ.p true ^ 6 = 1 / 2) :
+    ShortSeeds σ κ ↔ ∀ d, Law.BitPoly.Value (σ.p true ^ 3) (κ.p d) :=
+  half_short_iff (a := 1) (b := 3) (by decide) p
+
+open Law.Marginal in
+/-- The lower bound needs only the output law on small tuples. -/
+example {D : Type} [Fintype D] [Nontrivial D] (κ : Law D) (σ : Law Bool) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {n r m : ℕ}, 2 ≤ r → r ≤ n →
+      ∀ {f : (Fin m → Bool) → Fin n → D}, Tuples (σ.iid m) f κ id r →
+        c * inspectionSize n r ≤ m :=
+  seed_lower κ σ
 
 end CondensationExamples.Words
 

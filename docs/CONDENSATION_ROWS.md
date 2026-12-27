@@ -1,16 +1,17 @@
 # How many positions can each channel supply for free?
 
-A shared bit need not be able to copy itself. It may still supply other labels, even at a positive fraction of the positions. Here are three examples on **the same source**. Let the common bit have bias $p=\sqrt[3]{1/2}$. Show that bit at every inspected position, together with an extra bit of a prescribed bias.
+A shared bit need not be able to copy itself. It may still supply other labels, even at a positive fraction of the positions. Here is an entire family of examples on **the same source**. Let the common bit have bias $p=\sqrt[3]{1/2}$. Show that bit at every inspected position, together with an extra bit of a prescribed bias.
 
 | Extra bias | Largest free inspection order |
 |---|---|
 | $p$ | Exactly one for every $n\ge2$. |
 | $3p-2$ | Exactly two at every sufficiently large $n$. No positive length allows three. |
+| $\{3^{k-1}(k-1)!\,p\}$ | Exactly $k$ for every positive integer $k$, once the word is long enough. |
 | $1/2$ | At least a fixed positive fraction of $n$ for all sufficiently large $n$. |
 
-These are [exact tests](../Rati/Condensation/CubePair.lean) of **one** deterministic map per length and order on **every** tuple up to the requested order. The [independent tag](../Rati/Condensation/SharedTags.lean) includes the original bit. The whole message must also be simulable about the inspected states. See [the Lean examples](../examples/Condensation.lean) in `CondensationExamples.Words`.
+Braces denote fractional part. The first two rows are the first cases of [the cutoff formula](CONDENSATION_ORDERS.md). These are [exact tests](../Rati/Condensation/CubePair.lean) of **one** deterministic map per length and order on **every** tuple up to the requested order. The [independent tag](../Rati/Condensation/SharedTags.lean) includes the original bit. The whole message must also be simulable about the inspected states. See [the Lean examples](../examples/Condensation.lean) in `CondensationExamples.Words`.
 
-There is a reason [one pair of genuine copies](CONDENSATION_COPY.md) suffices for every fixed order. Such copies can feed back into the very same rule. The middle example has a different output bias and shows why one cannot drop that condition.
+There is a reason [one pair of genuine copies](CONDENSATION_COPY.md) suffices for every fixed order. Such copies can feed back into the very same rule. The second example has a different output bias and shows why one cannot drop that condition.
 
 ## A common reduction for all finite channels
 
@@ -44,6 +45,8 @@ Thus **any** repeatable channel beyond a free full letter requires both unit end
 
 ### One or two positions
 
+For the [general test](CONDENSATION_ORDERS.md#two-tests-for-a-general-channel), use higher derivatives at any fixed order or a single condition on conjugates for all orders at once.
+
 Assume both endpoints are units. Apply the following tests independently to every row entry, in addition to the direct price test. Zero entries are allowed.
 
 * **One position.** Each nonzero entry must be $H(p)$ for some $H\in\mathbb Z[X]$ with $H(t)>0$ at every root $0<t<1$ of $Q$.
@@ -62,7 +65,7 @@ $$
 L=1-Q^2(1-T)^m=T W,\qquad W>0 \text{ on }[0,1].
 $$
 
-The [window construction](../Rati/Condensation/BitWindow.lean) gives $0\le L\le 1$, with equality to one exactly at roots. Use $B_d=T^s$ for the smaller nonzero branches, with $s$ large, and put the remainder on the distinguished label. Leave any zero labels at zero. For large $k$ use
+The [window construction](../Rati/Condensation/BitWindow.lean) gives $0\le L\le 1$, with equality to one exactly at roots. Use $B_d=T(1-T)^s$ for the smaller nonzero branches, with $s$ large, and put the remainder on the distinguished label. Leave any zero labels at zero. For large $k$ use
 
 $$
 P_d=B_d+L^k(H_d-B_d).
@@ -88,7 +91,7 @@ The rationality requirement here is on the **requested probabilities**. The [fin
 
 ## All labels when a power of the bias is rational
 
-The clearest case is $p^d=1/2$. Write $d=b\,2^a$ with $b$ odd. By [`half_rows_iff`](../Rati/Condensation/RadicalRows.lean), the exact criterion for arbitrarily high free orders is
+The clearest case is $p^d=1/2$. Write $d=b\,2^a$ with $b$ odd. By [`half_rows_iff`](../Rati/Condensation/RadicalRows.lean) and [`half_fraction_iff`](../Rati/Condensation/RadicalRate.lean), the exact criterion for a positive fraction is the same as for arbitrarily high free orders,
 
 $$
 \boxed{\quad \text{direct price}=0,\qquad K(e,y)\in\mathbb Z[p^b]\text{ for every entry}.\quad}
@@ -100,7 +103,7 @@ $$
 
 For the construction, take the AND of $b$ inputs. It has bias $p^b$ and can copy itself because its degree is a power of two. Its polynomial has a unique positive root. Sample all rows using the [positive value criterion](../Rati/Condensation/BitValues.lean), then [repeat them through this intermediate law](../Rati/Condensation/RowSampling.lean).
 
-For **any** $p^d=q\in\mathbb Q$, with $d>0$, [`rational_power_rows_iff`](../Rati/Condensation/RationalPowerRows.lean) first allows the full-letter case. Otherwise it requires direct price zero and integers $a\ge0$, odd $b>0$ and $s>0$ such that $d=b\,2^a s$, $q=2^{-s}$ and the entries lie in $\mathbb Z[p^b]$. This covers representations with redundant exponents.
+For **any** $p^d=q\in\mathbb Q$, with $d>0$, [`rational_power_rows_iff`](../Rati/Condensation/RationalPowerRows.lean) first allows the full-letter case. Otherwise it requires direct price zero and integers $a\ge0$, odd $b>0$ and $s>0$ such that $d=b\,2^a s$, $q=2^{-s}$ and the entries lie in $\mathbb Z[p^b]$. This covers representations with redundant exponents. [`rational_power_fraction_iff`](../Rati/Condensation/RadicalRate.lean) promotes every such success to a fixed positive inspection fraction, even for irrational labels.
 
 ### Why the odd part appears
 
@@ -123,8 +126,8 @@ $$
 
 If $b\nmid r$, arbitrarily large $k$ force $A=0$. [`reduce_odd`](../Rati/Condensation/BitReduction.lean) puts the remaining terms back together.
 
-For the middle example in the opening table, $c_1=3$ and $b=3$. Order three would require $9\mid3$. Order two is possible since $4X-2-2X^4$ has value $3p-2$ and zero derivative at the cube root. The interpolation argument repairs this representative before using it as a probability. See [`cube_two_exists`](../Rati/Condensation/CubePair.lean).
+For the second example in the opening table, $c_1=3$ and $b=3$. Order three would require $9\mid3$. Order two is possible since $4X-2-2X^4$ has value $3p-2$ and zero derivative at the cube root. The interpolation argument repairs this representative before using it as a probability. See [`cube_two_exists`](../Rati/Condensation/CubePair.lean).
 
 ## Verified boundary
 
-The results above are existence and impossibility theorems in Lean. The row tests are conditional on the stated common-part hypotheses. The length extension is unconditional. These proofs do not optimize the first successful length. A positive inspection fraction for copying $1/\sqrt2$ remains undecided here. The endpoint and residue bounds apply at individual finite orders. The bounds alone have no general sufficiency claim.
+The results above are existence and impossibility theorems in Lean. The row tests are conditional on the stated common-part hypotheses. The length extension is unconditional. These proofs do not optimize the first successful length. The [short-seed theorem](CONDENSATION_RATE.md) gives a positive inspection fraction for copying $1/\sqrt2$ and bounds every limiting fraction from above. The endpoint and residue bounds apply at individual finite orders. They are necessary conditions. With unit endpoints the [higher derivative test](CONDENSATION_ORDERS.md) gives a necessary and sufficient condition.
