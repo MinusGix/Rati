@@ -35,23 +35,25 @@ theorem mark_probability (μ : Law Bool) (i : Binary.Report) (x : Bool) :
   rw [experiment_apply,two_faces μ _ i.2]
   simp [Binary.event,Prod.ext_iff]
 
+theorem same_miss (μ : Law Bool) (i : Binary.Report) (a : m ≠ .full) (b : k ≠ .full) :
+    ∀ j, j ≠ true → experiment μ (reply i m j) = experiment μ (reply i k j) := by
+  intro j ne
+  congr 1
+  funext u
+  simp [reply,ne,a,b]
+
 theorem change_reply (a : m ≠ .full) (b : k ≠ .full) :
     (Dialogue.signal μ μ (record i m)).deficiency (Dialogue.signal μ μ (record i k)) =
       μ.p i.2 * (experiment μ (probe i m)).deficiency (experiment μ (probe i k)) := by
-  have e : ∀ j, j ≠ true → experiment μ (reply i m j) = experiment μ (reply i k j) := by
-    intro j ne
-    congr 1
-    funext u
-    simp [reply,ne,a,b]
   have f : ∀ y, experiment μ (Binary.event i) y true ≤ experiment μ (Binary.event i) i.1 true :=
     fun y => by
       rw [mark_probability,mark_probability,ite_eq_left rfl]
       split <;> first | exact le_rfl | exact (μ.pos _).le
   rw [record,record,Dialogue.signal_talk,Dialogue.signal_talk,
-    Channel.tagged_deficiency _ _ _ true i.1 e f,mark_probability,ite_eq_left rfl]
+    Channel.tagged_deficiency _ _ _ true i.1 (same_miss μ i a b) f,mark_probability,ite_eq_left rfl]
   rfl
 
-private theorem at_bit (q : ℝ) (i : Binary.Report) (m : Mode) (x : Bool) :
+theorem at_bit (q : ℝ) (i : Binary.Report) (m : Mode) (x : Bool) :
     silence q i m x = silencePair q m (x ^^ i.1) := by
   cases m <;> simp [silencePair,silence]
 

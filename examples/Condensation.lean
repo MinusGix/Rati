@@ -1297,6 +1297,32 @@ example :
   rw [r,Robust,ite_eq_right t,ite_eq_left u] at c
   exact c.trans ⟨fun h => h.2,by rintro rfl; exact ⟨⟨by decide,allowed_iff.mpr ⟨b,u⟩⟩,rfl⟩⟩
 
+/-- At 15%, the two informative marks tie with an unknown prior.
+For the noisy pair itself, marking a disagreement wins strictly. -/
+example :
+    let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+    let μ := privateCoin n
+    let q := rate n
+    let i := (true,true)
+    (∀ m, Protects n μ i m (regret n) ↔ m = .rare ∨ m = .both) ∧
+      ∀ m, Prior.Protects n μ i (square n).p m (n.p * q^2 * (1-q) / 2) ↔ m = .rare := by
+  let n : Noise := ⟨0.15,by norm_num,by norm_num⟩
+  have a : (privateCoin n).p (true,true).2 = rate n := rfl
+  have u : Disclosure.heavy.limit.p < n.p :=
+    Disclosure.heavy.bracket.2.trans (by norm_num [Disclosure.hi,n])
+  have t := order_limits.2.2.1.trans u
+  have b := (order_limits.1.trans (order_limits.2.1.trans t)).le
+  have r : Repeats n .rare := ⟨by decide,allowed_iff.mpr b⟩
+  have s : Repeats n .both := ⟨by decide,allowed_iff.mpr b⟩
+  constructor
+  · intro m
+    rw [protects_regret (i := (true,true)) a,Robust,ite_eq_right t.not_ge,ite_eq_right u.not_ge]
+    exact ⟨And.right,fun e => ⟨by rcases e with rfl|rfl <;> assumption,e⟩⟩
+  intro m
+  have h := (Prior.noisy (i := (true,true)) a b).2 m
+  rw [ite_eq_right t.not_ge,ite_eq_right u.not_ge,ite_eq_right t.not_ge,ite_eq_right u.not_ge] at h
+  exact h.trans ⟨And.right,by rintro rfl; exact ⟨r,rfl⟩⟩
+
 end SharedCoin
 
 /-- Either relax the common bias or let a joint encoder see both

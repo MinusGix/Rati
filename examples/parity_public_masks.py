@@ -3,8 +3,10 @@
 Run python3 -B examples/parity_public_masks.py. These finite enumerations
 check the formulas and all minimizing partitions at sample laws. Lean
 proves the price over arbitrary laws and arbitrary finite turn counts.
+Add --lp to compare the optimal transcript channels using SciPy.
 """
 
+from argparse import ArgumentParser
 from functools import cache
 from itertools import product
 from math import fsum, log
@@ -20,6 +22,8 @@ SPLIT = 0.12172185474789257
 BIT = 0.13502174599230493
 HEAVY = 0.14460459619715142
 EPS = 2e-13
+HIGHS = dict(method="highs", options={"primal_feasibility_tolerance": 1e-10,
+                                     "dual_feasibility_tolerance": 1e-10})
 
 
 def canonical(labels):
@@ -131,42 +135,186 @@ def predicted(p, q):
     e = (1-(1-p)*q*(2-q))/2
     delta = p*q/2
     if p <= COPIES:
-        yield (lambda i, j: (i == 3, i != 3 and j//2)), [(p-delta, delta)]
+        yield "full", (lambda i, j: (i == 3, i != 3 and j//2)), [(p-delta, delta)]
     if p < COPIES:
         return
     rare, heavy = delta*q, delta*(1-q)
-    for last, hit, conflicts in [
-        (0.5, (0, 0, 0, 0), ()),
-        (0.5, (0, 0, 0, 1), ()),
-        (0.5, (0, 1, 0, 0), (rare,)),
-        (HEAVY, (1, 0, 0, 0), (heavy,)),
-        (BIT, (1, 1, 0, 0), (delta,)),
-        (SPLIT, (1, 2, 0, 0), (rare, heavy)),
+    for mode, last, hit, conflicts in [
+        ("stop", 0.5, (0, 0, 0, 0), ()),
+        ("both", 0.5, (0, 0, 0, 1), ()),
+        ("rare", 0.5, (0, 1, 0, 0), (rare,)),
+        ("heavy", HEAVY, (1, 0, 0, 0), (heavy,)),
+        ("bit", BIT, (1, 1, 0, 0), (delta,)),
+        ("split", SPLIT, (1, 2, 0, 0), (rare, heavy)),
     ]:
         if p <= last:
             choices = [0.0]
             for mass in conflicts:
                 choices += [x+mass for x in choices]
-            yield (lambda i, j, h=hit: (i == 3, h[j] if i == 3 else j == 3)), [
+            yield mode, (lambda i, j, h=hit: (i == 3, h[j] if i == 3 else j == 3)), [
                 (e+x, e-x) for x in choices
             ]
 
 
-def copies(p):
+def signal(partition, q):
+    """Conditional transcript probabilities, in bit order 00, 01, 10, 11."""
+    import numpy as np
+
+    out = np.zeros((4, 1+max(partition)))
+    for i, j in product(range(4), repeat=2):
+        out[2*(i//2) + j//2, partition[4*i+j]] += (1-q, q)[i%2]*(1-q, q)[j%2]
+    return out
+
+
+def simulate(k, target, prior=None):
+    """Minimize the largest (or prior-averaged) row TV of a garbling.
+
+    One stochastic row per source output. Use positive parts of the
+    residuals, whose sum is TV because both rows have mass one.
+    """
+    import numpy as np
+    from scipy.optimize import linprog
+
+    n, r = k.shape
+    s = target.shape[1]
+    rows = np.kron(np.eye(r), np.ones((1, s)))
+    eq = np.pad(rows, ((0, 0), (0, n*s)))
+    le = np.hstack((-np.kron(k, np.eye(s)), -np.eye(n*s)))
+    rhs = -target.ravel()
+    if prior is None:
+        eq = np.pad(eq, ((0, 0), (0, 1)))
+        cap = np.hstack((np.zeros((n, r*s)), np.kron(np.eye(n), np.ones((1, s))),
+                         -np.ones((n, 1))))
+        le = np.vstack((np.pad(le, ((0, 0), (0, 1))), cap))
+        rhs = np.r_[rhs, np.zeros(n)]
+        cost = np.r_[np.zeros((r+n)*s), 1.0]
+    else:
+        cost = np.r_[np.zeros(r*s), np.repeat(prior, s)]
+    sol = linprog(cost, le, rhs, eq, np.ones(r), **HIGHS)
+    if not sol.success:
+        raise ArithmeticError(sol.message)
+    return sol.fun
+
+
+def decision_gap(k, target, prior):
+    """Optimize the reward table directly. Use target labels as actions.
+    Payoffs include the prior mass. One epigraph bound per source output
+    enforces the best possible action after observing that output.
+    """
+    import numpy as np
+    from scipy.optimize import linprog
+
+    n, r = k.shape
+    s = target.shape[1]
+    le = np.hstack((np.kron(k.T, np.eye(s)), -np.repeat(np.eye(r), s, axis=0)))
+    cost = np.r_[-target.ravel(), np.ones(r)]
+    if prior is None:
+        # Each row of the table is bounded by that state's prior weight.
+        le = np.vstack((np.pad(le, ((0, 0), (0, n))),
+                        np.hstack((np.eye(n*s), np.zeros((n*s, r)), -np.repeat(np.eye(n), s, axis=0)))))
+        cost = np.r_[cost, np.zeros(n)]
+        eq = np.r_[np.zeros(n*s+r), np.ones(n)]
+        sol = linprog(cost, le, np.zeros(len(le)), [eq], [1], **HIGHS)
+    else:
+        bounds = [(0, x) for x in prior for _ in range(s)] + [(0, None)]*r
+        sol = linprog(cost, le, np.zeros(len(le)), bounds=bounds, **HIGHS)
+    if not sol.success:
+        raise ArithmeticError(sol.message)
+    return -sol.fun
+
+
+def dominates(left, right):
+    m, x, i = left
+    k, y, j = right
+    if x != y:
+        return False
+    if i != j:
+        return m in ("both", "bit", "split") and k in ("stop", "both")
+    if k == "full":
+        return m == "full"
+    return k == "stop" or m == k or m in ("bit", "split") or (m == "heavy" and k == "rare")
+
+
+def compare(p, q, plans):
+    """Check the entire Blackwell order, including reversed speakers.
+    Then compare every hit rule with every alternative at fixed opening.
+    """
+    channels = {f: signal(f, q) for f in set(plans.values())}
+    gaps = {(f, g): simulate(k, t) for f, k in channels.items() for g, t in channels.items()}
+    tol = 2e-10
+    for a, b in product(plans, repeat=2):
+        if (gaps[plans[a], plans[b]] <= tol) != dominates(a, b):
+            raise ArithmeticError((p, a, b, gaps[plans[a], plans[b]]))
+    equiv = {f: frozenset(g for g in channels if max(gaps[f, g], gaps[g, f]) <= tol)
+             for f in channels}
+    best = {equiv[f] for f in channels if all(gaps[g, f] > tol or g in equiv[f] for g in channels)}
+    counts = len(set(equiv.values())), len(best)
+    expected = ((4, 4) if p < COPIES else (22, 8) if p == COPIES else (18, 4) if p <= BIT
+                else (14, 6) if p <= HEAVY else (10, 6))
+    if counts != expected:
+        raise ArithmeticError((p, counts, expected))
+
+    replies = {m: f for (m, x, j), f in plans.items() if m != "full" and not x and not j}
+    silence = {"stop": (1, 1), "both": (1-q, 1), "rare": (1, 1-q), "heavy": (1, q),
+               "bit": (0, 0), "split": (0, 0)}
+    for prior in (None, ((1-p)/2, p/2, p/2, (1-p)/2), (0.1, 0.1, 0.79, 0.01),
+                  (0.1, 0.1, 0.4, 0.4), (0.2, 0, 0, 0.8)):
+        loss = {}
+        for m, k in product(replies, repeat=2):
+            f, g = replies[m], replies[k]
+            d = gaps[f, g] if prior is None else simulate(channels[f], channels[g], prior)
+            x, y = silence[m]
+            u, v = silence[k]
+            scale = 0 if x*y == 0 else (1/(x+y) if prior is None
+                                         else min(prior[3]/y, prior[2]/x))
+            expected = q*scale*max(0, x*y-min(y*u, x*v))
+            gap = decision_gap(channels[f], channels[g], prior)
+            if max(abs(d-expected), abs(gap-expected)) > tol:
+                raise ArithmeticError((p, m, k, prior, d, gap, expected))
+            loss[m] = max(loss.get(m, 0), d)
+        if not replies:
+            continue
+        # Near p = 0.45 the last two losses differ by less than 1e-9.
+        best_loss = min(loss.values())
+        winners = {m for m in replies if loss[m] <= best_loss*(1+1e-8)+5e-13}
+        if prior is not None and min(prior[2:]) == 0:
+            want = set(replies)
+        elif p <= BIT:
+            want = {"bit", "split"} & set(replies)
+        elif p <= HEAVY:
+            want = {"heavy"}
+        elif prior is None or prior[2] == prior[3]:
+            want = {"both", "rare"}
+        else:
+            want = {"rare"} if prior[2] < prior[3] else {"both"}
+        if winners != want:
+            raise ArithmeticError((p, prior, winners, want))
+    print(f"  LP verified {len(gaps)} ordered pairs, {counts[0]} classes, {counts[1]} maximal.")
+
+
+def copies(p, lp=False):
     q = min(full(p)[0], pin(p))
     t = side(p, q)
     actual = conversations(p, q, t)
-    expected = set()
-    for send, pairs in predicted(p, q):
+    plans = {}
+    for mode, send, pairs in predicted(p, q):
         check_errors(p, q, q, send, pairs)
         for flip, swap in product((0, 2), (False, True)):
-            expected.add(canonical(send((j if swap else i) ^ flip, (i if swap else j) ^ flip)
-                                   for i in range(4) for j in range(4)))
+            plans[mode, flip, swap] = canonical(
+                send((j if swap else i) ^ flip, (i if swap else j) ^ flip)
+                for i in range(4) for j in range(4))
+    expected = set(plans.values())
+    if lp:
+        compare(p, q, plans)
     if expected != actual:
         raise ArithmeticError((p, expected - actual, actual - expected))
     return q, t, len(actual)
 
+
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--lp", action="store_true", help="check channel simulations with SciPy")
+    args = parser.parse_args()
     check(bisect(0.2, lambda p: full(p)[0] < 2*dual(p)), ONE)
     check(bisect(0.2, lambda p: full(p)[0] < pin(p)), COPIES)
     check(bisect(0.2, lambda p: binary((1-p)*pin(p)) >= binary(p)+p*binary(pin(p))), SPLIT)
@@ -176,7 +324,7 @@ def main():
     if len(tables) != 408:
         raise ArithmeticError("Incomplete rectangular partition search")
     print(f"Checking {len(tables)} rectangular partitions in the one-mask case.")
-    for name, test in (("one mask", lambda p: one_mask(p, tables)), ("copies", copies)):
+    for name, test in (("one mask", lambda p: one_mask(p, tables)), ("copies", lambda p: copies(p, args.lp))):
         print(name, "noise          first mark     price          optimal partitions")
         for p in (0.06, COPIES, 0.10, ONE, SPLIT, 0.125, BIT, 0.14,
                   HEAVY, 0.15, 0.20, 0.35, 0.45):
