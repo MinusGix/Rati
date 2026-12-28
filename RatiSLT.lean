@@ -195,6 +195,17 @@ import RatiSLT.NormalLarge
 import RatiSLT.OddsRange
 import RatiSLT.OddsMeans
 import RatiSLT.ExtremeEffects
+import RatiSLT.SpikeJoint
+import RatiSLT.SpikeSampling
+import RatiSLT.MovingSampling
+import RatiSLT.SimulatedShape
+import RatiSLT.RecordPowers
+import RatiSLT.ProbeReweight
+import RatiSLT.MovingScore
+import RatiSLT.ProbeTracking
+import RatiSLT.DirectRecords
+import RatiSLT.RecordCurves
+import RatiSLT.RareRecords
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

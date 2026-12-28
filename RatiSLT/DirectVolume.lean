@@ -93,4 +93,16 @@ theorem directMoment_prior {z : ℝ} (hz : 0 < z) (r p : ℝ) (hf : 0 < F 0) :
   congr 1
   field_simp
 
+theorem localLoss_measurable : Measurable localLoss := by unfold localLoss; fun_prop
+
+theorem localLoss_nonneg (x : ℝ) : 0 ≤ localLoss x := by unfold localLoss; positivity
+
+theorem localLoss_finite {p : ℝ} (hp : 0 ≤ p) :
+    weightedPrior (directPrior 1) (fun x => localLoss x ^ p) ProductModel.unitInterval ≠ ⊤ := by
+  refine weightedPrior_finite (c := (1 : ℝ) ^ p) measurableSet_Icc (directPrior_finite 1)
+    (fun x hx => Real.rpow_le_rpow (localLoss_nonneg _) ?_ hp)
+  have hh : |x| ≤ 1 := abs_le.mpr hx
+  unfold localLoss
+  nlinarith only [sq_le_sq.mpr (by simpa using hh : |x| ≤ |(1 : ℝ)|)]
+
 end Rati.SLT.DiscountProbe.Atom

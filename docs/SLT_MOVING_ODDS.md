@@ -16,6 +16,8 @@ one. In repeated sampling the two mean costs are asymptotically equal.
 The [example](../RatiSLTExamples/MovingOdds.lean) is `opposite_limits`.
 Since $Y/A$ is positive, the first limit also implies $Y/A\to0$ in
 probability by Markov's inequality.
+The [record distribution](SLT_RECORD_SHARES.md) identifies the rare
+scores responsible for the mean baseline risk.
 
 ## How wide is this range?
 

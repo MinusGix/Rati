@@ -35,6 +35,8 @@ stays bounded and the case of atom mass growing at a positive
 exponential rate in $t$. For the binary discount experiment a
 [uniform Gaussian approximation](SLT_MOVING_ODDS.md) also covers
 bounded and oscillating $U_t$.
+A [joint simulation theorem](SLT_RECORD_SHARES.md#a-general-simulation-theorem)
+also describes the records and posterior draws contributing to a cost.
 
 For likelihood ratios $F_t(w)$ relative to the distinguished model,
 the posterior alternative density with respect to $\mu$ is

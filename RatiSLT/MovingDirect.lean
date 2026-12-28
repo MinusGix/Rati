@@ -47,7 +47,7 @@ theorem DominantAtom.positive (h : DominantAtom D R) : ∀ᶠ n in atTop, 0 < R 
   filter_upwards [h.grows.eventually (eventually_gt_atTop 0)] with n hn
   exact pos_of_mul_pos_right hn (root_pos _).le
 
-private theorem direct_law (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
+theorem direct_law (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     (hd : ∀ n i, |D n i| ≤ 1) (ht : Tendsto (fun n => strength (D n)) atTop atTop) :
     Spike.Regular P ProductModel.unitInterval Atom.localLoss (fun n => time (D n))
       (rowRatio D Y id) :=
@@ -66,21 +66,13 @@ theorem direct_moving (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     Tendsto (fun n => R n * (∫ ω, Atom.directMoment (R n) p
       (likelihood (D n) (fun i => Y n i ω)) ∂P) /
         (2 / atomPrecision D R n) ^ ((p + 1) / 2)) atTop (𝓝 (1 / (p + 1))) := by
-  have hk : Measurable Atom.localLoss := by unfold Atom.localLoss; fun_prop
-  have hn (x : ℝ) (_ : x ∈ ProductModel.unitInterval) : 0 ≤ Atom.localLoss x := by
-    unfold Atom.localLoss
-    positivity
-  have hb (x : ℝ) (hx : x ∈ ProductModel.unitInterval) : Atom.localLoss x ≤ 1 := by
-    have hx' : |x| ≤ 1 := abs_le.mpr hx
-    unfold Atom.localLoss
-    nlinarith only [sq_le_sq.mpr (by simpa using hx' : |x| ≤ |(1 : ℝ)|)]
   have hw := h.window ht
   have ht' := hw.power (direct_law hx hd ht)
     (probe_tests_at hx (hw.grows.eventually (eventually_gt_atTop 1)) id _)
     (Atom.direct_volume zero_lt_one) (by positivity) (by norm_num)
-    measurableSet_Icc (Atom.directPrior_finite 1) hk hn (r := p / 2) (by positivity)
-    (weightedPrior_finite (c := (1 : ℝ) ^ (p / 2)) measurableSet_Icc (Atom.directPrior_finite 1)
-      (fun w hw => Real.rpow_le_rpow (hn w hw) (hb w hw) (by positivity)))
+    measurableSet_Icc (Atom.directPrior_finite 1) Atom.localLoss_measurable
+    (fun x _ => Atom.localLoss_nonneg x) (r := p / 2) (by positivity)
+    (Atom.localLoss_finite (by positivity))
   have hh := ht'.div_const ((2 : ℝ) ^ (1 / 2 : ℝ))
   rw [div_one, mul_div_cancel_left₀ _ (by positivity),
     show (1 / 2 : ℝ) / (1 / 2 + p / 2) = 1 / (p + 1) by field_simp; ring] at hh
