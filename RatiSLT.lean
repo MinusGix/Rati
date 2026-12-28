@@ -3,6 +3,7 @@ import RatiSLT.Batching
 import RatiSLT.Blackwell
 import RatiSLT.Decision
 import RatiSLT.PosteriorRisk
+import RatiSLT.PosteriorTransfer
 import RatiSLT.Uniform
 import RatiSLT.LossWeight
 import RatiSLT.MeanLoss
@@ -24,6 +25,7 @@ import RatiSLT.QuadraticPosterior
 import RatiSLT.InterventionScale
 import RatiSLT.InterventionPosterior
 import RatiSLT.ProjectionTails
+import RatiSLT.ContrastRisk
 import RatiSLT.ShiftedSlices
 import RatiSLT.WeightedSlices
 import RatiSLT.InterventionMeanScale

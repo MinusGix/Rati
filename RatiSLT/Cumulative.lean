@@ -50,17 +50,19 @@ theorem IsProbeSample.ae_score_limit (hx : IsProbeSample P (fun i => d (i + 1)) 
   simp_rw [cumulativeScore_eq]
   exact ae_tendsto_sum_of_summable_variance hm hi h₂ (hx.term_mean) hv
 
-/-- The score is negligible compared with accumulated information on
-almost every history if strength tends to infinity. -/
-theorem IsProbeSample.ae_score_div_strength (hx : IsProbeSample P (fun i => d (i + 1)) u X)
-    (hB : Tendsto (fun n => strength (cumulative d n)) atTop atTop) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => cumulativeScore d u X n ω / strength (cumulative d n))
-      atTop (𝓝 0) := by
-  let f (i : ℕ) := scoreTerm (d (i + 1)) u
+/-- The weight sequence may differ from the actual probe schedule.
+Only the observations, not their weights, use the true predictors. -/
+theorem IsProbeSample.ae_projection_div_strength {w v : ℕ → ℝ}
+    (hx : IsProbeSample P v u X)
+    (hB : Tendsto (fun n => strength (cumulative w n)) atTop atTop) :
+    ∀ᵐ ω ∂P, Tendsto (fun n =>
+      (∑ i ∈ range n, w (i + 1) * (sign (X i ω) - Real.tanh (v i * u))) /
+        strength (cumulative w n)) atTop (𝓝 0) := by
+  let f (i : ℕ) := fun a => w (i + 1) * (sign a - Real.tanh (v i * u))
   let Y (i : ℕ) (ω : Ω) := f i (X i ω)
-  let b (n : ℕ) := 1 + strength (cumulative d n)
+  let b (n : ℕ) := 1 + strength (cumulative w n)
   have hp (n : ℕ) : 0 < b n := add_pos_of_pos_of_nonneg zero_lt_one (strength_nonneg _)
-  have hstep (i : ℕ) : b (i + 1) - b i = d (i + 1) ^ 2 := by
+  have hstep (i : ℕ) : b (i + 1) - b i = w (i + 1) ^ 2 := by
     simp only [b, strength_cumulative, sum_range_succ]
     ring
   have hm : Monotone b := monotone_nat_of_le_succ fun i =>
@@ -73,17 +75,26 @@ theorem IsProbeSample.ae_score_div_strength (hx : IsProbeSample P (fun i => d (i
     (show MemLp (f i) 2 _ from MemLp.of_discrete).comp_measurePreserving (hx.law i)
   have hv (i : ℕ) : variance (Y i) P ≤ b (i + 1) - b i := by
     rw [hstep]
-    exact (hx.term_variance i).le.trans
+    exact (hx.weighted_variance i (w (i + 1))).le.trans
       (mul_le_of_le_one_right (sq_nonneg _) (sub_le_self _ (sq_nonneg _)))
-  filter_upwards [ae_normalized_sum_tendsto_zero hp hm ht hX hi h₂ (hx.term_mean) hv] with ω hω
+  filter_upwards [ae_normalized_sum_tendsto_zero hp hm ht hX hi h₂
+    (fun i => hx.weighted_mean i (w (i + 1))) hv] with ω hω
   have hlim := hω.mul (hB.inv_tendsto_atTop.add_const 1)
   rw [zero_mul] at hlim
   refine hlim.congr' ?_
   filter_upwards [hB.eventually (eventually_gt_atTop 0)] with n hn
-  rw [cumulativeScore_eq]
-  change (∑ i ∈ range n, Y i ω) / (1 + strength (cumulative d n)) *
-    ((strength (cumulative d n))⁻¹ + 1) = (∑ i ∈ range n, Y i ω) / strength (cumulative d n)
+  change (∑ i ∈ range n, Y i ω) / (1 + strength (cumulative w n)) *
+    ((strength (cumulative w n))⁻¹ + 1) = (∑ i ∈ range n, Y i ω) / strength (cumulative w n)
   field_simp
+
+/-- The score is negligible compared with accumulated information on
+almost every history if strength tends to infinity. -/
+theorem IsProbeSample.ae_score_div_strength (hx : IsProbeSample P (fun i => d (i + 1)) u X)
+    (hB : Tendsto (fun n => strength (cumulative d n)) atTop atTop) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => cumulativeScore d u X n ω / strength (cumulative d n))
+      atTop (𝓝 0) := by
+  simp_rw [cumulativeScore_eq]
+  exact hx.ae_projection_div_strength hB
 
 def totalStrength (d : ℕ → ℝ) := ∑' i, d (i + 1) ^ 2
 

@@ -109,26 +109,36 @@ structure IsProbeSample (P : Measure Ω) (d : ι → ℝ) (u : ℝ) (X : ι → 
   indep : iIndepFun X P
 
 omit [Fintype ι] in
-theorem IsProbeSample.term_mean (h : IsProbeSample P d u X) (i : ι) :
-    (∫ ω, scoreTerm (d i) u (X i ω) ∂P) = 0 := by
-  have hm : Measurable (scoreTerm (d i) u) := measurable_of_finite _
+theorem IsProbeSample.weighted_mean (h : IsProbeSample P d u X) (i : ι) (w : ℝ) :
+    (∫ ω, w * (sign (X i ω) - Real.tanh (d i * u)) ∂P) = 0 := by
+  have hm : Measurable (fun a => w * (sign a - Real.tanh (d i * u))) := measurable_of_finite _
   rw [← integral_map (h.law i).measurable.aemeasurable hm.aestronglyMeasurable,
     (h.law i).map_eq, ProbDist.integral_toPMF]
-  unfold scoreTerm
   rw [ProbDist.expect_const_mul, ProbDist.expect_sub, expect_sign, ProbDist.expect_const]
   ring
+
+omit [Fintype ι] in
+theorem IsProbeSample.weighted_variance [IsProbabilityMeasure P]
+    (h : IsProbeSample P d u X) (i : ι) (w : ℝ) :
+    variance (fun ω => w * (sign (X i ω) - Real.tanh (d i * u))) P =
+      w ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
+  rw [(h.law i).variance_fun_comp (f := fun a => w * (sign a - Real.tanh (d i * u)))
+    (measurable_of_finite _).aemeasurable]
+  rw [variance_const_mul, variance_sub_const (measurable_of_finite sign).aestronglyMeasurable,
+    variance_eq_sub MemLp.of_discrete, ProbDist.integral_toPMF, ProbDist.integral_toPMF,
+    expect_sign, show sign ^ 2 = (fun _ => (1 : ℝ)) from funext sign_sq, ProbDist.expect_const]
+
+omit [Fintype ι] in
+theorem IsProbeSample.term_mean (h : IsProbeSample P d u X) (i : ι) :
+    (∫ ω, scoreTerm (d i) u (X i ω) ∂P) = 0 :=
+  h.weighted_mean i (d i)
 
 omit [Fintype ι] in
 theorem IsProbeSample.term_variance [IsProbabilityMeasure P]
     (h : IsProbeSample P d u X) (i : ι) :
     variance (fun ω => scoreTerm (d i) u (X i ω)) P =
-      d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
-  rw [(h.law i).variance_fun_comp (f := scoreTerm (d i) u)
-    (measurable_of_finite _).aemeasurable]
-  unfold scoreTerm
-  rw [variance_const_mul, variance_sub_const (measurable_of_finite sign).aestronglyMeasurable,
-    variance_eq_sub MemLp.of_discrete, ProbDist.integral_toPMF, ProbDist.integral_toPMF,
-    expect_sign, show sign ^ 2 = (fun _ => (1 : ℝ)) from funext sign_sq, ProbDist.expect_const]
+      d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) :=
+  h.weighted_variance i (d i)
 
 omit [Fintype ι] in
 theorem IsProbeSample.term_moment [IsProbabilityMeasure P]
