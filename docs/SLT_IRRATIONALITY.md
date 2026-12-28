@@ -81,3 +81,7 @@ mean cost. Calibration yields $\Theta_P(1)$. Learning that the mismatch
 is near zero lets the learner explain the original actions over a broad
 range of rewards. [The decision comparison](SLT_DECISIONS.md#a-decision-separation)
 makes this precise and records what is held fixed across the experiments.
+
+[Vanishing mismatch](SLT_VANISHING.md) allows the discount to change
+from one action to the next. It gives the exact threshold for learning at
+zero and shows when retaining earlier actions changes the answer.

@@ -2,9 +2,14 @@ import RatiSLT.Finite
 import RatiSLT.Batching
 import RatiSLT.Blackwell
 import RatiSLT.Decision
+import RatiSLT.Uniform
 import RatiSLT.Empirical
 import RatiSLT.IID
 import RatiSLT.Product
+import RatiSLT.DiscountProbe
+import RatiSLT.ProbeDesign
+import RatiSLT.Stability
+import RatiSLT.WeakDesign
 
 /-!
 The finite-observation posterior results are available here. Import

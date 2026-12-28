@@ -8,6 +8,7 @@ import SLT
 import RatiSLT.Analytic
 import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
+import RatiSLTExamples.WeakLimits
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -52,6 +53,28 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.direct_empirical_rate,
     ``Rati.SLT.DiscountProbe.calibration_empirical_rate,
     ``Rati.SLT.DiscountProbe.different_empirical_decisions,
+    ``Rati.SLT.uniform_posteriorMean_bounds,
+    ``Rati.SLT.posteriorMean_rate,
+    ``Rati.SLT.HasRateInProbability.tendstoInMeasure_zero_iff,
+    ``Rati.SLT.posteriorMean_exp_stability,
+    ``Rati.SLT.DiscountProbe.kl_choice_taylor,
+    ``Rati.SLT.DiscountProbe.likelihood_ratio,
+    ``Rati.SLT.DiscountProbe.divergence_bounds,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.score_moment,
+    ``Rati.SLT.DiscountProbe.designCost_bounds,
+    ``Rati.SLT.DiscountProbe.designCost_rate,
+    ``Rati.SLT.DiscountProbe.attenuated_policy,
+    ``Rati.SLT.DiscountProbe.knownCost_rate,
+    ``Rati.SLT.DiscountProbe.latentCost_rate,
+    ``Rati.SLT.DiscountProbe.knownCost_consistent_iff,
+    ``Rati.SLT.DiscountProbe.latentCost_consistent_iff,
+    ``Rati.SLT.DiscountProbe.cumulative_diverges_iff,
+    ``Rati.SLT.DiscountProbe.batch_consistency,
+    ``Rati.SLT.DiscountProbe.cumulative_consistency,
+    ``Rati.SLT.DiscountProbe.subcritical_rates,
+    ``Rati.SLT.DiscountProbe.critical_cumulative_rates,
+    ``Rati.SLT.DiscountProbe.uniform_prior_limit,
+    ``Rati.SLT.DiscountProbe.supercritical_batch_limits,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

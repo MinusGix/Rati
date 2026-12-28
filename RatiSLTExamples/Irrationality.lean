@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Irrationality.Identifiability
-import RatiSLT.Finite
+import RatiSLT.DiscountProbe
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import RatiSLTExamples.ProbeRates
 
@@ -25,8 +25,6 @@ noncomputable section
 namespace Rati.SLT.DiscountProbe
 
 open Rati.Irrationality Rati.Learning Rati.Math SingularLearningTheory
-
-def sign (a : Bool) : ℝ := if a then 1 else -1
 
 /-- No baseline reward. Action `a` deterministically sets the next state to `a`. -/
 def world : MDP Bool Bool ℝ where
@@ -52,8 +50,6 @@ theorem planner_lipschitz {y : ℝ} (hy : |y| ≤ 1) :
     (planner y).IsLipschitz (discount y) :=
   BellmanSpec.withExecutionPolicy_isLipschitz (boltzPolicy 1)
     (BellmanSpec.rational_isLipschitz (valid_discount hy).1)
-
-def choice (z : ℝ) : ProbDist Bool ℝ := boltzPolicy 1 (fun a => sign a * z)
 
 /-- The exact fixed-point policy is independent of the starting state.
 The discounted continuation cancels all but the mismatch part of the shaping term. -/
@@ -83,28 +79,6 @@ theorem fixedPointPolicy_eq_choice (x : ℝ) {y : ℝ} (hy : |y| ≤ 1) (s : Boo
   change boltzPolicy 1 ((planner y).qVal M V s) = _
   rw [hQ, boltzPolicy_shift, funext hq, boltzPolicy_shift]
   rfl
-
-theorem choice_pos (z : ℝ) (a : Bool) : 0 < choice z a := by
-  simp only [choice, boltzPolicy_apply, Fintype.sum_bool]
-  positivity
-
-theorem choice_zero : choice 0 = ProbDist.uniform := by
-  ext a
-  simp [choice, ProbDist.uniform_apply]
-
-/-- The fluctuation about the expected log likelihood ratio is linear in the observable sign. -/
-theorem log_ratio (z : ℝ) (a : Bool) :
-    Real.log (choice 0 a / choice z a) = Real.log (Real.cosh z) - sign a * z := by
-  have heq : choice 0 a / choice z a = Real.cosh z / Real.exp (sign a * z) := by
-    simp [choice, sign, Real.cosh_eq]
-    field_simp
-  rw [heq, Real.log_div (Real.cosh_pos _).ne' (Real.exp_pos _).ne', Real.log_exp]
-
-theorem kl_choice (z : ℝ) :
-    klDiv (choice 0) (choice z) = Real.log (Real.cosh z) := by
-  simp only [klDiv, Fintype.sum_bool, log_ratio]
-  simp [choice_zero, ProbDist.uniform_apply, sign]
-  ring
 
 theorem log_cosh_bounds {z : ℝ} (hz : |z| ≤ 1) :
     z ^ 2 / 3 ≤ Real.log (Real.cosh z) ∧ Real.log (Real.cosh z) ≤ z ^ 2 / 2 := by

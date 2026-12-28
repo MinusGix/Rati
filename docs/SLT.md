@@ -20,6 +20,8 @@ give a posterior cost rate, including for noisy IID observations.
 [Discount mismatch](SLT_IRRATIONALITY.md) applies it to reward inference.
 Two probes can have identical evidence for every sample and lead to
 different actions with high probability.
+[Vanishing mismatch](SLT_VANISHING.md) asks how much information remains
+as the demonstrator approaches the correct discount.
 
 ## Build and test
 
@@ -39,13 +41,14 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.ProductCoin` | Singular coin example |
 | `lake build RatiSLT.IID` | Finite-alphabet sample posterior theorem |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
+| `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |
 
 The [local check](../tools/check_slt.sh) builds SLT, the bridges and examples,
 `Rati.Learning` and `Rati.Irrationality.Influence`. It then loads both theories
-together and [checks 41 results](../tools/CheckSLT.lean), including analytic
+together and [audits the main results](../tools/CheckSLT.lean), including analytic
 monomialization and the free energy formulas. It fails if any of these results
 depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
 

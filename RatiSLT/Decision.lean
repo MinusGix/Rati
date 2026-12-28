@@ -20,7 +20,7 @@ open scoped ENNReal
 
 noncomputable section
 
-variable {W : Type*} [MeasurableSpace W] {μ ν : Measure W} {S : Set W} {K g : W → ℝ}
+variable {W : Type*} [MeasurableSpace W] {μ ν : Measure W} {S : Set W} {K g F : W → ℝ}
   {l m l' m' : ℝ}
 
 /-- The partition function of the loss `K` at inverse temperature `s`. -/
@@ -32,6 +32,29 @@ the entire optimal set. -/
 def weightedPrior (μ : Measure W) (g : W → ℝ) : Measure W :=
   μ.withDensity fun w => ENNReal.ofReal (g w)
 
+/-- An unnormalized nonnegative likelihood suffices. -/
+def posteriorMean (μ : Measure W) (S : Set W) (g F : W → ℝ) : ℝ :=
+  (∫ w in S, g w * F w ∂μ) / (∫ w in S, F w ∂μ)
+
+theorem posteriorMean_eq_ratio (hS : MeasurableSet S) (hg : Measurable g)
+    (hg₀ : ∀ w ∈ S, 0 ≤ g w) :
+    posteriorMean μ S g F =
+      (∫ w in S, F w ∂weightedPrior μ g) / (∫ w in S, F w ∂μ) := by
+  unfold posteriorMean weightedPrior
+  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul (s := S)
+    (f := fun w => ENNReal.ofReal (g w)) hg.ennreal_ofReal
+    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _ hS]
+  congr 1
+  apply setIntegral_congr_fun hS
+  intro w hw
+  simp only [ENNReal.toReal_ofReal (hg₀ w hw), smul_eq_mul]
+
+/-- A common positive factor in the likelihood cancels. -/
+theorem posteriorMean_scale {c : ℝ} (hc : c ≠ 0) :
+    posteriorMean μ S g (fun w => c * F w) = posteriorMean μ S g F := by
+  unfold posteriorMean
+  simp_rw [mul_left_comm (g _) c, integral_const_mul, mul_div_mul_left _ _ hc]
+
 /-- Mean cost under the Gibbs posterior. `s = n` for a sample average loss. -/
 def gibbsCost (μ : Measure W) (S : Set W) (g K : W → ℝ) (s : ℝ) : ℝ :=
   (∫ w in S, g w * Real.exp (-(s * K w)) ∂μ) / laplaceIntegral μ S K s
@@ -40,14 +63,7 @@ theorem gibbsCost_eq_ratio (hS : MeasurableSet S) (hg : Measurable g)
     (hg₀ : ∀ w ∈ S, 0 ≤ g w) (K : W → ℝ) (s : ℝ) :
     gibbsCost μ S g K s =
       laplaceIntegral (weightedPrior μ g) S K s / laplaceIntegral μ S K s := by
-  unfold gibbsCost laplaceIntegral weightedPrior
-  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul (s := S)
-    (f := fun w => ENNReal.ofReal (g w)) hg.ennreal_ofReal
-    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _ hS]
-  congr 1
-  apply setIntegral_congr_fun hS
-  intro w hw
-  simp only [ENNReal.toReal_ofReal (hg₀ w hw), smul_eq_mul]
+  exact posteriorMean_eq_ratio hS hg hg₀
 
 /-- The two exponent differences determine the order of the ratio. -/
 theorem laplaceRatio_rate
