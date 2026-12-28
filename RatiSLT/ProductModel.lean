@@ -155,7 +155,7 @@ out any common nuisance parameter inside F. -/
 theorem matched (hr : 0 ≤ r) (hF : Continuous F) : rewardCost r r F = directProb r F := by
   rw [rewardCost_eq, directProb_eq, moment_identity hr hF]
 
-private theorem integral_pos {g : ℝ → ℝ} (hg : Continuous g)
+theorem unit_integral_pos {g : ℝ → ℝ} (hg : Continuous g)
     (h₀ : ∀ x, 0 ≤ g x) (hp : ∀ x : ℝ, 0 < x → 0 < g x) :
     0 < ∫ x in unitInterval, g x := by
   rw [setIntegral_pos_iff_support_of_nonneg_ae (Eventually.of_forall h₀) hg.integrableOn_Icc]
@@ -166,14 +166,14 @@ private theorem integral_pos {g : ℝ → ℝ} (hg : Continuous g)
 
 theorem direct_pos (hF : Continuous F) (hf : ∀ x, 0 < F x) : 0 < direct F 1 := by
   simp only [direct, Pi.one_apply, one_mul]
-  exact div_pos (integral_pos hF (fun _ => (hf _).le) (fun _ _ => hf _)) (by norm_num)
+  exact div_pos (unit_integral_pos hF (fun _ => (hf _).le) (fun _ _ => hf _)) (by norm_num)
 
 theorem latent_power_pos (hr : 0 ≤ r) (hF : Continuous F) (hf : ∀ x, 0 < F x) :
     0 < latent F (fun x => |x| ^ r) := by
   have hs (x : ℝ) : 0 < slice F x :=
-    integral_pos (g := fun y => F (x*y)) (by fun_prop) (fun _ => (hf _).le) (fun _ _ => hf _)
+    unit_integral_pos (g := fun y => F (x*y)) (by fun_prop) (fun _ => (hf _).le) (fun _ _ => hf _)
   have hp := (Real.continuous_rpow_const hr).comp continuous_abs
-  exact div_pos (integral_pos (hp.mul (continuous_slice hF))
+  exact div_pos (unit_integral_pos (hp.mul (continuous_slice hF))
     (fun x => mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (hs x).le)
     (fun x hx => mul_pos (Real.rpow_pos_of_pos (abs_pos.mpr hx.ne') _) (hs x))) (by norm_num)
 
