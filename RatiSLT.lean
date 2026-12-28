@@ -52,6 +52,18 @@ import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
 import RatiSLT.Cumulative
 import RatiSLT.SignalRecovery
+import RatiSLT.IntervalPosterior
+import RatiSLT.RandomComparison
+import RatiSLT.Calibration
+import RatiSLT.CalibrationScale
+import RatiSLT.CalibrationPosterior
+import RatiSLT.CalibrationRisk
+import RatiSLT.CalibrationLimits
+import RatiSLT.CalibrationSaturation
+import RatiSLT.CalibrationTransfer
+import RatiSLT.CalibrationTilt
+import RatiSLT.ProductDecision
+import RatiSLT.SymmetricTilt
 
 /-!
 The finite-observation posterior results are available here. Import
