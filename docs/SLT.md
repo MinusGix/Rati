@@ -34,6 +34,8 @@ different actions with high probability.
 as the demonstrator approaches the correct discount.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
+[Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
+and the full curve of joint limiting costs on that history.
 [Small interventions](SLT_INTERVENTIONS.md) show how reversing a known
 discount adjustment can separate an unknown reward from a shared bias.
 [Unequal adjustments](SLT_RARE_RECORDS.md) give an experiment where a
@@ -166,6 +168,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |
 | `lake build RatiSLTExamples.Anytime` | [Learning along a single feedback history](SLT_ANYTIME.md) |
+| `lake build RatiSLTExamples.Switching` | [Sharp excursions and switching decisions](SLT_SWITCHING.md) |
 | `lake build RatiSLTExamples.PairedSchedules` | [Interventions, minimax risk and the rate at zero](SLT_INTERVENTIONS.md) |
 | `lake build RatiSLTExamples.UnequalPairs` | [Mean cost at zero and rare records](SLT_RARE_RECORDS.md) |
 | `lake build RatiSLT.CalibrationLimits` | Posterior risk and consistency under arbitrary independent action laws |

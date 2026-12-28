@@ -288,6 +288,16 @@ import RatiSLT.ObservableBound
 import RatiSLT.ModerateReport
 import RatiSLT.ModerateCorrection
 import RatiSLT.ProbePath
+import RatiSLT.BinaryCapital
+import RatiSLT.ProbeBlock
+import RatiSLT.ProbeBet
+import RatiSLT.BlockTilt
+import RatiSLT.BlockRecurrence
+import RatiSLT.BlockScale
+import RatiSLT.ProbeLIL
+import RatiSLT.ReportPath
+import RatiSLT.ProbeOscillation
+import RatiSLT.LatentMargin
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

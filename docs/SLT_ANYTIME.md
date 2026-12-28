@@ -8,6 +8,8 @@ particular history suffice to learn reward?
 For the [discount experiment](SLT_IRRATIONALITY.md), the answer at
 zero reward is **exactly when the realized sum of squared mismatches
 diverges**. The answer can vary across histories of the same plan.
+The [sharp fluctuations](SLT_SWITCHING.md) also tell us when each
+learner will keep changing its decision even as its cost approaches zero.
 
 ## One history, two decisions
 

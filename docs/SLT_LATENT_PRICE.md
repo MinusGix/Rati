@@ -9,6 +9,8 @@ The leading approximation $L_t\sim 1/\log t$ cannot settle the decision
 at $p_t=1/\log t$. The next term can. At that price the limiting
 probability of deployment is about **79.87%**. At a price equal to the
 mean risk across records the probability is about **62.48%**.
+Along [one growing history](SLT_SWITCHING.md), both prices yield
+infinitely many decisions of each kind, almost surely.
 
 ## The first random term
 

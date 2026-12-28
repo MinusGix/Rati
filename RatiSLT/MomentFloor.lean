@@ -68,29 +68,30 @@ private theorem score_floor (d : ι → ℝ) (a : ι → Bool) (x : ℝ) :
   linarith only [h, h₁, h₂]
 
 private theorem test_floor (d : ι → ℝ) (a : ι → Bool) (m : ℕ) {x : ℝ} (hx : |x| ≤ 1) :
-    x ^ (2*m) * (1 - x ^ 2) * (score d 0 a * x) - strength d * x ^ (2*(m+1)) ≤
-      (x ^ (2*m+1) - x ^ (2*(m+1)+1)) * score d x a := by
-  have h₀ : 0 ≤ x ^ (2*m) := by rw [pow_mul]; positivity
+    x ^ (2 * m) * (1 - x ^ 2) * (score d 0 a * x) -
+      strength d * (x ^ (2*(m + 1)) - x ^ (2*(m + 2))) ≤
+      (x ^ (2 * m + 1) - x ^ (2*(m + 1) + 1)) * score d x a := by
+  have h₀ : 0 ≤ x ^ (2 * m) := by rw [pow_mul]; positivity
   have h₁ : x ^ 2 ≤ 1 := by simpa using pow_le_pow_left₀ (abs_nonneg _) hx 2
   have h := mul_le_mul_of_nonneg_left (score_floor d a x) (sub_nonneg.mpr h₁)
-  have h₂ : 0 ≤ strength d * x ^ 4 := mul_nonneg (strength_nonneg _) (by positivity)
-  rw [Nat.mul_add, Nat.mul_one, pow_succ (n := 2*m), pow_succ (n := 2*m+2), pow_add]
-  linarith only [mul_le_mul_of_nonneg_left h h₀, mul_nonneg h₀ h₂]
+  simp only [Nat.mul_add, Nat.mul_one, pow_add, pow_one, show (2 : ℕ) * 2 = 4 by rfl]
+  linarith only [mul_le_mul_of_nonneg_left h h₀]
 
 /-- A recurrence dual to the upper moment estimate. No cap on the
 probe sizes and no typicality assumption on the record. -/
-theorem even_floor (d : ι → ℝ) (a : ι → Bool) (m : ℕ) :
-    ((2*m+1 : ℕ) : ℝ) * evenMoment d a m ≤
-      (((2*(m+1)+1 : ℕ) : ℝ) + strength d) * evenMoment d a (m+1) := by
-  let g := fun x : ℝ => x ^ (2*m+1) - x ^ (2*(m+1)+1)
-  let h := fun x : ℝ => ((2*m+1 : ℕ) : ℝ) * x ^ (2*m) -
-    ((2*(m+1)+1 : ℕ) : ℝ) * x ^ (2*(m+1))
-  let f := fun x : ℝ => x ^ (2*m) * (1 - x ^ 2)
+theorem even_floor_refined (d : ι → ℝ) (a : ι → Bool) (m : ℕ) :
+    ((2 * m + 1 : ℕ) : ℝ) * evenMoment d a m ≤
+      (((2*(m + 1) + 1 : ℕ) : ℝ) + strength d) * evenMoment d a (m + 1) -
+        strength d * evenMoment d a (m + 2) := by
+  let g := fun x : ℝ => x ^ (2 * m + 1) - x ^ (2*(m + 1) + 1)
+  let h := fun x : ℝ => ((2 * m + 1 : ℕ) : ℝ) * x ^ (2 * m) -
+    ((2*(m + 1) + 1 : ℕ) : ℝ) * x ^ (2*(m + 1))
+  let f := fun x : ℝ => x ^ (2 * m) * (1 - x ^ 2)
   have hg : Continuous g := by unfold g; fun_prop
   have hh : Continuous h := by unfold h; fun_prop
   have hf : Continuous f := by unfold f; fun_prop
   have hs := stein d a hg hh fun x =>
-    (hasDerivAt_pow (2*m+1) x).fun_sub (hasDerivAt_pow (2*(m+1)+1) x)
+    (hasDerivAt_pow (2 * m + 1) x).fun_sub (hasDerivAt_pow (2*(m + 1) + 1) x)
   have hn : g (-1) = 0 := by simp [g, pow_add, pow_mul]
   rw [show g 1 = 0 by simp [g], hn, zero_mul, zero_mul, sub_zero, zero_div, zero_div] at hs
   have hp := signed_average hf (by intro x; simp [f, pow_mul]) (by
@@ -100,8 +101,9 @@ theorem even_floor (d : ι → ℝ) (a : ι → Bool) (m : ℕ) :
     rw [pow_mul]
     exact mul_nonneg (by positivity) (sub_nonneg.mpr hx')) d a
   have hu : Continuous (fun x => f x * (score d 0 a * x)) := by fun_prop
-  have hv : Continuous (fun x : ℝ => strength d * x ^ (2*(m+1))) := by fun_prop
-  let k := fun x => f x * (score d 0 a * x) - strength d * x ^ (2*(m+1))
+  have hv : Continuous (fun x : ℝ => strength d * (x ^ (2*(m + 1)) - x ^ (2*(m + 2)))) := by
+    fun_prop
+  let k := fun x => f x * (score d 0 a * x) - strength d * (x ^ (2*(m + 1)) - x ^ (2*(m + 2)))
   have hk : Continuous k := hu.sub hv
   have hl : average d a (fun x => h x + k x) ≤
       average d a (fun x => h x + g x * score d x a) :=
@@ -110,10 +112,17 @@ theorem even_floor (d : ι → ℝ) (a : ι → Bool) (m : ℕ) :
   rw [hs, average_add _ _ hh hk] at hl
   unfold k at hl
   rw [average_sub _ _ hu hv, average_mul d a (strength d)] at hl
+  rw [average_sub _ _ (g := fun x => x ^ (2*(m + 1))) (by fun_prop) (by fun_prop)] at hl
   unfold h at hl
   rw [average_sub _ _ (by fun_prop) (by fun_prop), average_mul, average_mul] at hl
   unfold evenMoment
   linarith only [hl, hp]
+
+theorem even_floor (d : ι → ℝ) (a : ι → Bool) (m : ℕ) :
+    ((2 * m + 1 : ℕ) : ℝ) * evenMoment d a m ≤
+      (((2*(m + 1) + 1 : ℕ) : ℝ) + strength d) * evenMoment d a (m + 1) :=
+  (even_floor_refined d a m).trans
+    (sub_le_self _ (mul_nonneg (strength_nonneg d) (even_nonneg _ _ _)))
 
 theorem direct_floor (d : ι → ℝ) (a : ι → Bool) :
     1 ≤ (3 + strength d) * directCost (likelihood d a) := by
@@ -121,5 +130,23 @@ theorem direct_floor (d : ι → ℝ) (a : ι → Bool) :
   rw [even_zero] at h
   norm_num at h
   exact h
+
+/-- On every sufficiently informative record the critical price 1/t
+is strictly below the direct cost. -/
+theorem direct_strict (d : ι → ℝ) (a : ι → Bool) (hd : 5 / 2 < strength d) :
+    1 < time d * directCost (likelihood d a) := by
+  have h₀ := even_floor_refined d a 0
+  have h₁ := even_floor d a 1
+  rw [even_zero] at h₀
+  norm_num at h₀ h₁
+  have hs := strength_nonneg d
+  have hp : 0 < evenMoment d a 1 :=
+    pos_of_mul_pos_right (lt_of_lt_of_le zero_lt_one (direct_floor d a))
+      (add_nonneg (by norm_num) hs)
+  have he : evenMoment d a 1 < strength d * evenMoment d a 2 := by
+    apply (mul_lt_mul_iff_right₀ (show 0 < 5 + strength d by positivity)).mp
+    linarith only [mul_le_mul_of_nonneg_left h₁ hs, mul_lt_mul_of_pos_right hd hp]
+  change 1 < (2 + strength d) * evenMoment d a 1
+  linarith only [h₀, he]
 
 end Rati.SLT.DiscountProbe.Local
