@@ -7,6 +7,7 @@ import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT.Analytic
 import RatiSLT.FiniteMoments
+import RatiSLT.BoundedCosts
 import RatiSLT.ProbeRisk
 import RatiSLT.InterventionBayes
 import RatiSLT.InterventionPosterior
@@ -116,6 +117,38 @@ run_cmd do
     ``Rati.SLT.finite_warm_mean,
     ``Rati.SLT.samplePosteriorCost_loss_moments,
     ``Rati.SLT.samplePosteriorCost_loss_tail,
+    ``Rati.SLT.ScoreCover.representatives,
+    ``Rati.SLT.ScoreCover.dominate,
+    ``Rati.SLT.CentralCondition.iid,
+    ``Rati.SLT.linearScores_of_features,
+    ``Rati.SLT.HasLinearScores.control,
+    ``Rati.SLT.HasLinearScores.envelope,
+    ``Rati.SLT.HasMomentEnvelope.log_bounds,
+    ``Rati.SLT.HasMomentEnvelope.evidence,
+    ``Rati.SLT.HasMomentEnvelope.cost,
+    ``Rati.SLT.HasLinearScores.cost,
+    ``Rati.SLT.centralCondition_one_iff,
+    ``Rati.SLT.centralCondition_realizable,
+    ``Rati.SLT.linearScores_finite,
+    ``Rati.SLT.finite_central_moments,
+    ``Rati.SLT.realizable_sample_moments,
+    ``Rati.SLT.realizable_warm_mean,
+    ``Rati.SLT.centralCondition_iff_mixtureOptimal,
+    ``Rati.SLT.ratioFloor_compact,
+    ``Rati.SLT.RatioFloor.rfv,
+    ``Rati.SLT.ratioFloor_of_rfv,
+    ``Rati.SLT.rfv_iff_ratioFloor,
+    ``Rati.SLT.compact_mixture_moments,
+    ``Rati.SLT.HasLogMomentRate.bounded_mean,
+    ``Rati.SLT.HasLogMomentRate.mean_zero_iff,
+    ``Rati.SLT.mean_log_ratio,
+    ``Rati.SLT.samplePosteriorCost_bounded,
+    ``Rati.SLT.compact_mixture_log_mean,
+    ``Rati.Learning.kl_mix_bounds,
+    ``Rati.Learning.MixtureOptimal.iff_expect_le,
+    ``Rati.Learning.MixtureOptimal.true_reference,
+    ``Rati.Learning.MixtureOptimal.bind,
+    ``Rati.Learning.expect_ratio_le_of_convex_minimum,
     ``Rati.SLT.excessLoss_prod,
     ``Rati.SLT.relativelyFiniteVariance_prod,
     ``Rati.SLT.temperedCost_rate,

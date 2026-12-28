@@ -37,7 +37,8 @@ $$
   gives a single $t>0$ for the model and sampling law. Every fixed pair
   with $q\beta<t$ works across all such costs and priors. In particular
   **finite_warm_mean** gives $\mathbb E[Y_n]=\Theta(R_n)$ for every
-  $0<\beta<t$. This sufficient threshold need not be sharp.
+  $0<\beta<t$. The [central condition](SLT_CENTRAL.md) improves the
+  cutoff to one at a true or mixture-optimal reference.
 * [Loss of a posterior draw](../RatiSLT/FiniteMoments.lean) —
   **samplePosteriorCost_loss_tail** gives
   $\mathbb E[\Pi_{n,1}\{nK\ge z\}]\le A e^{-cz}$ uniformly in $z$.

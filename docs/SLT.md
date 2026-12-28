@@ -19,6 +19,8 @@ the prior and under the prior weighted by a cost. The exponent differences
 give a posterior cost rate, including for noisy IID observations.
 [Moments across datasets](SLT_EMPIRICAL_MOMENTS.md) give sharp rates for
 posterior losses and identify when the same argument controls mean costs.
+[Forecast mixtures](SLT_CENTRAL.md) give an exact test for the unit
+central condition and a temperature range for sharp arithmetic rates.
 [Discount mismatch](SLT_IRRATIONALITY.md) applies it to reward inference.
 Two probes can have identical evidence for every sample and lead to
 different actions with high probability.
@@ -79,6 +81,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.ProductCoin` | Singular coin example |
 | `lake build RatiSLT.IID` | Finite-alphabet sample posterior theorem |
 | `lake build RatiSLT.FiniteMoments` | [Posterior moments across datasets](SLT_EMPIRICAL_MOMENTS.md) |
+| `lake build RatiSLT.BoundedCosts` | [Central condition and forecast mixtures](SLT_CENTRAL.md) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |
