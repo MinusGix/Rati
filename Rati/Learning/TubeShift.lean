@@ -58,15 +58,10 @@ theorem shift (ha : 1 ≤ a) (r d t : ℝ) :
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (le_self_pow₀ ha
     (by decide : (2 : ℕ) ≠ 0)) (sq_nonneg _)) hf.nonneg
 
-theorem pair (ha : 1 ≤ a) (hr : 0 < r) (hb : 4 * (2 * K + 4) * a ≤ r)
-    (hd : |d| ≤ 1) (s t : ℝ) :
+theorem pair_of_step (ha : 1 ≤ a) (he : (2 * K + 4) * |a * (d / r)| ≤ 1 / 4)
+    (s t : ℝ) :
     2 * value f K a r s t ≤ value f K a r (s + d) (t + d ^ 2) +
       value f K a r (s - d) (t + d ^ 2) := by
-  have hp := hf.nonneg
-  have he : (2 * K + 4) * |a * (d / r)| ≤ 1 / 4 := by
-    rw [abs_mul, abs_div, abs_of_pos hr, abs_of_pos (zero_lt_one.trans_le ha),
-      ← mul_div_assoc, ← mul_div_assoc, ← mul_assoc, div_le_iff₀ hr]
-    exact (mul_le_of_le_one_right (by positivity) hd).trans (by linarith only [hb])
   have hh := step hf.nonneg (hf.shift ha r d t) he (a * (s / r - f (t / r ^ 2)))
   have h₁ : a * (s / r - f (t / r ^ 2)) + a * (d / r) -
       a * (f ((t + d ^ 2) / r ^ 2) - f (t / r ^ 2)) =
@@ -80,6 +75,17 @@ theorem pair (ha : 1 ≤ a) (hr : 0 < r) (hb : 4 * (2 * K + 4) * a ≤ r)
   unfold value
   rw [← mul_add, h₃, exp_add, mul_assoc (exp _), mul_left_comm 2]
   exact mul_le_mul_of_nonneg_left hh (exp_pos _).le
+
+theorem pair (ha : 1 ≤ a) (hr : 0 < r) (hb : 4 * (2 * K + 4) * a ≤ r)
+    (hd : |d| ≤ 1) (s t : ℝ) :
+    2 * value f K a r s t ≤ value f K a r (s + d) (t + d ^ 2) +
+      value f K a r (s - d) (t + d ^ 2) := by
+  have hp := hf.nonneg
+  have he : (2 * K + 4) * |a * (d / r)| ≤ 1 / 4 := by
+    rw [abs_mul, abs_div, abs_of_pos hr, abs_of_pos (zero_lt_one.trans_le ha),
+      ← mul_div_assoc, ← mul_div_assoc, ← mul_assoc, div_le_iff₀ hr]
+    exact (mul_le_of_le_one_right (by positivity) hd).trans (by linarith only [hb])
+  exact hf.pair_of_step ha he s t
 
 end Curve
 end Rati.Learning.Tube

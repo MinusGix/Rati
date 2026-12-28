@@ -8,6 +8,8 @@ some arbitrarily long prefixes have fewer than 1% deployments, and
 others have more than 99%. **Every share in $[0,1]$ is a subsequential
 limit.** The same record has a [logarithmically weighted frequency](SLT_FREQUENCY.md)
 of about 79.87%.
+When individual steps vanish, a [local path theorem](SLT_LOCAL_SUPPORT.md)
+also controls distances to a moving threshold in raw score units.
 
 ## Three ways of counting
 

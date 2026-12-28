@@ -338,6 +338,9 @@ import RatiSLT.PriceMargin
 import RatiSLT.ProbeMargins
 import RatiSLT.ReciprocalDecision
 import RatiSLT.PricePowers
+import RatiSLT.ProbeTrials
+import RatiSLT.ProbeRestart
+import RatiSLT.OffsetSupport
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
