@@ -60,6 +60,8 @@ in both model weights, even when the learner selects them from the data.
 weight scale and determines which safety price maximizes disagreement.
 [Averaging relative changes](SLT_AVERAGES.md) identifies a different
 scale of prior odds from the relative change in average costs.
+[The next term in latent risk](SLT_LATENT_PRICE.md) gives the Euler constant
+in the mean and the decision probability when the leading risk ties the price.
 [Recovering both prior weights](SLT_PRIOR_RECOVERY.md) uses those two
 averages to measure the influence of a vanishing prior atom.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
@@ -107,6 +109,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.LocalProfile` | [One record and arbitrary model odds](SLT_RECORDS.md) |
 | `lake build RatiSLTExamples.RecordProfile` | [Optimal price and reversal probability](SLT_DISAGREEMENT.md) |
 | `lake build RatiSLTExamples.EffectCalibration` | [Two ways of averaging a change in risk](SLT_AVERAGES.md) |
+| `lake build RatiSLTExamples.LatentCorrection` | [The first random term and price calibration](SLT_LATENT_PRICE.md) |
 | `lake build RatiSLTExamples.PriorRecovery` | [Two prior weights from two averages](SLT_PRIOR_RECOVERY.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |

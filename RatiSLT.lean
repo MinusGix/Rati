@@ -166,6 +166,14 @@ import RatiSLT.UniversalCutoff
 import RatiSLT.UniversalPolicy
 import RatiSLT.ScoreAgreement
 import RatiSLT.ReversalTest
+import RatiSLT.ProductLog
+import RatiSLT.LocalObservable
+import RatiSLT.LocalLog
+import RatiSLT.NormalOrder
+import RatiSLT.CorrectionLimit
+import RatiSLT.CorrectionMean
+import RatiSLT.NormalThreshold
+import RatiSLT.LatentPrice
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

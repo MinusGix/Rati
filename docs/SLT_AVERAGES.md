@@ -121,5 +121,7 @@ $$
 Here the norms are over records and the constants can depend on $p$.
 The leading fluctuation survives in the direct model. In the latent
 model the leading term is deterministic.
+The [next term](SLT_LATENT_PRICE.md) is random and has mean coefficient
+$-\gamma$, with $\gamma$ the Euler–Mascheroni constant.
 
 Run `lake build RatiSLTExamples.EffectCalibration` to check the example.
