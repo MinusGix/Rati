@@ -53,9 +53,9 @@ private theorem choice_reflection (u : ℝ) (b : Bool) :
 
 variable {W : Type*} {v : W → ℕ → ℝ} {g : W → ℝ}
 
-theorem reflection (v : W → ℕ → ℝ) (n : ℕ) (w : W) (a : Row n) :
-    floorWeight (v w) ^ 2 ≤ (2 ^ n * model v n w a) * (2 ^ n * model (-v) n w a) := by
-  refine (pow_le_pow_left₀ (floor_mem _).1 (floor_le (v w) n) 2).trans ?_
+theorem finite_reflection (v : W → ℕ → ℝ) (n : ℕ) (w : W) (a : Row n) :
+    Real.exp (-(∑ i ∈ range n, v w i ^ 2) / 2) ^ 2 ≤
+      (2 ^ n * model v n w a) * (2 ^ n * model (-v) n w a) := by
   have he : Real.exp (-(∑ i ∈ range n, v w i ^ 2) / 2) =
       ∏ i : Fin n, Real.exp (-(v w i ^ 2) / 2) := by
     rw [← Real.exp_sum, ← sum_div, sum_neg_distrib,
@@ -66,6 +66,10 @@ theorem reflection (v : W → ℕ → ℝ) (n : ℕ) (w : W) (a : Row n) :
     rfl
   rw [he, hu, hu, ← prod_mul_distrib, ← prod_pow]
   exact prod_le_prod₀ (fun _ _ => sq_nonneg _) fun i _ => choice_reflection _ _
+
+theorem reflection (v : W → ℕ → ℝ) (n : ℕ) (w : W) (a : Row n) :
+    floorWeight (v w) ^ 2 ≤ (2 ^ n * model v n w a) * (2 ^ n * model (-v) n w a) := by
+  refine (pow_le_pow_left₀ (floor_mem _).1 (floor_le (v w) n) 2).trans (finite_reflection v n w a)
 
 theorem pair_lower {b x y t : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (he : b ^ 2 ≤ x * y) :
     2 * t * b ≤ x + t ^ 2 * y := by
@@ -82,20 +86,27 @@ theorem floor_integrable (hv : Measurable v) (hg : Integrable g μ) :
   rw [norm_mul, Real.norm_of_nonneg (floor_mem _).1]
   exact mul_le_of_le_one_right (norm_nonneg _) (floor_mem _).2
 
-theorem mixture_reflection (hv : Measurable v) (hg : Integrable g μ) (h₀ : 0 ≤ g)
-    (n : ℕ) (a : Row n) (t : ℝ) :
-    2 * t * (∫ w, g w * floorWeight (v w) ∂μ) ≤
+theorem integrate_reflection (hv : Measurable v) (hg : Integrable g μ) (h₀ : 0 ≤ g)
+    (n : ℕ) (a : Row n) (t : ℝ) {F : W → ℝ} (hi : Integrable (fun w => g w * F w) μ)
+    (hF : ∀ w, F w ^ 2 ≤ (2 ^ n * model v n w a) * (2 ^ n * model (-v) n w a)) :
+    2 * t * (∫ w, g w * F w ∂μ) ≤
       relative (weight μ v g) n a + t ^ 2 * relative (weight μ (-v) g) n a := by
   rw [relative_eq, relative_eq, ← integral_const_mul, ← integral_const_mul,
     ← integral_add ((weighted_integrable hv hg n a).const_mul _)
       (((weighted_integrable hv.neg hg n a).const_mul _).const_mul _)]
-  refine integral_mono ((floor_integrable hv hg).const_mul _)
+  refine integral_mono (hi.const_mul _)
     (((weighted_integrable hv hg n a).const_mul _).add
       (((weighted_integrable hv.neg hg n a).const_mul _).const_mul _)) (fun w => ?_)
   have he := pair_lower (t := t)
     (mul_nonneg (by positivity) ((model _ _ _).nonneg _))
-    (mul_nonneg (by positivity) ((model _ _ _).nonneg _)) (reflection v n w a)
+    (mul_nonneg (by positivity) ((model _ _ _).nonneg _)) (hF w)
   linarith only [mul_le_mul_of_nonneg_left he (h₀ w)]
+
+theorem mixture_reflection (hv : Measurable v) (hg : Integrable g μ) (h₀ : 0 ≤ g)
+    (n : ℕ) (a : Row n) (t : ℝ) :
+    2 * t * (∫ w, g w * floorWeight (v w) ∂μ) ≤
+      relative (weight μ v g) n a + t ^ 2 * relative (weight μ (-v) g) n a :=
+  integrate_reflection hv hg h₀ n a t (floor_integrable hv hg) (fun w => reflection v n w a)
 
 /-- The reflected prior need not be part of the learner's model. -/
 theorem ae_positive_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

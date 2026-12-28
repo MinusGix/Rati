@@ -25,8 +25,6 @@ variable {W : Type*} [MeasurableSpace W] {Ω : Type*} [MeasurableSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → Bool}
   {μ : Measure W} {v : W → ℕ → ℝ} {g : W → ℝ}
 
-def reference (n : ℕ) := probeChannel (fun _ : Fin n => 0) 0
-
 private theorem test_mean (hv : Measurable v) (hg : Integrable g μ) (h₀ : 0 ≤ g)
     {f : Weight} (hf : ∀ n a, f n a ∈ Set.Icc (0 : ℝ) 1)
     (halt : ∀ᵐ w ∂μ, 0 < g w →

@@ -80,6 +80,20 @@ theorem posterior_eq (μ : Measure W) (v : W → ℕ → ℝ) (g : W → ℝ) (n
   rw [relative, relative, mul_div_mul_left _ _ (by positivity)]
   simp only [weight, Pi.one_apply, one_mul, posteriorMean, setIntegral_univ]
 
+def reference (n : ℕ) := probeChannel (fun _ : Fin n => 0) 0
+
+theorem expect_test (hv : Measurable v) (hg : Integrable g μ) (n : ℕ) (f : Row n → ℝ) :
+    (reference n).expect (fun a => relative (weight μ v g) n a * f a) =
+    ∫ w, g w * (model v n w).expect f ∂μ := by
+  unfold reference
+  simp only [ProbDist.expect, Finset.mul_sum, ← mul_assoc]
+  rw [integral_finsetSum _ (fun a _ => (weighted_integrable hv hg n a).mul_const (f a))]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  have he : probeChannel (fun _ : Fin n => 0) 0 a = (2 : ℝ)⁻¹ ^ n := by
+    simp [probeChannel_apply, likelihood, choice_zero, ProbDist.uniform_apply]
+  rw [integral_mul_const, he, relative, weight, inv_pow]
+  field_simp
+
 omit [IsProbabilityMeasure P] in
 /-- The change of measure identity holds for any real test of the record. -/
 theorem integrate_test (hiid : IsIIDSample (choice 0).toPMF.toMeasure X P)
@@ -88,12 +102,6 @@ theorem integrate_test (hiid : IsIIDSample (choice 0).toPMF.toMeasure X P)
     ∫ w, g w * (model v n w).expect f ∂μ := by
   unfold history
   rw [(fair_prefix hiid n).integral_joint (fun a => relative (weight μ v g) n a * f a)]
-  simp only [ProbDist.expect, Finset.mul_sum, ← mul_assoc]
-  rw [integral_finsetSum _ (fun a _ => (weighted_integrable hv hg n a).mul_const (f a))]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  have he : probeChannel (fun _ : Fin n => 0) 0 a = (2 : ℝ)⁻¹ ^ n := by
-    simp [probeChannel_apply, likelihood, choice_zero, ProbDist.uniform_apply]
-  rw [integral_mul_const, he, relative, weight, inv_pow]
-  field_simp
+  exact expect_test hv hg n f
 
 end Rati.SLT.BinaryEvidence
