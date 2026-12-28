@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import Rati.Learning.Information
+import Rati.Learning.IndependentProduct
 import Rati.Learning.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Order.Compact
@@ -50,12 +50,8 @@ section IIDDefs
 variable {Θ Y R : Type*} [Fintype Y] [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
 /-- `T`-fold independent product distribution `p^{\otimes T}` on `Fin T → Y`. -/
-def ProbDist.iid (p : ProbDist Y R) (T : ℕ) : ProbDist (Fin T → Y) R where
-  prob ξ := ∏ t : Fin T, p (ξ t)
-  nonneg ξ := Finset.prod_nonneg fun t _ => p.nonneg (ξ t)
-  sum_eq_one := by
-    rw [← Fintype.prod_sum]
-    exact Finset.prod_eq_one fun _ _ => p.sum_eq_one
+def ProbDist.iid (p : ProbDist Y R) (T : ℕ) : ProbDist (Fin T → Y) R :=
+  ProbDist.pi (fun _ : Fin T => p)
 
 @[simp]
 lemma ProbDist.iid_apply (p : ProbDist Y R) (T : ℕ) (ξ : Fin T → Y) :
@@ -335,63 +331,10 @@ theorem mutualInfo_iid_le_mul (prior : ProbDist Θ ℝ) (K : Channel Θ Y ℝ) :
 `D_KL(p^{\otimes T} ‖ q^{\otimes T}) = T * D_KL(p ‖ q)` under `AbsCont p q`. -/
 theorem klDiv_iid {p q : ProbDist Y ℝ} (hac : AbsCont p q) (T : ℕ) :
     klDiv (p.iid T) (q.iid T) = (T : ℝ) * klDiv p q := by
-  unfold klDiv
-  have hterm : ∀ ξ : Fin T → Y,
-      p.iid T ξ * Real.log (p.iid T ξ / q.iid T ξ) =
-        ∑ t : Fin T, (∏ s : Fin T, p (ξ s)) * Real.log (p (ξ t) / q (ξ t)) := by
-    intro ξ
-    by_cases h0 : p.iid T ξ = 0
-    · simp only [ProbDist.iid_apply] at h0 ⊢
-      rw [h0, zero_mul]
-      symm
-      exact Finset.sum_eq_zero fun _ _ => by simp
-    · simp only [ProbDist.iid_apply] at h0 ⊢
-      have hall : ∀ t : Fin T, p (ξ t) ≠ 0 := fun t ht =>
-        h0 (Finset.prod_eq_zero (Finset.mem_univ t) ht)
-      rw [← Finset.prod_div_distrib, Real.log_prod (fun t _ =>
-        div_ne_zero (hall t) (hac (ξ t) (hall t))), Finset.mul_sum]
-  simp_rw [hterm]
-  rw [Finset.sum_comm]
-  have hcoord : ∀ t : Fin T,
-      ∑ ξ : Fin T → Y, (∏ s : Fin T, p (ξ s)) * Real.log (p (ξ t) / q (ξ t)) =
-        ∑ y : Y, p y * Real.log (p y / q y) := by
-    intro t
-    let e : (Fin T → Y) ≃ Y × ({s : Fin T // s ≠ t} → Y) :=
-      { toFun := fun ξ => (ξ t, fun s => ξ s.1)
-        invFun := fun pair s => if h : s = t then pair.1 else pair.2 ⟨s, h⟩
-        left_inv := fun ξ => by
-          funext s
-          by_cases h : s = t
-          · subst h; simp
-          · simp [h]
-        right_inv := fun ⟨y, f⟩ => by
-          ext
-          · simp
-          · rename_i s
-            simp [s.2] }
-    rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun y _ => ?_
-    have hprod : ∀ f : {s : Fin T // s ≠ t} → Y,
-        (∏ s : Fin T, p (e.symm (y, f) s)) * Real.log (p (e.symm (y, f) t) / q (e.symm (y, f) t)) =
-        (∏ s : {s : Fin T // s ≠ t}, p (f s)) * (p y * Real.log (p y / q y)) := by
-      intro f
-      have het : e.symm (y, f) t = y := by simp [e]
-      rw [het]
-      have hsplit : ∏ s : Fin T, p (e.symm (y, f) s) =
-          p y * ∏ s : {s : Fin T // s ≠ t}, p (f s) := by
-        rw [← Finset.mul_prod_erase Finset.univ (fun s => p (e.symm (y, f) s)) (Finset.mem_univ t)]
-        rw [het]
-        congr 1
-        refine Finset.prod_bij (fun s hs => ⟨s, (Finset.mem_erase.mp hs).1⟩)
-          (fun _ _ => Finset.mem_univ _)
-          (fun s₁ _ s₂ _ h => congrArg Subtype.val h)
-          (fun s _ => ⟨s.1, Finset.mem_erase.mpr ⟨s.2, Finset.mem_univ _⟩, rfl⟩)
-          (fun s hs => by simp [e, (Finset.mem_erase.mp hs).1])
-      rw [hsplit]
-      ring
-    simp_rw [hprod, ← Finset.sum_mul, ← Fintype.prod_sum,
-      Finset.prod_eq_one (fun _ _ => p.sum_eq_one), one_mul]
-  simp_rw [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  simpa only [ProbDist.iid, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul] using
+    (klDiv_pi (Y := fun _ : Fin T => Y) (p := fun _ => p) (q := fun _ => q)
+      (fun _ => hac))
 
 /-- **Pairwise KL Upper Bound on Mutual Information**:
 `I(Θ; Y) ≤ ∑ θ₁, ∑ θ₂, prior θ₁ * prior θ₂ * D_KL(K θ₁ ‖ K θ₂)`. -/

@@ -11,6 +11,7 @@ import Rati.Learning.Disclosure
 import Rati.Learning.DisclosureOrder
 import Rati.Learning.Tagged
 import Rati.Learning.Information
+import Rati.Learning.IndependentProduct
 import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
 import Rati.Learning.ThresholdClassification
@@ -19,6 +20,7 @@ import Rati.Learning.HalfBoundary
 import Rati.Learning.AbstainingGuess
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
+import Rati.Learning.TwoPointLoss
 import Rati.Learning.QaryFano
 import Rati.Learning.Deficiency
 import Rati.Learning.ComparisonContinuity

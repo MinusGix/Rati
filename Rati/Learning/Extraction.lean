@@ -79,12 +79,7 @@ lemma Channel.marginalizeTheta_apply [Fintype Θ] (K : Channel (Θ × Ψ) Y R) (
 `ι`, observing `y : ∀ i, Y i` simultaneously. -/
 def Channel.piProd {ι : Type*} [Fintype ι] [DecidableEq ι] {Yf : ι → Type*}
     [∀ i, Fintype (Yf i)] (Ks : ∀ i : ι, Channel Θ (Yf i) R) : Channel Θ (∀ i, Yf i) R where
-  kernel θ :=
-    { prob := fun y => ∏ i : ι, Ks i θ (y i)
-      nonneg := fun y => Finset.prod_nonneg fun i _ => (Ks i θ).nonneg (y i)
-      sum_eq_one := by
-        rw [← Fintype.prod_sum]
-        exact Finset.prod_eq_one fun i _ => (Ks i θ).sum_eq_one }
+  kernel θ := ProbDist.pi (fun i => Ks i θ)
 
 @[simp]
 lemma Channel.piProd_apply {ι : Type*} [Fintype ι] [DecidableEq ι] {Yf : ι → Type*}
