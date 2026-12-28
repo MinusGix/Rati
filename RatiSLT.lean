@@ -16,6 +16,10 @@ import RatiSLT.ProbeDesign
 import RatiSLT.ProbeCalculus
 import RatiSLT.ProbeRisk
 import RatiSLT.BinaryRegression
+import RatiSLT.BinaryEvidence
+import RatiSLT.BinaryMixture
+import RatiSLT.BinarySurvival
+import RatiSLT.BinaryElimination
 import RatiSLT.DiagonalRisk
 import RatiSLT.Intervention
 import RatiSLT.InterventionRisk
