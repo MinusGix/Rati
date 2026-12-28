@@ -119,6 +119,14 @@ import RatiSLT.ProbeInformation
 import RatiSLT.ProbePowers
 import RatiSLT.ProbeTests
 import RatiSLT.ProbeCutoff
+import RatiSLT.LocalGaussian
+import RatiSLT.LocalIntegral
+import RatiSLT.LocalMass
+import RatiSLT.LocalPosterior
+import RatiSLT.LocalScore
+import RatiSLT.LocalLimit
+import RatiSLT.LocalFactor
+import RatiSLT.LocalProfile
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
@@ -176,6 +184,7 @@ import RatiSLT.ProductScale
 import RatiSLT.ProductProbe
 import RatiSLT.ProductOdds
 import RatiSLT.ProductAtom
+import RatiSLT.ProductProfile
 import RatiSLT.ModelEffect
 import RatiSLT.ModelEffectLimit
 import RatiSLT.ModelEffectPhase

@@ -47,6 +47,9 @@ record. In that case the conditions on $\rho t$ are in probability.
 For $J$ the prior odds are deterministic at each horizon. No
 independence is needed between records at different horizons.
 
+For [the full record-level cost](SLT_RECORDS.md), a single observed
+score gives a relative approximation uniformly over both prior odds.
+
 ## The mean at the boundary
 
 For every $c\ge0$ the [exact transition](../RatiSLTExamples/MeanProfile.lean) is
