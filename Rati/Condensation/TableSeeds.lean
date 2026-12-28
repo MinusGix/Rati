@@ -19,8 +19,8 @@ namespace Rati.Condensation.Law.Marginal.Table
 open Finset Function Rati.Learning
 
 open Polynomial BitPoly
-open Consensus (Input Bias)
-variable {D : Type} [Fintype D] {σ : Law Bool} {κ : Law D} {n m r b L N : ℕ}
+open Consensus (Bias)
+variable {E D : Type} [Fintype E] [Fintype D] {σ : Law E} {κ : Law D} {n m r b L N : ℕ}
 
 def cost (A : ℝ) (L s : ℕ) : ℝ := A + L * (1 + A) * s
 
@@ -51,7 +51,7 @@ theorem ShortTables.direct [NeZero N] (t : ShortTables σ κ N) (h : Hidden σ N
   simpa only [mul_one] using pay a l w L 1
 
 theorem ShortTables.mixed {μ : Law Mixed} (g : EqualGroups μ)
-    {s : ℕ} {d : Input s → Mixed} (e : (σ.iid s).Push μ d)
+    {s : ℕ} {d : (Fin s → E) → Mixed} (e : (σ.iid s).Push μ d)
     (u : ShortTables σ κ 2) (v : ShortTables σ κ 3) : ShortSeeds σ κ := by
   obtain ⟨A,p,c⟩ := u
   obtain ⟨B,z,y⟩ := v
@@ -76,7 +76,7 @@ theorem ShortTables.mixed {μ : Law Mixed} (g : EqualGroups μ)
 
 /-- Every repeatable full-support law on a shared bit admits short
 seeds, whether or not that bit yields a uniform draw. -/
-theorem repeatable_short {Q : ℤ[X]} (h : Bias Q (σ.p true))
+theorem repeatable_short {σ : Law Bool} {Q : ℤ[X]} (h : Bias Q (σ.p true))
     (v : ∀ d, RepeatValue Q (σ.p true) (κ.p d)) : ShortSeeds σ κ := by
   obtain ⟨P⟩ := h.profiles v
   obtain ⟨g,l,e,t⟩ := P.product_grid

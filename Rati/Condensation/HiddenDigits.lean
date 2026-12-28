@@ -18,7 +18,7 @@ namespace Rati.Condensation.Law.Marginal.Table
 open Finset Function Rati.Learning
 
 open TwoReader.Experiment
-variable {E D : Type} [Fintype E] [Fintype D] {μ : Law E} {σ : Law Bool} {κ : Law D}
+variable {E D : Type} [Fintype E] [Fintype D] {μ : Law E} {σ : Law E} {κ : Law D}
     {N : ℕ} [NeZero N] {b m n r : ℕ}
 
 abbrev digits (N : ℕ) [NeZero N] (b : ℕ) := (uniformOn (Fin N)).iid b
@@ -52,7 +52,7 @@ theorem hidden_uniform (N : ℕ) [NeZero N] : Hidden (uniformOn (Fin N)) N := by
   exact uniform_den N
 
 theorem Tables.digits_plan (h : Tables σ κ n r m N b) :
-    ∃ f : Consensus.Input m → (Fin b → Fin N) → Fin n → D, Plan σ κ (digits N b) r r f :=
+    ∃ f : (Fin m → E) → (Fin b → Fin N) → Fin n → D, Plan σ κ (digits N b) r r f :=
   h (uniformOn_uniform.iid b) (by simp)
 
 end Rati.Condensation.Law.Marginal.Table

@@ -24,11 +24,14 @@ open scoped ComplexOrder ComplexConjugate
 
 variable {Q : ℤ[X]} {δ : ℝ} {I : Type} [Fintype I]
 
-open scoped Classical in
-def prefer (d : Interior Q) (i : Node Q) : Interior Q :=
-  if v : Visible i then ⟨i,v⟩ else d
+section
+variable {U : Type} {V : U → Prop}
 
-theorem prefer_visible (d i : Interior Q) : prefer d i.val = i := by
+open scoped Classical in
+def prefer (d : Subtype V) (i : U) : Subtype V :=
+  if v : V i then ⟨i,v⟩ else d
+
+theorem prefer_visible (d i : Subtype V) : prefer d i.val = i := by
   rw [prefer,dite_eq_left i.property]
 
 def blur [DecidableEq I] (δ : ℝ) (i j : I) : ℝ :=
@@ -45,10 +48,12 @@ theorem blur_floor [DecidableEq I] (l : δ ≤ 1) (i j : I) :
   unfold blur
   exact le_add_of_nonneg_right (by split <;> first | exact sub_nonneg.mpr l | exact le_rfl)
 
-def channel (d : Interior Q) (δ : ℝ) (i : Node Q) (j : Interior Q) : ℂ :=
+variable [Fintype (Subtype V)] [DecidableEq U]
+
+def channel (d : Subtype V) (δ : ℝ) (i : U) (j : Subtype V) : ℂ :=
   blur δ (prefer d i) j
 
-theorem channel_row (d : Interior Q) (g : 0 ≤ δ) (l : δ ≤ 1) (i : Node Q) :
+theorem channel_row (d : Subtype V) (g : 0 ≤ δ) (l : δ ≤ 1) (i : U) :
     Simplex (channel d δ i) := by
   constructor
   · unfold channel
@@ -56,19 +61,21 @@ theorem channel_row (d : Interior Q) (g : 0 ≤ δ) (l : δ ≤ 1) (i : Node Q) 
   · intro j
     exact Complex.nonneg_iff.mpr ⟨(div_nonneg g (Nat.cast_nonneg _)).trans (blur_floor l _ _),rfl⟩
 
-theorem channel_off (d : Interior Q) (g : 0 ≤ δ) {i : Node Q} {j : Interior Q}
-    (v : Visible i) (b : i ≠ j.val) : ‖channel d δ i j‖ ≤ δ := by
+theorem channel_off (d : Subtype V) (g : 0 ≤ δ) {i : U} {j : Subtype V}
+    (v : V i) (b : i ≠ j.val) : ‖channel d δ i j‖ ≤ δ := by
   have c : prefer d i ≠ j := by
     rw [prefer,dite_eq_left v]
     exact fun l => b (congrArg Subtype.val l)
-  have z : (1 : ℝ) ≤ Fintype.card (Interior Q) := by
+  have z : (1 : ℝ) ≤ Fintype.card (Subtype V) := by
     exact_mod_cast Fintype.card_pos_iff.mpr ⟨d⟩
   rw [channel,blur,ite_eq_right c,add_zero,Complex.norm_of_nonneg (by positivity)]
   exact div_le_self g z
 
-theorem push_real {u : Node Q → ℂ} (a : ∑ i, u i = 1)
-    (t : ∀ i, Visible i → ((u i).re : ℂ) = u i)
-    (d : Interior Q) (δ : ℝ) (j : Interior Q) : conj (push u (channel d δ) j) =
+variable [Fintype U]
+
+theorem push_real {u : U → ℂ} (a : ∑ i, u i = 1)
+    (t : ∀ i, V i → ((u i).re : ℂ) = u i)
+    (d : Subtype V) (δ : ℝ) (j : Subtype V) : conj (push u (channel d δ) j) =
       push u (channel d δ) j := by
   let c := channel d δ d.val j
   have e : push u (channel d δ) j = c + ∑ i, u i * (channel d δ i j - c) := by
@@ -76,7 +83,7 @@ theorem push_real {u : Node Q → ℂ} (a : ∑ i, u i = 1)
   have r : conj c = c := Complex.conj_ofReal _
   rw [e,map_add,r,map_sum]
   refine congrArg (c + ·) (sum_congr rfl fun i _ => ?_)
-  by_cases l : Visible i
+  by_cases l : V i
   · rw [map_mul,map_sub,r,Complex.conj_eq_iff_re.mpr (t i l),channel,Complex.conj_ofReal]
   · have w : channel d δ i j = c := by
       unfold c channel
@@ -96,19 +103,28 @@ theorem push_close {J : Type} [Fintype J] [DecidableEq I] {u : I → ℂ} {K : I
       (norm_mul (u k - hit i k) (K k j)).le.trans
         ((mul_le_of_le_one_right (norm_nonneg _) ((b k).bound j)).trans (a k))))
 
+theorem blurred {u : U → ℂ} {ε : ℝ} (a : ∑ i, u i = 1)
+    (t : ∀ i, V i → ((u i).re : ℂ) = u i)
+    (h : ∃ i : Subtype V, ∀ k, ‖u k - hit i.val k‖ ≤ ε)
+    (d : Subtype V) (g : 0 ≤ δ) (l : δ ≤ 1)
+    (e : Fintype.card U * ε ≤ δ / (Fintype.card (Subtype V) : ℝ)) :
+    Simplex (push u (channel d δ)) := by
+  refine ⟨push_total a (fun i => (channel_row d g l i).total),fun j => ?_⟩
+  obtain ⟨i,b⟩ := h
+  have z := (push_close b (channel_row d g l) j).trans (e.trans (blur_floor l (prefer d i.val) j))
+  apply Complex.nonneg_iff.mpr
+  refine ⟨?_,(Complex.conj_eq_iff_im.mp (push_real a t d δ j)).symm⟩
+  have w := ((abs_le.mp ((Complex.abs_re_le_norm _).trans z)).1)
+  rw [Complex.sub_re,channel,Complex.ofReal_re] at w
+  linarith only [w]
+
+end
+
 variable {ε : ℝ} {K N : ℕ}
 
 theorem Block.blurred (B : Block Q K N ε) (d : Interior Q) (g : 0 ≤ δ) (l : δ ≤ 1)
     (e : Fintype.card (Node Q) * ε ≤ δ / (Fintype.card (Interior Q) : ℝ))
-    (x : Input B.size) : Simplex (push (B.u x) (channel d δ)) := by
-  refine ⟨push_total (B.exact_rows.total _) (fun i => (channel_row d g l i).total),fun j => ?_⟩
-  obtain ⟨i,b⟩ := B.near x
-  have t := (push_close b (channel_row d g l) j).trans (e.trans (blur_floor l (prefer d i.val) j))
-  apply Complex.nonneg_iff.mpr
-  refine ⟨?_,(Complex.conj_eq_iff_im.mp (push_real
-    (B.exact_rows.total _) (B.real x) d δ j)).symm⟩
-  have a := ((abs_le.mp ((Complex.abs_re_le_norm _).trans t)).1)
-  rw [Complex.sub_re,channel,Complex.ofReal_re] at a
-  linarith only [a]
+    (x : Input B.size) : Simplex (push (B.u x) (channel d δ)) :=
+  Consensus.blurred (B.exact_rows.total _) (B.real x) (B.near x) d g l e
 
 end Rati.Condensation.Law.Marginal.Consensus

@@ -27,14 +27,14 @@ structure Weights (w : J → ℝ) : Prop where
 
 def target (κ : Law D) (d : Fin m → D) := ∏ j, κ.p (d j)
 
-def ProductGrid (σ : Law Bool) (κ : Law D) (ρ : J → Law D) (N : ℕ) :=
-  ∃ C : ℕ, ∀ r : ℕ, 0 < r → ∃ n ≤ C*r, ∃ w : Input n → J → ℝ,
-    (∀ x, Weights (w x)) ∧ ∀ m ≤ r, ∀ d : Fin m → D, ∃ v : Input n → ℝ,
+def ProductGrid {E : Type} [Fintype E] (σ : Law E) (κ : Law D) (ρ : J → Law D) (N : ℕ) :=
+  ∃ C : ℕ, ∀ r : ℕ, 0 < r → ∃ n ≤ C*r, ∃ w : (Fin n → E) → J → ℝ,
+    (∀ x, Weights (w x)) ∧ ∀ m ≤ r, ∀ d : Fin m → D, ∃ v : (Fin n → E) → ℝ,
       (∀ x, Radix N (C*r) (v x)) ∧
       (∀ x, |v x - ∑ j, w x j * target (ρ j) d| ≤ 1 / 2^r) ∧
       OrthogonalBelow σ (r+1) (fun x => v x - target κ d)
 
-def blocks (t n : ℕ) (w : Input (8 * t * n)) (i : Slot t) : Input n :=
+def blocks {E : Type} (t n : ℕ) (w : Fin (8 * t * n) → E) (i : Slot t) : Fin n → E :=
   view (fun j => finProdFinEquiv (i,j)) w
 
 theorem Block.estimate (B : Block Q K N (accuracy A)) (h : Bias Q (σ.p true))

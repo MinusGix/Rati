@@ -14,14 +14,14 @@ namespace Rati.Condensation.Law.Marginal.Table
 open Finset Function Rati.Learning
 
 open BitMoments (Small)
-open Consensus (Input Radix Weights target)
-variable {D J Z : Type} [Fintype D] [Fintype J] [Fintype Z] {n k m r s b t N : ℕ}
-    {σ : Law Bool} {κ : Law D} {ρ : J → Law D} {α : Law Z} {w : Input m → J → ℝ}
+open Consensus (Radix Weights target)
+variable {E D J Z : Type} [Fintype E] [Fintype D] [Fintype J] [Fintype Z] {n k m r s b t N : ℕ}
+    {σ : Law E} {κ : Law D} {ρ : J → Law D} {α : Law Z} {w : (Fin m → E) → J → ℝ}
 
-structure Estimates (σ : Law Bool) (κ : Law D) (ρ : J → Law D) (N t r s b : ℕ)
-    (w : Input m → J → ℝ) : Prop where
+structure Estimates (σ : Law E) (κ : Law D) (ρ : J → Law D) (N t r s b : ℕ)
+    (w : (Fin m → E) → J → ℝ) : Prop where
   law : ∀ x, Weights (w x)
-  product : ∀ j ≤ s, ∀ d : Fin j → D, ∃ v : Input m → ℝ,
+  product : ∀ j ≤ s, ∀ d : Fin j → D, ∃ v : (Fin m → E) → ℝ,
     (∀ x, Radix N b (v x)) ∧
     (∀ x, |v x - ∑ i, w x i * target (ρ i) d| ≤ tolerance N t) ∧
     OrthogonalBelow σ (r+1) (fun x => v x - target κ d)
@@ -31,7 +31,7 @@ variable [DecidableEq D] (u : Estimates σ κ ρ N t r s b w)
 include u
 
 theorem single (F : Frame D n k) (a : Small k s) :
-    ∃ v : Input m → ℝ, (∀ x, Radix N b (v x)) ∧
+    ∃ v : (Fin m → E) → ℝ, (∀ x, Radix N b (v x)) ∧
       (a = empty k s → ∀ x, v x = 1) ∧
       (¬F.Legal a.val → ∀ x, v x = 0) ∧
       (∀ x, |v x - moment F ρ (w x) a| ≤ tolerance N t) ∧
@@ -63,7 +63,7 @@ omit [DecidableEq D] in
 theorem plan (F : Frame D n k) (a : Budget ρ n k s N t)
     (q : 6 * t ≤ b) (p : α.IsUniform) (c : Fintype.card Z = N ^ b)
     {j : ℕ} (l : s = j * Fintype.card D) :
-    ∃ f : Input m → Z → Fin n → D, Plan σ κ α r j f := by
+    ∃ f : (Fin m → E) → Z → Fin n → D, Plan σ κ α r j f := by
   classical
   subst s
   choose v g y i d e using u.single F

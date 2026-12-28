@@ -43,9 +43,10 @@ theorem Wins.vote_eq (d : J) {y : Slot t → J} {j : J} (a : Wins y j) : vote d 
   rw [vote,dite_eq_left l]
   exact l.choose_spec.unique a
 
-theorem change_set {x : Slot t → I} {i : I} (a : Near x i) (d : J)
+theorem change_set_of {x : Slot t → I} {i : I} {S : Finset (Slot t)}
+    (a : ∀ v ∉ S, x v = i) (d : J)
     (f : J → I) (b : Injective f) (y : Slot t → J) (m : i ≠ f (vote d y)) :
-    ∃ A : Finset (Slot t), 3 * t ≤ A.card ∧ ∀ v ∈ A, x v = i ∧ x v ≠ f (y v) := by
+    ∃ A : Finset (Slot t), 4 * t - S.card ≤ A.card ∧ ∀ v ∈ A, x v = i ∧ x v ≠ f (y v) := by
   classical
   let B := univ.filter fun v => i ≠ f (y v)
   have c : 4 * t ≤ B.card := by
@@ -56,9 +57,15 @@ theorem change_set {x : Slot t → I} {i : I} (a : Near x i) (d : J)
       of_not_not fun l => e (mem_filter.mpr ⟨mem_univ _,l⟩)
     have l : Wins y (y v) := ⟨B,g,fun j k => b ((u j k).symm.trans (u v w))⟩
     exact m ((u v w).trans (congrArg f (l.vote_eq d).symm))
-  obtain ⟨S,e,w⟩ := a
-  refine ⟨B \ S,(show 3*t ≤ B.card - S.card by omega).trans (le_card_sdiff _ _),fun v h => ?_⟩
+  refine ⟨B \ S,(Nat.sub_le_sub_right c _).trans (le_card_sdiff _ _),fun v h => ?_⟩
   obtain ⟨l,p⟩ := mem_sdiff.mp h
-  exact ⟨w v p,by rw [w v p]; exact (mem_filter.mp l).2⟩
+  exact ⟨a v p,by rw [a v p]; exact (mem_filter.mp l).2⟩
+
+theorem change_set {x : Slot t → I} {i : I} (a : Near x i) (d : J)
+    (f : J → I) (b : Injective f) (y : Slot t → J) (m : i ≠ f (vote d y)) :
+    ∃ A : Finset (Slot t), 3 * t ≤ A.card ∧ ∀ v ∈ A, x v = i ∧ x v ≠ f (y v) := by
+  obtain ⟨S,e,w⟩ := a
+  obtain ⟨A,c,h⟩ := change_set_of w d f b y m
+  exact ⟨A,by omega,h⟩
 
 end Rati.Condensation.Law.Marginal.Consensus

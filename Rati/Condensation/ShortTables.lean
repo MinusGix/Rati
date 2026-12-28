@@ -17,15 +17,15 @@ noncomputable section
 namespace Rati.Condensation.Law.Marginal.Table
 open Finset Function Rati.Learning
 
-open Consensus (Input Weights ProductGrid)
-variable {D J : Type} [Fintype D] [Fintype J] {σ : Law Bool} {κ : Law D} {ρ : J → Law D}
+open Consensus (Weights ProductGrid)
+variable {E D J : Type} [Fintype E] [Fintype D] [Fintype J] {σ : Law E} {κ : Law D} {ρ : J → Law D}
     {N m n r b t : ℕ}
 
-def Tables (σ : Law Bool) (κ : Law D) (n r m N b : ℕ) : Prop :=
+def Tables (σ : Law E) (κ : Law D) (n r m N b : ℕ) : Prop :=
   ∀ {Z : Type} [Fintype Z] {α : Law Z}, α.IsUniform → Fintype.card Z = N^b →
-    ∃ f : Input m → Z → Fin n → D, Plan σ κ α r r f
+    ∃ f : (Fin m → E) → Z → Fin n → D, Plan σ κ α r r f
 
-def ShortTables (σ : Law Bool) (κ : Law D) (N : ℕ) : Prop :=
+def ShortTables (σ : Law E) (κ : Law D) (N : ℕ) : Prop :=
   ∃ A : ℝ, 0 < A ∧ ∀ {n r : ℕ}, 1 ≤ r → r ≤ n →
     ∃ m b : ℕ, ((m+b : ℕ) : ℝ) ≤ A * inspectionSize n r ∧ Tables σ κ n r m N b
 
@@ -40,7 +40,7 @@ theorem precision (a : 1 < N) :
       (c.le.trans (pow_le_pow_right₀ one_le_two (Nat.le_succ _))) _)
 
 theorem batches (a : 1 < N) (y : ProductGrid σ κ ρ N) :
-    ∃ M : ℕ, 0 < M ∧ ∀ t : ℕ, 0 < t → ∃ m ≤ M*t, ∃ w : Input m → J → ℝ,
+    ∃ M : ℕ, 0 < M ∧ ∀ t : ℕ, 0 < t → ∃ m ≤ M*t, ∃ w : (Fin m → E) → J → ℝ,
       Estimates σ κ ρ N t t t (M*t) w := by
   obtain ⟨L,h,p⟩ := precision a
   obtain ⟨C,c⟩ := y

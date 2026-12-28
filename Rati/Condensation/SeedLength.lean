@@ -19,13 +19,7 @@ open Function Marginal BitPoly
 variable {D J : Type} [Fintype D] [Fintype J] {κ : Law D} {σ : Law Bool} {μ : Law J}
     {a b d : ℕ}
 
-theorem short_of_full_tag (h : ExactCode μ (fun _ => id) (withTag μ id κ) 1 1 0) :
-    ShortSeeds μ κ := by
-  have a := (full_tag μ _ _ _ zero_lt_one).mp h
-  rw [both_objective, zero_add] at a
-  have u := (κ.H_eq_iff (f := fun _ => ()) (g := id) (fun _ _ _ => rfl)).mp
-    ((κ.H_const ()).trans ((κ.H_nonneg id).antisymm a))
-  have : Subsingleton D := ⟨fun x y => u (a := x) (b := y) rfl⟩
+theorem short_of_subsingleton [Subsingleton D] : ShortSeeds μ κ := by
   obtain ⟨x⟩ := κ.nonempty
   refine ⟨1,one_pos,fun {n r} p l =>
     ⟨0,by simpa using (Nat.cast_nonneg r).trans (le_inspectionSize p l),fun _ _ => x,?_⟩⟩
@@ -34,6 +28,15 @@ theorem short_of_full_tag (h : ExactCode μ (fun _ => id) (withTag μ id κ) 1 1
     have z : g = fun _ => g (fun _ => x) := funext fun i => congrArg g (Subsingleton.elim _ _)
     exact (congrArg (κ.iid n).p.expect z).trans (ProbDist.expect_const _ _)
   simp only [t,sub_self,zero_mul,ProbDist.expect_const]
+
+theorem short_of_full_tag (h : ExactCode μ (fun _ => id) (withTag μ id κ) 1 1 0) :
+    ShortSeeds μ κ := by
+  have a := (full_tag μ _ _ _ zero_lt_one).mp h
+  rw [both_objective, zero_add] at a
+  have u := (κ.H_eq_iff (f := fun _ => ()) (g := id) (fun _ _ _ => rfl)).mp
+    ((κ.H_const ()).trans ((κ.H_nonneg id).antisymm a))
+  have : Subsingleton D := ⟨fun x y => u (a := x) (b := y) rfl⟩
+  exact short_of_subsingleton
 
 theorem half_tag_values (o : Odd b) (h : σ.p true ^ (b * 2 ^ a) = 1 / 2)
     (u : FreeOrders (ExactCode σ (fun _ => id) (withTag σ id κ))) :
