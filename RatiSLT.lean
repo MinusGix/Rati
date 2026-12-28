@@ -37,6 +37,7 @@ import RatiSLT.InterventionScale
 import RatiSLT.InterventionPosterior
 import RatiSLT.ProjectionTails
 import RatiSLT.ContrastRisk
+import RatiSLT.ContrastFit
 import RatiSLT.ShiftedSlices
 import RatiSLT.WeightedSlices
 import RatiSLT.InterventionMeanScale
@@ -63,6 +64,7 @@ import RatiSLT.ProbeInformation
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
+import RatiSLT.ScoreRate
 import RatiSLT.Cumulative
 import RatiSLT.SignalRecovery
 import RatiSLT.IntervalPosterior
@@ -73,6 +75,9 @@ import RatiSLT.ContrastTest
 import RatiSLT.BinaryCrossing
 import RatiSLT.BinaryAffinity
 import RatiSLT.BinaryMirror
+import RatiSLT.BinaryStream
+import RatiSLT.BinaryComparison
+import RatiSLT.BinaryDichotomy
 import RatiSLT.BinaryReports
 import RatiSLT.BinaryScreen
 import RatiSLT.PosteriorCrossing
@@ -100,6 +105,7 @@ import RatiSLT.ProductScale
 import RatiSLT.ProductProbe
 import RatiSLT.ProductOdds
 import RatiSLT.ProductOddsLimit
+import RatiSLT.ProductLoss
 import RatiSLT.ProductConstant
 import RatiSLT.ProductMixture
 import RatiSLT.ExperimentMixture

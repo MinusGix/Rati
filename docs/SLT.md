@@ -47,6 +47,10 @@ with vanishing posterior probability still changes the recommendation.
 [At a nonzero signal](SLT_NONZERO.md), a learner can recover both
 the signal and the speed while model selection and averaging still
 lead to opposite decisions.
+[Which decisions can a history settle?](SLT_HISTORY_DECISIONS.md)
+classifies pointwise learning from all the actions or just two integers.
+[Estimating the speed](SLT_SPEED_RESOLUTION.md) gives the minimax
+error and the exact threshold for signals shrinking with the horizon.
 
 ## Build and test
 
@@ -88,6 +92,11 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.BandDecisions` | [Sharp regret for a signed threshold and a safe alternative](SLT_SPEED_BANDS.md#why-the-decision-threshold-matters) |
 | `lake build RatiSLTExamples.SignalConsistency` | [Joint posterior rates for a nonzero signal and its speed](SLT_NONZERO.md#posterior-rates-on-one-history) |
 | `lake build RatiSLTExamples.SignalReversal` | [Model selection and averaging give opposite decisions](SLT_NONZERO.md#what-survives-model-averaging) |
+| `lake build RatiSLTExamples.SignalTruth` | [Signed reward recovery at every speed](SLT_HISTORY_DECISIONS.md#posterior-recovery-of-signed-reward) |
+| `lake build RatiSLTExamples.JointMinimax` | [Minimax speed rates with and without a signal floor](SLT_SPEED_RESOLUTION.md) |
+| `lake build RatiSLTExamples.SpeedConsistency` | [Uniform consistency for moving bands and floors](SLT_SPEED_RESOLUTION.md#uniform-consistency) |
+| `lake build RatiSLTExamples.JointRandomized` | [Randomized full records and almost sure recovery from two integers](SLT_HISTORY_DECISIONS.md#the-criterion) |
+| `lake build RatiSLTExamples.JointTests` | [Exact criticality and rational speeds](SLT_HISTORY_DECISIONS.md) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |
