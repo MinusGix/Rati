@@ -37,7 +37,8 @@ variable {n : ℕ} {w v : ℝ × ℝ}
 theorem slope_pos (hl : 4 ≤ logSize n) : 0 < slope n :=
   mul_pos (div_pos curvature_pos (by norm_num)) (by linarith)
 
-theorem drift_lower (hw : w ∈ domain) (hv : v ∈ domain) {r : ℝ} (hr : 0 ≤ r)
+theorem drift_lower_of_bounds (hw : ∀ i, |predictor n w i| ≤ 1)
+    (hv : ∀ i, |predictor n v i| ≤ 1) {r : ℝ} (hr : 0 ≤ r)
     (d : Fin n → ℝ) (h : ∀ i, d i = 0 ∨ (0 < d i ∧
       d i * r ≤ predictor n w i - predictor n v i)) :
     2 * curvature * strength d * r ≤ drift (predictor n w) d - drift (predictor n v) d := by
@@ -45,10 +46,16 @@ theorem drift_lower (hw : w ∈ domain) (hv : v ∈ domain) {r : ℝ} (hr : 0 �
   refine Finset.sum_le_sum fun i _ => ?_
   rcases h i with he | ⟨hd, he⟩
   · simp [he]
-  have ht := tanh_slope (predictor_mem hw i) (predictor_mem hv i)
+  have ht := tanh_slope (hw i) (hv i)
     (sub_nonneg.mp ((mul_nonneg hd.le hr).trans he))
   have hp := (mul_le_mul_of_nonneg_left he (mul_pos (by norm_num) curvature_pos).le).trans ht
   linarith only [mul_le_mul_of_nonneg_left hp hd.le]
+
+theorem drift_lower (hw : w ∈ domain) (hv : v ∈ domain) {r : ℝ} (hr : 0 ≤ r)
+    (d : Fin n → ℝ) (h : ∀ i, d i = 0 ∨ (0 < d i ∧
+      d i * r ≤ predictor n w i - predictor n v i)) :
+    2 * curvature * strength d * r ≤ drift (predictor n w) d - drift (predictor n v) d :=
+  drift_lower_of_bounds (predictor_mem hw) (predictor_mem hv) hr d h
 
 private theorem separate_ordered (hn : 1 ≤ n) (hl : 4 ≤ logSize n)
     (hw : w ∈ domain) (hv : v ∈ domain) (h : v.1 ≤ w.1) :
