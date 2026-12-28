@@ -15,6 +15,16 @@ import RatiSLT.LogRate
 import RatiSLT.LogArithmetic
 import RatiSLT.MovingPrices
 import RatiSLT.IID
+import RatiSLT.ExponentialMoment
+import RatiSLT.LogMomentRate
+import RatiSLT.LogBounds
+import RatiSLT.GaussianTilt
+import RatiSLT.SubgaussianSquare
+import RatiSLT.FeatureControl
+import RatiSLT.EmpiricalBounds
+import RatiSLT.MomentEnvelope
+import RatiSLT.EmpiricalLoss
+import RatiSLT.FiniteMoments
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign

@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.ScoreTails
 import RatiSLT.ProbeExpectation
+import RatiSLT.MomentEnvelope
 
 /-!
 # Joint tails of the data and a posterior draw
@@ -24,10 +25,6 @@ open scoped ENNReal
 variable {W : Type*} [MeasurableSpace W] {μ : Measure W} {S : Set W}
   {g f : W → ℝ} {l m : ℝ}
 
-theorem posteriorMean_const_mul (μ : Measure W) (S : Set W) (g F : W → ℝ) (c : ℝ) :
-    posteriorMean μ S (fun w => c * g w) F = c * posteriorMean μ S g F := by
-  simp only [posteriorMean, mul_assoc, integral_const_mul, mul_div_assoc]
-
 namespace DiscountProbe
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {u : ℝ}
 
@@ -35,19 +32,6 @@ theorem meanCost_const_mul (μ : Measure W) (S : Set W) (g f : W → ℝ) (d : �
     meanCost μ S (fun w => c * g w) f d u = c * meanCost μ S g f d u := by
   unfold meanCost designCost
   simp_rw [posteriorMean_const_mul, ProbDist.expect_const_mul]
-
-private theorem fractional_tilt (y D : ℝ) :
-    Real.exp (-(curvature / 2 * D)) * Real.exp (curvature ^ 2 / 16 * y) ≤
-    1 + Real.exp (curvature / 4 * y - 2 * D) := by
-  have hk := curvature_pos
-  have hk' := curvature_le_half
-  rw [← Real.exp_add, show -(curvature / 2 * D) + curvature ^ 2 / 16 * y =
-    curvature / 4 * (curvature / 4 * y - 2 * D) by ring]
-  rcases le_total (curvature / 4 * y - 2 * D) 0 with h | h
-  · exact (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos (by positivity) h)).trans
-      (le_add_of_nonneg_right (Real.exp_pos _).le)
-  · exact (Real.exp_le_exp.mpr (mul_le_of_le_one_left h (by linarith))).trans
-      (le_add_of_nonneg_left zero_le_one)
 
 /-- This deterministic statement is also useful when the choice of probe
 depends on earlier outcomes. No sampling assumption appears in the bound. -/
@@ -61,10 +45,10 @@ theorem designCost_envelope (hu : |u| ≤ 1)
       ∀ x : I → Bool, designCost μ S g f d x ≤
         A * Real.exp (score d u x ^ 2 / (4 * (2 + strength d))) := by
   have hk := curvature_pos
-  obtain ⟨a, ha, he⟩ := uniform_posterior_envelope h hS hμ (by fun_prop)
+  obtain ⟨a, ha, he⟩ := uniform_fractional_envelope h hS hμ (by fun_prop)
     (fun _ _ => sq_nonneg _) (by positivity : 0 < curvature / 2)
     (by positivity : 0 < 1/2 + curvature / 2)
-  refine ⟨(1+a) * Real.exp (4 * curvature ^ 2), by positivity, ?_⟩
+  refine ⟨a * Real.exp (4 * curvature ^ 2), by positivity, ?_⟩
   intro I _ d hd g hg hg' x
   let t := 2 + strength d
   have ht : 2 ≤ t := le_add_of_nonneg_right (strength_nonneg d)
@@ -73,23 +57,20 @@ theorem designCost_envelope (hu : |u| ≤ 1)
   let D := M / (2 * curvature) + 8 * curvature
   have hs : score d u x ^ 2 ≤ M * (2 + strength d) :=
     le_of_eq (div_mul_cancel₀ _ ht₀.ne').symm
-  have hc := he t ht D 1 (fun w => likelihood d x (f w) / likelihood d x u)
-    (fun w => Real.exp (-(curvature / 2 * D)) * g w)
-    ((measurable_likelihood hf d x).div_const _) (measurable_const.mul hg)
+  have hc := he t ht D (curvature / 4)
+    ⟨by positivity, by linarith [curvature_le_half]⟩
+    (fun w => likelihood d x (f w) / likelihood d x u) g
+    ((measurable_likelihood hf d x).div_const _) hg
     (fun w hw => likelihood_bounds hd hu hs (hb w hw)) (fun w hw => by
-      refine ⟨mul_nonneg (Real.exp_pos _).le (hg' w hw).1, ?_⟩
-      refine (mul_le_mul_of_nonneg_left (hg' w hw).2 (Real.exp_pos _).le).trans ?_
-      rw [show t * (curvature / 2 / 2 * (f w - u) ^ 2) =
-        curvature / 4 * (t * (f w - u) ^ 2) by ring]
-      exact fractional_tilt _ _)
+      rw [show curvature / 4 * (curvature / 2 / 2) = curvature ^ 2 / 16 by ring]
+      exact hg' w hw)
   simp only [show ∀ v, likelihood d x v / likelihood d x u =
     (likelihood d x u)⁻¹ * likelihood d x v from fun _ => div_eq_inv_mul _ _] at hc
-  rw [posteriorMean_scale (inv_ne_zero (likelihood_pos d x u).ne'), posteriorMean_const_mul,
-    Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at hc
+  rw [posteriorMean_scale (inv_ne_zero (likelihood_pos d x u).ne')] at hc
   refine hc.trans_eq ?_
-  rw [mul_comm _ (1 + a), mul_assoc, ← Real.exp_add]
+  rw [mul_assoc a, ← Real.exp_add]
   congr 2
-  change curvature / 2 * D = 4 * curvature ^ 2 + score d u x ^ 2 / (4 * t)
+  change 2 * (curvature / 4) * D = 4 * curvature ^ 2 + score d u x ^ 2 / (4 * t)
   unfold D M
   field_simp
   ring
@@ -138,20 +119,8 @@ theorem mean_signal_tail (hu : |u| ≤ 1)
   exact hi
 
 theorem rpow_le_exp {r c : ℝ} (hr : 0 ≤ r) (hc : 0 < c) :
-    ∃ B > (0 : ℝ), ∀ x ≥ (0 : ℝ), x ^ r ≤ B * Real.exp (c * x) := by
-  obtain ⟨T, hT⟩ := eventually_atTop.mp
-    ((isLittleO_rpow_exp_pos_mul_atTop r hc).bound zero_lt_one)
-  let B := max 1 ((max T 0) ^ r)
-  have hb : 1 ≤ B := le_max_left _ _
-  refine ⟨B, zero_lt_one.trans_le hb, fun x hx => ?_⟩
-  rcases le_total T x with h | h
-  · have he := hT x h
-    rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg hx _), one_mul,
-      Real.norm_eq_abs, Real.abs_exp] at he
-    exact he.trans (le_mul_of_one_le_left (Real.exp_pos _).le hb)
-  · refine (Real.rpow_le_rpow hx (h.trans (le_max_left T 0)) hr).trans ?_
-    exact (le_max_right _ _).trans (le_mul_of_one_le_right (zero_le_one.trans hb)
-      (Real.one_le_exp_iff.mpr (mul_nonneg hc.le hx)))
+    ∃ B > (0 : ℝ), ∀ x ≥ (0 : ℝ), x ^ r ≤ B * Real.exp (c * x) :=
+  rpow_bound_exp hr hc
 
 /-- All moments have the matching inverse-power order in expectation.
 The exponent need not be integral. -/

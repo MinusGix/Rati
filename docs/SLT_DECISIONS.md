@@ -42,8 +42,10 @@ $$
 
 Lean bounds the outer probability of the exceptional set. The posterior
 expectation averages over parameters given a dataset. The probability
-above is over repeated datasets. This leaves open almost sure behavior,
-dataset-averaged costs, and convergence in law of the scaled cost.
+above is over repeated datasets. This probability estimate by itself
+leaves open almost sure behavior, dataset-averaged costs and convergence
+in law. [Moment bounds](SLT_EMPIRICAL_MOMENTS.md) give stronger results
+for finite observations and sub-Gaussian feature expansions.
 
 ### Finite observations
 

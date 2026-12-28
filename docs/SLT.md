@@ -17,6 +17,8 @@ so the example makes no claim about the hypotheses of the general free energy th
 [Decision-relevant SLT](SLT_DECISIONS.md) measures sublevel volumes under
 the prior and under the prior weighted by a cost. The exponent differences
 give a posterior cost rate, including for noisy IID observations.
+[Moments across datasets](SLT_EMPIRICAL_MOMENTS.md) give sharp rates for
+posterior losses and identify when the same argument controls mean costs.
 [Discount mismatch](SLT_IRRATIONALITY.md) applies it to reward inference.
 Two probes can have identical evidence for every sample and lead to
 different actions with high probability.
@@ -76,6 +78,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.Blackwell` | Blackwell comparison and its dependencies |
 | `lake build RatiSLTExamples.ProductCoin` | Singular coin example |
 | `lake build RatiSLT.IID` | Finite-alphabet sample posterior theorem |
+| `lake build RatiSLT.FiniteMoments` | [Posterior moments across datasets](SLT_EMPIRICAL_MOMENTS.md) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |

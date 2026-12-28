@@ -6,6 +6,7 @@ import Lean.Util.CollectAxioms
 import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT.Analytic
+import RatiSLT.FiniteMoments
 import RatiSLT.ProbeRisk
 import RatiSLT.InterventionBayes
 import RatiSLT.InterventionPosterior
@@ -81,6 +82,40 @@ run_cmd do
     ``Rati.SLT.relativeFluctuations_finite,
     ``Rati.SLT.samplePosteriorCost_eq_gibbsCost,
     ``Rati.SLT.samplePosteriorCost_rate,
+    ``Rati.SLT.rfv_loss_bounds,
+    ``Rati.SLT.finite_features,
+    ``Rati.SLT.uniform_integral_bounds_explicit,
+    ``Rati.SLT.subgaussian_exp_square,
+    ``Rati.SLT.BoundedExpMoment.tail,
+    ``Rati.SLT.HasLogMomentRate.div,
+    ``Rati.SLT.HasLogMomentRate.expected_log,
+    ``Rati.SLT.HasLogMomentRate.mean_abs_log,
+    ``Rati.SLT.HasLogMomentRate.tail,
+    ``Rati.SLT.HasLogMomentRate.rate,
+    ``Rati.SLT.HasLogMomentRate.rpow_lower,
+    ``Rati.SLT.HasLogMomentRate.rpow_order,
+    ``Rati.SLT.HasLogMomentRate.mean_order,
+    ``Rati.SLT.feature_control,
+    ``Rati.SLT.featureScore_subgaussian,
+    ``Rati.SLT.featureBudget_moment,
+    ``Rati.SLT.expFluctuations_of_features,
+    ``Rati.SLT.expFluctuations_finite,
+    ``Rati.SLT.empiricalEvidence_bounds,
+    ``Rati.SLT.HasExpFluctuations.evidence_inverse,
+    ``Rati.SLT.HasExpFluctuations.evidence,
+    ``Rati.SLT.HasExpFluctuations.cost,
+    ``Rati.SLT.uniform_fractional_envelope,
+    ``Rati.SLT.HasExpFluctuations.envelope,
+    ``Rati.SLT.HasExpFluctuations.dominated,
+    ``Rati.SLT.HasExpFluctuations.loss_tail,
+    ``Rati.SLT.HasExpFluctuations.power_upper,
+    ``Rati.SLT.HasExpFluctuations.decision_moments,
+    ``Rati.SLT.HasExpFluctuations.loss_moments,
+    ``Rati.SLT.finite_cost_moments,
+    ``Rati.SLT.samplePosteriorCost_moments,
+    ``Rati.SLT.finite_warm_mean,
+    ``Rati.SLT.samplePosteriorCost_loss_moments,
+    ``Rati.SLT.samplePosteriorCost_loss_tail,
     ``Rati.SLT.excessLoss_prod,
     ``Rati.SLT.relativelyFiniteVariance_prod,
     ``Rati.SLT.temperedCost_rate,
