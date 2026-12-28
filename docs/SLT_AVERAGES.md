@@ -62,6 +62,9 @@ measurably on the record and need not have a limit. This includes
 $r=0$. The [proof](../RatiSLT/EffectAverage.lean) combines a common
 error bound with [uniform inversion of a monotone curve](../Rati/Learning/CalibrationCurve.lean).
 
+[Recovering both weights](SLT_PRIOR_RECOVERY.md) gives the second
+curve when the null odds themselves can vary with the horizon.
+
 ## Why averaging the relative change works
 
 Let $D$ and $L$ be the risks under the direct model alone and the latent

@@ -147,6 +147,12 @@ import RatiSLT.LatentLimit
 import RatiSLT.RecordEffect
 import RatiSLT.EffectCurve
 import RatiSLT.EffectAverage
+import RatiSLT.PosteriorOrder
+import RatiSLT.NormalSelection
+import RatiSLT.NullCalibration
+import RatiSLT.SmallEffect
+import RatiSLT.NullEffect
+import RatiSLT.PriorRecovery
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
