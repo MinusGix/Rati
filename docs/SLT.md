@@ -32,6 +32,8 @@ the wrong reward with increasing confidence. A fixed safe price can
 reverse two recommendations on the same record.
 [An unknown speed](SLT_UNKNOWN_SPEED.md) reduces a fresh batch to the
 three reward signs for a broad class of decision problems.
+[At exactly zero reward](SLT_ZERO_SPEED.md), two speed priors with
+the same limiting experiment give opposite decisions on the same data.
 
 ## Build and test
 
@@ -65,6 +67,9 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.TiltOrder` | [Five calibration regimes and decision reversal](SLT_CALIBRATION.md) |
 | `lake build RatiSLT.PosteriorSimulation` | A posterior bound for two approximate simulations |
 | `lake build RatiSLTExamples.SpeedSquare` | [Unknown speed, sign recovery and the limiting decision problem](SLT_UNKNOWN_SPEED.md) |
+| `lake build RatiSLTExamples.SpeedExponents` | [Posterior rate at zero and speed sublevel exponents](SLT_ZERO_SPEED.md) |
+| `lake build RatiSLTExamples.CriticalSpeed` | Gaussian mixture limit for a positive density at the critical endpoint |
+| `lake build RatiSLTExamples.SpeedDecisions` | [Two speed priors, equivalent finite menus and opposite decisions at zero](SLT_ZERO_SPEED.md) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

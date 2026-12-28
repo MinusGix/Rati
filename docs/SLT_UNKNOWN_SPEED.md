@@ -121,6 +121,10 @@ therefore converges in mean square to **$1/3$ at each fixed nonzero reward**,
 even if all speeds are subcritical. At zero the same argument applies
 when $\rho<1$. At $\rho=1$ the limiting zero output has zero probability
 under this prior, so the transfer argument is silent there.
+A [separate analysis at zero](SLT_ZERO_SPEED.md) gives an exact
+consistency test for arbitrary speed priors. The uniform prior on
+$[0,1/2]$ yields a nonconstant limiting cost. A prior with exponentially
+small mass near the same endpoint recovers zero.
 
 ## A reusable posterior comparison
 
