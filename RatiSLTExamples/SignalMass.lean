@@ -25,16 +25,11 @@ theorem uniform_band (hac : a < c) (u v : ℝ) :
     ENNReal.toReal_mul, ENNReal.toReal_inv, Real.volume_Icc, Real.volume_Icc,
     ENNReal.toReal_ofReal (sub_nonneg.mpr hac.le), ENNReal.toReal_ofReal']
 
-theorem speed_mass_uniform (hac : a < c) (ha : 0 ≤ a) (hl : a < b) (hu : b ≤ c) :
-    SpeedMass (uniformSpeed hac) b 1 id := by
+theorem speed_envelope_uniform (hac : a < c) (ha : 0 ≤ a) (b : ℝ) :
+    SpeedEnvelope (uniformSpeed hac) b 1 id := by
   have hp := sub_pos.mpr hac
   refine ⟨speed_nonneg hac ha, Eventually.of_forall fun _ => by simp,
-    ⟨_,inv_pos.mpr hp,?_⟩,⟨(c-a)⁻¹ * 2,by positivity,?_⟩⟩
-  · filter_upwards [Ioo_mem_nhdsGT (half_pos (sub_pos.mpr hl))] with r hr
-    rw [uniform_band, min_eq_left (by linarith [hr.1] : b - r ≤ c),
-      max_eq_left (by linarith [hr.2] : a ≤ b - 2 * r)]
-    exact mul_le_mul_of_nonneg_left (le_trans (le_of_eq (by ring : r = b-r-(b-2*r)))
-      (le_max_left _ _)) (by positivity)
+    ⟨(c-a)⁻¹ * 2,by positivity,?_⟩⟩
   filter_upwards [self_mem_nhdsWithin] with r hr s hs
   have hr' : 0 < r := hr
   have hs' := zero_lt_one.trans_le hs
@@ -42,6 +37,26 @@ theorem speed_mass_uniform (hac : a < c) (ha : 0 ≤ a) (hl : a < b) (hu : b ≤
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   exact max_le (by linarith only [min_le_left (b+s*r) c,le_max_left (b-s*r) a])
     (by positivity)
+
+theorem speed_mass_uniform (hac : a < c) (ha : 0 ≤ a) (hl : a < b) (hu : b ≤ c) :
+    SpeedMass (uniformSpeed hac) b 1 id := by
+  have hp := sub_pos.mpr hac
+  refine ⟨speed_envelope_uniform hac ha b,⟨_,inv_pos.mpr hp,?_⟩⟩
+  filter_upwards [Ioo_mem_nhdsGT (half_pos (sub_pos.mpr hl))] with r hr
+  rw [uniform_band, min_eq_left (by linarith [hr.1] : b - r ≤ c),
+    max_eq_left (by linarith [hr.2] : a ≤ b - 2 * r)]
+  exact mul_le_mul_of_nonneg_left (le_trans (le_of_eq (by ring : r = b-r-(b-2*r)))
+    (le_max_left _ _)) (by positivity)
+
+theorem faster_mass_uniform (hac : a < c) (ha : 0 ≤ a) (hl : a ≤ b) (hu : b < c) :
+    FasterMass (uniformSpeed hac) b 1 id := by
+  have hp := sub_pos.mpr hac
+  refine ⟨speed_envelope_uniform hac ha b,⟨_,inv_pos.mpr hp,?_⟩⟩
+  filter_upwards [Ioo_mem_nhdsGT (half_pos (sub_pos.mpr hu))] with r hr
+  rw [uniform_band, min_eq_left (by linarith [hr.2] : b + 2 * r ≤ c),
+    max_eq_left (by linarith [hr.1] : a ≤ b + r)]
+  exact mul_le_mul_of_nonneg_left (le_trans (le_of_eq (by ring : r = b+2*r-(b+r)))
+    (le_max_left _ _)) (by positivity)
 
 abbrev interval := Icc (-1 : ℝ) 1
 

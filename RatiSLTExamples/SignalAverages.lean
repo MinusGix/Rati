@@ -71,17 +71,24 @@ theorem average_value {n : ℕ} (a : Row n) {ρ : ℝ} (hρ : 0 ≤ ρ) :
   rw [direct_model_full,latent_model_full,average_eq hc hp,balance hc hp hρ]
   ring
 
+theorem ResidualRate.average
+    (hd : ResidualRate x b r (fullDirect ν)) (hl : ResidualRate x b r (fullLatent ν))
+    (ρ : Weight) (hρ : ∀ n a, 0 ≤ ρ n a) :
+    ResidualRate x b r (fun n a => rewardCost (ρ n a) 2 (fullLikelihood ν a)) := by
+  have he := fun (n : ℕ) (a : Row n) => average_value (ν := ν) a (hρ n a)
+  simp_rw [he]
+  refine hd.mix hl (fun n a => directProb (ρ n a) (fullLikelihood ν a)) ?_
+  filter_upwards with n a
+  have hc := continuous_fullLikelihood ν a
+  have hp := fullLikelihood_pos (ν := ν) a
+  exact ⟨(directProb_pos hc hp (hρ n a)).le,directProb_le_one hc hp (hρ n a)⟩
+
 theorem boundary_average (hν : SpeedMass ν b q M)
     (hx : |x| = 1) (hb : b ∈ Icc 0 (1 / 2))
     (ρ : Weight) (hρ : ∀ n a, 0 ≤ ρ n a) :
     ResidualRate x b (rewardWidth b)
       (fun n a => rewardCost (ρ n a) 2 (fullLikelihood ν a)) := by
-  have he := fun (n : ℕ) (a : Row n) => average_value (ν := ν) a (hρ n a)
-  simp_rw [he]
-  refine boundary_mix hν hx hb (fun n a => directProb (ρ n a) (fullLikelihood ν a)) ?_
-  filter_upwards with n a
-  have hc := continuous_fullLikelihood ν a
-  have hp := fullLikelihood_pos (ν := ν) a
-  exact ⟨(directProb_pos hc hp (hρ n a)).le,directProb_le_one hc hp (hρ n a)⟩
+  obtain ⟨hd,hl⟩ := boundary_decisions hν hx hb
+  exact hd.average hl ρ hρ
 
 end Rati.SLT.DiscountProbe.Ages.SpeedBand

@@ -21,7 +21,7 @@ open MeasureTheory Filter Set SectionVolume
 variable {U : Type*} [MeasurableSpace U] {μ : Measure U} [IsFiniteMeasure μ]
   {ν : Measure ℝ} [IsFiniteMeasure ν] {b x : ℝ} {k q : ℕ} {f : U → ℝ} {M : ℝ → ℝ}
 
-theorem local_volume_upper (hf : SignalMass μ f x k) (hν : SpeedMass ν b q M)
+theorem local_volume_upper (hf : SignalMass μ f x k) (hν : SpeedEnvelope ν b q M)
     (hx : |x| ≤ 1) (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2)) :
     ∃ ε > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ R : ℝ, 1 ≤ R →
       R * rewardWidth b n ≤ ε →
@@ -65,7 +65,7 @@ theorem local_volume_upper (hf : SignalMass μ f x k) (hν : SpeedMass ν b q M)
 def degree (k q : ℕ) := 2 * (1 + k + 3 * q)
 
 omit [IsFiniteMeasure ν] in
-theorem SpeedMass.volume_floor (hν : SpeedMass ν b q M) (hb : b ∈ Icc 0 (1 / 2)) (k : ℕ) :
+theorem SpeedEnvelope.volume_floor (hν : SpeedEnvelope ν b q M) (hb : b ∈ Icc 0 (1 / 2)) (k : ℕ) :
     ∀ᶠ n in atTop, rewardWidth b n ^ degree k q ≤ stripScale b k M n := by
   filter_upwards [eventually_valid hb,(speedWidth_zero hb).eventually hν.growth,
     (load_reward_zero hb).eventually (gt_mem_nhds zero_lt_one)] with n h hn hl
@@ -83,24 +83,27 @@ theorem SpeedMass.volume_floor (hν : SpeedMass ν b q M) (hb : b ∈ Icc 0 (1 /
     (pow_nonneg (pow_nonneg h.noise_pos.le _) _)
     (mul_nonneg h.noise_pos.le (pow_nonneg h.reward_pos.le _))
 
-theorem global_volume_upper (hf : SignalMass μ f x k) (hν : SpeedMass ν b q M)
-    (hx : |x| ≤ 1) (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2)) :
+/-- Beyond the range controlled by the local volume estimate, the
+polynomial bound already dominates the mass of the whole prior. -/
+theorem extend_volume {δ r : ℕ → ℝ} {d D : ℕ} (hd : d ≤ D)
+    (hfloor : ∀ᶠ n in atTop, δ n ^ D ≤ r n) (hpos : ∀ᶠ n in atTop, 0 < r n)
+    (hl : ∃ ε > (0 : ℝ), ∃ A > (0 : ℝ), ∀ᶠ n in atTop, ∀ R : ℝ, 1 ≤ R →
+      R * δ n ≤ ε → (μ.prod ν).real (sublevel f x b n R) ≤ R ^ d * (A * r n)) :
     ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ R : ℝ, 1 ≤ R →
-      (μ.prod ν).real (sublevel f x b n R) ≤ R ^ degree k q * (C * stripScale b k M n) := by
-  obtain ⟨ε,hε,A,hA,h⟩ := local_volume_upper hf hν hx hx' hb
-  let B := (μ.prod ν).real univ / ε ^ degree k q
+      (μ.prod ν).real (sublevel f x b n R) ≤ R ^ D * (C * r n) := by
+  obtain ⟨ε,hε,A,hA,h⟩ := hl
+  let B := (μ.prod ν).real univ / ε ^ D
   have hB : 0 ≤ B := div_nonneg measureReal_nonneg (by positivity)
   refine ⟨max A B,hA.trans_le (le_max_left _ _),?_⟩
-  filter_upwards [h,hν.volume_floor hb k,hν.scale_pos hb k]
-    with n hn hh hp R hr
+  filter_upwards [h,hfloor,hpos] with n hn hh hp R hr
   have hr' := zero_lt_one.trans_le hr
-  rcases le_total (R * rewardWidth b n) ε with he|he
+  rcases le_total (R * δ n) ε with he|he
   · refine (hn R hr he).trans (mul_le_mul ?_
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hp.le) (by positivity) (by positivity))
-    exact pow_le_pow_right₀ hr (by unfold degree; omega)
-  have ht := pow_le_pow_left₀ hε.le he (degree k q)
+    exact pow_le_pow_right₀ hr hd
+  have ht := pow_le_pow_left₀ hε.le he D
   rw [mul_pow] at ht
-  have hu : ε ^ degree k q ≤ R ^ degree k q * stripScale b k M n :=
+  have hu : ε ^ D ≤ R ^ D * r n :=
     ht.trans (mul_le_mul_of_nonneg_left hh (by positivity))
   refine (measureReal_mono (subset_univ _)).trans ?_
   rw [mul_left_comm]
@@ -108,17 +111,32 @@ theorem global_volume_upper (hf : SignalMass μ f x k) (hν : SpeedMass ν b q M
     (by positivity) (hB.trans (le_max_right _ _))))
   exact (div_mul_cancel₀ _ (pow_ne_zero _ hε.ne')).symm
 
-theorem level_volume (hf : SignalMass μ f x k) (hν : SpeedMass ν b q M)
-    (hx : |x| ≤ 1) (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2)) :
+theorem volume_of_sublevel {r : ℕ → ℝ} {D : ℕ} (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2))
+    (hu : ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ R : ℝ, 1 ≤ R →
+      (μ.prod ν).real (sublevel f x b n R) ≤ R ^ D * (C * r n)) :
     ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ s : ℝ, 1 ≤ s →
       (μ.prod ν).real {w | level x b n (f w.1,w.2) ≤ s} ≤
-        s ^ degree k q * (C * stripScale b k M n) := by
-  obtain ⟨C,hC,h⟩ := global_volume_upper hf hν hx hx' hb
-  refine ⟨magnification x ^ degree k q * C,mul_pos (pow_pos (mag_pos _) _) hC,?_⟩
+        s ^ D * (C * r n) := by
+  obtain ⟨C,hC,h⟩ := hu
+  refine ⟨magnification x ^ D * C,mul_pos (pow_pos (mag_pos _) _) hC,?_⟩
   filter_upwards [h,eventually_valid hb] with n hn hv s hs
   refine ((measureReal_mono (hv.level_sub hx' hs)).trans
     (hn _ (one_le_mul_of_one_le_of_one_le hs (mag_one x)))).trans_eq ?_
   rw [mul_pow]
   ring
+
+theorem global_volume_upper (hf : SignalMass μ f x k) (hν : SpeedEnvelope ν b q M)
+    (hx : |x| ≤ 1) (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2)) :
+    ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ R : ℝ, 1 ≤ R →
+      (μ.prod ν).real (sublevel f x b n R) ≤ R ^ degree k q * (C * stripScale b k M n) := by
+  exact extend_volume (by unfold degree; omega) (hν.volume_floor hb k) (hν.scale_pos hb k)
+    (local_volume_upper hf hν hx hx' hb)
+
+theorem level_volume (hf : SignalMass μ f x k) (hν : SpeedEnvelope ν b q M)
+    (hx : |x| ≤ 1) (hx' : x ≠ 0) (hb : b ∈ Icc 0 (1 / 2)) :
+    ∃ C > (0 : ℝ), ∀ᶠ n in atTop, ∀ s : ℝ, 1 ≤ s →
+      (μ.prod ν).real {w | level x b n (f w.1,w.2) ≤ s} ≤
+        s ^ degree k q * (C * stripScale b k M n) := by
+  exact volume_of_sublevel hx' hb (global_volume_upper hf hν hx hx' hb)
 
 end Rati.SLT.DiscountProbe.Ages.SpeedBand

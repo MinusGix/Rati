@@ -17,12 +17,18 @@ open BinaryEvidence BinaryRegression Set
 
 variable {b x y α : ℝ} {n : ℕ} {U : Type*} {f : U → ℝ}
 
-private theorem add_distance (p q r : Fin n → ℝ) :
+theorem add_distance (p q r : Fin n → ℝ) :
     strength (p-r) ≤ 2 * strength (p-q) + 2 * strength (q-r) := by
   simp only [strength,Finset.mul_sum,← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ => ?_
   simp only [Pi.sub_apply]
   linarith only [sq_nonneg (p i + r i - 2 * q i)]
+
+theorem same_speed_distance (n : ℕ) (x y α : ℝ) :
+    strength (predictor n (y,α) - predictor n (x,α)) =
+      endpointStrength α n * (y - x) ^ 2 := by
+  simp only [strength,endpointStrength,cumulative,predictor,Pi.sub_apply,← mul_sub,
+    mul_pow, Finset.sum_mul]
 
 namespace Valid
 
@@ -65,11 +71,7 @@ theorem slice_distance (hx : |x| ≤ 1) (hα : α ∈ speedSlice b n)
     (hs : 2 * rewardWidth b n ≤ 1) (hy : |y - center x b n α| ≤ thickness x b n) :
     strength (predictor n (y,α) - predictor n (center x b n α,α)) ≤
       Real.exp 1 ^ 2 * 10 := by
-  have he : strength (predictor n (y,α) - predictor n (center x b n α,α)) =
-      endpointStrength α n * (y - center x b n α) ^ 2 := by
-    simp only [strength,endpointStrength,cumulative,predictor,Pi.sub_apply,← mul_sub,
-      mul_pow, Finset.sum_mul]
-  rw [he]
+  rw [same_speed_distance]
   refine (mul_le_mul (h.nearby_strength hα hs)
     (sq_le_sq.mpr ((hy.trans (h.thickness_small hx)).trans (le_abs_self _)))
     (sq_nonneg _) (by have := h.ip; positivity)).trans_eq ?_

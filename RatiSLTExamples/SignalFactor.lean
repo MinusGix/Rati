@@ -74,6 +74,19 @@ theorem fullFactor_rate (hν : SpeedMass ν b q M)
 def fullProb (ν : Measure ℝ) (ρ : ℕ → ℝ) : Weight :=
   fun n a => directProb (ρ n) (fullLikelihood ν a)
 
+theorem probability_of_rate {s : ℕ → ℝ}
+    (hf : HasLogRate (truth (path x b)) (fullFactor ν) s)
+    {ρ : ℕ → ℝ} (hρ : ∀ᶠ n in atTop, 0 < ρ n) :
+    let u := fun n => ρ n * s n
+    HasLogRate (truth (path x b)) (fullProb ν ρ) (fun n => 1 / (1 + u n)) ∧
+      HasLogRate (truth (path x b)) (fun n a => 1 - fullProb ν ρ n a)
+        (fun n => u n / (1 + u n)) := by
+  have he : fullProb ν ρ = fun n a => 1 / (1 + ρ n * fullFactor ν n a) :=
+    funext fun _ => funext fun a =>
+      prob_factor (continuous_fullLikelihood ν a) (fullLikelihood_pos a) _
+  rw [he]
+  exact ((HasLogRate.deterministic hρ).mul hf).probabilities
+
 /-- The same relative prior odds are used for each record of a
 given length. No boundedness or convergence of those odds is needed. -/
 theorem probability_rates (hν : SpeedMass ν b q M)
@@ -82,11 +95,7 @@ theorem probability_rates (hν : SpeedMass ν b q M)
     let u := fun n => ρ n * rewardWidth b n ^ productOrder x
     HasLogRate (truth (path x b)) (fullProb ν ρ) (fun n => 1 / (1 + u n)) ∧
       HasLogRate (truth (path x b)) (fun n a => 1 - fullProb ν ρ n a)
-        (fun n => u n / (1 + u n)) := by
-  have he : fullProb ν ρ = fun n a => 1 / (1 + ρ n * fullFactor ν n a) :=
-    funext fun _ => funext fun a =>
-      prob_factor (continuous_fullLikelihood ν a) (fullLikelihood_pos a) _
-  rw [he]
-  exact ((HasLogRate.deterministic hρ).mul (fullFactor_rate hν hx hx' hb)).probabilities
+        (fun n => u n / (1 + u n)) :=
+  probability_of_rate (fullFactor_rate hν hx hx' hb) hρ
 
 end Rati.SLT.DiscountProbe.Ages.SpeedBand

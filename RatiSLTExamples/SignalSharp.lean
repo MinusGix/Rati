@@ -99,8 +99,8 @@ theorem local_rates :
     LocalRates (μ.prod ν) (path x b) (curve f) (pair b) (fun n => 10 * info b n)
       (discrepancy f x b) (strip f x b) (stripScale b k M) := by
   obtain ⟨a,ha,hl⟩ := strip_volume hf hν hx hx' hb
-  obtain ⟨B,hB,hu⟩ := level_volume hf hν hx hx' hb
-  refine LocalRates.of_volumes (prior_detection hf hν hx hx' hb)
+  obtain ⟨B,hB,hu⟩ := level_volume hf hν.toSpeedEnvelope hx hx' hb
+  refine LocalRates.of_volumes (prior_detection hf hν.toSpeedEnvelope hx hx' hb)
     (hν.scale_pos hb _) ha hB hl (C := 2 * (Real.exp 1 ^ 2 * 10) + 2 * 1440) ?_ hu
   filter_upwards [eventually_valid hb,
     (rewardWidth_zero hb).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with n h he
