@@ -2,7 +2,7 @@
 
 Both readers know the same word $X_1,\ldots,X_n$ of iid letters of law $\mu$. At each inspected position $i$ show $(X_i,Y_i)$. Could we make the second track look exactly like an independent copy **on every choice of two positions** for free?
 
-For **any finite law with real probabilities**, a single successful pair test at any positive word length gives arbitrarily high inspection orders. Each fixed order works at every sufficiently large length. The same deterministic map must pass every test at the chosen length and order. At a new length or order we may use a different map.
+For **any finite law with real probabilities**, a single successful pair test at any positive word length gives arbitrarily high inspection orders. Each fixed order works at every sufficiently large length. If any letter probability is transcendental, [one inspection is the exact cutoff](CONDENSATION_FRACTION.md#what-two-inspections-already-force) from length two onwards. The same deterministic map must pass every test at the chosen length and order. At a new length or order we may use a different map.
 
 In fact, [one pair already gives a positive fraction](CONDENSATION_FRACTION.md) for every finite shared law. A single constant $L$ works for all lengths and orders with $n\ge Lr$ and $r\ge1$. For a bit the [polynomial test](CONDENSATION_BITS.md) classifies all biases $p$.
 

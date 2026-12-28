@@ -612,6 +612,21 @@ example {E : Type} [Fintype E] {σ : Law E} {n : ℕ} (l : 1 < n) :
     σ.DrawsUniform n ↔ Mixed σ ∧ (n : ℝ)⁻¹ ∈ sourceRing σ :=
   uniform_iff σ l
 
+/-- Just one successful pair of inspections forces algebraicity
+of all channel entries, even when the source is transcendental. -/
+example {E X D : Type} [Fintype E] [Fintype D] {μ : Law E} {x : Bool → E → X}
+    {K : Channel E D ℝ} {n : ℕ} (l : 0 < n) (a : ExactCode μ x K n 2 0) (e : E) (d : D) :
+    IsAlgebraic ℚ (K e d) :=
+  a.algebraic l le_rfl e d
+
+/-- One countable exceptional set works at all lengths and orders
+from two onwards, even if the target law varies. -/
+example {E : Type} [Fintype E] (σ : Law E) :
+    ∃ S : Set ℝ, S.Countable ∧ ∀ τ : Law Bool, τ.p true ∉ S →
+      ∀ (D : Type) [Fintype D] (κ : Law D) (n r : ℕ), 0 < n → 2 ≤ r →
+        (Supplies (σ.prod τ) κ n r ↔ Supplies σ κ n r) :=
+  supplies_off_countable σ
+
 /-- Copying and extracting a nontrivial uniform law are incomparable.
 The cube root of half gives the other direction in `cube_gap`. -/
 example : ∃ σ : Law Bool, FreeFraction (ExactCode σ (fun _ => id) (withTag σ id σ)) ∧
