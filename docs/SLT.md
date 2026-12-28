@@ -36,6 +36,8 @@ three reward signs for a broad class of decision problems.
 the same limiting experiment give opposite decisions on the same data.
 [Keeping a history](SLT_HISTORY_SPEED.md) recovers the reward at every
 speed through the critical exponent using two integer counts.
+[Knowing a range of speeds](SLT_SPEED_BANDS.md) gives different minimax
+rates for estimating reward, deciding its sign and pricing safety.
 [Prior mass above that exponent](SLT_HISTORY_BOUNDARY.md) changes
 which explanation of a fair history receives the posterior mass.
 [Two terms in free energy](SLT_HISTORY_EVIDENCE.md) explain how a learner
@@ -79,6 +81,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.CriticalSpeed` | Gaussian mixture limit for a positive density at the critical endpoint |
 | `lake build RatiSLTExamples.SpeedDecisions` | [Two speed priors, equivalent finite menus and opposite decisions at zero](SLT_ZERO_SPEED.md) |
 | `lake build RatiSLTExamples.HistoryStrong` | [Two counts, minimax risk and almost sure recovery](SLT_HISTORY_SPEED.md) |
+| `lake build RatiSLTExamples.BandMinimax` | [Sharp squared error for any interval of speeds](SLT_SPEED_BANDS.md#three-minimax-rates) |
+| `lake build RatiSLTExamples.BandDecisions` | [Sharp regret for a signed threshold and a safe alternative](SLT_SPEED_BANDS.md#why-the-decision-threshold-matters) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |

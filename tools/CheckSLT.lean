@@ -34,6 +34,7 @@ import RatiSLTExamples.HistoryFreeEnergy
 import RatiSLTExamples.HistoryChoice
 import RatiSLTExamples.HistoryReversal
 import RatiSLTExamples.HistoryThresholds
+import RatiSLTExamples.BandDecisions
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -583,6 +584,35 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.cost_threshold,
     ``Rati.SLT.DiscountProbe.Ages.selection_reversal,
     ``Rati.SLT.DiscountProbe.Ages.small_odds_reversal,
+    ``Rati.SLT.BinaryRegression.drift_lipschitz,
+    ``Rati.SLT.DiscountProbe.estimate_risk_shift,
+    ``Rati.SLT.DiscountProbe.estimate_risk_relative,
+    ``Rati.SLT.DiscountProbe.Ages.power_split_of_log,
+    ``Rati.Learning.BinaryDecision.two_point,
+    ``Rati.Learning.BinaryDecision.plugin,
+    ``Rati.Learning.BinaryDecision.square_bound,
+    ``Rati.Learning.BinaryDecision.risk_bounds,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.info_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.info_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.window_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.separates,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.fit_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.narrow_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.rule_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.spread_bound,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.shift_distance,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.hard_pair,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.minimax,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.randomized_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.comparison_bound,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.comparison_square,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.signed_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.safety_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.price_pair,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.crossing,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.signed_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.safety_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.decision_rates,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

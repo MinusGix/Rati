@@ -10,6 +10,9 @@ of $n$ actions all at time $n$ cannot consistently distinguish $x=1/4$
 from $x=1/2$ at every speed in the interval. With one action at each
 time from 1 through $n$, **two integer counts suffice to recover the
 whole reward coefficient**, even if we enlarge the interval to $[0,1/2]$.
+For the original narrow interval, [how much the learner knows about
+speed](SLT_SPEED_BANDS.md) determines the price of extrapolation.
+The answer depends on the decision threshold.
 
 ## Boundary and risk
 
