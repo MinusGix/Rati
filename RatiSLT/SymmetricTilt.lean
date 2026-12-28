@@ -31,7 +31,7 @@ theorem integral_strict {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous
   exact intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
     (by norm_num) hf.continuousOn hg.continuousOn (fun x hx => hle x (Ioc_subset_Icc_self hx)) hlt
 
-private theorem even_integral (s : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (he : ∀ x, f (-x) = f x) :
+theorem even_integral (s : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (he : ∀ x, f (-x) = f x) :
     (∫ x in U, f x * exp (s * x)) = ∫ x in U, f x * cosh (s * x) := by
   have h : (∫ x in U, f x * exp (-(s * x))) = ∫ x in U, f x * exp (s * x) := by
     have hi := intervalIntegral.integral_comp_neg (f := fun x => f x * exp (s * x))

@@ -22,27 +22,46 @@ open Rati.Learning MeasureTheory Set Filter
 
 variable {W : Type*} [MeasurableSpace W] {μ : Measure W} {g F : W → ℝ}
 
-theorem posterior_fourth_le (hF : 0 ≤ F) (hi : Integrable F μ)
-    (hg : Integrable (fun w => g w * F w) μ) (hh : Integrable (fun w => g w ^ 4 * F w) μ) :
-    posteriorMean μ univ g F ^ 4 * (∫ w, F w ∂μ) ≤ ∫ w, g w ^ 4 * F w ∂μ := by
+/-- A supporting line gives Jensen's inequality for a posterior
+without constructing a new probability measure for each record. -/
+theorem posterior_supporting_line {φ : ℝ → ℝ} (hF : 0 ≤ F) (hi : Integrable F μ)
+    (hg : Integrable (fun w => g w * F w) μ)
+    (hh : Integrable (fun w => φ (g w) * F w) μ) (hn : 0 ≤ φ)
+    (ht : ∀ y, ∃ a, ∀ x, a * x + (φ y - a * y) ≤ φ x) :
+    φ (posteriorMean μ univ g F) * (∫ w, F w ∂μ) ≤ ∫ w, φ (g w) * F w ∂μ := by
   let y := posteriorMean μ univ g F
   rcases (integral_nonneg (μ := μ) hF).eq_or_lt with h₀ | hp
   · rw [← h₀, mul_zero]
-    exact integral_nonneg fun w => mul_nonneg (by positivity) (hF w)
+    exact integral_nonneg fun w => mul_nonneg (hn _) (hF w)
   have he : (∫ w, g w * F w ∂μ) = y * ∫ w, F w ∂μ := by
     unfold y
-    rw [posteriorMean, setIntegral_univ, setIntegral_univ,
-      div_mul_cancel₀ _ hp.ne']
-  have h := integral_mono ((hg.const_mul (4 * y ^ 3)).sub (hi.const_mul (3 * y ^ 4))) hh
-    (fun w => show 4 * y ^ 3 * (g w * F w) - 3 * y ^ 4 * F w ≤ g w ^ 4 * F w from by
-      have hu : 4 * y ^ 3 * g w - 3 * y ^ 4 ≤ g w ^ 4 := by
-        linarith only [sq_nonneg (g w ^ 2 - y ^ 2), sq_nonneg (y * (g w - y))]
-      linarith only [mul_le_mul_of_nonneg_right hu (hF w)])
-  simp only [Pi.sub_apply] at h
-  rw [integral_sub (hg.const_mul _) (hi.const_mul _), integral_const_mul,
+    rw [posteriorMean, setIntegral_univ, setIntegral_univ, div_mul_cancel₀ _ hp.ne']
+  obtain ⟨a, ha⟩ := ht y
+  have h := integral_mono ((hg.const_mul a).add (hi.const_mul (φ y - a * y))) hh
+    (fun w => show a * (g w * F w) + (φ y - a * y) * F w ≤ φ (g w) * F w from by
+      rw [← mul_assoc, ← add_mul]
+      exact mul_le_mul_of_nonneg_right (ha _) (hF w))
+  simp only [Pi.add_apply] at h
+  rw [integral_add (hg.const_mul _) (hi.const_mul _), integral_const_mul,
     integral_const_mul, he] at h
-  change y ^ 4 * _ ≤ _
+  change φ y * _ ≤ _
   linarith only [h]
+
+theorem posterior_square_le (hF : 0 ≤ F) (hi : Integrable F μ)
+    (hg : Integrable (fun w => g w * F w) μ) (hh : Integrable (fun w => g w ^ 2 * F w) μ) :
+    posteriorMean μ univ g F ^ 2 ≤ posteriorMean μ univ (fun w => g w ^ 2) F := by
+  rcases (integral_nonneg (μ := μ) hF).eq_or_lt with h₀ | hp
+  · simp [posteriorMean, ← h₀]
+  have ht := posterior_supporting_line (φ := fun t => t ^ 2) hF hi hg hh
+    (fun _ => sq_nonneg _) (fun y => ⟨2*y, fun x => by linarith only [sq_nonneg (x-y)]⟩)
+  simpa only [posteriorMean, setIntegral_univ] using (le_div_iff₀ hp).mpr ht
+
+theorem posterior_fourth_le (hF : 0 ≤ F) (hi : Integrable F μ)
+    (hg : Integrable (fun w => g w * F w) μ) (hh : Integrable (fun w => g w ^ 4 * F w) μ) :
+    posteriorMean μ univ g F ^ 4 * (∫ w, F w ∂μ) ≤ ∫ w, g w ^ 4 * F w ∂μ := by
+  refine posterior_supporting_line (φ := fun t => t ^ 4) hF hi hg hh (fun _ => by positivity)
+    (fun y => ⟨4*y^3, fun x => ?_⟩)
+  linarith only [sq_nonneg (x ^ 2 - y ^ 2), sq_nonneg (y * (x - y))]
 
 namespace BinaryEvidence
 

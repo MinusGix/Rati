@@ -83,6 +83,12 @@ import RatiSLT.LogGaussian
 import RatiSLT.MovingReport
 import RatiSLT.ProductDecision
 import RatiSLT.SymmetricTilt
+import RatiSLT.ProductModel
+import RatiSLT.ProductScale
+import RatiSLT.ProductProbe
+import RatiSLT.ProductOdds
+import RatiSLT.ProductConstant
+import RatiSLT.ProductMixture
 import RatiSLT.ExperimentMixture
 import RatiSLT.ShiftMixture
 import RatiSLT.ErasedExperiment
