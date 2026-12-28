@@ -7,8 +7,9 @@ that same price the learner **deploys infinitely often and chooses
 safety infinitely often**, almost surely. This remains true if past
 actions determine how quickly information grows.
 
-This answers a different question from the fraction of time spent
-deploying. The result does not give a time average.
+[Weighting each doubling of information equally](SLT_FREQUENCY.md)
+gives a deployment frequency of about 79.87% along the same growing
+history. The weighting matters.
 
 ## Which prices lead to switching?
 

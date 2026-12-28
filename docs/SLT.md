@@ -36,6 +36,9 @@ as the demonstrator approaches the correct discount.
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
 and the full curve of joint limiting costs on that history.
+[Decision frequencies](SLT_FREQUENCY.md) give the long-run fraction of
+deployments and disagreements when each doubling of information gets
+equal weight.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

@@ -313,6 +313,9 @@ import RatiSLT.EpochLower
 import RatiSLT.ProbeBoundary
 import RatiSLT.CostBoundary
 import RatiSLT.IteratedCost
+import RatiSLT.ScoreTransform
+import RatiSLT.LogOccupation
+import RatiSLT.ReportFrequency
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

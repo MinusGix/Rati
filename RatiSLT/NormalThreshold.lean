@@ -77,20 +77,25 @@ theorem interior (hx : f 0 < x) : below f x ∈ Ioo (0 : ℝ) 1 := by
 variable {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {X : ι → Ω → ℝ} {L : Filter ι}
 
-theorem curve (hw : TendstoInDistribution X L f (fun _ => P) (gaussianReal 0 1)) :
-    ThresholdCurve L (fun i x => P.real {ω | X i ω < x}) (below f) (f 0) := by
-  refine ⟨fun _ _ _ hxy => measureReal_mono (fun _ hn => lt_of_lt_of_le hn hxy),
-    fun _ _ => ⟨measureReal_nonneg, measureReal_le_one⟩, fun _ hx => h.base hx,
-    fun x _ => ?_, h.strict, fun x hx => ?_, fun y hy => ?_⟩
-  · refine event_probability hw (s := Iio x) measurableSet_Iio ?_
-    rw [frontier_Iio]
-    exact h.no_tie x
+theorem of_pointwise {F : ι → ℝ → ℝ}
+    (hm : ∀ i, Monotone (F i)) (hu : ∀ i x, F i x ∈ Icc (0 : ℝ) 1)
+    (he : ∀ x ≥ f 0, Tendsto (fun i => F i x) L (𝓝 (below f x))) :
+    ThresholdCurve L F (below f) (f 0) := by
+  refine ⟨hm, hu, fun _ hx => h.base hx, he, h.strict, fun x hx => ?_, fun y hy => ?_⟩
   · obtain ⟨b, hb, rfl⟩ := h.preimage hx
     rw [h.at_value hb]
     exact ⟨measureReal_nonneg, lt_one hb⟩
   obtain ⟨b, hb, he⟩ := realize hy.1 hy.2
   have hv : f 0 < f b := h.lt.mpr (by rwa [abs_zero, abs_of_pos hb])
   exact ⟨f b, hv.le, (h.at_value hb.le).trans he⟩
+
+theorem curve (hw : TendstoInDistribution X L f (fun _ => P) (gaussianReal 0 1)) :
+    ThresholdCurve L (fun i x => P.real {ω | X i ω < x}) (below f) (f 0) := by
+  refine h.of_pointwise (fun _ _ _ hxy => measureReal_mono (fun _ hn => lt_of_lt_of_le hn hxy))
+    (fun _ _ => ⟨measureReal_nonneg, measureReal_le_one⟩) fun x _ => ?_
+  refine event_probability hw (s := Iio x) measurableSet_Iio ?_
+  rw [frontier_Iio]
+  exact h.no_tie x
 
 end IncreasingReport
 end Rati.SLT.NormalBand

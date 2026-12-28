@@ -10,6 +10,8 @@ zero reward is **exactly when the realized sum of squared mismatches
 diverges**. The answer can vary across histories of the same plan.
 The [sharp fluctuations](SLT_SWITCHING.md) also tell us when each
 learner will keep changing its decision even as its cost approaches zero.
+The [frequency theorem](SLT_FREQUENCY.md) gives the limiting fraction
+of disagreements when each doubling of information gets equal weight.
 
 ## One history, two decisions
 
