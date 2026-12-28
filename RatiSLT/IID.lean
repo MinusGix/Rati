@@ -109,11 +109,32 @@ theorem relativeFluctuations_of_features (hiid : IsIIDSample q Xs P)
   refine (Finset.sum_mul_sq_le_sq_mul_sq _ _ _).trans ?_
   exact (mul_le_mul hsmall.le (ha w hw) (by positivity) (by positivity)).trans_eq (by ring)
 
+/-- RFV also bounds the population loss, since its square is at most
+the second moment of the log ratio. No finiteness assumption on X. -/
+theorem rfv_loss_bounds [IsProbabilityMeasure q] {d : ℕ} {p : (Fin d → ℝ) → X → ℝ}
+    {w₀ : Fin d → ℝ} {S : Set (Fin d → ℝ)} (h : RelativelyFiniteVariance q p w₀ S) :
+    ∃ B > (0 : ℝ), ∀ w ∈ S, 0 ≤ excessLoss q p w₀ w ∧ excessLoss q p w₀ w ≤ B := by
+  obtain ⟨C, hC, he⟩ := h
+  refine ⟨C⁻¹, by positivity, fun w hw => ?_⟩
+  obtain ⟨hi, hu⟩ := he w hw
+  have hn := (mul_nonneg hC.le (integral_nonneg fun _ => sq_nonneg _)).trans hu
+  refine ⟨hn, ?_⟩
+  have hv := variance_nonneg (fun x => logDensityRatio p w₀ x w) q
+  rw [variance_eq_sub hi, sub_nonneg] at hv
+  simp only [Pi.pow_apply] at hv
+  have hl := (mul_le_mul_of_nonneg_left hv hC.le).trans hu
+  rw [← one_div, le_div_iff₀ hC]
+  by_cases hz : excessLoss q p w₀ w = 0
+  · simp [hz]
+  have hpos := lt_of_le_of_ne hn (Ne.symm hz)
+  change C * excessLoss q p w₀ w ^ 2 ≤ _ at hl
+  exact (mul_le_mul_iff_left₀ hpos).mp (by linarith)
+
 variable [Fintype X] [MeasurableSingletonClass X] {d : ℕ}
   {Q : ProbDist X ℝ} {p : (Fin d → ℝ) → X → ℝ} {w₀ : Fin d → ℝ}
   {S : Set (Fin d → ℝ)}
 
-private theorem ae_support (Q : ProbDist X ℝ) :
+theorem ae_support (Q : ProbDist X ℝ) :
     ∀ᵐ x ∂Q.toPMF.toMeasure, Q x ≠ 0 := by
   have hs : ∀ᵐ x ∂Q.toPMF.toMeasure, x ∈ Q.toPMF.support := by
     simpa only [PMF.restrict_toMeasure_support] using
@@ -121,19 +142,20 @@ private theorem ae_support (Q : ProbDist X ℝ) :
   exact hs.mono fun x hx he => (Q.toPMF.mem_support_iff x).mp hx
     (by rw [ProbDist.toPMF_apply, he, ENNReal.ofReal_zero])
 
-/-- Every finite-alphabet model with relatively finite variance admits
-the uniform control. Zero-probability cells are allowed in the data law. -/
-theorem relativeFluctuations_finite (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
-    (hrfv : RelativelyFiniteVariance Q.toPMF.toMeasure p w₀ S) :
-    HasRelativeFluctuations P S (excessLoss Q.toPMF.toMeasure p w₀)
-      (empiricalExcessLoss p w₀ Xs) := by
+/-- Standardized indicators realize a finite feature expansion under RFV.
+The identity is only needed on the data support. -/
+theorem finite_features (hrfv : RelativelyFiniteVariance Q.toPMF.toMeasure p w₀ S) :
+    ∃ C > (0 : ℝ), ∃ (z : X → X → ℝ) (a : (Fin d → ℝ) → X → ℝ),
+      (∀ i, ∫ x, z i x ∂Q.toPMF.toMeasure = 0) ∧
+      (∀ w ∈ S, ∑ i, a w i ^ 2 ≤ C * excessLoss Q.toPMF.toMeasure p w₀ w) ∧
+      (∀ᵐ x ∂Q.toPMF.toMeasure, ∀ w ∈ S,
+        logDensityRatio p w₀ x w - excessLoss Q.toPMF.toMeasure p w₀ w =
+          ∑ i, z i x * a w i) := by
   classical
   obtain ⟨C, hC, h⟩ := hrfv
   let z (i x : X) := ((if i = x then 1 else 0) - Q i) / Real.sqrt (Q i)
   let a (w : Fin d → ℝ) (i : X) := Real.sqrt (Q i) * logDensityRatio p w₀ i w
-  refine relativeFluctuations_of_features (f := logDensityRatio p w₀)
-    hiid (inv_pos.mpr hC) z a (fun _ => measurable_of_finite _) (fun _ => MemLp.of_discrete)
-    ?_ ?_ ?_
+  refine ⟨C⁻¹, inv_pos.mpr hC, z, a, ?_, ?_, ?_⟩
   · intro i
     rw [ProbDist.integral_toPMF, ProbDist.expect]
     simp only [z, ← mul_div_assoc, ← Finset.sum_div, mul_sub, Finset.sum_sub_distrib,
@@ -157,8 +179,38 @@ theorem relativeFluctuations_finite (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
     rw [excessLoss, ProbDist.integral_toPMF, ProbDist.expect]
     simp [ite_mul]
 
+/-- Every finite-alphabet model with relatively finite variance admits
+the uniform control. Zero-probability cells are allowed in the data law. -/
+theorem relativeFluctuations_finite (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
+    (hrfv : RelativelyFiniteVariance Q.toPMF.toMeasure p w₀ S) :
+    HasRelativeFluctuations P S (excessLoss Q.toPMF.toMeasure p w₀)
+      (empiricalExcessLoss p w₀ Xs) := by
+  obtain ⟨_, hC, z, a, hz, ha, hrep⟩ := finite_features hrfv
+  exact relativeFluctuations_of_features (f := logDensityRatio p w₀)
+    hiid hC z a (fun _ => measurable_of_finite _) (fun _ => MemLp.of_discrete) hz ha hrep
+
 variable {μ : Measure (Fin d → ℝ)} {g : (Fin d → ℝ) → ℝ}
     {M : (Fin d → ℝ) → ProbDist X ℝ}
+
+theorem measurable_excessLoss_finite (Q : ProbDist X ℝ) (w₀ : Fin d → ℝ)
+    (hM : ∀ x, Measurable fun w => M w x) :
+    Measurable (excessLoss Q.toPMF.toMeasure (fun v => (M v).prob) w₀) := by
+  unfold excessLoss
+  simp_rw [ProbDist.integral_toPMF, ProbDist.expect]
+  exact Finset.measurable_fun_sum _ fun x _ =>
+    measurable_const.mul (Real.measurable_log.comp (measurable_const.div (hM x)))
+
+omit [IsProbabilityMeasure P] in
+theorem measurable_empirical_finite (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
+    (w₀ : Fin d → ℝ) (hM : ∀ x, Measurable fun w => M w x) (n : ℕ) :
+    Measurable (Function.uncurry (empiricalExcessLoss (fun v => (M v).prob) w₀ Xs n)) := by
+  have hs (x : X) : Measurable (logDensityRatio (fun v => (M v).prob) w₀ x) :=
+    Real.measurable_log.comp (measurable_const.div (hM x))
+  have hr : Measurable (Function.uncurry (logDensityRatio (fun v => (M v).prob) w₀)) :=
+    measurable_from_prod_countable_right hs
+  exact (Finset.measurable_fun_sum (Finset.range n) fun i _ =>
+    hr.comp (((hiid.measurePreserving i).measurable.comp measurable_fst).prodMk
+      measurable_snd)).div_const _
 
 /-- Expected cost for the ordinary sample posterior. The likelihood is
 the product of model probabilities of the observations, with no reference
@@ -216,20 +268,14 @@ theorem samplePosteriorCost_rate {l m l' m' : ℝ}
     (hf : μ S ≠ ⊤) (hf' : weightedPrior μ g S ≠ ⊤) :
     HasRateInProbability P (samplePosteriorCost μ S g M Xs)
       (fun n => (n : ℝ) ^ (l - l') * Real.log n ^ (m' - m)) := by
+  have hk := measurable_excessLoss_finite Q w₀ hM
+  obtain ⟨_, _, hn⟩ := rfv_loss_bounds hrfv
   have hr (x : X) : Measurable (logDensityRatio (fun v => (M v).prob) w₀ x) :=
     Real.measurable_log.comp (measurable_const.div (hM x))
-  have hk : Measurable (excessLoss Q.toPMF.toMeasure (fun v => (M v).prob) w₀) := by
-    unfold excessLoss
-    simp_rw [ProbDist.integral_toPMF, ProbDist.expect]
-    exact Finset.measurable_fun_sum _ fun x _ => measurable_const.mul (hr x)
-  have hn : ∀ w ∈ S, 0 ≤ excessLoss Q.toPMF.toMeasure (fun v => (M v).prob) w₀ w := by
-    obtain ⟨C, hC, hh⟩ := hrfv
-    exact fun w hw => (mul_nonneg hC.le (integral_nonneg fun _ => sq_nonneg _)).trans
-      (hh w hw).2
   have hl (n : ℕ) (ω : Ω) :
       Measurable (empiricalExcessLoss (fun v => (M v).prob) w₀ Xs n ω) :=
     (Finset.measurable_fun_sum _ fun i _ => hr (Xs i ω)).div_const _
-  have he := empiricalCost_rate h h' hS hg hg₀ hk hn hf hf' hl
+  have he := empiricalCost_rate h h' hS hg hg₀ hk (fun w hw => (hn w hw).1) hf hf' hl
     (relativeFluctuations_finite hiid hrfv)
   have hx : ∀ᵐ ω ∂P, ∀ i, Q (Xs i ω) ≠ 0 := by
     exact ae_all_iff.mpr fun i =>

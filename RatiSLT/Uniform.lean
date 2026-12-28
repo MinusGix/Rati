@@ -100,6 +100,41 @@ have no fixed relation to the number of observations. -/
 def LikelihoodBounds (S : Set W) (K F : W → ℝ) (c C D t : ℝ) : Prop :=
   ∀ w ∈ S, Real.exp (-D - t * (C * K w)) ≤ F w ∧ F w ≤ Real.exp (D - t * (c * K w))
 
+/-- The same constants work even when the two additive errors depend on
+the sample. Retaining this dependence is useful for moments of log evidence. -/
+theorem uniform_integral_bounds_explicit (h : HasLLCExponentsOn μ S K l m)
+    (hS : MeasurableSet S) (hf : μ S ≠ ⊤) (hK : Measurable K) (h₀ : ∀ w ∈ S, 0 ≤ K w)
+    {c C : ℝ} (hc : 0 < c) (hC : 0 < C) :
+    ∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ D E : ℝ, ∀ t ≥ (2 : ℝ), ∀ F : W → ℝ, Measurable F →
+      (∀ w ∈ S, Real.exp (-D - t * (C * K w)) ≤ F w ∧ F w ≤ Real.exp (E - t * (c * K w))) →
+      Real.exp (-D) * a * laplaceScale l m t ≤ (∫ w in S, F w ∂μ) ∧
+      (∫ w in S, F w ∂μ) ≤ Real.exp E * b * laplaceScale l m t := by
+  have bounds (k : ℝ) (hk : 0 < k) :=
+    uniform_laplace_bounds
+      (h.mul_unit (u := fun _ => k) h₀ hk hk (fun _ _ => ⟨le_rfl, le_rfl⟩))
+      hS hf (measurable_const.mul hK) (fun w hw => mul_nonneg hk.le (h₀ w hw))
+  obtain ⟨a, ha, _, _, hlow⟩ := bounds C hC
+  obtain ⟨_, _, b, hb, hupp⟩ := bounds c hc
+  refine ⟨a, ha, b, hb, fun D E t ht F hF hbnd => ?_⟩
+  have hi (k : ℝ) (hk : 0 < k) := integrable_kernel hS hf
+    (measurable_const.mul hK) (fun w hw => mul_nonneg hk.le (h₀ w hw))
+    (by linarith : 0 ≤ t)
+  simp only [sub_eq_add_neg, Real.exp_add] at hbnd
+  have hiF : IntegrableOn F S μ := by
+    refine ((hi c hc).const_mul (Real.exp E)).mono' hF.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem hS] with w hw
+    have hpos : 0 < F w := (mul_pos (Real.exp_pos _) (Real.exp_pos _)).trans_le (hbnd w hw).1
+    rw [Real.norm_eq_abs, abs_of_pos hpos]
+    exact (hbnd w hw).2
+  have hl := setIntegral_mono_on ((hi C hC).const_mul (Real.exp (-D))) hiF hS
+    (fun w hw => (hbnd w hw).1)
+  have hu := setIntegral_mono_on hiF ((hi c hc).const_mul (Real.exp E)) hS
+    (fun w hw => (hbnd w hw).2)
+  rw [integral_const_mul] at hl hu
+  rw [mul_assoc, mul_assoc]
+  exact ⟨(mul_le_mul_of_nonneg_left (hlow t ht).1 (Real.exp_pos _).le).trans hl,
+    hu.trans (mul_le_mul_of_nonneg_left (hupp t ht).2 (Real.exp_pos _).le)⟩
+
 /-- Uniform evidence bounds. The constants work for all likelihoods that
 satisfy the same comparison with a reference loss K. -/
 theorem uniform_integral_bounds (h : HasLLCExponentsOn μ S K l m)
@@ -109,32 +144,8 @@ theorem uniform_integral_bounds (h : HasLLCExponentsOn μ S K l m)
       LikelihoodBounds S K F c C D t →
       a * laplaceScale l m t ≤ (∫ w in S, F w ∂μ) ∧
       (∫ w in S, F w ∂μ) ≤ b * laplaceScale l m t := by
-  have bounds (k : ℝ) (hk : 0 < k) :=
-    uniform_laplace_bounds
-      (h.mul_unit (u := fun _ => k) h₀ hk hk (fun _ _ => ⟨le_rfl, le_rfl⟩))
-      hS hf (measurable_const.mul hK) (fun w hw => mul_nonneg hk.le (h₀ w hw))
-  obtain ⟨a, ha, _, _, hlow⟩ := bounds C hC
-  obtain ⟨_, _, b, hb, hupp⟩ := bounds c hc
-  refine ⟨Real.exp (-D) * a, by positivity, Real.exp D * b, by positivity,
-    fun t ht F hF hbnd => ?_⟩
-  have hi (k : ℝ) (hk : 0 < k) := integrable_kernel hS hf
-    (measurable_const.mul hK) (fun w hw => mul_nonneg hk.le (h₀ w hw))
-    (by linarith : 0 ≤ t)
-  simp only [LikelihoodBounds, sub_eq_add_neg, Real.exp_add] at hbnd
-  have hiF : IntegrableOn F S μ := by
-    refine ((hi c hc).const_mul (Real.exp D)).mono' hF.aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem hS] with w hw
-    have hpos : 0 < F w := (mul_pos (Real.exp_pos _) (Real.exp_pos _)).trans_le (hbnd w hw).1
-    rw [Real.norm_eq_abs, abs_of_pos hpos]
-    exact (hbnd w hw).2
-  have hl := setIntegral_mono_on ((hi C hC).const_mul (Real.exp (-D))) hiF hS
-    (fun w hw => (hbnd w hw).1)
-  have hu := setIntegral_mono_on hiF ((hi c hc).const_mul (Real.exp D)) hS
-    (fun w hw => (hbnd w hw).2)
-  rw [integral_const_mul] at hl hu
-  rw [mul_assoc, mul_assoc]
-  exact ⟨(mul_le_mul_of_nonneg_left (hlow t ht).1 (Real.exp_pos _).le).trans hl,
-    hu.trans (mul_le_mul_of_nonneg_left (hupp t ht).2 (Real.exp_pos _).le)⟩
+  obtain ⟨a, ha, b, hb, he⟩ := uniform_integral_bounds_explicit h hS hf hK h₀ hc hC
+  exact ⟨Real.exp (-D) * a, by positivity, Real.exp D * b, by positivity, he D D⟩
 
 /-- The decision rate with explicit quantifier order. The constants are
 independent of t, the data, and the design, provided that the exponential
