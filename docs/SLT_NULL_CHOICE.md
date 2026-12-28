@@ -47,6 +47,25 @@ record. In that case the conditions on $\rho t$ are in probability.
 For $J$ the prior odds are deterministic at each horizon. No
 independence is needed between records at different horizons.
 
+## The mean at the boundary
+
+For every $c\ge0$ the [exact transition](../RatiSLTExamples/MeanProfile.lean) is
+
+$$
+J\longrightarrow\frac{3c}{2+3c}
+\quad\Longleftrightarrow\quad \frac{\rho t}{\log t}\longrightarrow c.
+$$
+
+For example at $\rho=\log(t)/t$ the increase accounts for 60% of
+the full mean cost. The relative change on individual records
+still tends to one in probability. Both costs tend to zero.
+
+The [averaged posterior cutoff](SLT_CUTOFF.md) gives
+$\mathbb E Y/\mathbb E S\sim\log(t)/(3t)$, where $S$ is direct
+posterior probability in the two-model comparison. Substituting in
+the bounds below gives a vanishing absolute error in approximating
+$J$ by $3\rho t/(2\log t+3\rho t)$ for arbitrary deterministic odds.
+
 ## One weight and one price
 
 Set

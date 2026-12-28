@@ -9,6 +9,8 @@ import RatiSLT.Uniform
 import RatiSLT.LaplaceShift
 import RatiSLT.NestedLaplace
 import RatiSLT.LossWeight
+import RatiSLT.VolumeMoment
+import RatiSLT.VolumeConstant
 import RatiSLT.MeanLoss
 import RatiSLT.Empirical
 import RatiSLT.LogRate
@@ -48,6 +50,16 @@ import RatiSLT.SpikeRates
 import RatiSLT.SpikeActions
 import RatiSLT.SpikeFinite
 import RatiSLT.SpikeDesign
+import RatiSLT.SpikeSample
+import RatiSLT.SpikeDensity
+import RatiSLT.SpikeTilt
+import RatiSLT.SpikeRegular
+import RatiSLT.SpikeExterior
+import RatiSLT.SpikeRemote
+import RatiSLT.SpikeIndicator
+import RatiSLT.SpikeCutoff
+import RatiSLT.SpikeEvents
+import RatiSLT.SpikePowers
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign
@@ -98,6 +110,9 @@ import RatiSLT.Stability
 import RatiSLT.WeakDesign
 import RatiSLT.BoundedCLT
 import RatiSLT.ProbeInformation
+import RatiSLT.ProbePowers
+import RatiSLT.ProbeTests
+import RatiSLT.ProbeCutoff
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
@@ -158,6 +173,7 @@ import RatiSLT.ProductAtom
 import RatiSLT.ModelEffect
 import RatiSLT.ModelEffectLimit
 import RatiSLT.ModelEffectPhase
+import RatiSLT.ModelEffectProfile
 import RatiSLT.ProductOddsLimit
 import RatiSLT.ProductLoss
 import RatiSLT.ProductConstant

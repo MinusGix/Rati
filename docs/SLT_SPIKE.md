@@ -25,6 +25,11 @@ no uniform advantage over nonzero rewards. The posterior cost also
 differs from the squared posterior mean and from policy regret at the
 original discount.
 
+For the [exact leading constants](SLT_CUTOFF.md) and a description of
+which alternatives contribute to the mean, use the stronger cutoff
+theorem. It takes the discrepancy at zero signal to be $f^2/2$ per
+unit of information.
+
 ## How much history to retain
 
 [AtomicSchedules](../RatiSLTExamples/AtomicSchedules.lean) proves that
