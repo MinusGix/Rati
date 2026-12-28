@@ -12,6 +12,8 @@ import RatiSLT.LossWeight
 import RatiSLT.MeanLoss
 import RatiSLT.Empirical
 import RatiSLT.LogRate
+import RatiSLT.LogArithmetic
+import RatiSLT.MovingPrices
 import RatiSLT.IID
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
@@ -86,6 +88,14 @@ import RatiSLT.BinaryReports
 import RatiSLT.BinaryScreen
 import RatiSLT.PosteriorCrossing
 import RatiSLT.ReportComparison
+import RatiSLT.RelativeEvidence
+import RatiSLT.Detection
+import RatiSLT.RelativeLog
+import RatiSLT.RelativeLoss
+import RatiSLT.LocalRates
+import RatiSLT.LocalVolumes
+import RatiSLT.LocalDecisions
+import RatiSLT.SectionVolume
 import RatiSLT.PolynomialMass
 import RatiSLT.Dyadic
 import RatiSLT.PosteriorContraction
@@ -103,6 +113,7 @@ import RatiSLT.InverseLaplace
 import RatiSLT.LogGaussian
 import RatiSLT.MovingReport
 import RatiSLT.ProductDecision
+import RatiSLT.ProductMean
 import RatiSLT.SymmetricTilt
 import RatiSLT.ProductModel
 import RatiSLT.ProductScale
