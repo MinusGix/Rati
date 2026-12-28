@@ -137,7 +137,7 @@ theorem mean_signal_tail (hu : |u| ≤ 1)
   rw [Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm]
   exact hi
 
-private theorem rpow_le_exp {r c : ℝ} (hr : 0 ≤ r) (hc : 0 < c) :
+theorem rpow_le_exp {r c : ℝ} (hr : 0 ≤ r) (hc : 0 < c) :
     ∃ B > (0 : ℝ), ∀ x ≥ (0 : ℝ), x ^ r ≤ B * Real.exp (c * x) := by
   obtain ⟨T, hT⟩ := eventually_atTop.mp
     ((isLittleO_rpow_exp_pos_mul_atTop r hc).bound zero_lt_one)

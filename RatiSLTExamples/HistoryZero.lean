@@ -30,12 +30,12 @@ def direct (ν : Measure ℝ) (a : Fin n → Bool) :=
 def latent (ν : Measure ℝ) (a : Fin n → Bool) :=
   mixedCost volume box (fun w => w 0 ^ 2) (fun w => w 0 * w 1) ν a
 
-private theorem base_fun : base = fun w => w 0 ^ 2 * w 1 ^ 2 := rfl
+theorem base_fun : base = fun w => w 0 ^ 2 * w 1 ^ 2 := rfl
 
-private theorem box_finite : volume box ≠ ⊤ :=
+theorem box_finite : volume box ≠ ⊤ :=
   prior_zero ▸ prior_finite (a := 0) le_rfl
 
-private theorem product_exponents :
+theorem product_exponents :
     HasLLCExponentsOn volume box (fun w => (w 0 * w 1) ^ 2) (1/2) 2 := by
   simp only [mul_pow]
   rw [← prior_zero]

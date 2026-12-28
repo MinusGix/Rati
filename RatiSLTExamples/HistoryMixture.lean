@@ -93,10 +93,10 @@ theorem mixed_nonneg (hg : ∀ w, 0 ≤ g w) (μ : Measure W) (S : Set W) (f : W
   div_nonneg (integral_nonneg fun w => mul_nonneg (hg w) (blend_nonneg _ _ _))
     (integral_nonneg fun _ => blend_nonneg _ _ _)
 
-theorem mixed_le (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
+theorem mixed_le_ae (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
     (hg : Measurable g) (hb : ∀ w ∈ S, |g w| ≤ 1) (hf : Measurable f)
     (ν : Measure ℝ) [IsLocallyFiniteMeasure ν] (a : Fin n → Bool) {c : ℝ} (hc : 0 ≤ c)
-    (h : ∀ α ∈ speeds, designCost μ S g f (cumulative (decay α) n) a ≤ c) :
+    (h : ∀ᵐ α ∂ν.restrict speeds, designCost μ S g f (cumulative (decay α) n) a ≤ c) :
     mixedCost μ S g f ν a ≤ c := by
   have := isFiniteMeasure_restrict.mpr hμ
   have : IsFiniteMeasure (ν.restrict speeds) :=
@@ -104,31 +104,52 @@ theorem mixed_le (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
   refine posteriorMean_integral_le (T := speeds) (ν := ν)
     (F := fun z : W × ℝ => experiment n (f z.1, z.2) a) hS hc
     ((continuous_experiment n a).measurable.comp ((hf.comp measurable_fst).prodMk measurable_snd))
-    (fun _ => ⟨(experiment _ _).nonneg _, (experiment _ _).le_one _⟩) hg hb ?_
+    (fun _ => ⟨(experiment _ _).nonneg _, (experiment _ _).le_one _⟩) hg hb h
+
+theorem mixed_le (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
+    (hg : Measurable g) (hb : ∀ w ∈ S, |g w| ≤ 1) (hf : Measurable f)
+    (ν : Measure ℝ) [IsLocallyFiniteMeasure ν] (a : Fin n → Bool) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ α ∈ speeds, designCost μ S g f (cumulative (decay α) n) a ≤ c) :
+    mixedCost μ S g f ν a ≤ c := by
+  refine mixed_le_ae hS hμ hg hb hf ν a hc ?_
   filter_upwards [ae_restrict_mem (show MeasurableSet speeds from measurableSet_Icc)] with α hα
   exact h α hα
+
+theorem signal_upper_of_ae (h : HasLLCExponentsOn μ S (fun w => f w ^ 2) l m) (hS : MeasurableSet S)
+    (hμ : μ S ≠ ⊤) (hf : Measurable f) (hb : ∀ w ∈ S, |f w| ≤ 1) :
+    ∃ A > (0 : ℝ), ∀ {n : ℕ} (a : Fin n → Bool), ∀ (ν : Measure ℝ) [IsLocallyFiniteMeasure ν],
+      ∀ E : ℝ, 0 ≤ E → (∀ᵐ α ∂ν.restrict speeds,
+        let d := cumulative (decay α) n
+        let t := 2 + strength d
+        (1 + t⁻¹ * score d 0 a ^ 2) / t ≤ E) →
+      mixedCost μ S (fun w => f w ^ 2) f ν a ≤ A * E := by
+  obtain ⟨A, hA, hc⟩ := signal_cost_bound (f := f) (u := 0) (by norm_num)
+    (by simpa only [sub_zero] using h : HasLLCExponentsOn μ S (fun w => (f w - 0) ^ 2) l m)
+    hS hμ hf hb
+  simp only [sub_zero] at hc
+  refine ⟨A, hA, fun {n} a ν _ E hE he => mixed_le_ae hS hμ (hf.pow_const _) ?_ hf ν a
+    (mul_nonneg hA.le hE) ?_⟩
+  · intro w hw
+    rw [abs_pow]
+    exact pow_le_one₀ (abs_nonneg _) (hb w hw)
+  filter_upwards [he, ae_restrict_mem (show MeasurableSet speeds from measurableSet_Icc)]
+    with α ha hα
+  let d := cumulative (decay α) n
+  have ht : 0 < 2 + strength d := by have := strength_nonneg d; linarith
+  have hk := hc d (cumulative_bounded hα.1 _) a
+  refine le_trans ((le_div_iff₀ ht).mpr ((mul_comm _ _).le.trans hk)) ?_
+  rw [mul_div_assoc]
+  exact mul_le_mul_of_nonneg_left ha hA.le
 
 theorem signal_upper (h : HasLLCExponentsOn μ S (fun w => f w ^ 2) l m) (hS : MeasurableSet S)
     (hμ : μ S ≠ ⊤) (hf : Measurable f) (hb : ∀ w ∈ S, |f w| ≤ 1) :
     ∃ A > (0 : ℝ), ∀ n, 1 ≤ n → 4 ≤ logSize n → ∀ (a : ℕ → Bool),
       ∀ (ν : Measure ℝ) [IsLocallyFiniteMeasure ν],
       mixedCost μ S (fun w => f w ^ 2) f ν (n := n) (fun i => a i) ≤ A * envelope n a := by
-  obtain ⟨A, hA, hc⟩ := signal_cost_bound (f := f) (u := 0) (by norm_num)
-    (by simpa only [sub_zero] using h : HasLLCExponentsOn μ S (fun w => (f w - 0) ^ 2) l m)
-    hS hμ hf hb
-  simp only [sub_zero] at hc
-  refine ⟨A, hA, fun n hn hl a ν _ => mixed_le hS hμ (hf.pow_const _) ?_ hf ν _
-    (mul_nonneg hA.le (envelope_nonneg _ _)) ?_⟩
-  · intro w hw
-    rw [abs_pow]
-    exact pow_le_one₀ (abs_nonneg _) (hb w hw)
-  intro α hα
-  let d := cumulative (decay α) n
-  have ht : 0 < 2 + strength d := by have := strength_nonneg d; linarith
-  have hk := hc d (cumulative_bounded hα.1 _) (fun i => a i)
-  refine le_trans ((le_div_iff₀ ht).mpr ((mul_comm _ _).le.trans hk)) ?_
-  rw [mul_div_assoc]
-  exact mul_le_mul_of_nonneg_left (normalized_score hn hl hα.2 a) hA.le
+  obtain ⟨A, hA, he⟩ := signal_upper_of_ae h hS hμ hf hb
+  refine ⟨A, hA, fun n hn hl a ν _ => he _ ν _ (envelope_nonneg n a) ?_⟩
+  filter_upwards [ae_restrict_mem (show MeasurableSet speeds from measurableSet_Icc)] with α hα
+  exact normalized_score hn hl hα.2 a
 
 theorem envelope_mean (hl : 4 ≤ logSize n) :
     (fair n).expect (fun a => envelope n (extend a)) ≤ 516 / logSize n := by

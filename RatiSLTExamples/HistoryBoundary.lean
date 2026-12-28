@@ -30,10 +30,10 @@ def directMass := learnableMass volume (Icc (-1 : ℝ) 1) id
 
 def latentMass := learnableMass volume box (fun w => w 0 * w 1)
 
-private theorem square_integrable : IntegrableOn (fun x : ℝ => x ^ 2) (Icc (-1 : ℝ) 1) :=
+theorem square_integrable : IntegrableOn (fun x : ℝ => x ^ 2) (Icc (-1 : ℝ) 1) :=
   (continuous_id.pow 2).continuousOn.integrableOn_compact isCompact_Icc
 
-private theorem box_integrable : IntegrableOn (fun w : W => w 0 ^ 2) box :=
+theorem box_integrable : IntegrableOn (fun w : W => w 0 ^ 2) box :=
   ((continuous_apply 0).pow 2).continuousOn.integrableOn_compact
     (isCompact_univ_pi fun _ => isCompact_Icc)
 
