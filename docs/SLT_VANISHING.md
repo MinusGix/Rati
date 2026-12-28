@@ -6,6 +6,8 @@ Which demonstrations the learner keeps matters. At mismatch $1/\sqrt i$,
 retaining the history lets the learner recover the reward at zero.
 Replacing the history with equally many demonstrations at the latest
 mismatch loses that guarantee.
+The [ordinary fraction of deployments](SLT_RUNS.md) can still come
+arbitrarily close to both zero and one at the leading safety price.
 
 ## Experiment
 

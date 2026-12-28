@@ -316,6 +316,11 @@ import RatiSLT.IteratedCost
 import RatiSLT.ScoreTransform
 import RatiSLT.LogOccupation
 import RatiSLT.ReportFrequency
+import RatiSLT.BinaryPotential
+import RatiSLT.ProbeTube
+import RatiSLT.ProbeVisits
+import RatiSLT.WindowFrequency
+import RatiSLT.SupportedPath
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

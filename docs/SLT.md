@@ -39,6 +39,9 @@ and the full curve of joint limiting costs on that history.
 [Decision frequencies](SLT_FREQUENCY.md) give the long-run fraction of
 deployments and disagreements when each doubling of information gets
 equal weight.
+[Long runs](SLT_RUNS.md) give every subsequential frequency between
+zero and one under information weighting, and under ordinary counts
+for decreasing mismatch magnitudes.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

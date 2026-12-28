@@ -9,7 +9,8 @@ actions determine how quickly information grows.
 
 [Weighting each doubling of information equally](SLT_FREQUENCY.md)
 gives a deployment frequency of about 79.87% along the same growing
-history. The weighting matters.
+history. For [ordinary counts under decreasing mismatch](SLT_RUNS.md),
+every fraction from zero to one recurs as a subsequential limit.
 
 ## Which prices lead to switching?
 

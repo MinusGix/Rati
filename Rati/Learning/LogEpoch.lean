@@ -50,12 +50,13 @@ theorem start_strict : StrictMono start := by
 theorem start_ge (j : ℕ) : 2 ≤ start j :=
   le_trans (by linarith only [one_le_width j]) (Real.add_one_le_exp _)
 
+theorem start_sq (j : ℕ) : start (j + 1) = start j ^ 2 := by
+  rw [start_succ, start, sq, ← Real.exp_add]
+  congr 1
+  ring
+
 theorem start_gap (j : ℕ) : start j + 1 ≤ start (j + 1) := by
-  have he : start (j + 1) = start j ^ 2 := by
-    rw [start_succ, start, sq, ← Real.exp_add]
-    congr 1
-    ring
-  rw [he]
+  rw [start_sq]
   nlinarith only [start_ge j]
 
 theorem cover (ht : start i ≤ t) : ∃ j ≥ i, t ∈ Ico (start j) (start (j + 1)) := by

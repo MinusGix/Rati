@@ -28,8 +28,9 @@ $$
 
 Zero probes get zero weight. Use zero for the fraction before any
 information arrives. A unit probe at every step gives approximately
-$1/i$ weight per observation before normalization. The theorem concerns
-this specific average.
+$1/i$ weight per observation before normalization. With
+[ordinary counts or information increments](SLT_RUNS.md), every
+fraction in $[0,1]$ can instead occur as a subsequential limit.
 
 ## Two prices, one limiting score
 
