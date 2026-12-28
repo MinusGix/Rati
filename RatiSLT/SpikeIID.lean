@@ -40,6 +40,17 @@ theorem ratio_one
     simp [hz]
   exact mul_div_cancel₀ _ hx
 
+theorem ratio_mean (h₀ : AbsCont Q (M w₀)) (hsupp : ∀ w ∈ S, AbsCont Q (M w))
+    (he : ∀ w ∈ S, Q.expect (fun x => M w x / M w₀ x) = 1) (w : Fin d → ℝ) (hw : w ∈ S) :
+    (∫ x, Real.exp (-logDensityRatio (fun v => (M v).prob) w₀ x w) ∂Q.toPMF.toMeasure) = 1 := by
+  refine Eq.trans ?_ (he w hw)
+  rw [← ProbDist.integral_toPMF]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_support Q] with x hx
+  have hx' := lt_of_le_of_ne (Q.nonneg x) hx.symm
+  rw [Real.exp_neg, logDensityRatio, Real.exp_log
+    (div_pos (h₀.pos_of_pos hx') ((hsupp w hw).pos_of_pos hx')), inv_div]
+
 theorem iid_experiment (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
     (h₀ : AbsCont Q (M w₀)) (hsupp : ∀ w ∈ S, AbsCont Q (M w))
     (he : ∀ w ∈ S, Q.expect (fun x => M w x / M w₀ x) = 1)
@@ -50,15 +61,7 @@ theorem iid_experiment (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
         n (1 / 2) C p H (sampleRatio M w₀ Xs n) D := by
   let f := logDensityRatio (fun v => (M v).prob) w₀
   have hmean (w : Fin d → ℝ) (hw : w ∈ S) :
-      (∫ x, Real.exp (-f x w) ∂Q.toPMF.toMeasure) = 1 := by
-    refine Eq.trans ?_ (he w hw)
-    rw [← ProbDist.integral_toPMF]
-    refine integral_congr_ae ?_
-    filter_upwards [ae_support Q] with x hx
-    have hx' := lt_of_le_of_ne (Q.nonneg x) hx.symm
-    unfold f
-    rw [Real.exp_neg, logDensityRatio, Real.exp_log
-      (div_pos (h₀.pos_of_pos hx') ((hsupp w hw).pos_of_pos hx')), inv_div]
+      (∫ x, Real.exp (-f x w) ∂Q.toPMF.toMeasure) = 1 := ratio_mean h₀ hsupp he w hw
   obtain ⟨_, _, hn⟩ := rfv_loss_bounds hrfv
   obtain ⟨p, hp, D, hD, hd⟩ := expFluctuations_finite hiid hrfv
   obtain ⟨H, hH, hbound⟩ := hD.bound
