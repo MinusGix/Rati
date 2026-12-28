@@ -44,6 +44,7 @@ import RatiSLTExamples.JointRandomized
 import RatiSLTExamples.StoppingSpeed
 import RatiSLTExamples.SignMoments
 import RatiSLTExamples.SignalPrices
+import RatiSLTExamples.IntervalRates
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -838,6 +839,38 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.boundary_average,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.SharpRates.history_rates,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.ResidualRate.actions,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.faster_mass_uniform,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.extend_volume,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.endpoint_of_signal,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.probability_of_rate,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.one_way,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.forward_distance,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.rectangle_volume,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_level_volume,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_local,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_rates,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.signal_at_noise,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.BothAtNoise.factor,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.BothAtNoise.decisions,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_both,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_models,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_factor,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.corner_average,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.signal_atom,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.known_speed,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.floor_atom,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.speed_error_known,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.uniform_corner,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.gap_reversal,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.interval_reversal,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.faster_volume,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.faster_distance,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.faster_rates,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.faster_both,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.interval_rates,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.intervalScale_eq,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.interval_factor,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.interval_decisions,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

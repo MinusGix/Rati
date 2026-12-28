@@ -99,6 +99,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.BandDecisions` | [Sharp regret for a signed threshold and a safe alternative](SLT_SPEED_BANDS.md#why-the-decision-threshold-matters) |
 | `lake build RatiSLTExamples.SignalConsistency` | [Joint posterior rates for a nonzero signal and its speed](SLT_NONZERO.md#posterior-rates-on-one-history) |
 | `lake build RatiSLTExamples.SignalPrices` | [Matching posterior rates, evidence, and a moving price at maximal signals](SLT_SIGNAL_RATES.md) |
+| `lake build RatiSLTExamples.IntervalRates` | [Both speed endpoints and opposite decisions from two correct intervals](SLT_SIGNAL_RATES.md#when-both-constraints-bind) |
 | `lake build RatiSLTExamples.SignalReversal` | [Model selection and averaging give opposite decisions](SLT_NONZERO.md#what-survives-model-averaging) |
 | `lake build RatiSLTExamples.SignalTruth` | [Signed reward recovery at every speed](SLT_HISTORY_DECISIONS.md#posterior-recovery-of-signed-reward) |
 | `lake build RatiSLTExamples.JointMinimax` | [Minimax speed rates with and without a signal floor](SLT_SPEED_RESOLUTION.md) |

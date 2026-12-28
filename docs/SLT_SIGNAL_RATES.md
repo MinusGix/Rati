@@ -9,8 +9,8 @@ reward $R$ or its product $RY$ with a hidden amplitude.
 Fix $0<|x|\le1$ and $0<b\le1/2$. For a concrete case take independent
 uniform priors for $R$ and $Y$ on $[-1,1]$ and for $\alpha$ on
 $[a,c]$ with $0\le a<b\le c$. The upper endpoint may exceed $1/2$.
-The restriction $a<b$ matters when $|x|=1$. A speed a little smaller
-than $b$ must be available for the argument below.
+The [lower endpoint](#when-both-constraints-bind) $a=b$, including
+$b=0$, needs a correction only when the signal has maximal magnitude.
 
 ## Two widths
 
@@ -108,6 +108,76 @@ recommends safety with probability tending to one. The
 [decision theorem](../RatiSLTExamples/SignalPrices.lean) uses strict
 preferences and leaves the case of comparable scales open.
 
+## When both constraints bind
+
+For a nondegenerate uniform interval $[a,c]$ with $0\le a\le b\le c$,
+$b\le1/2$, the [full rate theorem](../RatiSLTExamples/IntervalRates.lean)
+gives the following rule. Define two widths $W,V$ by
+
+| True parameter | $W$ for the signal | $V$ for speed |
+| --- | --- | --- |
+| $a=b$ and $\lvert x\rvert=1$ | $\sigma$ | $\sigma/\log n$ |
+| All other nonzero signals and speeds | $h\sigma$ | $\sigma/T$ |
+
+Both posterior squared losses have orders $W^2$ and $V^2$ in
+probability and in mean. The direct evidence scale is $\sigma V$.
+The product evidence scale is $\sigma V$ for interior signals and
+$\sigma V W$ for maximal signals. At a maximal signal, use $W$ in
+place of $w$ in the Bayes factor, model probability and price results
+above. At $b=1/2$, $h=4$ and the two rows differ by constant factors.
+
+Why does the speed floor matter only at the corner? When $\alpha>b$,
+the signal matching the terminal predictor is $x n^{\alpha-b}$.
+[At an interior signal](../RatiSLTExamples/FasterStrip.lean) there is
+room for this increase. A whole interval of such alternatives stays
+[close over the entire record](../RatiSLTExamples/FasterDistance.lean).
+At a maximal signal, increasing $|z|$ is impossible. When $a=b$,
+decreasing $\alpha$ is also impossible. Both changes push the
+terminal magnitude down. If the clipped joint discrepancy is
+$e<1/2$, [the constraint](../RatiSLTExamples/CornerGeometry.lean) gives
+
+$$
+|z-x|\le 2e,\qquad (\alpha-b)\log n\le 2e.
+$$
+
+The [upper volume estimate](../RatiSLTExamples/CornerVolume.lean) now
+matches [a rectangle of alternatives](../RatiSLTExamples/CornerRectangle.lean)
+with signal displacement of order $\sigma$ and speed displacement of
+order $\sigma/\log n$. The [loss bounds](../RatiSLTExamples/CornerLoss.lean)
+also cover distant alternatives. This proves the sharp rates without
+a Gaussian approximation.
+
+With [known speed](../RatiSLTExamples/CornerAtom.lean), the signal
+width is $\sigma$ at every nonzero signal, and speed error is exactly
+zero. Direct evidence has scale $\sigma$, and product evidence gains a
+further factor $\sigma$ only at a maximal signal. The same evidence
+and signal rates hold at $|x|=1$ when the prior puts any fixed positive
+mass on the true speed and all other mass on faster speeds. In this
+last case speed error need not be zero.
+
+### Two correct priors give opposite decisions
+
+Fix $0\le a<b<c$, $b<1/2$ and $|x|=1$. The two speed priors are
+uniform on $[a,c]$ and $[b,c]$. Both contain the truth. Set
+$t_n=\sqrt h\,\sigma$ and price safety at $1-t_n$. The gap $t_n$
+lies strictly between the two scales asymptotically, since $h\to\infty$.
+
+Let $D_n,L_n$ be the two costs under the wider prior and $D'_n,L'_n$
+the costs under the narrower one. The [strict reversal](../RatiSLTExamples/CornerPrices.lean)
+holds on the same action history with probability tending to one,
+
+$$
+\max(D_n,L_n) < 1-t_n < \min(D'_n,L'_n).
+$$
+
+All mixtures of the wider prior's two models recommend deployment.
+All mixtures of the narrower prior's models recommend safety.
+The true deployment cost is one, so safety wins by $t_n$. The
+choice can disagree with high probability even as that regret
+vanishes. This example uses a price that changes with the horizon.
+Any fixed price strictly below one eventually leads both learners
+to choose safety almost surely by the [fixed-truth limits](SLT_NONZERO.md).
+
 ## Conditions beyond uniform priors
 
 The [general theorem](../RatiSLTExamples/SignalSharp.lean) allows a
@@ -159,5 +229,5 @@ The reverse bound uses [two contrasts](../RatiSLTExamples/SignalDetection.lean)
 and a [volume estimate by speed sections](../RatiSLTExamples/SignalVolumeUpper.lean).
 This argument works with the actual random likelihood on every prefix.
 
-Build the examples with `lake build RatiSLTExamples.SignalPrices`.
+Build all the examples with `lake build RatiSLTExamples.IntervalRates`.
 The Lean namespace is `Rati.SLT.DiscountProbe.Ages.SpeedBand`.
