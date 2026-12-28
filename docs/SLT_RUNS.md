@@ -40,6 +40,9 @@ row's assumption. Latent deployment alone is eventually impossible.
 If $q>p$, interchange the learners. These strict-gap results use
 [an interval of scores](../RatiSLT/WindowFrequency.lean) where the
 limiting recommendations differ.
+For equal limiting frequencies, [matching prices](SLT_ALIGNMENT.md)
+give vanishing disagreement by information, and by ordinary counts
+for subcritical power schedules.
 
 ## A path theorem behind the result
 

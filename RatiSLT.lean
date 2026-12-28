@@ -321,6 +321,12 @@ import RatiSLT.ProbeTube
 import RatiSLT.ProbeVisits
 import RatiSLT.WindowFrequency
 import RatiSLT.SupportedPath
+import RatiSLT.ProbeHuber
+import RatiSLT.LogShiftModulus
+import RatiSLT.DirectAccuracy
+import RatiSLT.PriceAlignment
+import RatiSLT.ProbeAlignment
+import RatiSLT.EmpiricalAlignment
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -65,6 +65,10 @@ does not cover fitting an unrelated parameter at each prefix. The
 [threshold curve](../Rati/Learning/ThresholdCurve.lean) also recovers
 a parameter from any limiting frequency strictly between zero and one.
 
+Under [information weighting](SLT_ALIGNMENT.md) the same formulas
+hold up to vanishing error with the two deployment shares observed
+at the current horizon in place of their limits.
+
 For $b=0$ and $b=-\gamma$, the eventual latent fractions lie in
 $(0.798662,0.798663)$ and $(0.624754,0.624755)$, respectively. Here
 $\gamma$ is Euler's constant. The latter price uses the first two
