@@ -24,6 +24,9 @@ different actions with high probability.
 as the demonstrator approaches the correct discount.
 [Small interventions](SLT_INTERVENTIONS.md) show how reversing a known
 discount adjustment can separate an unknown reward from a shared bias.
+[Unequal adjustments](SLT_RARE_RECORDS.md) give an experiment where a
+vanishing fraction of action records accounts for nearly all the mean
+posterior cost.
 
 ## Build and test
 
@@ -52,6 +55,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |
 | `lake build RatiSLTExamples.PairedSchedules` | [Interventions, minimax risk and the rate at zero](SLT_INTERVENTIONS.md) |
+| `lake build RatiSLTExamples.UnequalPairs` | [Mean cost at zero and rare records](SLT_RARE_RECORDS.md) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

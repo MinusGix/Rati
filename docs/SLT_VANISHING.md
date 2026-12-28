@@ -59,7 +59,10 @@ records in a high-probability bound could dominate an average. Even with
 unknown amplitude, the mean squared error in the observable signal $xy$
 is of order $1/(2+B_n)$. The logarithmic slowdown arises in passing from
 the product to the reward. See [posterior moments](SLT_MOMENTS.md) for
-the general results and the tail bound.
+the general results and the tail bound. Adding a known adjustment to
+the shared bias can change this conclusion. In the
+[unequal-pair experiment](SLT_RARE_RECORDS.md) a vanishing fraction of
+records carries asymptotically all the mean.
 
 [Polynomial schedules](../RatiSLTExamples/Schedules.lean) make the
 distinction concrete. A fresh batch sets every $d_{n,i}=n^{-\alpha}$.

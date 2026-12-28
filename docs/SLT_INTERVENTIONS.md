@@ -129,9 +129,11 @@ They need no independence between the scores.
 The [resulting consistency criterion](../RatiSLT/InterventionScale.lean)
 is particularly simple. Both $X\to0$ in probability and
 $\mathbb E_0 X\to0$ hold exactly when $\sum_i(a_i^2+b_i^2)\to\infty$.
-The displayed rate here concerns probability. Averaging over the
-action noise at a fixed truth is a separate question from averaging
-over truths.
+The [sharp mean theorem](SLT_RARE_RECORDS.md) explains when the
+displayed typical rate also describes the average over action records.
+It does so for the two equal-magnitude experiments above. With a
+weaker adjustment than loading, the mean can exceed the typical scale
+by a factor growing like $\log\log n$.
 
 ## Reproducing the checks
 
