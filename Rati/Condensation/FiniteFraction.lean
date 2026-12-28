@@ -67,14 +67,8 @@ theorem FreeOrders.fraction_of_common (a : FreeOrders (ExactCode μ x K)) (u : �
 perfect common part. -/
 theorem FreeOrders.common (a : FreeOrders (ExactCode μ x K)) :
     ∃ (J : Type) (_ : Fintype J) (σ : Law J) (j : E → J), μ.Push σ j ∧
-      (∀ i, FactorsThrough j (x i)) ∧ info μ x = μ.H j := by
-  classical
-  let b := part x Finset.univ
-  let j := Set.rangeFactorization b
-  obtain ⟨σ,u⟩ := μ.to_range b
-  exact ⟨_,_,σ,j,u,fun i _ _ e => Subtype.ext (visible x _ (Finset.mem_univ i) e),
-    (perfect_information (direct_zero_iff.mp a.direct).1).trans
-      (μ.H_congr (fun _ _ => ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩))⟩
+      (∀ i, FactorsThrough j (x i)) ∧ info μ x = μ.H j :=
+  common_of_direct a.direct
 
 theorem FreeOrders.fraction (a : FreeOrders (ExactCode μ x K)) :
     FreeFraction (ExactCode μ x K) := by
