@@ -109,6 +109,48 @@ private theorem compare_inv {T A : ℝ} (hT : 0 < T) (hA : 0 ≤ A) (m : ℝ)
     rw [mul_comm _ 4]
     exact pow_le_pow_left₀ (by positivity) h.2 _
 
+/-- Integrate either direction of a one-dimensional power bound. No
+restriction on the shape of the integrand beyond continuity is needed. -/
+theorem integrate_slices {T A : ℝ} (hT : 2 ≤ T) (hA : 0 ≤ A) (m : ℝ) (k : ℕ)
+    {H : ℝ × ℝ → ℝ} (hc : Continuous H) :
+    let d := minimum T A m
+    let J := ∫ y in (-1 : ℝ)..1, profile (Real.sqrt d) (Real.sqrt (d + A)) k (y - center m)
+    (∀ a ≥ (0 : ℝ), (∀ y ∈ U,
+      a * (Real.sqrt (quad T A m y) ^ k)⁻¹ ≤ ∫ x in U, H (x, y)) →
+      a * J ≤ ∫ z in U ×ˢ U, H z) ∧
+    (∀ b ≥ (0 : ℝ), (∀ y ∈ U,
+      (∫ x in U, H (x, y)) ≤ b * (Real.sqrt (quad T A m y) ^ k)⁻¹) →
+      (∫ z in U ×ˢ U, H z) ≤ b * 4 ^ k * J) := by
+  let d := minimum T A m
+  let f y := profile (Real.sqrt d) (Real.sqrt (d + A)) k (y - center m)
+  have ht : 0 < T := by linarith
+  have hd : 0 < d := ht.trans_le (minimum_ge hA _ _)
+  have hf : Continuous f :=
+    (profile_cont (by positivity : 0 < Real.sqrt d) (by positivity : 0 < Real.sqrt (d + A)) k).comp
+      (continuous_id'.sub continuous_const)
+  have hi : IntegrableOn f U := hf.integrableOn_Icc
+  let G (y : ℝ) := ∫ x in U, H (x, y)
+  have hH : Integrable H ((volume.restrict U).prod (volume.restrict U)) := by
+    rw [Measure.prod_restrict]
+    exact hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
+  have hG : IntegrableOn G U := hH.integral_prod_right
+  have hv : (∫ z in U ×ˢ U, H z) = ∫ y in U, G y := by
+    rw [Measure.volume_eq_prod, ← Measure.prod_restrict, integral_prod_symm H hH]
+  dsimp only
+  rw [hv, intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
+    ← integral_Icc_eq_integral_Ioc]
+  constructor
+  · intro a ha he
+    rw [← integral_const_mul]
+    exact setIntegral_mono_on (hi.const_mul a) hG measurableSet_Icc fun y hy =>
+      (mul_le_mul_of_nonneg_left (compare_inv ht hA m (abs_le.mpr hy) k).1 ha).trans (he y hy)
+  · intro b hb he
+    rw [← integral_const_mul]
+    refine setIntegral_mono_on hG (hi.const_mul (b * 4 ^ k)) measurableSet_Icc fun y hy => ?_
+    rw [mul_assoc]
+    exact (he y hy).trans (mul_le_mul_of_nonneg_left
+      (compare_inv ht hA m (abs_le.mpr hy) k).2 hb)
+
 variable {k : ℕ} {g : ℝ → ℝ} {c C D : ℝ}
 
 /-- Integrate slice comparisons without losing uniformity in the shift.
@@ -121,47 +163,15 @@ theorem Slice.integrate (h : Slice g k c C D) (hg : Continuous g) :
       a * J ≤ (∫ z in U ×ˢ U, g z.1 * F z) ∧ (∫ z in U ×ˢ U, g z.1 * F z) ≤ b * J := by
   obtain ⟨a, ha, b, hb, he⟩ := h
   refine ⟨a, ha, b * 4 ^ k, by positivity, fun T hT A hA m F hF hL => ?_⟩
-  let d := minimum T A m
-  let f y := profile (Real.sqrt d) (Real.sqrt (d + A)) k (y - center m)
-  have ht : 0 < T := by linarith
-  have hd : 0 < d := ht.trans_le (minimum_ge hA _ _)
-  have hf : Continuous f :=
-    (profile_cont (by positivity : 0 < Real.sqrt d) (by positivity : 0 < Real.sqrt (d + A)) k).comp
-      (continuous_id'.sub continuous_const)
-  have hi : IntegrableOn f U := hf.integrableOn_Icc
-  let H (z : ℝ × ℝ) := g z.1 * F z
-  let G (y : ℝ) := ∫ x in U, H (x, y)
-  have hH : Integrable H ((volume.restrict U).prod (volume.restrict U)) := by
-    rw [Measure.prod_restrict]
-    exact ((hg.comp continuous_fst).mul hF).continuousOn.integrableOn_compact
-      (isCompact_Icc.prod isCompact_Icc)
-  have hG : IntegrableOn G U := hH.integral_prod_right
-  have step (y : ℝ) (hy : y ∈ U) :
-      a * f y ≤ G y ∧ G y ≤ b * 4 ^ k * f y := by
-    have hy' := abs_le.mpr hy
-    have hq : 2 ≤ quad T A m y := hT.trans
-      (le_add_of_nonneg_right (mul_nonneg hA (sq_nonneg _)))
-    have hs := he _ hq (fun x => F (x, y)) (hF.comp (continuous_id'.prodMk continuous_const))
-      (by
-        intro x hx
-        rw [mul_left_comm (quad T A m y) C, mul_left_comm (quad T A m y) c]
-        exact hL x y (abs_le.mpr hx) hy')
-    have hcmp := compare_inv ht hA m hy' k
-    rw [mul_assoc]
-    exact ⟨(mul_le_mul_of_nonneg_left hcmp.1 ha.le).trans hs.1,
-      hs.2.trans (mul_le_mul_of_nonneg_left hcmp.2 hb.le)⟩
-  have hlo := setIntegral_mono_on (hi.const_mul a) hG measurableSet_Icc
-    (fun y hy => (step y hy).1)
-  have hup := setIntegral_mono_on hG (hi.const_mul (b * 4 ^ k)) measurableSet_Icc
-    (fun y hy => (step y hy).2)
-  rw [integral_const_mul] at hlo hup
-  have hv : (∫ z in U ×ˢ U, H z) = ∫ y in U, G y := by
-    rw [Measure.volume_eq_prod, ← Measure.prod_restrict, integral_prod_symm H hH]
-  change a * (∫ y in (-1 : ℝ)..1, f y) ≤ (∫ z in U ×ˢ U, H z) ∧
-    (∫ z in U ×ˢ U, H z) ≤ b * 4 ^ k * (∫ y in (-1 : ℝ)..1, f y)
-  rw [hv, intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
-    ← integral_Icc_eq_integral_Ioc]
-  exact ⟨hlo, hup⟩
+  have lift := integrate_slices hT hA m k ((hg.comp continuous_fst).mul hF)
+  have step (y : ℝ) (hy : y ∈ U) := he (quad T A m y)
+    (hT.trans (le_add_of_nonneg_right (mul_nonneg hA (sq_nonneg _))))
+    (fun x => F (x, y)) (hF.comp (continuous_id'.prodMk continuous_const))
+    (by
+      intro x hx
+      rw [mul_left_comm (quad T A m y) C, mul_left_comm (quad T A m y) c]
+      exact hL x y (abs_le.mpr hx) (abs_le.mpr hy))
+  exact ⟨lift.1 a ha.le fun y hy => (step y hy).1, lift.2 b hb.le fun y hy => (step y hy).2⟩
 
 /-- Both partition functions with their exact two-scale orders. -/
 theorem partition_bounds (hc : 0 < c) (hC : 0 < C) (D : ℝ) :
