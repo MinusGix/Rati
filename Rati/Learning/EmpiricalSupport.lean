@@ -18,6 +18,22 @@ open Function Set Filter Topology
 
 variable {E A : Type*} [Fintype E] {N : ℕ}
 
+/-- Every letter that is possible under `p` is also possible under `q`. -/
+def SupportLE (p q : ProbDist E ℝ) : Prop := ∀ e, q e = 0 → p e = 0
+
+theorem support_radius (p : ProbDist E ℝ) :
+    ∃ d > 0, ∀ q : ProbDist E ℝ, dist p.prob q.prob < d → SupportLE p q := by
+  have h : ∀ᶠ q : E → ℝ in 𝓝 p.prob, ∀ e, q e = 0 → p e = 0 := by
+    apply eventually_all.mpr
+    intro e
+    by_cases he : p e = 0
+    · exact Eventually.of_forall fun _ _ => he
+    have ho : IsOpen {v : E → ℝ | v e ≠ 0} :=
+      isOpen_ne_fun (continuous_apply e) continuous_const
+    exact (ho.eventually_mem (show p.prob ∈ _ from he)).mono fun _ hv hh => (hv hh).elim
+  obtain ⟨d,hd,hl⟩ := Metric.mem_nhds_iff.mp h
+  exact ⟨d,hd,fun _ hq => hl (Metric.mem_ball.mpr (by rw [dist_comm]; exact hq))⟩
+
 theorem empirical_zero (p : ProbDist E ℝ) [NeZero N] {w : Fin N → E}
     (h : (p.iid N) w ≠ 0) {e : E} (he : p e = 0) : ProbDist.empirical w e = 0 := by
   classical
@@ -31,17 +47,9 @@ theorem empirical_zero (p : ProbDist E ℝ) [NeZero N] {w : Fin N → E}
 theorem empirical_support (p : ProbDist E ℝ) :
     ∃ δ > 0, ∀ (N : ℕ) [NeZero N] (w : Fin N → E), (p.iid N) w ≠ 0 →
       dist (ProbDist.empirical w).prob p.prob < δ → SameSupport (ProbDist.empirical w) p := by
-  have hu : ∀ᶠ v : E → ℝ in 𝓝 p.prob, ∀ e, p e ≠ 0 → v e ≠ 0 := by
-    apply eventually_all.mpr
-    intro e
-    by_cases h : p e = 0
-    · exact Eventually.of_forall fun _ hn => (hn h).elim
-    have ho : IsOpen {v : E → ℝ | v e ≠ 0} :=
-      isOpen_ne_fun (continuous_apply e) continuous_const
-    exact (ho.eventually_mem (show p.prob ∈ _ from h)).mono fun _ hv _ => hv
-  obtain ⟨δ,hδ,h⟩ := Metric.mem_nhds_iff.mp hu
+  obtain ⟨δ,hδ,h⟩ := support_radius p
   exact ⟨δ,hδ,fun _ _ w hw hl e =>
-    ⟨not_imp_not.mp (h (Metric.mem_ball.mpr hl) e),empirical_zero p hw⟩⟩
+    ⟨h _ (by rwa [dist_comm]) e,empirical_zero p hw⟩⟩
 
 /-- Decide from the empirical law. The answer at sample size zero
 is immaterial. -/
