@@ -69,6 +69,17 @@ import RatiSLT.IntervalPosterior
 import RatiSLT.RandomComparison
 import RatiSLT.Calibration
 import RatiSLT.RobustEstimate
+import RatiSLT.ContrastTest
+import RatiSLT.BinaryCrossing
+import RatiSLT.BinaryAffinity
+import RatiSLT.BinaryMirror
+import RatiSLT.BinaryReports
+import RatiSLT.BinaryScreen
+import RatiSLT.PosteriorCrossing
+import RatiSLT.ReportComparison
+import RatiSLT.PolynomialMass
+import RatiSLT.Dyadic
+import RatiSLT.PosteriorContraction
 import RatiSLT.CalibrationScale
 import RatiSLT.CalibrationPosterior
 import RatiSLT.CalibrationRisk
@@ -88,6 +99,7 @@ import RatiSLT.ProductModel
 import RatiSLT.ProductScale
 import RatiSLT.ProductProbe
 import RatiSLT.ProductOdds
+import RatiSLT.ProductOddsLimit
 import RatiSLT.ProductConstant
 import RatiSLT.ProductMixture
 import RatiSLT.ExperimentMixture
