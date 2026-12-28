@@ -85,6 +85,8 @@ $$
 Thus the exact ordering can persist while the cost of violating it
 vanishes. At $g\to1$ every rule attains the same leading reward share
 at a given $b$. The signal share still distinguishes the rules.
+The [next order](SLT_ENTROPY.md) recovers a unique optimal reward
+cutoff and shows where the power law gives way to an entropy curve.
 
 ## The most discriminating event
 

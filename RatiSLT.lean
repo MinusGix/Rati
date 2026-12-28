@@ -245,6 +245,14 @@ import RatiSLT.BranchShift
 import RatiSLT.BranchContrast
 import RatiSLT.RewardPowerOrder
 import RatiSLT.RewardPowerFlip
+import RatiSLT.CenteredEvidence
+import RatiSLT.CenteredReport
+import RatiSLT.EntropyCurve
+import RatiSLT.ContrastScale
+import RatiSLT.ContrastCoefficients
+import RatiSLT.NormalizedContrast
+import RatiSLT.RewardTradeoff
+import RatiSLT.EntropyLimit
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

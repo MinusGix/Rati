@@ -79,6 +79,8 @@ for every positive reward power, even with growing latent prior odds.
 signal loss misses a prescribed fraction of reward loss.
 [One posterior cutoff](SLT_POSTERIOR_CUT.md) minimizes both losses
 at any sample size and gives sharp differences between retained shares.
+[The remaining decision gap](SLT_ENTROPY.md) has a second prior threshold
+and an entropy curve when the leading shares agree.
 [Power crossings](SLT_POWER_CROSSING.md) classify when the same score
 orders two reward losses and give an example where their shares cross.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
@@ -136,6 +138,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HiddenReward` | [Signal and reward losses](SLT_HIDDEN_REWARD.md) |
 | `lake build RatiSLTExamples.ThreeReports` | [One cutoff and three distances](SLT_POSTERIOR_CUT.md) |
 | `lake build RatiSLTExamples.PowerCrossing` | [Ordering two reward losses](SLT_POWER_CROSSING.md) |
+| `lake build RatiSLTExamples.Entropy` | [The gap after the leading shares agree](SLT_ENTROPY.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
