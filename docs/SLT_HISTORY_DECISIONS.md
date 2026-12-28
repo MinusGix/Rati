@@ -124,6 +124,8 @@ rational singletons contradicts the Baire category theorem.
 See also Rati's [classification for repeated IID draws](LEARNING_CLASSIFICATION.md#pointwise-success)
 and its distinction between [revisable answers and safe stopping](LEARNING_STOPPING.md).
 The retained experiment here has a different law at each age.
+[Safe stopping for this history](SLT_STOPPING.md) depends on
+where competing answers approach its class of equivalent laws.
 
 ## Posterior recovery of signed reward
 

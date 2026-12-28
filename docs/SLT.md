@@ -51,6 +51,8 @@ lead to opposite decisions.
 classifies pointwise learning from all the actions or just two integers.
 [Estimating the speed](SLT_SPEED_RESOLUTION.md) gives the minimax
 error and the exact threshold for signals shrinking with the horizon.
+[Safe stopping](SLT_STOPPING.md) characterizes irreversible decisions
+and shows why a known signal floor can change whether a learner can commit.
 
 ## Build and test
 
@@ -97,6 +99,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.SpeedConsistency` | [Uniform consistency for moving bands and floors](SLT_SPEED_RESOLUTION.md#uniform-consistency) |
 | `lake build RatiSLTExamples.JointRandomized` | [Randomized full records and almost sure recovery from two integers](SLT_HISTORY_DECISIONS.md#the-criterion) |
 | `lake build RatiSLTExamples.JointTests` | [Exact criticality and rational speeds](SLT_HISTORY_DECISIONS.md) |
+| `lake build RatiSLTExamples.StoppingSpeed` | [Confidence lists, safe stopping and finite information](SLT_STOPPING.md) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |

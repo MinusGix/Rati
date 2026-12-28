@@ -41,6 +41,7 @@ import RatiSLTExamples.JointMinimax
 import RatiSLTExamples.SpeedConsistency
 import RatiSLTExamples.JointTests
 import RatiSLTExamples.JointRandomized
+import RatiSLTExamples.StoppingSpeed
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -730,6 +731,32 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.critical_test,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.no_dense_countable,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.rational_impossible,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.FastTest.revisable,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.FastTest.can_stop_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.FastTest.critical_bound,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.FastTest.no_floor_bound,
+    ``Rati.Learning.Classification.StreamProfile.confidence,
+    ``Rati.Learning.Classification.StreamConfidence.menu,
+    ``Rati.Learning.Classification.protected_at_limit,
+    ``Rati.Learning.Classification.menu_necessary,
+    ``Rati.Learning.Classification.StreamSafe.first,
+    ``Rati.Learning.Classification.StreamSafe.menu,
+    ``Rati.Learning.Classification.StreamProfile.safe,
+    ``Rati.Learning.Classification.StreamProfile.resolution_iff,
+    ``Rati.Learning.Classification.StreamProfile.single_budget_iff,
+    ``Rati.Learning.Classification.StreamProfile.stopping_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.compatible_ae,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.prefix_continuous,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.count_risk,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.profiles_apart,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.eligible_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.confidence,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.lists_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.safe,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.stopping_at_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.stopping_iff,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.limit_bound,
+    ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.boundary_bound,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
