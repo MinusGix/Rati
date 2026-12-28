@@ -327,6 +327,12 @@ import RatiSLT.DirectAccuracy
 import RatiSLT.PriceAlignment
 import RatiSLT.ProbeAlignment
 import RatiSLT.EmpiricalAlignment
+import RatiSLT.ProbeIntervals
+import RatiSLT.ProbeDwell
+import RatiSLT.InversePrice
+import RatiSLT.NarrowPrices
+import RatiSLT.PriceRuns
+import RatiSLT.PriceSeries
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

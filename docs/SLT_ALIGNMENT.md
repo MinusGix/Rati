@@ -38,6 +38,9 @@ For $d_j=j^{-\alpha}$ with $0\le\alpha<1/2$ these conclusions hold
 for ordinary counts too. The [sum estimate](../RatiSLTExamples/Schedules.lean)
 gives $1/n\le (1-2\alpha)^{-1}w_i/(t_n-2)$ for every $i<n$.
 The comparison loses its finite constant at $\alpha=1/2$.
+At that [critical exponent](SLT_CRITICAL_PRICES.md), whenever
+$r>0$ and $g(r)\ne 0$, direct deployment alone can occupy
+nearly every count on arbitrarily long prefixes.
 
 ## Estimating disagreement at unequal prices
 

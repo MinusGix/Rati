@@ -13,6 +13,9 @@ Along [one growing history](SLT_SWITCHING.md), both prices yield
 infinitely many decisions of each kind, almost surely.
 The same percentages describe [frequencies on that history](SLT_FREQUENCY.md)
 with logarithmic information weights and the two-term price for the mean.
+At [critical decay](SLT_CRITICAL_PRICES.md), adding the third
+term of the reciprocal price reverses which learner can deploy
+alone for almost an entire history.
 The [largest excursions](SLT_PEAKS.md) have a triple logarithm of
 information in the correction, with an additive constant of $\log 2$.
 
