@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Decision
+import RatiSLT.ScaleIdentity
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
@@ -114,37 +115,9 @@ theorem cost_strict {z : ℝ} (hz : z ≠ 0) (h : |z| < 1) : z ^ 2 < cost z ∧ 
 
 private abbrev U := Icc (-1 : ℝ) 1
 
-private def slice (F : ℝ → ℝ) (x : ℝ) := ∫ y in U, F (x * y)
+open ScaleIdentity
 
 variable {F : ℝ → ℝ}
-
-private theorem continuous_slice (hF : Continuous F) : Continuous (slice F) := by
-  have he : slice F = fun x => ∫ y in (-1 : ℝ)..1, F (x * y) := by
-    ext x
-    rw [slice, intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
-      ← integral_Icc_eq_integral_Ioc]
-  rw [he]
-  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
-    (f := fun x y => F (x * y)) (by unfold Function.uncurry; fun_prop) continuous_const
-
-private def primitive (F : ℝ → ℝ) (x : ℝ) := x * slice F x
-
-private theorem derivative (hF : Continuous F) (x : ℝ) :
-    HasDerivAt (primitive F) (F x + F (-x)) x := by
-  let J y := ∫ t in (0 : ℝ)..y, F t
-  have he : primitive F = fun y => J y - J (-y) := by
-    ext y
-    unfold primitive slice J
-    rw [show U = Icc (-1 : ℝ) 1 by rfl, integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1),
-      intervalIntegral.mul_integral_comp_mul_left, mul_neg_one, mul_one,
-      sub_eq_add_neg, ← intervalIntegral.integral_symm 0 (-y), add_comm]
-    exact (intervalIntegral.integral_add_adjacent_intervals
-      (hF.intervalIntegrable _ _) (hF.intervalIntegrable _ _)).symm
-  have hd (y) : HasDerivAt J (F y) y := intervalIntegral.integral_hasDerivAt_right
-    (hF.intervalIntegrable _ _) (hF.stronglyMeasurableAtFilter _ _) hF.continuousAt
-  rw [he]
-  simpa [Function.comp_def] using (hd x).fun_sub ((hd (-x)).comp x (hasDerivAt_id' x).neg)
 
 /-- An antiderivative whose zero boundary values implement the
 conditional expectation identity. -/
@@ -162,8 +135,8 @@ private theorem continuous_boundary (hF : Continuous F) : Continuous (boundary F
 
 private theorem boundary_deriv (hF : Continuous F) {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (boundary F) (slice (cost * F) x - x ^ 2 * slice F x) x := by
-  have h₁ := (Real.hasDerivAt_log hx).mul (derivative (continuous_cost.mul hF) x)
-  have h₂ := ((((hasDerivAt_id' x).pow 2).const_sub 1).div_const 2).mul (derivative hF x)
+  have h₁ := (Real.hasDerivAt_log hx).mul (primitive_deriv (continuous_cost.mul hF) x)
+  have h₂ := ((((hasDerivAt_id' x).pow 2).const_sub 1).div_const 2).mul (primitive_deriv hF x)
   convert! h₁.add h₂ using 1
   simp only [primitive, Pi.pow_apply, Pi.mul_apply, Nat.cast_ofNat, Nat.reduceSub,
     pow_one, cost_neg,

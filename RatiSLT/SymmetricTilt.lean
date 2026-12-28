@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -180,5 +181,38 @@ theorem second_bound (s : ℝ) : second s ≤ cosh s * second 0 := by
   have hp : 0 ≤ moment 0 := integral_nonneg fun _ => mul_nonneg (sq_nonneg _) (exp_pos _).le
   exact (div_le_div_of_nonneg_right hn (mass_pos _).le).trans
     (div_le_div_of_nonneg_left (mul_nonneg (cosh_pos _).le hp) (mass_pos 0) hd)
+
+theorem second_zero : second 0 = 1 / 3 := by
+  simp only [second, moment, mass, zero_mul, exp_zero, mul_one, U]
+  rw [integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1), integral_pow]
+  norm_num [setIntegral_const, Measure.real, Real.volume_Icc]
+
+/-- Lower bound on the second moment with a bounded multiplicative
+perturbation of the tilted likelihood. -/
+theorem perturbed_lower {F : ℝ → ℝ} {c z : ℝ} (hF : Continuous F) (hc : 0 < c)
+    (h : ∀ x ∈ U, c * exp (z * x) ≤ F x ∧ F x ≤ exp (z * x)) :
+    0 < (∫ x in U, F x) ∧ c / 3 * (∫ x in U, F x) ≤ ∫ x in U, x ^ 2 * F x := by
+  have h₁ : c * mass z ≤ (∫ x in U, F x) := by
+    have he : Continuous (fun x => c * exp (z * x)) := by fun_prop
+    rw [mass, ← integral_const_mul]
+    exact setIntegral_mono_on he.integrableOn_Icc hF.integrableOn_Icc measurableSet_Icc
+      fun x hx => (h x hx).1
+  have h₂ : (∫ x in U, F x) ≤ mass z := by
+    have he : Continuous (fun x => exp (z * x)) := by fun_prop
+    exact setIntegral_mono_on hF.integrableOn_Icc he.integrableOn_Icc measurableSet_Icc
+      fun x hx => (h x hx).2
+  have h₃ : c * moment z ≤ ∫ x in U, x ^ 2 * F x := by
+    have hg : Continuous (fun x => x ^ 2 * F x) := by fun_prop
+    have he : Continuous (fun x => c * (x ^ 2 * exp (z * x))) := by fun_prop
+    rw [moment, ← integral_const_mul]
+    refine setIntegral_mono_on he.integrableOn_Icc hg.integrableOn_Icc measurableSet_Icc ?_
+    intro x hx
+    rw [mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (h x hx).1 (sq_nonneg _)
+  have hz := second_mono (show |(0 : ℝ)| ≤ |z| by simp)
+  rw [second_zero, second, le_div_iff₀ (mass_pos z)] at hz
+  refine ⟨(mul_pos hc (mass_pos z)).trans_le h₁, le_trans ?_ h₃⟩
+  linarith only [mul_le_mul_of_nonneg_left hz hc.le, mul_le_mul_of_nonneg_left h₂ hc.le]
 
 end Rati.SLT.SymmetricTilt

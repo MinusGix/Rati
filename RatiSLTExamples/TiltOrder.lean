@@ -52,8 +52,6 @@ theorem latentTilt_eq (z : ℝ) :
 
 theorem tilt_order {z : ℝ} (hz : z ≠ 0) :
     1 / 3 < latentTilt z ∧ latentTilt z < directTilt z ∧ directTilt z < 1 := by
-  have hzero : second 0 = 1 / 3 := by
-    rw [← directTilt_eq, directTilt, tilt_zero, square_prior_mean]
   have hm : Continuous fun y => SymmetricTilt.mass (z * y) :=
     continuous_mass.comp (by fun_prop : Continuous fun y : ℝ => z * y)
   have hq : Continuous fun y => moment (z * y) :=
@@ -62,7 +60,7 @@ theorem tilt_order {z : ℝ} (hz : z ≠ 0) :
     simpa only [integral_zero] using integral_strict (continuous_const (y := (0 : ℝ))) hm
       (fun _ _ => (mass_pos _).le) ⟨0, by norm_num [U], mass_pos _⟩
   have h₀ : second 0 < second z := second_strict (by rw [abs_zero]; exact abs_pos.mpr hz)
-  rw [latentTilt_eq, directTilt_eq, ← hzero, lt_div_iff₀ hp, div_lt_iff₀ hp,
+  rw [latentTilt_eq, directTilt_eq, ← second_zero, lt_div_iff₀ hp, div_lt_iff₀ hp,
     ← integral_const_mul, ← integral_const_mul]
   refine ⟨integral_strict (continuous_const.mul hm) hq ?_ ⟨1, by norm_num [U], ?_⟩,
     integral_strict hq (continuous_const.mul hm) ?_ ⟨0, by norm_num [U], ?_⟩,

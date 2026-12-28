@@ -146,8 +146,8 @@ theorem gaussianCost_tendsto_one (hS : MeasurableSet S) (hμ : μ S ≠ ⊤) (hp
 
 /-- A continuous cost with this tail behavior cannot give a deterministic
 limit for positive Gaussian variance. -/
-theorem no_constant_limit {Z : ℝ → ℝ} {C : ℕ → Ω → ℝ}
-    (hZ : Continuous Z) (hz : Z 0 < 1) (ht : Tendsto Z atTop (𝓝 1))
+theorem no_constant_limit_of_tail {r : ℝ} {Z : ℝ → ℝ} {C : ℕ → Ω → ℝ}
+    (hZ : Continuous Z) (hz : Z 0 ≠ r) (ht : Tendsto Z atTop (𝓝 r))
     (hb : b ≠ 0)
     (hC : TendstoInDistribution C atTop Z (fun _ => P) (gaussianReal 0 b)) (c : ℝ) :
     ¬ TendstoInMeasure P C atTop (fun _ => c) := by
@@ -162,6 +162,13 @@ theorem no_constant_limit {Z : ℝ → ℝ} {C : ℕ → Ω → ℝ}
     (gaussianReal_absolutelyContinuous' 0 hb).ae_le (ae_of_ae_map hZ.measurable.aemeasurable hae)
   have hconst := (Continuous.ae_eq_iff_eq volume hZ continuous_const).mp hvol
   rw [hconst] at ht hz
-  exact hz.ne (tendsto_nhds_unique tendsto_const_nhds ht)
+  exact hz (tendsto_nhds_unique tendsto_const_nhds ht)
+
+theorem no_constant_limit {Z : ℝ → ℝ} {C : ℕ → Ω → ℝ}
+    (hZ : Continuous Z) (hz : Z 0 < 1) (ht : Tendsto Z atTop (𝓝 1))
+    (hb : b ≠ 0)
+    (hC : TendstoInDistribution C atTop Z (fun _ => P) (gaussianReal 0 b)) (c : ℝ) :
+    ¬ TendstoInMeasure P C atTop (fun _ => c) :=
+  no_constant_limit_of_tail hZ hz.ne ht hb hC c
 
 end Rati.SLT.DiscountProbe
