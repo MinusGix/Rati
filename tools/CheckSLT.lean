@@ -16,6 +16,7 @@ import RatiSLTExamples.PowerPriors
 import RatiSLTExamples.PriorDecisions
 import RatiSLT.ProbeMoments
 import RatiSLTExamples.ExpectedCosts
+import RatiSLTExamples.Gated
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -25,6 +26,9 @@ run_cmd do
   let results := #[
     ``Rati.Learning.ProbDist.integral_toPMF,
     ``Rati.Learning.ProbDist.pi_toMeasure,
+    ``Rati.Learning.FeedbackPlan.sum_prod,
+    ``Rati.Learning.FeedbackPlan.channel_fixed,
+    ``Rati.Learning.FeedbackPlan.expect_cons,
     ``Rati.Learning.klDiv_pi,
     ``Rati.Learning.two_point_square_loss_rand,
     ``Rati.SLT.excessLoss_eq_klDiv_sub,
@@ -152,6 +156,32 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.product_mean_bounds,
     ``Rati.SLT.DiscountProbe.latent_mean_bounds,
     ``Rati.SLT.DiscountProbe.expected_costs,
+    ``Rati.SLT.DiscountProbe.Protocol.feedback_fixed,
+    ``Rati.SLT.DiscountProbe.Protocol.posterior_eq,
+    ``Rati.SLT.DiscountProbe.Protocol.score_mean,
+    ``Rati.SLT.DiscountProbe.Protocol.kl_eq,
+    ``Rati.SLT.DiscountProbe.Protocol.kl_upper,
+    ``Rati.SLT.DiscountProbe.Protocol.score_mixture,
+    ``Rati.SLT.DiscountProbe.Protocol.weakMass_transfer,
+    ``Rati.SLT.DiscountProbe.Protocol.weakMass_overlap,
+    ``Rati.SLT.DiscountProbe.Protocol.Grows.at_signal,
+    ``Rati.SLT.DiscountProbe.Protocol.grows_fixed_iff,
+    ``Rati.SLT.DiscountProbe.Protocol.pair_risk_lower,
+    ``Rati.SLT.DiscountProbe.Protocol.Grows.uniform_estimate,
+    ``Rati.SLT.DiscountProbe.Protocol.tv_tendsto_one_iff,
+    ``Rati.SLT.DiscountProbe.Protocol.consistent_iff,
+    ``Rati.SLT.DiscountProbe.Protocol.weakMass_cost,
+    ``Rati.SLT.DiscountProbe.Protocol.grows_of_meanCost,
+    ``Rati.SLT.DiscountProbe.Protocol.Grows.mean_signal,
+    ``Rati.SLT.DiscountProbe.adaptive_known_iff,
+    ``Rati.SLT.DiscountProbe.adaptive_latent_iff,
+    ``Rati.SLT.DiscountProbe.gate_mean_strength,
+    ``Rati.SLT.DiscountProbe.gate_mean_cost,
+    ``Rati.SLT.DiscountProbe.gated_vanishes,
+    ``Rati.SLT.DiscountProbe.gated_expectation_diverges,
+    ``Rati.SLT.DiscountProbe.gated_not_growing,
+    ``Rati.SLT.DiscountProbe.gated_posterior_limits,
+    ``Rati.SLT.DiscountProbe.gated_no_estimator,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

@@ -15,6 +15,10 @@ import RatiSLT.ProbeRisk
 import RatiSLT.ProbeExpectation
 import RatiSLT.ScoreTails
 import RatiSLT.ProbeMoments
+import RatiSLT.Protocol
+import RatiSLT.ProtocolTransfer
+import RatiSLT.ProtocolRisk
+import RatiSLT.ProtocolPosterior
 import RatiSLT.Stability
 import RatiSLT.WeakDesign
 import RatiSLT.BoundedCLT

@@ -77,6 +77,12 @@ An order of 1 rules out convergence to zero. It leaves room for randomness.
 For a general cumulative design the criterion is exactly failure of square
 summability (`cumulative_diverges_iff`).
 
+The [feedback extension](SLT_FEEDBACK.md) allows each multiplier to
+depend on earlier actions. The exact consistency criterion then becomes
+$B_n\to\infty$ in probability. Even if all the multipliers vanish,
+divergence of $\mathbb E B_n$ alone can leave the expected posterior cost
+at $1/6$.
+
 ## Why squared mismatch?
 
 For true signal $u$, the [finite-design identity](../RatiSLT/ProbeDesign.lean)

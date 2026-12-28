@@ -171,17 +171,13 @@ theorem coordinate_cost_le (hF : Continuous F) (hn : ∀ v, 0 ≤ F v)
   rw [div_mul_eq_mul_div, le_div_iff₀ hlog]
   linarith only [he]
 
-theorem coordinate_cost_tendsto_zero {L : ℕ → ℝ → ℝ}
-    (hc : ∀ n, Continuous (L n)) (hn : ∀ n v, 0 ≤ L n v)
-    (ht : Tendsto (fun n => posteriorMean volume box base
-      (fun w => L n (w 0 * w 1))) atTop (𝓝 0)) :
-    Tendsto (fun n => posteriorMean volume box (fun w => w 0 ^ 2)
-      (fun w => L n (w 0 * w 1))) atTop (𝓝 0) := by
-  refine tendsto_order.mpr ⟨?_, ?_⟩
-  · intro c h
-    exact Eventually.of_forall fun n => h.trans_le
-      (div_nonneg (integral_nonneg fun _ => mul_nonneg (sq_nonneg _) (hn _ _))
-        (integral_nonneg fun _ => hn _ _))
+/-- Pass from product to coordinate recovery. The inequality may hold
+on individual records or after averaging over data. -/
+theorem coordinate_tendsto_of_bound {X Y : ℕ → ℝ} (hn : ∀ n, 0 ≤ X n)
+    (hbound : ∀ n, ∀ {δ : ℝ}, 0 < δ → δ < 1 →
+      X n ≤ 2 / (-Real.log δ) + (δ ^ 2)⁻¹ * Y n)
+    (ht : Tendsto Y atTop (𝓝 0)) : Tendsto X atTop (𝓝 0) := by
+  refine tendsto_order.mpr ⟨fun _ h => Eventually.of_forall fun n => h.trans_le (hn n), ?_⟩
   intro ε hε
   let δ := Real.exp (-(4 / ε))
   have hδ : 0 < δ := Real.exp_pos _
@@ -194,8 +190,19 @@ theorem coordinate_cost_tendsto_zero {L : ℕ → ℝ → ℝ}
   have hl := ht.const_mul (δ ^ 2)⁻¹
   rw [mul_zero] at hl
   filter_upwards [hl.eventually (gt_mem_nhds (half_pos hε))] with n h
-  refine (coordinate_cost_le (hc n) (hn n) hδ hδ').trans_lt ?_
+  refine (hbound n hδ hδ').trans_lt ?_
   rw [he]
   exact (add_lt_add_right h (ε / 2)).trans_eq (add_halves ε)
+
+theorem coordinate_cost_tendsto_zero {L : ℕ → ℝ → ℝ}
+    (hc : ∀ n, Continuous (L n)) (hn : ∀ n v, 0 ≤ L n v)
+    (ht : Tendsto (fun n => posteriorMean volume box base
+      (fun w => L n (w 0 * w 1))) atTop (𝓝 0)) :
+    Tendsto (fun n => posteriorMean volume box (fun w => w 0 ^ 2)
+      (fun w => L n (w 0 * w 1))) atTop (𝓝 0) := by
+  refine coordinate_tendsto_of_bound (fun _ =>
+    div_nonneg (integral_nonneg fun _ => mul_nonneg (sq_nonneg _) (hn _ _))
+      (integral_nonneg fun _ => hn _ _)) ?_ ht
+  exact fun n _ hδ hδ' => coordinate_cost_le (hc n) (hn n) hδ hδ'
 
 end Rati.SLT.ProbeRates

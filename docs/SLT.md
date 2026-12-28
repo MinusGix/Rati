@@ -48,6 +48,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PriorDecisions` | Prior sensitivity and opposite decisions |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
+| `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

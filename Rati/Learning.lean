@@ -40,4 +40,5 @@ import Rati.Learning.Coordinate
 import Rati.Learning.Rounding
 import Rati.Learning.RobustInference
 import Rati.Learning.ActiveProbing
+import Rati.Learning.Feedback
 import Rati.Learning.NonRealizable
