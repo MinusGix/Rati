@@ -69,6 +69,7 @@ import Rati.Condensation.SignedIndex
 import Rati.Condensation.DenseHierarchy
 import Rati.Condensation.BitLearnability
 import Rati.Condensation.MenuCoverage
+import Rati.Condensation.MenuStopping
 import Rati.Condensation.RadicalDyadic
 import Rati.Condensation.CubePair
 import Rati.Condensation.BitCutoffs
@@ -125,6 +126,7 @@ import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
 import Rati.Condensation.ParitySeparate
 import Rati.Condensation.ParityLearnability
+import Rati.Condensation.ParityMonitorTail
 import Rati.Condensation.ParityErrorTail
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw

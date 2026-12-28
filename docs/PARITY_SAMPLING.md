@@ -2,17 +2,17 @@
 
 A table can be the entire population or a sample from it. The [nine-cell example](PARITY_RECOVERY.md) illustrates why that distinction matters. If the original 60 counts give the exact law, the recovered noise is $1/5$ and [optimized independent masks help](PARITY_THRESHOLD.md). If we see 61 draws with one more count in the largest cell, the exact pattern fails. The fitted noise is about $0.197$. There is still too little evidence for the test below to choose a side.
 
-All sampling results here assume **a fixed number $N>0$ of independent observations** from the same finite [noisy parity experiment](../Rati/Condensation/ParityRefinement.lean). Each reader can recover its own fair bit. Their disagreement probability is $0<p<1/2$, and the full reports carry no extra mutual information. The learner sees just the two reports. In particular, the sample can miss whole rows. A good fit does not verify the population assumption.
+We assume independent observations from the same finite [noisy parity experiment](../Rati/Condensation/ParityRefinement.lean). Each reader can recover its own fair bit. Their disagreement probability is $0<p<1/2$, and the full reports carry no extra mutual information. The learner sees just the two reports. In particular, the sample can miss whole rows. A good fit does not verify the population assumption.
 
 ## A decision with an error guarantee
 
-Set the failure tolerance $2^{-k}$ in advance. Feed the ordered pairs to `Fit.assess k`. It maximizes signed covariance by [rational row search](../Rati/Condensation/ParityScan.lean) and returns one of three answers. The question is whether **some** choice of independent finite masks strictly improves on the fair binary minimum for **one** pair.
+For a **fixed** sample size $N>0$, set the failure tolerance $2^{-k}$ in advance. Feed the ordered pairs to `Fit.assess k`. It maximizes signed covariance by [rational row search](../Rati/Condensation/ParityScan.lean) and returns one of three answers. The question is whether **some** choice of independent finite masks strictly improves on the fair binary minimum for **one** pair.
 
 * `helps` means $p>p_\star$.
 * `noGain` means $p\le p_\star$.
 * `undecided` makes neither claim.
 
-[`assess_error`](../Rati/Condensation/ParitySampling.lean) proves the probability of a wrong definite answer is at most $2^{-k}$. This is unconditional over samples from a fixed qualifying population. Conditioning on a definite answer can change the error probability. Picking a stopping time or a confidence level after seeing the data also needs a different guarantee.
+[`assess_error`](../Rati/Condensation/ParitySampling.lean) proves the probability of a wrong definite answer is at most $2^{-k}$. This is unconditional over samples from a fixed qualifying population. Conditioning on a definite answer can change the error probability. For repeated inspections with a prespecified confidence level use the [stream monitor](#checking-an-unbounded-stream).
 
 If the counted observations have already been fitted, `Fit.screen d N k pHat` takes the same decision from the fit. Here $d$ is the size of the common report alphabet for each reader. Fix it before sampling. For a valid guarantee, `pHat` must come from a maximizing assignment for those observations. The [Lean examples](../examples/Condensation.lean) check the arithmetic for $d=3$, $k=5$.
 
@@ -33,6 +33,24 @@ $$
 Give `helps` if $\widehat p-U\ge r_+$ and `noGain` if $L-\widehat p\ge r_-$. Use a radius only if it is at most one. [The executable rule](../Rati/Condensation/ParityScreen.lean) squares the comparisons and uses rational arithmetic.
 
 Why are the radii different? If the fitted noise is too high, even the true bit maps scored too low. This takes a tail bound on one fixed rule. If the fitted noise is too low, **some** rule scored too high, so we pay for the search. [ParityNoiseTail](../Rati/Condensation/ParityNoiseTail.lean) proves both estimates. When $r_-\le1$ and either $p+2r_-\le L$ or $U+2r_-\le p$, [`decisive`](../Rati/Condensation/ParitySeparate.lean) bounds the chance of *either* a wrong answer *or* abstention by $2^{-k}$. The fixed bracket leaves an extremely small interval where this last result will never apply.
+
+## Checking an unbounded stream
+
+Fix $k$ once. At sample size $N$, call `Fit.monitor (fun _ => Fit.fixed) k N w` on the ordered observations `w`. The result is `none`, `some true` for improvement or `some false` for no gain. You may stop on the first definite answer. [`monitor_safe` and `monitor_first`](../Rati/Condensation/ParityMonitor.lean) bound the probability of **ever giving a wrong answer** by $2^{-k}$.
+
+At check $j=0,1,\ldots$ the monitor sees the first $2^j$ reports and asks for
+
+$$
+k_j=k+\left\lceil\log_2((j+1)(j+2))\right\rceil .
+$$
+
+It keeps the latest result between checks. The [integer precision rule](../Rati/Learning/SequentialBudget.lean) ensures $\sum_j 2^{-k_j}\le 2^{-k}$. The prefixes may overlap. Reusing `assess k` unchanged at each check has no such guarantee.
+
+The [integer histogram](../Rati/Condensation/ParityHistogram.lean) includes empty cells. Within each column, multiply each row sign by $N$, subtract the total signed row count, and sum with the cell counts as weights. The sum of absolute column totals divided by $N^2$ is the row assignment's score. [`countFit_eq`](../Rati/Condensation/ParityIntegerFit.lean) proves exact equality with `fitNoise`, so the fixed enclosure test at each check returns the answer of `assess` at the adjusted precision.
+
+The [executable examples](../examples/Condensation.lean) use balanced Boolean rows with a flip in both positions of every fourth or every thirty-second pair. With $k=5$, the first input waits at 1,024 and reports improvement at 8,192. The second waits at 8,192 and reports no gain at 16,384. These deterministic inputs check the implementation. The probability guarantee assumes independent draws from the population.
+
+[`monitor_fixed`](../Rati/Condensation/ParityMonitorTail.lean) gives an exponential waiting-time tail outside $[L,U]$, through [`Exponential.first_tail`](../Rati/Learning/FirstPassage.lean). The monitor also accepts any schedule of certified rational enclosures. Safety holds for every schedule. [`clears_of_limit` and `monitor_correct`](../Rati/Condensation/ParityMonitorTail.lean) prove exponential accuracy when the noise is strictly outside the limiting enclosure.
 
 ## Why abstention is necessary
 
@@ -62,7 +80,13 @@ Fix a finite report alphabet that admits a noisy parity population. Allow the hi
 
 The two answers meet at the crossing, which accounts for the fixed-sample limit. The [population statistic](../Rati/Condensation/ParityPopulation.lean) is half of one minus the maximum signed covariance. This is continuous in the report table because the maximum runs over finitely many continuous scores. Varying the noise gives a continuous family through each population with unchanged support. The [classification theorem](LEARNING_CLASSIFICATION.md#where-can-the-error-decay-exponentially) then transfers both the upper and lower bounds, including when some report names have zero probability.
 
-The pointwise result is an existence theorem using classical choice. The executable `assess` above has its own explicit finite-sample guarantee and uses a fixed rational bracket. The two procedures have different goals. For a second application where the answers can meet **everywhere**, see [learning a tag's exact order](CONDENSATION_LEARNING.md).
+### The tie on one infinite stream
+
+[`mask_stabilizes`](../Rati/Condensation/ParityStopping.lean) gives a predictor that eventually makes no more mistakes, almost surely at each population. Its last mistake has an exponential tail exactly away from $p_\star$. At the tie it eventually says `false`. There is no observable signal that the last revision has taken place.
+
+For a procedure that must control wrong answers simultaneously over time, [`mask_coverage`](../Rati/Condensation/ParityStopping.lean) gives a different conclusion. With error budget $\delta$ it has probability at most $2\delta$ of **ever** answering at the crossing. At $\delta=1/32$ at least $15/16$ of the streams must remain unanswered forever. [`mask_stopping`](../Rati/Condensation/ParityStopping.lean) gives one procedure for each positive budget with an exponential stopping tail at every $p\ne p_\star$. With zero error [`mask_no_exact`](../Rati/Condensation/ParityStopping.lean) forces silence everywhere because one can vary the noise across the transition without changing the support of the report law.
+
+These exact-threshold existence proofs use classical choice. The [executable monitor](#checking-an-unbounded-stream) with `Fit.fixed` has a certified rational enclosure, so its termination guarantee leaves that entire interval open. See the [general stopping criteria](LEARNING_STOPPING.md) and the contrasting case of [learning a tag's exact order](CONDENSATION_LEARNING.md).
 
 ## Learning the two partitions
 

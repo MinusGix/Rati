@@ -120,6 +120,8 @@ On a fixed mixed source, approximate probability and exact local simulation can 
 
 The [learning theorem](LEARNING_CLASSIFICATION.md) makes this quantitative. At every fixed sample size, a promise of $m$ attainable orders gives best uniform success exactly $1/m$. [Knowing an ordinary draw is possible](CONDENSATION_LEARNING.md) makes the exact answer pointwise learnable even for infinitely many orders. Without this promise the unrestricted cubic example allows success approaching one half, with no procedure reaching half eventually at every bias. The [private-mask decision](PARITY_SAMPLING.md#deciding-at-every-fixed-population) has only one exceptional noise level for exponential accuracy.
 
+[Learning and knowing when to stop](LEARNING_STOPPING.md) separate even on a single stream. At the crossing a revisable guess can stabilize correctly almost surely. A uniformly safe test with error budget $\delta$ can ever answer there with probability at most $2\delta$. For infinitely many dense tag orders the bound is $\delta$ even for reaching a finite list of arbitrary size. [A rational monitor](PARITY_SAMPLING.md#checking-an-unbounded-stream) implements repeated checks on report pairs.
+
 There is a quantitative bridge between comparison and prediction. The [least uniform simulation error](LEARNING_COMPARISON.md) is exactly the worst loss in bounded decision value. At a fixed prior, a [single changed branch](LEARNING_COMPARISON.md#one-changed-branch) can be analyzed with unnormalized weights. This determines [which optimal reply to choose](PARITY_REPLIES.md#committing-before-the-task-is-known) when the task is unknown.
 
 ## From finite decisions to a transfer experiment

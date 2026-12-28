@@ -709,6 +709,23 @@ example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧
     have le := (Finset.card_le_card sub).trans (Finset.card_insert_le _ _)
     simp [h3] at le
 
+open Rati.Learning.Classification in
+/-- At the same cubic source, two revisable guesses work almost surely.
+With a lifetime error budget of 1/32, even reaching some nonempty finite
+list has probability at most 1/32. -/
+example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧
+    let K := menuSamples σ Set.univ Set.univ
+    let f := menuLabel σ Set.univ Set.univ
+    (∃ S : Reports Bool (Finset (WithTop ℕ)), (∀ n w, (S n w).card ≤ 2) ∧ Recovers K f S) ∧
+    ∀ C : Regions Bool (WithTop ℕ), Confidence K f C (1/32) → ∀ x,
+      (K x).stream.real {z | ∃ n,
+        (C n (Rati.Learning.ProbDist.samplePrefix n z)).Nonempty ∧
+        (C n (Rati.Learning.ProbDist.samplePrefix n z)).Finite} ≤ 1/32 := by
+  obtain ⟨σ,h,m,all⟩ := cube_menu
+  refine ⟨σ,h,menu_two σ _ _,fun C hc x => ?_⟩
+  exact menu_finite_limit m isOpen_univ ⟨1/2,Set.mem_univ _,by constructor <;> norm_num⟩
+    (fun k _ => all k) Set.infinite_univ hc x
+
 open Law.Marginal.Arithmetic in
 /-- Agreement with the signed equations at every order can coexist
 with the impossibility of even one ordinary event. -/
@@ -1563,6 +1580,24 @@ def ten (i : Fin 10) : Bool × Bool := (decide (i.val < 5),decide (i.val < 4 ∨
 
 example : Fit.fitNoise ten = 1/5 ∧ Fit.assess 5 ten = .undecided := by decide +kernel
 
+/-- Each pair of positions contains both row bits. Every `period` pairs,
+flip both column bits. These are test inputs, without any sampling assumption. -/
+def balanced (period i : ℕ) :=
+  let x := i % 2 == 0
+  (x,x ^^ ((i / 2) % period == 0))
+
+def display (period n : ℕ) :=
+  Fit.monitor (fun _ => Fit.fixed) 5 n (fun i => balanced period i)
+
+#guard display 4 1024 == none
+#guard display 4 8192 == some true
+#guard display 32 8192 == none
+#guard display 32 16384 == some false
+
+example {N : ℕ} [NeZero N] (w : Fin N → Bool × Bool) :
+    Fit.countFit w = Fit.fitNoise w ∧ Fit.fixed.test 5 w = (Fit.assess 5 w).answer :=
+  ⟨Fit.countFit_eq w,Fit.fixed_test 5 w⟩
+
 variable {E X : Type} [Fintype E] [Fintype X] [DecidableEq X] {μ : Law E}
   {x : Bool → E → X} {b : E → Bool × Bool} {n : Noise}
 
@@ -1590,6 +1625,17 @@ example (P : Fit.Population X) (N : ℕ) (v : ℝ) :
         UniformSuccess (Fit.reportChannel X) Fit.maskAnswer C v) ↔ v ≤ 1 / 2) ∧
       (SeparatedAt (Fit.reportChannel X) Fit.maskAnswer P ↔ P.n.p ≠ star.p) :=
   ⟨Fit.mask_learnable P,Fit.mask_uniform P N v,Fit.mask_separated P⟩
+
+open Rati.Learning.Classification in
+/-- The monitor may be consulted indefinitely. At the crossing any
+procedure with this error budget can speak on at most 1/16 of streams. -/
+example [MeasurableSpace X] [MeasurableSingletonClass X] (P : Fit.Population X)
+    (ht : P.n.p = star.p) :
+    let D : Decision (X × X) Bool := Fit.monitor (fun _ => Fit.fixed) 5
+    Safe (Fit.reportChannel X) Fit.maskAnswer D (1/32) ∧
+      D.coverage (Fit.reportChannel X P) ≤ 1/16 := by
+  have h := Fit.monitor_safe (X := X) (fun _ => Fit.fixed) 5
+  exact ⟨by norm_num at h; exact h,(Fit.mask_coverage h P ht).trans (by norm_num)⟩
 
 end CountTable
 

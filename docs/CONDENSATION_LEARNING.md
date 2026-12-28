@@ -71,6 +71,14 @@ $$
 
 For infinitely many orders it is $\delta$. With three orders and $\delta=1/32$ the maximum is $3/64$ regardless of sample size. A uniform guess made sufficiently infrequently is optimal. The [coverage results](../Rati/Condensation/MenuCoverage.lean) also bound the supremum over deadlines for procedures whose cumulative answers respect the budget by every deadline. See the [precise rule model](LEARNING_CLASSIFICATION.md#what-if-a-rule-can-abstain).
 
+## What can be certified on one stream?
+
+[`menu_two`](../Rati/Condensation/MenuStopping.lean) says that one deterministic list of at most two answers eventually contains the true order forever, almost surely for each admissible bias. The guesses may change. This works for every source. On the mixed-source menu above, [`menu_stabilizes_iff`](../Rati/Condensation/MenuStopping.lean) says a single guess can stabilize correctly precisely when zero is excluded or is the only possible answer.
+
+Require instead that the probability of **ever excluding the true order** is at most $\delta$ at every allowed bias. With $k$ allowed orders, [`menu_short_limit`](../Rati/Condensation/MenuStopping.lean) bounds the probability of reaching a nonempty list of at most $j<k$ orders by $k\delta/(k-j)$. For $\{0,1,\infty\}$ and $\delta=1/32$ the probability of reaching two guesses is at most $3/32$. The probability of reaching a singleton is at most $3/64$.
+
+With infinitely many orders, [`menu_finite_limit`](../Rati/Condensation/MenuStopping.lean) bounds the probability of reaching **any nonempty finite set** by $\delta$. This remains true if zero is excluded. A learner can stabilize almost surely on one order, yet no uniformly reliable procedure can usually certify even a finite list. The [general stopping theorem](LEARNING_STOPPING.md) explains why density has this effect.
+
 ## Which yes or no questions can be answered?
 
 Without a promise beyond a nonempty open interval of biases, even eventual success strictly above half at each bias is impossible for each of these properties unless the affirmative class is empty.

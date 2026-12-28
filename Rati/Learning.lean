@@ -19,6 +19,11 @@ import Rati.Learning.ThresholdClassification
 import Rati.Learning.CountableExceptions
 import Rati.Learning.HalfBoundary
 import Rati.Learning.AbstainingGuess
+import Rati.Learning.PredictionTail
+import Rati.Learning.UniformResolution
+import Rati.Learning.StatisticStopping
+import Rati.Learning.SequentialBudget
+import Rati.Learning.SampleMap
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
 import Rati.Learning.TwoPointLoss
