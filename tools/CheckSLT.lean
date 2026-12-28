@@ -9,6 +9,7 @@ import RatiSLT.Analytic
 import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
 import RatiSLTExamples.WeakLimits
+import RatiSLTExamples.Critical
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -75,6 +76,18 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.critical_cumulative_rates,
     ``Rati.SLT.DiscountProbe.uniform_prior_limit,
     ``Rati.SLT.DiscountProbe.supercritical_batch_limits,
+    ``Rati.SLT.bounded_array_clt,
+    ``Rati.SLT.charFun_error_bounded_sum,
+    ``Rati.SLT.DiscountProbe.information_lower,
+    ``Rati.SLT.DiscountProbe.divergence_quadratic_error,
+    ``Rati.SLT.DiscountProbe.scaled_score_clt,
+    ``Rati.SLT.DiscountProbe.score_clt_finite,
+    ``Rati.SLT.DiscountProbe.score_clt_divergent,
+    ``Rati.SLT.DiscountProbe.designCost_gaussian_error,
+    ``Rati.SLT.DiscountProbe.designCost_gaussian_limit,
+    ``Rati.SLT.DiscountProbe.gaussianCost_tendsto_one,
+    ``Rati.SLT.DiscountProbe.critical_batch_limits,
+    ``Rati.SLT.DiscountProbe.critical_batch_no_constant,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

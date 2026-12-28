@@ -36,7 +36,7 @@ theorem setIntegral_exp_pos (hp : 0 < μ S)
   rw [integral_pos_iff_support_of_nonneg (fun _ => (Real.exp_pos _).le) hi]
   simpa [Function.support, Real.exp_ne_zero] using hp
 
-private theorem exp_cost_integrable (hS : MeasurableSet S) (hg : Measurable g)
+theorem integrableOn_mul_exp (hS : MeasurableSet S) (hg : Measurable g)
     (hg' : ∀ w ∈ S, g w ∈ Set.Icc (0 : ℝ) 1)
     (hi : IntegrableOn (fun w => Real.exp (L w)) S μ) :
     IntegrableOn (fun w => g w * Real.exp (L w)) S μ := by
@@ -53,7 +53,7 @@ theorem posteriorMean_exp_mem (hS : MeasurableSet S) (hp : 0 < μ S) (hg : Measu
   unfold posteriorMean
   refine ⟨div_nonneg (setIntegral_nonneg hS fun w hw =>
     mul_nonneg (hg' w hw).1 (Real.exp_pos _).le) he.le, (div_le_one he).mpr ?_⟩
-  exact setIntegral_mono_on (exp_cost_integrable hS hg hg' hi) hi hS
+  exact setIntegral_mono_on (integrableOn_mul_exp hS hg hg' hi) hi hS
     (fun w hw => mul_le_of_le_one_left (Real.exp_pos _).le (hg' w hw).2)
 
 private theorem posteriorMean_exp_le (hS : MeasurableSet S) (hp : 0 < μ S)
@@ -72,8 +72,8 @@ private theorem posteriorMean_exp_le (hS : MeasurableSet S) (hp : 0 < μ S)
   have hhi : (∫ w in S, g w * Real.exp (L w) ∂μ) ≤
       Real.exp δ * (∫ w in S, g w * Real.exp (G w) ∂μ) := by
     rw [← integral_const_mul]
-    refine setIntegral_mono_on (exp_cost_integrable hS hg hg' hL)
-      ((exp_cost_integrable hS hg hg' hG).const_mul _) hS fun w hw => ?_
+    refine setIntegral_mono_on (integrableOn_mul_exp hS hg hg' hL)
+      ((integrableOn_mul_exp hS hg hg' hG).const_mul _) hS fun w hw => ?_
     rw [mul_left_comm (Real.exp δ), ← Real.exp_add]
     exact mul_le_mul_of_nonneg_left
       (Real.exp_le_exp.mpr (sub_le_iff_le_add.mp (abs_le.mp (h w hw)).2)) (hg' w hw).1

@@ -38,9 +38,15 @@ def likelihood (d : ι → ℝ) (x : ι → Bool) (v : ℝ) : ℝ :=
 theorem likelihood_pos (d : ι → ℝ) (x : ι → Bool) (v : ℝ) : 0 < likelihood d x v :=
   Finset.prod_pos fun _ _ => choice_pos _ _
 
+/-- One centered contribution to the likelihood score. -/
+def scoreTerm (d u : ℝ) (a : Bool) : ℝ := d * (sign a - Real.tanh (d * u))
+
+/-- Fisher information for the scalar signal. -/
+def information (d : ι → ℝ) (u : ℝ) : ℝ := ∑ i, d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2)
+
 /-- Derivative of the sample log likelihood at the true signal u. -/
 def score (d : ι → ℝ) (u : ℝ) (x : ι → Bool) : ℝ :=
-  ∑ i, d i * (sign (x i) - Real.tanh (d i * u))
+  ∑ i, scoreTerm (d i) u (x i)
 
 /-- Sum of the KL divergences of the individual observations. -/
 def divergence (d : ι → ℝ) (u v : ℝ) :=
@@ -49,7 +55,7 @@ def divergence (d : ι → ℝ) (u v : ℝ) :=
 theorem likelihood_ratio (d : ι → ℝ) (x : ι → Bool) (u v : ℝ) :
     likelihood d x v / likelihood d x u =
       Real.exp (score d u x * (v - u) - divergence d u v) := by
-  unfold likelihood score divergence
+  unfold likelihood score scoreTerm divergence
   rw [← Finset.prod_div_distrib, Finset.sum_mul, ← Finset.sum_sub_distrib, Real.exp_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   have he := log_ratio_sub (d i * v) (d i * u) (x i)
@@ -78,24 +84,49 @@ structure IsProbeSample (P : Measure Ω) (d : ι → ℝ) (u : ℝ) (X : ι → 
   law : ∀ i, MeasurePreserving (X i) P (choice (d i * u)).toPMF.toMeasure
   indep : iIndepFun X P
 
+omit [Fintype ι] in
+theorem IsProbeSample.term_mean (h : IsProbeSample P d u X) (i : ι) :
+    (∫ ω, scoreTerm (d i) u (X i ω) ∂P) = 0 := by
+  have hm : Measurable (scoreTerm (d i) u) := measurable_of_finite _
+  rw [← integral_map (h.law i).measurable.aemeasurable hm.aestronglyMeasurable,
+    (h.law i).map_eq, ProbDist.integral_toPMF]
+  unfold scoreTerm
+  rw [ProbDist.expect_const_mul, ProbDist.expect_sub, expect_sign, ProbDist.expect_const]
+  ring
+
+omit [Fintype ι] in
+theorem IsProbeSample.term_variance [IsProbabilityMeasure P]
+    (h : IsProbeSample P d u X) (i : ι) :
+    variance (fun ω => scoreTerm (d i) u (X i ω)) P =
+      d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
+  rw [(h.law i).variance_fun_comp (f := scoreTerm (d i) u)
+    (measurable_of_finite _).aemeasurable]
+  unfold scoreTerm
+  rw [variance_const_mul, variance_sub_const (measurable_of_finite sign).aestronglyMeasurable,
+    variance_eq_sub MemLp.of_discrete, ProbDist.integral_toPMF, ProbDist.integral_toPMF,
+    expect_sign, show sign ^ 2 = (fun _ => (1 : ℝ)) from funext sign_sq, ProbDist.expect_const]
+
+omit [Fintype ι] in
+theorem IsProbeSample.term_moment [IsProbabilityMeasure P]
+    (h : IsProbeSample P d u X) (i : ι) :
+    (∫ ω, scoreTerm (d i) u (X i ω) ^ 2 ∂P) = d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
+  have hm : Measurable (fun ω => scoreTerm (d i) u (X i ω)) :=
+    (measurable_of_finite (scoreTerm (d i) u)).comp (h.law i).measurable
+  have hv := h.term_variance i
+  rw [variance_of_integral_eq_zero hm.aemeasurable (h.term_mean i)] at hv
+  exact hv
+
 /-- The exact score variance. This is valid even for an empty design. -/
 theorem IsProbeSample.score_moment [IsProbabilityMeasure P] (h : IsProbeSample P d u X) :
     Integrable (fun ω => score d u (fun i => X i ω) ^ 2) P ∧
     (∫ ω, score d u (fun i => X i ω) ^ 2 ∂P) =
       ∑ i, d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
-  let f (i : ι) (b : Bool) := d i * (sign b - Real.tanh (d i * u))
+  let f (i : ι) := scoreTerm (d i) u
   let Y (i : ι) (ω : Ω) := f i (X i ω)
   have hm (i : ι) : MemLp (Y i) 2 P :=
     (show MemLp (f i) 2 _ from MemLp.of_discrete).comp_measurePreserving (h.law i)
   have hs := memLp_finsetSum' Finset.univ (fun i _ => hm i)
-  have he (i : ι) : ∫ ω, Y i ω ∂P = 0 := by
-    have hmeas : Measurable (f i) := measurable_of_finite _
-    unfold Y
-    rw [← integral_map (h.law i).measurable.aemeasurable hmeas.aestronglyMeasurable,
-      (h.law i).map_eq, ProbDist.integral_toPMF]
-    unfold f
-    rw [ProbDist.expect_const_mul, ProbDist.expect_sub, expect_sign, ProbDist.expect_const]
-    ring
+  have he (i : ι) : ∫ ω, Y i ω ∂P = 0 := h.term_mean i
   have hs₀ : ∫ ω, (∑ i, Y i) ω ∂P = 0 := by
     simp only [Finset.sum_apply]
     rw [integral_finsetSum _ (fun i _ => (hm i).integrable one_le_two)]
@@ -104,13 +135,8 @@ theorem IsProbeSample.score_moment [IsProbabilityMeasure P] (h : IsProbeSample P
     (fun i _ j _ hij => (h.indep.indepFun hij).comp (measurable_of_finite (f i))
       (measurable_of_finite (f j)))
   rw [variance_of_integral_eq_zero hs.aemeasurable hs₀] at hv
-  have hy (i : ι) : variance (Y i) P = d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) := by
-    unfold Y
-    rw [(h.law i).variance_fun_comp (f := f i) (measurable_of_finite _).aemeasurable]
-    unfold f
-    rw [variance_const_mul, variance_sub_const (measurable_of_finite sign).aestronglyMeasurable,
-      variance_eq_sub MemLp.of_discrete, ProbDist.integral_toPMF, ProbDist.integral_toPMF,
-      expect_sign, show sign ^ 2 = (fun _ => (1 : ℝ)) from funext sign_sq, ProbDist.expect_const]
+  have hy (i : ι) : variance (Y i) P = d i ^ 2 * (1 - Real.tanh (d i * u) ^ 2) :=
+    h.term_variance i
   constructor
   · simpa only [Finset.sum_apply, Y, f, score] using hs.integrable_sq
   · simpa only [hy, Finset.sum_apply, Pi.pow_apply, Y, f, score] using hv

@@ -115,3 +115,42 @@ combines the score bound with [posterior stability](../RatiSLT/Stability.lean)
 under uniform perturbations of log likelihoods.
 [`supercritical_batch_limits`](../RatiSLTExamples/WeakLimits.lean) evaluates
 the prior integral for the two models above.
+
+## The critical batch is a Gaussian experiment in the limit
+
+For a fresh batch with $d_i=1/\sqrt n$, the data retain one unit of
+information. Let $Z$ be standard normal. In either model, the posterior
+mean of $x^2$ converges **in distribution** to the following function of
+$Z$, with $f(x,y)=x$ or $xy$ respectively.
+
+$$
+C_f(Z)=
+\frac{\int_{[-1,1]^2}x^2\exp(Z f-f^2/2)\,dx\,dy}
+     {\int_{[-1,1]^2}\exp(Z f-f^2/2)\,dx\,dy}.
+$$
+
+[`critical_batch_no_constant`](../RatiSLTExamples/Critical.lean) rules
+out convergence in probability to **any constant**. The key is that
+$C_f$ is continuous, is strictly below 1 at zero and tends to 1 for large
+positive inputs. Sets near $(1,1)$ have positive prior mass and both
+signals satisfy $f^2\le x^2$. These are the properties used in the
+[nondegeneracy proof](../RatiSLT/GaussianCost.lean).
+
+The [general limit](../RatiSLT/GaussianDesign.lean) allows nonzero truth
+$u$, unequal signed probes with $|d_{n,i}|\le r_n\to0$, and
+$B_n\to b<\infty$. Take $Z\sim N(0,b)$ with variance $b$ and replace the
+exponent by $Z(f-u)-b(f-u)^2/2$. This applies to any bounded measurable
+signal with values in $[-1,1]$ and any measurable cost in $[0,1]$.
+Using the observed score in place of $Z$, the absolute error in the
+posterior mean is at most
+
+$$
+\exp\big(4(|B_n-b|+r_n^2 B_n)\big)-1
+$$
+
+for **every** data set. This bound compares two posterior kernels
+evaluated at the same score. The convergence in distribution of the
+score comes from the [bounded triangular array CLT](../RatiSLT/BoundedCLT.lean).
+For $B_n\to\infty$, [`score_clt_divergent`](../RatiSLT/ProbeInformation.lean)
+gives a separate normal limit for the score divided by the square root
+of Fisher information. The singular posterior need not be Gaussian.

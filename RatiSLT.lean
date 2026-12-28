@@ -10,6 +10,10 @@ import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign
 import RatiSLT.Stability
 import RatiSLT.WeakDesign
+import RatiSLT.BoundedCLT
+import RatiSLT.ProbeInformation
+import RatiSLT.GaussianDesign
+import RatiSLT.GaussianCost
 
 /-!
 The finite-observation posterior results are available here. Import
