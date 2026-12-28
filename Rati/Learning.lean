@@ -23,6 +23,7 @@ import Rati.Learning.PredictionTail
 import Rati.Learning.UniformResolution
 import Rati.Learning.StatisticStopping
 import Rati.Learning.SequentialBudget
+import Rati.Learning.RemainingBudget
 import Rati.Learning.SampleMap
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax

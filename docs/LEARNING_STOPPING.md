@@ -91,4 +91,4 @@ For binary testing, Boeken, Skapinakis, Genin and Mooij relate consistency to re
 
 Howard, Ramdas, McAuliffe and Sekhon develop [confidence sequences using geometric epochs](https://arxiv.org/pdf/1810.08240#page=8). Rati uses only fixed-size concentration at powers of two and keeps the last result between them. It makes no optimal-constant claim.
 
-The general learners and confidence sets allow classical choice. They provide no decision procedure for membership in an arbitrary family of laws. [The rational parity monitor](PARITY_SAMPLING.md#checking-an-unbounded-stream) is executable.
+The general learners and confidence sets allow classical choice. They provide no decision procedure for membership in an arbitrary family of laws. [The rational parity monitor](PARITY_SAMPLING.md#checking-an-unbounded-stream) is executable and stops almost surely off the exact transition. At equality it [eventually displays silence](../Rati/Condensation/ParityWatch.lean) almost surely. The chance of another answer after a given check is controlled by the [remaining budget](../Rati/Learning/RemainingBudget.lean).

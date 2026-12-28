@@ -32,11 +32,11 @@ r_-=\sqrt{\frac{9(2d+k+3)}{N}}.
 $$
 Give `helps` if $\widehat p-U\ge r_+$ and `noGain` if $L-\widehat p\ge r_-$. Use a radius only if it is at most one. [The executable rule](../Rati/Condensation/ParityScreen.lean) squares the comparisons and uses rational arithmetic.
 
-Why are the radii different? If the fitted noise is too high, even the true bit maps scored too low. This takes a tail bound on one fixed rule. If the fitted noise is too low, **some** rule scored too high, so we pay for the search. [ParityNoiseTail](../Rati/Condensation/ParityNoiseTail.lean) proves both estimates. When $r_-\le1$ and either $p+2r_-\le L$ or $U+2r_-\le p$, [`decisive`](../Rati/Condensation/ParitySeparate.lean) bounds the chance of *either* a wrong answer *or* abstention by $2^{-k}$. The fixed bracket leaves an extremely small interval where this last result will never apply.
+Why are the radii different? If the fitted noise is too high, even the true bit maps scored too low. This takes a tail bound on one fixed rule. If the fitted noise is too low, **some** rule scored too high, so we pay for the search. [ParityNoiseTail](../Rati/Condensation/ParityNoiseTail.lean) proves both estimates. When $r_-\le1$ and either $p+2r_-\le L$ or $U+2r_-\le p$, [`decisive`](../Rati/Condensation/ParitySeparate.lean) bounds the chance of *either* a wrong answer *or* abstention by $2^{-k}$. This single-sample test uses the fixed bracket. The repeated test below refines it as the sample grows.
 
 ## Checking an unbounded stream
 
-Fix $k$ once. At sample size $N$, call `Fit.monitor (fun _ => Fit.fixed) k N w` on the ordered observations `w`. The result is `none`, `some true` for improvement or `some false` for no gain. You may stop on the first definite answer. [`monitor_safe` and `monitor_first`](../Rati/Condensation/ParityMonitor.lean) bound the probability of **ever giving a wrong answer** by $2^{-k}$.
+Fix $k$ once. At sample size $N$, call [`Fit.watch k N w`](../Rati/Condensation/ParityWatch.lean) on the ordered observations `w`. The result is `none`, `some true` for improvement or `some false` for no gain. You may stop on the first definite answer. [`watch_safe` and `watch_first`](../Rati/Condensation/ParityWatch.lean) bound the probability of **ever giving a wrong answer** by $2^{-k}$.
 
 At check $j=0,1,\ldots$ the monitor sees the first $2^j$ reports and asks for
 
@@ -50,7 +50,9 @@ The [integer histogram](../Rati/Condensation/ParityHistogram.lean) includes empt
 
 The [executable examples](../examples/Condensation.lean) use balanced Boolean rows with a flip in both positions of every fourth or every thirty-second pair. With $k=5$, the first input waits at 1,024 and reports improvement at 8,192. The second waits at 8,192 and reports no gain at 16,384. These deterministic inputs check the implementation. The probability guarantee assumes independent draws from the population.
 
-[`monitor_fixed`](../Rati/Condensation/ParityMonitorTail.lean) gives an exponential waiting-time tail outside $[L,U]$, through [`Exponential.first_tail`](../Rati/Learning/FirstPassage.lean). The monitor also accepts any schedule of certified rational enclosures. Safety holds for every schedule. [`clears_of_limit` and `monitor_correct`](../Rati/Condensation/ParityMonitorTail.lean) prove exponential accuracy when the noise is strictly outside the limiting enclosure.
+At $N=2^j$ the [threshold enclosure](PARITY_PEAK.md#arbitrary-precision) has width at most $2^{-j}=1/N$. The fixed bracket already suffices for $j\le58$. Thereafter the monitor computes as many digits as needed. For **every** $p\ne p_\star$, [`watch_stops`](../Rati/Condensation/ParityWatch.lean) proves almost-sure termination with an exponential tail in the number of observations. This includes all non-ties inside the fixed bracket. The probability of failing to deliver the correct first answer is at most $2^{-k}$.
+
+The lower-level [`monitor`](../Rati/Condensation/ParityMonitor.lean) accepts any schedule of certified rational enclosures. Safety holds for every schedule. [`monitor_fixed`](../Rati/Condensation/ParityMonitorTail.lean) only promises termination outside $[L,U]$.
 
 ## Why abstention is necessary
 
@@ -86,7 +88,17 @@ The two answers meet at the crossing, which accounts for the fixed-sample limit.
 
 For a procedure that must control wrong answers simultaneously over time, [`mask_coverage`](../Rati/Condensation/ParityStopping.lean) gives a different conclusion. With error budget $\delta$ it has probability at most $2\delta$ of **ever** answering at the crossing. At $\delta=1/32$ at least $15/16$ of the streams must remain unanswered forever. [`mask_stopping`](../Rati/Condensation/ParityStopping.lean) gives one procedure for each positive budget with an exponential stopping tail at every $p\ne p_\star$. With zero error [`mask_no_exact`](../Rati/Condensation/ParityStopping.lean) forces silence everywhere because one can vary the noise across the transition without changing the support of the report law.
 
-These exact-threshold existence proofs use classical choice. The [executable monitor](#checking-an-unbounded-stream) with `Fit.fixed` has a certified rational enclosure, so its termination guarantee leaves that entire interval open. See the [general stopping criteria](LEARNING_STOPPING.md) and the contrasting case of [learning a tag's exact order](CONDENSATION_LEARNING.md).
+Now keep observing even after a definite answer. [`watch_stabilizes`](../Rati/Condensation/ParityWatch.lean) proves that **the same executable display eventually distinguishes three cases** almost surely.
+
+| Noise | Eventual display | Interpretation |
+| --- | --- | --- |
+| $p<p_\star$ | `some false` | No gain |
+| $p=p_\star$ | `none` | Wait |
+| $p>p_\star$ | `some true` | Strict gain |
+
+At equality the probability of **any** definite answer at or after $2^J$ observations is at most $2^{1-k}/(J+1)$. Suppress earlier answers and apply the coverage bound to the [remaining budget](../Rati/Learning/RemainingBudget.lean). The limit is zero. [`watch_last_error`](../Rati/Condensation/ParityWatch.lean) gives an exponential tail for the last display error exactly away from equality.
+
+Silence at a particular time cannot certify a tie. For a revisable Boolean prediction, `Fit.predict` counts silence as no gain. For a final decision, `Fit.watch` requires a definite answer. The general existence proof for arbitrarily prescribed sublinear exponents uses classical choice. See the [general stopping criteria](LEARNING_STOPPING.md) and the contrasting case of [learning a tag's exact order](CONDENSATION_LEARNING.md).
 
 ## Learning the two partitions
 

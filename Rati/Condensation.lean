@@ -127,6 +127,7 @@ import Rati.Condensation.ParityScan
 import Rati.Condensation.ParitySeparate
 import Rati.Condensation.ParityLearnability
 import Rati.Condensation.ParityMonitorTail
+import Rati.Condensation.ParityWatch
 import Rati.Condensation.ParityErrorTail
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw

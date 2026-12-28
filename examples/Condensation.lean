@@ -1587,12 +1587,34 @@ def balanced (period i : ℕ) :=
   (x,x ^^ ((i / 2) % period == 0))
 
 def display (period n : ℕ) :=
-  Fit.monitor (fun _ => Fit.fixed) 5 n (fun i => balanced period i)
+  Fit.watch 5 n (fun i => balanced period i)
 
 #guard display 4 1024 == none
 #guard display 4 8192 == some true
 #guard display 32 8192 == none
 #guard display 32 16384 == some false
+
+/-- Both noises are inside the old 18-decimal enclosure.
+The next rational update distinguishes them. -/
+example (n m : Noise) (hn : n.p = 0.1589556828741161572306)
+    (hm : m.p = 0.1589556828741161572307) : ¬ Masks.Helps n ∧ Masks.Helps m := by
+  have a := Fit.compareNoise_valid (n := n) (p := 0.1589556828741161572306)
+    (by norm_num at hn ⊢; exact hn) 90
+  have b := Fit.compareNoise_valid (n := m) (p := 0.1589556828741161572307)
+    (by norm_num at hm ⊢; exact hm) 90
+  have h : Fit.compareNoise 58 0.1589556828741161572306 = .undecided ∧
+      Fit.compareNoise 90 0.1589556828741161572306 = .noGain ∧
+      Fit.compareNoise 90 0.1589556828741161572307 = .helps := by decide +kernel
+  rw [h.2.1] at a
+  rw [h.2.2] at b
+  exact ⟨a,b⟩
+
+example (b : ℕ) :
+    let z := Refinement.enclose b
+    Refinement.Accurate b z.p star.p ∧ Refinement.Accurate b z.q star.q ∧
+      Refinement.Accurate b z.r star.r ∧
+      Refinement.Accurate b z.value (Real.binEntropy star.p / 2) :=
+  Refinement.enclose_spec b
 
 example {N : ℕ} [NeZero N] (w : Fin N → Bool × Bool) :
     Fit.countFit w = Fit.fitNoise w ∧ Fit.fixed.test 5 w = (Fit.assess 5 w).answer :=
@@ -1631,11 +1653,21 @@ open Rati.Learning.Classification in
 procedure with this error budget can speak on at most 1/16 of streams. -/
 example [MeasurableSpace X] [MeasurableSingletonClass X] (P : Fit.Population X)
     (ht : P.n.p = star.p) :
-    let D : Decision (X × X) Bool := Fit.monitor (fun _ => Fit.fixed) 5
+    let D : Decision (X × X) Bool := Fit.watch 5
     Safe (Fit.reportChannel X) Fit.maskAnswer D (1/32) ∧
       D.coverage (Fit.reportChannel X P) ≤ 1/16 := by
-  have h := Fit.monitor_safe (X := X) (fun _ => Fit.fixed) 5
+  have h := Fit.watch_safe (X := X) 5
   exact ⟨by norm_num at h; exact h,(Fit.mask_coverage h P ht).trans (by norm_num)⟩
+
+open Rati.Learning.Classification in
+/-- After a definite answer the user can stop. If observation continues
+the same display eventually distinguishes all three cases almost surely. -/
+example [MeasurableSpace X] [MeasurableSingletonClass X] (P : Fit.Population X) :
+    let D : Decision (X × X) Bool := Fit.watch 5
+    Stabilizes (Fit.reportChannel X) Fit.outcome D ∧
+      (P.n.p ≠ star.p →
+        (D.correct (some (Fit.maskAnswer P))).Exponential (Fit.reportChannel X P)) :=
+  ⟨Fit.watch_stabilizes 5,Fit.watch_correct 5 P⟩
 
 end CountTable
 

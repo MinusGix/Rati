@@ -96,7 +96,7 @@ This preserves the probabilities of both announcements, hence the message entrop
 
 The test compares with the gate even when silence is cheaper. In that range a trial beating the gate certifies the noise regime. The optimizing pair gives the strict improvement over silence.
 
-**Now vary the noise too.** With both marks at most $1/2$, the [least and greatest of all four numbers](PARITY_PEAK.md#four-costs-pin-down-the-peak) bracket the global peak. Their spread in nats bounds $|p-p_\star|$. Both extrema identify the same unique triple of noise and marks.
+**Now vary the noise too.** With both marks at most $1/2$, the [least and greatest of all four numbers](PARITY_PEAK.md#four-costs-pin-down-the-peak) bracket the global peak. Their spread in nats bounds $|p-p_\star|$. Both extrema identify the same unique triple of noise and marks. The [rational Newton iteration](PARITY_PEAK.md#arbitrary-precision) encloses all three coordinates and the peak to any requested width.
 
 ## What the marks buy
 

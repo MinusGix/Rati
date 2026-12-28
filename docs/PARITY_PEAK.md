@@ -114,6 +114,55 @@ python3 -B examples/parity_peak.py 0.16 1/8 1/7
 
 The [Python example](../examples/parity_peak.py) uses decimal arithmetic to propose the triple. It verifies the bounds independently by summing the full report tables with rational logarithm bounds. With three arguments it checks the supplied trial. Inside either box it also prints the bounds for both marks before and after one update.
 
+### Arbitrary precision
+
+The decimal sweep supplies a starting point. [`seed_eq_sweep` and `iterate_close`](../Rati/Condensation/ParityNewtonConvergence.lean) connect it to an executable Newton iteration. After $n$ further steps the computed rational triple $z_n$ satisfies
+
+$$
+\|z_n-z_\star\|_\infty \le 2^{-b_n},\qquad b_n=19+40\cdot 2^n.
+$$
+
+For example, three steps give 339 bits of absolute accuracy. To request a **width** directly, call `Masks.Priority.Refinement.enclose b`. [`enclose_spec`](../Rati/Condensation/ParityPeakPrecision.lean) proves that all four returned intervals contain their targets and each has width at most $2^{-b}$. The fields `p`, `q`, `r` and `value` give the noise, first mark, second mark and peak in nats. Each interval has rational endpoints `lo` and `hi`.
+
+For **known rational noise**, [`Fit.compareNoise b p`](../Rati/Condensation/ParityThresholdTest.lean) uses just the noise interval. Here are two inputs inside the earlier $10^{-18}$ error bar.
+
+```lean
+open Rati.Condensation.NoisyParity.Refined
+#eval Fit.compareNoise 58  0.1589556828741161572306  -- undecided
+#eval Fit.compareNoise 90  0.1589556828741161572306  -- noGain
+#eval Fit.compareNoise 90  0.1589556828741161572307  -- helps
+```
+
+The two inputs differ by $10^{-22}$. The [Lean example](../examples/Condensation.lean) checks both answers in the kernel and proves the unrestricted mask comparison in each case. Every fixed-precision calculation terminates. An undecided result implies $|p-p_\star|\le 2^{-b}$. The comparison is eventually definite for every $p\ne p_\star$, and stays undecided at every precision exactly at equality. This says nothing about whether $p_\star$ is rational. For **unknown noise**, the [stream monitor](PARITY_SAMPLING.md#checking-an-unbounded-stream) uses this precision control alongside a sampling error bound.
+
+#### Why the precision doubles
+
+Use the [three discrepancies](../Rati/Condensation/ParityNewton.lean)
+
+$$
+F=(2B-h(p),\;2A-h(p),\;2H_3+h(p)-2\log 2).
+$$
+
+Their common zero is the crossing. This choice of the last equation removes both conditional costs from that row. The approximate derivative has the [sign pattern](../Rati/Condensation/ParityNewtonMatrix.lean)
+
+$$
+M=\begin{pmatrix}
+-a&b&0\\
+-c&-d&e\\
+f&g&h
+\end{pmatrix},
+\qquad
+\det M=a(dh+eg)+b(ch+ef)\ge bef\ge 1.
+$$
+
+All eight coefficients lie in $[0,5]$ and $b,e,f\ge1$. The bounds hold throughout the box $[0.15,0.16]\times[0.12,0.13]\times[0.14,0.15]$ at the working precisions. The [linear solve](../Rati/Condensation/ParityLinearSystem.lean) amplifies a residual by at most 150 in maximum norm.
+
+Suppose the incoming coordinate error is at most $\varepsilon=2^{-b_n}$. Compute the logarithms to error at most $\varepsilon^2$. [Rounded Horner evaluation](../Rati/Condensation/PrecisionSeries.lean) keeps the same binary grid at each stage. The squared argument is at most $1/9$, so rounding errors form a geometric sum. [`logBits_error`](../Rati/Condensation/PrecisionLog.lean) accounts for the reduction of the argument to $[1,2]$.
+
+For the [entropy remainder](../Rati/Condensation/PrecisionTangent.lean) the key bound is
+$0\le x-y+y\log(y/x)\le (y-x)^2/x$ for positive $x,y$. Every base mass is at least $1/100$. Including products of probabilities and errors in the computed slopes, the [residual](../Rati/Condensation/ParityNewtonResidual.lean) for the true correction $z_\star-z_n$ is at most $2000\varepsilon^2$. Solve $M v=-\widehat F$ in rationals and round $z_n+v$ to $2b_n$ binary places. [The new error](../Rati/Condensation/ParityNewtonStep.lean) is at most
+$(150\cdot2000+1)\varepsilon^2\le 2^{19}\varepsilon^2=2^{-b_{n+1}}$.
+
 ### Why the bounds hold
 
 **Below the crossing.** Let $D=h(p_\star)-h(p)$. A priority trial in the half-square costs at least $1/4$ nat or at least $V_\star+D/8$. To see the key step, suppose its cost is below $1/4$. Then $h(x)\le 2B$ and $(1-x)h(y)\le 2A$ force $x\le1/5$ and $y\le1/3$.

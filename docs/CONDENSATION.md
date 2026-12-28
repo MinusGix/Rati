@@ -34,7 +34,7 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | Can rational masks attain the unrestricted minimum? | [For rational noise](PARITY_RATIONAL.md) they attain it exactly through the crossing. Above it they approach it with a strict gap for every finite supply |
 | How much local detail does the optimum need? | [Three reports per reader](CONDENSATION_PRIVATE.md) above the crossing. The minimum is nine worlds, even for arbitrary refinements preserving the bits and their mutual information |
 | Which mask laws help immediately above the crossing? | [Two fixed events](PARITY_ONSET.md) give an exact test. Identical binary laws leave a whole interval without savings |
-| Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum |
+| Which noise level is hardest? | The [unique peak](PARITY_PEAK.md) is at the threshold, where both constructions attain the minimum. [Compute its location and value to any precision](PARITY_PEAK.md#arbitrary-precision) |
 | What is the new minimum? | [Pinning by equal pairwise information](PARITY_PINNING.md) gives the score for all $0<p<1/2$. [All optimizers](PARITY_EQUALITY.md) are gates or ordered flags |
 | Can a smaller mask simulate a larger one? | [The event probabilities decide](PARITY_SIGNALS.md). Three message labels suffice, with [a sharp example](PARITY_SIGNALS.md#a-sharp-three-label-example) |
 | Which communication patterns help? | [Nine optima and their hardest noises](PARITY_MODELS.md), [one sender and the entropy dual](PARITY_DIALOGUE.md#one-message-and-the-entropy-dual) |
