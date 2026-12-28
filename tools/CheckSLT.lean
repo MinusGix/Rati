@@ -19,6 +19,7 @@ import RatiSLTExamples.PriorRecovery
 import RatiSLTExamples.MovingOdds
 import RatiSLTExamples.RareRecords
 import RatiSLTExamples.RecordSelection
+import RatiSLTExamples.ThreeModels
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1485,6 +1486,32 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Local.retention_attainable,
     ``Rati.SLT.DiscountProbe.Atom.cubic_bounds,
     ``Rati.SLT.DiscountProbe.Atom.half_and_eighth_iff,
+    ``Rati.Learning.LeadingWeight.transfer,
+    ``Rati.Learning.LeadingWeight.sandwich,
+    ``Rati.Learning.LeadingWeight.uniform,
+    ``Rati.Learning.LeadingWeight.mix,
+    ``Rati.Learning.LeadingWeight.mix_transfer,
+    ``Rati.Learning.LeadingWeight.small_component,
+    ``Rati.SLT.DiscountProbe.Atom.fullMoment_mem,
+    ``Rati.SLT.DiscountProbe.Atom.comparison,
+    ``Rati.SLT.Spike.Window.middle_large,
+    ``Rati.SLT.DiscountProbe.Local.DominantAtom.relaxed,
+    ``Rati.SLT.DiscountProbe.Local.middle_factor,
+    ``Rati.SLT.DiscountProbe.Local.adjusted_pointwise,
+    ``Rati.SLT.DiscountProbe.Local.full_leading,
+    ``Rati.SLT.DiscountProbe.Local.full_equivalent,
+    ``Rati.SLT.DiscountProbe.Local.full_risk,
+    ``Rati.SLT.DiscountProbe.Local.full_retention,
+    ``Rati.SLT.DiscountProbe.Local.full_events,
+    ``Rati.SLT.DiscountProbe.Local.full_score,
+    ``Rati.SLT.DiscountProbe.Local.full_score_limit,
+    ``Rati.SLT.DiscountProbe.Local.full_share_one,
+    ``Rati.SLT.DiscountProbe.Local.combinedShare_two,
+    ``Rati.SLT.DiscountProbe.Local.DominantAtom.adjusted,
+    ``Rati.SLT.DiscountProbe.Local.score_rescale,
+    ``Rati.SLT.DiscountProbe.Atom.three_equal,
+    ``Rati.SLT.DiscountProbe.Atom.three_scores,
+    ``Rati.SLT.DiscountProbe.Atom.eighth_to_half,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

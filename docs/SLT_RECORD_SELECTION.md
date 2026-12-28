@@ -66,6 +66,8 @@ This includes $s<p$. At equal prior odds, $p=0$ and $b=1/2$, the
 unique minimizing rule up to vanishing weighted disagreement as
 $Z_t^2\le \tfrac14\log t$. It keeps almost all records by ordinary
 probability and just one eighth of the risk.
+[Allowing a latent multiplier](SLT_THREE_MODELS.md) changes the
+fraction of reward risk on those records to one half at equal odds.
 
 ## Why a score suffices
 

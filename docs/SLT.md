@@ -73,6 +73,8 @@ averages tend to one and zero, with a uniform formula for moving odds.
 score thresholds and a general simulation rule for cost-weighted data.
 [Record selection](SLT_RECORD_SELECTION.md) gives sharp bounds on
 retained risk at a given posterior mass and characterizes equality.
+[All three models](SLT_THREE_MODELS.md) give a mean and score distribution
+for every positive reward power, even with growing latent prior odds.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
 at which a record-dependent choice can reverse the two averages, including
 [one rule for all positive critical scales](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown).
@@ -124,6 +126,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.MovingOdds` | [Opposite limits and the log-log transition](SLT_MOVING_ODDS.md) |
 | `lake build RatiSLTExamples.RareRecords` | [Which records carry the mean](SLT_RECORD_SHARES.md) |
 | `lake build RatiSLTExamples.RecordSelection` | [Which records to retain](SLT_RECORD_SELECTION.md) |
+| `lake build RatiSLTExamples.ThreeModels` | [Reward risk after adding the latent model](SLT_THREE_MODELS.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |

@@ -207,6 +207,15 @@ import RatiSLT.DirectRecords
 import RatiSLT.RecordCurves
 import RatiSLT.RareRecords
 import RatiSLT.RewardLorenz
+import RatiSLT.AdjustedMoment
+import RatiSLT.AdjustedWindow
+import RatiSLT.AdjustedScale
+import RatiSLT.AdjustedFactor
+import RatiSLT.AdjustedTail
+import RatiSLT.AdjustedMean
+import RatiSLT.AdjustedRecords
+import RatiSLT.AdjustedCurves
+import RatiSLT.AdjustedOdds
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
