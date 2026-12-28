@@ -14,6 +14,8 @@ import RatiSLTExamples.Critical
 import RatiSLTExamples.RetainedHistory
 import RatiSLTExamples.PowerPriors
 import RatiSLTExamples.PriorDecisions
+import RatiSLT.ProbeMoments
+import RatiSLTExamples.ExpectedCosts
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -129,6 +131,27 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.powerCost_two_floor,
     ``Rati.SLT.DiscountProbe.powerCost_limit,
     ``Rati.SLT.DiscountProbe.powerCost_decisions,
+    ``Rati.SLT.sublevel_outer_shell,
+    ``Rati.SLT.weightedPrior_loss_power,
+    ``Rati.SLT.uniform_posterior_envelope,
+    ``Rati.SLT.uniform_posterior_loss,
+    ``Rati.SLT.uniform_posterior_exp_loss,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.joint_law,
+    ``Rati.SLT.DiscountProbe.signal_cost_bound,
+    ``Rati.SLT.DiscountProbe.meanCost_lower,
+    ``Rati.SLT.DiscountProbe.signal_power_rate,
+    ``Rati.SLT.DiscountProbe.mean_signal_bounds,
+    ``Rati.SLT.gaussian_mixture,
+    ``Rati.SLT.exp_square_le,
+    ``Rati.SLT.DiscountProbe.score_mgf,
+    ``Rati.SLT.DiscountProbe.score_exp_square,
+    ``Rati.SLT.DiscountProbe.meanCost_envelope,
+    ``Rati.SLT.DiscountProbe.mean_signal_tail,
+    ``Rati.SLT.DiscountProbe.mean_signal_power_bounds,
+    ``Rati.SLT.DiscountProbe.known_mean_bounds,
+    ``Rati.SLT.DiscountProbe.product_mean_bounds,
+    ``Rati.SLT.DiscountProbe.latent_mean_bounds,
+    ``Rati.SLT.DiscountProbe.expected_costs,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

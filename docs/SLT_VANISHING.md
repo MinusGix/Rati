@@ -53,6 +53,14 @@ given scale hold with that confidence at each sufficiently large $n$.
 The offset keeps both expressions defined for completely uninformative
 experiments. The statements allow dependence between rows.
 
+[The same orders hold in expectation](../RatiSLTExamples/ExpectedCosts.lean)
+over the random actions. The distinction matters because the exceptional
+records in a high-probability bound could dominate an average. Even with
+unknown amplitude, the mean squared error in the observable signal $xy$
+is of order $1/(2+B_n)$. The logarithmic slowdown arises in passing from
+the product to the reward. See [posterior moments](SLT_MOMENTS.md) for
+the general results and the tail bound.
+
 [Polynomial schedules](../RatiSLTExamples/Schedules.lean) make the
 distinction concrete. A fresh batch sets every $d_{n,i}=n^{-\alpha}$.
 A cumulative experiment keeps the actions taken at $d_{n,i}=i^{-\alpha}$.
