@@ -16,6 +16,8 @@ where braces mean fractional part. **This gives exactly $k$ free inspections.** 
 
 Use the [common-part hypotheses](CONDENSATION_ROWS.md#a-common-reduction-for-all-finite-channels). Both reports determine a common bit $J$, and $H(J)$ accounts for their mutual information. Its bias is $p\in(0,1)$. The requested finite channel $K$ may have arbitrary real entries and different rows. In each test require `directPrice` to be zero. This says a label reveals $J$ and its law depends only on $J$. The arithmetic checks below apply to each nonzero row entry $q$ separately.
 
+The [finite-alphabet sampling theorem](CONDENSATION_SAMPLING.md) explains why the entries can be tested separately, even when the common letter has more than two values. In the bit case, polynomial derivatives make the fixed-order condition particularly explicit.
+
 ### A given order
 
 Let $Q$ be a primitive irreducible integer polynomial for $p$ with $|Q(0)|=|Q(1)|=1$. A positive order $k$ is feasible at some positive length exactly when every entry passes this test.

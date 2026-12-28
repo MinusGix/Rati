@@ -37,7 +37,17 @@ $$
 
 The condition [`Mixed`](../Rati/Condensation/MixedIdeal.lean) means $M=A$. Equivalently, one is an $A$-linear combination of products of distinct letter weights. This rules out concentration on a single letter even after reduction modulo a maximal ideal. The condition makes sense when the weights satisfy several algebraic relations or none beyond normalization.
 
-For a channel $K$ with some entry strictly between zero and one, [`finite_fraction_field_iff`](../Rati/Condensation/FiniteFieldRows.lean) requires all three conditions.
+For a channel $K$ with some entry strictly between zero and one, the [arithmetic test](CONDENSATION_SAMPLING.md#the-exact-test) is
+
+$$
+\text{direct price}=0,\qquad M=A,\qquad
+K(e,d)\in A\cap L_\sigma,\qquad
+\iota(K(e,d))>0\ \text{if }K(e,d)>0 .
+$$
+
+Check the last inequality at every real embedding of $L_\sigma$ agreeing on $A\cap L_\sigma$ with some real specialization of $A$ that keeps the letter weights nonnegative. There are [at most as many such embeddings as the field degree](../Rati/Condensation/RealPlaces.lean). [`finite_fraction_arithmetic_iff`](../Rati/Condensation/FractionArithmetic.lean) eliminates the search for an ordinary row draw. For a deterministic channel only the direct price matters.
+
+If an ordinary draw is already available, [`finite_fraction_field_iff`](../Rati/Condensation/FiniteFieldRows.lean) requires all three conditions.
 
 1. One inspection works for free at some positive length. Equivalently [the direct price is zero and each row can be sampled](../Rati/Condensation/RowSampling.lean) by a deterministic function of a finite common word.
 2. $M=A$.
@@ -78,4 +88,4 @@ The finite list of distinct images of the tag law replaces the list of roots in 
 4. [Realize the rounded moments in finite tables](../Rati/Condensation/ShortTables.lean). When a fixed uniform draw is unavailable, group words by equal mass and [split them into equal pairs and triples](../Rati/Condensation/SourceGroups.lean). The class can be random. Conditional on the class the index is uniform. [Choosing between the two tables](../Rati/Condensation/SourceSeeds.lean) still gives exactly the required laws.
 5. For a general channel, [sample an entire random rule](../Rati/Condensation/FiniteRules.lean) and apply it to the state. The resulting tags use the same short-seed construction.
 
-The [public examples](../examples/Condensation.lean) check the general equivalence, copying, the field criterion and the uniform test. These are existence results. The field description need not be an algorithm on arbitrary real inputs. The proofs leave the best fraction, first successful lengths, efficient encoding and sharp leading constants open. The [bit criteria](CONDENSATION_ORDERS.md) give more explicit information at individual finite orders.
+The [sampling guide](CONDENSATION_SAMPLING.md#what-the-attainable-bits-determine) shows how the repeatable bits recover the field, the intersection ring and the visible real embeddings whenever there is one nonconstant example. The [public examples](../examples/Condensation.lean) check the general equivalence, copying, the field criterion and the uniform test. These are existence results. The field description need not be an algorithm on arbitrary real inputs. The proofs leave the best fraction, first successful lengths, efficient encoding and sharp leading constants open. The [bit criteria](CONDENSATION_ORDERS.md) give more explicit information at individual finite orders.

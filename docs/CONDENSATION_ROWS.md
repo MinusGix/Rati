@@ -27,6 +27,8 @@ The [forward reduction](../Rati/Condensation/RowEvent.lean) fixes one inspected 
 
 In particular, `ExactCode.longer` extends a zero-cost code on $m>0$ letters through the same positive order to **all $n\ge4m^2$**. This statement needs no prior hypothesis about a common part. A successful code implies the requisite structure. The [refinement results](../Rati/Condensation/ZeroRefinement.lean) include arbitrary independent finite private masks.
 
+For a [mixed finite law](CONDENSATION_SAMPLING.md#the-exact-test) and $k\ge2$, the [individual events suffice](../Rati/Condensation/ScalarRows.lean). For each $e,d$ ask separately for an event of probability $K(e,d)$ retaining its probability on revealing any $k-1$ letters. Their lengths may differ. Equivalently, each nonzero entry has a signed integer score with this conditional mean and stays positive under every nonnegative specialization of the source ring. For [unbounded orders](CONDENSATION_SAMPLING.md) these scores can be replaced by membership in a single number field.
+
 ## Arithmetic of an arbitrary shared bit
 
 Let $p=\Pr[J=1]\in(0,1)$. A transcendental bias admits a [free pair](../Rati/Condensation/BitDegree.lean) only if a full single letter is already free. For algebraic $p$, let $Q$ be its primitive irreducible polynomial over the integers.

@@ -608,6 +608,43 @@ example {J D : Type} [Fintype J] [Fintype D] [Nontrivial D] {σ : Law J} {κ : L
   ⟨inferInstance,finite_tag_field_iff⟩
 
 open Law.Marginal.Arithmetic in
+/-- The same finite set of real embeddings tests every requested
+tag. No ordinary finite-word draw is assumed. -/
+example {J D : Type} [Fintype J] [Fintype D] [Nontrivial D] {σ : Law J} {κ : Law D} :
+    (places σ).ncard ≤ Module.finrank ℚ (sourceField σ) ∧
+      (FreeFraction (ExactCode σ (fun _ => id) (withTag σ id κ)) ↔ Mixed σ ∧
+        ∀ d, κ.p d ∈ sourceRing σ ∧ ∃ a : κ.p d ∈ sourceField σ,
+          ∀ ι ∈ places σ, 0 < ι ⟨κ.p d,a⟩) :=
+  ⟨places_bound σ,finite_tag_places_iff⟩
+
+open Law.Marginal.Arithmetic in
+/-- A single repeatable nonconstant event suffices to recover the
+field and its visible real embeddings from the attainable bits. -/
+example {J : Type} [Fintype J] {σ : Law J} (a : (splitValues σ).Nonempty) :
+    Subfield.closure (splitValues σ) = sourceField σ ∧
+      ∀ i : sourceField σ →ₐ[ℚ] ℝ, i ∈ places σ ↔
+        ∀ x : sourceField σ, x.val ∈ splitValues σ → i x ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨split_field a,places_iff a⟩
+
+open Law.Marginal.Arithmetic in
+/-- With that one event the entrywise closure depends only on direct
+price. The inspection fraction may change with the tolerance. -/
+example {E J X D : Type} [Fintype E] [Fintype J] [Fintype D] {μ : Law E} {σ : Law J}
+    {x : Bool → E → X} {j : E → J} {K : Channel E D ℝ}
+    (u : μ.Push σ j) (read : ∀ i, Function.FactorsThrough j (x i))
+    (common : info μ x = μ.H j) (a : (splitValues σ).Nonempty) :
+    FractionLimit μ x K ↔ directPrice μ x K = 0 := by
+  rw [fraction_limit_iff u read common, and_iff_left (.inr a)]
+
+open Law.Marginal.Arithmetic in
+/-- Agreement with the signed equations at every order can coexist
+with the impossibility of even one ordinary event. -/
+example : ∃ (σ : Law Bool) (q : ℝ), q ∈ Set.Ioo (0 : ℝ) 1 ∧
+    (∀ r, Signed σ r q) ∧ ¬ Positive σ q ∧ ∀ n, ¬ σ.IsolatedEvent n 0 q := by
+  obtain ⟨σ,q,_,_,l,_,_,_,_,s,_,h,t⟩ := sign_gap
+  exact ⟨σ,q,l,s,h,fun n => t n 0⟩
+
+open Law.Marginal.Arithmetic in
 example {E : Type} [Fintype E] {σ : Law E} {n : ℕ} (l : 1 < n) :
     σ.DrawsUniform n ↔ Mixed σ ∧ (n : ℝ)⁻¹ ∈ sourceRing σ :=
   uniform_iff σ l
