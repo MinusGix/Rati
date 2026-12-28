@@ -57,11 +57,13 @@ comparison](../RatiSLT/PricePowers.lean) gives
 | Condition | Ordinary count |
 |---|---|
 | $r>1/2$, any $c$ | Fraction of disagreements or ties tends to zero |
-| $0<r<1/2$, $c<0$ | Direct deployment alone has all subsequential frequencies |
-| $0<r<1/2$, $c>0$ | Latent deployment alone has all subsequential frequencies |
+| $0<r\le 1/2$, $c<0$ | Direct deployment alone has all subsequential frequencies |
+| $0<r\le 1/2$, $c>0$ | Latent deployment alone has all subsequential frequencies |
 
 In the last two rows the opposite reversal eventually disappears.
-The table leaves the exact exponent $r=1/2$ open.
+At $r=1/2$ the [slope matching rule](SLT_TANGENT.md) gives the
+result for each fixed $a>0$. It also gives the shift in direct price
+needed to recover agreement. The event for the converse can depend on $a$.
 
 There is also a uniform robustness result. Use prices
 $u/t$ and $1/\max(1,\log t-v)$. The cap keeps the price in range

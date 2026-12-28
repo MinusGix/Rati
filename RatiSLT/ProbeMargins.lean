@@ -23,9 +23,9 @@ variable {Ω : Type*} {X : ℕ → Ω → Bool} {H : ProbePlan} {ω : Ω}
 variable {q r a δ x : ℝ}
 
 private theorem separation (hq : r + 1 / 2 < q) :
-    ∀ᶠ t : ℝ in atTop, 8 * log t ^ 4 * √t * t ^ r ≤ t ^ q := by
+    ∀ᶠ t : ℝ in atTop, 16 * log t ^ 4 * √t * t ^ r ≤ t ^ q := by
   have hh := ((isLittleO_log_rpow_rpow_atTop 4
-    (sub_pos.mpr hq)).tendsto_div_nhds_zero).const_mul 8
+    (sub_pos.mpr hq)).tendsto_div_nhds_zero).const_mul 16
   simp only [mul_zero, rpow_ofNat] at hh
   filter_upwards [eventually_gt_atTop (0 : ℝ),
     hh.eventually (ge_mem_nhds zero_lt_one)] with t ht hi
@@ -34,27 +34,30 @@ private theorem separation (hq : r + 1 / 2 < q) :
   linarith only [hi]
 
 private theorem far {t : ℝ} (ht : 0 < t) (hl : 1 ≤ log t) (hx : x ≤ log t)
-    (hp : 0 ≤ x) (hc : 8 * log t ^ 4 * √t * t ^ r ≤ t ^ q)
-    (ha : 1 ≤ t ^ r * a) (hd : 1 < log t ^ 2 * √t * |x - a|) :
+    (hp : 0 ≤ x) (hc : 16 * log t ^ 4 * √t * t ^ r ≤ t ^ q)
+    (ha : 1 ≤ t ^ r * a) (hd : 1 / 2 < log t ^ 2 * √t * |x - a|) :
     4 * (1 + x ^ 2) < t ^ q * a * |x - a| := by
   have he : 4 * (1 + x ^ 2) ≤ 8 * log t ^ 2 := by
     linarith only [pow_le_pow_left₀ hp hx 2, one_le_pow₀ hl (n := 2)]
   have ha' := pos_of_mul_pos_right (zero_lt_one.trans_le ha) (rpow_nonneg ht.le r)
   have hv := zero_lt_one.trans_le hl
-  refine he.trans_lt ((lt_mul_of_one_lt_right (by positivity) hd).trans_le ?_)
+  have hh : 8 * log t ^ 2 < 16 * log t ^ 2 * (log t ^ 2 * √t * |x - a|) := by
+    linarith only [mul_lt_mul_of_pos_left hd (sq_pos_of_pos hv)]
+  refine he.trans_lt (hh.trans_le ?_)
   calc
-    _ ≤ 8 * log t ^ 2 * (log t ^ 2 * √t * |x - a|) * (t ^ r * a) :=
+    _ ≤ 16 * log t ^ 2 * (log t ^ 2 * √t * |x - a|) * (t ^ r * a) :=
       le_mul_of_one_le_right (by positivity) ha
-    _ = 8 * log t ^ 4 * √t * t ^ r * a * |x - a| := by ring
+    _ = 16 * log t ^ 4 * √t * t ^ r * a * |x - a| := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc ha'.le) (abs_nonneg _)
 
 def unclear (H : ProbePlan) (X : ℕ → Ω → Bool) (ω : Ω) (q : ℝ) (a : ℝ) (i : ℕ) :=
   ¬Clear (H.timePath X i ω ^ q) |H.standardized X i ω|
     (H.directLevel X ω i) (H.latentInverse X ω i) a
 
-theorem Typical.margin (h : H.Typical X ω) (hp : 0 < q) (hq : q < 1) (hr : r + 1 / 2 < q) :
+theorem Typical.margin_half (h : H.Typical X ω) (hp : 0 < q) (hq : q < 1) (hr : r + 1 / 2 < q) :
     ∀ᶠ i in atTop, ∀ a, 1 ≤ H.timePath X i ω ^ r * a →
-      H.unclear X ω q a i → H.closeTo X ω a i := by
+      H.unclear X ω q a i → log (H.timePath X i ω) ^ 2 * √(H.timePath X i ω) *
+        |(|H.standardized X i ω|) - a| ≤ 1 / 2 := by
   filter_upwards [h.lil.grow.eventually (separation hr), h.score_log,
     h.approx.log_top.eventually (eventually_ge_atTop 1),
     ((tendsto_rpow_atTop hp).comp h.lil.grow).eventually (eventually_ge_atTop 4),
@@ -69,6 +72,12 @@ theorem Typical.margin (h : H.Typical X ω) (hp : 0 < q) (hq : q < 1) (hr : r + 
     exact he.1
   rw [logShift_report.abs]
   exact he.2
+
+theorem Typical.margin (h : H.Typical X ω) (hp : 0 < q) (hq : q < 1) (hr : r + 1 / 2 < q) :
+    ∀ᶠ i in atTop, ∀ a, 1 ≤ H.timePath X i ω ^ r * a →
+      H.unclear X ω q a i → H.closeTo X ω a i := by
+  filter_upwards [h.margin_half hp hq hr] with i hi a ha hn
+  exact (hi a ha hn).trans (by norm_num)
 
 structure HarmonicPath (H : ProbePlan) (X : ℕ → Ω → Bool) (ω : Ω) : Prop
     extends H.SlowPath X ω where

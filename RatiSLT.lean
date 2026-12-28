@@ -341,6 +341,11 @@ import RatiSLT.PricePowers
 import RatiSLT.ProbeTrials
 import RatiSLT.ProbeRestart
 import RatiSLT.OffsetSupport
+import RatiSLT.LogShiftTaylor
+import RatiSLT.TangentPrice
+import RatiSLT.TangentAlignment
+import RatiSLT.TangentBoundary
+import RatiSLT.TangentShifts
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

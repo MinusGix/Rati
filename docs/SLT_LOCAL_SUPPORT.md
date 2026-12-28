@@ -35,6 +35,8 @@ For example, take a constant target just below zero. The score
 can remain just below $a\sqrt{t}$ for any fixed amount of information.
 On a [harmonic clock](SLT_RECIPROCAL.md), the duration can cover all
 counts from $i$ to $Ki$ for an arbitrary fixed multiplier $K$.
+This proves the [converse to the price matching rule](SLT_TANGENT.md)
+when two thresholds differ by even a fraction of a raw score unit.
 
 ## Restarting after an observation
 

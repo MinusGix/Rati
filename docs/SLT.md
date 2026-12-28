@@ -50,6 +50,8 @@ can disagree on nearly every decision by ordinary count.
 at every positive cutoff and tolerate errors below the square-root scale.
 [Local path support](SLT_LOCAL_SUPPORT.md) describes the score after
 it returns to a decision threshold, down to individual raw score units.
+[Matching the slopes](SLT_TANGENT.md) determines exactly when two
+price shifts of this size preserve agreement by count.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
