@@ -35,24 +35,30 @@ def learnableMass (μ : Measure U) (S : Set U) (f : U → ℝ) (ν : Measure ℝ
   cost (joint μ S ν) (fun w => f w.1) Prod.snd
     (fun w => if w.2 ≤ 1 / 2 then 1 else 0)
 
+theorem jointCost_full [IsFiniteMeasure ν] (hμ : μ S ≠ ⊤)
+    (hf : Measurable f) (hg : IntegrableOn g S μ) (a : Row n) :
+    jointCost μ S g f ν n a = posteriorMean μ S g (fun w => fullLikelihood ν a (f w)) := by
+  have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.mpr hμ
+  let v := sequence (fun w : U × ℝ => f w.1) Prod.snd
+  have hv : Measurable v := sequence_measurable (hf.comp measurable_fst) measurable_snd
+  have hj : Integrable (fun w => g w.1 * model v n w a)
+      ((μ.restrict S).prod ν) :=
+    weighted_integrable hv ((show Integrable g (μ.restrict S) from hg).comp_fst _) n a
+  have hi : Integrable (fun w => model v n w a) ((μ.restrict S).prod ν) := by
+    simpa only [one_mul] using weighted_integrable hv
+      (integrable_const (μ := (μ.restrict S).prod ν) (1 : ℝ)) n a
+  rw [jointCost, cost, posteriorMean, posteriorMean, setIntegral_univ, setIntegral_univ,
+    joint, integral_prod _ hi, integral_prod _ hj]
+  simp_rw [integral_const_mul]
+  rfl
+
 /-- The cost from the joint law agrees with the earlier mixture of
 likelihoods when the speed prior is supported on [0, 1 / 2]. -/
 theorem jointCost_eq [IsFiniteMeasure ν] (hν : ∀ᵐ α ∂ν, α ∈ speeds)
     (hμ : μ S ≠ ⊤) (hf : Measurable f) (hg : IntegrableOn g S μ) (a : Row n) :
     jointCost μ S g f ν n a = mixedCost μ S g f ν a := by
-  have he := Measure.restrict_eq_self_of_ae_mem hν
-  have : IsFiniteMeasure (μ.restrict S) := isFiniteMeasure_restrict.mpr hμ
-  let v := sequence (fun w : U × ℝ => f w.1) Prod.snd
-  have hv : Measurable v := sequence_measurable (hf.comp measurable_fst) measurable_snd
-  have hj : Integrable (fun w => g w.1 * model v n w a)
-      ((μ.restrict S).prod (ν.restrict speeds)) :=
-    weighted_integrable hv ((show Integrable g (μ.restrict S) from hg).comp_fst _) n a
-  have hi : Integrable (fun w => model v n w a) ((μ.restrict S).prod (ν.restrict speeds)) := by
-    simpa only [one_mul] using weighted_integrable hv
-      (integrable_const (μ := (μ.restrict S).prod (ν.restrict speeds)) (1 : ℝ)) n a
-  have h := posteriorMean_integral_eq (g := g) hi hj
-  conv_rhs at h => rw [he]
-  exact h.symm
+  rw [jointCost_full hμ hf hg, fullLikelihood_eq hν]
+  rfl
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {X : ℕ → Ω → Bool} (hiid : IsIIDSample (choice 0).toPMF.toMeasure X P)

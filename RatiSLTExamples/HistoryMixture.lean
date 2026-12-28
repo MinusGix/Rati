@@ -36,10 +36,12 @@ def blend (ν : Measure ℝ) (a : Fin n → Bool) (v : ℝ) :=
 theorem blend_nonneg (ν : Measure ℝ) (a : Fin n → Bool) (v : ℝ) : 0 ≤ blend ν a v :=
   integral_nonneg fun _ => (experiment _ _).nonneg _
 
-theorem continuous_blend (ν : Measure ℝ) [IsLocallyFiniteMeasure ν] (a : Fin n → Bool) :
-    Continuous (blend ν a) := by
-  have : IsFiniteMeasure (ν.restrict speeds) :=
-    isFiniteMeasure_restrict.mpr isCompact_Icc.measure_lt_top.ne
+/-- One hidden exponent per history with no truncation of the prior. -/
+def fullLikelihood (ν : Measure ℝ) (a : Fin n → Bool) (v : ℝ) :=
+  ∫ α, experiment n (v, α) a ∂ν
+
+theorem continuous_fullLikelihood (ν : Measure ℝ) [IsFiniteMeasure ν] (a : Fin n → Bool) :
+    Continuous (fullLikelihood ν a) := by
   refine continuous_of_dominated (F := fun v α => experiment n (v, α) a)
     (bound := fun _ => 1) (fun v => ((continuous_experiment n a).comp
       (continuous_const.prodMk continuous_id)).aestronglyMeasurable)
@@ -48,6 +50,18 @@ theorem continuous_blend (ν : Measure ℝ) [IsLocallyFiniteMeasure ν] (a : Fin
       (continuous_id.prodMk continuous_const))
   rw [Real.norm_eq_abs, abs_of_nonneg ((experiment _ _).nonneg _)]
   exact (experiment _ _).le_one _
+
+theorem continuous_blend (ν : Measure ℝ) [IsLocallyFiniteMeasure ν] (a : Fin n → Bool) :
+    Continuous (blend ν a) := by
+  have : IsFiniteMeasure (ν.restrict speeds) :=
+    isFiniteMeasure_restrict.mpr isCompact_Icc.measure_lt_top.ne
+  exact continuous_fullLikelihood _ a
+
+theorem fullLikelihood_eq {ν : Measure ℝ} (hs : ∀ᵐ α ∂ν, α ∈ speeds) (a : Fin n → Bool) :
+    fullLikelihood ν a = blend ν a := by
+  ext
+  rw [blend, Measure.restrict_eq_self_of_ae_mem hs]
+  rfl
 
 def envelope (n : ℕ) (a : ℕ → Bool) :=
   4 / logSize n + (8 * (fluctuation a n / logSize n)) ^ 2

@@ -48,9 +48,7 @@ theorem averaged_is_probability (ν : Measure ℝ) [IsProbabilityMeasure ν] (a 
     averaged ν 2 n a = modelProb ν 2 n a :=
   ProductModel.matched (by norm_num) (continuous_blend ν a)
 
-include hs
-
-theorem blend_pos (a : Row n) (x : ℝ) : 0 < blend ν a x := by
+theorem fullLikelihood_pos (a : Row n) (x : ℝ) : 0 < fullLikelihood ν a x := by
   have hi : Integrable (fun α => experiment n (x,α) a) ν := by
     refine (integrable_const (1 : ℝ)).mono'
       ((continuous_experiment n a).comp
@@ -58,12 +56,18 @@ theorem blend_pos (a : Row n) (x : ℝ) : 0 < blend ν a x := by
       (Eventually.of_forall fun α => ?_)
     rw [Real.norm_of_nonneg ((experiment _ _).nonneg _)]
     exact (experiment _ _).le_one _
-  rw [blend, Measure.restrict_eq_self_of_ae_mem hs, integral_pos_iff_support_of_nonneg
+  rw [fullLikelihood, integral_pos_iff_support_of_nonneg
     (fun _ => (experiment _ _).nonneg _) hi]
   have he : Function.support (fun α => experiment n (x,α) a) = univ :=
     eq_univ_of_forall fun _ => (BinaryRegression.law_pos _ _).ne'
   rw [he, measure_univ]
   exact zero_lt_one
+
+include hs
+
+theorem blend_pos (a : Row n) (x : ℝ) : 0 < blend ν a x := by
+  rw [← fullLikelihood_eq hs]
+  exact fullLikelihood_pos a x
 
 theorem direct_model (a : Row n) : fullDirect ν n a = ProductModel.directCost (blend ν a) := by
   rw [fullDirect, jointCost_eq hs isCompact_Icc.measure_lt_top.ne measurable_id square_integrable,
