@@ -135,6 +135,8 @@ import Rati.Condensation.ParityTrialExamples
 import Rati.Condensation.ParitySearchExample
 import Rati.Condensation.ParitySearchResidual
 import Rati.Condensation.ParitySearchWindow
+import Rati.Condensation.ParityInitialOptimal
+import Rati.Condensation.ParityCommonPrecision
 import Rati.Condensation.ParityReturnCertificate
 import Rati.Condensation.ParityPeakCertificate
 import Rati.Condensation.ParitySweepDecimal

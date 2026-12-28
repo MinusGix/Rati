@@ -14,6 +14,8 @@ For rational noise at or above the crossing, [at least one required mark is irra
 
 **Lean verifies the whole classification.** Theorem [`Masks.fullSolution`](../Rati/Condensation/ParitySolution.lean) covers every $0<p<1/2$ with no table hypothesis. The [proof guide](PARITY_SOLUTION.md) explains the distinction between ruling out cheaper tables and recovering a priority partition at an exact tie.
 
+Above the threshold the [approximate event test](PARITY_COMMON_MASK.md#why-the-peak-governs-the-entire-interval) characterizes convergence of the best prices, even for varying finite alphabets. It applies to the probabilities available on each mask. The partition classification on this page concerns exact optimizers.
+
 ## Reading the two solutions
 
 Let $X,Y$ be the reports, $S$ the shared record, $I=I(X;Y)=\log 2-h(p)$ and $V$ the [pinned value](PARITY_PINNING.md). Entropies are in nats. Write $A=H(S\mid X)$, $B=H(S\mid Y)$ and $J=I+A+B-H(S)$. With raw private records the cost is $\max(A,B,J)$. This is the minimum at fixed $S$.

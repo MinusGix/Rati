@@ -1448,6 +1448,33 @@ example (N : ℕ) (h : 0 < N) :
   obtain ⟨A,_,α,g,_,e⟩ := Search.under_one_bit h
   exact ⟨A,inferInstance,α,g,e⟩
 
+/-- Supplying the entire initial grid through 9/64 needs at least
+five outcomes, even for laws with extra event probabilities. -/
+example {U : Type} [Fintype U] (μ : Law U) (g : Masks.EventGrid.Initial μ 64 9) :
+    5 ≤ Fintype.card U := by
+  by_contra! small
+  have h := g.card (by decide) (by decide) (k := 3) (by omega)
+  exact (by decide : ¬ (9 < 2 ^ (3 : ℕ))) h
+
+/-- A sorted list of atom sizes suffices to certify uniform accuracy.
+The two copies are independent and the records may depend on n. -/
+example {U : Type} [Fintype U] (μ : Law U)
+    (g : ∀ i, min star.r (μ.p i) ≤ Masks.Stability.smaller μ i + 0.001)
+    (n : Noise) : Masks.fixedValue n μ μ ≤ Masks.optimum n + 0.0006 := by
+  have w := (Masks.Stability.window_iff (by norm_num : (0 : ℝ) ≤ 0.001)
+    (show star.r ≤ 1 by linarith only [star.hr.2])).mpr g
+  linarith only [w.loss n]
+
+/-- The cap applies to one common law per resolution. Every finite
+alphabet and every admissible family of records enters the converse. -/
+example (b : ℝ) :
+    Masks.Stability.CommonBudget b ↔ Real.binEntropy star.r + star.r * (2 * Real.log 2) ≤ b :=
+  Masks.Stability.common_iff
+
+example : Masks.EventGrid.reserveCost star.r / Real.log 2 ∈
+    Set.Ioo (0.89712517066110472 : ℝ) 0.89712517066110474 :=
+  Masks.Stability.common_bits
+
 /-- The same information comparison locates the crossing on the full
 noise interval, without specifying a decimal search box. -/
 example : ∃! n : Noise, balancedInfo n (Real.binEntropy n.p / 2) =
