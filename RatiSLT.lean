@@ -164,6 +164,8 @@ import RatiSLT.ScoreOptimum
 import RatiSLT.AdaptiveReversal
 import RatiSLT.UniversalCutoff
 import RatiSLT.UniversalPolicy
+import RatiSLT.ScoreAgreement
+import RatiSLT.ReversalTest
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

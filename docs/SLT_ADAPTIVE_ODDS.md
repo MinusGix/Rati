@@ -141,9 +141,59 @@ allows any measurable positive evidence and integrable nonconstant loss
 bounded away from zero. At the least universal cap, a selector in the
 limiting experiment succeeds for every positive shift precisely when
 it keeps full weight below the harmonic mean and the minimum weight
-above it, almost surely. Ties are free. This characterization concerns
-the limiting experiment. It leaves open how quickly finite-record
-policies must approach the threshold.
+above it, almost surely. Ties are free.
+
+## Is the empirical rule forced?
+
+Yes, up to an error that vanishes **after scaling the odds**. Assume
+$\sqrt t B_t\to a<\infty$. Compare any allowed rule $r_t$ with the
+score rule $\hat r_t$ that takes $B_t$ when $1+Z_t^2>\ell(a)$ and zero
+otherwise. The [agreement theorem](../RatiSLT/ScoreAgreement.lean)
+gives, for any one sequence with $t\rho_t\to c>0$,
+
+$$
+j_t\to\frac{c}{2\ell(a)+c}
+\quad\Longleftrightarrow\quad
+\mathbb E\!\left[\sqrt t\,|r_t-\hat r_t|\right]\to0.
+$$
+
+Thus optimality at **one** positive critical scale implies optimality at
+all of them for the same rule. At $a=a_*(0)$ these are equivalent to
+[persistent reversal at every positive critical scale](../RatiSLTExamples/UniversalReversal.lean).
+The conclusion permits deviations on rare records. The unscaled distance
+would tend to zero for every pair of rules under these caps.
+
+There is also a [test for any proposed rule](../RatiSLT/ReversalTest.lean)
+that allows oscillating budgets and selected risks. Let $S$ be the direct
+model probability in the baseline and $D$ the direct risk. A persistent
+reversal at a given $c>0$ is equivalent to
+
+$$
+\limsup_t \frac{\mathbb E[(tD)S]}{\mathbb E S} < h(c).
+$$
+
+For reversal at **all** positive critical scales the condition becomes
+$\limsup_t \mathbb E[(tD)S]/\mathbb E S\le h(0)$.
+
+### Why near-optimal rules agree
+
+For a loss $V$, let $U$ be an allowed selection probability, $U_*$ the
+optimal one, and $v_*$ the minimum selected mean. The
+[finite-sample regret identity](../Rati/Learning/SelectionRegret.lean) is
+
+$$
+\left(\frac{\mathbb E[VU]}{\mathbb E U}-v_*\right)\mathbb E U
+=\mathbb E[|V-v_*|\,|U-U_*|].
+$$
+
+Disagreement is cheap near a tie. The [weak limit argument](../Rati/Learning/WeakMargin.lean)
+uses the absence of an atom at the limiting cutoff. In the general
+[agreement result](../Rati/Learning/SelectionAgreement.lean), evidence
+and loss converge jointly in distribution, the limiting evidence is
+positive, and scaled odds are bounded. The converse
+[transfers the selected risk](../Rati/Learning/SelectionTransfer.lean)
+using a uniform second moment for the loss. Neither direction requires
+finite mean evidence.
 
 ## Why selection changes the answer
 
