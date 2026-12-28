@@ -68,6 +68,7 @@ import RatiSLT.SignalRecovery
 import RatiSLT.IntervalPosterior
 import RatiSLT.RandomComparison
 import RatiSLT.Calibration
+import RatiSLT.RobustEstimate
 import RatiSLT.CalibrationScale
 import RatiSLT.CalibrationPosterior
 import RatiSLT.CalibrationRisk
