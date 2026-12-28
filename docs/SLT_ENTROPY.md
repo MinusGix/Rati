@@ -88,6 +88,8 @@ still change after the first-order advantage disappears.
 Here $\ll$ means a ratio tending to zero. If $\rho L\to\infty$,
 the [last scale](../RatiSLT/EntropyLimit.lean) simplifies to $1/L$.
 At equal odds $L\sim\frac12\log t$.
+The [least favorable odds](SLT_SADDLE.md) lie at the second threshold.
+A single cutoff gives a sharp guarantee across the prior sequences there.
 
 ## Stability and the free choice of budget
 

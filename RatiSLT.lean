@@ -253,6 +253,10 @@ import RatiSLT.ContrastCoefficients
 import RatiSLT.NormalizedContrast
 import RatiSLT.RewardTradeoff
 import RatiSLT.EntropyLimit
+import RatiSLT.RootOdds
+import RatiSLT.GainComparison
+import RatiSLT.ReferenceCut
+import RatiSLT.RewardSaddle
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
