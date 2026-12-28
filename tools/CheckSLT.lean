@@ -8,6 +8,7 @@ import SLT
 import RatiSLT.Analytic
 import RatiSLT.ProbeRisk
 import RatiSLT.InterventionBayes
+import RatiSLT.InterventionPosterior
 import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
 import RatiSLTExamples.WeakLimits
@@ -209,6 +210,23 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Intervention.posteriorError_eq,
     ``Rati.SLT.DiscountProbe.Intervention.posteriorError_bounds,
     ``Rati.SLT.DiscountProbe.Intervention.posteriorError_tendsto_iff,
+    ``Rati.SLT.ShiftedQuadratic.comparison,
+    ``Rati.SLT.ShiftedQuadratic.profile_shift,
+    ``Rati.SLT.ShiftedQuadratic.evidence_profile,
+    ``Rati.SLT.ShiftedQuadratic.second_profile,
+    ``Rati.SLT.ShiftedQuadratic.square_exponents,
+    ``Rati.SLT.ShiftedQuadratic.slices,
+    ``Rati.SLT.ShiftedQuadratic.partition_bounds,
+    ``Rati.SLT.ShiftedQuadratic.posterior_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.zeroScale_min,
+    ``Rati.SLT.DiscountProbe.Intervention.zeroRate_envelope,
+    ``Rati.SLT.DiscountProbe.Intervention.zeroRate_tendsto_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.likelihood_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.cost_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.cost_rate,
+    ``Rati.SLT.DiscountProbe.Intervention.cost_consistent_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.expectedCost_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.expectedCost_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

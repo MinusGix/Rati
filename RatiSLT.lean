@@ -19,6 +19,10 @@ import RatiSLT.Intervention
 import RatiSLT.InterventionRisk
 import RatiSLT.InterventionAverage
 import RatiSLT.InterventionBayes
+import RatiSLT.ShiftedQuadratic
+import RatiSLT.QuadraticPosterior
+import RatiSLT.InterventionScale
+import RatiSLT.InterventionPosterior
 import RatiSLT.ProbeExpectation
 import RatiSLT.ScoreTails
 import RatiSLT.ProbeMoments
