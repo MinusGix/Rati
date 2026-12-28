@@ -26,33 +26,40 @@ variable {N : ℕ} [NeZero N]
 
 /-- Any procedure returning the exact fitted noise has the guarantee.
 Only one of the two directions can be wrong on the fixed population. -/
-theorem screen_error (e : Experiment n μ x b) (k : ℕ)
+theorem Window.screen_error (W : Window) (e : Experiment n μ x b) (k : ℕ)
     (v : (Fin N → E) → ℚ)
     (h : ∀ w, ∃ c, Best (table x w) c ∧ level (table x w) c = (v w : ℝ)) :
-    (μ.iid N).chance (fun w => ¬ (screen (Fintype.card X) N k (v w)).valid n) ≤
+    (μ.iid N).chance (fun w => ¬ (W.screen (Fintype.card X) N k (v w)).valid n) ≤
       1 / 2^k := by
-  let bad := fun w => ¬ (screen (Fintype.card X) N k (v w)).valid n
+  let bad := fun w => ¬ (W.screen (Fintype.card X) N k (v w)).valid n
   by_cases some : ∃ w, bad w
   · obtain ⟨w,hw⟩ := some
     by_cases helps : Helps n
-    · have unit := radius_unit (false_stop helps hw).1
+    · have unit := radius_unit (W.false_stop helps hw).1
       refine le_trans ?_ ((noise_tail N e unit).trans (stop_price _ _ _))
       apply chance_mono
       intro u no
       obtain ⟨c,top,eq⟩ := h u
       refine ⟨c,top,?_⟩
       rw [eq,abs_sub_comm]
-      exact (false_stop helps no).2.trans (le_abs_self _)
-    have unit := radius_unit (false_gain helps hw).1
+      exact (W.false_stop helps no).2.trans (le_abs_self _)
+    have unit := radius_unit (W.false_gain helps hw).1
     refine le_trans ?_ ((overestimate N e unit).trans (gain_price _ _))
     apply chance_mono
     intro u no
     obtain ⟨c,top,eq⟩ := h u
     refine ⟨c,top,?_⟩
     rw [eq]
-    exact (false_gain helps no).2
+    exact (W.false_gain helps no).2
   rw [(μ.iid N).chance_zero (not_exists.mp some)]
   positivity
+
+theorem screen_error (e : Experiment n μ x b) (k : ℕ)
+    (v : (Fin N → E) → ℚ)
+    (h : ∀ w, ∃ c, Best (table x w) c ∧ level (table x w) c = (v w : ℝ)) :
+    (μ.iid N).chance (fun w => ¬ (screen (Fintype.card X) N k (v w)).valid n) ≤
+      1 / 2^k :=
+  fixed.screen_error e k v h
 
 /-- Each sample position contributes one count. -/
 def ones (N : ℕ) : Weights (Fin N) := ⟨fun _ => 1,fun _ => by norm_num⟩

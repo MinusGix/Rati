@@ -38,16 +38,26 @@ theorem bracket : (low : ℝ) ≤ star.p ∧ star.p ≤ (high : ℝ) := by
   norm_num [low,high] at h ⊢
   exact h
 
+/-- A rational enclosure can be refined between observations. -/
+structure Window where
+  lo : ℚ
+  hi : ℚ
+  valid : (lo : ℝ) ≤ star.p ∧ star.p ≤ (hi : ℝ)
+
+def fixed : Window := ⟨low,high,bracket⟩
+
 /-- A one-sided separation test with squared radius B/N. -/
 def clear (N B : ℕ) (gap : ℚ) :=
   decide (B ≤ N ∧ 0 < gap ∧ (B : ℚ) ≤ N * gap^2)
 
 /-- Inputs are the alphabet size per reader, the number of independent
 observations, a requested failure exponent k and the fitted noise. -/
-def screen (d N k : ℕ) (p : ℚ) : Verdict :=
-  if clear N (4 * (k+2)) (p-high) then .helps
-  else if clear N (9 * (2*d+k+3)) (low-p) then .noGain
+def Window.screen (W : Window) (d N k : ℕ) (p : ℚ) : Verdict :=
+  if clear N (4 * (k+2)) (p-W.hi) then .helps
+  else if clear N (9 * (2*d+k+3)) (W.lo-p) then .noGain
   else .undecided
+
+def screen (d N k : ℕ) (p : ℚ) : Verdict := fixed.screen d N k p
 
 def radius (N B : ℕ) := √((B : ℝ) / N)
 
@@ -67,32 +77,42 @@ theorem clear_bound {N B : ℕ} [NeZero N] {v : ℚ} (ok : clear N B v) :
   exact ⟨ok.1,sqrt_le_iff.mpr ⟨(Rat.cast_pos.mpr ok.2.1).le,
     (div_le_iff₀' (Nat.cast_pos.mpr (NeZero.pos N) : (0 : ℝ) < N)).mpr h⟩⟩
 
-theorem false_gain {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : ¬ Helps n)
-    (bad : ¬ (screen d N k v).valid n) :
+theorem Window.false_gain (W : Window) {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : ¬ Helps n)
+    (bad : ¬ (W.screen d N k v).valid n) :
     4 * (k+2) ≤ N ∧ radius N (4 * (k+2)) ≤ (v : ℝ) - n.p := by
-  unfold screen at bad
+  unfold Window.screen at bad
   split at bad
   · rename_i yes
     obtain ⟨le,r⟩ := clear_bound yes
     rw [Rat.cast_sub] at r
     have top := le_of_not_gt (mt (helps_iff n).mpr h)
-    exact ⟨le,by linarith only [r,top,bracket.2]⟩
+    exact ⟨le,by linarith only [r,top,W.valid.2]⟩
   split at bad
   · exact (bad h).elim
   exact (bad trivial).elim
 
-theorem false_stop {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : Helps n)
-    (bad : ¬ (screen d N k v).valid n) :
+theorem Window.false_stop (W : Window) {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : Helps n)
+    (bad : ¬ (W.screen d N k v).valid n) :
     9 * (2*d+k+3) ≤ N ∧ radius N (9 * (2*d+k+3)) ≤ n.p - v := by
-  unfold screen at bad
+  unfold Window.screen at bad
   split at bad
   · exact (bad h).elim
   split at bad
   · rename_i yes
     obtain ⟨le,r⟩ := clear_bound yes
     rw [Rat.cast_sub] at r
-    exact ⟨le,by linarith only [r,(helps_iff n).mp h,bracket.1]⟩
+    exact ⟨le,by linarith only [r,(helps_iff n).mp h,W.valid.1]⟩
   exact (bad trivial).elim
+
+theorem false_gain {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : ¬ Helps n)
+    (bad : ¬ (screen d N k v).valid n) :
+    4 * (k+2) ≤ N ∧ radius N (4 * (k+2)) ≤ (v : ℝ) - n.p :=
+  fixed.false_gain h bad
+
+theorem false_stop {n : Noise} {d N k : ℕ} [NeZero N] {v : ℚ} (h : Helps n)
+    (bad : ¬ (screen d N k v).valid n) :
+    9 * (2*d+k+3) ≤ N ∧ radius N (9 * (2*d+k+3)) ≤ n.p - v :=
+  fixed.false_stop h bad
 
 private theorem two : 2 ≤ exp 1 := by linarith only [add_one_le_exp 1]
 

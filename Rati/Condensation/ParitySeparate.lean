@@ -33,32 +33,42 @@ def wide (d N k : ℕ) := radius N (9 * (2 * d + k + 3))
 def Separated (n : Noise) (d N k : ℕ) :=
   n.p + 2 * wide d N k ≤ (low : ℝ) ∨ (high : ℝ) + 2 * wide d N k ≤ n.p
 
-theorem definite {n : Noise} {v : ℚ} (enough : 9 * (2 * d + k + 3) ≤ N)
-    (far : Separated n d N k) (accurate : |(v : ℝ) - n.p| < wide d N k) :
-    (screen d N k v).valid n ∧ screen d N k v ≠ .undecided := by
+/-- Any tolerance at least as large as the wider radius works.
+This lets us keep the accuracy target fixed as the sample grows. -/
+theorem Window.definite (W : Window) {n : Noise} {v : ℚ} {ε : ℝ}
+    (enough : 9 * (2 * d + k + 3) ≤ N)
+    (hw : wide d N k ≤ ε)
+    (far : n.p + 2 * ε ≤ (W.lo : ℝ) ∨ (W.hi : ℝ) + 2 * ε ≤ n.p)
+    (accurate : |(v : ℝ) - n.p| < ε) :
+    (W.screen d N k v).valid n ∧ W.screen d N k v ≠ .undecided := by
   have small : 4 * (k+2) ≤ 9 * (2 * d + k + 3) := by omega
   have r : radius N (4 * (k+2)) ≤ wide d N k :=
     sqrt_le_sqrt (div_le_div_of_nonneg_right (Nat.cast_le.mpr small) (Nat.cast_nonneg _))
   have w : 0 ≤ wide d N k := (radius_unit enough).1
   obtain ⟨l,u⟩ := abs_lt.mp accurate
   rcases far with a|a
-  · have top : ¬ clear N (4 * (k+2)) (v-high) := by
+  · have top : ¬ clear N (4 * (k+2)) (v-W.hi) := by
       intro h
       have hi := (clear_bound h).2
       rw [Rat.cast_sub] at hi
-      linarith only [a,w,u,hi,bracket.1,bracket.2,(radius_unit (small.trans enough)).1]
-    have c : clear N (9 * (2 * d + k + 3)) (low-v) := by
+      linarith only [hw,a,w,u,hi,W.valid.1,W.valid.2,(radius_unit (small.trans enough)).1]
+    have c : clear N (9 * (2 * d + k + 3)) (W.lo-v) := by
       apply clears enough
-      · rw [Rat.cast_sub]; linarith only [a,w,u]
+      · rw [Rat.cast_sub]; linarith only [hw,a,w,u]
       rw [Rat.cast_sub]
       change wide d N k ≤ _
-      linarith only [a,u]
-    rw [screen,ite_eq_right top,ite_eq_left c]
-    exact ⟨fun help => by linarith only [(helps_iff n).mp help,bracket.1,a,w],by decide⟩
-  have c : clear N (4 * (k+2)) (v-high) := by
-    apply clears (small.trans enough) <;> rw [Rat.cast_sub] <;> linarith only [w,r,a,l]
-  rw [screen,ite_eq_left c]
-  exact ⟨(helps_iff n).mpr (by linarith only [a,bracket.2,l,u]),by decide⟩
+      linarith only [hw,a,u]
+    rw [Window.screen,ite_eq_right top,ite_eq_left c]
+    exact ⟨fun help => by linarith only [(helps_iff n).mp help,W.valid.1,a,w,hw],by decide⟩
+  have c : clear N (4 * (k+2)) (v-W.hi) := by
+    apply clears (small.trans enough) <;> rw [Rat.cast_sub] <;> linarith only [hw,w,r,a,l]
+  rw [Window.screen,ite_eq_left c]
+  exact ⟨(helps_iff n).mpr (by linarith only [a,W.valid.2,l,u]),by decide⟩
+
+theorem definite {n : Noise} {v : ℚ} (enough : 9 * (2 * d + k + 3) ≤ N)
+    (far : Separated n d N k) (accurate : |(v : ℝ) - n.p| < wide d N k) :
+    (screen d N k v).valid n ∧ screen d N k v ≠ .undecided :=
+  fixed.definite enough le_rfl far accurate
 
 variable {E X : Type} [Fintype E] {n : Noise} {μ : Law E} {x : Bool → E → X}
   {b : E → Bool × Bool}
