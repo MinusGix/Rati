@@ -104,5 +104,9 @@ Any $m+1$ required labels would preclude almost sure resolution to
 $m$. A local finite-list argument handles labels that vary along
 a convergent sequence.
 
+Almost sure termination leaves the time to a decision open.
+[Waiting for a safe sign decision](SLT_WAITING.md) gives an exact
+moment cutoff and an example where the mean wait must be infinite.
+
 See also [revisable decisions](SLT_HISTORY_DECISIONS.md) and
 [safe stopping in the i.i.d. model](LEARNING_STOPPING.md).

@@ -42,6 +42,7 @@ import RatiSLTExamples.SpeedConsistency
 import RatiSLTExamples.JointTests
 import RatiSLTExamples.JointRandomized
 import RatiSLTExamples.StoppingSpeed
+import RatiSLTExamples.SignMoments
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -757,6 +758,38 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.stopping_iff,
     ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.limit_bound,
     ``Rati.SLT.DiscountProbe.Ages.CompactSpeed.boundary_bound,
+    ``Rati.SLT.BinaryEvidence.Waiting.tail_limit,
+    ``Rati.SLT.BinaryEvidence.Waiting.cost_eq,
+    ``Rati.SLT.BinaryEvidence.Waiting.truth_ratio,
+    ``Rati.SLT.BinaryEvidence.Waiting.alarm_safe,
+    ``Rati.SLT.BinaryEvidence.Waiting.union_safe,
+    ``Rati.SLT.BinaryEvidence.Waiting.tail_upper,
+    ``Rati.SLT.BinaryEvidence.Waiting.tail_lower,
+    ``Rati.SLT.BinaryEvidence.Waiting.cost_limit,
+    ``Rati.Learning.Classification.PrefixEvent.moment_eq,
+    ``Rati.Learning.Classification.PrefixEvent.step_bounds,
+    ``Rati.Learning.Classification.PrefixEvent.moment_finite_iff,
+    ``Rati.Learning.Classification.PrefixEvent.moment_of_tail_lower,
+    ``Rati.Learning.Classification.PrefixEvent.moment_of_tail_upper,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.rule_safe,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.mesh_error,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.scale_exists,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.rule_tail,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.fair_bound,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.safe_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.exponent,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.stops,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.cost_strength,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.critical_power,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.slow_power,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.critical_lower,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.critical_infinite,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.critical_mean,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.finite_energy_infinite,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.critical_finite,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.slow_finite,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.known_speed_iff,
+    ``Rati.SLT.DiscountProbe.Ages.SignTest.rule_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
