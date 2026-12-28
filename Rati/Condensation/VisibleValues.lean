@@ -24,16 +24,10 @@ theorem recurring_places_iff (h : q ∈ Ioo (0 : ℝ) 1) :
       ∃ a : q ∈ sourceField σ, ∀ ι ∈ places σ, ι ⟨q,a⟩ ∈ Ioo (0 : ℝ) 1 := by
   rw [recurring_iff h]
   refine and_congr_right fun _ => ⟨?_,?_⟩
-  · rintro ⟨a,b,c⟩
-    refine ⟨b.mem,a,fun ι e => ⟨((positive_iff_places a).mp b).2 ι e,?_⟩⟩
-    have v : 0 < ι (1 - ⟨q,a⟩) := ((positive_iff_places (sub_mem (one_mem _) a)).mp c).2 ι e
-    rwa [map_sub,map_one,sub_pos] at v
-  rintro ⟨b,a,t⟩
-  refine ⟨a,(positive_iff_places a).mpr ⟨b,fun ι e => (t ι e).1⟩,
-    (positive_iff_places (sub_mem (one_mem _) a)).mpr ⟨sub_mem (one_mem _) b,fun ι e => ?_⟩⟩
-  change 0 < ι (1 - ⟨q,a⟩)
-  rw [map_sub,map_one,sub_pos]
-  exact (t ι e).2
+  · rintro ⟨a,b⟩
+    exact ⟨b.1.mem,a,((interior_iff_visible (source_generates σ) a).mp b).2⟩
+  rintro ⟨m,a,t⟩
+  exact ⟨a,(interior_iff_visible (source_generates σ) a).mpr ⟨m,t⟩⟩
 
 theorem finite_tag_places_iff [Nontrivial D] :
     FreeFraction (ExactCode σ (fun _ => id) (withTag σ id κ)) ↔ Mixed σ ∧
