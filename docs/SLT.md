@@ -74,6 +74,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.SpeedDecisions` | [Two speed priors, equivalent finite menus and opposite decisions at zero](SLT_ZERO_SPEED.md) |
 | `lake build RatiSLTExamples.HistoryStrong` | [Two counts, minimax risk and almost sure recovery](SLT_HISTORY_SPEED.md) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
+| `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

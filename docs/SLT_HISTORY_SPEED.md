@@ -106,3 +106,72 @@ counts, [the likelihood](../RatiSLTExamples/HistoryBayes.lean) sums
 over all action records giving that code. Equal orders of error do
 not imply that the code is a sufficient statistic. These risk bounds
 average over the prior and observations.
+
+## At the fixed truth of zero reward
+
+Here is a question the prior average leaves open. What if the true
+reward is exactly zero and the speed is unknown? At this truth all
+actions are fair. Use a uniform reward prior and an independent speed
+prior supported on $[0,1/2]$. In the latent version the demonstrator's
+discount is $1/2-y i^{-\alpha}/4$ and $y$ has an independent uniform
+prior on $[-1,1]$. Both $\alpha$ and $y$ are shared throughout a history.
+
+Condition on the **full** action record. The cost is the posterior
+mean of $x^2$, or equivalently the squared error of a posterior reward
+draw averaged over the posterior. The expectation below averages over
+fair histories with the true reward held fixed.
+
+| Signal in the log odds | Almost sure limit of cost | Worst expected cost over speed priors |
+| --- | ---: | ---: |
+| $x$ | $0$ | $\Theta(1/\log n)$ |
+| $xy$ | $0$ | $\Theta(1/\log\log n)$ |
+
+The [lower bounds](../RatiSLTExamples/HistoryZero.lean) use the single
+prior $\delta_{1/2}$. The upper bounds hold even if the learner selects
+a speed distribution after seeing the data, possibly a different one
+at every step. Such selection defines a rule. A fixed speed prior gives
+the ordinary Bayesian interpretation. The probability-one event works
+simultaneously for every sequence of choices.
+
+This makes a sharp distinction with a [fresh batch](SLT_ZERO_SPEED.md).
+With a uniform speed prior up to $1/2$, every fresh record with $n>1$
+has direct cost at least $1/18$. With retained data the cost converges
+to zero almost surely under the same priors at the same truth.
+
+### Why estimating the speed is unnecessary at zero
+
+Write $M_n=\max_{k\le n}|\sum_{i\le k} a_i/\sqrt i|$. At a candidate
+speed $\alpha$ let $p=1/2-\alpha$, $S=\sum_{i\le n} a_i i^{-\alpha}$
+and $B=\sum_{i\le n} i^{-2\alpha}$. Summation by parts and the harmonic
+weight in the late window [give](../RatiSLTExamples/HistoryScore.lean)
+
+$$
+|S|\le 2n^p M_n,\qquad B\ge n^p L/4.
+$$
+
+The [finite maximal inequality](../Rati/Learning/Maximal.lean) gives
+$\mathbb E[M_n^2]\le4\sum_{i\le n}1/i$, and $M_n/L\to0$ almost surely.
+For any bounded scalar signal $f$ with ordinary sublevel exponents for
+$f^2$, the [conditional posterior](../RatiSLTExamples/HistoryMixture.lean)
+satisfies
+
+$$
+\mathbb E[f^2\mid a,\alpha]
+\le A\left(\frac{1}{2+B}+\frac{S^2}{(2+B)^2}\right)
+\le A\left(\frac{4}{L}+\left(\frac{8M_n}{L}\right)^2\right).
+$$
+
+The final expression is independent of $\alpha$. It survives
+[mixing with the correct evidence weights](../RatiSLT/PosteriorMixture.lean).
+For $f=xy$, the [coordinate inequality](../RatiSLTExamples/ProductRecovery.lean)
+turns this signal bound into the slower reward bound. In particular,
+at any $0<\delta<1$,
+
+$$
+\mathbb E[x^2\mid a]\le
+\frac{2}{-\log\delta}+\delta^{-2}\mathbb E[(xy)^2\mid a].
+$$
+
+Take $\delta=L^{-1/4}$ for the expected rate. For almost sure recovery
+one can take the limit in $n$ at each fixed $\delta$, then let $\delta$
+decrease to zero.

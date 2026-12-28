@@ -6,6 +6,8 @@ and an independent prior $\mu$ on the speed $\alpha\ge0$. A single speed
 is shared by all actions in the batch. The true reward here is **zero**.
 Every speed then generates independent fair actions. Batches can be
 arbitrarily dependent.
+[Retaining observations at different times](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward)
+gives a different answer even with the same priors.
 
 The deployment cost is $x^2$. The learner compares its posterior mean
 $C_n=\mathbb E[x^2\mid A]$ with a fixed cost for a safe action. Squaring

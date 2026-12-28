@@ -29,6 +29,8 @@ import RatiSLTExamples.SpeedDecisions
 import RatiSLTExamples.HistoryStrong
 import RatiSLTExamples.HistoryBayes
 
+import RatiSLTExamples.HistoryZero
+
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
 open Lean in
@@ -39,6 +41,9 @@ run_cmd do
     ``Rati.Learning.ProbDist.pi_toMeasure,
     ``Rati.Learning.ProbDist.expect_pi_mul,
     ``Rati.Learning.ProbDist.expect_pi_sum_sq,
+    ``Rati.Learning.ProbDist.expect_pi_mul_other,
+    ``Rati.Learning.ProbDist.PartialSums.expect_peak_sq,
+    ``Rati.Learning.ProbDist.PartialSums.reweight,
     ``Rati.Learning.FeedbackPlan.sum_prod,
     ``Rati.Learning.FeedbackPlan.channel_fixed,
     ``Rati.Learning.FeedbackPlan.expect_cons,
@@ -459,6 +464,21 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.full_bayes,
     ``Rati.SLT.DiscountProbe.Ages.compressed_bayes,
     ``Rati.SLT.DiscountProbe.Ages.compressed_square,
+    ``Rati.SLT.posteriorMean_prod_le,
+    ``Rati.SLT.posteriorMean_integral_eq,
+    ``Rati.SLT.posteriorMean_integral_le,
+    ``Rati.SLT.DiscountProbe.coordinate_mean_bound,
+    ``Rati.SLT.DiscountProbe.Ages.score_upper,
+    ``Rati.SLT.DiscountProbe.Ages.strength_lower,
+    ``Rati.SLT.DiscountProbe.Ages.fluctuation_sq,
+    ``Rati.SLT.DiscountProbe.Ages.ae_fluctuation,
+    ``Rati.SLT.DiscountProbe.Ages.normalized_score,
+    ``Rati.SLT.DiscountProbe.Ages.signal_upper,
+    ``Rati.SLT.DiscountProbe.Ages.signal_mean,
+    ``Rati.SLT.DiscountProbe.Ages.signal_limit,
+    ``Rati.SLT.DiscountProbe.Ages.mean_upper,
+    ``Rati.SLT.DiscountProbe.Ages.ae_zero,
+    ``Rati.SLT.DiscountProbe.Ages.mean_lower,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
