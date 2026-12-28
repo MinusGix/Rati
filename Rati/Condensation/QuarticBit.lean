@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Rati.Condensation.BitBase
+public import Rati.Condensation.ReductionModTwo
 import Mathlib.FieldTheory.Finite.Extension
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.NormNum
@@ -47,31 +47,6 @@ private theorem mod_two : Irreducible ((X : (ZMod 2)[X]) ^ 4 + X + 1) := by
   rw [CharTwo.sub_eq_add]
   ring
 
-private theorem of_mod_two {q : ℤ[X]} (u : eval 0 q = 1)
-    (h : Irreducible (q.map (Int.castRingHom (ZMod 2))))
-    (d : q.natDegree ≤ (q.map (Int.castRingHom (ZMod 2))).natDegree) :
-    Irreducible q := by
-  let φ := Int.castRingHom (ZMod 2)
-  refine ⟨fun w => h.not_isUnit (w.map (mapRingHom φ)),fun a b w => ?_⟩
-  rw [w,eval_mul] at u
-  rw [w,Polynomial.map_mul] at h d
-  have t := mul_ne_zero_iff.mp h.ne_zero
-  have x : a ≠ 0 := fun e => t.1 (by rw [e,Polynomial.map_zero])
-  have y : b ≠ 0 := fun e => t.2 (by rw [e,Polynomial.map_zero])
-  rw [natDegree_mul x y,natDegree_mul t.1 t.2] at d
-  have l : (a.map φ).natDegree ≤ a.natDegree := natDegree_map_le
-  have r : (b.map φ).natDegree ≤ b.natDegree := natDegree_map_le
-  change a.natDegree + b.natDegree ≤ (a.map φ).natDegree + (b.map φ).natDegree at d
-  rcases h.isUnit_or_isUnit rfl with p | p
-  · have z : (a.map φ).natDegree = 0 := natDegree_eq_zero_of_isUnit p
-    left
-    rw [eq_C_of_natDegree_eq_zero (show a.natDegree = 0 by omega),coeff_zero_eq_eval_zero]
-    exact (IsUnit.of_mul_eq_one _ u).map C
-  · have z : (b.map φ).natDegree = 0 := natDegree_eq_zero_of_isUnit p
-    right
-    rw [eq_C_of_natDegree_eq_zero (show b.natDegree = 0 by omega),coeff_zero_eq_eval_zero]
-    exact (IsUnit.of_mul_eq_one _ ((mul_comm _ _).trans u)).map C
-
 theorem quartic_irreducible : Irreducible quartic := by
   have e : quartic.map (Int.castRingHom (ZMod 2)) = X ^ 4 + X + 1 := by
     simp only [quartic,Polynomial.map_sub,Polynomial.map_add,Polynomial.map_one,
@@ -80,7 +55,7 @@ theorem quartic_irreducible : Irreducible quartic := by
       show ((150 : ℤ) : ZMod 2) = 0 by decide,show ((75 : ℤ) : ZMod 2) = 1 by decide,
       C_0,C_1,CharTwo.sub_eq_add,CharTwo.sub_eq_add]
     ring
-  apply of_mod_two (by simp [quartic]) (by rw [e]; exact mod_two)
+  apply irreducible_of_mod_two (by simp [quartic]) (by rw [e]; exact mod_two)
   rw [e]
   exact le_trans (show quartic.natDegree ≤ 4 by unfold quartic; compute_degree!)
     (ge_of_eq (by compute_degree!))
