@@ -46,6 +46,18 @@ theorem HasRateInProbability.of_comparable {Y : ℕ → Ω → ℝ} {r s : ℕ �
   exact ⟨(mul_le_mul_of_nonneg_left hn'.1 ha.le).trans hgood.1,
     hgood.2.trans (mul_le_mul_of_nonneg_left hn'.2 hb.le)⟩
 
+/-- Transfer a two-sided order in probability along a deterministic Θ estimate. -/
+theorem HasRateInProbability.of_isTheta
+    {Y : ℕ → Ω → ℝ} {r s : ℕ → ℝ} (h : HasRateInProbability P Y r) (he : r =Θ[atTop] s)
+    (hr : ∀ᶠ n in atTop, 0 ≤ r n) (hs : ∀ᶠ n in atTop, 0 ≤ s n) :
+    HasRateInProbability P Y s := by
+  obtain ⟨a, ha, hl⟩ := he.2.exists_pos
+  obtain ⟨b, hb, hu⟩ := he.1.exists_pos
+  refine h.of_comparable (inv_pos.mpr ha) hb ?_
+  filter_upwards [hl.bound, hu.bound, hr, hs] with n h₁ h₂ h₃ h₄
+  simp only [Real.norm_eq_abs, abs_of_nonneg h₃, abs_of_nonneg h₄] at h₁ h₂
+  exact ⟨(inv_mul_le_iff₀ ha).mpr h₁, h₂⟩
+
 /-- The squared fluctuation of the *sum* scales at most as `n K` uniformly
 on the region with high probability. `L` is the sample *average*. -/
 def HasRelativeFluctuations (P : Measure Ω) (S : Set W) (K : W → ℝ)

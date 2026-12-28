@@ -21,17 +21,6 @@ namespace Rati.SLT
 open Filter Asymptotics MeasureTheory
 open scoped Topology
 
-theorem HasRateInProbability.of_isTheta {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {Y : ℕ → Ω → ℝ} {r s : ℕ → ℝ} (h : HasRateInProbability P Y r) (he : r =Θ[atTop] s)
-    (hr : ∀ᶠ n in atTop, 0 ≤ r n) (hs : ∀ᶠ n in atTop, 0 ≤ s n) :
-    HasRateInProbability P Y s := by
-  obtain ⟨a, ha, hl⟩ := he.2.exists_pos
-  obtain ⟨b, hb, hu⟩ := he.1.exists_pos
-  refine h.of_comparable (inv_pos.mpr ha) hb ?_
-  filter_upwards [hl.bound, hu.bound, hr, hs] with n h₁ h₂ h₃ h₄
-  simp only [Real.norm_eq_abs, abs_of_nonneg h₃, abs_of_nonneg h₄] at h₁ h₂
-  exact ⟨(inv_mul_le_iff₀ ha).mpr h₁, h₂⟩
-
 namespace DiscountProbe.Intervention
 
 open ShiftedQuadratic

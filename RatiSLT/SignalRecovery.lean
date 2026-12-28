@@ -29,7 +29,7 @@ No topology on parameter space is required. -/
 def HasLocalMass (μ : Measure W) (S : Set W) (f : W → ℝ) (u : ℝ) : Prop :=
   ∀ r > (0 : ℝ), ∃ T ⊆ S, MeasurableSet T ∧ 0 < μ T ∧ ∀ w ∈ T, |f w - u| ≤ r
 
-private theorem tail_bound (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
+theorem posterior_tail_bound (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
     (hg : Measurable g) (hg' : ∀ w ∈ S, g w ∈ Set.Icc (0 : ℝ) 1)
     (hT : MeasurableSet T) (hTS : T ⊆ S) (hpos : 0 < μ T)
     {c t : ℝ} (hc : 0 ≤ c) (hi : IntegrableOn (fun w => Real.exp (L w)) S μ)
@@ -133,7 +133,7 @@ theorem designCost_recovers_signal (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
   have hbound (w : W) (hw : w ∈ S) :=
     signal_exponent_bounds (hd n) hu (hb w hw) hr (show a = _ from rfl) hx'.le
   rw [designCost_eq_exp _ _ _ _ _ _ u]
-  refine lt_of_le_of_lt (tail_bound hS hμ hg hg' hT hTS hp (half_pos hε).le
+  refine lt_of_le_of_lt (posterior_tail_bound hS hμ hg hg' hT hTS hp (half_pos hε).le
     (t := a * strength (D n)) ?_ ?_ ?_) (by linarith only [hn])
   · refine integrableOn_exp_of_le hS hμ
       ((measurable_const.mul (hf.sub_const _)).sub (measurable_divergence hf _ u))
