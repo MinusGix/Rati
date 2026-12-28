@@ -47,6 +47,8 @@ therefore gives eventual deployment. For $b<\log 2$, both decisions
 occur infinitely often. See the [price theorems](../RatiSLTExamples/PeakPrice.lean).
 At $b=\log 2$ the [series test](SLT_BOUNDARY.md) gives both strict
 choices infinitely often as well.
+The [next term](SLT_ITERATED.md) in the upper envelope for $R$ is
+$\frac32(\log W)/W$ with $W=\log\log t$.
 
 ## Where the constant two comes from
 

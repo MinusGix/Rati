@@ -40,6 +40,8 @@ and the full curve of joint limiting costs on that history.
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
 keep choosing safety at corresponding growing normalized prices.
+The [iterated logarithm corrections](SLT_ITERATED.md) determine
+the switching thresholds at every fixed finite depth.
 [Small interventions](SLT_INTERVENTIONS.md) show how reversing a known
 discount adjustment can separate an unknown reward from a shared bias.
 [Unequal adjustments](SLT_RARE_RECORDS.md) give an experiment where a
@@ -175,6 +177,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.Switching` | [Sharp excursions and switching decisions](SLT_SWITCHING.md) |
 | `lake build RatiSLTExamples.PeakPrice` | [Transferring large costs between learners](SLT_PEAKS.md) |
 | `lake build RatiSLTExamples.BoundaryPrice` | [A common series test for the two prices](SLT_BOUNDARY.md) |
+| `lake build RatiSLTExamples.IteratedPrice` | [Sharp switching prices at every logarithmic depth](SLT_ITERATED.md) |
 | `lake build RatiSLTExamples.PairedSchedules` | [Interventions, minimax risk and the rate at zero](SLT_INTERVENTIONS.md) |
 | `lake build RatiSLTExamples.UnequalPairs` | [Mean cost at zero and rare records](SLT_RARE_RECORDS.md) |
 | `lake build RatiSLT.CalibrationLimits` | Posterior risk and consistency under arbitrary independent action laws |

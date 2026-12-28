@@ -312,6 +312,7 @@ import RatiSLT.EpochStake
 import RatiSLT.EpochLower
 import RatiSLT.ProbeBoundary
 import RatiSLT.CostBoundary
+import RatiSLT.IteratedCost
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

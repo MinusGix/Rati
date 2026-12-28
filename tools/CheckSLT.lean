@@ -32,6 +32,7 @@ import RatiSLTExamples.Anytime
 import RatiSLTExamples.Switching
 import RatiSLTExamples.PeakPrice
 import RatiSLTExamples.BoundaryPrice
+import RatiSLTExamples.IteratedPrice
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1985,6 +1986,36 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.CostLaw.safe_iff,
     ``Rati.SLT.DiscountProbe.ProbePlan.price_test,
     ``Rati.SLT.DiscountProbe.ProbePlan.endpoint_prices,
+    ``Rati.Learning.LogEpoch.DecreasingTail.condensed,
+    ``Rati.Learning.LogEpoch.DecreasingTail.mesh,
+    ``Rati.Learning.LogEpoch.DecreasingTail.remove_log,
+    ``Rati.Learning.LogEpoch.DecreasingTail.integral,
+    ``Rati.Learning.LogEpoch.Boundary.series,
+    ``Rati.Learning.LogEpoch.Boundary.integral,
+    ``Rati.Learning.LogEpoch.Penalty.upper_iff,
+    ``Rati.Learning.LogEpoch.Penalty.step_iff,
+    ``Rati.Learning.LogEpoch.iterated_boundary,
+    ``Rati.Learning.LogEpoch.iterated_iff,
+    ``Rati.Learning.LogEpoch.iterated_next,
+    ``Rati.Learning.LogEpoch.IteratedLaw.of_rat,
+    ``Rati.Learning.LogEpoch.IteratedLaw.law,
+    ``Rati.Learning.LogEpoch.IteratedLaw.transfer,
+    ``Rati.Learning.LogEpoch.IteratedLaw.correction,
+    ``Rati.Learning.LogEpoch.IteratedLaw.second_order,
+    ``Rati.Learning.LogEpoch.IteratedLaw.tangent_close,
+    ``Rati.Learning.LogEpoch.IteratedLaw.linearize,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.direct,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.latent,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.linear,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.law,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.direct_second,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.latent_second,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_refined,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.deploy_recurrent,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.eventual_deploy,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Refined.safety_recurrent,
+    ``Rati.SLT.DiscountProbe.ProbePlan.iterated_prices,
+    ``Rati.SLT.DiscountProbe.ProbePlan.second_endpoints,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

@@ -49,6 +49,10 @@ See [`endpoint_prices`](../RatiSLTExamples/BoundaryPrice.lean).
 The [leading limits](SLT_SWITCHING.md) alone would also allow a path
 to approach these boundaries forever from below.
 
+The [integral form and higher corrections](SLT_ITERATED.md) show
+that the next coefficient in $B$ is exactly $3$ at scale $\log W$.
+At that coefficient both decisions still recur.
+
 ## Why this series?
 
 Write $S=\sum d_i a_i$ for signs $a_i=\pm1$. For each shift $u$
