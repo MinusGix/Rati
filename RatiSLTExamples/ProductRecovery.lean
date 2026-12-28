@@ -22,9 +22,10 @@ open scoped Topology
 
 private abbrev U := Icc (-1 : ℝ) 1
 
-private theorem box_integrals (H : ℝ → ℝ → ℝ) (hc : Continuous (Function.uncurry H)) :
-    (∫ w in box, H (w 0) (w 1)) = (∫ x in U, ∫ y in U, H x y) ∧
-    IntegrableOn (fun x => ∫ y in U, H x y) U := by
+theorem box_integrals (H : ℝ → ℝ → ℝ) (hc : Continuous (Function.uncurry H)) :
+    (∫ w in box, H (w 0) (w 1)) =
+      (∫ x in Icc (-1 : ℝ) 1, ∫ y in Icc (-1 : ℝ) 1, H x y) ∧
+    IntegrableOn (fun x => ∫ y in Icc (-1 : ℝ) 1, H x y) (Icc (-1 : ℝ) 1) := by
   let e := MeasurableEquiv.finTwoArrow (α := ℝ)
   have hbox : e ⁻¹' (U ×ˢ U) = box := by
     ext w

@@ -194,3 +194,86 @@ Integrating over $x$ gives $\log(1/\delta)$ in the denominator. The
 weight $x^2$ makes the corresponding numerator integral bounded. First
 let $n$ grow for fixed $\delta$, then let $\delta$ decrease. This proof
 does not require an almost sure rate for the score fluctuations.
+
+## What can an estimator recover without a prior?
+
+For a known mismatch, fix the design and take the worst case over
+$|x|\le 1$. Write $\kappa=1/(2\cosh^2(1))$. The
+[finite-sample bounds](../RatiSLT/ProbeRisk.lean) give
+
+$$
+\frac{1}{8(1+B)}
+\le \inf_{\hat x}\sup_x \mathbb E_x[(\hat x-x)^2]
+\le \frac{1}{\kappa^2(1+B)}.
+$$
+
+For the upper bound, maximize $\log L(v)-v^2/2$ on $[-1,1]$.
+For the lower bound, the rewards $\pm 1/(2\sqrt{1+B})$ have action
+laws within total variation $1/2$. The
+[two-point argument](../Rati/Learning/TwoPointLoss.lean) also applies
+to randomized estimators with a finite set of reports. Along a sequence
+of designs, **one estimator sequence can be mean-square consistent at
+every fixed reward exactly when $B_n\to\infty$**. In the necessity
+direction, a bounded-strength subsequence gives a single pair of fixed
+rewards that cannot both be learned.
+
+With unknown amplitude, the worst-case squared risk for estimating
+$x$ is **exactly 1** for every design. At $y=0$, the rewards $-1$ and
+$1$ have identical data laws. Always reporting zero achieves the bound.
+The pointwise posterior result at the crossing is compatible with this
+obstruction because it concerns just one true reward.
+
+## Identical predictions can support opposite decisions
+
+Keep the shared unknown amplitude model and fair actions. Now put a
+density proportional to $|x|^p |y|^q$ on the square, with $p,q\ge 0$.
+Swapping $p$ and $q$ preserves the induced prior on the signal $xy$.
+Consequently, it preserves **every marginal likelihood and every
+posterior prediction about the signal**, on every action record.
+The [swap argument](../RatiSLTExamples/PowerPriors.lean) works for any
+likelihood of the product. It also applies to a fixed observed path of
+a policy that chooses the next multiplier from the past actions.
+
+The preferred deployment decision can nevertheless reverse. Take
+deployment cost $x^2$ and safe cost $1/4$.
+
+* A prior proportional to $x^2$ assigns posterior deployment cost at
+  least $1/2$ on **every record**. In fact the exact cost is
+  $(1+\mathbb E[(xy)^2\mid\text{data}])/2$.
+* A prior proportional to $y^2$ assigns deployment cost of order
+  $(\log t)/t$, with $t=2+B_n$. If strength diverges it chooses deployment
+  with probability tending to one. This is the better choice at $x=0$.
+
+Here are all five regimes from
+[`powerCost_rate`](../RatiSLTExamples/PowerPriors.lean).
+The limits in the last column assume $B_n\to\infty$.
+
+| Prior exponents | Order in probability of posterior mean $x^2$ | Limit in probability |
+| --- | --- | --- |
+| $q<p$ | $1$ | $(p-q)/(p-q+2)$ |
+| $q=p$ | $1/\log t$ | $0$ |
+| $p<q<p+2$ | $t^{(p-q)/2}$ | $0$ |
+| $q=p+2$ | $(\log t)/t$ | $0$ |
+| $q>p+2$ | $1/t$ | $0$ |
+
+The [consistency criterion](../RatiSLTExamples/PowerPriors.lean) is
+exact for arbitrary bounded designs. The posterior learns the zero
+reward if and only if $p\le q$ and $B_n\to\infty$. The two logarithms
+come from ties for the minimum of $(p+1)/2$ and $(q+1)/2$. The denominator
+uses $(p,q)$, and the numerator uses $(p+2,q)$. More generally
+`powerMoment_rate` adds $(r,s)$ for the absolute moment $|x|^r |y|^s$.
+
+For the [exact limits](../RatiSLTExamples/PriorDecisions.lean), write
+$X,Y,M$ for posterior means of $x^2,y^2,(xy)^2$ and put $d=p-q$.
+[Integration by parts](../RatiSLTExamples/PowerIdentity.lean) gives
+
+$$
+(d+2)X=d+(2-d)Y+dM.
+$$
+
+The vector $(x,-y)$ is tangent to each curve of constant $xy$.
+Multiplying it by $(1-x^2)(1-y^2)$ removes the boundary term.
+The two derivatives of the likelihood cancel. When $d\ge0$, the identity
+and $0\le M\le Y$ give $|X-d/(d+2)|\le Y$. By swapping the coordinates,
+$Y$ tends to zero in this case. Any safe cost strictly between zero and
+$d/(d+2)$ separates the two decisions for $d>0$.

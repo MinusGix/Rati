@@ -6,11 +6,14 @@ import Lean.Util.CollectAxioms
 import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT.Analytic
+import RatiSLT.ProbeRisk
 import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
 import RatiSLTExamples.WeakLimits
 import RatiSLTExamples.Critical
 import RatiSLTExamples.RetainedHistory
+import RatiSLTExamples.PowerPriors
+import RatiSLTExamples.PriorDecisions
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -19,6 +22,9 @@ run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let results := #[
     ``Rati.Learning.ProbDist.integral_toPMF,
+    ``Rati.Learning.ProbDist.pi_toMeasure,
+    ``Rati.Learning.klDiv_pi,
+    ``Rati.Learning.two_point_square_loss_rand,
     ``Rati.SLT.excessLoss_eq_klDiv_sub,
     ``Rati.SLT.excessLoss_eq_zero_iff,
     ``Rati.SLT.excessLoss_iid,
@@ -102,6 +108,27 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ae_finite_history,
     ``Rati.SLT.DiscountProbe.cumulative_ae_iff,
     ``Rati.SLT.DiscountProbe.cumulative_decay_ae_iff,
+    ``Rati.SLT.DiscountProbe.probeChannel_kl,
+    ``Rati.SLT.DiscountProbe.minimax_lower,
+    ``Rati.SLT.DiscountProbe.randomized_pair_lower,
+    ``Rati.SLT.DiscountProbe.estimate_risk_upper,
+    ``Rati.SLT.DiscountProbe.consistent_estimator_iff,
+    ``Rati.SLT.DiscountProbe.latent_minimax,
+    ``Rati.SLT.DiscountProbe.power_exponents,
+    ``Rati.SLT.DiscountProbe.powerPrior_same_evidence,
+    ``Rati.SLT.DiscountProbe.powerMoment_rate,
+    ``Rati.SLT.DiscountProbe.powerScale_eq,
+    ``Rati.SLT.DiscountProbe.powerCost_rate,
+    ``Rati.SLT.DiscountProbe.powerCost_consistent_iff,
+    ``Rati.SLT.DiscountProbe.hasDerivAt_likelihood,
+    ``Rati.SLT.DiscountProbe.score_decrease,
+    ``Rati.SLT.DiscountProbe.productMean_identity,
+    ``Rati.SLT.DiscountProbe.productMean_same_predictions,
+    ``Rati.SLT.DiscountProbe.productMean_error,
+    ``Rati.SLT.DiscountProbe.powerCost_two,
+    ``Rati.SLT.DiscountProbe.powerCost_two_floor,
+    ``Rati.SLT.DiscountProbe.powerCost_limit,
+    ``Rati.SLT.DiscountProbe.powerCost_decisions,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
