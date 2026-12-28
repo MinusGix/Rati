@@ -3,8 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
-import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+import Rati.Learning.TightReport
 
 /-!
 # Varying reports of a tight real statistic
@@ -17,7 +16,7 @@ only represent the actual output for sufficiently large sample sizes.
 noncomputable section
 namespace Rati.SLT
 
-open MeasureTheory Set Filter
+open Rati.Learning MeasureTheory Set Filter
 open scoped Topology ENNReal
 
 variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
@@ -33,26 +32,18 @@ theorem moving_report_limit
     (hg : Continuous g)
     (hf : ∀ z, Tendsto (fun p : ℕ × ℝ => f p.1 p.2) (atTop ×ˢ 𝓝 z) (𝓝 (g z))) :
     TendstoInDistribution Y atTop (g ∘ X) (fun _ => P) Q := by
-  have hl : TendstoLocallyUniformly f g atTop := by
-    refine tendstoLocallyUniformly_iff_forall_tendsto.mpr fun z => ?_
-    exact (((hg.tendsto z).comp tendsto_snd).prodMk_nhds (hf z)).mono_right
-      (nhds_le_uniformity _)
-  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ (hZ.continuous_comp hg) ?_ hY
-  rw [tendstoInMeasure_iff_measureReal_norm]
-  intro ε hε
-  refine tendsto_order.mpr ⟨fun b hb => Eventually.of_forall fun _ =>
-    hb.trans_le measureReal_nonneg, fun b hb => ?_⟩
-  obtain ⟨M, hM⟩ := ht (b / 2) (half_pos hb)
-  have hu := tendstoLocallyUniformly_iff_forall_isCompact.mp hl _ (isCompact_Icc (a := -M) (b := M))
-  filter_upwards [he, hM, Metric.tendstoUniformlyOn_iff.mp hu ε hε] with n he' hb' hu'
-  refine lt_of_le_of_lt ?_ (half_lt_self hb)
-  rw [ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) (half_pos hb).le] at hb'
-  refine (measureReal_mono ?_).trans hb'
-  intro ω hω h
-  have hc := hu' (Z n ω) (abs_le.mp h)
-  rw [dist_comm, dist_eq_norm] at hc
-  change ε ≤ ‖(Y n ω - g (Z n ω)) - 0‖ at hω
-  rw [he' ω, sub_zero] at hω
-  exact hc.not_ge hω
+  have h : TightAlong P atTop Z := by
+    intro δ hδ
+    obtain ⟨M, hM⟩ := ht δ hδ
+    refine ⟨Icc (-M) M, isCompact_Icc, ?_⟩
+    filter_upwards [hM] with i hi
+    rw [ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hδ.le] at hi
+    refine (measureReal_mono ?_).trans hi
+    exact fun _ hω h' => hω (abs_le.mp h')
+  refine h.limit hZ hY hg fun z => ?_
+  have hz := atStatistic.stat P atTop Z z
+  have hn := atStatistic.fst P atTop Z z
+  refine ((hf z).comp (hn.prodMk hz)).congr' ?_
+  exact (hn.eventually he).mono fun i hi => (hi i.2).symm
 
 end Rati.SLT
