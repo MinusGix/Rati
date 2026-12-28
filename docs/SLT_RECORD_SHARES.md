@@ -20,6 +20,9 @@ Discarding the remaining records loses seven eighths of the mean
 risk even though the fraction of records discarded tends to zero.
 This also explains how two ways of averaging a model effect can
 [approach opposite endpoints](SLT_MOVING_ODDS.md).
+The [record selection theorem](SLT_RECORD_SELECTION.md) shows that
+one eighth is the least risk share possible at half the posterior
+mass and characterizes every rule attaining that limit.
 
 ## A sharp threshold for capturing the mean
 

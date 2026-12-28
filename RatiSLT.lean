@@ -206,6 +206,7 @@ import RatiSLT.ProbeTracking
 import RatiSLT.DirectRecords
 import RatiSLT.RecordCurves
 import RatiSLT.RareRecords
+import RatiSLT.RewardLorenz
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

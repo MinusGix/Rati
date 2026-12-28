@@ -92,21 +92,6 @@ theorem evidence_mono (hs : |score d 0 a| ≤ |score d 0 b|) :
   rw [abs_mul, abs_mul]
   exact mul_le_mul_of_nonneg_right hs (abs_nonneg _)
 
-private theorem folded_mean (d : ι → ℝ) (a : ι → Bool) :
-    directCost (likelihood d a) =
-      weightedMean (volume.restrict ProductModel.unitInterval) (fun x => x ^ 2) (folded d a) := by
-  rw [directCost, ← div_div_div_cancel_right₀ (c := likelihood d a 0) (likelihood_pos _ _ _).ne',
-    fold (by fun_prop) (fun x => by simp), fold (g := 1) continuous_const (fun _ => rfl),
-    ← directCost, directCost_eq]
-  rfl
-
-private theorem folded_weight (d : ι → ℝ) (a : ι → Bool) :
-    MeanWeight (volume.restrict ProductModel.unitInterval) (fun x => x ^ 2) (folded d a) :=
-  ⟨(continuous_folded d a).integrableOn_Icc,
-    ((continuous_id'.pow 2).mul (continuous_folded d a)).integrableOn_Icc,
-    unit_integral_pos (continuous_folded d a) (fun _ => (folded_pos _ _ _).le)
-      (fun _ _ => folded_pos _ _ _)⟩
-
 private theorem folded_order (hs : |score d 0 a| ≤ |score d 0 b|) (hx : |x| ≤ |y|) :
     folded d b x * folded d a y ≤ folded d a x * folded d b y := by
   unfold folded
@@ -114,17 +99,54 @@ private theorem folded_order (hs : |score d 0 a| ≤ |score d 0 b|) (hx : |x| �
     mul_comm (Real.cosh (score d 0 a * x))]
   exact mul_le_mul_of_nonneg_left (SymmetricTilt.cosh_ratio hs hx) (by positivity)
 
+variable {f g : ℝ → ℝ}
+
+private theorem folded_mean (hf : Continuous f) (hg : Continuous g) (he : ∀ x, f (-x) = f x)
+    (he' : ∀ x, g (-x) = g x) (d : ι → ℝ) (a : ι → Bool) :
+    direct (likelihood d a) (fun x => g x * f x) / direct (likelihood d a) f =
+      weightedMean (volume.restrict ProductModel.unitInterval) g
+        (fun x => f x * folded d a x) := by
+  rw [← div_div_div_cancel_right₀ (c := likelihood d a 0) (likelihood_pos _ _ _).ne',
+    fold (g := fun x => g x * f x) (hg.mul hf) (fun x => by simp [he, he']), fold hf he]
+  simp only [direct, mul_assoc, weightedMean,
+    div_div_div_cancel_right₀ (by norm_num : (2 : ℝ) ≠ 0)]
+
+private theorem folded_weight (hf : Continuous f) (hg : Continuous g)
+    (hn : ∀ x, 0 ≤ f x) (hp : ∀ x, 0 < x → 0 < f x) (d : ι → ℝ) (a : ι → Bool) :
+    MeanWeight (volume.restrict ProductModel.unitInterval) g (fun x => f x * folded d a x) :=
+  ⟨(hf.mul (continuous_folded d a)).integrableOn_Icc,
+    (hg.mul (hf.mul (continuous_folded d a))).integrableOn_Icc,
+    unit_integral_pos (hf.mul (continuous_folded d a))
+      (fun x => mul_nonneg (hn x) (folded_pos _ _ _).le)
+      (fun x hx => mul_pos (hp x hx) (folded_pos _ _ _))⟩
+
+/-- Tilt by any even continuous prior factor, then use any continuous
+loss increasing in absolute reward. -/
+theorem direct_ratio_mono (hs : |score d 0 a| ≤ |score d 0 b|)
+    (hf : Continuous f) (hg : Continuous g) (he : ∀ x, f (-x) = f x)
+    (hn : ∀ x, 0 ≤ f x) (hp : ∀ x, 0 < x → 0 < f x)
+    (hm : ∀ x y, |x| ≤ |y| → g x ≤ g y) :
+    direct (likelihood d a) (fun x => g x * f x) / direct (likelihood d a) f ≤
+      direct (likelihood d b) (fun x => g x * f x) / direct (likelihood d b) f := by
+  have he' (x) : g (-x) = g x := le_antisymm (hm _ _ (abs_neg _).le) (hm _ _ (abs_neg _).ge)
+  rw [folded_mean hf hg he he', folded_mean hf hg he he']
+  refine (folded_weight hf hg hn hp d a).le (folded_weight hf hg hn hp d b)
+    (ae_of_all _ fun x => ae_of_all _ fun y => ?_)
+  have ho {x y : ℝ} (hx : |x| ≤ |y|) :
+      f x * folded d b x * (f y * folded d a y) ≤ f x * folded d a x * (f y * folded d b y) := by
+    rw [mul_mul_mul_comm, mul_mul_mul_comm (f x) (folded d a x)]
+    exact mul_le_mul_of_nonneg_left (folded_order hs hx) (mul_nonneg (hn _) (hn _))
+  rcases le_total |x| |y| with hl | hl
+  · exact mul_nonneg (sub_nonneg.mpr (hm x y hl)) (sub_nonneg.mpr (ho hl))
+  refine mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (hm y x hl)) (sub_nonpos.mpr ?_)
+  exact (mul_comm _ _).trans_le ((ho hl).trans_eq (mul_comm _ _))
+
 theorem risk_mono (hs : |score d 0 a| ≤ |score d 0 b|) :
     scaledRisk d a ≤ scaledRisk d b := by
-  unfold scaledRisk
-  rw [folded_mean, folded_mean]
-  refine mul_le_mul_of_nonneg_left ((folded_weight d a).le (folded_weight d b)
-    (ae_of_all _ fun x => ae_of_all _ fun y => ?_)) (time_pos _).le
-  rcases le_total (x ^ 2) (y ^ 2) with hl | hl
-  · exact mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr (folded_order hs (sq_le_sq.mp hl)))
-  refine mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hl) (sub_nonpos.mpr ?_)
-  rw [mul_comm (folded d a x), mul_comm (folded d b x)]
-  exact folded_order hs (sq_le_sq.mp hl)
+  refine mul_le_mul_of_nonneg_left ?_ (time_pos _).le
+  simpa only [Pi.one_apply, mul_one, directCost] using direct_ratio_mono hs
+    (f := 1) (g := fun x => x ^ 2) continuous_const (by fun_prop) (fun _ => rfl)
+    (fun _ => zero_le_one) (fun _ _ => zero_lt_one) (fun _ _ hh => sq_le_sq.mpr hh)
 
 theorem evidence_order (d : ι → ℝ) (a b : ι → Bool)
     (h : scaledRisk d a < scaledRisk d b) : scaledEvidence d a ≤ scaledEvidence d b :=

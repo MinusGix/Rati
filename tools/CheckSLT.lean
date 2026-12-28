@@ -18,6 +18,7 @@ import RatiSLTExamples.EffectCalibration
 import RatiSLTExamples.PriorRecovery
 import RatiSLTExamples.MovingOdds
 import RatiSLTExamples.RareRecords
+import RatiSLTExamples.RecordSelection
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1467,6 +1468,23 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Local.scoreTail_full,
     ``Rati.SLT.DiscountProbe.Local.rare_full_iff,
     ``Rati.SLT.DiscountProbe.Local.rare_full,
+    ``Rati.Learning.SamplingWeight.distance,
+    ``Rati.Learning.OrderedReports.compare,
+    ``Rati.Learning.PowerLorenz.threshold_uniform,
+    ``Rati.Learning.PowerLorenz.bounds,
+    ``Rati.Learning.PowerLorenz.attainable,
+    ``Rati.Learning.PowerLorenz.small_iff,
+    ``Rati.Learning.PowerLorenz.optimal_iff,
+    ``Rati.Learning.PowerLorenz.transfer,
+    ``Rati.SLT.DiscountProbe.Local.direct_ratio_mono,
+    ``Rati.SLT.DiscountProbe.Local.directMoment_order,
+    ``Rati.SLT.DiscountProbe.Local.reward_lorenz,
+    ``Rati.SLT.DiscountProbe.Local.retention_bounds,
+    ``Rati.SLT.DiscountProbe.Local.retention_optimal_iff,
+    ``Rati.SLT.DiscountProbe.Local.retention_transfer,
+    ``Rati.SLT.DiscountProbe.Local.retention_attainable,
+    ``Rati.SLT.DiscountProbe.Atom.cubic_bounds,
+    ``Rati.SLT.DiscountProbe.Atom.half_and_eighth_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
