@@ -6,9 +6,12 @@ import RatiSLT.PosteriorRisk
 import RatiSLT.PosteriorTransfer
 import RatiSLT.PosteriorMixture
 import RatiSLT.Uniform
+import RatiSLT.LaplaceShift
+import RatiSLT.NestedLaplace
 import RatiSLT.LossWeight
 import RatiSLT.MeanLoss
 import RatiSLT.Empirical
+import RatiSLT.LogRate
 import RatiSLT.IID
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
@@ -20,6 +23,9 @@ import RatiSLT.BinaryEvidence
 import RatiSLT.BinaryMixture
 import RatiSLT.BinarySurvival
 import RatiSLT.BinaryElimination
+import RatiSLT.EvidenceComparison
+import RatiSLT.EvidenceLog
+import RatiSLT.EvidenceMean
 import RatiSLT.DiagonalRisk
 import RatiSLT.Intervention
 import RatiSLT.InterventionRisk
