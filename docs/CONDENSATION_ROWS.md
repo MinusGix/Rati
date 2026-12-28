@@ -45,7 +45,7 @@ Thus **any** repeatable channel beyond a free full letter requires both unit end
 
 ### One or two positions
 
-For the [general test](CONDENSATION_ORDERS.md#two-tests-for-a-general-channel), use higher derivatives at any fixed order or a single condition on conjugates for all orders at once. For a common bit, the latter also decides whether a [positive fraction](CONDENSATION_CONSENSUS.md) works. Even the absence of every nontrivial uniform draw is compatible with a positive fraction of copies.
+For the [general test](CONDENSATION_ORDERS.md#two-tests-for-a-general-channel), use higher derivatives at any fixed order or a single condition on conjugates for all orders at once. For a common bit, the latter also decides whether a [positive fraction](CONDENSATION_CONSENSUS.md) works. For every finite common source, [one number field](CONDENSATION_FRACTION.md) controls all channels with unbounded free orders. Even the absence of every nontrivial uniform draw is compatible with a positive fraction of copies.
 
 Assume both endpoints are units. Apply the following tests independently to every row entry, in addition to the direct price test. Zero entries are allowed.
 
@@ -87,7 +87,7 @@ For an arbitrary shared bit and a **rational channel**, [`rational_bit_orders_if
 * Otherwise, require the direct price to vanish, the bias to be algebraic with unit endpoints, and every reduced denominator to divide a power of $g$.
 * Whenever unbounded orders work, so does a **positive fraction**. Extract a uniform draw and use the [finite alphabet construction](../Rati/Condensation/RationalSupply.lean).
 
-The rationality requirement here is on the **requested probabilities**. The [finite rational source theorem](CONDENSATION_RATIONAL.md) instead allows arbitrary requested probabilities on a rational source.
+The rationality requirement here is on the **requested probabilities**. [The general ring test](../Rati/Condensation/FiniteRationalRows.lean) allows an arbitrary finite common alphabet. The [finite rational source theorem](CONDENSATION_RATIONAL.md) instead allows arbitrary requested probabilities on a rational source.
 
 ## All labels when a power of the bias is rational
 

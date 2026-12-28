@@ -89,4 +89,4 @@ This last case is essential for the quartic. It gives a choice between two condi
 
 ## Verified boundary
 
-The [public examples](../examples/Condensation.lean) check the theorem, the sharper separate inspections, the product estimates and the quartic separation. The construction proves existence with constants depending on the fixed laws. It does not give an efficient table algorithm, the best inspection fraction, or the leading constant in the seed length. The equivalence for **arbitrary finite common alphabets** is a separate question.
+The [public examples](../examples/Condensation.lean) check the theorem, the sharper separate inspections, the product estimates and the quartic separation. The construction proves existence with constants depending on the fixed laws. It does not give an efficient table algorithm, the best inspection fraction, or the leading constant in the seed length. [The finite-alphabet proof](CONDENSATION_FRACTION.md) extends the equivalence and the sharp order of the seed length to **all finite common alphabets**.

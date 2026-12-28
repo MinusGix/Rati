@@ -581,6 +581,37 @@ example {D : Type} [Fintype D] [Nontrivial D] {σ : Law Bool} {κ : Law D}
         ∃ f : (Fin m → Bool) → Fin n → D, SeparateTuples σ κ r r f) :=
   sharp_bit_seed_length h
 
+/-- The equivalence holds for every fixed finite experiment, even
+when no common statistic has been supplied. -/
+example {E X D : Type} [Fintype E] [Fintype D] {μ : Law E}
+    {x : Bool → E → X} {K : Channel E D ℝ} :
+    FreeFraction (ExactCode μ x K) ↔ FreeOrders (ExactCode μ x K) :=
+  finite_fraction_iff
+
+example {E : Type} [Fintype E] {σ : Law E} :
+    FreeFraction (ExactCode σ (fun _ => id) (withTag σ id σ)) ↔
+      ∃ n : ℕ, 0 < n ∧ Supplies σ σ n 2 :=
+  finite_copy_fraction_iff
+
+open Law.Marginal in
+/-- One isolated draw at each order suffices for all the short seeds. -/
+example {E D : Type} [Fintype E] [Fintype D] {σ : Law E} {κ : Law D} :
+    ShortSeeds σ κ ↔ ∀ r, ∃ (n : ℕ) (f : (Fin n → E) → D), IsolatedDraw σ κ r f :=
+  finite_short_iff.trans tag_isolated_iff
+
+open Law.Marginal.Arithmetic in
+/-- The field depends on the common source alone. -/
+example {J D : Type} [Fintype J] [Fintype D] [Nontrivial D] {σ : Law J} {κ : Law D} :
+    FiniteDimensional ℚ (sourceField σ) ∧
+      (FreeFraction (ExactCode σ (fun _ => id) (withTag σ id κ)) ↔
+        Mixed σ ∧ Draws σ κ ∧ ∀ d, κ.p d ∈ sourceField σ) :=
+  ⟨inferInstance,finite_tag_field_iff⟩
+
+open Law.Marginal.Arithmetic in
+example {E : Type} [Fintype E] {σ : Law E} {n : ℕ} (l : 1 < n) :
+    σ.DrawsUniform n ↔ Mixed σ ∧ (n : ℝ)⁻¹ ∈ sourceRing σ :=
+  uniform_iff σ l
+
 /-- Copying and extracting a nontrivial uniform law are incomparable.
 The cube root of half gives the other direction in `cube_gap`. -/
 example : ∃ σ : Law Bool, FreeFraction (ExactCode σ (fun _ => id) (withTag σ id σ)) ∧

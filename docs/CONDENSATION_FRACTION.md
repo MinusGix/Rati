@@ -1,0 +1,69 @@
+# Can free inspections grow forever but stay sparse?
+
+**No, for any fixed finite two-reader experiment.** Suppose that at some positive lengths one can pass arbitrarily large inspection orders at literally zero cost. There is then a constant $L\ge1$ such that **every** order $r\ge1$ works at **every** length $n\ge Lr$.
+
+The original successes might be separated by enormous gaps. The theorem lets us discard those lengths entirely. It applies to arbitrary real probabilities, including transcendental source weights, with no common statistic supplied in advance.
+
+[`finite_fraction_iff`](../Rati/Condensation/FiniteFraction.lean) uses [exact views](CONDENSATION_GENERAL.md). For each $n,r$ a single code must give all the required tuple laws up to order $r$, including simulation of the whole public record about those states. A new $n,r$ can use a different code. Zero means zero at finite length. A price tending to zero is a different condition, even when it [falls exponentially](CONDENSATION_RATIONAL.md).
+
+## Three consequences
+
+* **Copying.** To append an independent copy of a shared letter, a [single successful pair](CONDENSATION_COPY.md) at any positive length suffices. Then any channel on that common source that passes one inspection at any positive length works at a positive fraction. See [`finite_copy_fraction_iff`](../Rati/Condensation/FiniteFraction.lean) and [`finite_fraction_iff_one`](../Rati/Condensation/FiniteFieldRows.lean).
+* **Other tags.** Suppose a deterministic function of independent source letters can draw a single tag of law $\kappa$ whose law stays fixed after reading any $r$ inputs, for each $r$ separately. Then for a nonconstant tag the minimum seed length for $n$ outputs is $\Theta(r\log(en/r))$ for $2\le r\le n$. The [upper bound](../Rati/Condensation/FiniteSeedLength.lean) lets the observer choose $r$ input positions and $r$ output positions separately. Even inspecting outputs alone gives the lower bound. See [the length calculation](CONDENSATION_RATE.md#the-cost-in-source-letters).
+* **One field for all channels.** Once the common source is fixed, the entries of *every* channel that passes unbounded orders lie in the same finite extension of $\mathbb Q$. The requested alphabet can change. The [quartic example](CONDENSATION_CONSENSUS.md) shows why restricting attention to rational targets would lose information.
+
+## The test on a common source
+
+Suppose $J$ is readable by both readers and $H(J)=I(X;Y)$. Write $\sigma$ for its law on its positive support. A successful code of positive length and order already forces such a common part. One can use the [connected components](../Rati/Condensation/TwoReaderComponents.lean) of the reports.
+
+Write $s_i=\sigma(i)$ and form the ring and ideal
+
+$$
+A=\mathbb Z[s_1,\ldots,s_m],\qquad
+M=(s_i s_j\mid i\ne j)\subseteq A.
+$$
+
+The condition [`Mixed`](../Rati/Condensation/MixedIdeal.lean) means $M=A$. Equivalently, one is an $A$-linear combination of products of distinct letter weights. This rules out concentration on a single letter even after reduction modulo a maximal ideal. The condition makes sense when the weights satisfy several algebraic relations or none beyond normalization.
+
+For a channel $K$ with some entry strictly between zero and one, [`finite_fraction_field_iff`](../Rati/Condensation/FiniteFieldRows.lean) requires all three conditions.
+
+1. One inspection works for free at some positive length. Equivalently [the direct price is zero and each row can be sampled](../Rati/Condensation/RowSampling.lean) by a deterministic function of a finite common word.
+2. $M=A$.
+3. Every entry belongs to the source field $L_\sigma$ defined below.
+
+For a deterministic channel the first condition suffices. For an independent nonconstant tag, replace the first condition by an ordinary draw of $\kappa$ and check the third on its probabilities. For self-copying the ordinary draw is automatic.
+
+**Rational targets simplify the test.** For a rational channel with a split row, [`finite_rational_fraction_iff`](../Rati/Condensation/FiniteRationalRows.lean) asks for zero direct price, $M=A$ and every entry in $A$. Indeed if $a/b\in A$ in lowest terms, Bézout gives $1/b\in A$. Multiply these reciprocals and draw one uniform index for the entire table. For every $N>1$ the [exact uniform test](../Rati/Condensation/SourceUniform.lean) is
+
+$$
+\text{a uniform draw on }N\text{ points exists}
+\quad\Longleftrightarrow\quad M=A\ \text{ and }\ 1/N\in A.
+$$
+
+Here an ordinary uniform draw imposes no inspection conditions. This statement includes sources with irrational weights.
+
+## Why just one number field?
+
+Use two field automorphisms $i,j$ of $\mathbb C$. Take the ring $B$ of functions of $(i,j)$ generated over $\mathbb Z$ by $i(s_a)$ and $j(s_a)$ for all letters $a$. A [comparison](../Rati/Condensation/JointComparison.lean) for $x\in A$ is a function $W\in B$ satisfying
+
+$$
+W(i,i)=1,\qquad W(i,j)(i(x)-j(x))=0.
+$$
+
+Define $L_\sigma$ to be the subfield of $\mathbb R$ generated by all such $x$. Integrality matters. Allowing arbitrary complex coefficients in the comparison changes the test.
+
+* **Isolation forces a comparison.** Expand an event probability after changing the letter weights. If reading any $r$ letters leaves it unchanged, the [terms through degree $r$ cancel](../Rati/Condensation/WordContact.lean). Thus the difference between the two images lies in the $(r+1)$st power of the diagonal ideal of $B$. The event itself can vary with $r$. The ring is Noetherian, so [one multiplier](../Rati/Condensation/ArithmeticClosure.lean) equal to one on the diagonal kills that difference. Reduction at a single letter gives the separate obstruction $M=A$ for a nontrivial event.
+* **One comparison works simultaneously.** Choose $W$ with maximal annihilator among functions with diagonal one. Multiplying by any other comparison preserves the diagonal and can only enlarge that annihilator. Hence $W$ already kills all the differences. Agreement of two embeddings is closed under field operations.
+* **The degree is finite.** Expand $W(i,j)=\sum_{a=1}^d i(u_a)j(v_a)$ with $u_a,v_a\in A$. Choosing representatives of distinct restrictions to the field would produce an identity matrix of [rank at most $d$](../Rati/Condensation/ComparisonRank.lean). The images of a rational basis are [linearly independent over $\mathbb C$](../Rati/Condensation/OrbitIndependence.lean) as functions on automorphisms. Together these bound the degree. See [`sourceField_comparison` and the finite-dimensional instance](../Rati/Condensation/SourceField.lean).
+
+## How the construction keeps the length linear
+
+The finite list of distinct images of the tag law replaces the list of roots in the [bit construction](CONDENSATION_CONSENSUS.md). Some images may be signed or complex. Only the probability vectors can serve as mixture components.
+
+1. [Distinguish the probability vectors](../Rati/Condensation/SpectrumSignal.lean) with a fixed block of ordinary draws. The other vectors have sum of absolute values greater than one. This allows small corrections with exact prescribed means even on those images. [Integer scores](../Rati/Condensation/SignedScores.lean) and a [lattice correction](../Rati/Condensation/IntegralRepair.lean) put the finitely many required moments on one grid.
+2. Put the blocks at the $8t$ vertices of a [bounded degree graph](../Rati/Condensation/SparsePairs.lean), with $t$ proportional to the inspection order. Expand $1=W+(1-W)$ on each edge. In a term of nonzero weight an open edge forces equal tag profiles. When all but at most $t/2$ slots use one embedding, the open edges [force a large component](../Rati/Condensation/GiantComponent.lean). One can read the full product at distinct vertices in that component.
+3. The [remaining terms](../Rati/Condensation/PatternSplit.lean) have total weight zero near every constant assignment. This is where [rounding](../Rati/Condensation/FallbackRounding.lean) is safe. A [vote](../Rati/Condensation/SpectrumVote.lean) supplies a common mixture for all product tests. Bounded degree keeps the number of factors at each vertex bounded independently of $t$.
+4. [Realize the rounded moments in finite tables](../Rati/Condensation/ShortTables.lean). When a fixed uniform draw is unavailable, group words by equal mass and [split them into equal pairs and triples](../Rati/Condensation/SourceGroups.lean). The class can be random. Conditional on the class the index is uniform. [Choosing between the two tables](../Rati/Condensation/SourceSeeds.lean) still gives exactly the required laws.
+5. For a general channel, [sample an entire random rule](../Rati/Condensation/FiniteRules.lean) and apply it to the state. The resulting tags use the same short-seed construction.
+
+The [public examples](../examples/Condensation.lean) check the general equivalence, copying, the field criterion and the uniform test. These are existence results. The field description need not be an algorithm on arbitrary real inputs. The proofs leave the best fraction, first successful lengths, efficient encoding and sharp leading constants open. The [bit criteria](CONDENSATION_ORDERS.md) give more explicit information at individual finite orders.

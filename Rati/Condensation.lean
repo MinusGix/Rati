@@ -59,6 +59,7 @@ import Rati.Condensation.SeedLength
 import Rati.Condensation.SquareLimit
 import Rati.Condensation.BitFraction
 import Rati.Condensation.BitSeedLength
+import Rati.Condensation.FiniteRationalRows
 import Rati.Condensation.QuarticCopy
 import Rati.Condensation.RadicalDyadic
 import Rati.Condensation.CubePair
