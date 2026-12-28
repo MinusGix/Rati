@@ -163,3 +163,7 @@ also gives upper bounds uniform in the endpoint and the speed weights,
 including weights chosen from the observed record. Sharp lower orders
 here use the stated fixed priors. For arbitrary speed priors, including
 ones above $1/2$, see the [almost sure boundary](SLT_HISTORY_BOUNDARY.md).
+
+If the learner also assigns prior probabilities to the direct and latent
+models, [model choice](SLT_MODEL_CHOICE.md) relates their Bayes factor
+to these costs and gives the leading constants.

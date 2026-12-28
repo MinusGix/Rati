@@ -40,6 +40,8 @@ speed through the critical exponent using two integer counts.
 which explanation of a fair history receives the posterior mass.
 [Two terms in free energy](SLT_HISTORY_EVIDENCE.md) explain how a learner
 can recover the reward while becoming confident in the wrong speed.
+[Model selection and decisions](SLT_MODEL_CHOICE.md) shows when a model
+with vanishing posterior probability still changes the recommendation.
 
 ## Build and test
 
@@ -82,6 +84,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |
 | `lake build RatiSLTExamples.HistoryFreeEnergy` | [Two contributions to free energy and a bounded mean absolute error](SLT_HISTORY_EVIDENCE.md) |
 | `lake build RatiSLTExamples.HistoryCritical` | [Sharp reward and speed rates, joint posterior tails and a protocol reversal](SLT_HISTORY_EVIDENCE.md) |
+| `lake build RatiSLTExamples.HistoryChoice` | [Exact model odds and almost sure selection](SLT_MODEL_CHOICE.md) |
+| `lake build RatiSLTExamples.HistoryThresholds RatiSLTExamples.HistoryReversal` | [Two thresholds for discarding a model and a reversal on the same record](SLT_MODEL_CHOICE.md#two-thresholds) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

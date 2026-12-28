@@ -31,6 +31,9 @@ import RatiSLTExamples.HistoryZero
 import RatiSLTExamples.HistoryBoundary
 import RatiSLTExamples.HistoryCritical
 import RatiSLTExamples.HistoryFreeEnergy
+import RatiSLTExamples.HistoryChoice
+import RatiSLTExamples.HistoryReversal
+import RatiSLTExamples.HistoryThresholds
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -550,6 +553,36 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.gap_mean_order,
     ``Rati.SLT.DiscountProbe.Ages.critical_orders,
     ``Rati.SLT.DiscountProbe.Ages.protocol_reversal,
+    ``Rati.SLT.ProductModel.moment_identity,
+    ``Rati.SLT.ProductModel.posterior_difference,
+    ``Rati.SLT.ProductModel.matched_iff,
+    ``Rati.SLT.ProductModel.rewardCost_lt_iff,
+    ``Rati.SLT.ProductModel.evidence_upper,
+    ``Rati.SLT.ProductModel.evidence_lower,
+    ``Rati.SLT.ProductModel.probe_upper,
+    ``Rati.SLT.ProductModel.factor_identity,
+    ``Rati.SLT.ProductModel.average_eq,
+    ``Rati.SLT.ProductModel.factor_lower,
+    ``Rati.SLT.ProductModel.latent_error,
+    ``Rati.SLT.ProductModel.prob_error,
+    ``Rati.SLT.ProductModel.average_error,
+    ``Rati.SLT.ProductModel.share_bound,
+    ``Rati.SLT.ProductModel.price_bound,
+    ``Rati.SLT.ProductModel.increment_bound,
+    ``Rati.SLT.DiscountProbe.Ages.averaged_is_probability,
+    ``Rati.SLT.DiscountProbe.Ages.model_identity,
+    ``Rati.SLT.DiscountProbe.Ages.ae_model_choice,
+    ``Rati.SLT.DiscountProbe.Ages.factor_error,
+    ``Rati.SLT.DiscountProbe.Ages.bayes_factor_mean,
+    ``Rati.SLT.DiscountProbe.Ages.latent_leading,
+    ``Rati.SLT.DiscountProbe.Ages.model_leading,
+    ``Rati.SLT.DiscountProbe.Ages.averaged_leading,
+    ``Rati.SLT.DiscountProbe.Ages.uniform_mixture_error,
+    ``Rati.SLT.DiscountProbe.Ages.increment_error,
+    ``Rati.SLT.DiscountProbe.Ages.weight_threshold,
+    ``Rati.SLT.DiscountProbe.Ages.cost_threshold,
+    ``Rati.SLT.DiscountProbe.Ages.selection_reversal,
+    ``Rati.SLT.DiscountProbe.Ages.small_odds_reversal,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
