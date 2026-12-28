@@ -12,6 +12,15 @@ factors. The result holds for every fixed positive batch size. It uses sublevel
 volumes directly. The coin assigns zero probability to tails at a perfect fit,
 so the example makes no claim about the hypotheses of the general free energy theorem.
 
+## Which experiments help a decision?
+
+[Decision-relevant SLT](SLT_DECISIONS.md) measures sublevel volumes under
+the prior and under the prior weighted by a cost. The exponent differences
+give a posterior cost rate, including for noisy IID observations.
+[Discount mismatch](SLT_IRRATIONALITY.md) applies it to reward inference.
+Two probes can have identical evidence for every sample and lead to
+different actions with high probability.
+
 ## Build and test
 
 Run the following commands at the Rati root with [elan](https://github.com/leanprover/elan)
@@ -28,12 +37,15 @@ lake build RatiSLT RatiSLTExamples
 | `lake test` | Rati's ordinary examples |
 | `lake build RatiSLT.Blackwell` | Blackwell comparison and its dependencies |
 | `lake build RatiSLTExamples.ProductCoin` | Singular coin example |
+| `lake build RatiSLT.IID` | Finite-alphabet sample posterior theorem |
+| `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
+| `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |
 
 The [local check](../tools/check_slt.sh) builds SLT, the bridges and examples,
 `Rati.Learning` and `Rati.Irrationality.Influence`. It then loads both theories
-together and [checks 14 results](../tools/CheckSLT.lean), including analytic
+together and [checks 41 results](../tools/CheckSLT.lean), including analytic
 monomialization and the free energy formulas. It fails if any of these results
 depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -48,8 +60,9 @@ threads with `LEAN_NUM_THREADS=2 bash tools/check_slt.sh`.
 Working on a single bridge requires only the SLT modules that it imports.
 The default Rati target has no imports from SLT or Hironaka. CI uses stock
 Lean to check the bridges alongside Rati, and builds the full SLT library
-when the vendored sources or workspace configuration change. The full build
-can also be started manually.
+when the vendored sources, analytic bridge, audit or workspace configuration
+change. The full build can also be started manually. The analytic bridge is
+an explicit import so `import RatiSLT` stays independent of resolution.
 
 ## Where to extend the theory
 
@@ -107,7 +120,7 @@ worktree for its build artifacts. In that worktree, run
 SLEAN_CDN=0 elan run vjeux/slean:v4.36.0-slean.1.24.0 lake build Rati.Learning RatiSLTExamples
 ```
 
-We timed `lake build Rati.Learning RatiSLTExamples` on a four-vCPU Linux
+Before adding the decision modules, we timed `lake build Rati.Learning RatiSLTExamples` on a four-vCPU Linux
 machine with 16 GiB of RAM and `LEAN_NUM_THREADS=4`. Both compilers started
 with separate copies of the same cached Mathlib packages, no project outputs,
 and no other build running. This workload compiles 100 project modules,

@@ -5,6 +5,7 @@ on:
     paths:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
+      - 'RatiSLT/Analytic.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
+      - 'RatiSLT/Analytic.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -32,6 +34,6 @@ jobs:
           auto-config: 'false'
           use-mathlib-cache: 'true'
           build: 'true'
-          build-args: SLT RatiSLT RatiSLTExamples
+          build-args: SLT RatiSLT RatiSLTExamples RatiSLT.Analytic
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean

@@ -208,7 +208,8 @@ lake test        # Check the Lean examples, including their guards
 ```
 
 [Singular learning theory](docs/SLT.md) has separate targets in the same workspace.
-Run `lake build RatiSLT RatiSLTExamples` for the finite inference results and product coin.
+Run `lake build RatiSLT RatiSLTExamples` for the product coin, [posterior decision rates](docs/SLT_DECISIONS.md) and [reward inference from noisy demonstrations](docs/SLT_IRRATIONALITY.md).
+Run `lake build RatiSLT.Analytic` for the general empirical result via free energy.
 Run `bash tools/check_slt.sh` for the full theory, resolution proofs and axiom audit.
 
 Some modules sit outside the [root imports](Rati.lean). To check one, run `lake build Rati.Cartesian.Structure`. To include every module under `Rati/`, use the [CI command](.github/workflows/lean_action_ci.yml).

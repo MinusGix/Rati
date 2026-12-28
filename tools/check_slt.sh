@@ -30,7 +30,7 @@ if [[ -r $cg/memory.current && -r $cg/memory.stat && -r $cg/memory.events ]]; th
 fi
 
 # Keep replayed upstream warnings in the log without flooding the terminal.
-lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples SLT 2>&1 |
+lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic SLT 2>&1 |
   tee "$out/build.log" |
   awk '/ Built |^✖|^error|^Build completed/ {print; fflush()}'
 lake env lean tools/CheckSLT.lean 2>&1 | tee "$out/axioms.log"
