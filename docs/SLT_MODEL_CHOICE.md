@@ -19,7 +19,9 @@ model receives posterior probability tending to one. Yet at a safe
 price of $\rho/4$, with probability tending to one the direct model
 says deploy and the averaged model says take safety. The safe price
 shrinks here. At any fixed positive price both eventually recommend
-deployment in probability.
+deployment in probability. [At a nonzero signal](SLT_NONZERO.md)
+the disagreement can persist at a fixed price and fixed model odds,
+almost surely.
 
 ## A finite identity for any signal likelihood
 

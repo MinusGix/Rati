@@ -44,6 +44,9 @@ which explanation of a fair history receives the posterior mass.
 can recover the reward while becoming confident in the wrong speed.
 [Model selection and decisions](SLT_MODEL_CHOICE.md) shows when a model
 with vanishing posterior probability still changes the recommendation.
+[At a nonzero signal](SLT_NONZERO.md), a learner can recover both
+the signal and the speed while model selection and averaging still
+lead to opposite decisions.
 
 ## Build and test
 
@@ -83,6 +86,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HistoryStrong` | [Two counts, minimax risk and almost sure recovery](SLT_HISTORY_SPEED.md) |
 | `lake build RatiSLTExamples.BandMinimax` | [Sharp squared error for any interval of speeds](SLT_SPEED_BANDS.md#three-minimax-rates) |
 | `lake build RatiSLTExamples.BandDecisions` | [Sharp regret for a signed threshold and a safe alternative](SLT_SPEED_BANDS.md#why-the-decision-threshold-matters) |
+| `lake build RatiSLTExamples.SignalConsistency` | [Joint posterior rates for a nonzero signal and its speed](SLT_NONZERO.md#posterior-rates-on-one-history) |
+| `lake build RatiSLTExamples.SignalReversal` | [Model selection and averaging give opposite decisions](SLT_NONZERO.md#what-survives-model-averaging) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |
