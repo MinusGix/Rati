@@ -69,6 +69,8 @@ For the last assertion, the image of $B$ on the visible embeddings is dense in t
 
 This proves [simultaneous approximation](../Rati/Condensation/PlaceApproximation.lean). One can prescribe a different open subinterval of $(0,1)$ at every visible embedding and find one repeatable bit meeting all the requirements. For two sources, [inclusion of their sets of repeatable biases](../Rati/Condensation/CompareSupply.lean) is equivalent to inclusion of their attainable finite tag laws.
 
+The [finite-order version](CONDENSATION_JETS.md#from-a-pair-to-the-entire-sequence) uses a second number field. Once a pair works for any nonconstant bit on a mixed source, the possible biases at **each** finite order recover their own subring and the same field of fractions. The repeatable bits can generate a strictly smaller field.
+
 ## What survives approximation
 
 Fix the reports and output alphabet. Take the entrywise closure of channels free on some positive fraction, allowing the fraction to vary with the approximant.

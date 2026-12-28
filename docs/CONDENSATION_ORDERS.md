@@ -8,9 +8,11 @@ $$
 \boxed{\quad q_k=\big\{3^{k-1}(k-1)!\,p\big\} \quad}
 $$
 
-where braces mean fractional part. **This gives exactly $k$ free inspections.** All sufficiently long words work through order $k$. No positive length works at order $k+1$. The first three biases are $p$, $3p-2$ and $18p-14$. With the very same source, a fair extra bit works for a positive fraction of the word.
+where braces denote the fractional part. **This gives exactly $k$ free inspections.** All sufficiently long words work through order $k$. No positive length works at order $k+1$. The first three biases are $p$, $3p-2$ and $18p-14$. With the very same source, a fair extra bit works for a positive fraction of the word.
 
 [`cube_hierarchy` and `radical_cutoff`](../Rati/Condensation/RadicalCutoff.lean) prove the formula with $3$ replaced by **any** $d>0$ that is not a power of two and $p=2^{-1/d}$. If $d$ is a power of two the bit [can copy itself](CONDENSATION_BITS.md), so every label that works once works to every fixed order. These are zero-cost results. They differ from the [limiting price](CONDENSATION_LABELS.md), which allows a vanishing cost per position.
+
+**Every one of these cutoffs occurs densely.** Choose any open interval inside $(0,1)$, as small as desired. Then choose any $k\ge1$. There is a tag bias in that interval with exact cutoff $k$. [`cube_dense` and `radical_dense`](../Rati/Condensation/DenseHierarchy.lean) prove this for the cubic source and the full noncopyable radical family. The displayed formula gives one explicit witness per cutoff. The [additive classes](CONDENSATION_JETS.md#why-the-exact-cutoff-is-dense) explain how to find witnesses near arbitrary biases.
 
 ## Two tests for a general channel
 

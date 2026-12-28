@@ -65,6 +65,8 @@ import Rati.Condensation.SignGap
 import Rati.Condensation.QuarticApproximation
 import Rati.Condensation.FiniteJetRows
 import Rati.Condensation.SignedIntersection
+import Rati.Condensation.SignedIndex
+import Rati.Condensation.DenseHierarchy
 import Rati.Condensation.RadicalDyadic
 import Rati.Condensation.CubePair
 import Rati.Condensation.BitCutoffs

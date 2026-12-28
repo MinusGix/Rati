@@ -654,6 +654,33 @@ example {J : Type} [Fintype J] (σ : Law J) :
   ⟨signedRing_zero σ,signedRing_anti σ,signed_intersection σ⟩
 
 open Law.Marginal.Arithmetic in
+/-- Every positive finite stage has the same number field. The
+additive quotient of the algebraic part by that stage is finite. -/
+example {J : Type} [Fintype J] (σ : Law J) {r : ℕ} (l : 1 ≤ r) :
+    FiniteDimensional ℚ (algebraicField σ) ∧
+      Subfield.closure (signedRing σ r : Set ℝ) = algebraicField σ ∧
+      (signedClasses σ r).Finite :=
+  ⟨inferInstance,signed_field σ l,signed_classes_finite σ r⟩
+
+open Law.Marginal.Arithmetic in
+/-- With algebraic letter masses, failure to copy on a pair gives
+arbitrarily high finite cutoffs on the same mixed source. -/
+example {J : Type} [Fintype J] [Nontrivial J] {σ : Law J}
+    (m : Mixed σ) (a : ∀ i, IsAlgebraic ℚ (σ.p i)) :
+    (¬ ∃ n, 0 < n ∧ Supplies σ σ n 2) ↔
+      ∀ k : ℕ, ∃ t : ℕ, k < t ∧ (cutoffBits σ t).Nonempty :=
+  fails_copy_iff_high_cutoffs m a
+
+/-- On the cubic source, every open interval of biases contains
+tags with every positive cutoff. The fair bias itself is repeatable. -/
+example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧
+    FreeFraction (ExactCode σ (fun _ => id) (withTag σ id (Law.uniformOn Bool))) ∧
+    ∀ (r : ℕ) (V : Set ℝ), IsOpen V → (V ∩ Set.Ioo (0 : ℝ) 1).Nonempty →
+      (V ∩ cutoffBits σ (r+1)).Nonempty := by
+  obtain ⟨σ,h,d⟩ := cube_dense
+  exact ⟨σ,h,(cube_gap h).1,d⟩
+
+open Law.Marginal.Arithmetic in
 /-- Agreement with the signed equations at every order can coexist
 with the impossibility of even one ordinary event. -/
 example : ∃ (σ : Law Bool) (q : ℝ), q ∈ Set.Ioo (0 : ℝ) 1 ∧
