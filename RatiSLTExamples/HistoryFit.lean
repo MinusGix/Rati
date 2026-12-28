@@ -37,7 +37,7 @@ variable {n : ℕ} {w v : ℝ × ℝ}
 theorem slope_pos (hl : 4 ≤ logSize n) : 0 < slope n :=
   mul_pos (div_pos curvature_pos (by norm_num)) (by linarith)
 
-private theorem drift_lower (hw : w ∈ domain) (hv : v ∈ domain) {r : ℝ} (hr : 0 ≤ r)
+theorem drift_lower (hw : w ∈ domain) (hv : v ∈ domain) {r : ℝ} (hr : 0 ≤ r)
     (d : Fin n → ℝ) (h : ∀ i, d i = 0 ∨ (0 < d i ∧
       d i * r ≤ predictor n w i - predictor n v i)) :
     2 * curvature * strength d * r ≤ drift (predictor n w) d - drift (predictor n v) d := by
