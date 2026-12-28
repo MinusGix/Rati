@@ -19,6 +19,10 @@ that learns every signal.
 
 ## A criterion that survives feedback
 
+For experiments that share one infinite history, the
+[pathwise result](SLT_ANYTIME.md) tests information growth on each
+realized path and covers decisions taken at data-dependent times.
+
 Write $d_i$ for the multiplier selected at step $i$ and $a_i$ for the signed
 action. The action law given the past has log odds $2d_i u$ at signal $u$.
 Assume $|d_i|\le 1$. The learner observes the multipliers and the actions.

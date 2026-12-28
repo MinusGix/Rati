@@ -181,6 +181,10 @@ of Fisher information. The singular posterior need not be Gaussian.
 
 ## One retained history
 
+[Adaptive histories](SLT_ANYTIME.md) extend the zero-reward criterion
+to probes chosen using previous outcomes. The same theorem tracks the
+fluctuations in both posterior costs along a growing history.
+
 The cumulative result is stronger than convergence in probability.
 For each fixed sequence $|d_i|\le1$,
 [`cumulative_ae_iff`](../RatiSLTExamples/RetainedHistory.lean) puts both

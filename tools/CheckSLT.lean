@@ -28,6 +28,7 @@ import RatiSLTExamples.LeastFavorable
 import RatiSLTExamples.UnknownOdds
 import RatiSLTExamples.OneCut
 import RatiSLTExamples.Deterministic
+import RatiSLTExamples.Anytime
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1852,6 +1853,34 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Local.binary_sharp_iff,
     ``Rati.SLT.DiscountProbe.Atom.deterministic_guarantee,
     ``Rati.SLT.DiscountProbe.Atom.beyond_one_cut,
+    ``Rati.Learning.HasLineBound.epoch,
+    ``Rati.Learning.HasLineBound.time_uniform,
+    ``Rati.Learning.HasLineBound.uniform,
+    ``Rati.Learning.HasLineBound.ae_bound,
+    ``Rati.Learning.HasLineBound.ae_lil_upper,
+    ``Rati.SLT.BinaryEvidence.crossing_ever,
+    ``Rati.SLT.BinaryEvidence.crossing_ratio,
+    ``Rati.SLT.DiscountProbe.Local.even_floor,
+    ``Rati.SLT.DiscountProbe.Local.direct_floor,
+    ``Rati.SLT.DiscountProbe.Local.Observable.report_error,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.report_limit,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.evidence_limit,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.square_error,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.correction_error,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.factor_limit,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.latent_limit,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.risk_error,
+    ``Rati.SLT.DiscountProbe.ProbePlan.coherent,
+    ``Rati.SLT.DiscountProbe.ProbePlan.follows_fair,
+    ``Rati.SLT.DiscountProbe.ProbePlan.follows_fixed,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.line_bound,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_lil_upper,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_standardized,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_sublog,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_learn_iff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_expansion,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_direct_upper,
+    ``Rati.SLT.DiscountProbe.ProbePlan.anytime_reversal,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
