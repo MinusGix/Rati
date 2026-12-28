@@ -59,6 +59,11 @@ under the fair sampling law. At the fixed truth the actual deployment
 cost is zero. A prior-predictive evaluation would average over possible
 truths as well.
 
+[Allowing both continuous models](SLT_NULL_CHOICE.md) gives a second
+way for averaging to hide a decision change. The latent model can have
+negligible posterior odds on every record and a negligible effect on
+the mean cost while reversing the action with high probability.
+
 ## A general first-moment theorem
 
 Use likelihood ratios $F_t(w)$ relative to a reference parameter $w_0$.

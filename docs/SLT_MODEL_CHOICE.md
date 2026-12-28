@@ -23,6 +23,10 @@ deployment in probability. [At a nonzero signal](SLT_NONZERO.md)
 the disagreement can persist at a fixed price and fixed model odds,
 almost surely.
 
+[Adding an exact zero-reward model](SLT_NULL_CHOICE.md) can make the
+effect of model averaging on a typical record much larger than its
+relative effect on the mean, even with a known schedule.
+
 ## A finite identity for any signal likelihood
 
 Take any positive continuous likelihood $F(u)$ of the observed

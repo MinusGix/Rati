@@ -14,6 +14,7 @@ import RatiSLT.Empirical
 import RatiSLT.LogRate
 import RatiSLT.LogArithmetic
 import RatiSLT.MovingPrices
+import RatiSLT.ProbabilityComparison
 import RatiSLT.IID
 import RatiSLT.ExponentialMoment
 import RatiSLT.LogMomentRate
@@ -153,6 +154,10 @@ import RatiSLT.ProductModel
 import RatiSLT.ProductScale
 import RatiSLT.ProductProbe
 import RatiSLT.ProductOdds
+import RatiSLT.ProductAtom
+import RatiSLT.ModelEffect
+import RatiSLT.ModelEffectLimit
+import RatiSLT.ModelEffectPhase
 import RatiSLT.ProductOddsLimit
 import RatiSLT.ProductLoss
 import RatiSLT.ProductConstant

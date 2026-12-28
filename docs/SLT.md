@@ -50,6 +50,8 @@ which explanation of a fair history receives the posterior mass.
 can recover the reward while becoming confident in the wrong speed.
 [Model selection and decisions](SLT_MODEL_CHOICE.md) shows when a model
 with vanishing posterior probability still changes the recommendation.
+[With a null model](SLT_NULL_CHOICE.md), the effect of adding a latent
+model has different thresholds on typical records and in mean cost.
 [At a nonzero signal](SLT_NONZERO.md), a learner can recover both
 the signal and the speed while model selection and averaging still
 lead to opposite decisions.
@@ -86,6 +88,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.BoundedCosts` | [Central condition and forecast mixtures](SLT_CENTRAL.md) |
 | `lake build RatiSLT.SpikeFinite` | [First moments with a prior atom](SLT_SPIKE.md) |
 | `lake build RatiSLTExamples.AtomicSchedules` | [A zero-reward atom and vanishing mismatch](SLT_SPIKE.md#how-much-history-to-retain) |
+| `lake build RatiSLTExamples.NullPrice` | [Model choice with a zero-reward atom](SLT_NULL_CHOICE.md) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |
