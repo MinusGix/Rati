@@ -30,6 +30,7 @@ import RatiSLTExamples.OneCut
 import RatiSLTExamples.Deterministic
 import RatiSLTExamples.Anytime
 import RatiSLTExamples.Switching
+import RatiSLTExamples.PeakPrice
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1921,6 +1922,22 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.latent_switches,
     ``Rati.SLT.DiscountProbe.ProbePlan.direct_peaks,
     ``Rati.SLT.DiscountProbe.ProbePlan.switching_history,
+    ``Rati.Learning.tendsto_ratio_of_deriv,
+    ``Rati.SLT.NormalBand.IncreasingReport.upper_log,
+    ``Rati.SLT.DiscountProbe.Local.logShift_tail,
+    ``Rati.SLT.DiscountProbe.Local.LogExpansion.slope_limit,
+    ``Rati.SLT.DiscountProbe.Local.LogExpansion.shift_asymptotic,
+    ``Rati.SLT.DiscountProbe.Local.LogExpansion.first_term,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.risk_accuracy,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.latent_upper,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.score_accuracy,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.expansion,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.large_direct,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.peak_gap,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.gap_at_boundary,
+    ``Rati.SLT.DiscountProbe.ProbePlan.latent_deploy,
+    ``Rati.SLT.DiscountProbe.ProbePlan.latent_peaks,
+    ``Rati.SLT.DiscountProbe.ProbePlan.latent_from_direct,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

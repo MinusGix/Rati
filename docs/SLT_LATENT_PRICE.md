@@ -11,6 +11,8 @@ probability of deployment is about **79.87%**. At a price equal to the
 mean risk across records the probability is about **62.48%**.
 Along [one growing history](SLT_SWITCHING.md), both prices yield
 infinitely many decisions of each kind, almost surely.
+The [largest excursions](SLT_PEAKS.md) have a triple logarithm of
+information in the correction, with an additive constant of $\log 2$.
 
 ## The first random term
 

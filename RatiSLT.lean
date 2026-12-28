@@ -298,6 +298,11 @@ import RatiSLT.ProbeLIL
 import RatiSLT.ReportPath
 import RatiSLT.ProbeOscillation
 import RatiSLT.LatentMargin
+import RatiSLT.LogShiftTail
+import RatiSLT.LogShiftSeries
+import RatiSLT.LatentPeak
+import RatiSLT.PathAccuracy
+import RatiSLT.PeakSeries
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

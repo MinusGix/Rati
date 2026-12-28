@@ -82,7 +82,7 @@ theorem Observable.strict (h : Observable g) (he : ∀ x, g (-x) = g x)
   exact mul_pos (sub_pos.mpr (hm _ _ hx h')) (sub_pos.mpr (pair_lt hs h'))
 
 
-private theorem gaussian_tail (M : ℝ) :
+theorem gaussian_tail (M : ℝ) :
     Tendsto (fun z => exp (z * M) / mass z) atTop (𝓝 0) := by
   have ht : Tendsto (fun z : ℝ => z * M - z ^ 2 / 2) atTop atBot := by
     refine tendsto_atBot_mono' atTop ?_ tendsto_neg_atTop_atBot

@@ -58,6 +58,10 @@ $$
 \limsup_{n\to\infty}\frac{tD}{\log\log t}=2.
 $$
 
+For [unbounded excursions](SLT_PEAKS.md), $A-\exp R\to 2$ along every
+subsequence with $A\to\infty$. The upper limit of $R-\log\log\log t$
+is $\log 2$.
+
 The [curve theorem](../RatiSLT/ReportPath.lean) uses the moving
 approximations $A=1+Z^2+o(1)$ and $R=g(Z)+o(1)$ with
 $Z=S/\sqrt t$, $S=\sum_{i\le n} d_i a_i$ for fair signs $a_i$.

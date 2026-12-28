@@ -42,14 +42,14 @@ theorem direct_switches (h : H.Typical X ω) (b : ℝ) :
   refine (h.direct_high b).mono fun n hn => ?_
   rwa [div_lt_iff₀ (ht n), mul_comm]
 
-private theorem latent_lt {t u : ℝ} (ht : 0 < Real.log t) :
+theorem latent_lt {t u : ℝ} (ht : 0 < Real.log t) :
     u < latentPrice t b ↔ Real.log t * (Real.log t * u - 1) < b := by
   rw [latentPrice, ← mul_lt_mul_iff_right₀ (sq_pos_of_pos ht), mul_add,
     mul_div_cancel₀ _ (sq_pos_of_pos ht).ne', sq, mul_assoc _ _ (1 / Real.log t),
     mul_div_cancel₀ _ ht.ne']
   constructor <;> intro h <;> linarith only [h]
 
-private theorem lt_latent {t u : ℝ} (ht : 0 < Real.log t) :
+theorem lt_latent {t u : ℝ} (ht : 0 < Real.log t) :
     latentPrice t b < u ↔ b < Real.log t * (Real.log t * u - 1) := by
   rw [latentPrice, ← mul_lt_mul_iff_right₀ (sq_pos_of_pos ht), mul_add,
     mul_div_cancel₀ _ (sq_pos_of_pos ht).ne', sq, mul_assoc _ _ (1 / Real.log t),
