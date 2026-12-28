@@ -61,7 +61,8 @@ weight scale and determines which safety price maximizes disagreement.
 [Averaging relative changes](SLT_AVERAGES.md) identifies a different
 scale of prior odds from the relative change in average costs.
 [The next term in latent risk](SLT_LATENT_PRICE.md) gives the Euler constant
-in the mean and the decision probability when the leading risk ties the price.
+in the mean and [certifies the majority](SLT_LATENT_PRICE.md#certified-majorities)
+of records below the mean and the leading price.
 [Recovering both prior weights](SLT_PRIOR_RECOVERY.md) uses those two
 averages to measure the influence of a vanishing prior atom.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget

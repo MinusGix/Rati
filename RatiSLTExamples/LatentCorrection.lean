@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.LatentPrice
+import RatiSLT.LatentBounds
 import RatiSLTExamples.EffectCalibration
 
 /-! # The latent posterior on the inverse squared log scale -/
@@ -74,5 +74,15 @@ theorem price_at_mean (hiid : IsIIDSample (choice 0).toPMF.toMeasure Xs P)
   change 0 = Real.log (Local.time (D n)) *
     (Real.log (Local.time (D n)) * (1 / Real.log (Local.time (D n))) - 1)
   rw [mul_div_cancel₀ _ (Local.log_pos _).ne', sub_self, mul_zero]
+
+/-- At both prices a strict majority eventually deploy, even with a discrete score. -/
+theorem majority (hiid : IsIIDSample (choice 0).toPMF.toMeasure Xs P)
+    (hd : ∀ n i, |D n i| ≤ 1) (ht : Tendsto (fun n => strength (D n)) atTop atTop) :
+    ∀ᶠ n in atTop, deployChance P D Xs n (∫ ω, latentCost D Xs n ω ∂P) ∈
+      Ioo (0.624754 : ℝ) 0.624755 ∧
+    deployChance P D Xs n (1 / Real.log (scale D n)) ∈ Ioo (0.798662 : ℝ) 0.798663 := by
+  obtain ⟨hm, hl, _⟩ := price_at_mean hiid hd ht
+  exact (hm.eventually (isOpen_Ioo.mem_nhds Local.below_mean)).and
+    (hl.eventually (isOpen_Ioo.mem_nhds Local.below_leading))
 
 end Rati.SLT.DiscountProbe.Atom

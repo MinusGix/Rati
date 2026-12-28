@@ -68,6 +68,38 @@ $p_t=1/\ell+g(b)/\ell^2$. For example, a 50% target needs approximately
 $-0.84793$ as the second coefficient. The mean risk uses $-\gamma$,
 about $-0.57722$.
 
+## Certified majorities
+
+The [probability bounds](../RatiSLT/LatentBounds.lean) and
+[their finite-record consequence](../RatiSLTExamples/LatentCorrection.lean)
+give these strict inequalities for all sufficiently large rows.
+
+| Price | Lower bound | Upper bound |
+| --- | ---: | ---: |
+| $\mathbb E L_t$ | 0.624754 | 0.624755 |
+| $1/\ell$ | 0.798662 | 0.798663 |
+
+These are also strict bounds on the two limits. They give no specific
+sample size from which the inequalities hold.
+
+To see how to certify the numbers, set $u(z)=g'(z)/2$. Differentiating
+the Gaussian kernel and integrating by parts on either side of zero
+gives the [differential equation](../RatiSLT/LogDerivative.lean)
+$u'=1-zu$ with $u(0)=0$. Hence
+
+$$
+u(z)=z-\int_0^z t u(t)\,dt.
+$$
+
+For $z\ge 0$, start with zero as a lower bound and substitute back into
+the right side. Each substitution reverses the bound. Integrating gives
+bounds on $g(z)-g(0)$ starting with $z^2-z^4/6+z^6/45-\cdots$.
+The [same iteration](../Rati/Learning/GaussianSeries.lean) with $1$ in
+place of $z$ bounds the [central normal probability](../RatiSLT/NormalBounds.lean).
+Eight and nine terms suffice here. For the leading price we also use
+[$0.57721566<\gamma<0.57721580$](../Rati/Learning/HarmonicBounds.lean),
+obtained by bounding the error after 16 harmonic terms.
+
 ## How the proof works
 
 1. The [density of the product](../RatiSLT/ProductLog.lean) is

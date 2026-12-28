@@ -174,6 +174,9 @@ import RatiSLT.CorrectionLimit
 import RatiSLT.CorrectionMean
 import RatiSLT.NormalThreshold
 import RatiSLT.LatentPrice
+import RatiSLT.LogDerivative
+import RatiSLT.NormalBounds
+import RatiSLT.LatentBounds
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
