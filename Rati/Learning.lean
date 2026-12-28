@@ -13,6 +13,10 @@ import Rati.Learning.Tagged
 import Rati.Learning.Information
 import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
+import Rati.Learning.ThresholdClassification
+import Rati.Learning.CountableExceptions
+import Rati.Learning.HalfBoundary
+import Rati.Learning.AbstainingGuess
 import Rati.Learning.Extraction
 import Rati.Learning.Minimax
 import Rati.Learning.QaryFano
