@@ -54,7 +54,16 @@ def selected(cap, z0):
 
 def crossover(c):
     m = mean_fraction(c)
-    x = c * (1 - m) / (2 * m)
+    # Use a ratio of weighted moments. This also covers c = 0, where m = 0.
+    d = 1 + c / 2
+
+    def weight(z):
+        return density(z) * (d / (d + z * z))
+
+    mass = integrate(weight)
+    x = integrate(lambda z: (1 + z * z) * weight(z)) / mass
+    check_close(mass, sqrt(pi / 2) * sqrt(d) * erfcx(sqrt(d / 2)))
+    check_close(m, c / (2 * x + c))
     if not 1 < x < 2:
         raise ValueError("The crossover is outside floating-point resolution.")
     hi = 1.0
@@ -78,18 +87,23 @@ def main():
     if not isfinite(c) or c <= 0 or any(not isfinite(x) or x < 0 for x in args.caps):
         parser.error("use finite positive c and nonnegative finite caps")
     cap, x, m = crossover(c)
-    d = 1 + c / 2
-    check_close(m, (c / 2) * sqrt(pi / (2 * d)) * erfcx(sqrt(d / 2)))
+    universal, harmonic, _ = crossover(0)
+    z_star = sqrt(harmonic - 1)
+    check_close(selected(universal, z_star), harmonic)
     check_close(selected(cap, sqrt(x - 1)), x)
-    print(f"c = {c:g}    mean relative change = {m:.8f}    crossover = {cap:.8f}")
+    print(f"c = {c:g}    mean relative change = {m:.9g}    crossover = {cap:.10g}")
+    print(f"universal cap = {universal:.8f}    |score| cutoff = {z_star:.8f}")
     print("scaled cap   |score| cutoff   fixed at cap   adaptive optimum")
-    for a in sorted(set([*args.caps, cap])):
+    caps = {*args.caps, cap}
+    if not isclose(universal, cap, rel_tol=1e-7):
+        caps.add(universal)
+    for a in sorted(caps):
         v = cutoff(a)
         z0 = sqrt(v - 1)
         check_close(selected(a, z0), v)
         fixed = c / (2 * selected(a, 0) + c)
         best = c / (2 * v + c)
-        print(f"{a:10.5f}   {z0:14.6f}   {fixed:12.6f}   {best:16.6f}")
+        print(f"{a:10.7g}   {z0:14.6f}   {fixed:12.7g}   {best:16.7g}")
 
 
 if __name__ == "__main__":

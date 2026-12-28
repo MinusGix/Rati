@@ -36,6 +36,7 @@ The mean relative change $i_t$ tends to **0.37894** throughout.
 | 8 | 0.84174 | 0.25882 | 0.36920 |
 | 12.12875 | 0.79935 | 0.24673 | 0.37894 |
 | 16 | 0.76869 | 0.23879 | 0.38597 |
+| 23.32481 | 0.72466 | 0.22826 | 0.39602 |
 | 32 | 0.68637 | 0.21977 | 0.40468 |
 | 64 | 0.60119 | 0.20242 | 0.42347 |
 
@@ -97,6 +98,53 @@ This [criterion](../RatiSLT/AdaptiveReversal.lean) also applies to
 oscillating budgets. A fixed score cutoff and two choices of weight
 suffice whenever a persistent reversal is possible.
 
+## One rule when the latent odds are unknown
+
+The least scaled budget for all positive critical scales is about
+**23.32481**. At that budget use the following rule, regardless of $c$.
+
+* If $|Z_t|\le 0.72466$ approximately, use $r=0$.
+* Otherwise use $r=a_*(0)/\sqrt t$.
+
+The exact threshold is $\sqrt{h(0)-1}$, where
+
+$$
+h(c)=\left(\mathbb E\frac{1}{V+c/2}\right)^{-1}-c/2,
+\qquad a_*(c)=\ell^{-1}(h(c)).
+$$
+
+This definition extends the crossover to zero by continuity. At zero,
+$h(0)$ is the harmonic mean of $V$, approximately 1.52514. At positive
+$c$ we have $m(c)=c/(2h(c)+c)$. The
+[shifted harmonic mean](../Rati/Learning/ShiftedHarmonic.lean)
+increases strictly to $\mathbb E V=2$. Hence the
+[crossover](../RatiSLT/UniversalCutoff.lean) decreases strictly to zero.
+
+For any deterministic cap sequence $B_t$, the
+[necessary and sufficient condition](../RatiSLT/UniversalPolicy.lean)
+for **one rule** to achieve a persistent reversal at every $c>0$ is
+
+$$
+\liminf_{t\to\infty}\sqrt t B_t\ \ge\ a_*(0).
+$$
+
+Truncate the positive branch of the rule to the available cap. The
+odds then vanish uniformly over records. For every deterministic
+$\rho_t\ge0$ with $t\rho_t\to c>0$, the [resulting limits](../RatiSLTExamples/UniversalReversal.lean)
+are $j_t\to c/(2h(0)+c)>m(c)$ and $i_t\to m(c)$.
+The gap depends on $c$ and shrinks at both ends. At $c=0$ the two
+limiting fractions coincide, so equality in the budget condition is
+compatible with strict reversal at every positive critical scale.
+
+The [general selection theorem](../Rati/Learning/SelectionCrossover.lean)
+allows any measurable positive evidence and integrable nonconstant loss
+bounded away from zero. At the least universal cap, a selector in the
+limiting experiment succeeds for every positive shift precisely when
+it keeps full weight below the harmonic mean and the minimum weight
+above it, almost surely. Ties are free. This characterization concerns
+the limiting experiment. It leaves open how quickly finite-record
+policies must approach the threshold.
+
 ## Why selection changes the answer
 
 The baseline direct posterior mass $S$ lies between its value at the
@@ -123,4 +171,4 @@ The supporting selection theory allows signed integrable losses.
 * [Approximate scores](../Rati/Learning/SelectionError.lean) give an error
   bound without assuming observations stay away from the threshold.
 
-Run `lake build RatiSLTExamples.AdaptiveAverages` to check the example.
+Run `lake build RatiSLTExamples.UniversalReversal` to check both examples.

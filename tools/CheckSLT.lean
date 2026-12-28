@@ -17,6 +17,7 @@ import RatiSLTExamples.RecordProfile
 import RatiSLTExamples.EffectCalibration
 import RatiSLTExamples.PriorRecovery
 import RatiSLTExamples.AdaptiveAverages
+import RatiSLTExamples.UniversalReversal
 import RatiSLT.ProbeRisk
 import RatiSLT.InterventionBayes
 import RatiSLT.InterventionPosterior
@@ -1265,6 +1266,27 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Atom.budget_iff,
     ``Rati.SLT.DiscountProbe.Atom.fixed_cutoff,
     ``Rati.SLT.DiscountProbe.Atom.vanishing_cap,
+    ``Rati.Learning.PositiveReport.strict,
+    ``Rati.Learning.PositiveReport.limit,
+    ``Rati.Learning.PositiveReport.below,
+    ``Rati.Learning.Selection.Comparison.strict,
+    ``Rati.Learning.Selection.Comparison.continuous,
+    ``Rati.Learning.Selection.Comparison.top,
+    ``Rati.Learning.Selection.Comparison.universal,
+    ``Rati.Learning.Selection.Comparison.boundary,
+    ``Rati.SLT.DiscountProbe.Local.effective_mem,
+    ``Rati.SLT.DiscountProbe.Local.effective_zero,
+    ``Rati.SLT.DiscountProbe.Local.gaussianEffect_eq,
+    ``Rati.SLT.DiscountProbe.Local.crossover_strict,
+    ``Rati.SLT.DiscountProbe.Local.crossover_continuous,
+    ``Rati.SLT.DiscountProbe.Local.crossover_top,
+    ``Rati.SLT.DiscountProbe.Local.crossover_eq,
+    ``Rati.SLT.DiscountProbe.Local.universal_iff,
+    ``Rati.SLT.DiscountProbe.Local.universal_limits,
+    ``Rati.SLT.DiscountProbe.Local.universal_necessary,
+    ``Rati.SLT.DiscountProbe.Local.universal_budget_iff,
+    ``Rati.SLT.DiscountProbe.Atom.common_rule,
+    ``Rati.SLT.DiscountProbe.Atom.harmonic_cutoff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
