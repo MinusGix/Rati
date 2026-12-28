@@ -9,6 +9,8 @@ With the [correct exponent](SLT_VANISHING.md), every $0\le\alpha<1/2$
 allows consistent reward estimation. With an unknown exponent in an
 interval of those same speeds, the most any rule can consistently learn
 about the reward is **negative, zero, or positive**.
+With [one action at each time](SLT_HISTORY_SPEED.md) instead, two
+integer counts recover the reward itself through the critical speed.
 
 ## Which targets can a single rule learn?
 

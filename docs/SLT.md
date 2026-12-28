@@ -34,6 +34,8 @@ reverse two recommendations on the same record.
 three reward signs for a broad class of decision problems.
 [At exactly zero reward](SLT_ZERO_SPEED.md), two speed priors with
 the same limiting experiment give opposite decisions on the same data.
+[Keeping a history](SLT_HISTORY_SPEED.md) recovers the reward at every
+speed through the critical exponent using two integer counts.
 
 ## Build and test
 
@@ -70,6 +72,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.SpeedExponents` | [Posterior rate at zero and speed sublevel exponents](SLT_ZERO_SPEED.md) |
 | `lake build RatiSLTExamples.CriticalSpeed` | Gaussian mixture limit for a positive density at the critical endpoint |
 | `lake build RatiSLTExamples.SpeedDecisions` | [Two speed priors, equivalent finite menus and opposite decisions at zero](SLT_ZERO_SPEED.md) |
+| `lake build RatiSLTExamples.HistoryStrong` | [Two counts, minimax risk and almost sure recovery](SLT_HISTORY_SPEED.md) |
+| `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

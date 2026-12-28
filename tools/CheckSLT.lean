@@ -26,6 +26,9 @@ import RatiSLTExamples.SpeedSquare
 import RatiSLTExamples.CriticalSpeed
 import RatiSLTExamples.SpeedDecisions
 
+import RatiSLTExamples.HistoryStrong
+import RatiSLTExamples.HistoryBayes
+
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
 open Lean in
@@ -435,6 +438,27 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.UnknownSpeed.deficiency_of_equal_reveal,
     ``Rati.SLT.DiscountProbe.UnknownSpeed.thin_equivalence,
     ``Rati.SLT.DiscountProbe.UnknownSpeed.thin_reversal,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.ae_projection_div_strength,
+    ``Rati.SLT.BinaryRegression.Contrast.Separates.error,
+    ``Rati.SLT.BinaryRegression.Contrast.Separates.risk,
+    ``Rati.SLT.BinaryRegression.Contrast.Separates.approx_risk,
+    ``Rati.SLT.PosteriorRisk.drawRisk_le,
+    ``Rati.SLT.PosteriorRisk.report_le,
+    ``Rati.SLT.PosteriorRisk.of_uniform_risk,
+    ``Rati.SLT.DiscountProbe.Ages.power_split,
+    ``Rati.SLT.DiscountProbe.Ages.separates,
+    ``Rati.SLT.DiscountProbe.Ages.risk_upper,
+    ``Rati.SLT.DiscountProbe.Ages.encode_bound,
+    ``Rati.SLT.DiscountProbe.Ages.encode_mem,
+    ``Rati.SLT.DiscountProbe.Ages.rule_upper,
+    ``Rati.SLT.DiscountProbe.Ages.critical_lower,
+    ``Rati.SLT.DiscountProbe.Ages.minimax,
+    ``Rati.SLT.DiscountProbe.Ages.estimable_iff,
+    ``Rati.SLT.DiscountProbe.Ages.ae_recovery,
+    ``Rati.SLT.DiscountProbe.Ages.card_code,
+    ``Rati.SLT.DiscountProbe.Ages.full_bayes,
+    ``Rati.SLT.DiscountProbe.Ages.compressed_bayes,
+    ``Rati.SLT.DiscountProbe.Ages.compressed_square,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
