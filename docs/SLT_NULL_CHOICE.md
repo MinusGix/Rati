@@ -50,6 +50,10 @@ independence is needed between records at different horizons.
 For [the full record-level cost](SLT_RECORDS.md), a single observed
 score gives a relative approximation uniformly over both prior odds.
 
+[Calibrating disagreement](SLT_DISAGREEMENT.md) gives the full
+sampling law at the record threshold and the safety price most likely
+to make the two decisions differ.
+
 ## The mean at the boundary
 
 For every $c\ge0$ the [exact transition](../RatiSLTExamples/MeanProfile.lean) is

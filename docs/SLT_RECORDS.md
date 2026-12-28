@@ -105,6 +105,8 @@ sequence of observed scores. Other high-probability estimates may
 use the same record. There is no independence requirement between
 such estimates and the score.
 
+For the joint sampling law and the chance of changing the action,
+see [calibrating disagreement](SLT_DISAGREEMENT.md).
 For averages over records see the [posterior cutoff](SLT_CUTOFF.md).
 Rare large scores can change arithmetic means even though the
 approximation above holds with probability tending to one.

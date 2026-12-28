@@ -127,6 +127,14 @@ import RatiSLT.LocalScore
 import RatiSLT.LocalLimit
 import RatiSLT.LocalFactor
 import RatiSLT.LocalProfile
+import RatiSLT.LocalScales
+import RatiSLT.LocalDecision
+import RatiSLT.LocalReversal
+import RatiSLT.NormalBand
+import RatiSLT.LocalPrice
+import RatiSLT.OptimalPrice
+import RatiSLT.UniformReversal
+import RatiSLT.ReversalCurve
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
