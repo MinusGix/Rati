@@ -128,6 +128,38 @@ most $2/t^a$ by monotonicity in the scalar score. The
 [local power calculation](../RatiSLT/ProbePowers.lean) uses its exact
 moment-generating function. No independence between horizons is used.
 
+## Finite-alphabet IID data
+
+[`Spike.iid_leading`](../RatiSLT/FiniteLeading.lean) applies to the
+ordinary product posterior with prior $\delta_{w_0}+\mu$. Take
+$t=n$ and $K(w)=\mathbb E_Q\log(p_{w_0}/p_w)$. Assume measurable
+sampling probabilities, support covering the data law $Q$,
+[relative finite variance](SLT_EMPIRICAL_MOMENTS.md), and
+$\mathbb E_Q[p_w/p_{w_0}]=1$ for each alternative. The data law
+can differ from the reference. For $Q=p_{w_0}$,
+[`compact_leading`](../RatiSLT/FiniteLeading.lean) only needs
+compactness, continuity and common support on the likelihood side.
+The volume and cost assumptions still apply.
+
+The [event bound](../RatiSLT/FiniteEvents.lean) allows any measurable
+parameter region to change with the horizon. The [powers theorem](../RatiSLT/FiniteLeading.lean)
+takes the ordinary volume law with constant $C_0$ and any $p>0$ to
+
+$$
+\mathbb E_Q\Pi[K^p]\sim
+C_0\frac{\lambda}{\lambda+p}\lambda^{\lambda+p}
+n^{-(\lambda+p)}(\log n)^{m+\lambda+p-1}.
+$$
+
+For the [local likelihood calculation](../RatiSLT/LocalLikelihood.lean),
+put $f=\log(p_{w_0}/p_w)$. Relative finite variance on the finite
+alphabet makes $|f|$ uniformly small on the data support as $K$ goes
+to zero. The quadratic terms in
+$e^{-sf}-1-s^2(e^{-f}-1)$ cancel. Taking expectations and using
+$\mathbb E_Q e^{-f}=1$ leaves $s(s-1)K+o(K)$. The
+[simultaneous test](../RatiSLT/EnvelopeTests.lean) comes from the
+[central condition and finite-dimensional scores](SLT_CENTRAL.md).
+
 ## How the cutoff arises
 
 Inside $tK\le a\log t$ with $a<\lambda$, pick a likelihood threshold

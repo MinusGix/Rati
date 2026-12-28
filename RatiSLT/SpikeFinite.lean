@@ -27,7 +27,7 @@ variable {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
   {l m u v q B : ℝ}
 
 omit [MeasurableSpace X] [MeasurableSingletonClass X] in
-private theorem reference_zero (M : (Fin d → ℝ) → ProbDist X ℝ) (w₀ : Fin d → ℝ) (x : X) :
+theorem reference_zero (M : (Fin d → ℝ) → ProbDist X ℝ) (w₀ : Fin d → ℝ) (x : X) :
     logDensityRatio (fun v => (M v).prob) w₀ x w₀ = 0 := by
   by_cases hx : M w₀ x = 0
   · simp [logDensityRatio, hx]

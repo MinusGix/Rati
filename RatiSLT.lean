@@ -60,6 +60,12 @@ import RatiSLT.SpikeIndicator
 import RatiSLT.SpikeCutoff
 import RatiSLT.SpikeEvents
 import RatiSLT.SpikePowers
+import RatiSLT.LikelihoodTaylor
+import RatiSLT.LocalLikelihood
+import RatiSLT.EnvelopeTests
+import RatiSLT.FiniteCutoff
+import RatiSLT.FiniteEvents
+import RatiSLT.FiniteLeading
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign

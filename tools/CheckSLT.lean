@@ -9,6 +9,7 @@ import RatiSLT.Analytic
 import RatiSLT.FiniteMoments
 import RatiSLT.BoundedCosts
 import RatiSLT.SpikeFinite
+import RatiSLT.FiniteLeading
 import RatiSLTExamples.AtomicSchedules
 import RatiSLTExamples.NullPrice
 import RatiSLTExamples.MeanProfile
@@ -1063,6 +1064,19 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Atom.mean_ratio_limit,
     ``Rati.SLT.DiscountProbe.Atom.mean_profile,
     ``Rati.SLT.DiscountProbe.Atom.mean_limit_iff,
+    ``Rati.SLT.likelihood_taylor,
+    ``Rati.SLT.uniform_support_bound,
+    ``Rati.SLT.local_likelihood_power,
+    ``Rati.SLT.Spike.tests_of_envelope,
+    ``Rati.SLT.Spike.ratio_mean,
+    ``Rati.SLT.Spike.iid_powers,
+    ``Rati.SLT.Spike.iid_tests,
+    ``Rati.SLT.Spike.iid_regular,
+    ``Rati.SLT.Spike.sample_ratio_ae,
+    ``Rati.SLT.Spike.iid_events,
+    ``Rati.SLT.Spike.iid_leading,
+    ``Rati.SLT.Spike.iid_power,
+    ``Rati.SLT.Spike.compact_leading,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

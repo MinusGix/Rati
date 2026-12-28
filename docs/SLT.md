@@ -89,6 +89,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.FiniteMoments` | [Posterior moments across datasets](SLT_EMPIRICAL_MOMENTS.md) |
 | `lake build RatiSLT.BoundedCosts` | [Central condition and forecast mixtures](SLT_CENTRAL.md) |
 | `lake build RatiSLT.SpikeFinite` | [First moments with a prior atom](SLT_SPIKE.md) |
+| `lake build RatiSLT.FiniteLeading` | [Exact constants for ordinary IID posteriors](SLT_CUTOFF.md#finite-alphabet-iid-data) |
 | `lake build RatiSLTExamples.AtomicSchedules` | [A zero-reward atom and vanishing mismatch](SLT_SPIKE.md#how-much-history-to-retain) |
 | `lake build RatiSLTExamples.NullPrice` | [Model choice with a zero-reward atom](SLT_NULL_CHOICE.md) |
 | `lake build RatiSLTExamples.MeanProfile` | [Averaged posterior and exact mean profile](SLT_CUTOFF.md) |
