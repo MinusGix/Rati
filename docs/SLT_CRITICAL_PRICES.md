@@ -74,6 +74,9 @@ ties. [`critical_series`](../RatiSLTExamples/CriticalPrices.lean)
 works simultaneously for every finite $k$ and every $a>0$.
 When $b=0$ the entire remainder vanishes. The argument for
 disagreement requires a nonzero remainder.
+The [reciprocal price theorem](SLT_RECIPROCAL.md) resolves the
+zero remainder case and gives vanishing disagreement by count at
+every positive cutoff with the exact reciprocal.
 
 ## Why a small price gap matters
 

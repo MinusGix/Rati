@@ -41,6 +41,8 @@ The comparison loses its finite constant at $\alpha=1/2$.
 At that [critical exponent](SLT_CRITICAL_PRICES.md), whenever
 $r>0$ and $g(r)\ne 0$, direct deployment alone can occupy
 nearly every count on arbitrarily long prefixes.
+For a positive cutoff, the [reciprocal price](SLT_RECIPROCAL.md)
+restores agreement by ordinary count.
 
 ## Estimating disagreement at unequal prices
 

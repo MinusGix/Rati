@@ -333,6 +333,11 @@ import RatiSLT.InversePrice
 import RatiSLT.NarrowPrices
 import RatiSLT.PriceRuns
 import RatiSLT.PriceSeries
+import RatiSLT.ProbeLocalGrid
+import RatiSLT.PriceMargin
+import RatiSLT.ProbeMargins
+import RatiSLT.ReciprocalDecision
+import RatiSLT.PricePowers
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

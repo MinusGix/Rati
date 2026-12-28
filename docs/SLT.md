@@ -46,6 +46,8 @@ for decreasing mismatch magnitudes.
 all incoming information while their deployment shares oscillate.
 At [critical decay](SLT_CRITICAL_PRICES.md), even matched prices
 can disagree on nearly every decision by ordinary count.
+[Reciprocal prices](SLT_RECIPROCAL.md) restore agreement by count
+at every positive cutoff and tolerate errors below the square-root scale.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
