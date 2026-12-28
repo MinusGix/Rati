@@ -19,6 +19,7 @@ import RatiSLTExamples.PriorDecisions
 import RatiSLT.ProbeMoments
 import RatiSLTExamples.ExpectedCosts
 import RatiSLTExamples.Gated
+import RatiSLTExamples.PairedSchedules
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -227,6 +228,22 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Intervention.cost_consistent_iff,
     ``Rati.SLT.DiscountProbe.Intervention.expectedCost_bounds,
     ``Rati.SLT.DiscountProbe.Intervention.expectedCost_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.policy,
+    ``Rati.SLT.DiscountProbe.Intervention.paired_magnitudes,
+    ``Rati.SLT.DiscountProbe.Intervention.paired_total,
+    ``Rati.SLT.DiscountProbe.Intervention.reversed_scale,
+    ``Rati.SLT.DiscountProbe.Intervention.reversed_zeroRate,
+    ``Rati.SLT.DiscountProbe.Intervention.repeated_scale,
+    ``Rati.SLT.DiscountProbe.Intervention.repeated_zeroRate,
+    ``Rati.SLT.DiscountProbe.Intervention.repeated_minimax,
+    ``Rati.SLT.DiscountProbe.Intervention.repeated_posterior_floor,
+    ``Rati.SLT.DiscountProbe.Intervention.reversed_posterior_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.reversed_estimator_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.paired_expectedCost_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.paired_rates,
+    ``Rati.SLT.DiscountProbe.Intervention.paired_vanishes,
+    ``Rati.SLT.DiscountProbe.Intervention.fresh_reversal,
+    ``Rati.SLT.DiscountProbe.Intervention.retained_reversal,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

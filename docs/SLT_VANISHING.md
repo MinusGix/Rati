@@ -237,6 +237,14 @@ $1$ have identical data laws. Always reporting zero achieves the bound.
 The pointwise posterior result at the crossing is compatible with this
 obstruction because it concerns just one true reward.
 
+## Can the experiment identify both contributions?
+
+[Known additive adjustments](SLT_INTERVENTIONS.md) let us vary the
+discount in a direction that a shared bias cannot imitate. Reversing
+the adjustment within each pair can turn an experiment with worst-case
+error one into a uniformly consistent experiment. The same comparison
+changes the posterior rate at zero from logarithmic to inverse strength.
+
 ## Identical predictions can support opposite decisions
 
 Keep the shared unknown amplitude model and fair actions. Now put a
