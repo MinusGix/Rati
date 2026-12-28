@@ -158,6 +158,6 @@ Two general results transfer this analysis to other parameterizations.
   $e^{z f}$](../RatiSLT/CalibrationTilt.lean), with $f$ the model's
   signal. This case only needs positive finite prior mass and measurability.
 
-The observations within a row are independent throughout. A learner
-that estimates the decay exponent from a retained history has a different
-experiment from this fixed-exponent learner.
+The observations within a row are independent throughout, given the
+true exponent. [An unknown decay speed](SLT_UNKNOWN_SPEED.md) asks
+what *any* learner can recover without seeing that exponent.

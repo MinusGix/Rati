@@ -22,6 +22,7 @@ import RatiSLTExamples.Gated
 import RatiSLTExamples.PairedSchedules
 import RatiSLTExamples.UnequalPairs
 import RatiSLTExamples.TiltOrder
+import RatiSLTExamples.SpeedSquare
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -345,6 +346,39 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Calibration.disagreement,
     ``Rati.SLT.DiscountProbe.Calibration.tilt_order,
     ``Rati.SLT.DiscountProbe.Calibration.reversal,
+    ``Rati.SLT.tv_error,
+    ``Rati.SLT.deficiency_of_simulation,
+    ``Rati.SLT.bayes_gap_of_deficiencies,
+    ``Rati.SLT.LawFamily.average_postprocess,
+    ``Rati.SLT.LawFamily.average_tv,
+    ``Rati.SLT.LawFamily.average_tv_tendsto,
+    ``Rati.SLT.LawFamily.shift_tv,
+    ``Rati.SLT.LawFamily.shift_tv_tendsto,
+    ``Rati.SLT.LawFamily.average_erase,
+    ``Rati.SLT.LawFamily.simulate,
+    ``Rati.SLT.LawFamily.randomized_excess,
+    ``Rati.SLT.LawFamily.discrepancy_le,
+    ``Rati.SLT.LawFamily.discrepancy_tendsto,
+    ``Rati.SLT.LawFamily.transfer_prior,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.translate,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.rescale_tv,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.same_sign,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.test_limits,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.learned_eq,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.Learnable.constant_on_sign,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.sign_error,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.learnable_iff,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.square_impossible,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.fair_limit,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.decode_limit,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.generate_limit,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.deficiencies,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.bayes_gap,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.predictive_gap,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.fixed_gap,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.fixed_constant,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.summary_square,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.square_limit,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
