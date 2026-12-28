@@ -88,6 +88,11 @@ speed permits unbounded priors. No uniformity as $x\to0$ is claimed.
 | Fixed $0\le b<1/2$ | $(\log n)^3/n^{1-2b}$ | $\log n/n^{1-2b}$ |
 | $b=1/2$ | $\log\log n/\log n$ | $\log\log n/(\log n)^3$ |
 
+With [local volume assumptions](SLT_SIGNAL_RATES.md), the two-sided
+rates in probability and in mean are sharper by a factor of
+$\log I$. Those estimates also determine how rapidly the evidence
+selects the direct model at a maximal signal.
+
 The [bound at zero](SLT_HISTORY_BOUNDARY.md) behaves differently.
 At zero the observations are fair for every $b$. Under the independent
 uniform reward priors, any positive speed mass above $1/2$ makes both

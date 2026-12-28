@@ -47,6 +47,9 @@ with vanishing posterior probability still changes the recommendation.
 [At a nonzero signal](SLT_NONZERO.md), a learner can recover both
 the signal and the speed while model selection and averaging still
 lead to opposite decisions.
+[Sharp posterior rates](SLT_SIGNAL_RATES.md) separate the cost of
+estimating speed from the effect of a vanishing signal density on
+model probabilities and decisions at a moving price.
 [Which decisions can a history settle?](SLT_HISTORY_DECISIONS.md)
 classifies pointwise learning from all the actions or just two integers.
 [Estimating the speed](SLT_SPEED_RESOLUTION.md) gives the minimax
@@ -95,6 +98,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.BandMinimax` | [Sharp squared error for any interval of speeds](SLT_SPEED_BANDS.md#three-minimax-rates) |
 | `lake build RatiSLTExamples.BandDecisions` | [Sharp regret for a signed threshold and a safe alternative](SLT_SPEED_BANDS.md#why-the-decision-threshold-matters) |
 | `lake build RatiSLTExamples.SignalConsistency` | [Joint posterior rates for a nonzero signal and its speed](SLT_NONZERO.md#posterior-rates-on-one-history) |
+| `lake build RatiSLTExamples.SignalPrices` | [Matching posterior rates, evidence, and a moving price at maximal signals](SLT_SIGNAL_RATES.md) |
 | `lake build RatiSLTExamples.SignalReversal` | [Model selection and averaging give opposite decisions](SLT_NONZERO.md#what-survives-model-averaging) |
 | `lake build RatiSLTExamples.SignalTruth` | [Signed reward recovery at every speed](SLT_HISTORY_DECISIONS.md#posterior-recovery-of-signed-reward) |
 | `lake build RatiSLTExamples.JointMinimax` | [Minimax speed rates with and without a signal floor](SLT_SPEED_RESOLUTION.md) |
