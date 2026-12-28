@@ -53,7 +53,7 @@ theorem mean_mul : posteriorMean μ S g F * (∫ w in S, F w ∂μ) = ∫ w in S
     exact integral_eq_zero_of_ae (by filter_upwards [h.zero_ae hz] with w hw; simp [hw])
   exact div_mul_cancel₀ _ hz
 
-private theorem loss_expansion (t : ℝ) :
+theorem loss_expansion (t : ℝ) :
     IntegrableOn (fun w => F w * (t - g w) ^ 2) S μ ∧
     (∫ w in S, F w * (t - g w) ^ 2 ∂μ) =
       t ^ 2 * (∫ w in S, F w ∂μ) - 2 * t * (∫ w in S, g w * F w ∂μ) +

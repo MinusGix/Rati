@@ -64,6 +64,12 @@ import RatiSLT.CalibrationTransfer
 import RatiSLT.CalibrationTilt
 import RatiSLT.ProductDecision
 import RatiSLT.SymmetricTilt
+import RatiSLT.ExperimentMixture
+import RatiSLT.ShiftMixture
+import RatiSLT.ErasedExperiment
+import RatiSLT.AsymptoticSimulation
+import RatiSLT.PosteriorSimulation
+import RatiSLT.PosteriorSupport
 
 /-!
 The finite-observation posterior results are available here. Import
