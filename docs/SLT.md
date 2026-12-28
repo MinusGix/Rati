@@ -58,6 +58,8 @@ model has different thresholds on typical records and in mean cost.
 in both model weights, even when the learner selects them from the data.
 [The probability of a reversal](SLT_DISAGREEMENT.md) identifies the latent
 weight scale and determines which safety price maximizes disagreement.
+[Averaging relative changes](SLT_AVERAGES.md) identifies a different
+scale of prior odds from the relative change in average costs.
 [At a nonzero signal](SLT_NONZERO.md), a learner can recover both
 the signal and the speed while model selection and averaging still
 lead to opposite decisions.
@@ -99,6 +101,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.MeanProfile` | [Averaged posterior and exact mean profile](SLT_CUTOFF.md) |
 | `lake build RatiSLT.LocalProfile` | [One record and arbitrary model odds](SLT_RECORDS.md) |
 | `lake build RatiSLTExamples.RecordProfile` | [Optimal price and reversal probability](SLT_DISAGREEMENT.md) |
+| `lake build RatiSLTExamples.EffectCalibration` | [Two ways of averaging a change in risk](SLT_AVERAGES.md) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |

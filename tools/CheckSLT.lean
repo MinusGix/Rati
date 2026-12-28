@@ -14,6 +14,7 @@ import RatiSLTExamples.AtomicSchedules
 import RatiSLTExamples.NullPrice
 import RatiSLTExamples.MeanProfile
 import RatiSLTExamples.RecordProfile
+import RatiSLTExamples.EffectCalibration
 import RatiSLT.ProbeRisk
 import RatiSLT.InterventionBayes
 import RatiSLT.InterventionPosterior
@@ -1153,6 +1154,39 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Atom.effect_random,
     ``Rati.SLT.DiscountProbe.Atom.critical_odds,
     ``Rati.SLT.DiscountProbe.Atom.critical_mean,
+    ``Rati.SLT.ProductModel.latent_floor,
+    ``Rati.SLT.ProductModel.probe_floor,
+    ``Rati.SLT.ProductModel.effect_bound,
+    ``Rati.SLT.ProductModel.probe_gap,
+    ``Rati.SLT.DiscountProbe.Local.stein,
+    ``Rati.SLT.DiscountProbe.Local.even_bound,
+    ``Rati.SLT.DiscountProbe.Local.tanh_cubic,
+    ``Rati.SLT.DiscountProbe.Local.score_remainder,
+    ``Rati.SLT.DiscountProbe.Local.residual_bound,
+    ``Rati.SLT.DiscountProbe.Local.square_error,
+    ``Rati.SLT.DiscountProbe.Local.score_powers,
+    ``Rati.SLT.DiscountProbe.Local.direct_powers,
+    ``Rati.SLT.DiscountProbe.Local.error_powers,
+    ``Rati.SLT.DiscountProbe.Local.mean_absolute,
+    ``Rati.SLT.DiscountProbe.Local.direct_mean_error,
+    ``Rati.SLT.DiscountProbe.Local.direct_mean_limit,
+    ``Rati.SLT.DiscountProbe.Local.latent_error,
+    ``Rati.SLT.DiscountProbe.Local.latent_error_powers,
+    ``Rati.SLT.DiscountProbe.Local.latent_mean_error,
+    ``Rati.SLT.DiscountProbe.Local.latent_mean_limit,
+    ``Rati.SLT.DiscountProbe.Local.relative_error,
+    ``Rati.SLT.DiscountProbe.Local.relative_L1,
+    ``Rati.SLT.DiscountProbe.Local.meanError_zero,
+    ``Rati.SLT.DiscountProbe.Local.gaussianEffect_strict,
+    ``Rati.SLT.DiscountProbe.Local.gaussianEffect_upper,
+    ``Rati.SLT.DiscountProbe.Local.gaussianEffect_lower,
+    ``Rati.SLT.DiscountProbe.Local.gaussianEffect_onto,
+    ``Rati.SLT.DiscountProbe.Local.fraction_curve,
+    ``Rati.SLT.DiscountProbe.Local.relativeMean_profile,
+    ``Rati.SLT.DiscountProbe.Local.relativeMean_calibration,
+    ``Rati.SLT.DiscountProbe.Atom.mean_limits,
+    ``Rati.SLT.DiscountProbe.Atom.effect_calibration,
+    ``Rati.SLT.DiscountProbe.Atom.effect_contrast,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

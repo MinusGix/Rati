@@ -52,6 +52,10 @@ gives three simultaneous conclusions.
 * The relative change $1-Y/A$ on individual records has a nonconstant
   limiting law. It cannot converge in probability to a constant.
 
+The [mean relative change](SLT_AVERAGES.md) also has a limit. It
+remains strictly positive even as the relative change in mean risk
+vanishes.
+
 ## Optimal price chosen before the record
 
 For a scaled price $s=t\sqrt t\,p$, put

@@ -110,5 +110,7 @@ see [calibrating disagreement](SLT_DISAGREEMENT.md).
 For averages over records see the [posterior cutoff](SLT_CUTOFF.md).
 Rare large scores can change arithmetic means even though the
 approximation above holds with probability tending to one.
+[Uniform moment estimates](SLT_AVERAGES.md) control the effect of those
+records for the two individual risks and the relative change.
 
 Run `lake build RatiSLT.LocalProfile` to check the results.
