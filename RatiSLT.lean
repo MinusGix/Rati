@@ -303,6 +303,15 @@ import RatiSLT.LogShiftSeries
 import RatiSLT.LatentPeak
 import RatiSLT.PathAccuracy
 import RatiSLT.PeakSeries
+import RatiSLT.BinaryStop
+import RatiSLT.LogTilt
+import RatiSLT.ProbeMixture
+import RatiSLT.EpochUpper
+import RatiSLT.EpochError
+import RatiSLT.EpochStake
+import RatiSLT.EpochLower
+import RatiSLT.ProbeBoundary
+import RatiSLT.CostBoundary
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -27,10 +27,12 @@ table means that both strict choices occur infinitely often.
 | --- | --- | --- | --- | --- |
 | Direct | $b/t$ | $b\le 1$ | $b>1$ | |
 | Latent | $1/\log t+b/(\log t)^2$ | $b\le -\gamma-\log 2$ | $b>-\gamma-\log 2$ | |
-| Direct | $c\log\log t/t$ | | $0<c<2$ | $c>2$ |
+| Direct | $c\log\log t/t$ | | $0<c\le2$ | $c>2$ |
+| Latent | $1/\log t+(\log\log\log t+b)/(\log t)^2$ | | $b\le\log 2$ | $b>\log 2$ |
 
-Here $\gamma$ is Euler's constant. The leading fluctuation bound leaves
-$c=2$ in the third row open. The safe price changes with information.
+Here $\gamma$ is Euler's constant. The [series test](SLT_BOUNDARY.md)
+settles the equalities in the last two rows, including simultaneous
+switching. The safe price changes with information.
 At any fixed positive price both learners eventually deploy.
 
 The [switching theorems](../RatiSLTExamples/Switching.lean) use

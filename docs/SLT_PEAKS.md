@@ -45,7 +45,8 @@ $$
 At price $1/\log t+(\log\log\log t+b)/(\log t)^2$, $b>\log 2$
 therefore gives eventual deployment. For $b<\log 2$, both decisions
 occur infinitely often. See the [price theorems](../RatiSLTExamples/PeakPrice.lean).
-The leading endpoint by itself leaves the case $b=\log 2$ undecided.
+At $b=\log 2$ the [series test](SLT_BOUNDARY.md) gives both strict
+choices infinitely often as well.
 
 ## Where the constant two comes from
 

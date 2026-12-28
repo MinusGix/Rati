@@ -93,10 +93,11 @@ theorem Bounded.overshoot (hb : H.Bounded) (hl : 2 ≤ l)
 
 private theorem clip {x y : ℕ → ℝ} (hij : i ≤ j) (hy : y 0 = 0)
     (hs : ∀ m, y (m + 1) = y m + if i ≤ m ∧ m < j then x (m + 1) - x m else 0)
-    (hn : j ≤ n) : y n = x j - x i := by
+    (n : ℕ) : y n = x (max i (min n j)) - x i := by
   suffices y n = x (min n j) - x (min n i) by
-    rwa [min_eq_right hn, min_eq_right (hij.trans hn)] at this
-  clear hn
+    rcases le_total n i with h | h
+    · simpa only [min_eq_left (h.trans hij), min_eq_left h, max_eq_left h, sub_self] using this
+    simpa only [max_eq_right (le_min h hij), min_eq_right h] using this
   induction n with
   | zero => simp only [hy, Nat.zero_min, sub_self]
   | succ m ih =>
@@ -111,10 +112,13 @@ private theorem clip {x y : ℕ → ℝ} (hij : i ≤ j) (hy : y 0 = 0)
     rw [ite_eq_right (fun h'' => h'.not_gt h''.2), min_eq_right h',
       min_eq_right (Nat.le_succ_of_le h'), add_zero]
 
-theorem block_values (hr : l < r) (hi : Hit (fun n => H.timePath X n ω) l i)
-    (hj : Hit (fun n => H.timePath X n ω) r j) (hn : j ≤ n) :
-    (H.block l r).info n (history X n ω) = H.timePath X j ω - H.timePath X i ω ∧
-    (H.block l r).scorePath 0 X n ω = H.scorePath 0 X j ω - H.scorePath 0 X i ω := by
+/-- Prefix values before entry, during the block and after exit. -/
+theorem block_prefix (hr : l < r) (hi : Hit (fun n => H.timePath X n ω) l i)
+    (hj : Hit (fun n => H.timePath X n ω) r j) (n : ℕ) :
+    let m := max i (min n j)
+    (H.block l r).info n (history X n ω) = H.timePath X m ω - H.timePath X i ω ∧
+    (H.block l r).scorePath 0 X n ω = H.scorePath 0 X m ω - H.scorePath 0 X i ω := by
+  dsimp only
   have hm := H.time_mono X ω
   have hij : i ≤ j := le_of_not_gt fun h => (hi.2 j h).not_ge (hr.le.trans hj.1)
   have he (m) : (l ≤ H.clock m (history X m ω) ∧ H.clock m (history X m ω) < r) ↔
@@ -122,18 +126,25 @@ theorem block_values (hr : l < r) (hi : Hit (fun n => H.timePath X n ω) l i)
     and_congr (not_lt.symm.trans ((hi.before hm m).not.trans not_lt)) (hj.before hm m)
   constructor
   · refine clip (x := fun m => H.timePath X m ω)
-      (y := fun m => (H.block l r).info m (history X m ω)) hij ?_ ?_ hn
+      (y := fun m => (H.block l r).info m (history X m ω)) hij ?_ ?_ n
     · simp [info, strength]
     intro m
     simp only [history_succ, info_follow, block_pick, he, time_succ]
     split <;> ring
   refine clip (x := fun m => H.scorePath 0 X m ω)
-    (y := fun m => (H.block l r).scorePath 0 X m ω) hij ?_ ?_ hn
+    (y := fun m => (H.block l r).scorePath 0 X m ω) hij ?_ ?_ n
   · simp [scorePath, residual, score]
   intro m
   simp only [score_succ, block_pick, he]
   split
   · ring
   simp [scoreTerm]
+
+theorem block_values (hr : l < r) (hi : Hit (fun n => H.timePath X n ω) l i)
+    (hj : Hit (fun n => H.timePath X n ω) r j) (hn : j ≤ n) :
+    (H.block l r).info n (history X n ω) = H.timePath X j ω - H.timePath X i ω ∧
+    (H.block l r).scorePath 0 X n ω = H.scorePath 0 X j ω - H.scorePath 0 X i ω := by
+  have hij : i ≤ j := le_of_not_gt fun h => (hi.2 j h).not_ge (hr.le.trans hj.1)
+  simpa only [min_eq_right hn, max_eq_right hij] using block_prefix hr hi hj n
 
 end Rati.SLT.DiscountProbe.ProbePlan
