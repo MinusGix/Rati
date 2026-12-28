@@ -4,6 +4,7 @@ import RatiSLT.Blackwell
 import RatiSLT.Decision
 import RatiSLT.PosteriorRisk
 import RatiSLT.PosteriorTransfer
+import RatiSLT.PosteriorMixture
 import RatiSLT.Uniform
 import RatiSLT.LossWeight
 import RatiSLT.MeanLoss

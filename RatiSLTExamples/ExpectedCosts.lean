@@ -52,13 +52,15 @@ theorem product_mean_bounds :
     (u := 0) (by norm_num) base_volume (by norm_num) box_measurable volume_finite
     (by fun_prop) (fun _ hw => abs_prod_le hw)
 
-private theorem coordinate_mean_upper {I : Type*} [Fintype I] [DecidableEq I]
-    (d : I → ℝ) {b : ℝ} (hb : 0 < b)
-    (hs : meanCost volume box base (fun w => w 0 * w 1) d 0 ≤ b / (2 + strength d)) :
-    meanCost volume box (fun w => w 0 ^ 2) (fun w => w 0 * w 1) d 0 ≤
-      (8 + 2*b) / Real.log (2 + strength d) := by
-  let t := 2 + strength d
-  have ht : 1 < t := by unfold t; have := strength_nonneg d; linarith
+/-- Turn a bound for expected squared product into one for the reward.
+This works for any likelihood of the product and any finite data law. -/
+theorem coordinate_mean_bound {I : Type*} [Fintype I] (p : ProbDist I ℝ)
+    (F : I → ℝ → ℝ) (hF : ∀ x, Continuous (F x)) (hn : ∀ x v, 0 ≤ F x v)
+    {b t : ℝ} (hb : 0 < b) (ht : 1 < t)
+    (hs : p.expect (fun x => posteriorMean volume box base (fun w => F x (w 0 * w 1))) ≤
+      b / t) :
+    p.expect (fun x => posteriorMean volume box (fun w => w 0 ^ 2)
+      (fun w => F x (w 0 * w 1))) ≤ (8 + 2*b) / Real.log t := by
   have ht₀ := zero_lt_one.trans ht
   have ht' : 1 < Real.sqrt t := by
     nlinarith [Real.sq_sqrt ht₀.le, Real.sqrt_nonneg t]
@@ -74,14 +76,9 @@ private theorem coordinate_mean_upper {I : Type*} [Fintype I] [DecidableEq I]
   have hsq : (δ ^ 2)⁻¹ = Real.sqrt t := by
     unfold δ
     rw [inv_pow, inv_inv, Real.sq_sqrt hr.le]
-  have hc (x : I → Bool) :
-      designCost volume box (fun w => w 0 ^ 2) (fun w => w 0 * w 1) d x ≤
-      8 / Real.log t + Real.sqrt t * designCost volume box base (fun w => w 0 * w 1) d x := by
-    have h := coordinate_cost_le (continuous_likelihood d x) (fun _ => (likelihood_pos _ _ _).le)
-      hδ hδ'
-    rw [hlog, hsq, show 2 / (Real.log t / 4) = 8 / Real.log t by ring] at h
-    exact h
-  have he := (probeChannel d 0).expect_mono hc
+  have hc (x : I) := coordinate_cost_le (hF x) (hn x) hδ hδ'
+  simp_rw [hlog, hsq, show 2 / (Real.log t / 4) = 8 / Real.log t by ring] at hc
+  have he := p.expect_mono hc
   rw [ProbDist.expect_add, ProbDist.expect_const, ProbDist.expect_const_mul] at he
   refine he.trans ?_
   rw [add_div]
@@ -93,6 +90,16 @@ private theorem coordinate_mean_upper {I : Type*} [Fintype I] [DecidableEq I]
     nlinarith [Real.sq_sqrt ht₀.le, mul_le_mul_of_nonneg_left hl hr.le]
   rw [← mul_div_assoc, div_le_div_iff₀ ht₀ (Real.log_pos ht)]
   linarith only [mul_le_mul_of_nonneg_left hcmp hb.le]
+
+private theorem coordinate_mean_upper {I : Type*} [Fintype I] [DecidableEq I]
+    (d : I → ℝ) {b : ℝ} (hb : 0 < b)
+    (hs : meanCost volume box base (fun w => w 0 * w 1) d 0 ≤ b / (2 + strength d)) :
+    meanCost volume box (fun w => w 0 ^ 2) (fun w => w 0 * w 1) d 0 ≤
+      (8 + 2*b) / Real.log (2 + strength d) := by
+  let t := 2 + strength d
+  have ht : 1 < t := by unfold t; have := strength_nonneg d; linarith
+  exact coordinate_mean_bound (probeChannel d 0) (likelihood d) (continuous_likelihood d)
+    (fun _ _ => (likelihood_pos _ _ _).le) hb ht hs
 
 /-- Two-sided mean cost at every finite design, including the empty one. -/
 theorem latent_mean_bounds :
