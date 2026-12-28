@@ -12,6 +12,9 @@ The [example](../RatiSLTExamples/ThreeModels.lean) proves both
 limits on the same sample. The one-half limit holds for every fixed
 positive power of absolute reward in the three-model experiment.
 These statements concern fractions of two different means.
+Within the same three-model posterior, the [signal loss](SLT_HIDDEN_REWARD.md)
+has a different curve. Those records still account for just one
+eighth of the mean squared signal.
 
 ## A common scale for all reward losses
 

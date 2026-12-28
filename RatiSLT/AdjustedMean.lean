@@ -60,25 +60,31 @@ theorem direct_leading (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     div_div_eq_mul_div, div_mul_eq_mul_div] using hh
 
 omit [IsProbabilityMeasure P] in
+theorem scaled_tilt_small (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
+    (ht : Tendsto (fun n => strength (D n)) atTop atTop)
+    {C : ℕ → ℝ} (hc : ∀ᶠ n in atTop, 0 < C n) :
+    Tendsto (fun n => (∫ ω, C n * (Real.exp (statistic D Y n ω ^ 2 / 4) / time (D n)) ∂P) /
+      C n) atTop (𝓝 0) := by
+  have hm := (tendsto_const_nhds (x := √2)).div_atTop (time_top (n := id) ht)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm ?_ ?_
+  · filter_upwards [hc] with n hn
+    exact div_nonneg (integral_nonneg fun _ => mul_nonneg hn.le
+      (div_nonneg (Real.exp_pos _).le (time_pos _).le)) hn.le
+  filter_upwards [hc] with n hn
+  unfold statistic
+  rw [integral_const_mul, mul_div_cancel_left₀ _ hn.ne', integral_div,
+    (hx n).integral_joint (fun a => Real.exp (tilt (D n) a ^ 2 / 4))]
+  exact div_le_div_of_nonneg_right (tilt_exp _) (time_pos _).le
+
+omit [IsProbabilityMeasure P] in
 theorem tail_small (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     (ht : Tendsto (fun n => strength (D n)) atTop atTop)
     (h : DominantAtom D V) (hs : ∀ᶠ n in atTop, 0 ≤ S n) (hp : 0 < p) :
     Tendsto (fun n => (∫ ω, tailWeight D Y V S p n ω ∂P) / fullEstimate D V S p n)
       atTop (𝓝 0) := by
-  have hm := (tendsto_const_nhds (x := √2)).div_atTop (time_top (n := id) ht)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm ?_ ?_
-  · filter_upwards [(h.window ht).basic, hs] with n hn hs'
-    have hp' : 0 < fullEstimate D V S p n :=
-      combinedScale_pos (zero_lt_one.trans hn.2.1) hs' hp
-    exact div_nonneg (integral_nonneg fun _ => mul_nonneg hp'.le
-      (div_nonneg (Real.exp_pos _).le (time_pos _).le)) hp'.le
-  filter_upwards [(h.window ht).basic, hs] with n hn hs'
-  have hp' : 0 < fullEstimate D V S p n :=
-    combinedScale_pos (zero_lt_one.trans hn.2.1) hs' hp
-  unfold tailWeight statistic
-  rw [integral_const_mul, mul_div_cancel_left₀ _ hp'.ne', integral_div,
-    (hx n).integral_joint (fun a => Real.exp (tilt (D n) a ^ 2 / 4))]
-  exact div_le_div_of_nonneg_right (tilt_exp _) (time_pos _).le
+  refine scaled_tilt_small hx ht (C := fullEstimate D V S p) ?_
+  filter_upwards [(h.window ht).basic, hs] with n hn hi
+  exact combinedScale_pos (zero_lt_one.trans hn.2.1) hi hp
 
 theorem full_leading (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     (hd : ∀ n i, |D n i| ≤ 1)

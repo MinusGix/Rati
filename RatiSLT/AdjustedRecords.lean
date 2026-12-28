@@ -106,11 +106,9 @@ theorem full_retention (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
   filter_upwards [hm, hs, h.positive] with n hn hs' hv u hu
   have hr : 0 < R n := (adjusted_eq hs' R D) ▸ mul_pos hv
     (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hs' (allowance_pos _).le))
-  have hscale (f : Ω → ℝ) {c : ℝ} (hc : c ≠ 0) :
-      weightedMean P u (fun ω => c * f ω) = weightedMean P u f := by
-    simp only [weightedMean, mul_left_comm (u _) c, integral_const_mul, mul_div_mul_left _ _ hc]
   have h₃ := hn u hu
   unfold fullWeight directWeight at h₃
-  simpa only [hscale _ hr.ne', hscale _ hv.ne', directEstimate, combinedShare, V] using h₃
+  simpa only [weightedMean_scale P u _ hr.ne', weightedMean_scale P u _ hv.ne',
+    directEstimate, combinedShare, V] using h₃
 
 end Rati.SLT.DiscountProbe.Local

@@ -20,6 +20,7 @@ import RatiSLTExamples.MovingOdds
 import RatiSLTExamples.RareRecords
 import RatiSLTExamples.RecordSelection
 import RatiSLTExamples.ThreeModels
+import RatiSLTExamples.HiddenReward
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1512,6 +1513,35 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Atom.three_equal,
     ``Rati.SLT.DiscountProbe.Atom.three_scores,
     ``Rati.SLT.DiscountProbe.Atom.eighth_to_half,
+    ``Rati.SLT.ProductModel.shortEvidence_sum,
+    ``Rati.SLT.ProductModel.shortEvidence_tilt,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.short_mean,
+    ``Rati.SLT.DiscountProbe.Atom.signalMoment_eq,
+    ``Rati.SLT.DiscountProbe.Atom.signalMoment_zero,
+    ``Rati.SLT.DiscountProbe.Atom.signalNumerator_bounds,
+    ``Rati.SLT.DiscountProbe.Atom.signal_lower,
+    ``Rati.SLT.DiscountProbe.Atom.signal_upper,
+    ``Rati.SLT.DiscountProbe.Atom.signal_le_reward,
+    ``Rati.SLT.DiscountProbe.Local.coefficient_zero,
+    ``Rati.SLT.DiscountProbe.Local.signal_envelope,
+    ``Rati.SLT.DiscountProbe.Local.signal_leading,
+    ``Rati.SLT.DiscountProbe.Local.signal_equivalent,
+    ``Rati.SLT.DiscountProbe.Local.nonnull_equivalent,
+    ``Rati.SLT.DiscountProbe.Local.conditional_signal,
+    ``Rati.SLT.DiscountProbe.Local.conditional_reward,
+    ``Rati.SLT.DiscountProbe.Local.combinedShare_limit_iff,
+    ``Rati.SLT.DiscountProbe.Local.combinedShare_one_iff,
+    ``Rati.SLT.DiscountProbe.Local.signal_gap_profile,
+    ``Rati.SLT.DiscountProbe.Local.signal_gap_limit_iff,
+    ``Rati.SLT.DiscountProbe.Local.signal_gap_one_iff,
+    ``Rati.SLT.DiscountProbe.Local.signal_gap_mem,
+    ``Rati.SLT.DiscountProbe.Local.signal_retention,
+    ``Rati.SLT.DiscountProbe.Local.signal_score_law,
+    ``Rati.SLT.DiscountProbe.Local.signal_reward_link,
+    ``Rati.SLT.DiscountProbe.Local.recover_gap,
+    ``Rati.SLT.DiscountProbe.Atom.three_signals,
+    ``Rati.SLT.DiscountProbe.Atom.hidden_reward,
+    ``Rati.SLT.DiscountProbe.Atom.three_gap,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

@@ -29,6 +29,10 @@ structure LeadingWeight (P : Measure Ω) (L : Filter ι) (f : ι → Ω → ℝ)
 def RelativeL1 (P : Measure Ω) (L : Filter ι) (f g : ι → Ω → ℝ) (s : ι → ℝ) :=
   Tendsto (fun i => (∫ ω, |f i ω - g i ω| ∂P) / s i) L (𝓝 0)
 
+theorem weightedMean_scale (P : Measure Ω) (U f : Ω → ℝ) {c : ℝ} (hc : c ≠ 0) :
+    weightedMean P U (fun ω => c * f ω) = weightedMean P U f := by
+  simp only [weightedMean, mul_left_comm (U _) c, integral_const_mul, mul_div_mul_left _ _ hc]
+
 namespace LeadingWeight
 
 variable (h : LeadingWeight P L f s)
