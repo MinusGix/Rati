@@ -6,6 +6,8 @@ posterior costs, the costs on rare records can control the mean.
 There is a simple way to compute that mean, including its leading
 constant. Integrate the cost under the **original alternative prior**
 up to a specific loss threshold.
+The [moving-atom extension](SLT_MOVING_ATOM.md) shows how this
+threshold changes when the prior odds vary with the horizon.
 
 ## Example with vanishing discount mismatch
 

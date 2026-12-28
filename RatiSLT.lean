@@ -66,6 +66,15 @@ import RatiSLT.EnvelopeTests
 import RatiSLT.FiniteCutoff
 import RatiSLT.FiniteEvents
 import RatiSLT.FiniteLeading
+import RatiSLT.MovingWindow
+import RatiSLT.MovingKernel
+import RatiSLT.MovingTail
+import RatiSLT.MovingRemote
+import RatiSLT.MovingInterior
+import RatiSLT.MovingExterior
+import RatiSLT.MovingCutoff
+import RatiSLT.MovingPowers
+import RatiSLT.MovingFinite
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign

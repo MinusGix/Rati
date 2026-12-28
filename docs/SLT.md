@@ -25,6 +25,8 @@ central condition and a temperature range for sharp arithmetic rates.
 correction to the ordinary posterior mean at the temperature boundary.
 [The averaged posterior cutoff](SLT_CUTOFF.md) locates the alternatives
 that contribute to this mean and gives the leading constant.
+[Moving prior atoms](SLT_MOVING_ATOM.md) replace the fixed threshold
+by one determined by the atom mass relative to the concentration volume.
 [Discount mismatch](SLT_IRRATIONALITY.md) applies it to reward inference.
 Two probes can have identical evidence for every sample and lead to
 different actions with high probability.
@@ -104,6 +106,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.BoundedCosts` | [Central condition and forecast mixtures](SLT_CENTRAL.md) |
 | `lake build RatiSLT.SpikeFinite` | [First moments with a prior atom](SLT_SPIKE.md) |
 | `lake build RatiSLT.FiniteLeading` | [Exact constants for ordinary IID posteriors](SLT_CUTOFF.md#finite-alphabet-iid-data) |
+| `lake build RatiSLT.MovingFinite` | [Averaged posteriors with moving prior odds](SLT_MOVING_ATOM.md) |
 | `lake build RatiSLTExamples.AtomicSchedules` | [A zero-reward atom and vanishing mismatch](SLT_SPIKE.md#how-much-history-to-retain) |
 | `lake build RatiSLTExamples.NullPrice` | [Model choice with a zero-reward atom](SLT_NULL_CHOICE.md) |
 | `lake build RatiSLTExamples.MeanProfile` | [Averaged posterior and exact mean profile](SLT_CUTOFF.md) |

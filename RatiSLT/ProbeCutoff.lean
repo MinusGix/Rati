@@ -22,14 +22,13 @@ independence between rows is assumed. -/
 def rowRatio (D : Design) (Y : (n : ℕ) → Fin n → Ω → Bool) (f : W → ℝ)
     (n : ℕ) (ω : Ω) := probeRatio (D n) 0 f (fun i => Y n i ω)
 
-theorem probe_tests (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
-    (f : W → ℝ) (S : Set W) :
-    Spike.HasTests P S (fun n => 2 + strength (D n)) (rowRatio D Y f) := by
+theorem probe_tests_at (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
+    {U : ℕ → ℝ} (hu : ∀ᶠ n in atTop, 1 < U n) (f : W → ℝ) (S : Set W) :
+    Spike.HasTests P S U (rowRatio D Y f) := by
   intro a b _ hba
-  refine ⟨2, by norm_num, Eventually.of_forall fun n => ?_⟩
-  let t := 2 + strength (D n)
-  have ht : 1 < t := lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2)
-    (le_add_of_nonneg_right (strength_nonneg _))
+  refine ⟨2, by norm_num, ?_⟩
+  filter_upwards [hu] with n ht
+  let t := U n
   have ht' := zero_lt_one.trans ht
   let R := {x | ∃ w ∈ S, t ^ a < probeRatio (D n) 0 f x w}
   let G := (fun ω i => Y n i ω) ⁻¹' R
@@ -42,6 +41,13 @@ theorem probe_tests (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
   · filter_upwards [ae_restrict_mem hg.compl] with ω hω
     intro w hw
     exact le_of_not_gt fun he => hω ⟨w, hw, he⟩
+
+theorem probe_tests (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
+    (f : W → ℝ) (S : Set W) :
+    Spike.HasTests P S (fun n => 2 + strength (D n)) (rowRatio D Y f) := by
+  refine probe_tests_at hx (Eventually.of_forall fun n => ?_) f S
+  exact lt_of_lt_of_le (by norm_num : (1 : ℝ) < 2)
+    (le_add_of_nonneg_right (strength_nonneg _))
 
 omit [IsProbabilityMeasure P] in
 theorem probe_powers (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))

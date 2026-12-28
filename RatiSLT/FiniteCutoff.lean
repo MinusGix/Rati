@@ -51,21 +51,29 @@ theorem iid_powers (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
   rw [← Real.exp_nat_mul, mul_left_comm]
   rfl
 
-theorem iid_tests (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
+theorem iid_tests_at {U : ℕ → ℝ} (hu : Tendsto U atTop atTop)
+    (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
     (h₀ : AbsCont Q (M w₀)) (hsupp : ∀ w ∈ S, AbsCont Q (M w))
     (hrfv : RelativelyFiniteVariance Q.toPMF.toMeasure (fun v => (M v).prob) w₀ S)
     (he : ∀ w ∈ S, Q.expect (fun x => M w x / M w₀ x) ≤ 1) :
-    HasTests P S (fun n => n) (sampleRatio M w₀ Xs) := by
+    HasTests P S U (sampleRatio M w₀ Xs) := by
   obtain ⟨p, hl⟩ := linearScores_finite hiid hrfv
   obtain ⟨_, _, hn⟩ := rfv_loss_bounds hrfv
   have hc := (centralCondition_one_iff h₀ hsupp).mpr he
   have h₁ := hc.iid hiid fun _ _ => measurable_of_finite _
   have h₂ := fun w hw => (hn w hw).1
-  apply tests_of_envelope tendsto_natCast_atTop_atTop h₂
+  apply tests_of_envelope_at hu (Eventually.of_forall fun n => Nat.cast_nonneg n) h₂
   intro q hq
   have hh := hl.envelope h₁ h₂ zero_lt_one hq.1 (by simpa only [mul_one] using hq.2)
   simp only [one_mul] at hh
   exact hh
+
+theorem iid_tests (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
+    (h₀ : AbsCont Q (M w₀)) (hsupp : ∀ w ∈ S, AbsCont Q (M w))
+    (hrfv : RelativelyFiniteVariance Q.toPMF.toMeasure (fun v => (M v).prob) w₀ S)
+    (he : ∀ w ∈ S, Q.expect (fun x => M w x / M w₀ x) ≤ 1) :
+    HasTests P S (fun n => n) (sampleRatio M w₀ Xs) :=
+  iid_tests_at tendsto_natCast_atTop_atTop hiid h₀ hsupp hrfv he
 
 theorem iid_regular (hiid : IsIIDSample Q.toPMF.toMeasure Xs P)
     (h₀ : AbsCont Q (M w₀)) (hsupp : ∀ w ∈ S, AbsCont Q (M w))
