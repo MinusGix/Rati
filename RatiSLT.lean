@@ -78,6 +78,10 @@ import RatiSLT.BinaryMirror
 import RatiSLT.BinaryStream
 import RatiSLT.BinaryComparison
 import RatiSLT.BinaryDichotomy
+import RatiSLT.BinaryWaiting
+import RatiSLT.BinaryAlarm
+import RatiSLT.BinaryReflection
+import RatiSLT.BinaryCurvature
 import RatiSLT.BinaryReports
 import RatiSLT.BinaryScreen
 import RatiSLT.PosteriorCrossing
