@@ -17,19 +17,8 @@ strictly positive limit depending on that same history.
 
 noncomputable section
 namespace Rati.SLT.DiscountProbe
-open Rati.Irrationality SingularLearningTheory MeasureTheory Filter ProbeRates
+open SingularLearningTheory MeasureTheory Filter ProbeRates
 open scoped ENNReal Topology
-
-theorem continuous_likelihood {ι : Type*} [Fintype ι] (d : ι → ℝ) (x : ι → Bool) :
-    Continuous (likelihood d x) := by
-  unfold likelihood
-  apply continuous_finsetProd
-  intro i _
-  simp only [choice, boltzPolicy_apply, Fintype.sum_bool]
-  let e (a : Bool) (v : ℝ) := Real.exp (1 * (sign a * (d i * v)))
-  have he (a : Bool) : Continuous (e a) := by unfold e; fun_prop
-  exact (he (x i)).div ((he true).add (he false)) fun v =>
-    (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → Bool} {d : ℕ → ℝ}

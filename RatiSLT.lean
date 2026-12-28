@@ -8,6 +8,8 @@ import RatiSLT.IID
 import RatiSLT.Product
 import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign
+import RatiSLT.ProbeCalculus
+import RatiSLT.ProbeRisk
 import RatiSLT.Stability
 import RatiSLT.WeakDesign
 import RatiSLT.BoundedCLT

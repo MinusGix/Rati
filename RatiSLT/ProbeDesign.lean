@@ -234,13 +234,20 @@ def designCost (μ : Measure W) (S : Set W) (g f : W → ℝ) (d : ι → ℝ)
     (x : ι → Bool) : ℝ :=
   posteriorMean μ S g (fun w => likelihood d x (f w))
 
-theorem measurable_likelihood (hf : Measurable f) (d : ι → ℝ) (x : ι → Bool) :
-    Measurable fun w => likelihood d x (f w) := by
+theorem continuous_likelihood (d : ι → ℝ) (x : ι → Bool) :
+    Continuous (likelihood d x) := by
   unfold likelihood
-  apply Finset.measurable_fun_prod
+  apply continuous_finsetProd
   intro i _
   simp only [choice, boltzPolicy_apply, Fintype.sum_bool]
-  fun_prop
+  let e (a : Bool) (v : ℝ) := Real.exp (1 * (sign a * (d i * v)))
+  have he (a : Bool) : Continuous (e a) := by unfold e; fun_prop
+  exact (he (x i)).div ((he true).add (he false)) fun v =>
+    (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
+
+theorem measurable_likelihood (hf : Measurable f) (d : ι → ℝ) (x : ι → Bool) :
+    Measurable fun w => likelihood d x (f w) :=
+  (continuous_likelihood d x).measurable.comp hf
 
 /-- Uniform pathwise rate. All dependence on the observed actions is
 through a single bound on the score. The constants work for any finite
