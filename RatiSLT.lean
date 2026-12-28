@@ -2,6 +2,7 @@ import RatiSLT.Finite
 import RatiSLT.Batching
 import RatiSLT.Blackwell
 import RatiSLT.Decision
+import RatiSLT.PosteriorRisk
 import RatiSLT.Uniform
 import RatiSLT.LossWeight
 import RatiSLT.MeanLoss
@@ -12,6 +13,12 @@ import RatiSLT.DiscountProbe
 import RatiSLT.ProbeDesign
 import RatiSLT.ProbeCalculus
 import RatiSLT.ProbeRisk
+import RatiSLT.BinaryRegression
+import RatiSLT.DiagonalRisk
+import RatiSLT.Intervention
+import RatiSLT.InterventionRisk
+import RatiSLT.InterventionAverage
+import RatiSLT.InterventionBayes
 import RatiSLT.ProbeExpectation
 import RatiSLT.ScoreTails
 import RatiSLT.ProbeMoments

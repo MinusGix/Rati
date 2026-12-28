@@ -12,6 +12,7 @@ import Rati.Learning.DisclosureOrder
 import Rati.Learning.Tagged
 import Rati.Learning.Information
 import Rati.Learning.IndependentProduct
+import Rati.Learning.ProductMoments
 import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
 import Rati.Learning.ThresholdClassification

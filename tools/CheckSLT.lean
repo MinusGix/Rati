@@ -7,6 +7,7 @@ import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT.Analytic
 import RatiSLT.ProbeRisk
+import RatiSLT.InterventionBayes
 import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
 import RatiSLTExamples.WeakLimits
@@ -26,6 +27,8 @@ run_cmd do
   let results := #[
     ``Rati.Learning.ProbDist.integral_toPMF,
     ``Rati.Learning.ProbDist.pi_toMeasure,
+    ``Rati.Learning.ProbDist.expect_pi_mul,
+    ``Rati.Learning.ProbDist.expect_pi_sum_sq,
     ``Rati.Learning.FeedbackPlan.sum_prod,
     ``Rati.Learning.FeedbackPlan.channel_fixed,
     ``Rati.Learning.FeedbackPlan.expect_cons,
@@ -182,6 +185,30 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.gated_not_growing,
     ``Rati.SLT.DiscountProbe.gated_posterior_limits,
     ``Rati.SLT.DiscountProbe.gated_no_estimator,
+    ``Rati.SLT.PosteriorRisk.decomposition,
+    ``Rati.SLT.PosteriorRisk.optimal,
+    ``Rati.SLT.PosteriorRisk.drawRisk_eq,
+    ``Rati.SLT.BinaryRegression.projection_moment,
+    ``Rati.SLT.BinaryRegression.Orthogonal.energy,
+    ``Rati.SLT.BinaryRegression.kl_bounds,
+    ``Rati.SLT.BinaryRegression.log_ratio,
+    ``Rati.SLT.BinaryRegression.DiagonalBound.orthogonal_gap,
+    ``Rati.SLT.BinaryRegression.DiagonalBound.log_ratio_bounds,
+    ``Rati.SLT.BinaryRegression.DiagonalBound.exists_estimator,
+    ``Rati.SLT.DiscountProbe.Intervention.complete_square,
+    ``Rati.SLT.DiscountProbe.Intervention.rewardScale_min,
+    ``Rati.SLT.DiscountProbe.Intervention.rewardScale_eq,
+    ``Rati.SLT.DiscountProbe.Intervention.distanceSq_coeff,
+    ``Rati.SLT.DiscountProbe.Intervention.minimax_upper,
+    ``Rati.SLT.DiscountProbe.Intervention.minimax_lower,
+    ``Rati.SLT.DiscountProbe.Intervention.average_lower,
+    ``Rati.SLT.DiscountProbe.Intervention.grows_of_ae_consistent,
+    ``Rati.SLT.DiscountProbe.Intervention.consistent_iff,
+    ``Rati.SLT.DiscountProbe.Intervention.bayes_optimal,
+    ``Rati.SLT.DiscountProbe.Intervention.bayes_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.posteriorError_eq,
+    ``Rati.SLT.DiscountProbe.Intervention.posteriorError_bounds,
+    ``Rati.SLT.DiscountProbe.Intervention.posteriorError_tendsto_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

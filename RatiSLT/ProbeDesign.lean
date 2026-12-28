@@ -188,7 +188,7 @@ theorem IsProbeSample.score_bound [IsProbabilityMeasure P] (h : IsProbeSample P 
   · rw [div_le_iff₀ hb, ← mul_assoc, mul_inv_cancel₀ hε.ne', one_mul]
     linarith
 
-private theorem score_product_bounds {z s t M k : ℝ}
+theorem score_product_bounds {z s t M k : ℝ}
     (hk : 0 < k) (ht : 0 < t) (hs : s ^ 2 ≤ M * t) :
     -(k / 2 * t * z ^ 2 + M / (2 * k)) ≤ s * z ∧
     s * z ≤ k / 2 * t * z ^ 2 + M / (2 * k) := by
