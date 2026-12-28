@@ -105,6 +105,24 @@ private theorem pair_ae {P : ℝ → ℝ → Prop}
 
 namespace EvenWeight
 
+theorem evidence_mono (hf : EvenWeight f)
+    (hp : ∀ x, |x| ∈ Ioc (0 : ℝ) 1 → 0 ≤ f x) (hs : |score d 0 a| ≤ |score d 0 b|) :
+    direct (likelihood d a) f / likelihood d a 0 ≤
+      direct (likelihood d b) f / likelihood d b 0 := by
+  rw [fold hf.integrable hf.even, fold hf.integrable hf.even]
+  unfold direct
+  apply div_le_div_of_nonneg_right _ zero_le_two
+  refine integral_mono_ae
+    (hf.integrable.mul_continuousOn (continuous_folded _ _).continuousOn isCompact_Icc)
+    (hf.integrable.mul_continuousOn (continuous_folded _ _).continuousOn isCompact_Icc) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae
+    (Measure.ae_ne volume (0 : ℝ))] with x hx hn
+  have hh : |x| ∈ Ioc (0 : ℝ) 1 := ⟨abs_pos.mpr hn, abs_le.mpr hx⟩
+  apply mul_le_mul_of_nonneg_left _ (hp x hh)
+  refine mul_le_mul_of_nonneg_left (Real.cosh_le_cosh.mpr ?_) (Real.exp_pos _).le
+  rw [abs_mul, abs_mul]
+  exact mul_le_mul_of_nonneg_right hs (abs_nonneg _)
+
 variable (hf : EvenWeight f) (hg : EvenWeight g)
 include hf hg
 

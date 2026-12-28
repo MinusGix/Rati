@@ -263,6 +263,17 @@ import RatiSLT.GuardScale
 import RatiSLT.GuardPrice
 import RatiSLT.GuardGuarantee
 import RatiSLT.GuardEquality
+import RatiSLT.ModerateScore
+import RatiSLT.LogTail
+import RatiSLT.ScoreTail
+import RatiSLT.HighCut
+import RatiSLT.HardCut
+import RatiSLT.ThresholdWindow
+import RatiSLT.ThresholdPrice
+import RatiSLT.ThresholdForce
+import RatiSLT.AdverseOdds
+import RatiSLT.AdverseTail
+import RatiSLT.ThresholdCriterion
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -30,7 +30,9 @@ namespace OrderedReports
 variable (h : OrderedReports P f g Z)
 include h
 
-private theorem separated (hu : Retention U) (hv : Retention V)
+/-- Compare normalized masses on two score-ordered parts of the sample space.
+Either part may have zero mass under either report. -/
+theorem separated (hu : Retention U) (hv : Retention V)
     (hs : ∀ x y, U x ≠ 0 → V y ≠ 0 → Z x ≤ Z y) :
     weightedMean P U g * weightedMean P V f ≤ weightedMean P U f * weightedMean P V g := by
   simp only [weightedMean, div_mul_div_comm]

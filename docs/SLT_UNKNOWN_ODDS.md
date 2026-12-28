@@ -4,6 +4,8 @@ The [least favorable prior](SLT_SADDLE.md) determines a budget $b_*$
 and a sharp constant $g_*$. Can a rule achieve this guarantee without
 knowing how fast the latent prior grows? A small probability of
 switching from a cutoff to gradual retention suffices.
+For which losses can we keep a single cutoff? The
+[threshold criterion](SLT_ONE_CUT.md) gives a sharp answer.
 
 ## A rule with no latent odds as input
 

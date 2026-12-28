@@ -69,17 +69,32 @@ variable (hv : DominantAtom D V)
       Real.log (atomSize D V n)) atTop (𝓝 1))
 include hv hl
 
-theorem reference_gain (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
-    Tendsto (fun n => weightedMean P (referenceCut D Y V b n) (signalReport D Y R S 0 n))
+theorem moving_reference_gain {A : ℕ → ℝ} (ha : Tendsto A atTop (𝓝 b))
+    (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
+    Tendsto (fun n => weightedMean P (referenceCut D Y V (A n) n) (signalReport D Y R S 0 n))
       atTop (𝓝 b) ∧
-    Tendsto (fun n => decisionGap P D Y R S p n (referenceCut D Y V b n) /
+    Tendsto (fun n => decisionGap P D Y R S p n (referenceCut D Y V (A n) n) /
       gainScale D R S p n - gainCurve p (gainWeight D R S p n) b) atTop (𝓝 0) := by
-  obtain ⟨X, hX, he⟩ := score_rescale hv h hl Y (b ^ 2)
+  let W := adjustedAtom D R S
+  let X := fun n => A n ^ 2 / (Real.log (atomSize D W n) / Real.log (atomSize D V n))
+  have hX : Tendsto X atTop (𝓝 (b ^ 2)) := by
+    have hh := (ha.pow 2).div hl one_ne_zero
+    rw [div_one] at hh
+    exact hh
+  have he : ∀ᶠ n in atTop, eventScore D Y V n (A n ^ 2) = eventScore D Y W n (X n) := by
+    filter_upwards [hv.grows.eventually (eventually_gt_atTop 1),
+      h.grows.eventually (eventually_gt_atTop 1)] with n hn hi
+    have h₁ := Real.log_pos hn
+    have h₂ : 0 < Real.log (atomSize D W n) := Real.log_pos hi
+    ext ω
+    simp only [eventScore, scorePosition, Set.mem_ofPred_eq, X]
+    rw [le_div_iff₀ (div_pos h₂ h₁)]
+    field_simp
   let B := fun n => Real.sqrt (X n)
   have ht' : Tendsto B atTop (𝓝 b) := by
     simpa only [Real.sqrt_sq hb.1.le] using hX.sqrt
   have hm := ht'.eventually (Icc_mem_nhds hb.1 hb.2)
-  have hc : ∀ᶠ n in atTop, referenceCut D Y V b n = gainCut D Y R S n (B n) := by
+  have hc : ∀ᶠ n in atTop, referenceCut D Y V (A n) n = gainCut D Y R S n (B n) := by
     filter_upwards [he, hX.eventually (lt_mem_nhds (sq_pos_of_pos hb.1))] with n hi hn
     rw [referenceCut, gainCut, show B n ^ 2 = X n from Real.sq_sqrt hn.le]
     exact congrArg (fun G : Set Ω => G.indicator (fun _ => (1 : ℝ))) hi
@@ -101,14 +116,28 @@ theorem reference_gain (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
   simp only [zero_add, sub_add_sub_cancel] at ht''
   exact ht''.congr' (hc.mono fun _ hi => by rw [← hi]; rfl)
 
+theorem reference_gain (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
+    Tendsto (fun n => weightedMean P (referenceCut D Y V b n) (signalReport D Y R S 0 n))
+      atTop (𝓝 b) ∧
+    Tendsto (fun n => decisionGap P D Y R S p n (referenceCut D Y V b n) /
+      gainScale D R S p n - gainCurve p (gainWeight D R S p n) b) atTop (𝓝 0) :=
+  moving_reference_gain hx hd ht h hs hv hl tendsto_const_nhds hp hb
+
+theorem moving_reference_comparison {A : ℕ → ℝ} (ha : Tendsto A atTop (𝓝 b))
+    (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
+    PriceComparison atTop (priceUnit D V p)
+      (fun n => decisionGap P D Y R S p n (referenceCut D Y V (A n) n))
+      (gainScale D R S p) (gainWeight D R S p) (fun m => gainCurve p m b) := by
+  have hh := (priceUnit_ratio ht h hv hl hp).inv₀ one_ne_zero
+  exact (rule_comparison hx hd ht h hs hp hb (U := fun n => referenceCut D Y V (A n) n)
+    (moving_reference_gain hx hd ht h hs hv hl ha hp hb).2).change_unit
+      (by simpa only [Pi.inv_apply, inv_one, inv_div] using hh)
+
 theorem reference_comparison (hp : 0 < p) (hb : b ∈ Ioo (0 : ℝ) 1) :
     PriceComparison atTop (priceUnit D V p)
       (fun n => decisionGap P D Y R S p n (referenceCut D Y V b n))
-      (gainScale D R S p) (gainWeight D R S p) (fun m => gainCurve p m b) := by
-  have hh := (priceUnit_ratio ht h hv hl hp).inv₀ one_ne_zero
-  exact (rule_comparison hx hd ht h hs hp hb (U := referenceCut D Y V b)
-    (reference_gain hx hd ht h hs hv hl hp hb).2).change_unit
-      (by simpa only [Pi.inv_apply, inv_one, inv_div] using hh)
+      (gainScale D R S p) (gainWeight D R S p) (fun m => gainCurve p m b) :=
+  moving_reference_comparison hx hd ht h hs hv hl tendsto_const_nhds hp hb
 
 theorem reference_tv (hp : 0 < p) :
     PriceComparison atTop (priceUnit D V p) (rewardDistance P D Y R S p)
