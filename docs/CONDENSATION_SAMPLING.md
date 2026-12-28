@@ -39,7 +39,7 @@ The other root is $1-p$. There the same expression has value $-q$. Any event on 
 
 ## From signed scores to a deterministic draw
 
-The proof also works at a **single fixed order**. Inspecting $k=r+1$ output positions leaves $r$ other letters to hide from in each [row draw](CONDENSATION_ROWS.md). For $M=A$ the two conditions on a nonzero entry $x$ are as follows.
+The proof also works at a **single fixed order**. A [polynomial test for the signed equations](CONDENSATION_JETS.md) removes the search over lengths. Inspecting $k=r+1$ output positions leaves $r$ other letters to hide from in each [row draw](CONDENSATION_ROWS.md). For $M=A$ the two conditions on a nonzero entry $x$ are as follows.
 
 1. [`Signed σ r x`](../Rati/Condensation/SignedIsolation.lean) means an integer score on a finite word has conditional mean $x$ even after revealing any $r$ or fewer letters. The score may be negative or larger than one.
 2. [`Positive σ x`](../Rati/Condensation/PositiveMass.lean) means $x\in A$ and $\varphi(x)>0$ for every nonnegative specialization of the source weights.

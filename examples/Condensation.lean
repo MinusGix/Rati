@@ -637,6 +637,23 @@ example {E J X D : Type} [Fintype E] [Fintype J] [Fintype D] {μ : Law E} {σ : 
   rw [fraction_limit_iff u read common, and_iff_left (.inr a)]
 
 open Law.Marginal.Arithmetic in
+/-- For any fixed inspection order from two on, use a separate
+integer polynomial for each entry of the requested tag law. -/
+example {J D : Type} [Fintype J] [Fintype D] {σ : Law J} {κ : Law D}
+    (m : Mixed σ) {r : ℕ} (l : 1 ≤ r) :
+    (∃ n : ℕ, 0 < n ∧ Supplies σ κ n (r+1)) ↔
+      ∀ d, ∃ P : MvPolynomial J ℤ, Jet.Contact σ.p.prob (r+1) (κ.p d) P ∧
+        ∀ y ∈ Jet.locus σ, 0 < Jet.substitute y P :=
+  finite_tag_order_iff m (.inl l)
+
+open Law.Marginal.Arithmetic in
+/-- No mixing hypothesis for signed conditional means. -/
+example {J : Type} [Fintype J] (σ : Law J) :
+    signedRing σ 0 = sourceRing σ ∧ Antitone (signedRing σ) ∧
+      (⨅ r, signedRing σ r) = sourceRing σ ⊓ (sourceField σ).toSubring :=
+  ⟨signedRing_zero σ,signedRing_anti σ,signed_intersection σ⟩
+
+open Law.Marginal.Arithmetic in
 /-- Agreement with the signed equations at every order can coexist
 with the impossibility of even one ordinary event. -/
 example : ∃ (σ : Law Bool) (q : ℝ), q ∈ Set.Ioo (0 : ℝ) 1 ∧
