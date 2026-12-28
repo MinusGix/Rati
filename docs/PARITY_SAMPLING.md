@@ -50,6 +50,20 @@ $$
 
 The theorem concerns a test with uniform error control. A procedure promised in advance that $p=p_\star$ can simply return `noGain`.
 
+## Deciding at every fixed population
+
+Suppose the learner must name a side and we are willing to let the required sample size depend on the population. In this question the threshold is the **exact** $p_\star$, and ties count as `noGain`.
+
+Fix a finite report alphabet that admits a noisy parity population. Allow the hidden world set, law, bit maps and report maps to vary. The learner sees just the two report names per observation. [`mask_uniform`, `mask_rates` and `slow_at_crossing`](../Rati/Condensation/ParityLearnability.lean) prove all of the following.
+
+* At each fixed sample size the best probability of a correct answer guaranteed over all populations is exactly $1/2$. Randomization and the option to abstain cannot raise it.
+* One deterministic decision from empirical report frequencies has error tending to zero at every fixed population. For every $p\ne p_\star$ it is eventually exponentially accurate.
+* At $p=p_\star$, every procedure consistent over this model has error eventually greater than $b^N$ for **every** $0<b<1$. For any chosen $g(N)\to\infty$ with $g(N)/N\to0$, a procedure as in the previous bullet can still achieve error at most $2d^2\exp(-g(N))$ eventually at each population. The starting time can vary with the population.
+
+The two answers meet at the crossing, which accounts for the fixed-sample limit. The [population statistic](../Rati/Condensation/ParityPopulation.lean) is half of one minus the maximum signed covariance. This is continuous in the report table because the maximum runs over finitely many continuous scores. Varying the noise gives a continuous family through each population with unchanged support. The [classification theorem](LEARNING_CLASSIFICATION.md#where-can-the-error-decay-exponentially) then transfers both the upper and lower bounds, including when some report names have zero probability.
+
+The pointwise result is an existence theorem using classical choice. The executable `assess` above has its own explicit finite-sample guarantee and uses a fixed rational bracket. The two procedures have different goals. For a second application where the answers can meet **everywhere**, see [learning a tag's exact order](CONDENSATION_LEARNING.md).
+
 ## Learning the two partitions
 
 Write $\rho=1-2p$ and let $s$ be the sum of the two population bit error probabilities, minimized over one simultaneous flip. If there are ties, all the upper bounds below hold for every maximizing fit at once.

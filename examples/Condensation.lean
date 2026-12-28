@@ -680,6 +680,35 @@ example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧
   obtain ⟨σ,h,d⟩ := cube_dense
   exact ⟨σ,h,(cube_gap h).1,d⟩
 
+open Rati.Learning.Classification in
+/-- A three-way question on a tag, inside any open bias window.
+The uniform success is one third. Pointwise one can beat one third
+eventually, but even eventual half success is impossible. -/
+example : ∃ σ : Law Bool, σ.p true ^ 3 = 1 / 2 ∧
+    ∀ V : Set ℝ, IsOpen V → (V ∩ Set.Ioo (0 : ℝ) 1).Nonempty →
+      let s : Finset (WithTop ℕ) := {0,1,⊤}
+      let K := menuSamples σ V s
+      let f := menuLabel σ V s
+      (∀ (N : ℕ) (b : ℝ), (∃ C : Rule (Fin N → Bool) (WithTop ℕ),
+        UniformSuccess K f C b) ↔ b ≤ 1 / 3) ∧
+      Beats K f 2 ∧ ¬ ∃ D, EventuallyHalf K f D := by
+  obtain ⟨σ,h,m,all⟩ := cube_menu
+  refine ⟨σ,h,?_⟩
+  intro V ho hn
+  let s : Finset (WithTop ℕ) := {0,1,⊤}
+  have hs : (s : Set (WithTop ℕ)) ⊆ Set.range (tagOrder σ) := fun k _ => all k
+  have h3 : s.card = 3 := by decide
+  refine ⟨fun N b => ?_,order_exceptions σ (orderMenu_inside σ V s) id,?_⟩
+  · simpa only [h3,Nat.cast_ofNat] using menu_uniform m ho hn hs (by decide) N b
+  · intro half
+    have hz : (0 : WithTop ℕ) ∈ s := by decide
+    obtain ⟨a,b,hab⟩ := ((menu_half_iff m ho hn hs).mp half).resolve_left (not_not.mpr hz)
+    have sub : s ⊆ ({a,b} : Finset (WithTop ℕ)) := by
+      intro k hk
+      simpa using hab hk
+    have le := (Finset.card_le_card sub).trans (Finset.card_insert_le _ _)
+    simp [h3] at le
+
 open Law.Marginal.Arithmetic in
 /-- Agreement with the signed equations at every order can coexist
 with the impossibility of even one ordinary event. -/
@@ -1551,6 +1580,16 @@ example (e : Experiment n μ x b) (atPeak : n.p = star.p) (N : ℕ) [NeZero N] :
   have h := Fit.at_crossing (N := N) e atPeak 5
   norm_num at h
   exact h
+
+open Rati.Learning.Classification in
+/-- A learner given only report pairs can be consistent everywhere
+even though the best fixed-sample uniform success is one half. -/
+example (P : Fit.Population X) (N : ℕ) (v : ℝ) :
+    Learnable (Fit.reportChannel X) Fit.maskAnswer ∧
+      ((∃ C : Rule (Fin N → X × X) Bool,
+        UniformSuccess (Fit.reportChannel X) Fit.maskAnswer C v) ↔ v ≤ 1 / 2) ∧
+      (SeparatedAt (Fit.reportChannel X) Fit.maskAnswer P ↔ P.n.p ≠ star.p) :=
+  ⟨Fit.mask_learnable P,Fit.mask_uniform P N v,Fit.mask_separated P⟩
 
 end CountTable
 

@@ -118,6 +118,8 @@ Even the most informative asymptotically optimal messages cannot match the gate 
 
 On a fixed mixed source, approximate probability and exact local simulation can behave very differently. Take the shared bit of bias $2^{-1/3}$. Every neighborhood of the fair tag contains biases with [every positive integer as the exact cutoff](CONDENSATION_JETS.md#why-the-exact-cutoff-is-dense). The fair tag itself works for a positive fraction. An experiment identifying the bias to finite precision can leave the entire list of finite cutoffs possible.
 
+The [learning theorem](LEARNING_CLASSIFICATION.md) makes this quantitative. At every fixed sample size, a promise of $m$ attainable orders gives best uniform success exactly $1/m$. [Knowing an ordinary draw is possible](CONDENSATION_LEARNING.md) makes the exact answer pointwise learnable even for infinitely many orders. Without this promise the unrestricted cubic example allows success approaching one half, with no procedure reaching half eventually at every bias. The [private-mask decision](PARITY_SAMPLING.md#deciding-at-every-fixed-population) has only one exceptional noise level for exponential accuracy.
+
 There is a quantitative bridge between comparison and prediction. The [least uniform simulation error](LEARNING_COMPARISON.md) is exactly the worst loss in bounded decision value. At a fixed prior, a [single changed branch](LEARNING_COMPARISON.md#one-changed-branch) can be analyzed with unnormalized weights. This determines [which optimal reply to choose](PARITY_REPLIES.md#committing-before-the-task-is-known) when the task is unknown.
 
 ## From finite decisions to a transfer experiment

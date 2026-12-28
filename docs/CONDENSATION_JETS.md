@@ -6,6 +6,8 @@ Call the set of such means $A_r$. The offset matters. An additional label inspec
 
 A concrete consequence is that the shared bit $p=2^{-1/3}$ can produce a fair tag for a positive fraction of the word. Yet **every interval** around a fair tag contains biases with each finite cutoff $1,2,3,\ldots$. The [dense hierarchy](../Rati/Condensation/DenseHierarchy.lean) holds in every open subinterval of $(0,1)$.
 
+With **unknown** tag bias the question changes. A sample can identify the order pointwise if we are promised that a finite word supplies the tag. Without that promise the cubic source has [optimal pointwise success approaching one half](CONDENSATION_LEARNING.md) and no positive uniform guarantee.
+
 ## The polynomial test
 
 Use one variable per letter. In $\mathbb R[X_i:i\in E]$ let $I_s=(X_i-s_i:i\in E)$. Then
