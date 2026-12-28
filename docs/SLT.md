@@ -77,6 +77,8 @@ retained risk at a given posterior mass and characterizes equality.
 for every positive reward power, even with growing latent prior odds.
 [Hidden reward](SLT_HIDDEN_REWARD.md) identifies the odds at which
 signal loss misses a prescribed fraction of reward loss.
+[One posterior cutoff](SLT_POSTERIOR_CUT.md) minimizes both losses
+at any sample size and gives sharp differences between retained shares.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
 at which a record-dependent choice can reverse the two averages, including
 [one rule for all positive critical scales](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown).
@@ -130,6 +132,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RecordSelection` | [Which records to retain](SLT_RECORD_SELECTION.md) |
 | `lake build RatiSLTExamples.ThreeModels` | [Reward risk after adding the latent model](SLT_THREE_MODELS.md) |
 | `lake build RatiSLTExamples.HiddenReward` | [Signal and reward losses](SLT_HIDDEN_REWARD.md) |
+| `lake build RatiSLTExamples.ThreeReports` | [One cutoff and three distances](SLT_POSTERIOR_CUT.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |

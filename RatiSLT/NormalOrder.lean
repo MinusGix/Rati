@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.LocalObservable
+import RatiSLT.SymmetricTilt
 import Rati.Learning.WeightedOrder
 
 /-! # Order of even reports after a Gaussian shift
@@ -21,23 +22,6 @@ open Rati.Learning Real
 
 variable {s t x y : ℝ} {g : ℝ → ℝ}
 
-private theorem strict_ratio (hs : |s| < |t|) (hx : |x| < |y|) :
-    cosh (t * x) * cosh (s * y) < cosh (t * y) * cosh (s * x) := by
-  have h₁ : cosh (|t| * |x| + |s| * |y|) < cosh (|t| * |y| + |s| * |x|) := by
-    rw [cosh_lt_cosh, abs_of_nonneg (by positivity)]
-    refine lt_of_lt_of_le ?_ (le_abs_self _)
-    linarith only [mul_pos (sub_pos.mpr hs) (sub_pos.mpr hx)]
-  have h₂ : cosh (|t| * |x| - |s| * |y|) ≤ cosh (|t| * |y| - |s| * |x|) := by
-    rw [cosh_le_cosh]
-    refine le_trans (abs_le.mpr ?_) (le_abs_self _)
-    constructor
-    · linarith only [mul_nonneg (sub_nonneg.mpr hs.le) (add_nonneg (abs_nonneg x) (abs_nonneg y))]
-    · linarith only [mul_nonneg (sub_nonneg.mpr hx.le) (add_nonneg (abs_nonneg t) (abs_nonneg s))]
-  rw [cosh_add, cosh_add] at h₁
-  rw [cosh_sub, cosh_sub] at h₂
-  simp only [← abs_mul, Real.cosh_abs] at h₁ h₂
-  linarith only [h₁, h₂]
-
 private def pair (z x : ℝ) := LogScale.kernel z x + LogScale.kernel z (-x)
 
 private theorem pair_eq (z x : ℝ) :
@@ -51,7 +35,7 @@ private theorem pair_lt (hs : |s| < |t|) (hx : |x| < |y|) :
   simp only [pair_eq]
   rw [mul_mul_mul_comm, mul_mul_mul_comm (2 * exp _) (cosh (s * x)),
     mul_comm (cosh (s * x))]
-  exact mul_lt_mul_of_pos_left (strict_ratio hs hx) (by positivity)
+  exact mul_lt_mul_of_pos_left (SymmetricTilt.cosh_ratio_lt hs hx) (by positivity)
 
 private theorem pair_integral {z : ℝ} (he : ∀ x, g (-x) = g x)
     (hi : Integrable (fun x => g x * LogScale.kernel z x)) :

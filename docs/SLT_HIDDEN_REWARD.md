@@ -105,6 +105,8 @@ $$
 At $p=2$ and $x_0=1/4$ this becomes $(8 C_{A_2}-1)/3$.
 These are repeated-sampling quantities. The theorem does not estimate
 a prior from one observed record.
+See [one cutoff for signal and reward](SLT_POSTERIOR_CUT.md) for the
+exact ranking and the largest separation over all retention rules.
 
 ## Why the signal has a different curve
 

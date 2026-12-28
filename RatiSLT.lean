@@ -228,6 +228,13 @@ import RatiSLT.SignalPrice
 import RatiSLT.SignalGap
 import RatiSLT.SignalWeights
 import RatiSLT.SignalRecords
+import RatiSLT.EvenOrder
+import RatiSLT.SignalDensity
+import RatiSLT.RewardDensity
+import RatiSLT.SignalRanking
+import RatiSLT.PosteriorCut
+import RatiSLT.SignalLorenz
+import RatiSLT.SignalTV
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -31,7 +31,8 @@ theorem integral_strict {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous
   exact intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
     (by norm_num) hf.continuousOn hg.continuousOn (fun x hx => hle x (Ioc_subset_Icc_self hx)) hlt
 
-theorem even_integral (s : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (he : ∀ x, f (-x) = f x) :
+theorem even_integral_of_integrable (s : ℝ) {f : ℝ → ℝ} (hf : IntegrableOn f U)
+    (he : ∀ x, f (-x) = f x) :
     (∫ x in U, f x * exp (s * x)) = ∫ x in U, f x * cosh (s * x) := by
   have h : (∫ x in U, f x * exp (-(s * x))) = ∫ x in U, f x * exp (s * x) := by
     have hi := intervalIntegral.integral_comp_neg (f := fun x => f x * exp (s * x))
@@ -43,27 +44,43 @@ theorem even_integral (s : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (he : ∀ 
     exact hi
   simp_rw [Real.cosh_eq, ← mul_div_assoc, mul_add]
   rw [integral_div, integral_add
-    (Continuous.integrableOn_Icc (by fun_prop))
-    (Continuous.integrableOn_Icc (by fun_prop)), h]
+    (hf.mul_continuousOn (by fun_prop) isCompact_Icc)
+    (hf.mul_continuousOn (by fun_prop) isCompact_Icc), h]
   ring
 
+theorem even_integral (s : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (he : ∀ x, f (-x) = f x) :
+    (∫ x in U, f x * exp (s * x)) = ∫ x in U, f x * cosh (s * x) :=
+  even_integral_of_integrable s hf.integrableOn_Icc he
+
 /-- A larger tilt puts relatively more mass away from the origin. -/
-theorem cosh_ratio {s t x y : ℝ} (hs : |s| ≤ |t|) (hx : |x| ≤ |y|) :
-    cosh (t * x) * cosh (s * y) ≤ cosh (t * y) * cosh (s * x) := by
-  have h₁ : cosh (|t| * |x| + |s| * |y|) ≤ cosh (|t| * |y| + |s| * |x|) := by
-    rw [cosh_le_cosh, abs_of_nonneg (by positivity)]
-    refine le_trans ?_ (le_abs_self _)
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hs) (sub_nonneg.mpr hx)]
+theorem cosh_ratio_lt {s t x y : ℝ} (hs : |s| < |t|) (hx : |x| < |y|) :
+    cosh (t * x) * cosh (s * y) < cosh (t * y) * cosh (s * x) := by
+  have h₁ : cosh (|t| * |x| + |s| * |y|) < cosh (|t| * |y| + |s| * |x|) := by
+    rw [cosh_lt_cosh, abs_of_nonneg (by positivity)]
+    refine lt_of_lt_of_le ?_ (le_abs_self _)
+    linarith only [mul_pos (sub_pos.mpr hs) (sub_pos.mpr hx)]
   have h₂ : cosh (|t| * |x| - |s| * |y|) ≤ cosh (|t| * |y| - |s| * |x|) := by
     rw [cosh_le_cosh]
     refine le_trans (abs_le.mpr ?_) (le_abs_self _)
     constructor
-    · nlinarith only [mul_nonneg (sub_nonneg.mpr hs) (add_nonneg (abs_nonneg x) (abs_nonneg y))]
-    · nlinarith only [mul_nonneg (sub_nonneg.mpr hx) (add_nonneg (abs_nonneg t) (abs_nonneg s))]
+    · linarith only [mul_nonneg (sub_nonneg.mpr hs.le) (add_nonneg (abs_nonneg x) (abs_nonneg y))]
+    · linarith only [mul_nonneg (sub_nonneg.mpr hx.le) (add_nonneg (abs_nonneg t) (abs_nonneg s))]
   rw [cosh_add, cosh_add] at h₁
   rw [cosh_sub, cosh_sub] at h₂
   simp only [← abs_mul, Real.cosh_abs] at h₁ h₂
   linarith only [h₁, h₂]
+
+theorem cosh_ratio {s t x y : ℝ} (hs : |s| ≤ |t|) (hx : |x| ≤ |y|) :
+    cosh (t * x) * cosh (s * y) ≤ cosh (t * y) * cosh (s * x) := by
+  rcases hs.eq_or_lt with hs | hs
+  · have he (z : ℝ) : cosh (s * z) = cosh (t * z) := by
+      rw [← cosh_abs (s * z), ← cosh_abs (t * z), abs_mul, abs_mul, hs]
+    rw [he, he, mul_comm]
+  rcases hx.eq_or_lt with hx | hx
+  · have he (z : ℝ) : cosh (z * x) = cosh (z * y) := by
+      rw [← cosh_abs (z * x), ← cosh_abs (z * y), abs_mul, abs_mul, hx]
+    rw [he, he]
+  exact (cosh_ratio_lt hs hx).le
 
 def mass (s : ℝ) := ∫ x in U, exp (s * x)
 
