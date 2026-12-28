@@ -32,7 +32,9 @@ The [moving cutoff](../RatiSLT/MovingWindow.lean) requires
 $U_t\to\infty$ and $h_t\to0$. These conditions allow $R_t$ to shrink,
 stay fixed or grow. They exclude the case where the ratio $U_t$
 stays bounded and the case of atom mass growing at a positive
-exponential rate in $t$.
+exponential rate in $t$. For the binary discount experiment a
+[uniform Gaussian approximation](SLT_MOVING_ODDS.md) also covers
+bounded and oscillating $U_t$.
 
 For likelihood ratios $F_t(w)$ relative to the distinguished model,
 the posterior alternative density with respect to $\mu$ is

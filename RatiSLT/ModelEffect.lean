@@ -21,7 +21,8 @@ variable {y x s ρ U z : ℝ}
 
 /-- Y, X are the costs without and with the latent model. S is the
 posterior mass of the direct model before adding the latent model.
-U bounds the latent-to-direct Bayes factor. -/
+U bounds the latent Bayes factor against the baseline mixture,
+which is S times the latent-to-direct Bayes factor. -/
 structure Bounds (y x s ρ U : ℝ) : Prop where
   base : 0 < y
   full : 0 < x

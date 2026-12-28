@@ -70,7 +70,7 @@ theorem withNull_pos (hρ : 0 ≤ ρ) : 0 < withNull r ρ F := by
 
 /-- These linear bounds can be integrated without assuming that
 posterior model probabilities and conditional costs are independent. -/
-theorem withNull_bounds (hρ : 0 ≤ ρ) (hu : factor F ≤ U) :
+theorem withNull_bounds_slab (hρ : 0 ≤ ρ) (hu : slab r F * factor F ≤ U) :
     let A := withNull r ρ F
     let Y := withNull r 0 F
     Y + ρ / 2 * (slab r F - Y) ≤ (1 + ρ * U) * A ∧ A ≤ Y + ρ / 2 * slab r F := by
@@ -82,12 +82,19 @@ theorem withNull_bounds (hρ : 0 ≤ ρ) (hu : factor F ≤ U) :
   constructor
   · rw [← h]
     exact mul_le_mul_of_nonneg_right (add_le_add le_rfl (mul_le_mul_of_nonneg_left
-      ((mul_le_of_le_one_left hk.le hs.2).trans hu) hρ)) ha.le
+      hu hρ)) ha.le
   · have hp : 1 ≤ 1 + ρ * (slab r F * factor F) :=
       le_add_of_nonneg_right (mul_nonneg hρ (mul_nonneg hs.1.le hk.le))
     refine (le_mul_of_one_le_left ha.le hp).trans ?_
     rw [h]
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (sub_le_self _
       (withNull_pos hF hf hr le_rfl).le) (by positivity))
+
+theorem withNull_bounds (hρ : 0 ≤ ρ) (hu : factor F ≤ U) :
+    let A := withNull r ρ F
+    let Y := withNull r 0 F
+    Y + ρ / 2 * (slab r F - Y) ≤ (1 + ρ * U) * A ∧ A ≤ Y + ρ / 2 * slab r F := by
+  exact withNull_bounds_slab hF hf hr hρ
+    ((mul_le_of_le_one_left (factor_pos hF hf).le (slab_mem hF hf hr).2).trans hu)
 
 end Rati.SLT.ProductModel

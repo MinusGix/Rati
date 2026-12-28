@@ -41,10 +41,11 @@ theorem allowance_zero : Tendsto (fun t => (1 + 2 * allowance t) / t) atTop (�
   simp only [id_eq, allowance]
   ring
 
-theorem expected_bounds (hx : IsProbeSample P (D n) 0 (Y n))
-    (hd : ∀ i, |D n i| ≤ 1) (ht : 1 ≤ strength (D n)) (hr : 0 ≤ r) (hs : 0 ≤ ρ) :
+theorem expected_bounds_of_slab (hx : IsProbeSample P (D n) 0 (Y n))
+    (hr : 0 ≤ r) (hs : 0 ≤ ρ) {C : ℝ}
+    (hu : ∀ a, slab r (likelihood (D n) a) * factor (likelihood (D n) a) ≤ C) :
     ModelEffect.Bounds (expectedRisk P D Y n r 0) (expectedRisk P D Y n r ρ)
-      (expectedSlab P D Y n r) ρ (allowance (time (D n))) := by
+      (expectedSlab P D Y n r) ρ C := by
   let F := fun ω => likelihood (D n) (fun i => Y n i ω)
   have hi (g : (ℝ → ℝ) → ℝ) : Integrable (fun ω => g (F ω)) P :=
     hx.joint_law.integrable_comp_of_integrable (g := fun a => g (likelihood (D n) a))
@@ -53,10 +54,20 @@ theorem expected_bounds (hx : IsProbeSample P (D n) 0 (Y n))
     (hi (slab r))
   have hc : Continuous (F ω) := continuous_likelihood _ _
   have hp (x) : 0 < F ω x := likelihood_pos _ _ _
-  have hu : factor (F ω) ≤ allowance (time (D n)) := factor_upper hd ht _
-  obtain ⟨hl, hh⟩ := withNull_bounds hc hp hr hs hu
+  have hslab := (slab_mem hc hp hr).1
+  obtain ⟨hl, hh⟩ := withNull_bounds_slab hc hp hr hs (hu (fun i => Y n i ω))
   exact ⟨withNull_pos hc hp hr le_rfl, withNull_pos hc hp hr hs,
-    (slab_mem hc hp hr).1, hs, (factor_pos hc hp).le.trans hu, hl, hh⟩
+    hslab, hs, (mul_nonneg hslab.le (factor_pos hc hp).le).trans (hu _), hl, hh⟩
+
+theorem expected_bounds (hx : IsProbeSample P (D n) 0 (Y n))
+    (hd : ∀ i, |D n i| ≤ 1) (ht : 1 ≤ strength (D n)) (hr : 0 ≤ r) (hs : 0 ≤ ρ) :
+    ModelEffect.Bounds (expectedRisk P D Y n r 0) (expectedRisk P D Y n r ρ)
+      (expectedSlab P D Y n r) ρ (allowance (time (D n))) := by
+  refine expected_bounds_of_slab hx hr hs fun a => ?_
+  have hc := continuous_likelihood (D n) a
+  have hp := likelihood_pos (D n) a
+  exact (mul_le_of_le_one_left (factor_pos hc hp).le (slab_mem hc hp hr).2).trans
+    (factor_upper hd ht a)
 
 theorem arithmetic_limit_iff (hx : ∀ n, IsProbeSample P (D n) 0 (Y n))
     (hd : ∀ n i, |D n i| ≤ 1) (ht : Tendsto (fun n => strength (D n)) atTop atTop)

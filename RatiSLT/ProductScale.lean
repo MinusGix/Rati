@@ -121,24 +121,33 @@ theorem evidence_lower (hF : Continuous F) (hf : ∀ x, 0 ≤ F x)
   simp only [direct, Pi.one_apply, one_mul]
   linarith only [h, hm, hn]
 
-theorem evidence_upper (hF : Continuous F) (hf : ∀ x, 0 ≤ F x)
-    (hd : 0 < δ) (hd' : δ ≤ 1) {C : ℝ} (hC : 0 ≤ C)
-    (hnear : ∀ t ∈ Icc 0 δ, slice F t ≤ C * slice F δ) :
-    latent F 1 ≤ (-Real.log δ + C) * direct F 1 := by
+/-- Isolate the contribution from the short interval of amplitudes. -/
+theorem evidence_split_upper (hF : Continuous F) (hf : ∀ x, 0 ≤ F x)
+    (hd : 0 < δ) (hd' : δ ≤ 1) :
+    latent F 1 ≤ -Real.log δ * direct F 1 + (∫ t in (0 : ℝ)..δ, slice F t) / 2 := by
   have hc := continuous_slice hF
   have hi := inv_integrable hd hd'
   have h := intervalIntegral.integral_mono_on hd' (hc.intervalIntegrable _ _) (hi.const_mul _)
     (fun t ht => slice_upper hF hf (hd.trans_le ht.1) ht.2)
   rw [intervalIntegral.integral_const_mul, integral_inv (by simp [uIcc_of_le hd', hd.not_ge]),
     one_div, Real.log_inv] at h
+  rw [latent_eq hF, ← intervalIntegral.integral_add_adjacent_intervals
+    (hc.intervalIntegrable 0 δ) (hc.intervalIntegrable δ 1)]
+  simp only [direct, Pi.one_apply, one_mul]
+  linarith only [h]
+
+theorem evidence_upper (hF : Continuous F) (hf : ∀ x, 0 ≤ F x)
+    (hd : 0 < δ) (hd' : δ ≤ 1) {C : ℝ} (hC : 0 ≤ C)
+    (hnear : ∀ t ∈ Icc 0 δ, slice F t ≤ C * slice F δ) :
+    latent F 1 ≤ (-Real.log δ + C) * direct F 1 := by
+  have hc := continuous_slice hF
+  have h := evidence_split_upper hF hf hd hd'
   have hn := intervalIntegral.integral_mono_on (μ := volume) hd.le (hc.intervalIntegrable _ _)
     (intervalIntegrable_const) hnear
   rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hn
   have hu := slice_upper hF hf hd hd'
   rw [← div_eq_mul_inv, le_div_iff₀ hd] at hu
-  rw [latent_eq hF, ← intervalIntegral.integral_add_adjacent_intervals
-    (hc.intervalIntegrable 0 δ) (hc.intervalIntegrable δ 1)]
-  simp only [direct, Pi.one_apply, one_mul]
+  simp only [direct, Pi.one_apply, one_mul] at h ⊢
   linarith only [h, hn, mul_le_mul_of_nonneg_left hu hC]
 
 end Rati.SLT.ProductModel

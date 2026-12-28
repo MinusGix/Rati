@@ -44,6 +44,9 @@ j_t=\frac{q}{2G(a)+q}+o(1).
 $$
 
 In the first approximation the restriction $q\le B$ can also be dropped.
+For the second, [relative accuracy](SLT_MOVING_ODDS.md) holds for
+every $q\ge0$ if $\log(1+r)=o(t)$. This determines when $i_t$ and
+$j_t$ can approach opposite endpoints.
 
 ## Inverting the averages
 

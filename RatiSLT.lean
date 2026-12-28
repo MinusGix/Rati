@@ -186,6 +186,15 @@ import RatiSLT.LatentPrice
 import RatiSLT.LogDerivative
 import RatiSLT.NormalBounds
 import RatiSLT.LatentBounds
+import RatiSLT.DirectVolume
+import RatiSLT.NullFactor
+import RatiSLT.MovingDirect
+import RatiSLT.MovingFactor
+import RatiSLT.MovingEffect
+import RatiSLT.NormalLarge
+import RatiSLT.OddsRange
+import RatiSLT.OddsMeans
+import RatiSLT.ExtremeEffects
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

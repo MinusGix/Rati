@@ -101,6 +101,21 @@ variable {ι : Type*} {L : Filter ι} [L.NeBot] {C : ℝ}
   {Ω' : ι → Type*} [∀ i, MeasurableSpace (Ω' i)] {Q : (i : ι) → Measure (Ω' i)}
   [∀ i, IsProbabilityMeasure (Q i)] {E U : (i : ι) → Ω' i → ℝ}
 
+omit [L.NeBot] in
+/-- The posterior mass itself requires no moment hypothesis on the evidence. -/
+theorem share_limit (h : TendstoInDistribution E L H Q P) (hp : ∀ ω, 0 < H ω)
+    (he : ∀ i ω, 0 < E i ω) (ha : 0 ≤ a) :
+    Tendsto (fun i => ∫ ω, share a (E i ω) ∂Q i) L (𝓝 (∫ ω, share a (H ω) ∂P)) := by
+  obtain ⟨f, hf, hu, hf'⟩ := extend_share ha
+  have hd (x y) : dist (f x) (f y) ≤ 2 := by
+    rw [Real.dist_eq]
+    exact (abs_sub _ _).trans (by linarith only [hu x, hu y])
+  let φ := BoundedContinuousFunction.mkOfBound ⟨f, hf⟩ 2 hd
+  have ht := (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
+    h.forall_aemeasurable h.aemeasurable_limit).mp h φ
+  change Tendsto (fun i => ∫ ω, f (E i ω) ∂Q i) L (𝓝 (∫ ω, f (H ω) ∂P)) at ht
+  simpa only [fun ω => hf' _ (hp ω), fun i ω => hf' _ (he i ω)] using ht
+
 /-- Only the loss U needs a uniform moment bound. The evidence E can
 have a nonintegrable limiting law. -/
 theorem mean_limit (h : TendstoInDistribution (fun i ω => (E i ω, U i ω)) L

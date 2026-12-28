@@ -67,6 +67,8 @@ in the mean and [certifies the majority](SLT_LATENT_PRICE.md#certified-majoritie
 of records below the mean and the leading price.
 [Recovering both prior weights](SLT_PRIOR_RECOVERY.md) uses those two
 averages to measure the influence of a vanishing prior atom.
+[Opposite limits](SLT_MOVING_ODDS.md) characterizes when the two
+averages tend to one and zero, with a uniform formula for moving odds.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
 at which a record-dependent choice can reverse the two averages, including
 [one rule for all positive critical scales](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown).
@@ -115,6 +117,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.EffectCalibration` | [Two ways of averaging a change in risk](SLT_AVERAGES.md) |
 | `lake build RatiSLTExamples.LatentCorrection` | [The first random term and price calibration](SLT_LATENT_PRICE.md) |
 | `lake build RatiSLTExamples.PriorRecovery` | [Two prior weights from two averages](SLT_PRIOR_RECOVERY.md) |
+| `lake build RatiSLTExamples.MovingOdds` | [Opposite limits and the log-log transition](SLT_MOVING_ODDS.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
