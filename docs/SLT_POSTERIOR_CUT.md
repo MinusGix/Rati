@@ -28,7 +28,8 @@ of retention for records tied at the boundary to hit $b$ exactly.
 $C_{B_p}$ and $C_{A_p}$ for **every** $p>0$. Any rule attaining one
 of these minima agrees with it almost surely off the tie. These
 claims hold for arbitrary finite nonnegative prior odds $r:1:\rho$,
-even when all scores coincide.
+even when all scores coincide. Holding a share of another reward
+moment fixed instead can produce [a crossing](SLT_POWER_CROSSING.md).
 
 Here is why the two losses give the same answer. Integrating out
 the multiplier gives three densities against the uniform signal

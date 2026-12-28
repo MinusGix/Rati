@@ -235,6 +235,16 @@ import RatiSLT.SignalRanking
 import RatiSLT.PosteriorCut
 import RatiSLT.SignalLorenz
 import RatiSLT.SignalTV
+import RatiSLT.FactorFloor
+import RatiSLT.BranchBudget
+import RatiSLT.BranchMoment
+import RatiSLT.BranchEnvelope
+import RatiSLT.BranchMean
+import RatiSLT.BranchOrder
+import RatiSLT.BranchShift
+import RatiSLT.BranchContrast
+import RatiSLT.RewardPowerOrder
+import RatiSLT.RewardPowerFlip
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
