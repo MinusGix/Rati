@@ -153,6 +153,15 @@ import RatiSLT.NullCalibration
 import RatiSLT.SmallEffect
 import RatiSLT.NullEffect
 import RatiSLT.PriorRecovery
+import RatiSLT.AdaptiveCurve
+import RatiSLT.AdaptiveScale
+import RatiSLT.AdaptiveLimit
+import RatiSLT.AdaptiveWeights
+import RatiSLT.AdaptiveRisk
+import RatiSLT.AdaptiveOptimum
+import RatiSLT.ScoreRule
+import RatiSLT.ScoreOptimum
+import RatiSLT.AdaptiveReversal
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

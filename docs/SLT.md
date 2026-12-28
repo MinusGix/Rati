@@ -62,6 +62,8 @@ weight scale and determines which safety price maximizes disagreement.
 scale of prior odds from the relative change in average costs.
 [Recovering both prior weights](SLT_PRIOR_RECOVERY.md) uses those two
 averages to measure the influence of a vanishing prior atom.
+[Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
+at which a record-dependent choice can reverse the two averages.
 [At a nonzero signal](SLT_NONZERO.md), a learner can recover both
 the signal and the speed while model selection and averaging still
 lead to opposite decisions.
@@ -105,6 +107,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RecordProfile` | [Optimal price and reversal probability](SLT_DISAGREEMENT.md) |
 | `lake build RatiSLTExamples.EffectCalibration` | [Two ways of averaging a change in risk](SLT_AVERAGES.md) |
 | `lake build RatiSLTExamples.PriorRecovery` | [Two prior weights from two averages](SLT_PRIOR_RECOVERY.md) |
+| `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
 | `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |

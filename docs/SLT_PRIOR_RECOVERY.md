@@ -75,6 +75,9 @@ For example, with $t\rho=2$, an asymptotic ratio-of-means effect above
 one third would contradict the deterministic weight model, even though
 the mean record effect is necessarily above one third.
 
+[Choosing the weight from the data](SLT_ADAPTIVE_ODDS.md) changes the
+bound. A single score threshold can even reverse the ordering.
+
 ## Why the null odds enter
 
 In the null versus direct comparison let $S$ be the posterior
