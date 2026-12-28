@@ -274,6 +274,12 @@ import RatiSLT.ThresholdForce
 import RatiSLT.AdverseOdds
 import RatiSLT.AdverseTail
 import RatiSLT.ThresholdCriterion
+import RatiSLT.RecordAtom
+import RatiSLT.RecordRounding
+import RatiSLT.RecordBlock
+import RatiSLT.RoundingSize
+import RatiSLT.RoundingScale
+import RatiSLT.BinaryGuard
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

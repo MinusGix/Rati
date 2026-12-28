@@ -88,6 +88,8 @@ to growing latent odds and moving null weights.
 [The single-threshold criterion](SLT_ONE_CUT.md) gives the exact
 range where a deterministic cutoff suffices, including absolute
 and squared loss for equal null and direct weights.
+[Rounding on full records](SLT_ROUNDING.md) recovers the same guarantee
+without randomization even when no single threshold can work.
 [Power crossings](SLT_POWER_CROSSING.md) classify when the same score
 orders two reward losses and give an example where their shares cross.
 [Adaptive model weights](SLT_ADAPTIVE_ODDS.md) give the exact budget
@@ -149,6 +151,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.LeastFavorable` | [A cutoff for unknown odds](SLT_SADDLE.md) |
 | `lake build RatiSLTExamples.UnknownOdds` | [A sharp guarantee for growing odds](SLT_UNKNOWN_ODDS.md) |
 | `lake build RatiSLTExamples.OneCut` | [When one score threshold suffices](SLT_ONE_CUT.md) |
+| `lake build RatiSLTExamples.Deterministic` | [A deterministic rule beyond one cutoff](SLT_ROUNDING.md) |
 | `lake build RatiSLTExamples.AdaptiveAverages` | [Selection and the optimal score cutoff](SLT_ADAPTIVE_ODDS.md) |
 | `lake build RatiSLTExamples.UniversalReversal` | [Least common budget and harmonic mean](SLT_ADAPTIVE_ODDS.md#one-rule-when-the-latent-odds-are-unknown) |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |

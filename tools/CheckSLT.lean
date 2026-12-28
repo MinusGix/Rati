@@ -27,6 +27,7 @@ import RatiSLTExamples.Entropy
 import RatiSLTExamples.LeastFavorable
 import RatiSLTExamples.UnknownOdds
 import RatiSLTExamples.OneCut
+import RatiSLTExamples.Deterministic
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1822,6 +1823,35 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Atom.one_cut_large,
     ``Rati.SLT.DiscountProbe.Atom.one_cut_small,
     ``Rati.SLT.DiscountProbe.Atom.one_cut_sharp,
+    ``Rati.Learning.round_ordered,
+    ``Rati.Learning.roundRule_error,
+    ``Rati.Learning.roundBlocks_error,
+    ``Rati.Learning.ratio_atom_bound,
+    ``Rati.SLT.DiscountProbe.Local.likelihood_cap,
+    ``Rati.SLT.DiscountProbe.Local.BlockBound.direct_bound,
+    ``Rati.SLT.DiscountProbe.Local.BlockBound.mixed_atom,
+    ``Rati.SLT.DiscountProbe.Local.signal_atom,
+    ``Rati.SLT.DiscountProbe.Local.reward_atom,
+    ``Rati.SLT.DiscountProbe.Local.recordRound_error,
+    ``Rati.SLT.DiscountProbe.Local.round_reward,
+    ``Rati.SLT.DiscountProbe.Local.round_signal,
+    ``Rati.SLT.DiscountProbe.Local.block_bound,
+    ``Rati.SLT.DiscountProbe.Local.blockRound_binary,
+    ``Rati.SLT.DiscountProbe.Local.blockRound_error,
+    ``Rati.SLT.DiscountProbe.Local.block_signal,
+    ``Rati.SLT.DiscountProbe.Local.block_reward,
+    ``Rati.SLT.DiscountProbe.Local.completions_bound,
+    ``Rati.SLT.DiscountProbe.Local.roundingSize_error,
+    ``Rati.SLT.DiscountProbe.Local.round_gap,
+    ``Rati.SLT.DiscountProbe.Local.rounding_scale,
+    ``Rati.SLT.DiscountProbe.Local.round_gap_limit,
+    ``Rati.SLT.DiscountProbe.Local.binaryGuard_valid,
+    ``Rati.SLT.DiscountProbe.Local.binaryGuard_error,
+    ``Rati.SLT.DiscountProbe.Local.binaryGuard_limit,
+    ``Rati.SLT.DiscountProbe.Local.binary_guarantee,
+    ``Rati.SLT.DiscountProbe.Local.binary_sharp_iff,
+    ``Rati.SLT.DiscountProbe.Atom.deterministic_guarantee,
+    ``Rati.SLT.DiscountProbe.Atom.beyond_one_cut,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

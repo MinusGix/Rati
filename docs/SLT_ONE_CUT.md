@@ -5,6 +5,8 @@ weights, keep the original [saddle cutoff](SLT_SADDLE.md). It works
 for every admissible latent prior. For loss $|x|^{1/4}$ no single
 threshold can give that guarantee, even with arbitrary tie breaking.
 The [randomized rule](SLT_UNKNOWN_ODDS.md) works in all three cases.
+A [deterministic rule on the full record](SLT_ROUNDING.md) also
+works in all three cases.
 
 ## The criterion
 
