@@ -49,6 +49,8 @@ are eventually bounded above and below by positive multiples of $1/j$.
 The agreement bound is [uniform](../RatiSLT/TangentAlignment.lean)
 over $a\ge\delta>0$ and $b=c$ in any fixed bounded interval. The
 uniform statement keeps one choice of the pair throughout a prefix.
+The [full joint limit set](SLT_CURVES.md) describes which shares of
+deployment can occur together at all displacements.
 
 ## The power threshold
 

@@ -52,6 +52,8 @@ at every positive cutoff and tolerate errors below the square-root scale.
 it returns to a decision threshold, down to individual raw score units.
 [Matching the slopes](SLT_TANGENT.md) determines exactly when two
 price shifts of this size preserve agreement by count.
+[Joint deployment curves](SLT_CURVES.md) classify all shares the
+two learners can attain on one subsequence across every shift.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

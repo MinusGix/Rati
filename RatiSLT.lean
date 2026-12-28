@@ -346,6 +346,11 @@ import RatiSLT.TangentPrice
 import RatiSLT.TangentAlignment
 import RatiSLT.TangentBoundary
 import RatiSLT.TangentShifts
+import RatiSLT.PacedTrial
+import RatiSLT.PacedRestart
+import RatiSLT.CountSupport
+import RatiSLT.DeploymentCurves
+import RatiSLT.PriceThresholds
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

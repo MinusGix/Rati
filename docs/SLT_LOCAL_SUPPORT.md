@@ -37,6 +37,8 @@ On a [harmonic clock](SLT_RECIPROCAL.md), the duration can cover all
 counts from $i$ to $Ki$ for an arbitrary fixed multiplier $K$.
 This proves the [converse to the price matching rule](SLT_TANGENT.md)
 when two thresholds differ by even a fraction of a raw score unit.
+[Changing to the log-count clock](SLT_CURVES.md) then lets us prescribe
+when the decisions switch as fractions of the prefix length.
 
 ## Restarting after an observation
 
