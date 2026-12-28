@@ -11,6 +11,8 @@ The distinction already matters at $p=1/5$. An encoder can use any finite alphab
 
 Here $p_\star\simeq0.158955682874116157$ is the [gate to flags transition](PARITY_THRESHOLD.md). The statement about equality is conditional. **The proof does not decide whether $p_\star$ is rational.** It also does not decide which of the two event probabilities has to be irrational.
 
+**How fast can we approach it?** With $k$ independent fair bits per reader, the [integer search](PARITY_SEARCH.md) achieves additive error at most $2^{-k}$ nats, uniformly over rational noise. For real noise the minimum on these masks lies within $0.6\cdot 2^{-k}$ nats. A [single lower-entropy law](PARITY_SEARCH.md#choose-one-mask-before-learning-the-noise) works for all noises at the same resolution.
+
 ## What a finite table can and cannot exhibit
 
 The [recognition test](PARITY_RECOVERY.md) takes unnormalized rational weights and two report maps. If the experiment is a noisy parity refinement, its noise is rational. For $p\ge p_\star$ a pair of optimal flags needs conditional probabilities $q,r$ on the same chosen bit value. Every such conditional probability in a rational table is rational. The arithmetic obstruction below therefore rules out flags, including inside every finite hidden extension by the [descent of local events](../Rati/Condensation/ParityRefinedValue.lean).

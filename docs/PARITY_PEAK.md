@@ -185,6 +185,8 @@ $$
 
 Through $p=1/5$, subtract $h(p)-h(p_\star)$ from both crossing marks, then transport at fixed announcement probabilities. The [marginal gain bound](../Rati/Condensation/ParityJointVariation.lean) controls the cost of reducing the marks. This gives the displayed drop and enough spread near the crossing. From $1/5$ onward, silence gives $R\ge 3h(p)/2-\log 2$. Concavity places this last bound above the line of sharp slope through the crossing, with equality in the limit at independence.
 
+The two **budget** marks also have a unique peak at the transition. [They rise strictly](../Rati/Condensation/ParitySearchRise.lean) on the gate side, where they describe a hypothetical priority rule at the gate singleton budgets. This gives a [single bound on the grid of events needed at all noises](PARITY_SEARCH.md#choose-one-mask-before-learning-the-noise).
+
 ## Can one fixed mask ever be optimal?
 
 Fix one finite mask law $\mu$. Let the other reader choose any finite law, even a different one for each noise level. Either reader can have priority. In the question below, **optimal** means attaining the minimum over *all* mask laws. Restrict attention to $p>p_\star$, since the gate works on every pair of masks through the crossing.

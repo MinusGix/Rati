@@ -1424,6 +1424,30 @@ example (n : Noise) (below : n.p ≤ 0.15895568287411) :
 
 open Masks.Priority
 
+/-- At one-fifth noise, the kernel computes the cutoffs 5 and 6,
+with a price quote of 90 ticks of size 1/512 nat. -/
+example : Search.plan (1/5) 64 = ⟨false,5,6,90⟩ := Search.six
+
+-- The same search also selects the gate or two empty mark sets.
+#guard Search.plan (1/10) 1 == ⟨true,0,0,1⟩
+#guard Search.plan (1/5) 8 == ⟨false,0,0,12⟩
+#guard Search.plan (1/5) 4096 == ⟨false,367,403,5707⟩
+
+/-- These bounds include the price of running the actual returned record. -/
+example {n : Noise} {p : ℚ} (hp : n.p = p) (k : ℕ) :
+    let o := Search.plan p (2^k)
+    worst (Search.dice n (2^k)) Masks.obs (raw Masks.obs o.message) - Masks.optimum n ∈
+      Set.Icc 0 (1 / (2 : ℝ)^k) :=
+  Search.fair_bits hp k
+
+/-- Choose this common law before learning the noise. The reader may
+change which local event to mark after the noise becomes known. -/
+example (N : ℕ) (h : 0 < N) :
+    ∃ (A : Type) (_ : Fintype A) (α : Law A), Search.Serves α N ∧
+      α.H id < 0.897126 * Real.log 2 := by
+  obtain ⟨A,_,α,g,_,e⟩ := Search.under_one_bit h
+  exact ⟨A,inferInstance,α,g,e⟩
+
 /-- The same information comparison locates the crossing on the full
 noise interval, without specifying a decimal search box. -/
 example : ∃! n : Noise, balancedInfo n (Real.binEntropy n.p / 2) =

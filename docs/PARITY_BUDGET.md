@@ -4,6 +4,8 @@ At any fixed flip probability $0<p<1/2$, one number suffices to compute the [unr
 
 **One query and a final choice of marks capture at least three quarters of the best possible saving.** Each extra query cuts the uncertainty in the minimum at least eightfold. Every upper endpoint is achievable with binary masks. The noise stays fixed throughout. For finding the threshold itself, see the [simultaneous update for the peak](PARITY_PEAK.md#one-evaluation-per-decimal-place).
 
+The [finite mask search](PARITY_SEARCH.md) implements a complementary approach. Give it the noise and a mask size $N$. It works entirely in rational arithmetic and returns a code with a guaranteed loss of at most $1/N$ nats.
+
 ## One number returned
 
 Use binary entropy $h$ in nats and put

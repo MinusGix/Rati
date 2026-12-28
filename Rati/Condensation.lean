@@ -132,6 +132,9 @@ import Rati.Condensation.ParityErrorTail
 import Rati.Condensation.ParityEnvelope
 import Rati.Condensation.ParityCrossingLaw
 import Rati.Condensation.ParityTrialExamples
+import Rati.Condensation.ParitySearchExample
+import Rati.Condensation.ParitySearchResidual
+import Rati.Condensation.ParitySearchWindow
 import Rati.Condensation.ParityReturnCertificate
 import Rati.Condensation.ParityPeakCertificate
 import Rati.Condensation.ParitySweepDecimal

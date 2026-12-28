@@ -12,6 +12,8 @@ The [hardest noise level](PARITY_PEAK.md) is the crossing itself, where $V(p_\st
 
 Near independence, [a second analytic formula](PARITY_HIGH_NOISE.md) pins down the unrestricted **saving**. If $I=\log 2-h(p)$ and $L=\log(1/I)$, both priority and the unrestricted optimum save $2I^2/(L+\log L+1+o(1))$ over the constant message. Even two identically distributed binary masks achieve the same expansion.
 
+For a fixed rational noise, [two sign tests](PARITY_SEARCH.md#two-equations-for-all-noises) locate both marks directly. The search returns integer cutoffs for a prescribed mask size and an interval covering the cost of the resulting records as well as the unrestricted optimum.
+
 ## One inverse, used twice
 
 As in [Independent private masks](PARITY_MASKS.md), $X$ sees a fair bit and $Y$ sees its copy flipped with probability $p$. Each also sees its own independent private mask. Announce the first reader with a marked mask and a positive bit, or **neither** if neither qualifies. Keep the private reports intact.
