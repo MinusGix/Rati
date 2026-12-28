@@ -351,6 +351,16 @@ import RatiSLT.PacedRestart
 import RatiSLT.CountSupport
 import RatiSLT.DeploymentCurves
 import RatiSLT.PriceThresholds
+import RatiSLT.QuarticKernel
+import RatiSLT.QuarticReports
+import RatiSLT.QuarticPrecision
+import RatiSLT.FourthGrowth
+import RatiSLT.OriginReports
+import RatiSLT.OriginAccuracy
+import RatiSLT.ProbeFourth
+import RatiSLT.OriginPrices
+import RatiSLT.OriginAlignment
+import RatiSLT.OriginReciprocal
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -77,30 +77,28 @@ theorem evidence_error (hd : ∀ i, |d i| ≤ 1) (ht : 2 ≤ strength d) (z : �
 
 def coeff (g : ℝ → ℝ) := 2 * (1 + size 1) * size g
 
-theorem report_error (hg : Observable g) (hf : Measurable f) (h : ∀ u, |f u| ≤ |g u|)
-    (hd : ∀ i, |d i| ≤ 1) (ht : 2 ≤ strength d) (hm : size 1 * stretch z / time d ≤ 1 / 2) :
-    |report d z f - ∫ u, f u ∂gaussianReal z 1| ≤ coeff g * stretch z ^ 2 / time d := by
+theorem ratio_error {t u v : ℝ} (hg : Observable g) (hf : Measurable f)
+    (h : ∀ u, |f u| ≤ |g u|) (ht' : 0 < t) (hm : size 1 * stretch z / t ≤ 1 / 2)
+    (he : |v - mass z| ≤ size 1 * stretch z / t)
+    (hb : |u - mass z * ∫ x, f x ∂gaussianReal z 1| ≤ size f * stretch z / t) :
+    |u / v - ∫ x, f x ∂gaussianReal z 1| ≤ coeff g * stretch z ^ 2 / t := by
   let y := ∫ u, f u ∂gaussianReal z 1
-  have ht' := time_pos d
-  have he := evidence_error hd ht z
-  have hp : 1 / 2 ≤ evidence d z := by
+  have hp : 1 / 2 ≤ v := by
     linarith only [(abs_le.mp he).1, hm, normal_floor z]
-  have hq : 0 < evidence d z := lt_of_lt_of_le (by norm_num) hp
+  have hq : 0 < v := lt_of_lt_of_le (by norm_num) hp
   have hv := hg.dominated hf h
   have hz := stretch_one z
   have hs := mul_le_mul_of_nonneg_right (hg.size_mono hf h) (zero_le_one.trans hz)
   have hy : |y| ≤ size g * stretch z := (hv.normal_le z).trans hs
-  have hb := hv.moment_error hd ht (le_refl |z|)
-  rw [size_eq] at hb
   have hl := size_nonneg g
   have hk := size_nonneg 1
   have hx : size f * stretch z ≤ size g * stretch z ^ 2 := by
     rw [sq, ← mul_assoc]
     exact hs.trans (le_mul_of_one_le_right (mul_nonneg hl (zero_le_one.trans hz)) hz)
-  change |moment d z f / evidence d z - y| ≤ _
+  change |u / v - y| ≤ _
   rw [div_sub' hq.ne', abs_div, abs_of_pos hq, div_le_iff₀ hq]
-  have ha : moment d z f - evidence d z * y =
-      (moment d z f - mass z * y) + (evidence d z - mass z) * -y := by ring
+  have ha : u - v * y =
+      (u - mass z * y) + (v - mass z) * -y := by ring
   rw [ha]
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_neg, coeff]
@@ -108,6 +106,13 @@ theorem report_error (hg : Observable g) (hf : Measurable f) (h : ∀ u, |f u| �
   have h₂ := mul_le_mul he hy (abs_nonneg y) (le_trans (abs_nonneg _) he)
   exact (add_le_add h₁ h₂).trans ((le_of_eq (by ring)).trans
     (mul_le_mul_of_nonneg_left hp (by positivity)))
+
+theorem report_error (hg : Observable g) (hf : Measurable f) (h : ∀ u, |f u| ≤ |g u|)
+    (hd : ∀ i, |d i| ≤ 1) (ht : 2 ≤ strength d) (hm : size 1 * stretch z / time d ≤ 1 / 2) :
+    |report d z f - ∫ u, f u ∂gaussianReal z 1| ≤ coeff g * stretch z ^ 2 / time d := by
+  apply ratio_error hg hf h (time_pos d) hm (evidence_error hd ht z)
+  rw [← size_eq]
+  exact (hg.dominated hf h).moment_error hd ht (le_refl |z|)
 
 end Observable
 end Rati.SLT.DiscountProbe.Local

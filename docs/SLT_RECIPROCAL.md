@@ -33,6 +33,9 @@ positive $a$ with $g(a)=0$. Both prices there equal the
 [leading price](SLT_LATENT_PRICE.md). The zero cutoff $a=0$ is
 different. Both learners eventually choose safety at their two-term
 prices. The reciprocal result above requires $a>0$.
+At zero the [original reciprocal price](SLT_ORIGIN.md) gives the
+full interval of frequencies. A correction to the numerator restores
+agreement while leaving the direct price unchanged.
 
 ## Precision and feedback
 

@@ -54,6 +54,8 @@ it returns to a decision threshold, down to individual raw score units.
 price shifts of this size preserve agreement by count.
 [Joint deployment curves](SLT_CURVES.md) classify all shares the
 two learners can attain on one subsequence across every shift.
+[At zero](SLT_ORIGIN.md) a fourth-power estimate explains the failure
+of reciprocal calibration and gives a corrected price.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

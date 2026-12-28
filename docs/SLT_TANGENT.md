@@ -51,6 +51,8 @@ over $a\ge\delta>0$ and $b=c$ in any fixed bounded interval. The
 uniform statement keeps one choice of the pair throughout a prefix.
 The [full joint limit set](SLT_CURVES.md) describes which shares of
 deployment can occur together at all displacements.
+At the [zero cutoff](SLT_ORIGIN.md) both slopes vanish and a
+squared-score comparison gives the replacement rule.
 
 ## The power threshold
 

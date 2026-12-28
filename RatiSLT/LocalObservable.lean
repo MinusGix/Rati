@@ -60,29 +60,38 @@ theorem kernel (hz : |z| ≤ M) : Integrable fun u => g u * LogScale.kernel z u 
   (h.integrable M).mono' (h.measurable.mul (LogScale.continuous_kernel _).measurable
     |>.aestronglyMeasurable) (ae_of_all _ (kernel_dom (g := g) hz))
 
-theorem moment_error (hd : ∀ i, |d i| ≤ 1) (ht : 2 ≤ strength d) (hz : |z| ≤ M) :
-    |moment d z g - mass z * ∫ u, g u ∂gaussianReal z 1| ≤
-      (∫ u, |g u| * testWeight M u) / time d := by
-  let A := fun u => g u * (weight d z u - LogScale.kernel z u)
-  have he (u : ℝ) : ‖A u‖ ≤ |g u| * testWeight M u / time d := by
+theorem integral_error {w : ℝ → ℝ} {T : ℝ} (hz : |z| ≤ M) (ht : 0 < T)
+    (hw : Measurable w)
+    (hb : ∀ u, T * |w u - LogScale.kernel z u| ≤ testWeight M u) :
+    |(∫ u, g u * w u) - mass z * ∫ u, g u ∂gaussianReal z 1| ≤
+      (∫ u, |g u| * testWeight M u) / T := by
+  let A := fun u => g u * (w u - LogScale.kernel z u)
+  have he (u : ℝ) : ‖A u‖ ≤ |g u| * testWeight M u / T := by
     rw [Real.norm_eq_abs]
     unfold A
-    rw [abs_mul, le_div_iff₀ (time_pos _), mul_assoc, mul_comm _ (time d)]
-    refine mul_le_mul_of_nonneg_left ((weight_error hd ht hz u).trans ?_) (abs_nonneg _)
-    exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
-      (by unfold LogScale.envelope; positivity)
-  have hi := (h.integrable M).div_const (time d)
+    rw [abs_mul, le_div_iff₀ ht, mul_assoc, mul_comm _ T]
+    exact mul_le_mul_of_nonneg_left (hb u) (abs_nonneg _)
+  have hi := (h.integrable M).div_const T
   have hj : Integrable A := hi.mono' (h.measurable.mul
-    ((measurable_weight d z).sub (LogScale.continuous_kernel _).measurable)).aestronglyMeasurable
+    (hw.sub (LogScale.continuous_kernel _).measurable)).aestronglyMeasurable
       (ae_of_all _ he)
   have hk := h.kernel hz
-  have hl : Integrable (fun u => g u * weight d z u) := by
+  have hl : Integrable (fun u => g u * w u) := by
     refine (hj.add hk).congr (ae_of_all _ fun u => ?_)
     simp only [A, Pi.add_apply, mul_sub, sub_add_cancel]
-  rw [← kernel_integral_eq, moment, ← integral_sub hl hk, ← integral_div]
+  rw [← kernel_integral_eq, ← integral_sub hl hk, ← integral_div]
   simp_rw [← mul_sub]
   rw [← Real.norm_eq_abs]
   exact norm_integral_le_of_norm_le hi (ae_of_all _ he)
+
+theorem moment_error (hd : ∀ i, |d i| ≤ 1) (ht : 2 ≤ strength d) (hz : |z| ≤ M) :
+    |moment d z g - mass z * ∫ u, g u ∂gaussianReal z 1| ≤
+      (∫ u, |g u| * testWeight M u) / time d := by
+  apply h.integral_error hz (time_pos d) (measurable_weight d z)
+  intro u
+  refine (weight_error hd ht hz u).trans ?_
+  exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one)
+    (by unfold LogScale.envelope; positivity)
 
 theorem continuous : Continuous (fun z => ∫ u, g u ∂gaussianReal z 1) := by
   have hh : Continuous fun y => ∫ u, g u * LogScale.kernel y u := by

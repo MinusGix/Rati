@@ -56,29 +56,40 @@ theorem normal_second (z : ℝ) : (∫ u, u ^ 2 ∂gaussianReal z 1) = 1 + z ^ 2
     integral_id_gaussianReal] at h
   exact (eq_sub_iff_add_eq.mp h).symm
 
-theorem moment_eq (d : ι → ℝ) (a : ι → Bool) (g : ℝ → ℝ) :
-    moment d (tilt d a) g = 2 * root d / likelihood d a 0 *
-      ProductModel.direct (likelihood d a) (fun x => g (root d * x)) := by
-  let f (x : ℝ) := g (root d * x) * likelihood d a x
-  have hr := root_pos d
+/-- Likelihood in coordinates u = r x, with arbitrary scale r. -/
+def weightAtScale (d : ι → ℝ) (r z : ℝ) : ℝ → ℝ :=
+  {u | |u| ≤ r}.indicator (fun u => Real.exp (z * u - divergence d 0 (u / r)))
+
+def momentAtScale (d : ι → ℝ) (r z : ℝ) (g : ℝ → ℝ) :=
+  ∫ u, g u * weightAtScale d r z u
+
+theorem scaled_moment_eq (d : ι → ℝ) (a : ι → Bool) (g : ℝ → ℝ) {r : ℝ} (hr : 0 < r) :
+    momentAtScale d r (score d 0 a / r) g = 2 * r / likelihood d a 0 *
+      ProductModel.direct (likelihood d a) (fun x => g (r * x)) := by
+  let f (x : ℝ) := g (r * x) * likelihood d a x
   have hp := likelihood_pos d a 0
-  have he (u : ℝ) : g u * weight d (tilt d a) u =
-      ProductModel.unitInterval.indicator f ((root d)⁻¹ * u) / likelihood d a 0 := by
-    have hv : (root d)⁻¹ * u ∈ ProductModel.unitInterval ↔ |u| ≤ root d := by
+  have he (u : ℝ) : g u * weightAtScale d r (score d 0 a / r) u =
+      ProductModel.unitInterval.indicator f (r⁻¹ * u) / likelihood d a 0 := by
+    have hv : r⁻¹ * u ∈ ProductModel.unitInterval ↔ |u| ≤ r := by
       rw [ProductModel.unitInterval, mem_Icc, ← abs_le, ← div_eq_inv_mul, abs_div,
         abs_of_pos hr, div_le_one hr]
-    by_cases hu : |u| ≤ root d
-    · rw [Set.indicator_of_mem (hv.mpr hu), weight, Set.indicator_of_mem hu]
+    by_cases hu : |u| ≤ r
+    · rw [Set.indicator_of_mem (hv.mpr hu), weightAtScale, Set.indicator_of_mem hu]
       unfold f
       rw [mul_inv_cancel_left₀ hr.ne', mul_div_assoc, likelihood_ratio,
-        sub_zero, tilt, ← div_eq_inv_mul, div_mul_eq_mul_div, mul_div_assoc]
-    · rw [Set.indicator_of_notMem (mt hv.mp hu), weight, Set.indicator_of_notMem hu,
+        sub_zero, ← div_eq_inv_mul, div_mul_eq_mul_div, mul_div_assoc]
+    · rw [Set.indicator_of_notMem (mt hv.mp hu), weightAtScale, Set.indicator_of_notMem hu,
         mul_zero, zero_div]
-  unfold moment
+  unfold momentAtScale
   simp_rw [he]
   rw [integral_div, Measure.integral_comp_inv_mul_left, integral_indicator measurableSet_Icc,
     abs_of_pos hr, smul_eq_mul, ProductModel.direct]
   unfold f
   field_simp
+
+theorem moment_eq (d : ι → ℝ) (a : ι → Bool) (g : ℝ → ℝ) :
+    moment d (tilt d a) g = 2 * root d / likelihood d a 0 *
+      ProductModel.direct (likelihood d a) (fun x => g (root d * x)) :=
+  scaled_moment_eq d a g (root_pos d)
 
 end Rati.SLT.DiscountProbe.Local

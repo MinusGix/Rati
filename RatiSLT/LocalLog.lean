@@ -33,7 +33,7 @@ def riskCorrection (d : ι → ℝ) (a : ι → Bool) :=
 
 theorem continuous_logShift : Continuous logShift := continuous_const.mul log_observable.continuous
 
-private theorem direct_log {F : ℝ → ℝ} (hc : Continuous F) {r : ℝ} (hr : 0 < r) :
+theorem direct_log {F : ℝ → ℝ} (hc : Continuous F) {r : ℝ} (hr : 0 < r) :
     direct F (fun x => Real.log (r * x)) = Real.log r * direct F 1 - latent F 1 := by
   rw [latent_eq_log hc, sub_neg_eq_add]
   have he : (∫ x in ProductModel.unitInterval, Real.log (r * x) * F x) =
