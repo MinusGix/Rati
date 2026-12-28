@@ -24,6 +24,12 @@ negative power of $n$. For costs bounded by a matching power of the
 excess loss, the [stronger arithmetic result](SLT_EMPIRICAL_MOMENTS.md)
 applies even at and above $\beta=1$.
 
+[An atom at the truth](SLT_SPIKE.md) realizes the logarithmic gap.
+With common support and positive learning coefficient among the
+alternatives, the mean at $\beta=1$ gains a factor
+$(\log n)^{\lambda_g}$. The full prior has learning coefficient zero
+and weighting by the cost removes the atom.
+
 ## What to check in a model
 
 Let $Q$ be the data distribution, $p_0$ the reference forecast and $p_w$

@@ -66,6 +66,11 @@ the shared bias can change this conclusion. In the
 [unequal-pair experiment](SLT_RARE_RECORDS.md) a vanishing fraction of
 records carries asymptotically all the mean.
 
+[A prior atom at zero reward](SLT_SPIKE.md) also separates typical
+and mean costs. With latent amplitude and $t=2+B_n$, the typical cost
+then has order $t^{-1/2}$ and the mean has order $\sqrt{\log t/t}$.
+Both are much smaller than $1/\log t$ as $t$ grows.
+
 [Polynomial schedules](../RatiSLTExamples/Schedules.lean) make the
 distinction concrete. A fresh batch sets every $d_{n,i}=n^{-\alpha}$.
 A cumulative experiment keeps the actions taken at $d_{n,i}=i^{-\alpha}$.

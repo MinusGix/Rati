@@ -150,22 +150,45 @@ private theorem rates_of_strength (hiid : IsIIDSample (choice 0).toPMF.toMeasure
     exact ⟨inv_anti₀ (Real.log_pos (hp.trans_le hn.1)) hup,
       inv_anti₀ (Real.log_pos hp) (Real.log_le_log hpos hn.1)⟩
 
-/-- At the critical decay, the unknown amplitude costs a second logarithm. -/
-theorem critical_cumulative_rates (hiid : IsIIDSample (choice 0).toPMF.toMeasure Xs P) :
-    HasRateInProbability P (knownCost (cumulative (decay (1 / 2))) Xs)
-      (fun n => (Real.log n)⁻¹) ∧
-    HasRateInProbability P (latentCost (cumulative (decay (1 / 2))) Xs)
-      (fun n => (Real.log (Real.log n))⁻¹) := by
+theorem critical_strength_bounds :
+    ∀ᶠ n : ℕ in atTop, Real.log n ≤ 2 + strength (cumulative (decay (1 / 2)) n) ∧
+      2 + strength (cumulative (decay (1 / 2)) n) ≤ 4 * Real.log n := by
   have ht : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  refine rates_of_strength hiid (cumulative_bounded (by norm_num)) ht
-    (by norm_num : (0 : ℝ) < 4) ?_
   filter_upwards [ht.eventually (eventually_ge_atTop 1), eventually_ge_atTop (1 : ℕ)]
     with n h hn
   rw [strength_critical_cumulative]
   have hl : Real.log n ≤ harmonic n := (Real.log_le_log (by exact_mod_cast hn : 0 < (n : ℝ))
     (by exact_mod_cast Nat.le_succ n : (n : ℝ) ≤ ↑(n+1))).trans (log_add_one_le_harmonic n)
   constructor <;> linarith [harmonic_le_one_add_log n]
+
+/-- At the critical decay, the unknown amplitude costs a second logarithm. -/
+theorem critical_cumulative_rates (hiid : IsIIDSample (choice 0).toPMF.toMeasure Xs P) :
+    HasRateInProbability P (knownCost (cumulative (decay (1 / 2))) Xs)
+      (fun n => (Real.log n)⁻¹) ∧
+    HasRateInProbability P (latentCost (cumulative (decay (1 / 2))) Xs)
+      (fun n => (Real.log (Real.log n))⁻¹) := by
+  exact rates_of_strength hiid (cumulative_bounded (by norm_num))
+    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+    (by norm_num : (0 : ℝ) < 4) critical_strength_bounds
+
+theorem subcritical_strength_bounds (ha : 0 ≤ α) (ha' : α < 1 / 2) {D : Design}
+    (hlo : ∀ n, strength (batch (decay α) n) ≤ strength (D n))
+    (hhi : ∀ n, strength (D n) ≤ strength (cumulative (decay α) n)) :
+    ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (1 - 2 * α) ≤ 2 + strength (D n) ∧
+      2 + strength (D n) ≤ (2 + (1 - 2 * α)⁻¹) * (n : ℝ) ^ (1 - 2 * α) := by
+  have hp : 0 < 1 - 2 * α := by linarith
+  have ht : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 - 2 * α)) atTop atTop :=
+    (tendsto_rpow_atTop hp).comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop 1, ht.eventually (eventually_ge_atTop 1)] with n hn ht'
+  constructor
+  · rw [← strength_batch_decay _ hn]
+    exact (hlo n).trans (le_add_of_nonneg_left (by norm_num))
+  · have hup := (hhi n).trans (cumulative_le_power ha ha' hn)
+    rw [div_eq_inv_mul] at hup
+    rw [add_mul]
+    exact add_le_add (by simpa using mul_le_mul_of_nonneg_left ht' (by norm_num : (0:ℝ) ≤ 2))
+      hup
 
 /-- Any experiment with strength between the fresh and cumulative
 designs has these two rates in the subcritical regime. -/
@@ -179,16 +202,7 @@ theorem subcritical_rates (hiid : IsIIDSample (choice 0).toPMF.toMeasure Xs P)
   have ht : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 - 2 * α)) atTop atTop :=
     (tendsto_rpow_atTop hp).comp tendsto_natCast_atTop_atTop
   obtain ⟨h, h'⟩ := rates_of_strength hiid hd ht
-    (show 0 < 2 + (1 - 2 * α)⁻¹ by positivity) (by
-      filter_upwards [eventually_ge_atTop 1, ht.eventually (eventually_ge_atTop 1)] with n hn ht'
-      constructor
-      · rw [← strength_batch_decay _ hn]
-        exact (hlo n).trans (le_add_of_nonneg_left (by norm_num))
-      · have hup := (hhi n).trans (cumulative_le_power ha ha' hn)
-        rw [div_eq_inv_mul] at hup
-        rw [add_mul]
-        exact add_le_add (by simpa using mul_le_mul_of_nonneg_left ht' (by norm_num : (0:ℝ) ≤ 2))
-          hup)
+    (show 0 < 2 + (1 - 2 * α)⁻¹ by positivity) (subcritical_strength_bounds ha ha' hlo hhi)
   refine ⟨h, h'.of_comparable (inv_pos.mpr hp) (inv_pos.mpr hp) ?_⟩
   filter_upwards [eventually_gt_atTop 0] with n hn
   rw [Real.log_rpow (by positivity), mul_inv]
