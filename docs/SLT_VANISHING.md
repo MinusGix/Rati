@@ -28,7 +28,9 @@ The learner knows each $d_i\in[-1,1]$. There are two models.
 The second model uses one $y$ throughout the experiment.
 [`attenuated_policy`](../RatiSLTExamples/Vanishing.lean) connects this
 law to the Bellman fixed point. The observations are noisy even when the
-mismatch is known.
+mismatch is known. [What if the learner gets the schedule wrong?](SLT_CALIBRATION.md)
+At nonzero reward, a miscalibrated learner can become increasingly
+certain of an extreme reward even as its assumed information vanishes.
 
 ## The threshold and the rates
 
