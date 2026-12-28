@@ -36,6 +36,8 @@ three reward signs for a broad class of decision problems.
 the same limiting experiment give opposite decisions on the same data.
 [Keeping a history](SLT_HISTORY_SPEED.md) recovers the reward at every
 speed through the critical exponent using two integer counts.
+[Prior mass above that exponent](SLT_HISTORY_BOUNDARY.md) changes
+which explanation of a fair history receives the posterior mass.
 
 ## Build and test
 
@@ -75,6 +77,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HistoryStrong` | [Two counts, minimax risk and almost sure recovery](SLT_HISTORY_SPEED.md) |
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
+| `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

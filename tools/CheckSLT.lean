@@ -31,6 +31,8 @@ import RatiSLTExamples.HistoryBayes
 
 import RatiSLTExamples.HistoryZero
 
+import RatiSLTExamples.HistoryBoundary
+
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
 open Lean in
@@ -479,6 +481,27 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.mean_upper,
     ``Rati.SLT.DiscountProbe.Ages.ae_zero,
     ``Rati.SLT.DiscountProbe.Ages.mean_lower,
+    ``Rati.SLT.BinaryEvidence.Coherent.martingale,
+    ``Rati.SLT.BinaryEvidence.Coherent.ae_limit,
+    ``Rati.SLT.BinaryEvidence.model_split,
+    ``Rati.SLT.BinaryEvidence.weight_coherent,
+    ``Rati.SLT.BinaryEvidence.ae_weight_limit,
+    ``Rati.SLT.BinaryEvidence.posterior_eq,
+    ``Rati.SLT.BinaryEvidence.integrate_test,
+    ``Rati.SLT.BinaryEvidence.reflection,
+    ``Rati.SLT.BinaryEvidence.mixture_reflection,
+    ``Rati.SLT.BinaryEvidence.ae_positive_limit,
+    ``Rati.SLT.BinaryEvidence.ae_zero_of_test,
+    ``Rati.SLT.DiscountProbe.Ages.accept_fair,
+    ``Rati.SLT.DiscountProbe.Ages.accept_alternative,
+    ``Rati.SLT.DiscountProbe.Ages.visible_summable,
+    ``Rati.SLT.DiscountProbe.Ages.evidence_limit,
+    ``Rati.SLT.DiscountProbe.Ages.cost_limit,
+    ``Rati.SLT.DiscountProbe.Ages.jointCost_eq,
+    ``Rati.SLT.DiscountProbe.Ages.selection,
+    ``Rati.SLT.DiscountProbe.Ages.above_boundary,
+    ``Rati.SLT.DiscountProbe.Ages.through_boundary,
+    ``Rati.SLT.DiscountProbe.Ages.boundary_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

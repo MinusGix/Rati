@@ -130,7 +130,10 @@ The [lower bounds](../RatiSLTExamples/HistoryZero.lean) use the single
 prior $\delta_{1/2}$. The upper bounds hold even if the learner selects
 a speed distribution after seeing the data, possibly a different one
 at every step. Such selection defines a rule. A fixed speed prior gives
-the ordinary Bayesian interpretation. The probability-one event works
+the ordinary Bayesian interpretation. [Allowing speeds above the critical
+exponent](SLT_HISTORY_BOUNDARY.md) changes the limit even if the prior
+gives them arbitrarily little mass. The probability-one event for priors
+supported on the original interval works
 simultaneously for every sequence of choices.
 
 This makes a sharp distinction with a [fresh batch](SLT_ZERO_SPEED.md).
