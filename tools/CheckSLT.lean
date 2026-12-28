@@ -10,6 +10,7 @@ import RatiSLTExamples.ProductCoin
 import RatiSLTExamples.EmpiricalProbes
 import RatiSLTExamples.WeakLimits
 import RatiSLTExamples.Critical
+import RatiSLTExamples.RetainedHistory
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -88,6 +89,19 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.gaussianCost_tendsto_one,
     ``Rati.SLT.DiscountProbe.critical_batch_limits,
     ``Rati.SLT.DiscountProbe.critical_batch_no_constant,
+    ``Rati.SLT.ae_tendsto_sum_of_summable_variance,
+    ``Rati.SLT.normalized_sum_tendsto_zero,
+    ``Rati.SLT.ae_normalized_sum_tendsto_zero,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.ae_score_div_strength,
+    ``Rati.SLT.DiscountProbe.historyCost_prior_comparison,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.ae_history_limit,
+    ``Rati.SLT.DiscountProbe.designCost_recovers_signal,
+    ``Rati.SLT.DiscountProbe.IsProbeSample.ae_signal_recovery,
+    ``Rati.SLT.ProbeRates.coordinate_cost_le,
+    ``Rati.SLT.ProbeRates.coordinate_cost_tendsto_zero,
+    ``Rati.SLT.DiscountProbe.ae_finite_history,
+    ``Rati.SLT.DiscountProbe.cumulative_ae_iff,
+    ``Rati.SLT.DiscountProbe.cumulative_decay_ae_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

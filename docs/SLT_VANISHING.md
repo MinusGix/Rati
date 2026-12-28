@@ -154,3 +154,43 @@ score comes from the [bounded triangular array CLT](../RatiSLT/BoundedCLT.lean).
 For $B_n\to\infty$, [`score_clt_divergent`](../RatiSLT/ProbeInformation.lean)
 gives a separate normal limit for the score divided by the square root
 of Fisher information. The singular posterior need not be Gaussian.
+
+## One retained history
+
+The cumulative result is stronger than convergence in probability.
+For each fixed sequence $|d_i|\le1$,
+[`cumulative_ae_iff`](../RatiSLTExamples/RetainedHistory.lean) puts both
+models on the **same event of probability one**. On that event, both
+posterior costs tend to zero exactly when $\sum_i d_i^2=\infty$.
+
+* With finite total strength, the centered score converges almost surely
+  to some $Z_\infty$. Write $K_\infty$ for the sum of the individual KL
+  divergences. The limiting density relative to the prior is proportional
+  to $\exp(Z_\infty(v-u)-K_\infty(u,v))$. The convergence is uniform
+  over measurable costs in $[0,1]$. The [prior comparison](../RatiSLT/Cumulative.lean)
+  bounds each limiting posterior probability above and below by finite,
+  strictly positive multiples of the prior probability. In particular
+  both limiting costs are strictly positive. This limit uses the actual
+  early probes. A Gaussian approximation would need additional hypotheses.
+* With infinite total strength, the [strong law](../RatiSLT/IndependentSeries.lean)
+  gives $S_n/B_n\to0$ almost surely. For a prior with positive mass near
+  the true signal, [`ae_signal_recovery`](../RatiSLT/SignalRecovery.lean)
+  then gives consistency for bounded costs uniformly small near that signal.
+
+The latent model needs one more step. A small product alone is compatible
+with large $x$. For **every** positive continuous likelihood depending only
+on $xy$, the [uniform square prior](../RatiSLTExamples/ProductRecovery.lean)
+gives the following comparison for $0<\delta<1$, where expectations are
+under the posterior.
+
+$$
+\mathbb E[x^2]\le
+\frac{2}{\log(1/\delta)}+\frac{\mathbb E[(xy)^2]}{\delta^2}.
+$$
+
+To see the logarithm, fix $x>0$ and change variables from $y$ to $v=xy$.
+Every $x\in[\delta,1]$ covers $[-\delta,\delta]$ with Jacobian $1/x$.
+Integrating over $x$ gives $\log(1/\delta)$ in the denominator. The
+weight $x^2$ makes the corresponding numerator integral bounded. First
+let $n$ grow for fixed $\delta$, then let $\delta$ decrease. This proof
+does not require an almost sure rate for the score fluctuations.

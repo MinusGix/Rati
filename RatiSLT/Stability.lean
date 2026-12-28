@@ -56,7 +56,7 @@ theorem posteriorMean_exp_mem (hS : MeasurableSet S) (hp : 0 < μ S) (hg : Measu
   exact setIntegral_mono_on (integrableOn_mul_exp hS hg hg' hi) hi hS
     (fun w hw => mul_le_of_le_one_left (Real.exp_pos _).le (hg' w hw).2)
 
-private theorem posteriorMean_exp_le (hS : MeasurableSet S) (hp : 0 < μ S)
+theorem posteriorMean_exp_le (hS : MeasurableSet S) (hp : 0 < μ S)
     (hg : Measurable g) (hg' : ∀ w ∈ S, g w ∈ Set.Icc (0 : ℝ) 1)
     (hL : IntegrableOn (fun w => Real.exp (L w)) S μ)
     (hG : IntegrableOn (fun w => Real.exp (G w)) S μ)

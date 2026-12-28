@@ -42,6 +42,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.IID` | Finite-alphabet sample posterior theorem |
 | `lake build RatiSLTExamples.EmpiricalProbes` | Noisy probes and decisions |
 | `lake build RatiSLTExamples.WeakLimits` | Vanishing mismatch, thresholds and prior limits |
+| `lake build RatiSLTExamples.Critical` | Gaussian posterior limit in the critical batch |
+| `lake build RatiSLTExamples.RetainedHistory` | Almost sure threshold along a retained history |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

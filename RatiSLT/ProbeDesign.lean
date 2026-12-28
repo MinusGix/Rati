@@ -31,6 +31,30 @@ def strength (d : ι → ℝ) : ℝ := ∑ i, (d i) ^ 2
 theorem strength_nonneg (d : ι → ℝ) : 0 ≤ strength d :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+/-- A deterministic triangular array. The learner knows the entire row. -/
+abbrev Design := (n : ℕ) → Fin n → ℝ
+
+/-- In a new experiment of size n all n observations use d n. -/
+def batch (d : ℕ → ℝ) : Design := fun n _ => d n
+
+/-- Keep the first n observations. The first uses d 1. -/
+def cumulative (d : ℕ → ℝ) : Design := fun _ i => d (i.val + 1)
+
+theorem strength_batch (d : ℕ → ℝ) (n : ℕ) :
+    strength (batch d n) = n * (d n) ^ 2 := by
+  simp [strength, batch]
+
+theorem strength_cumulative (d : ℕ → ℝ) (n : ℕ) :
+    strength (cumulative d n) = ∑ i ∈ Finset.range n, d (i + 1) ^ 2 :=
+  Fin.sum_univ_eq_sum_range (fun i => d (i + 1) ^ 2) n
+
+theorem cumulative_diverges_iff (d : ℕ → ℝ) :
+    Tendsto (fun n => strength (cumulative d n)) atTop atTop ↔
+      ¬ Summable (fun i => d i ^ 2) := by
+  simp_rw [strength_cumulative]
+  rw [← summable_nat_add_iff 1]
+  exact (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun i => sq_nonneg _)).symm
+
 /-- Raw data likelihood under a fixed design. -/
 def likelihood (d : ι → ℝ) (x : ι → Bool) (v : ℝ) : ℝ :=
   ∏ i, choice (d i * v) (x i)

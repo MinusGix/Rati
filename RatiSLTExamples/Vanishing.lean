@@ -21,9 +21,6 @@ namespace Rati.SLT.DiscountProbe
 open Rati.Learning SingularLearningTheory MeasureTheory Filter ProbeRates
 open scoped ENNReal Topology
 
-/-- A deterministic triangular array. The learner knows the entire row. -/
-abbrev Design := (n : ℕ) → Fin n → ℝ
-
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → Bool} {D : Design}
 
