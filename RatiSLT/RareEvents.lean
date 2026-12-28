@@ -22,19 +22,24 @@ open scoped Topology
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {Y : ℕ → Ω → ℝ} {r s : ℕ → ℝ}
 
-theorem HasRateInProbability.div (h : HasRateInProbability P Y r)
-    (hs : ∀ n, 0 < s n) :
+theorem HasRateInProbability.div_eventually (h : HasRateInProbability P Y r)
+    (hs : ∀ᶠ n in atTop, 0 < s n) :
     HasRateInProbability P (fun n ω => Y n ω / s n) (fun n => r n / s n) := by
   intro ε hε
   obtain ⟨a, ha, b, hb, he⟩ := h ε hε
   refine ⟨a, ha, b, hb, ?_⟩
-  filter_upwards [he] with n hn
+  filter_upwards [he, hs] with n hn hs'
   refine (measure_mono ?_).trans hn
   intro ω hbad hgood
   apply hbad
   rw [← mul_div_assoc, ← mul_div_assoc]
-  exact ⟨div_le_div_of_nonneg_right hgood.1 (hs n).le,
-    div_le_div_of_nonneg_right hgood.2 (hs n).le⟩
+  exact ⟨div_le_div_of_nonneg_right hgood.1 hs'.le,
+    div_le_div_of_nonneg_right hgood.2 hs'.le⟩
+
+theorem HasRateInProbability.div (h : HasRateInProbability P Y r)
+    (hs : ∀ n, 0 < s n) :
+    HasRateInProbability P (fun n ω => Y n ω / s n) (fun n => r n / s n) :=
+  h.div_eventually (Eventually.of_forall hs)
 
 variable [IsProbabilityMeasure P]
 
