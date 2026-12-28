@@ -111,6 +111,8 @@ oscillating odds and sequences approaching either extreme. The
 actual adjusted score scale whenever the two log sizes are
 asymptotically equivalent. The stated growth assumption ensures this
 for the unadjusted null weight one.
+A [vanishing mixture](SLT_UNKNOWN_ODDS.md) with a gradual retention
+rule removes this growth restriction throughout the adjusted dominant regime.
 
 At the least favorable odds, an arbitrary sequence of randomized
 rules $h$ satisfies $\Delta(h)/u_p\to g_*$ exactly when

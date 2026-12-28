@@ -257,6 +257,12 @@ import RatiSLT.RootOdds
 import RatiSLT.GainComparison
 import RatiSLT.ReferenceCut
 import RatiSLT.RewardSaddle
+import RatiSLT.ScoreMargin
+import RatiSLT.GuardedCut
+import RatiSLT.GuardScale
+import RatiSLT.GuardPrice
+import RatiSLT.GuardGuarantee
+import RatiSLT.GuardEquality
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
