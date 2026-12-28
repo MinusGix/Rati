@@ -84,6 +84,20 @@ theorem Separates.risk [DecidableEq ι] (h : Separates S v g d s) (hs : 0 < s)
   rw [ProbDist.expect_mul_const, ProbDist.expect_sum _ (fun j a => projection (v x) (d j) a ^ 2)]
   exact mul_le_mul_of_nonneg_right (sum_le_sum fun _ _ => projection_moment_le _ _) (by positivity)
 
+theorem residual_approx_sq (u : ι → ℝ) (a : ι → Bool) {b : J → ℝ}
+    (hb : ∀ j, |b j - observe d a j| ≤ 1) :
+    residual d u b ^ 2 ≤ 2 * ((∑ j, projection u (d j) a ^ 2) + Fintype.card J) := by
+  rw [residual, Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)]
+  rw [show (Fintype.card J : ℝ) = ∑ _ : J, (1 : ℝ) by simp, ← sum_add_distrib, mul_sum]
+  refine sum_le_sum fun j _ => ?_
+  have ht : (b j - observe d a j) ^ 2 ≤ 1 :=
+    by simpa using pow_le_pow_left₀ (abs_nonneg _) (hb j) 2
+  have hg : b j - drift u (d j) = b j - observe d a j + projection u (d j) a := by
+    rw [observe, projection_shift u]
+    ring
+  rw [hg]
+  linarith only [ht, sq_nonneg (b j - observe d a j - projection u (d j) a)]
+
 /-- Unit errors in each observed count are harmless when the total
 strength dominates the number of counts. No independence or unbiasedness
 of the roundoff is needed. -/
@@ -93,17 +107,8 @@ theorem Separates.approx_error (h : Separates S v g d s) (hs : 0 < s)
     (read S v g d s b - g x) ^ 2 ≤
       (2 * ((∑ j, projection (v x) (d j) a ^ 2) + Fintype.card J)) / s ^ 2 := by
   have he := pow_le_pow_left₀ (abs_nonneg _) (h.error hs hx b) 2
-  rw [sq_abs, div_pow, residual, Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)] at he
-  refine he.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg _))
-  rw [show (Fintype.card J : ℝ) = ∑ _ : J, (1 : ℝ) by simp, ← sum_add_distrib, mul_sum]
-  refine sum_le_sum fun j _ => ?_
-  have ht : (b j - observe d a j) ^ 2 ≤ 1 :=
-    by simpa using pow_le_pow_left₀ (abs_nonneg _) (hb j) 2
-  have hg : b j - drift (v x) (d j) = b j - observe d a j + projection (v x) (d j) a := by
-    rw [observe, projection_shift (v x)]
-    ring
-  rw [hg]
-  linarith only [ht, sq_nonneg (b j - observe d a j - projection (v x) (d j) a)]
+  rw [sq_abs, div_pow] at he
+  exact he.trans (div_le_div_of_nonneg_right (residual_approx_sq _ a hb) (sq_nonneg _))
 
 theorem Separates.approx_risk [DecidableEq ι] (h : Separates S v g d s) (hs : 0 < s)
     (hx : x ∈ S) {B : (ι → Bool) → J → ℝ} (hb : ∀ a j, |B a j - observe d a j| ≤ 1) :

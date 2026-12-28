@@ -55,14 +55,14 @@ theorem sensitivity_pos : 0 < sensitivity b n := div_pos (mul_pos separationCons
 theorem pair_upper (j : Bool) : strength (pair b n j) ≤ 10 * info b n :=
   (window_le _ _ _).trans h.info_upper
 
-private theorem pair_separation (hr : 0 ≤ w.1 - v.1)
+theorem pair_separation {g : ℝ} (hr : 0 ≤ g)
     {j : Bool} {z u : ℝ × ℝ} (hz : z ∈ band 0 b) (hu : u ∈ band 0 b)
     (hs : ∀ i : Fin n, inside b n (if j then 0 else 2) i →
-      (w.1 - v.1) / (1 + 2 * load b n) ≤
+      g / (1 + 2 * load b n) ≤
         (↑(i.val + 1) : ℝ) ^ (b - z.2) * z.1 - (↑(i.val + 1) : ℝ) ^ (b - u.2) * u.1) :
-    sensitivity b n * |w.1 - v.1| ≤
+    sensitivity b n * g ≤
       |drift (predictor n z) (pair b n j) - drift (predictor n u) (pair b n j)| := by
-  let r := (w.1 - v.1) / (1 + 2 * load b n)
+  let r := g / (1 + 2 * load b n)
   have hp := h.hp
   have hc := curvature_pos
   have hi := h.ip
@@ -83,7 +83,7 @@ private theorem pair_separation (hr : 0 ≤ w.1 - v.1)
   refine le_trans ?_ (ht.trans (le_abs_self _))
   refine le_trans ?_ (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hg (by positivity : 0 ≤ 2 * curvature)) h₁)
-  rw [abs_of_nonneg hr, sensitivity, separationConst]
+  rw [sensitivity, separationConst]
   unfold r
   field_simp
   linarith only [mul_le_mul_of_nonneg_right h.four hr, hr]
@@ -97,6 +97,7 @@ private theorem ordered (hw : w ∈ band 0 b) (hv : v ∈ band 0 b) (hx : v.1 �
     linarith only [h.product, h.wp]
   have he := power_split_of_log hx (sub_nonneg.mpr hw.2.2) (sub_nonneg.mpr hv.2.2)
     (h.edge_one (by norm_num)) (h.edge_anti (by norm_num)) h.hp ht
+  rw [abs_of_nonneg (sub_nonneg.mpr hx)]
   rcases he with hl | hl
   · refine ⟨false, h.pair_separation (sub_nonneg.mpr hx) hw hv (fun i hi => ?_)⟩
     exact hl _ ⟨by norm_cast; omega, (age_bounds hi).2⟩
