@@ -178,3 +178,8 @@ $$
 Take $\delta=L^{-1/4}$ for the expected rate. For almost sure recovery
 one can take the limit in $n$ at each fixed $\delta$, then let $\delta$
 decrease to zero.
+
+When the speed prior has sublevel exponents at its upper endpoint,
+[the free-energy calculation](SLT_HISTORY_EVIDENCE.md) gives matching
+lower bounds. It also measures how fast the speed posterior approaches
+that endpoint even though the true zero law is the same at every speed.

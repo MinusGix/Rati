@@ -25,13 +25,12 @@ import RatiSLTExamples.TiltOrder
 import RatiSLTExamples.SpeedSquare
 import RatiSLTExamples.CriticalSpeed
 import RatiSLTExamples.SpeedDecisions
-
 import RatiSLTExamples.HistoryStrong
 import RatiSLTExamples.HistoryBayes
-
 import RatiSLTExamples.HistoryZero
-
 import RatiSLTExamples.HistoryBoundary
+import RatiSLTExamples.HistoryCritical
+import RatiSLTExamples.HistoryFreeEnergy
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
@@ -502,6 +501,55 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.above_boundary,
     ``Rati.SLT.DiscountProbe.Ages.through_boundary,
     ``Rati.SLT.DiscountProbe.Ages.boundary_iff,
+    ``Rati.SLT.HasLogRate.div,
+    ``Rati.SLT.HasLogRate.expected_log,
+    ``Rati.SLT.HasLogRate.mean_lower,
+    ``Rati.SLT.HasLogRate.mean_order,
+    ``Rati.SLT.HasLogRate.rate,
+    ``Rati.SLT.laplaceScale_shift,
+    ``Rati.SLT.nested_laplace_bounds,
+    ``Rati.SLT.nested_tilt_upper,
+    ``Rati.SLT.BinaryEvidence.finite_reflection,
+    ``Rati.SLT.BinaryEvidence.expect_test,
+    ``Rati.SLT.BinaryEvidence.screen_mean,
+    ``Rati.SLT.BinaryEvidence.mass_sq_le,
+    ``Rati.SLT.BinaryEvidence.marginal_upper,
+    ``Rati.SLT.BinaryEvidence.log_rate,
+    ``Rati.SLT.BinaryEvidence.history_rate,
+    ``Rati.SLT.posterior_fourth_le,
+    ``Rati.SLT.BinaryEvidence.report_mean,
+    ``Rati.SLT.DiscountProbe.Ages.score_upper_at,
+    ``Rati.SLT.DiscountProbe.Ages.maxScore_sq,
+    ``Rati.SLT.DiscountProbe.Ages.tail_fraction,
+    ``Rati.SLT.DiscountProbe.Ages.strength_ratio,
+    ``Rati.SLT.DiscountProbe.Ages.separation_lower,
+    ``Rati.SLT.DiscountProbe.Ages.energy_upper,
+    ``Rati.SLT.DiscountProbe.Ages.evidence_bounds,
+    ``Rati.SLT.DiscountProbe.Ages.evidence_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.evidence_rate,
+    ``Rati.SLT.DiscountProbe.Ages.free_energy_expansion,
+    ``Rati.SLT.DiscountProbe.Ages.product_ratio,
+    ``Rati.SLT.DiscountProbe.Ages.product_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.decision_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.speed_log_rate,
+    ``Rati.SLT.DiscountProbe.UnknownSpeed.uniform_exponents,
+    ``Rati.SLT.DiscountProbe.Ages.gap_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.signal_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.endpoint_signal_mean,
+    ``Rati.SLT.DiscountProbe.Ages.endpoint_mean_upper,
+    ``Rati.SLT.DiscountProbe.Ages.direct_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.latent_log_rate,
+    ``Rati.SLT.DiscountProbe.Ages.gap_rates,
+    ``Rati.SLT.DiscountProbe.Ages.reward_rates,
+    ``Rati.SLT.DiscountProbe.Ages.reward_mean_orders,
+    ``Rati.SLT.DiscountProbe.Ages.joint_envelope,
+    ``Rati.SLT.DiscountProbe.Ages.joint_tail,
+    ``Rati.SLT.DiscountProbe.Ages.speed_exclusion,
+    ``Rati.SLT.DiscountProbe.Ages.joint_moment_log,
+    ``Rati.SLT.DiscountProbe.Ages.joint_moment_mean,
+    ``Rati.SLT.DiscountProbe.Ages.gap_mean_order,
+    ``Rati.SLT.DiscountProbe.Ages.critical_orders,
+    ``Rati.SLT.DiscountProbe.Ages.protocol_reversal,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

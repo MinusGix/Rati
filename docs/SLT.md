@@ -38,6 +38,8 @@ the same limiting experiment give opposite decisions on the same data.
 speed through the critical exponent using two integer counts.
 [Prior mass above that exponent](SLT_HISTORY_BOUNDARY.md) changes
 which explanation of a fair history receives the posterior mass.
+[Two terms in free energy](SLT_HISTORY_EVIDENCE.md) explain how a learner
+can recover the reward while becoming confident in the wrong speed.
 
 ## Build and test
 
@@ -78,6 +80,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HistoryBayes` | Exact Bayesian conditioning on compressed histories |
 | `lake build RatiSLTExamples.HistoryZero` | [Uniform posterior guarantees at zero with speed and amplitude hidden](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward) |
 | `lake build RatiSLTExamples.HistoryBoundary` | [Almost sure evidence limits and the exact speed-prior criterion](SLT_HISTORY_BOUNDARY.md) |
+| `lake build RatiSLTExamples.HistoryFreeEnergy` | [Two contributions to free energy and a bounded mean absolute error](SLT_HISTORY_EVIDENCE.md) |
+| `lake build RatiSLTExamples.HistoryCritical` | [Sharp reward and speed rates, joint posterior tails and a protocol reversal](SLT_HISTORY_EVIDENCE.md) |
 | `lake build RatiSLT.Analytic` | General posterior rates via free energy |
 | `lake build SLT` | The full SLT library and the Hironaka proofs it uses |
 | `bash tools/check_slt.sh` | Full local integration check with logs and an axiom audit |

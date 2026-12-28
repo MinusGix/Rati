@@ -67,6 +67,9 @@ nonzero rewards even at a slow speed. The [speed selection result](../RatiSLTExa
 uses the absence of an atom at zero signal. When $\mu(V)=0$, both
 evidences tend to zero. To compare them we use the separate
 [quantitative estimates](SLT_HISTORY_SPEED.md#at-the-fixed-truth-of-zero-reward).
+When the prior mass near its upper endpoint has sublevel exponents,
+[the evidence expansion](SLT_HISTORY_EVIDENCE.md) gives sharp reward
+rates and quantifies the posterior concentration near that endpoint.
 
 ## Three reusable arguments
 
