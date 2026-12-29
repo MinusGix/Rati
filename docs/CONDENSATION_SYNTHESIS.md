@@ -93,6 +93,19 @@ $$
 
 [Ten labels](LEARNING_TWO_STATE_RECORDS.md) suffice for half a percentage point with one binary choice per reading. Eleven readings can force that loss. The same theorem prices a limit on the entropy of each choice and an independent, uniform draw with an odd number of outcomes. The private randomness here helps serve unknown future users. In the original parity problem the reader also has a private report to reconstruct.
 
+## 6. Where should we compress?
+
+Suppose each of $N$ people draws a private trait $x\in[-1,1]$ from an unknown population and produces $m$ actions, each an independent sign given $x$, with mean $\tanh(dx)$. Take [fresh samples](SLT_BATCH_MOMENTS.md) with $d$ falling to zero. The scientist wants the population's $k$th moment. With noiseless communication, everyone can answer the same deterministic yes-or-no question. Take $k$ disjoint blocks of actions, vote by majority on each, then send their parity. For $k=2$ the answer says whether the two votes agree.
+
+Write $b=\min(1,md^2)$ and let $S$ be the [sum of the link strengths](SLT_LINKS.md), one input bit per person. Eventually each record must contain at least $k$ actions. The [sharp thresholds](SLT_BATCH_BITS.md) for a positive order $k$ are
+
+* **Each person sees their own record.** We need $Sb^k\to\infty$. Asking later questions in response to earlier answers gives exactly the same boundary.
+* **A sender sees the whole panel first.** We need $Nb^k\to\infty$ and $S\to\infty$ separately. The sender can estimate the answer first and then transmit it.
+
+For any continuous target the test is whether those accessible moments determine it. In [one example](../RatiSLTExamples/PanelPooling.lean), pooling first recovers the entire distribution, while individual answers through exactly the same links can recover only constants. Marking the lost reports instead of silently corrupting them also restores local recovery at the same single-bit accuracy.
+
+Even the **set of possible explanations** can decide how much we need to save. With two actions per person and a sufficiently large crowd, [any known countable list](SLT_POPULATION_LISTS.md) allows exact identification at each entry with probability tending to one. Over all populations, even the third moment can escape every estimator. A guarantee at every member of a dense list can fail to be uniform on that same list.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.

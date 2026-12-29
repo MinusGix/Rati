@@ -9,6 +9,8 @@ Both give success probability $(1+s_j)/2$ for guessing a fair input. Yet with th
 
 [RewardReliability](../RatiSLTExamples/RewardReliability.lean) proves the separation throughout $1/2<\beta\le1$ for $s_j=j^{-\beta}$. Stage $i$ has $i$ people with $i$ actions each. The assumptions on the [saturating reward model](SLT_ONE_BIT.md#the-experiment) are unchanged. The decay $\alpha$ of a person's action bias and the decay $\beta$ of reporting reliability refer to **different** mechanisms.
 
+There is a different regime when every action is collected at the same vanishing signal level and even the first action loses information. In those [fresh panels](SLT_BATCH_BITS.md), the timing of pooling can determine whether a population law is learnable.
+
 ## A sum that works even for asymmetric links
 
 Let $K_j$ be the known channel from a binary input to a finite output at position $j$, with rows $P_0,P_1$. Take $m=(P_0+P_1)/2$ and put
@@ -54,6 +56,22 @@ $$
 $$
 
 The common reference is the output law from independent fair inputs. Every conditional input bias $b\in[-1,1]$ gives output density $1+bq$ and second moment $1+b^2c\le\exp(c)$. Iterate this bound along a [feedback transcript](../Rati/Learning/BinaryFeedback.lean). By Cauchy–Schwarz, squared success is at most $\exp(S)$ times the reference probability of its success region. Those regions are disjoint. A random initial observation is allowed. Arbitrarily large finite collections of targets then [force divergence](../Rati/Learning/BinaryLimit.lean), even for pointwise consistency.
+
+## A matching criterion for the central sender
+
+For an arbitrary sequence of finite experiments and a target with **compact infinite range**, [BinaryRelay](../Rati/Learning/BinaryRelay.lean) proves that pointwise consistency with a central sender is possible exactly when it is possible from the raw data and $S\to\infty$. If the raw estimates are uniform, the encoder can preserve that guarantee. The encoder is deterministic and uses no feedback. For a finite target range the growth condition need not be necessary. A single noiseless link can send a binary answer exactly.
+
+The finite coding estimate gives some sense of scale. For $M$ labels, [BinaryCode](../Rati/Learning/BinaryCode.lean) supplies a code with
+
+$$
+\max_i\Pr(\text{error}\mid i)\le
+(M-1)\prod_j\frac{1+\sum_y\sqrt{K_j(y\mid0)K_j(y\mid1)}}2
+\le (M-1)e^{-S/4}.
+$$
+
+Choose the input words to minimize the sum of the pairwise affinities of their output laws. Replace a single word. The change in the sum counts its interaction with each competitor twice, once in each direction. It cannot decrease the total. Average that replacement over a fair independent word to bound the original sum against every word's competitors. [Maximum likelihood decoding](../Rati/Learning/CodingAffinity.lean) charges every error to one of these affinities. This controls the worst label directly.
+
+Thus the logarithm of the number of transmittable labels can grow proportionally to $S$, and the packing bound prevents faster growth at a fixed positive success probability. The constants in the two bounds differ. For consistency it suffices to transmit a label for a nearby point in a finite net and refine the net slowly.
 
 This connects two methods in distributed inference. [Acharya, Canonne and Tyagi](https://proceedings.mlr.press/v99/acharya19a.html) analyze contraction of chi-square fluctuations through constrained observations. [Barnes, Han and Özgür](https://jmlr.org/papers/v21/19-737.html) study the Fisher information that survives quantization. Here the same elementary score controls the second moment in a testing bound and gives an estimator. Indeed $1+bq$ has derivative $q$ in $b$, so $c$ is the Fisher information for input bias at zero. The comparison with these papers is explanatory.
 

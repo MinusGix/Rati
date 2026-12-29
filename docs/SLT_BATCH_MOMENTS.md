@@ -55,6 +55,8 @@ The effective panel size grows linearly for mean reward, stays at
 one for the second moment and tends to zero at higher orders.
 The mean is consistently estimable. The second moment is not.
 
+If people can send just [one noisy bit each](SLT_BATCH_BITS.md), replace $N$ by the sum of the link strengths. A parity of block majorities reaches the threshold for each moment. Pooling the data before sending the same bits changes the answer.
+
 ## Which decisions are possible?
 
 Call a positive order $k$ *available* when both conditions in item

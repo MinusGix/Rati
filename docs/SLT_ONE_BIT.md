@@ -6,6 +6,8 @@ Suppose we have independent people, each with a private history of actions. A sc
 
 **The kind of error matters too.** Knowing which reports were lost can make consistent estimation possible even when a channel with exactly the same single-bit guessing accuracy makes it impossible. This holds even against a central encoder with noiseless feedback. See [the reliability calculation](SLT_LINKS.md).
 
+**Who sees the raw data matters when the observations change.** The records here retain their early actions. In [fresh panels](SLT_BATCH_BITS.md), even the first action gets weaker over time. For one such schedule, seeing the entire panel before choosing the bits makes the difference between learning only constants and recovering the whole population.
+
 ## The experiment
 
 At stage $i$, observe $N_i$ independent people. Each draws one hidden parameter $w$ from the same unknown population $\mu$ and generates $n_i$ actions. We use the [panel model](SLT_PANELS.md), with compact metric parameter space, finite records, continuous record probabilities and deterministic truncation. Records within one person can be dependent. An estimator uses that stage alone. Both sample sizes can fluctuate.
