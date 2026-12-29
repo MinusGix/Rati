@@ -10,6 +10,8 @@ Suppose the two reports on each trial are drawn independently across trials from
 
 For every fixed source the same files have [logarithmic total overhead](CONDENSATION_ADAPTATION.md). The coefficient depends only on the alphabet. The additive constant can depend on the source.
 
+If a later user also needs an instrument on the **actual state** at a random position, [one file and a fixed simulator](CONDENSATION_DESIGN.md) meet both requirements at the same limiting price as the instrument alone.
+
 For the precise quantifiers see [`Archive`, `archive` and `archive_limit`](../Rati/Condensation/HistogramArchive.lean). The [worked examples](../examples/Condensation.lean) are in `CondensationExamples.Visible`.
 
 ## What the scientist needs
