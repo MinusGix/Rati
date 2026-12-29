@@ -96,10 +96,39 @@ The delicate case is very small $p$. A [bound on the negative log of that chance
 
 The proof establishes existence by a finite search that can be very large. Efficient encoding and the best small tables with an accuracy constraint remain practical questions.
 
+## Matching the gate with the noise unknown
+
+At the one-pair crossing we might want to keep the gate's **7.95%** error on each side. The cheapest long words give about **15.90%** at best. Let the public record contain two forecasts, one for each lab, and the count. Even with the tighter error budget, [one table at length 1,000](../Rati/Condensation/ParityFittedThousand.lean) saves **more than one eighth** of the total excess at the crossing. The table still gives both labs exact recovery and the later scientist every noise experiment.
+
+More generally, choose any $0<c\le 1/2$. [One table for each $n\ge1$ and $c$](../Rati/Condensation/ParityFittedLimit.lean) works for every noise and every pair of independent finite mask laws. On either word, mean error per position is at most $cp$. Write $V$ for this table's total excess. Then
+
+$$
+0 < V-n\big[h(p)-h(cp)\big] \le 3.43+4\log(n+1).
+$$
+
+The bracket is the [best limiting price with that error bound](CONDENSATION_PREDICTION.md), even for someone who already knows $p$. Here the guarantee is on each **mean** error. A particular input need not satisfy a distance cap. The 102-nat guarantee above uses a different table and a looser forecast requirement.
+
+### How the two forecasts work
+
+Put $u=K/n$ and $t=cu$. To design a trial distribution at $0<u<1/2$, start with two fair guesses whose probability of disagreeing is
+$$
+r=\frac{u-2t(1-t)}{(1-2t)^2}.
+$$
+Flip each one independently with probability $t$. The resulting pair disagrees with probability $u$. [Read this experiment backwards](../Rati/Condensation/ParityFittedLaw.lean) to obtain trial guesses given a pair. At $u\ge1/2$ choose independent fair guesses in the forward experiment. At $u=0$ just save the common word. On every word with the chosen count, the two trial decisions each make [exactly $cK$ mistakes in expectation](../Rati/Condensation/ParityFittedRate.lean).
+
+The trials tell us which distributions to aim for. Tossing those coins separately at every position would be expensive. Two steps turn them into a fixed table.
+
+1. **Keep the two mistake counts during the covering argument.** A [deterministic table](../Rati/Condensation/DecisionWord.lean) can match or beat each expected count. Its entropy is bounded by a sum of expected divergences from a reference distribution plus a logarithmic term. The source words may have any distribution.
+2. **Choose a table separately at each count.** All the conditional distributions of the source words are uniform, so we can [combine the tables](../Rati/Condensation/ParityFittedTable.lean) before learning $p$. Fitting $u$ instead of using $p$ costs [at most one nat](../Rati/Condensation/ParityFittedMean.lean) in the average divergence bound. The variance of the count cancels the apparently dangerous factor $1/p$.
+
+The deterministic step gives a useful general principle. Suppose $m$ losses admit a common best answer at each input. For any finite randomized rule, there is a [deterministic rule](../Rati/Condensation/DeterministicDecision.lean) with no greater expected loss on **any** of the $m$ tests and at most $\log(m+1)$ extra nats of output entropy. [Preserve the input law and the $m$ expectations](../Rati/Condensation/SparseDecision.lean) while minimizing an upper bound on output entropy. At most $m$ inputs can still require a random draw. Use the common best answer on those inputs, charging only for which exception occurred, or none. For parity the common best answer is the pair of actual words. It makes no mistakes.
+
+The bound is for one source law at a time. Applying it within each count makes it useful for an entire family. Computing small tables efficiently is a separate problem.
+
 See [the examples](../examples/Condensation.lean) and [What must a concept preserve?](CONDENSATION_SYNTHESIS.md).
 
 ```sh
 lake build Rati.Learning.CountArchive Rati.Condensation.ParityArchiveCost
-lake build Rati.Condensation.ParityArchiveLimit
+lake build Rati.Condensation.ParityArchiveLimit Rati.Condensation.ParityFittedThousand
 lake build examples.Condensation examples.CondensationAudit
 ```

@@ -10,6 +10,8 @@ At the one-pair crossing a gate costs about **0.21897 nats** per pair and lets a
 
 Lean encloses [the first two numbers](../Rati/Condensation/ParityDistortionNumbers.lean) and [the least cost](../Rati/Condensation/ParityBlockNumbers.lean). The last row asks for the most accurate shared message at that cost. Other equally economical sequences can [hide every individual bit](CONDENSATION_DECISIONS.md#why-the-two-prediction-errors-agree).
 
+**When nobody knows $p$**, choose an error fraction $0<c\le 1/2$. [One deterministic table per length and fraction](PARITY_ARCHIVE.md#matching-the-gate-with-the-noise-unknown) gives each reader mean forecast error at most $cp$ using only the public record. Its total excess is within $3.43+4\log(n+1)$ nats of $nR_p(cp)$ uniformly over noise and independent private masks. It also preserves every noise test. At gate accuracy this already saves over one eighth at the crossing at length 1,000.
+
 ## What the error means
 
 Each source pair consists of two fair bits $X,Y$ with $\Pr(X\ne Y)=p$, where $0<p<1/2$. A single encoder sees both words. Each reader gets the shared message **and** a private record and always recovers its own word exactly. Cost is the [largest entropy excess](CONDENSATION_FRONTIERS.md#why-the-optimum-changes-shape) across the two readers and their union, divided by the number of pairs.
