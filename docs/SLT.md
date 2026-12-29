@@ -87,6 +87,10 @@ prescribe any countable set of exceptional signal magnitudes in $(0,1)$.
 [A diffuse prior near the uniform law](SLT_ENDPOINTS.md) can keep
 immediate choices reversing while the squared reward settles.
 Every mixture of the two extreme rewards is a possible posterior limit.
+[Decision frequencies at the outer radius](SLT_ENDPOINT_FREQUENCIES.md)
+can oscillate even under logarithmic Fisher weights. A mixed
+acceptance share at a single price identifies the limiting posterior
+mixture along those observation times.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.

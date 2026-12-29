@@ -34,11 +34,15 @@ structure EndpointPrior (μ : Measure ℝ) (W : ℕ → ℝ → ℝ) where
 
 namespace EndpointPrior
 
-theorem construct [IsFiniteMeasure μ] (hμ : μ ProductModel.unitInterval ≠ 0)
+/-- Consecutive target probabilities differ by a quantity tending to zero. -/
+def Gradual (D : EndpointPrior μ W) :=
+  Tendsto (fun j => D.target (j + 1) - D.target j) atTop (𝓝 0)
+
+theorem construct_gradual [IsFiniteMeasure μ] (hμ : μ ProductModel.unitInterval ≠ 0)
     (h₀ : μ (ProductModel.unitInterval ∩ edge (priorRadius μ)) = 0)
     (ha : a < priorRadius μ) (W : ℕ → ℝ → ℝ) :
-    ∃ D : EndpointPrior μ W, D.bands.radius 0 = a := by
-  obtain ⟨p, hp, ht⟩ := recurrent_targets
+    ∃ D : EndpointPrior μ W, D.bands.radius 0 = a ∧ D.Gradual := by
+  obtain ⟨p, hp, ht, hv⟩ := Rati.Learning.Occupation.slow_targets
   obtain ⟨B, hB⟩ := ConcentrationBands.exists_bands hμ h₀ ha W
   have hu : ∀ j, p j ∈ Icc (0 : ℝ) 1 := fun j => Ioo_subset_Icc_self (hp j)
   obtain ⟨P, hf, hk⟩ := B.assign hu
@@ -60,12 +64,19 @@ theorem construct [IsFiniteMeasure μ] (hμ : μ ProductModel.unitInterval ≠ 0
       simp [h]
     intro h
     simp [h.not_ge]
-  exact ⟨⟨B, P, p, hu, ht, hf, hs, hr⟩, hB⟩
+  exact ⟨⟨B, P, p, hu, ht, hf, hs, hr⟩, hB, hv⟩
 
-theorem near [IsProbabilityMeasure μ] (hμ : μ ProductModel.unitInterval = 1)
+theorem construct [IsFiniteMeasure μ] (hμ : μ ProductModel.unitInterval ≠ 0)
+    (h₀ : μ (ProductModel.unitInterval ∩ edge (priorRadius μ)) = 0)
+    (ha : a < priorRadius μ) (W : ℕ → ℝ → ℝ) :
+    ∃ D : EndpointPrior μ W, D.bands.radius 0 = a := by
+  obtain ⟨D, ha, _⟩ := construct_gradual hμ h₀ ha W
+  exact ⟨D, ha⟩
+
+theorem near_gradual [IsProbabilityMeasure μ] (hμ : μ ProductModel.unitInterval = 1)
     (h₀ : μ (ProductModel.unitInterval ∩ edge (priorRadius μ)) = 0)
     (he : 0 < ε) (W : ℕ → ℝ → ℝ) :
-    ∃ D : EndpointPrior μ W, ∀ s : Set ℝ, MeasurableSet s →
+    ∃ D : EndpointPrior μ W, D.Gradual ∧ ∀ s : Set ℝ, MeasurableSet s →
       |(D.rule.prior μ).real s - μ.real s| < ε := by
   have hm := hμ.trans_ne one_ne_zero
   have ht := ControlledRecord.small_tail hm h₀
@@ -74,9 +85,17 @@ theorem near [IsProbabilityMeasure μ] (hμ : μ ProductModel.unitInterval = 1)
   rw [Measure.restrict_eq_self_of_ae_mem hmem] at ht
   obtain ⟨a, ha, hh⟩ := (eventually_mem_nhdsWithin.and
     (ht.eventually (gt_mem_nhds he))).exists
-  obtain ⟨D, hd⟩ := construct hm h₀ (a := a) ha W
+  obtain ⟨D, hd, hg⟩ := construct_gradual hm h₀ (a := a) ha W
   rw [← hd] at hh
-  exact ⟨D, fun _ hs => (D.unchanged.distance μ hs).trans_lt hh⟩
+  exact ⟨D, hg, fun _ hs => (D.unchanged.distance μ hs).trans_lt hh⟩
+
+theorem near [IsProbabilityMeasure μ] (hμ : μ ProductModel.unitInterval = 1)
+    (h₀ : μ (ProductModel.unitInterval ∩ edge (priorRadius μ)) = 0)
+    (he : 0 < ε) (W : ℕ → ℝ → ℝ) :
+    ∃ D : EndpointPrior μ W, ∀ s : Set ℝ, MeasurableSet s →
+      |(D.rule.prior μ).real s - μ.real s| < ε := by
+  obtain ⟨D, _, hd⟩ := near_gradual hμ h₀ he W
+  exact ⟨D, hd⟩
 
 variable (D : EndpointPrior μ W)
 

@@ -86,9 +86,9 @@ theorem flat_neutral (hr : r ∈ Ioc (0 : ℝ) 1)
     simp only [id_eq, hz, smul_zero]
   rw [latentReport, posteriorMean, he, zero_div]
 
-theorem flat_perturbation (hr : r ∈ Ioc (0 : ℝ) 1) (he : 0 < ε)
+theorem flat_gradual_perturbation (hr : r ∈ Ioc (0 : ℝ) 1) (he : 0 < ε)
     (W : ℕ → ℝ → ℝ) :
-    ∃ D : EndpointPrior (flatReward r) W,
+    ∃ D : EndpointPrior (flatReward r) W, D.Gradual ∧
       let ν := D.rule.prior (flatReward r)
       IsProbabilityMeasure ν ∧ NullSingletonClass ν ∧ ν.support = Icc (-r) r ∧
         (∀ s : Set ℝ, MeasurableSet s → |ν.real s - (flatReward r).real s| < ε) ∧
@@ -98,9 +98,9 @@ theorem flat_perturbation (hr : r ∈ Ioc (0 : ℝ) 1) (he : 0 < ε)
           H.latentLoss X ω ν n = H.latentLoss X ω (flatReward r) n := by
   let _ := flat_probability hr.1
   have hμ := flat_normalized hr
-  obtain ⟨D, hd⟩ := EndpointPrior.near hμ
+  obtain ⟨D, hg, hd⟩ := EndpointPrior.near_gradual hμ
     (by rw [inter_comm]; exact edge_null _ _) he W
-  refine ⟨D, inferInstance, inferInstance, ?_, hd, D.rule.magnitude _, fun H X ω n =>
+  refine ⟨D, hg, inferInstance, inferInstance, ?_, hd, D.rule.magnitude _, fun H X ω n =>
     ⟨flat_neutral hr H X ω n, latentLoss_of_magnitude (D.rule.magnitude _) H X ω n⟩⟩
   let ν := D.rule.prior (flatReward r)
   have hh : ∀ᵐ x ∂ν, x ∈ ProductModel.unitInterval :=
@@ -112,5 +112,18 @@ theorem flat_perturbation (hr : r ∈ Ioc (0 : ℝ) 1) (he : 0 < ε)
   rw [Measure.restrict_eq_self_of_ae_mem hh, hv] at ht
   refine Set.Subset.antisymm ?_ ((flat_support hr.1).symm.subset.trans (D.support _))
   exact Measure.support_subset_of_isClosed isClosed_Icc (ht.mono fun _ hx => abs_le.mp hx)
+
+theorem flat_perturbation (hr : r ∈ Ioc (0 : ℝ) 1) (he : 0 < ε)
+    (W : ℕ → ℝ → ℝ) :
+    ∃ D : EndpointPrior (flatReward r) W,
+      let ν := D.rule.prior (flatReward r)
+      IsProbabilityMeasure ν ∧ NullSingletonClass ν ∧ ν.support = Icc (-r) r ∧
+        (∀ s : Set ℝ, MeasurableSet s → |ν.real s - (flatReward r).real s| < ε) ∧
+        magnitudeLaw ν = magnitudeLaw (flatReward r) ∧
+        ∀ (H : ProbePlan) (X : ℕ → Ω → Bool) (ω : Ω) (n : ℕ),
+          H.latentReport X ω (flatReward r) id n = 0 ∧
+          H.latentLoss X ω ν n = H.latentLoss X ω (flatReward r) n := by
+  obtain ⟨D, _, hd⟩ := flat_gradual_perturbation (Ω := Ω) hr he W
+  exact ⟨D, hd⟩
 
 end Rati.SLT.DiscountProbe.ProbePlan

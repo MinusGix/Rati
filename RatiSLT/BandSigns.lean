@@ -78,42 +78,76 @@ theorem assign (hp : ∀ j, p j ∈ Icc (0 : ℝ) 1) :
 
 variable {B} [IsFiniteMeasure μ]
 
-theorem window_error (hμ : μ ProductModel.unitInterval ≠ 0)
-    (hp : ∀ j, p j ∈ Icc (0 : ℝ) 1) (hf : B.assigns P p)
-    {z : ControlledRecord (priorRadius μ)} (hz : z.clock ∈ B.window j) :
-    |posteriorMean μ ProductModel.unitInterval P.chance z.density - p j| < bandError j := by
+theorem chance_bound (hμ : μ ProductModel.unitInterval ≠ 0)
+    (hc : c ∈ Icc (0 : ℝ) 1) (he : 0 ≤ ε)
+    (hf : ∀ x, |x| ∈ Ioc a b → |P.chance x - c| ≤ ε)
+    (z : ControlledRecord (priorRadius μ)) :
+    |posteriorMean μ ProductModel.unitInterval P.chance z.density - c| ≤
+      ε + (z.mass μ {x | |x| ≤ a} + z.mass μ (outside b)) := by
   let ν := μ.restrict ProductModel.unitInterval
-  let A := {x : ℝ | |x| ≤ B.radius j}
-  let C := outside (B.radius (j + 1))
+  let A := {x : ℝ | |x| ≤ a}
+  let C := outside b
   have ha : MeasurableSet A := measurableSet_le measurable_id'.abs measurable_const
   have hb : MeasurableSet C := outside_measurable _
   have hi : Integrable z.density ν := z.continuous.integrableOn_Icc
   have hu := P.integrable_mul hi
-  have hv := hi.const_mul (p j)
-  have he := z.evidence hμ
-  have hh (x : ℝ) : |P.chance x * z.density x - p j * z.density x| ≤
-      A.indicator z.density x + C.indicator z.density x := by
-    have hd : |P.chance x - p j| ≤ 1 := by
+  have hv := hi.const_mul c
+  have hd := z.evidence hμ
+  have hh (x : ℝ) : |P.chance x * z.density x - c * z.density x| ≤
+      ε * z.density x + (A.indicator z.density x + C.indicator z.density x) := by
+    have h₀ : |P.chance x - c| ≤ 1 := by
       rw [abs_le]
-      constructor <;> linarith only [(P.unit x).1, (P.unit x).2, (hp j).1, (hp j).2]
+      constructor <;> linarith only [(P.unit x).1, (P.unit x).2, hc.1, hc.2]
     rw [← sub_mul, abs_mul, abs_of_pos (z.positive x)]
-    have hl := mul_le_of_le_one_left (z.positive x).le hd
+    have hl := mul_le_of_le_one_left (z.positive x).le h₀
+    have hk := mul_nonneg he (z.positive x).le
     by_cases h₁ : x ∈ A
     · rw [indicator_of_mem h₁]
-      exact hl.trans (le_add_of_nonneg_right (indicator_nonneg (fun y _ => (z.positive y).le) x))
+      exact hl.trans (le_add_of_nonneg_of_le hk (le_add_of_nonneg_right
+        (indicator_nonneg (fun y _ => (z.positive y).le) x)))
     rw [indicator_of_notMem h₁, zero_add]
     by_cases h₂ : x ∈ C
-    · rwa [indicator_of_mem h₂]
-    rw [indicator_of_notMem h₂, hf j x ⟨lt_of_not_ge h₁, le_of_not_gt h₂⟩,
-      sub_self, abs_zero, zero_mul]
+    · rw [indicator_of_mem h₂]
+      exact le_add_of_nonneg_of_le hk hl
+    rw [indicator_of_notMem h₂, add_zero]
+    exact mul_le_mul_of_nonneg_right (hf x ⟨lt_of_not_ge h₁, le_of_not_gt h₂⟩)
+      (z.positive x).le
+  have hi' : Integrable (fun x => A.indicator z.density x + C.indicator z.density x) ν :=
+    (hi.indicator ha).add (hi.indicator hb)
   have ht := (integral_error_abs hu hv).trans
-    (integral_mono (hu.sub hv).abs ((hi.indicator ha).add (hi.indicator hb)) hh)
-  simp only [Pi.add_apply, integral_add (hi.indicator ha) (hi.indicator hb),
+    (integral_mono (hu.sub hv).abs ((hi.const_mul ε).add hi') hh)
+  simp only [Pi.add_apply] at ht
+  rw [integral_add (hi.const_mul ε) hi',
+    integral_add (hi.indicator ha) (hi.indicator hb), integral_const_mul,
     integral_const_mul, integral_indicator ha, integral_indicator hb] at ht
-  refine lt_of_le_of_lt ?_ (B.small j z hz)
   rw [ControlledRecord.mass, ControlledRecord.mass, ← add_div, posteriorMean,
-    div_sub' he.ne', mul_comm _ (p j), abs_div, abs_of_pos he]
-  exact div_le_div_of_nonneg_right ht he.le
+    div_sub' hd.ne', mul_comm _ c, abs_div, abs_of_pos hd, div_le_iff₀ hd,
+    add_mul, div_mul_cancel₀ _ hd.ne']
+  exact ht
+
+theorem window_error (hμ : μ ProductModel.unitInterval ≠ 0)
+    (hp : ∀ j, p j ∈ Icc (0 : ℝ) 1) (hf : B.assigns P p)
+    {z : ControlledRecord (priorRadius μ)} (hz : z.clock ∈ B.window j) :
+    |posteriorMean μ ProductModel.unitInterval P.chance z.density - p j| < bandError j := by
+  have ht := chance_bound (P := P) (a := B.radius j) (b := B.radius (j + 1)) hμ
+    (hp j) le_rfl (fun x hx => by rw [hf j x hx, sub_self, abs_zero]) z
+  rw [zero_add] at ht
+  exact ht.trans_lt (B.small j z hz)
+
+/-- Between successive windows only the two neighboring bands matter. -/
+theorem adjacent_error (hμ : μ ProductModel.unitInterval ≠ 0)
+    (hp : ∀ j, p j ∈ Icc (0 : ℝ) 1) (hf : B.assigns P p)
+    {z : ControlledRecord (priorRadius μ)}
+    (hl : B.start j ≤ z.clock) (hu : z.clock ≤ windowEnd W (j + 1) (B.start (j + 1))) :
+    |posteriorMean μ ProductModel.unitInterval P.chance z.density - p j| <
+      |p (j + 1) - p j| + (bandError j / 2 + bandError (j + 1) / 2) := by
+  refine lt_of_le_of_lt (chance_bound hμ (hp j) (abs_nonneg _) ?_ z)
+    (add_lt_add_right (add_lt_add (B.low j z hl) (B.high (j + 1) z hu)) _)
+  intro x hx
+  rcases le_or_gt |x| (B.radius (j + 1)) with he | he
+  · rw [hf j x ⟨hx.1, he⟩, sub_self, abs_zero]
+    exact abs_nonneg _
+  rw [hf (j + 1) x ⟨he, hx.2⟩]
 
 end ConcentrationBands
 end Rati.SLT.DiscountProbe

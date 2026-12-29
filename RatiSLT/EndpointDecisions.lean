@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.EndpointPriors
-import RatiSLT.SettledReports
+import RatiSLT.ReportRange
 import Rati.Learning.MarginCrossing
 
 /-! # Exactly which continuous payoffs fail to settle
@@ -48,37 +48,34 @@ theorem settles_iff (hg : Continuous g) :
   · rw [← hx, abs_of_nonneg hl]
   rw [he, ← hx, abs_of_nonpos hl, neg_neg]
 
+theorem range_cluster (hg : Continuous g) (c : ℝ) :
+    MapClusterPt c atTop (H.latentReport X ω (D.rule.prior μ) g) ↔
+      c ∈ uIcc (g (-priorRadius μ)) (g (priorRadius μ)) := by
+  rw [D.report_cluster h hu hr hμ hg, ← segment_eq_uIcc, segment_eq_image, mem_image]
+  simp only [mix, smul_eq_mul, add_comm]
+
 theorem signed_cluster (c : ℝ) :
     MapClusterPt c atTop (H.latentReport X ω (D.rule.prior μ) id) ↔
       c ∈ Icc (-priorRadius μ) (priorRadius μ) := by
-  rw [D.report_cluster h hu hr hμ continuous_id]
-  set R := priorRadius μ
-  have hn : 0 ≤ R := (priorRadius_mem hμ).1
-  simp only [id_eq, mix, mem_Icc]
-  constructor
-  · rintro ⟨t, ⟨ht, hu⟩, rfl⟩
-    constructor <;> nlinarith only [mul_nonneg ht hn, mul_le_mul_of_nonneg_right hu hn]
-  rintro ⟨hl, hu⟩
-  rcases hn.eq_or_lt with he | he
-  · exact ⟨0, ⟨le_rfl, zero_le_one⟩, by linarith only [hl, hu, he]⟩
-  refine ⟨(c + R) / (2 * R), ⟨div_nonneg (by linarith only [hl]) (by positivity),
-    (div_le_one (by positivity)).mpr (by linarith only [hu])⟩, ?_⟩
-  field_simp
-  ring
+  rw [D.range_cluster h hu hr hμ continuous_id, id_eq, id_eq,
+    uIcc_of_le (neg_le_self (priorRadius_mem hμ).1)]
 
 theorem signed_crossing (c : ℝ) :
     CrossesWithMargin (H.latentReport X ω (D.rule.prior μ) id) c ↔
-      c ∈ Ioo (-priorRadius μ) (priorRadius μ) := by
-  refine crosses_iff_between (l := -1) (u := 1) (fun n => ?_)
-    (D.signed_cluster h hu hr hμ)
-  let ν := D.rule.prior μ
-  have he := latent_evidence ((D.rule.normalized μ).trans_ne hμ) H X ω n
-  have hc : Continuous (H.signalLikelihood X n ω) := continuous_likelihood _ _
-  have hp := slice_positive hc (likelihood_pos _ _)
-  have hh := (integral_payoff_bounds ((continuous_slice hc).integrableOn_Icc (μ := ν))
-    (ae_of_all _ fun _ => (hp _).le) (g := id) (by fun_prop)
-      (ae_restrict_mem (measurableSet_Icc (a := (-1 : ℝ)) (b := 1)))).2
-  exact ⟨(le_div_iff₀ he).mpr hh.1, (div_le_iff₀ he).mpr hh.2⟩
+      c ∈ Ioo (-priorRadius μ) (priorRadius μ) :=
+  crosses_iff_between (l := -1) (u := 1)
+    (latent_bounds ((D.rule.normalized μ).trans_ne hμ) H X ω continuous_id
+      (ae_restrict_mem measurableSet_Icc)) (D.signed_cluster h hu hr hμ)
+
+theorem signed_interior (hp : 0 < priorRadius μ) (n : ℕ) :
+    H.latentReport X ω (D.rule.prior μ) id n ∈ Ioo (-priorRadius μ) (priorRadius μ) := by
+  have hm := (D.rule.normalized μ).trans_ne hμ
+  have hh := (reward_compact hm).ae_le continuous_abs
+  change ∀ᵐ x ∂(D.rule.prior μ).restrict ProductModel.unitInterval,
+    |x| ≤ priorRadius (D.rule.prior μ) at hh
+  rw [D.rule.radius hμ] at hh
+  exact latent_strict hm continuous_id (hh.mono fun _ hx => abs_le.mp hx)
+    (fun he => (neg_lt_self hp).ne' ((D.settles_iff h hu hr hμ continuous_id).mp he)) n
 
 end EndpointPrior
 

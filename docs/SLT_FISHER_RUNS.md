@@ -31,6 +31,11 @@ sample size. At $\alpha=1/2$ there is a stronger
 For $\alpha<1/2$, [every monotone curve](SLT_POWER_CURVES.md)
 occurs, including curves with several jumps.
 
+At the [outer radius of a diffuse reward prior](SLT_ENDPOINT_FREQUENCIES.md),
+even logarithmic Fisher weighting can give every limiting preference
+share. For that construction each price curve has only one jump under
+all four rules.
+
 ## Adaptive probes
 
 Let the action law use a predictable probe $d_i$ with $|d_i|\le1$.

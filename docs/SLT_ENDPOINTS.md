@@ -50,6 +50,11 @@ $R=|u|=1$ and $\alpha=1/2$, the demonstration multipliers vanish,
 the signal belongs to the model support, and the posterior mean of
 the reward visits neighborhoods of **both** $-1$ and $1$ infinitely often.
 
+[Counting those choices](SLT_ENDPOINT_FREQUENCIES.md) gives a stronger
+example. The proportion favoring the positive action admits every
+limit in $[0,1]$, even with logarithmic Fisher weighting, while the
+mean distance from previous reports to the latest one tends to zero.
+
 ## Why the construction works
 
 Write $T_n=2+\sum_{i<n}d_i^2$. Choose a threshold $a_0<R$ so close to

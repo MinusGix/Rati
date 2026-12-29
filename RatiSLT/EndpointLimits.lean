@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.BoundaryWindows
+import Rati.Learning.SlowTargets
 
 /-! # The endpoint mixtures of a reward posterior
 
@@ -24,23 +25,11 @@ variable {μ : Measure ℝ} {u r a b c ε : ℝ} {g : ℝ → ℝ}
   {B : ConcentrationBands μ W} {p : ℕ → ℝ} {P : SignRule}
 variable {φ : ℕ → ℕ} {t : ℝ}
 
-open TopologicalSpace in
 theorem recurrent_targets :
     ∃ p : ℕ → ℝ, (∀ j, p j ∈ Ioo (0 : ℝ) 1) ∧
       ∀ t ∈ Icc (0 : ℝ) 1, MapClusterPt t atTop p := by
-  let I := ↥(Ioo (0 : ℝ) 1)
-  have : Nonempty I := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
-  let D := denseSeq I
-  refine ⟨fun j => (D (Nat.unpair j).1).val, fun _ => Subtype.property _, ?_⟩
-  intro t ht
-  refine mapClusterPt_iff_frequently.mpr fun S hS => ?_
-  obtain ⟨ε, he, hs⟩ := Metric.mem_nhds_iff.mp hS
-  have hc : t ∈ closure (Ioo (0 : ℝ) 1) := by rwa [closure_Ioo zero_ne_one]
-  obtain ⟨y, hy, hd⟩ := Metric.mem_closure_iff.mp hc _ (half_pos he)
-  obtain ⟨k, hk⟩ := Metric.denseRange_iff.mp (denseRange_denseSeq I) ⟨y, hy⟩ _ (half_pos he)
-  refine frequently_atTop.mpr fun N => ⟨Nat.pair k N, Nat.right_le_pair _ _, hs ?_⟩
-  rw [Nat.unpair_pair, Metric.mem_ball, dist_comm]
-  exact (dist_triangle t y _).trans_lt ((add_lt_add hd hk).trans_eq (add_halves ε))
+  obtain ⟨p, hp, ht, _⟩ := Rati.Learning.Occupation.slow_targets
+  exact ⟨p, hp, ht⟩
 
 /-- The complete set of subsequential limits tested against continuous
 payoffs. A single subsequence has to work for all the tests. -/
