@@ -27,6 +27,9 @@ the two probabilities are $(1\pm\int\tanh(d_i x)\,d\mu(x))/2$.
 With longer records, use the probability of the **whole record**.
 Actions of one individual are dependent after mixing over the signal.
 
+For [moments under power-law mismatch](SLT_MOMENT_RATES.md), the
+optimization gives explicit rates even with growing panel sizes.
+
 [The retained-panel theorem](../RatiSLT/PooledModulus.lean) gives
 
 $$

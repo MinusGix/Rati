@@ -12,6 +12,7 @@ import Rati.Learning.DisclosureOrder
 import Rati.Learning.Tagged
 import Rati.Learning.Information
 import Rati.Learning.IndependentProduct
+import Rati.Learning.SignedWeights
 import Rati.Learning.ProductMoments
 import Rati.Learning.Maximal
 import Rati.Learning.DataProcessing
@@ -156,6 +157,7 @@ import Rati.Learning.EssentialActions
 import Rati.Learning.AffineActions
 import Rati.Learning.ProductError
 import Rati.Learning.TriangularLaw
+import Rati.Learning.TriangularAffinity
 import Rati.Learning.PanelDistance
 import Rati.Learning.PanelModulus
 import Rati.Learning.PanelEstimator

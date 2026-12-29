@@ -68,6 +68,8 @@ fixed questions suffice to attain the general threshold.
 learnable with just two actions from each new person.
 [Finite-sample precision](SLT_PANEL_RATES.md) follows within a factor
 of four from comparing two populations, even for irregular schedules.
+[Moment rates](SLT_MOMENT_RATES.md) give the exact orders of error
+for power-law mismatch and polynomial growth in the number of people.
 [Two individually learnable priors](SLT_POOLED_PRIOR.md) can have a
 mixture whose posterior retains a positive decision error forever.
 [Choosing an action](SLT_ACTIONS.md) requires agreement on payoff
@@ -363,6 +365,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.MomentRisk` | [Polynomial approximation and exact error for the first missing moments](SLT_PANEL_MINIMAX.md#polynomial-scores-and-the-first-missing-moments) |
 | `lake build RatiSLTExamples.RetainedPanels` | [Learning the population from accumulated short records](SLT_RETAINED_PANELS.md) |
 | `lake build RatiSLT.PooledModulus` | [Finite-sample minimax and posterior errors for independent panels](SLT_PANEL_RATES.md) |
+| `lake build RatiSLTExamples.PowerRates` | [Sharp rates for every moment under power-law decay](SLT_MOMENT_RATES.md) |
 | `lake build RatiSLT.PooledMenu` | [Regret rates from the precision of essential payoff differences](SLT_MENU_RATES.md) |
 | `lake build RatiSLTExamples.HiddenSpread` | [Exactly what a particular prior learns and how mixture can break it](SLT_POOLED_PRIOR.md) |
 | `lake build RatiSLTExamples.ActionWitness` | [Finite decisions with ties and sharp prior support bounds](SLT_ACTIONS.md) |

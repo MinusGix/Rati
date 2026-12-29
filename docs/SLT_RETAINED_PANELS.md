@@ -20,6 +20,10 @@ third moment is harmonic. With $d_i=1/\log(i+2)$, two actions per new
 person suffice for **the whole population law** in the topology of
 weak convergence. See [RetainedPanels](../RatiSLTExamples/RetainedPanels.lean).
 
+The [power-law rates](SLT_MOMENT_RATES.md) give the optimal squared
+error on both sides of these thresholds and at equality. They also
+allow the headcount to increase as the mismatch falls.
+
 For [selecting among actions](SLT_ACTIONS.md), absolute values may be
 unlearnable even when every payoff difference that matters is known.
 [Asymmetric prediction](SLT_PREDICTION.md) gives sharp thresholds and

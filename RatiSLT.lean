@@ -786,6 +786,16 @@ import RatiSLT.TwoScaleBounds
 import RatiSLT.PairedPlan
 import RatiSLT.PairedScales
 import RatiSLT.PairedPrecision
+import RatiSLT.ScaledResponses
+import RatiSLT.InterpolatedMoment
+import RatiSLT.RecordContrast
+import RatiSLT.MatchedContrast
+import RatiSLT.IsolatedMoment
+import RatiSLT.OrderBudget
+import RatiSLT.OrderFloor
+import RatiSLT.ScaleSample
+import RatiSLT.ScaleCoverage
+import RatiSLT.OrderPrecision
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
