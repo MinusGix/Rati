@@ -38,6 +38,8 @@ preserve its optimality. A suitable common fraction exists by
 [compactness, affinity and finiteness](../Rati/Learning/ActionStability.lean).
 The same constants work at every horizon. A changing menu may
 require a separate uniform bound on $t$.
+For [polynomial payoffs](SLT_POLYNOMIAL_RATES.md), one can read
+the rate directly from essential coefficient differences.
 For [sign prediction](SLT_PREDICTION_RATES.md), centering a pair of
 populations about the tie gives explicit constants for a range of
 prices.

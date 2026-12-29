@@ -17,6 +17,8 @@ It leaves **every** positive even moment hidden.
 
 The [equal-action comparison](SLT_EQUAL_ACTIONS.md) uses these
 rates to decide when to measure two signs from the same person.
+For [polynomial decisions](SLT_POLYNOMIAL_RATES.md), weight each
+coefficient difference by the corresponding moment error.
 
 ## The power-law theorem
 

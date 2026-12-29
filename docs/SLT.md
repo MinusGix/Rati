@@ -76,6 +76,8 @@ mixture whose posterior retains a positive decision error forever.
 differences between essential actions for expected utility.
 [Worst prior regret](SLT_MENU_RATES.md) is of the same order as the
 largest estimation error for these differences in a fixed menu.
+[Polynomial payoffs](SLT_POLYNOMIAL_RATES.md) give an explicit formula
+in the coefficients, including for changing menus with stable winners.
 [A small cost asymmetry](SLT_PREDICTION.md) can double the required
 record length and halve the critical decay exponent.
 [Moving costs](SLT_MOVING_COST.md) reveal when the effect of this
@@ -368,6 +370,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RetainedPanels` | [Learning the population from accumulated short records](SLT_RETAINED_PANELS.md) |
 | `lake build RatiSLT.PooledModulus` | [Finite-sample minimax and posterior errors for independent panels](SLT_PANEL_RATES.md) |
 | `lake build RatiSLTExamples.PowerRates` | [Sharp rates for every moment under power-law decay](SLT_MOMENT_RATES.md) |
+| `lake build RatiSLTExamples.PolynomialRegret` | [Sharp regret rates from polynomial payoff differences](SLT_POLYNOMIAL_RATES.md) |
 | `lake build RatiSLTExamples.EqualActions` | [One pair versus two singles at equal action budgets](SLT_EQUAL_ACTIONS.md) |
 | `lake build RatiSLT.PooledMenu` | [Regret rates from the precision of essential payoff differences](SLT_MENU_RATES.md) |
 | `lake build RatiSLTExamples.HiddenSpread` | [Exactly what a particular prior learns and how mixture can break it](SLT_POOLED_PRIOR.md) |

@@ -796,6 +796,13 @@ import RatiSLT.OrderFloor
 import RatiSLT.ScaleSample
 import RatiSLT.ScaleCoverage
 import RatiSLT.OrderPrecision
+import RatiSLT.PolynomialContrast
+import RatiSLT.PolynomialScale
+import RatiSLT.MovingMenu
+import RatiSLT.PolynomialMenu
+import RatiSLT.RelevantScale
+import RatiSLT.SlowestMoment
+import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
