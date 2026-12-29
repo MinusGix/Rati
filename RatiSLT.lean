@@ -772,6 +772,8 @@ import RatiSLT.SingleModulus
 import RatiSLT.BinaryRisk
 import RatiSLT.BinaryThreshold
 import RatiSLT.PooledThreshold
+import RatiSLT.BalancedRisk
+import RatiSLT.PooledBalance
 import RatiSLT.BinaryBaseline
 import RatiSLT.SingleCollision
 import RatiSLT.LastPanel
