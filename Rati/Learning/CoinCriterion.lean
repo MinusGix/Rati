@@ -113,9 +113,9 @@ theorem Vanishing.atLeast (h : Vanishing K L M N)
   obtain ⟨e,ht,hs⟩ := vanishing_iff.mp h
   exact ha.necessary hs hn ht hc hxy
 
-theorem Vanishing.necessary (h : Vanishing K L M N)
-    (ha : JointlyAffine K L) (hr : 0 ≤ r)
-    (hn : Tendsto N atTop atTop) (hm : Tendsto (fun i => (M i : ℝ) / N i) atTop (𝓝 r)) :
+theorem Vanishing.comparison (h : Vanishing K L M N)
+    (ha : JointlyAffine K L) (hr : 0 ≤ r) (hn : Tendsto N atTop atTop)
+    (hm : ∀ c > r, ∃ᶠ i in atTop, (M i : ℝ) / N i ≤ c) :
     Comparison K L r := by
   intro x y
   by_contra! bad
@@ -125,10 +125,16 @@ theorem Vanishing.necessary (h : Vanishing K L M N)
   obtain ⟨c,h₁,h₂⟩ := (eventually_mem_nhdsWithin.and he).exists
   have hcr : r < c := h₁
   obtain ⟨e,ht,hs⟩ := vanishing_iff.mp h
-  obtain ⟨i,hi,hmi,hni⟩ := ((ha.necessary hs hn ht (x := x) (y := y)
-    (hr.trans hcr.le) h₂).and ((hm.eventually_lt_const hcr).and
+  obtain ⟨i,hmi,hi,hni⟩ := ((hm c hcr).and_eventually
+    ((ha.necessary hs hn ht (x := x) (y := y) (hr.trans hcr.le) h₂).and
       (hn.eventually (eventually_gt_atTop 0)))).exists
-  exact hi.not_ge ((div_lt_iff₀ (by positivity : 0 < (N i:ℝ))).mp hmi).le
+  exact hi.not_ge ((div_le_iff₀ (by positivity : 0 < (N i:ℝ))).mp hmi)
+
+theorem Vanishing.necessary (h : Vanishing K L M N)
+    (ha : JointlyAffine K L) (hr : 0 ≤ r)
+    (hn : Tendsto N atTop atTop) (hm : Tendsto (fun i => (M i : ℝ) / N i) atTop (𝓝 r)) :
+    Comparison K L r :=
+  h.comparison ha hr hn fun _ hc => (hm.eventually_le_const hc).frequently
 
 /-- No topology on states or common support on source rows is required. -/
 theorem coin_iff [Nonempty Θ] (ha : JointlyAffine K U)
