@@ -37,22 +37,33 @@ def excessWidth (S : Schedule) (p : unitInterval) (n : ℕ) (c : ℝ) :=
 theorem switchUnit_pos (hp : p.val < 1) (hb : 0 < B) (hc : 0 ≤ c) : 0 < switchUnit p B c :=
   div_pos (mul_pos (sub_pos.mpr hp) (by positivity)) hb
 
-theorem posterior_optimal (hp : p.val < 1) (hn : 0 < S.exposure n) (hc : 0 ≤ c) :
+theorem posterior_optimal_at (hp : p.val < 1) (hn : 0 < B) (hc : 0 ≤ c) :
     Switch.Optimal (contaminationLaw S n) (posteriorSwitch S p n c)
-      (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) := by
+      B (switchLog p B c) (switchPoint c) := by
   intro g
   apply (mul_le_mul_iff_right₀ (mul_pos (by norm_num : (0 : ℝ) < 4)
     (switchUnit_pos hp hn hc))).mp
-  rw [← price_policy hp hn hc, ← price_policy hp hn hc]
+  rw [← price_policy_at hp hn hc, ← price_policy_at hp hn hc]
   exact (S.pooledFamily n).optimalRisk_le (prediction.bounded c) g
+
+theorem posterior_optimal (hp : p.val < 1) (hn : 0 < S.exposure n) (hc : 0 ≤ c) :
+    Switch.Optimal (contaminationLaw S n) (posteriorSwitch S p n c)
+      (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) :=
+  posterior_optimal_at hp hn hc
+
+theorem posterior_normalized_at (hp : p.val < 1) (hn : 0 < B) (hc : 0 ≤ c) :
+    switchRisk S p n c / (2 * switchUnit p B c) =
+    2 * Switch.loss (contaminationLaw S n) (posteriorSwitch S p n c)
+      B (switchLog p B c) (switchPoint c) := by
+  rw [div_eq_iff (mul_pos zero_lt_two (switchUnit_pos hp hn hc)).ne']
+  refine (price_policy_at hp hn hc (posteriorSwitch S p n c)).trans ?_
+  ring
 
 theorem posterior_normalized (hp : p.val < 1) (hn : 0 < S.exposure n) (hc : 0 ≤ c) :
     switchRisk S p n c / (2 * switchUnit p (S.exposure n) c) =
     2 * Switch.loss (contaminationLaw S n) (posteriorSwitch S p n c)
-      (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) := by
-  rw [div_eq_iff (mul_pos zero_lt_two (switchUnit_pos hp hn hc)).ne']
-  refine (price_policy hp hn hc (posteriorSwitch S p n c)).trans ?_
-  ring
+      (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) :=
+  posterior_normalized_at hp hn hc
 
 theorem effectiveSwitch_mem (hi : BoundedInfo S) (p : unitInterval) (n : ℕ) (hc : 2 ≤ c) :
     effectiveSwitch S p n c ∈ Icc (0 : ℝ) (1 / 2) :=

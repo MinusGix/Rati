@@ -66,6 +66,10 @@ $$
  \log\frac{P_{(m+d)/G}(Y)}{P_0(Y)}>(m+d)^2/2.
 $$
 
+The [sharp asymptotic profile](SLT_FISHER_PROFILE.md) also
+covers gaps that grow beyond every fixed half-width.
+
+
 ## Why the unit term appears
 
 In local coordinates $t=Gv-m$, compare a rule with one that

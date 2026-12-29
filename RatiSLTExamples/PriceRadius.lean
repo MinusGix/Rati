@@ -52,16 +52,24 @@ theorem priceRadius_le_switch (hi : BoundedInfo S) (p : unitInterval)
     hn hk (switchLog_nonneg _ hn.le (zero_le_two.trans hc))
     ((switch_third hc).trans_lt (by norm_num : (1 : ℝ) / 3 < 1 / 2))
 
-theorem price_policy (hp : p.val < 1) (hn : 0 < S.exposure n) (hc : 0 ≤ c)
+theorem price_policy_at {B : ℝ} (hp : p.val < 1) (hn : 0 < B) (hc : 0 ≤ c)
     (f : S.Retained n → Bool) :
     (S.pooledFamily n).policyRisk (equalMeanPrior p uniformWeight 0 : Measure Population)
         (prediction.regret c) f =
-      4 * switchUnit p (S.exposure n) c * Switch.loss (contaminationLaw S n) f
-        (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) := by
+      4 * switchUnit p B c * Switch.loss (contaminationLaw S n) f
+        B (switchLog p B c) (switchPoint c) := by
   rw [switch_policy S n p hc f, cutRisk_miss_zero _ _ (switch_mem hc).1, Switch.loss,
     mul_add (4 * switchUnit _ _ _), ← mul_assoc (4 * switchUnit _ _ _) (exp _ - 1), mul_assoc 4
     (switchUnit _ _ _) (exp _ - 1), ← switchLog_eq hp hn hc]
   unfold switchPoint switchUnit
   field_simp
+
+theorem price_policy (hp : p.val < 1) (hn : 0 < S.exposure n) (hc : 0 ≤ c)
+    (f : S.Retained n → Bool) :
+    (S.pooledFamily n).policyRisk (equalMeanPrior p uniformWeight 0 : Measure Population)
+        (prediction.regret c) f =
+      4 * switchUnit p (S.exposure n) c * Switch.loss (contaminationLaw S n) f
+        (S.exposure n) (switchLog p (S.exposure n) c) (switchPoint c) :=
+  price_policy_at hp hn hc f
 
 end Rati.SLT.DiscountProbe.FreshPanel.SignPrediction

@@ -3,6 +3,9 @@
 A prior atom can move the learner's decision away from the oracle's.
 The displacement predicts both which action the learner will take
 and the leading term of the regret when that displacement is large.
+The [exact Fisher profile](SLT_FISHER_PROFILE.md) also determines
+the leading term at a bounded displacement and gives the action
+frequency to within a vanishing error in Fisher units.
 
 Use the [retained sign experiment](SLT_GROUPING_GAIN.md). A new person
 has signal $-1$ with probability $v$ and $+1$ otherwise. The prior
