@@ -21,13 +21,12 @@ open Filter Topology
 
 variable {ε : ℝ}
 
-theorem log_below_root (d : ℕ) (c : ℝ) (e : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, coefficient d * log (n + 1 : ℝ) + c ≤ ε * √(n:ℝ) := by
-  have a : 0 < coefficient d := by unfold coefficient; positivity
-  let u := ε / (4 * coefficient d)
+theorem log_affine_below_root {A : ℝ} (a : 0 < A) (c : ℝ) (e : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, A * log (n + 1 : ℝ) + c ≤ ε * √(n:ℝ) := by
+  let u := ε / (4 * A)
   have p : 0 < u := div_pos e (by positivity)
-  have b : u * (4 * coefficient d) = ε := div_mul_cancel₀ ε (by positivity)
-  let C := 2 * coefficient d * (u - 1 - log u) + c
+  have b : u * (4 * A) = ε := div_mul_cancel₀ ε (by positivity)
+  let C := 2 * A * (u - 1 - log u) + c
   have v : Tendsto (fun n : ℕ => √(n:ℝ)) atTop atTop :=
     tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   filter_upwards [v.eventually (eventually_ge_atTop (C / (ε/2)))] with n h
@@ -42,6 +41,10 @@ theorem log_below_root (d : ℕ) (c : ℝ) (e : 0 < ε) :
   unfold C at j
   linarith only [mul_le_mul_of_nonneg_left m a.le,mul_le_mul_of_nonneg_left k a.le,j,
     congrArg (· * √(n:ℝ)) b]
+
+theorem log_below_root (d : ℕ) (c : ℝ) (e : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, coefficient d * log (n + 1 : ℝ) + c ≤ ε * √(n:ℝ) := by
+  exact log_affine_below_root (by unfold coefficient; positivity) c e
 
 variable {E X : Type} [Fintype E] [Fintype X] {x : Bool → E → X}
     {s : Tables E} {z : Tables (X × X)}

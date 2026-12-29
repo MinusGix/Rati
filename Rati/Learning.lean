@@ -21,6 +21,7 @@ import Rati.Learning.ProductFourth
 import Rati.Learning.ProductTransport
 import Rati.Learning.FiniteCoupling
 import Rati.Learning.ProductVariance
+import Rati.Learning.IndependentFluctuation
 import Rati.Learning.CoupledSum
 import Rati.Learning.CentralMoment
 import Rati.Learning.DataProcessing
