@@ -46,6 +46,14 @@ theorem mass_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mas
   rw [iid_mass]
   exact tendsto_finsetProd Finset.univ fun i _ => t (v i)
 
+theorem expect_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mass p e)))
+    (n : ℕ) (g : Sample E n → ℝ) :
+    Tendsto (fun j => ((ν j).iid n).p.expect g) atTop (𝓝 ((μ.iid n).p.expect (g ∘ word n p))) := by
+  have u := tendsto_finsetSum Finset.univ fun w _ =>
+    (tendsto_pi_nhds.mp (mass_limit t n) w).mul_const (g w)
+  rw [Function.comp_def,expect,← (μ.iid n).group_on (word n p) _ (fun _ => Finset.mem_univ _) g]
+  exact u
+
 theorem objective_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mass p e)))
     (n : ℕ) (x : Bool → E → X) (s : Sample E n → S) :
     Tendsto (fun j => objective ((ν j).iid n) (words n x) s) atTop

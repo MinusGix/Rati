@@ -51,6 +51,7 @@ import Rati.Learning.CautiousChoice
 import Rati.Learning.QaryFano
 import Rati.Learning.Deficiency
 import Rati.Learning.DesignPrices
+import Rati.Learning.SimulationTests
 import Rati.Learning.ComparisonContinuity
 import Rati.Learning.ResidualTests
 import Rati.Learning.UniversalTests
