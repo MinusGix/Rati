@@ -16,6 +16,8 @@ A population is a joint law $\mu$ of $(x,y)$. For each length $n$ let
 $A_n(\mu)$ be its law of action records. Draw one person from $\mu$,
 then generate all $n$ actions from that same person. Integrating over a
 fresh person at each action would give a different experiment.
+See [independent panels](SLT_PANELS.md) for the sample sizes needed
+to estimate a population from repeated records.
 
 ## What the record laws determine
 

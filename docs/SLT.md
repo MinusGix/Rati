@@ -44,6 +44,8 @@ a density and every shrinking reward report loses coverage.
 history can outperform knowing every exactly learnable quantity.
 [Population identification](SLT_POPULATION.md) determines the mixing
 law from finite record probabilities, including at fast decay.
+[Independent panels](SLT_PANELS.md) give sharp requirements on the
+number of people and actions needed to estimate a feature distribution.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
@@ -286,6 +288,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RewardPrecision` | [Residual posterior uncertainty and shrinking reports](SLT_PRECISION.md) |
 | `lake build RatiSLTExamples.RewardValue` | [Prediction gains beyond the exactly learnable product](SLT_RESIDUAL_VALUE.md) |
 | `lake build RatiSLTExamples.PopulationValue` | [Population identification and nonmonotone tasks](SLT_POPULATION.md) |
+| `lake build RatiSLTExamples.RewardPanel` | [Uniform recovery from panels of demonstrators](SLT_PANELS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

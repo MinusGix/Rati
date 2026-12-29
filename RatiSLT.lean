@@ -606,6 +606,9 @@ import RatiSLT.SaturatingMoments
 import RatiSLT.SaturatingTests
 import RatiSLT.PriorSeparation
 import RatiSLT.FeatureRisk
+import RatiSLT.LawRank
+import RatiSLT.PopulationPanel
+import RatiSLT.WeakPanel
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
