@@ -57,6 +57,8 @@ estimate each population moment as every action becomes less informative.
 where even adaptive individual questions reveal only constants consistently.
 [Two actions per person](SLT_POPULATION_LISTS.md) can distinguish every
 fixed pair while leaving even the third moment unlearnable.
+[Keeping old panels](SLT_RETAINED_PANELS.md) can make the entire law
+learnable with just two actions from each new person.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
 to depend on one population average. [A two-action example](SLT_GATE.md)
 prices the precision of private coins and shows when two questions are necessary.
@@ -317,6 +319,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PriorContrast` | [Which decisions the posterior learns under countable and atomless priors](SLT_PANEL_POSTERIOR.md) |
 | `lake build RatiSLTExamples.ThirdRisk` | [Exact limiting minimax error from a missing observation](SLT_PANEL_MINIMAX.md) |
 | `lake build RatiSLT.MomentRisk` | [Polynomial approximation and exact error for the first missing moments](SLT_PANEL_MINIMAX.md#polynomial-scores-and-the-first-missing-moments) |
+| `lake build RatiSLTExamples.RetainedPanels` | [Learning the population from accumulated short records](SLT_RETAINED_PANELS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

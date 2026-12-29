@@ -14,6 +14,8 @@ coefficient for known mismatch. With an additional unknown amplitude
 the signal is their product. Each stage uses a fresh panel. An
 estimator only sees that stage's records. This differs from
 [retaining the early actions](SLT_PANELS.md) of each person.
+[Keeping past independent panels](SLT_RETAINED_PANELS.md) is a third
+design. There, two actions per person can identify the full law.
 
 With too few actions per person, some errors persist even in
 arbitrarily large panels. [The sharp minimax formula](SLT_PANEL_MINIMAX.md#polynomial-scores-and-the-first-missing-moments)

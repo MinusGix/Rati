@@ -698,6 +698,13 @@ import RatiSLT.PanelMinimax
 import RatiSLT.PolynomialRisk
 import RatiSLT.ParityRadius
 import RatiSLT.MomentRisk
+import RatiSLT.PooledOrders
+import RatiSLT.ParityContrast
+import RatiSLT.PooledScores
+import RatiSLT.PooledEstimation
+import RatiSLT.PooledSeparation
+import RatiSLT.PooledCriterion
+import RatiSLT.PooledPosterior
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

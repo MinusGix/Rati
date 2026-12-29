@@ -24,6 +24,11 @@ The second statement also holds with one action per person, where
 countable priors still learn $M_3$. [The one-action example](SLT_POPULATION_LISTS.md#a-single-action-can-reveal-a-higher-odd-moment)
 explains why such priors can fail to learn $M_2$.
 
+The distinction depends on discarding previous panels. With
+[all the earlier panels retained](SLT_RETAINED_PANELS.md), the
+same design recovers the whole law uniformly, and every fixed prior
+learns every continuous scalar decision in mean square.
+
 ## The experiment and the thresholds
 
 A prior $\pi$ draws a population $\mu$ of signals in $[-1,1]$. At stage
