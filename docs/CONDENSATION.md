@@ -476,6 +476,10 @@ This is the higher structure I would look for in a logical inductor. A static bi
 
 **Checked miniature.** In the [example](../examples/Condensation.lean), a word records successive flips of orientation. A device stores a state after the prefix. Later it must predict the final orientation after any *nonempty* continuation, with no other access to the prefix. `compose` proves that parity updates by XOR. `continuations` identifies precisely the two equivalence classes, and `state_encodes_parity` shows that **every** correct device admits a parity decoder on its reachable states. Asking about the one-step continuation that flips the result suffices to extract it. A one-bit implementation attains the bound. A longer transcript also satisfies it, so the result forces a recoverable distinction without dictating a particular memory layout.
 
+### Which records can price every future composition?
+
+[Logical learning](LOGICAL_LEARNING.md) gives two checked answers. In the binary model, comparisons determine a span of transformations. A single label trains the starting bit, giving the exact minimax error on unseen vectors. More generally, for finitely many hypotheses, a record supports a market safe against all traders under every shrinking hypothesis stream exactly when it preserves every continuation's payoff vector. A finite probe table learns the minimal record under an explicit coverage assumption. [The experiment](../examples/context_learning.py) uses short counterexamples to discover missing distinctions and tests the resulting table on all 8,192 words of length 13.
+
 ### A checked market prediction
 
 Suppose a trader supplies a finite portfolio $p_n$ for the query on day $n$. Its payoff in every currently plausible world is within $\delta_n$ of zero. For example, buy one parity claim and sell a different claim that expresses the same invariant. The two claims can change each day.

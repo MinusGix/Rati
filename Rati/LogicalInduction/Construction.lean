@@ -78,6 +78,21 @@ theorem fixedPoint_nonpos_profit (eval : World → Φ → R) (V : Φ → R)
     rw [hV1]
     exact mul_nonpos_of_nonneg_of_nonpos hpos.le (sub_nonpos.mpr (hw φ).2)
 
+/-- The cumulative bound through N only requires checks through N. -/
+theorem marketMaker_prefix_lt_one {W : WorldStream World} {eval : World → Φ → R}
+    {P : Market Φ R} {T : Trader Φ R} (N : ℕ)
+    (hMM : ∀ n ≤ N, ∀ w ∈ W.atDay n, dayProfit P eval T w n ≤ (1 / 2 : R) ^ (n + 1))
+    {w : World} (hw : w ∈ W.atDay N) :
+    worldProfit P eval T w N < 1 := by
+  have hsum : worldProfit P eval T w N ≤ ∑ n ∈ Finset.range (N + 1), ((1 / 2 : R)) ^ (n + 1) := by
+    unfold worldProfit
+    refine Finset.sum_le_sum fun n hn => ?_
+    have hle : n ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
+    exact hMM n hle w (W.anti hle hw)
+  rw [sum_half_pow_succ] at hsum
+  have hpow : (0 : R) < ((1 / 2 : R)) ^ (N + 1) := pow_pos (by norm_num) _
+  linarith
+
 /-- **MarketMaker Inexploitability (`lem:mm`, `arXiv:1609.03543`)**:
 If on every day `n`, `P` ensures `dayProfit P eval T w n ≤ (1/2)^(n+1)` across all worlds
 `w ∈ W.atDay n`, then `worldProfit P eval T w N < 1` for all `N` and all `w ∈ W.atDay N`;
@@ -86,15 +101,8 @@ theorem marketMaker_profit_lt_one {W : WorldStream World} {eval : World → Φ �
     {P : Market Φ R} {T : Trader Φ R}
     (hMM : ∀ n, ∀ w ∈ W.atDay n, dayProfit P eval T w n ≤ ((1 / 2 : R)) ^ (n + 1))
     (N : ℕ) {w : World} (hw : w ∈ W.atDay N) :
-    worldProfit P eval T w N < 1 := by
-  have hsum : worldProfit P eval T w N ≤ ∑ n ∈ Finset.range (N + 1), ((1 / 2 : R)) ^ (n + 1) := by
-    unfold worldProfit
-    refine Finset.sum_le_sum fun n hn => ?_
-    have hle : n ≤ N := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
-    exact hMM n w (W.anti hle hw)
-  rw [sum_half_pow_succ] at hsum
-  have hpow : (0 : R) < ((1 / 2 : R)) ^ (N + 1) := pow_pos (by norm_num) _
-  linarith
+    worldProfit P eval T w N < 1 :=
+  marketMaker_prefix_lt_one N (fun n _ => hMM n) hw
 
 theorem marketMaker_not_exploits {W : WorldStream World} {eval : World → Φ → R}
     {P : Market Φ R} {T : Trader Φ R}
@@ -301,11 +309,9 @@ theorem tradingFirm_dayProfit_ge {eval : World → Φ → R}
   change _ = _
   linarith
 
-/-- **TradingFirm Dominance (`lem:tfdom`, `arXiv:1609.03543`)**:
-If `S k := shiftTrader k (enum k)` has budgeted versions `B k b` (at budget `b + 1`) that agree
-with `S k` above cutoff `C n`, and *any* trader `enum k` exploits `P` relative to `W` (with early
-prefix bounded on `W.atDay 0`), then `tradingFirmTrader S B C` also exploits `P` relative to `W`. -/
-theorem tradingFirm_dominance [Archimedean R]
+/-- At every finite horizon the firm dominates each budget account up to
+a loss of two. The account need not exploit the market. -/
+theorem tradingFirm_profit_bound
     {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R}
     (enum : ℕ → Trader Φ R) (B : ℕ → ℕ → Trader Φ R) (C : ℕ → ℕ)
     (hB : ∀ k b, IsBudgeted W eval P ((b + 1 : ℕ) : R) (shiftTrader k (enum k)) (B k b))
@@ -313,18 +319,11 @@ theorem tradingFirm_dominance [Archimedean R]
     (hcut : ∀ n, ∀ k ≤ n, ∀ b, C n < b → B k b n = shiftTrader k (enum k) n)
     (htail_nonneg : ∀ k N, ∀ w ∈ W.atDay N,
       -((Finset.range (N + 1)).sup C + 2 : R) ≤ worldProfit P eval (shiftTrader k (enum k)) w N)
-    {k : ℕ} {C₀ : R} (hC₀ : 0 ≤ C₀)
-    (hearly : ∀ i < k, ∀ w ∈ W.atDay 0, dayProfit P eval (enum k) w i ≤ C₀)
-    (hexp : ExploitsStream W eval P (enum k)) :
-    ExploitsStream W eval P (tradingFirmTrader (fun j => shiftTrader j (enum j)) B C) := by
+    (k b N : ℕ) (w : World) (hw : w ∈ W.atDay N) :
+    (1/2 : R)^(k+1) * (1/2 : R)^(b+1) * worldProfit P eval (B k b) w N - 2 ≤
+      worldProfit P eval (tradingFirmTrader (fun j => shiftTrader j (enum j)) B C) w N := by
   let S : ℕ → Trader Φ R := fun j => shiftTrader j (enum j)
-  have hS_exp : ExploitsStream W eval P (S k) :=
-    shiftTrader_exploits k hC₀ hearly hexp
-  obtain ⟨b, hBk_exp⟩ := budgeter_preserves_exploits (B k) (hB k) hS_exp
-  refine exploitsStream_of_linear_dom
-    (c₁ := ((1 / 2 : R)) ^ (k + 1) * ((1 / 2 : R)) ^ (b + 1)) (c₂ := 2)
-    (mul_pos (pow_pos (by norm_num) _) (pow_pos (by norm_num) _)) ?_ hBk_exp
-  intro N w hw
+  change _ ≤ worldProfit P eval (tradingFirmTrader S B C) w N
   let M : ℕ := max b ((Finset.range (N + 1)).sup C)
   have hM : ∀ n ≤ N, C n ≤ M := fun n hn =>
     le_trans (Finset.le_sup (f := C) (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)))
@@ -517,6 +516,31 @@ theorem tradingFirm_dominance [Archimedean R]
       simp [hne]
     rw [hzero_Bk, mul_zero]
     linarith
+
+/-- **TradingFirm Dominance (`lem:tfdom`, `arXiv:1609.03543`)**:
+If `S k := shiftTrader k (enum k)` has budgeted versions `B k b` (at budget `b + 1`) that agree
+with `S k` above cutoff `C n`, and *any* trader `enum k` exploits `P` relative to `W` (with early
+prefix bounded on `W.atDay 0`), then `tradingFirmTrader S B C` also exploits `P` relative to `W`. -/
+theorem tradingFirm_dominance [Archimedean R]
+    {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R}
+    (enum : ℕ → Trader Φ R) (B : ℕ → ℕ → Trader Φ R) (C : ℕ → ℕ)
+    (hB : ∀ k b, IsBudgeted W eval P ((b + 1 : ℕ) : R) (shiftTrader k (enum k)) (B k b))
+    (hB_zero : ∀ k b n, n < k → B k b n = 0)
+    (hcut : ∀ n, ∀ k ≤ n, ∀ b, C n < b → B k b n = shiftTrader k (enum k) n)
+    (htail_nonneg : ∀ k N, ∀ w ∈ W.atDay N,
+      -((Finset.range (N + 1)).sup C + 2 : R) ≤ worldProfit P eval (shiftTrader k (enum k)) w N)
+    {k : ℕ} {C₀ : R} (hC₀ : 0 ≤ C₀)
+    (hearly : ∀ i < k, ∀ w ∈ W.atDay 0, dayProfit P eval (enum k) w i ≤ C₀)
+    (hexp : ExploitsStream W eval P (enum k)) :
+    ExploitsStream W eval P (tradingFirmTrader (fun j => shiftTrader j (enum j)) B C) := by
+  let S : ℕ → Trader Φ R := fun j => shiftTrader j (enum j)
+  have hS_exp : ExploitsStream W eval P (S k) :=
+    shiftTrader_exploits k hC₀ hearly hexp
+  obtain ⟨b, hBk_exp⟩ := budgeter_preserves_exploits (B k) (hB k) hS_exp
+  refine exploitsStream_of_linear_dom
+    (c₁ := ((1 / 2 : R)) ^ (k + 1) * ((1 / 2 : R)) ^ (b + 1)) (c₂ := 2)
+    (mul_pos (pow_pos (by norm_num) _) (pow_pos (by norm_num) _)) ?_ hBk_exp
+  exact tradingFirm_profit_bound enum B C hB hB_zero hcut htail_nonneg k b
 
 /-- **Main Theorem (`thm:lia`, `arXiv:1609.03543`)**:
 If market `P` satisfies the `MarketMaker` bound against `tradingFirmTrader` over a countable

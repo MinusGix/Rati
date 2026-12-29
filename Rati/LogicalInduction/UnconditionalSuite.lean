@@ -2658,24 +2658,22 @@ structure SatisfiesPoolLIA (W : WorldStream World) (eval : World → Φ → ℚ)
             ctsIndLt (η / 2) (P (f j) (φ (f j))) (p - η / 2) * truth (f j)) →
     ∃ K : ℕ, ∀ j ≥ K, p - η < P (f j) (φ (f j))
 
-/-- One rational market for the specified stream and pool, with trader membership
-discharged by construction. See each field for the remaining hypotheses. -/
-theorem pool_lia_exists [Countable Φ]
+/-- Transfer all fifteen conclusions to any unit-valued market protected
+against the pool. This also applies to larger classes and different constructors. -/
+theorem satisfiesPoolLIA_of_isLI [Countable Φ]
     {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
-    (fp : FiniteProjectionStream W eval)
     (h01 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
-    (pool : CountableSection4Pool Φ) :
-    ∃ P : Market Φ ℚ,
-      IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P ∧
-      SatisfiesPoolLIA W eval pool P := by
-  obtain ⟨P, hP01, hLI⟩ := lia_exists_over_rat fp h01 (poolEfficiencyClass pool)
+    (pool : CountableSection4Pool Φ) {P : Market Φ ℚ}
+    (hP01 : ∀ d φ, 0 ≤ P d φ ∧ P d φ ≤ 1)
+    (hLI : IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P) :
+    SatisfiesPoolLIA W eval pool P := by
   have hLI_core :
       IsLogicalInductorStream W eval ((completeEfficiencyClass (Φ := Φ)).toTraderClass P) P := by
     rintro T ⟨S, ⟨c, rfl⟩, rfl⟩
     exact hLI _ ⟨c.toStrategy, ⟨.core c, rfl⟩, rfl⟩
   have hbounds : ∀ N, ∀ w ∈ W.atDay N, ∀ χ, 0 ≤ eval w χ ∧ eval w χ ≤ 1 :=
     fun N w hw χ => h01 w (W.anti (Nat.zero_le N) hw) χ
-  refine ⟨P, hLI, ⟨satisfiesCompleteLIA_of_isLI hW h01 hP01 hLI_core, ?_, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨satisfiesCompleteLIA_of_isLI hW h01 hP01 hLI_core, ?_, ?_, ?_, ?_, ?_⟩
   · intro idx a b hab hrise
     exact expr_preemptive_learning_lower hW hLI (pool.preemptSeqs idx) hab hP01 hbounds hrise
       ⟨.preempt idx a b, rfl⟩
@@ -2709,6 +2707,19 @@ theorem pool_lia_exists [Countable Φ]
     exact expr_learning_pseudorandom_frequencies_lower hW hLI φ f hf truth p η hη
       hP01 hbounds htruth hfb hfreq
       ⟨.kellyPseudo idx p η, by simp [Section4WitnessIdx.toStrategy, hk]⟩
+
+/-- One rational market for the specified stream and pool, with trader membership
+discharged by construction. See each field for the remaining hypotheses. -/
+theorem pool_lia_exists [Countable Φ]
+    {W : WorldStream World} (hW : W.limit.Nonempty) {eval : World → Φ → ℚ}
+    (fp : FiniteProjectionStream W eval)
+    (h01 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
+    (pool : CountableSection4Pool Φ) :
+    ∃ P : Market Φ ℚ,
+      IsLogicalInductorStream W eval ((poolEfficiencyClass pool).toTraderClass P) P ∧
+      SatisfiesPoolLIA W eval pool P := by
+  obtain ⟨P, hP01, hLI⟩ := lia_exists_over_rat fp h01 (poolEfficiencyClass pool)
+  exact ⟨P, hLI, satisfiesPoolLIA_of_isLI hW h01 pool hP01 hLI⟩
 
 /-- Automatic Boolean-world corollary of `pool_lia_exists`. -/
 theorem pool_lia_exists_boolean [Countable Φ]

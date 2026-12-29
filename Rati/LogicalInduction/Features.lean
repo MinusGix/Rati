@@ -446,27 +446,19 @@ noncomputable def l1Cutoff [Archimedean R] (enum : ℕ → ExprStrategy Φ R) (n
   let bound : R := ∑ k ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound
   Nat.find (exists_nat_gt bound)
 
-/-- **Cutoff-Free `EfficiencyClass` → `LIA` Bridge**:
-Using `l1Cutoff enum` derived from structural `l1Bound`s, `hcut` and `htail_nonneg` are
-**automatically discharged**! Only `hcover`, `[0, 1]`-boundedness, `IsBudgeted`, and the
-`MarketMaker` bound remain. -/
-theorem lia_is_logical_inductor_of_efficiencyClass_clean [Archimedean R]
-    (E : EfficiencyClass Φ R)
+/-- The structural cutoff controls both the large-budget orders and
+the downside of the tail. This also gives finite-horizon bounds. -/
+theorem l1Cutoff_spec [Archimedean R]
     {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R}
     (enum : ℕ → ExprStrategy Φ R)
-    (hcover : ∀ S ∈ E.strategies, ∃ k, enum k = S)
     (hP : ∀ d φ, 0 ≤ P d φ ∧ P d φ ≤ 1)
     (hW0 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
     (B : ℕ → ℕ → Trader Φ R)
     (hB : ∀ k b, Construction.IsBudgeted W eval P ((b + 1 : ℕ) : R)
-      (shiftTrader k ((enum k).toTrader P)) (B k b))
-    (hB_zero : ∀ k b n, n < k → B k b n = 0)
-    (hMM : ∀ n, ∀ w ∈ W.atDay n,
-      dayProfit P eval
-        (Construction.tradingFirmTrader (fun j => shiftTrader j ((enum j).toTrader P)) B
-          (l1Cutoff enum))
-        w n ≤ ((1 / 2 : R)) ^ (n + 1)) :
-    IsLogicalInductorStream W eval (E.toTraderClass P) P := by
+      (shiftTrader k ((enum k).toTrader P)) (B k b)) :
+    (∀ n, ∀ k ≤ n, ∀ b, l1Cutoff enum n < b → B k b n = shiftTrader k ((enum k).toTrader P) n) ∧
+    (∀ k N, ∀ w ∈ W.atDay N, -((Finset.range (N + 1)).sup (l1Cutoff enum) + 2 : R) ≤
+      worldProfit P eval (shiftTrader k ((enum k).toTrader P)) w N) := by
   have hl1_le_cut : ∀ n k, k ≤ n →
       ∑ i ∈ Finset.range (n + 1), ((enum k).day i).l1Bound < (l1Cutoff enum n : R) := by
     intro n k hkn
@@ -480,8 +472,7 @@ theorem lia_is_logical_inductor_of_efficiencyClass_clean [Archimedean R]
         (fun j _ => Finset.sum_nonneg fun i _ => ((enum j).day i).l1Bound_nonneg)
         (Finset.mem_range.mpr (Nat.lt_succ_of_le hkn))
     exact lt_of_le_of_lt hle hgt
-  refine lia_is_logical_inductor_of_efficiencyClass E enum hcover hP hW0 B (l1Cutoff enum)
-    hB hB_zero ?_ ?_ hMM
+  constructor
   · intro n k hkn b hcb
     refine (hB k b).eq_of_gt n fun m hmn w hw => ?_
     have habs := (enum k).abs_worldProfit_shift_le_sum_l1Bound P eval k w m hP
@@ -508,6 +499,31 @@ theorem lia_is_logical_inductor_of_efficiencyClass_clean [Archimedean R]
       have hnn : (0 : R) ≤ (((Finset.range (N + 1)).sup (l1Cutoff enum) : ℕ) : R) :=
         Nat.cast_nonneg _
       linarith
+
+/-- **Cutoff-Free `EfficiencyClass` → `LIA` Bridge**:
+Using `l1Cutoff enum` derived from structural `l1Bound`s, `hcut` and `htail_nonneg` are
+**automatically discharged**! Only `hcover`, `[0, 1]`-boundedness, `IsBudgeted`, and the
+`MarketMaker` bound remain. -/
+theorem lia_is_logical_inductor_of_efficiencyClass_clean [Archimedean R]
+    (E : EfficiencyClass Φ R)
+    {W : WorldStream World} {eval : World → Φ → R} {P : Market Φ R}
+    (enum : ℕ → ExprStrategy Φ R)
+    (hcover : ∀ S ∈ E.strategies, ∃ k, enum k = S)
+    (hP : ∀ d φ, 0 ≤ P d φ ∧ P d φ ≤ 1)
+    (hW0 : ∀ w ∈ W.atDay 0, ∀ φ, 0 ≤ eval w φ ∧ eval w φ ≤ 1)
+    (B : ℕ → ℕ → Trader Φ R)
+    (hB : ∀ k b, Construction.IsBudgeted W eval P ((b + 1 : ℕ) : R)
+      (shiftTrader k ((enum k).toTrader P)) (B k b))
+    (hB_zero : ∀ k b n, n < k → B k b n = 0)
+    (hMM : ∀ n, ∀ w ∈ W.atDay n,
+      dayProfit P eval
+        (Construction.tradingFirmTrader (fun j => shiftTrader j ((enum j).toTrader P)) B
+          (l1Cutoff enum))
+        w n ≤ ((1 / 2 : R)) ^ (n + 1)) :
+    IsLogicalInductorStream W eval (E.toTraderClass P) P := by
+  obtain ⟨hcut, htail⟩ := l1Cutoff_spec enum hP hW0 B hB
+  exact lia_is_logical_inductor_of_efficiencyClass E enum hcover hP hW0 B (l1Cutoff enum)
+    hB hB_zero hcut htail hMM
 
 end EfficiencyClass
 
