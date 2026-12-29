@@ -842,6 +842,8 @@ import RatiSLT.RecordTilt
 import RatiSLT.ExposureTilt
 import RatiSLT.EndpointResolution
 import RatiSLT.SlabVolume
+import RatiSLT.SpikePriorRatio
+import RatiSLT.SpikePriorKL
 import RatiSLT.SlabOrder
 import RatiSLT.EqualMeanPaths
 import RatiSLT.EqualMeanPriors
@@ -859,6 +861,11 @@ import RatiSLT.EndpointContiguity
 import RatiSLT.EndpointAbstention
 import RatiSLT.PosteriorConflict
 import RatiSLT.PosteriorVariation
+import RatiSLT.PosteriorMeasure
+import RatiSLT.PosteriorDensityRatio
+import RatiSLT.PosteriorEntropy
+import RatiSLT.PosteriorPinsker
+import RatiSLT.PosteriorKLMerge
 import RatiSLT.EndpointConcentration
 import RatiSLT.EndpointMerging
 import RatiSLT.SeparatedPriors
@@ -1073,6 +1080,8 @@ import RatiSLT.FiniteAlarm
 import RatiSLT.ObservedMoments
 import RatiSLT.ObservedPanel
 import RatiSLT.OffsetRemainder
+import RatiSLT.LogRateDecay
+import RatiSLT.LogRateArithmetic
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

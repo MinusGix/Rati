@@ -140,6 +140,8 @@ prior displacement and gives a vanishing atom with any limiting cost factor.
 tradeoff for every randomized learner and compare two learners on a common law.
 [The protection from the uniform prior](SLT_PROTECTION_FLOOR.md) gives the
 exact log false-alarm probability, including when the atom disappears.
+[Agreement in relative entropy](SLT_PRIOR_KL.md) controls entire posterior
+distributions while the regret ratio can diverge at any prescribed log rate.
 [Grouping equally many signs by person](SLT_GROUPING_GAIN.md) can improve
 regret by one full logarithm, the sharp bound at fixed prior.
 [Where the posterior switches actions](SLT_EFFECTIVE_SWITCH.md) gives
@@ -457,6 +459,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.MismatchExample` | [The exact cost of false alarms and a misspecified prior](SLT_ALARM_FRONTIER.md) |
 | `lake build RatiSLTExamples.OptimalTilt` | [A price-adaptive rule for any continuous risk budget](SLT_ALARM_FRONTIER.md#hitting-the-frontier-without-knowing-the-price-limit) |
 | `lake build RatiSLTExamples.PosteriorMismatch` | [Exact log rates with vanishing and zero atoms](SLT_PROTECTION_FLOOR.md) |
+| `lake build RatiSLTExamples.EntropySeparation` | [The KL chain rule and the cost of a small prior discrepancy](SLT_PRIOR_KL.md) |
 | `lake build RatiSLTExamples.UnitRecords` | [The sharp gain from grouping signs by person](SLT_GROUPING_GAIN.md) |
 | `lake build RatiSLTExamples.UnitCurve` | [The posterior action and the limiting regret curve](SLT_EFFECTIVE_SWITCH.md) |
 | `lake build RatiSLTExamples.ActionErrorRate` | [One posterior for every contamination fraction](SLT_SEGMENT_MAXIMUM.md) |
