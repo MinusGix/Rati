@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import Rati.Learning.BinaryReadout
 import Rati.Learning.EstimableFeatures
@@ -43,51 +44,85 @@ theorem fixed_of_precision [Nonempty D] (h : ∀ ε > 0, ∀ᶠ i in atTop,
   obtain ⟨b, d, u⟩ := hi
   exact ⟨⟨b, d⟩, u⟩
 
+/-- A fixed number of deterministic questions. Each participant answers
+exactly one, using a predetermined assignment to the questions. -/
+def Menu (K : ∀ i, Fin (N i) → Channel Bool (Y i) ℝ)
+    (p : Sequence Θ U) (I : Type*) (F : Θ → D) :=
+  ∃ (b : ∀ i, I → U i → Bool) (q : ∀ i, Fin (N i) → I),
+    Estimable (fun i x => receive (K i) (q i) (fun j => (p i x).map (b i j))) F
+
+theorem Menu.fixed (h : Menu K p I F) : Fixed K p F := by
+  obtain ⟨b, q, d, hu⟩ := h
+  exact ⟨fun i => b i ∘ q i, d, hu⟩
+
+theorem Readable.menu [Fintype I] [Nonempty I] {g : I → Θ → ℝ}
+    (h : ∀ j, Readable K p (g j)) : Menu K p I (fun x j => g j x) := by
+  classical
+  let J (i : ℕ) := (I → U i → Bool) × (Fin (N i) → I) × ((Fin (N i) → Y i) → I → ℝ)
+  let _ : ∀ i, Nonempty (J i) := fun _ =>
+    ⟨fun _ _ => false, fun _ => Classical.arbitrary I, fun _ => 0⟩
+  let A (i : ℕ) (a : J i) (x : Θ) := receive (K i) a.2.1 (fun j => (p i x).map (a.1 j))
+  suffices ∃ a : ∀ i, J i, Uniform (fun i => A i (a i))
+      (fun x j => g j x) (fun i => (a i).2.2) by
+    obtain ⟨a, ha⟩ := this
+    exact ⟨fun i => (a i).1, fun i => (a i).2.1, _, ha⟩
+  apply uniform_select_law A (fun _ a => a.2.2)
+  intro ε hε
+  let c := (Fintype.card I : ℝ)
+  have hc : 0 < c := by unfold c; positivity
+  obtain ⟨B, hB, hb⟩ := tail_threshold c hε
+  have hu := eventually_all.mpr (fun j => h j ε hε _ (show 0 < 2 * c * B by positivity))
+  filter_upwards [hu, (h (Classical.arbitrary I)).grows.eventually
+    (eventually_ge_atTop (2 * c))] with i hi hS
+  choose b r d hr he hd using hi
+  have a₁ : c * (total (K i) / (2 * c) + 1) ≤ total (K i) := by
+    rw [mul_add, show c * (total (K i) / (2 * c)) = total (K i) / 2 by field_simp]
+    linarith
+  obtain ⟨q, u⟩ := allocate (I := I) (K i) a₁
+  refine ⟨⟨b, q, fun w j => d j (estimate (K i) q w j)⟩, fun x => ?_⟩
+  let P (j : I) := (p i x).map (b j)
+  let bad (j : I) (w : Fin (N i) → Y i) := r j ≤ |estimate (K i) q w j - P j true|
+  have bound (j : I) : (receive (K i) q P).chance (bad j) ≤ 2 * exp (-B / 2) := by
+    have t : B ≤ r j ^ 2 * load (K i) q j := by
+      apply le_trans _ (mul_le_mul_of_nonneg_left (u j) (sq_nonneg _))
+      rw [← mul_div_assoc, le_div_iff₀ (by positivity), mul_comm B]
+      exact he j
+    have pos := (div_pos (by linarith only [hc, hS] : 0 < total (K i))
+      (by positivity : 0 < 2 * c)).trans_le (u j)
+    apply (tail (K i) q P j (hr j) pos).trans
+    rw [neg_mul]
+    gcongr
+  refine le_trans (ProbDist.chance_mono _ ?_) (((receive (K i) q P).chance_union bad).trans ?_)
+  · intro w hw
+    by_contra! e
+    apply hw.not_gt
+    apply (dist_pi_lt_iff hε).mpr
+    intro j
+    rw [Real.dist_eq]
+    exact hd j x _ (lt_of_not_ge (e j))
+  refine (Finset.sum_le_sum fun j _ => bound j).trans ?_
+  simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using hb.le
+
+theorem Menu.transfer [Fintype I] [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
+    {g : I → Θ → ℝ} (h : Menu K p I (fun x j => g j x))
+    (hg : ∀ j, Continuous (g j)) (hf : Continuous F)
+    (hd : ∀ x y, (∀ j, g j x = g j y) → F x = F y) : Menu K p I F := by
+  obtain ⟨b, q, R, hu⟩ := h
+  refine ⟨b, q, Estimable.of_tests hg (fun j => ⟨fun i w => R i w j, ?_⟩) hf hd⟩
+  intro ε hε δ hδ
+  filter_upwards [hu ε hε δ hδ] with i hi x
+  exact (ProbDist.chance_mono _ (fun w hw => hw.trans (dist_le_pi_dist _ _ j))).trans (hi x)
+
 theorem Readable.vector [Fintype I] {g : I → Θ → ℝ} (h : ∀ j, Readable K p (g j)) :
     Fixed K p (fun x j => g j x) := by
-  classical
-  apply fixed_of_precision
-  intro ε hε
   cases isEmpty_or_nonempty I with
   | inl a =>
+    apply fixed_of_precision
+    intro ε hε
     refine .of_forall fun i => ⟨fun _ _ => false, fun _ => 0, fun x => ?_⟩
     have b : (fun j => g j x) = (0 : I → ℝ) := Subsingleton.elim _ _
     simp [b, ProbDist.chance, hε.not_ge, ProbDist.expect_const, hε.le]
-  | inr a =>
-    let c := (Fintype.card I : ℝ)
-    have hc : 0 < c := by unfold c; positivity
-    obtain ⟨B, hB, hb⟩ := tail_threshold c hε
-    have hu := eventually_all.mpr (fun j => h j ε hε _ (show 0 < 2 * c * B by positivity))
-    filter_upwards [hu, (h (Classical.arbitrary I)).grows.eventually
-      (eventually_ge_atTop (2 * c))] with i hi hS
-    choose b r d hr he hd using hi
-    have a₁ : c * (total (K i) / (2 * c) + 1) ≤ total (K i) := by
-      rw [mul_add, show c * (total (K i) / (2 * c)) = total (K i) / 2 by field_simp]
-      linarith
-    obtain ⟨q, u⟩ := allocate (I := I) (K i) a₁
-    refine ⟨b ∘ q, fun w j => d j (estimate (K i) q w j), fun x => ?_⟩
-    let P (j : I) := (p i x).map (b j)
-    let bad (j : I) (w : Fin (N i) → Y i) := r j ≤ |estimate (K i) q w j - P j true|
-    have bound (j : I) : (receive (K i) q P).chance (bad j) ≤ 2 * exp (-B / 2) := by
-      have t : B ≤ r j ^ 2 * load (K i) q j := by
-        apply le_trans _ (mul_le_mul_of_nonneg_left (u j) (sq_nonneg _))
-        rw [← mul_div_assoc, le_div_iff₀ (by positivity), mul_comm B]
-        exact he j
-      have pos := (div_pos (by linarith only [hc, hS] : 0 < total (K i))
-        (by positivity : 0 < 2 * c)).trans_le (u j)
-      apply (tail (K i) q P j (hr j) pos).trans
-      rw [neg_mul]
-      gcongr
-    refine le_trans (ProbDist.chance_mono _ ?_) (((receive (K i) q P).chance_union bad).trans ?_)
-    · intro w hw
-      by_contra! e
-      apply hw.not_gt
-      apply (dist_pi_lt_iff hε).mpr
-      intro j
-      rw [Real.dist_eq]
-      exact hd j x _ (lt_of_not_ge (e j))
-    refine (Finset.sum_le_sum fun j _ => bound j).trans ?_
-    simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using hb.le
+  | inr a => exact (Readable.menu h).fixed
 
 theorem Fixed.of_tests [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
     {g : I → Θ → ℝ} (hg : ∀ j, Continuous (g j))

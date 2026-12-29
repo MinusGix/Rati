@@ -100,6 +100,14 @@ theorem Separates.exact [Countable Θ] [Nonempty Θ] (h : Separates P F) :
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (ProbDist.chance_nonneg _ _)]
   exact (hR i j hi hgi _ (hm hj (hx n))).trans_lt hj'
 
+/-- Exact recovery of an answer also recovers any function of it.
+There is no continuity requirement on the postprocessing. -/
+theorem Exact.map {R : Rule A D} (h : Exact P F R) {E : Type*} (f : D → E) :
+    Exact P (f ∘ F) (fun i => f ∘ R i) := by
+  intro x
+  refine squeeze_zero (fun _ => ProbDist.chance_nonneg _ _) (fun i =>
+    (P i x).chance_mono fun a ha he => ha (congrArg f he)) (h x)
+
 variable [MetricSpace D]
 
 theorem Exact.consistent {R : Rule A D} (h : Exact P F R) : Consistent P F R := by

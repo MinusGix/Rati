@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import Rati.Learning.BinaryEstimate
 import Rati.Learning.BinaryProtocols
@@ -79,11 +80,17 @@ theorem Readable.common (h : Readable K p f) : CommonTest K p f := by
     exact le_of_not_gt fun a => hw.not_gt (u x _ a)
   gcongr
 
+/-- A deterministic sign can be calibrated to any fixed bias tolerance
+while retaining arbitrarily large squared scale times total strength. -/
+def Calibrated (K : ∀ i, Fin (N i) → Channel Bool (Y i) ℝ)
+    (p : Sequence Θ U) (f : Θ → ℝ) : Prop :=
+  ∀ ε > 0, ∀ B > (0 : ℝ), ∀ᶠ i in atTop,
+    ∃ (b : U i → Bool) (a : ℝ), a ∈ Ioc (0 : ℝ) 1 ∧ B ≤ total (K i) * a ^ 2 ∧
+      ∀ x, |(2 * (p i x).map b true - 1) / a - f x| ≤ ε
+
 /-- A calibrated sign with vanishing fixed-precision bias suffices
 if the squared scale times the total strength can be made large. -/
-theorem readable_of_bias (h : ∀ ε > 0, ∀ B > (0 : ℝ), ∀ᶠ i in atTop,
-    ∃ (b : U i → Bool) (a : ℝ), a ∈ Ioc (0 : ℝ) 1 ∧ B ≤ total (K i) * a ^ 2 ∧
-      ∀ x, |(2 * (p i x).map b true - 1) / a - f x| ≤ ε) :
+theorem readable_of_bias (h : Calibrated K p f) :
     Readable K p f := by
   intro ε hε B hB
   let v := min 1 (ε / 4)

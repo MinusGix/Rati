@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import Rati.Learning.BinarySequential
 import Rati.Learning.SurveyRandom
@@ -50,18 +51,28 @@ theorem CommonTest.fixed (h : CommonTest K p F) : Fixed K p F := by
   obtain ⟨b, d, e⟩ := h
   exact ⟨fun i _ => b i, d, e⟩
 
-theorem Fixed.adaptive (h : Fixed K p F) : Adaptive K p F := by
-  obtain ⟨b, d, e⟩ := h
-  let G (i : ℕ) (j : Fin (N i)) := Channel.ofDet (R := ℝ) (b i j)
+/-- Any predetermined collection of randomized local questions
+is an admissible sequential protocol, also for a submodel. -/
+theorem adaptive_of_questions
+    (G : ∀ i, Fin (N i) → Channel (U i) Bool ℝ)
+    {d : ∀ i, (Fin (N i) → Y i) → D}
+    (h : Consistent (fun i x => ProbDist.pi fun j =>
+      ((p i x).bind (G i j).kernel).bind (K i j).kernel) F d) : Adaptive K p F := by
   let H (i : ℕ) (j : Fin (N i)) := (K i j).comp (G i j)
   refine ⟨fun i w => ProbDist.pi fun j => H i j (w j), d,
     fun i => predetermined (K i) (G i), ?_⟩
   have u (i : ℕ) (x : Θ) :
       ((p i x).iid (N i)).bind (fun w => ProbDist.pi fun j => H i j (w j)) =
-        ProbDist.pi fun j => ((p i x).map (b i j)).bind (K i j).kernel := by
+        ProbDist.pi fun j => ((p i x).bind (G i j).kernel).bind (K i j).kernel := by
     rw [independent_bind]
-    simp only [independent, H, G, Channel.comp, ← ProbDist.bind_assoc, Panel.Survey.bind_question]
+    simp only [independent, H, Channel.comp, ← ProbDist.bind_assoc]
   simp_rw [u]
+  exact h
+
+theorem Fixed.adaptive (h : Fixed K p F) : Adaptive K p F := by
+  obtain ⟨b, d, e⟩ := h
+  apply adaptive_of_questions (fun i j => Channel.ofDet (b i j)) (d := d)
+  simp only [Panel.Survey.bind_question]
   exact e.consistent
 
 theorem Adaptive.central (h : Adaptive K p F) : Central K (panel p N) F := by
