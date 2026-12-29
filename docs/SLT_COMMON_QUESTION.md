@@ -12,7 +12,7 @@ A population concentrated at that point has variance zero and **the very same av
 
 [BatchVariance](../RatiSLT/BatchVariance.lean) proves that even pointwise consistency is impossible with one common question. Once the second moment is affordable, two deterministic questions suffice. Give each person just one question, using one group for the mean and the other for the second moment.
 
-For a larger menu there is an [exact dimension formula](SLT_DIMENSION.md). A single numerical answer can require ten different questions even when everyone sends just one bit.
+For a larger menu there is an [exact dimension formula](SLT_DIMENSION.md). A single numerical answer can require ten different questions even when everyone sends just one bit. [Mean absolute deviation](SLT_FOLLOWUP.md) requires an unbounded list under preassignment. One follow-up suffices if the second group can use a question chosen from the first group's answers. Both variance and mean absolute deviation have minimax squared error exactly $1/4$ at every panel size with one common question.
 
 ## The criterion
 

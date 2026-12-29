@@ -24,7 +24,7 @@ In every row below we need that condition on $f$ and $n_i\to\infty$. The other *
 | A list of $J_i$ possible questions, one question assigned to each person, $A_i$ possible answers | $N_i\to\infty$ and $J_i(A_i-1)\to\infty$ |
 | One bit each, $J_i$ possible questions, known noisy channels | $J_i\to\infty$ and [total strength](SLT_LINKS.md) $\to\infty$ |
 
-The upper bounds give **uniform** convergence in probability over populations. The lower bounds require only pointwise convergence at every fixed population. Assignments and positions are public and fixed before observing the data. The costs count reports, with no charge for specifying the questions or for computation. Alphabet sizes in the list model are positive. Private randomization in local questions is independent across people. A shared random source or adaptive selection of local questions would need a separate argument.
+The upper bounds give **uniform** convergence in probability over populations. The lower bounds require only pointwise convergence at every fixed population. Assignments and positions are public and fixed before observing the data. The costs count reports, with no charge for specifying the questions or for computation. Alphabet sizes in the list model are positive. Private randomization in local questions is independent across people. For [adaptive selection from a prepared list](SLT_FOLLOWUP.md#what-if-we-charge-for-the-whole-list) the same list sizes suffice with preassignment. A shared random source is outside this comparison.
 
 ## A schedule that knows nothing about the task
 

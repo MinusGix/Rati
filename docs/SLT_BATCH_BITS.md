@@ -105,6 +105,8 @@ A fixed collection of tests can assign different questions to different people. 
 
 For any fixed positive number of preassigned questions, [the exact condition](SLT_DIMENSION.md) is that the decision factor through at most that many continuous population averages, in addition to the local criterion. The lower bound permits randomized questions that change every stage. The construction achieves uniform consistency.
 
+[Feedback](SLT_FOLLOWUP.md) preserves this threshold even for varying list sizes when we count all possible questions. Counting only those used on a run gives a different result. Mean absolute deviation needs two successive questions but any preassignment needs a growing list.
+
 The estimators may depend on the target, channel laws and schedule. These are existence theorems. They do not bound computation, the cost of specifying questions or the memory of a person processing their own actions. Different questions arise when [early informative actions are retained](SLT_ONE_BIT.md) or the population is known to come from a [countable list](SLT_POPULATION_LISTS.md).
 
 Run `lake build RatiSLTExamples.PanelPooling` to check the examples and dependencies. `bash tools/check_slt.sh` includes these results in the combined axiom audit.

@@ -63,7 +63,7 @@ The probability of a yes before transmission is affine in the population. Every 
 3. Pass to a convergent subsequence of directions. The [moving alternatives argument](../Rati/Learning/MovingExperiments.lean) uses the Baire theorem on an open ball. At every background, pointwise consistency forces equal answers at the two limiting points. This contradicts independence. A pair moving with the sample size alone would only obstruct uniform consistency.
 4. Choose a [basis](../Rati/Learning/DecisionBasis.lean) of the remaining directions. If a coordinate jumped along a convergent sequence, we could offset the jump by moving the background on the cube. The limit would make a nonzero displacement invisible. This proves [continuity](../Rati/Learning/FrameContinuity.lean). On a space of laws, every continuous affine coordinate is a [population average](../RatiSLT/PopulationAffine.lean).
 
-The count concerns preassigned questions. It leaves the number of different questions needed along one realized sequence of replies in an adaptive survey open. It also uses the full set of populations. A [known countable list](SLT_GATE.md) can give an entirely different answer.
+Counting every question prepared gives [the same answer even with feedback](SLT_FOLLOWUP.md#what-if-we-charge-for-the-whole-list). Counting just the questions used on one run can give a dramatic saving. [Mean absolute deviation](SLT_FOLLOWUP.md) needs two successive questions and a growing number of preassigned questions. These results use the full set of populations. A [known countable list](SLT_GATE.md) can give an entirely different answer.
 
 ```sh
 lake build RatiSLT.HistoryQuestions RatiSLTExamples.QuestionCount

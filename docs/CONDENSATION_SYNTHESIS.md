@@ -127,6 +127,26 @@ is the sum of the ten squared moment differences. A substitution that works in e
 
 An adjacent question is the [cost of getting the answer wrong](SLT_PANEL_MINIMAX.md). When short records are the only obstruction, the sharp limiting worst squared error for a continuous scalar target is one quarter of its largest squared difference on laws agreeing on every available moment. With an estimable mean and at most two actions, the third moment costs exactly $1/16$ in squared loss. The second action can reveal the second moment perfectly in the limit and still buy no reduction in this loss.
 
+## 8. What can one follow-up do?
+
+Compare variance with the **mean absolute deviation** $A=\mathbb E|X-\mathbb E X|$. Both measure spread around the mean, both lie in $[0,1]$, and both give the same stark result with one common question. At any panel size the constant estimate $1/2$ is minimax for squared error. Some homogeneous population and the equal mixture of the endpoints give exactly the same distribution of replies.
+
+Two preassigned questions suffice for variance. [For mean absolute deviation](SLT_FOLLOWUP.md), any preassignment needs a growing list. To see why, mix a little of the unknown population into a group concentrated at $z$. The initial rate of change of $A$ is
+
+$$
+ |\mathbb E X-z|+\mathbb E|X-z|.
+$$
+
+At $z=-1$ this reveals the mean. Subtract the first term and take the right derivative in $z$. The result is twice the distribution function minus one. Thus **the whole law** is needed to decide which populations can replace each other in mixtures. Even this one number imposes the evidence requirements of learning the whole distribution.
+
+Yet **two questions on each run** suffice. One group estimates the mean. The researcher rounds its estimate to $z$ and asks the second group about distance from $z$. Each person answers just once, still with one bit. The list of possible second questions has to grow, however slowly. Charging for that entire list gives a general theorem. In the fresh panel and nested history models, even a researcher choosing again after each reply can be matched for consistency by a preassignment with the very same list sizes. The construction can change the questions.
+
+## 9. What does keeping yesterday's data buy?
+
+In the [two-action experiment](SLT_RETAINED_PANELS.md), keeping only today's raw panel leaves limiting minimax squared error $1/16$ on the third moment and $1/64$ on mean absolute deviation. Save yesterday's panels too and both losses can go to zero. Different known mismatches supply different combinations of moments. One rival population has to explain them all. With mismatch $1/\log(i+2)$, even **one new person per period** with two actions suffices to learn the whole law.
+
+There is a caveat about priors. With only one action per person and mismatch $1/\sqrt{i+1}$, consider [two populations indexed by a continuous parameter](SLT_POOLED_PRIOR.md). Both have mean $t/2$. Their second moments are $t/2$ and $t/2+1/2$. Their action laws agree at every mismatch. A scientist who knows the branch can learn the second moment. With equal prior weight on both branches the limiting Bayes squared error is $1/16$. Two independent prior draws almost surely have different $t$, so almost every pair can be told apart. The ambiguity lies along the matching values of $t$. The right test needs one set of prior probability one on which the accessible moments determine the answer.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.
@@ -142,6 +162,7 @@ These are research proposals. The linked results above describe what has been pr
 
 1. **Make validation informative for large records.** [Two one-sided checks](CONDENSATION_VALIDATION.md) control the risk of a false certificate on fresh data without an alphabet penalty. When no label appears twice, the empirical optimum is 1 even for pure noise. Can we characterize the sample size needed to distinguish a useful representation from a hidden codebook?
 2. **Test a frozen record under changes to the experiment.** Train or design a record once. Hold the bits fixed and redraw the masks, then separately change the disagreement probability. Compare retained value on a previously hidden payoff, including one that rewards identifying disagreements. Measure changes in the record and in the best available action separately. A simulation theorem concerns optimal decoders. A small trained decoder could miss information still present in the record.
-3. **Price a short, usable code.** Compare the explicit two-pair table to a certified optimum at small lengths, with a forecast constraint. The [one-pair intermediate budgets](CONDENSATION_FRONTIERS.md#from-finite-decisions-to-a-transfer-experiment) and the best practical approach to the limit deserve separate attention. An existence theorem for long words gives no efficient implementation by itself.
+3. **Count questions at a fixed error tolerance.** Between one question and perfect consistency lies a quantitative problem. For mean absolute deviation, a grid of possible centers gives an immediate approximation. What is the best possible error with $k$ preassigned averages? Compare it to two successive averages with a $k$-symbol feedback message, including sampling and transmission noise.
+4. **Price a short, usable code.** Compare the explicit two-pair table to a certified optimum at small lengths, with a forecast constraint. The [one-pair intermediate budgets](CONDENSATION_FRONTIERS.md#from-finite-decisions-to-a-transfer-experiment) and the best practical approach to the limit deserve separate attention. An existence theorem for long words gives no efficient implementation by itself.
 
 For the broader catalogue, see [What survives compression?](CONDENSATION_FRONTIERS.md). The [original guide](CONDENSATION.md) follows the condensation paper and records the assumptions behind the formalization.

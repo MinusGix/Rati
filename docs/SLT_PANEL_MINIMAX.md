@@ -30,6 +30,8 @@ two populations. They give nearly identical predictions while keeping
 their third moments apart. [ThirdRisk](../RatiSLTExamples/ThirdRisk.lean)
 proves that this bound and the upper bound coincide.
 
+For [mean absolute deviation](SLT_FOLLOWUP.md#three-error-calculations), the first action alone leaves squared error $1/4$ in the limit. Access to the second moment reduces it to $1/64$. The third moment buys no further reduction.
+
 ## The general formula
 
 Let $g$ be any continuous real function of a population on $[-1,1]$.

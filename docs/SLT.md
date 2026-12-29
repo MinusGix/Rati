@@ -70,6 +70,8 @@ to depend on one population average. [A two-action example](SLT_GATE.md)
 prices the precision of private coins and shows when two questions are necessary.
 [Counting the questions](SLT_DIMENSION.md) works for any continuous decision.
 Summing ten moments costs one question. Squaring each before adding costs ten.
+[One follow-up](SLT_FOLLOWUP.md) cuts the questions used for mean absolute
+deviation from a growing list to two. The list of possible follow-ups must grow.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
@@ -318,6 +320,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
 | `lake build RatiSLT.CommonDecisions RatiSLT.BatchCommon` | [Exactly which decisions one common question can learn](SLT_COMMON_QUESTION.md) |
 | `lake build RatiSLTExamples.QuestionCount` | [The minimum number of preassigned questions](SLT_DIMENSION.md) |
+| `lake build RatiSLT.HistoryPrepared RatiSLTExamples.AdaptiveDeviation` | [What one follow-up buys and when feedback cannot save questions](SLT_FOLLOWUP.md) |
 | `lake build RatiSLTExamples.TwoActionGate` | [Dense lists, a sharp private coin budget and two questions for variance](SLT_GATE.md) |
 | `lake build RatiSLTExamples.PanelPooling` | [When one bit matches a whole record and when pooling helps](SLT_BATCH_BITS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
