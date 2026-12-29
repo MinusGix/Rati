@@ -81,6 +81,42 @@ theorem factor {F : Type*} [AddCommGroup F] [Module ℝ F] {T : Set (E × F)}
   rw [he]
   rfl
 
+/-- Extend the second coordinate on the subspace of differences.
+The controlling function may be asymmetric, as for the sum of
+positive parts. -/
+theorem dominated {S : Set (E × ℝ)} (ht : Convex ℝ S) (hn : S.Nonempty)
+    (B : E → ℝ) (hz₀ : B 0 = 0)
+    (hm : ∀ a : ℝ, 0 < a → ∀ x, B (a • x) = a * B x)
+    (ha : ∀ x y, B (x+y) ≤ B x + B y)
+    (hd : ∀ x ∈ S, ∀ y ∈ S, x.2 - y.2 ≤ B (x.1 - y.1)) :
+    ∃ g : E →ₗ[ℝ] ℝ,
+      (∀ x ∈ S, ∀ y ∈ S, g (x.1 - y.1) = x.2 - y.2) ∧ ∀ u, g u ≤ B u := by
+  let L := (LinearMap.snd ℝ E ℝ).toPMap (directions ht hn)
+  have hl : ∀ x : L.domain, L x ≤ B x.val.1 := by
+    rintro ⟨v,hv⟩
+    change v.2 ≤ B v.1
+    obtain ⟨c,hh,x,hx,y,hy,rfl⟩ := (show _ ∈ directions ht hn from hv)
+    rcases hh.eq_or_lt with he|hp'
+    · rw [← he, zero_smul]
+      exact hz₀.symm.le
+    rw [Prod.smul_fst, hm c hp', Prod.smul_snd, smul_eq_mul]
+    exact mul_le_mul_of_nonneg_left (hd x hx y hy) hh
+  obtain ⟨F,hF,hg⟩ := exists_extension_of_le_sublinear L (fun v => B v.1)
+    (fun a h v => hm a h v.1) (fun x y => ha x.1 y.1) hl
+  have hz (b : ℝ) : F (0,b) ≤ 0 := (hg (0,b)).trans_eq hz₀
+  have hz' (b : ℝ) : F (0,b) = 0 := by
+    refine (hz b).antisymm ?_
+    have he := hz (-b)
+    rw [show ((0,-b) : E × ℝ) = -(0,b) by simp, map_neg] at he
+    exact neg_nonpos.mp he
+  refine ⟨F.comp (LinearMap.inl ℝ _ _), ?_, ?_⟩
+  · intro x hx y hy
+    have hxy : x-y ∈ L.domain := ⟨1,zero_le_one,x,hx,y,hy,(one_smul _ _).symm⟩
+    have he : F (x-y) = x.2 - y.2 := hF ⟨x-y,hxy⟩
+    change F (x.1 - y.1,0) = _
+    rw [← he, show x-y = (x.1-y.1,0) + (0,x.2-y.2) by ext <;> simp, map_add, hz', add_zero]
+  exact fun u => hg (u,0)
+
 variable {I : Type*} [Fintype I] (p : I → ℝ) {C : ℝ}
 
 theorem coefficients (g : (I → ℝ) →ₗ[ℝ] ℝ) :
@@ -133,37 +169,15 @@ theorem extend (hp : ∀ i, 0 ≤ p i) (hc : 0 ≤ C)
     ∃ g : (I → ℝ) →ₗ[ℝ] ℝ,
       (∀ x ∈ T, ∀ y ∈ T, g (x.1 - y.1) = x.2 - y.2) ∧
       ∀ u, g u ≤ √(C * ∑ i, u i ^ 2 / p i) := by
-  let L := (LinearMap.snd ℝ (I → ℝ) ℝ).toPMap (directions ht hn)
-  have hl : ∀ x : L.domain, L x ≤ bound p C x.val := by
-    rintro ⟨v,hv⟩
-    change v.2 ≤ bound p C v
-    obtain ⟨c,hh,x,hx,y,hy,rfl⟩ := (show _ ∈ directions ht hn from hv)
-    rcases hh.eq_or_lt with he|hp'
-    · rw [← he, zero_smul]
-      exact mul_nonneg (sqrt_nonneg _) (norm_nonneg _)
-    rw [bound_mul p C c hp', Prod.smul_snd, smul_eq_mul]
-    apply mul_le_mul_of_nonneg_left _ hh
-    rw [bound, weighted_eq p hp, ← sqrt_mul hc]
-    exact le_sqrt_of_sq_le (hd x hx y hy)
-  obtain ⟨F,hF,hg⟩ := exists_extension_of_le_sublinear L (bound p C)
-    (bound_mul p C) (bound_add p C) hl
-  have hz (b : ℝ) : F (0,b) ≤ 0 := by
-    have he := hg (0,b)
-    simpa [bound, weighted_eq p hp] using he
-  have hz' (b : ℝ) : F (0,b) = 0 := by
-    refine (hz b).antisymm ?_
-    have he := hz (-b)
-    rw [show ((0,-b) : (I → ℝ) × ℝ) = -(0,b) by simp, map_neg] at he
-    exact neg_nonpos.mp he
-  refine ⟨F.comp (LinearMap.inl ℝ _ _), ?_, ?_⟩
-  · intro x hx y hy
-    have hxy : x-y ∈ L.domain := ⟨1,zero_le_one,x,hx,y,hy,(one_smul _ _).symm⟩
-    have he : F (x-y) = x.2 - y.2 := hF ⟨x-y,hxy⟩
-    change F (x.1 - y.1,0) = _
-    rw [← he, show x-y = (x.1-y.1,0) + (0,x.2-y.2) by ext <;> simp, map_add, hz', add_zero]
-  intro u
-  change F (u,0) ≤ _
-  simpa only [bound, weighted_eq p hp, sqrt_mul hc] using hg (u,0)
+  let B (u : I → ℝ) := √C * ‖weighted p u‖
+  have he (u : I → ℝ) : B u = √(C * ∑ i, u i ^ 2 / p i) := by
+    rw [sqrt_mul hc, ← weighted_eq p hp]
+  simp_rw [← he]
+  apply dominated ht hn B (by simp [he])
+    (fun a h u => bound_mul p C a h (u,0)) (fun x y => bound_add p C (x,0) (y,0))
+  intro x hx y hy
+  rw [he]
+  exact le_sqrt_of_sq_le (hd x hx y hy)
 
 /-- A weighted Euclidean dual certificate for the entire set. -/
 theorem score (hp : ∀ i, 0 ≤ p i) (hc : 0 ≤ C)
