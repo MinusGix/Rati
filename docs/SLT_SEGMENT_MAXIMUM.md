@@ -6,6 +6,9 @@ rule and then choose the most costly true population. That order
 matters. [Taking the worst prior](SLT_UNIFORM_PRICES.md) lets each
 prior choose its own rule.
 
+[No fixed population witnesses the worst loss](SLT_WORST_POPULATION.md)
+gives the limiting curve and a test using a price-independent radius.
+
 Consider the [retained sign experiment](SLT_EFFECTIVE_SWITCH.md).
 A fraction $v$ of the population has signal $-1$, the rest $+1$.
 Expected losses of predicting high and low are $4Cv$ and $4(1-v)$.

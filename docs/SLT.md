@@ -134,6 +134,8 @@ regret by one full logarithm, the sharp bound at fixed prior.
 the limiting regret curve and the leading coefficient above threshold.
 [Worst conditional regret](SLT_SEGMENT_MAXIMUM.md) tells when one
 posterior rule learns uniformly over the entire contamination family.
+[No fixed population witnesses the worst loss](SLT_WORST_POPULATION.md)
+locates the moving populations and calculates their limiting regret.
 [Matching each prior's Bayes rate](SLT_SHARED_RATES.md) may be possible
 on every finite prefix and impossible on the whole list.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
@@ -435,6 +437,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.UnitRecords` | [The sharp gain from grouping signs by person](SLT_GROUPING_GAIN.md) |
 | `lake build RatiSLTExamples.UnitCurve` | [The posterior action and the limiting regret curve](SLT_EFFECTIVE_SWITCH.md) |
 | `lake build RatiSLTExamples.ActionErrorRate` | [One posterior for every contamination fraction](SLT_SEGMENT_MAXIMUM.md) |
+| `lake build RatiSLTExamples.WorstPopulation` | [The worst loss and its moving witnesses](SLT_WORST_POPULATION.md) |
 | `lake build RatiSLTExamples.SlowSwitchRates` | [The cost of learning an interior switch](SLT_MOVING_SWITCH.md#other-prices) |
 | `lake build RatiSLTExamples.ContaminationFamily` | [When one rule can match several Bayes rates](SLT_SHARED_RATES.md) |
 | `lake build RatiSLTExamples.ContaminationPenalty` | [Achieving all polynomial exponents with an arbitrarily slow loss](SLT_SHARED_RATES.md#the-loss-can-diverge-arbitrarily-slowly) |

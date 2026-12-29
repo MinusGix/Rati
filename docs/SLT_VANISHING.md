@@ -13,6 +13,8 @@ The [effective switch](SLT_EFFECTIVE_SWITCH.md) relates that cost
 to where the posterior changes its prediction.
 [Uniform prediction](SLT_SEGMENT_MAXIMUM.md) asks whether that
 same rule works at every true fraction of low-signal people.
+The [worst population can move with the horizon](SLT_WORST_POPULATION.md)
+even though the rule succeeds at every fixed population.
 For independently sampled people at the latest mismatch, the
 [fresh panel criterion](SLT_BATCH_MOMENTS.md) gives a separate sharp
 threshold for every population moment.

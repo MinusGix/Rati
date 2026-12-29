@@ -998,6 +998,10 @@ import RatiSLT.MaximumLower
 import RatiSLT.DisagreementScale
 import RatiSLT.StakeOrder
 import RatiSLT.MaximumRadius
+import RatiSLT.RootDisplacement
+import RatiSLT.ScaledStake
+import RatiSLT.PriorBudget
+import RatiSLT.RadiusChange
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

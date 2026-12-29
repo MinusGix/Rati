@@ -35,6 +35,9 @@ $$
 The [limiting curve](SLT_EFFECTIVE_SWITCH.md) sharpens the
 separate rate to $R_{\rm separate}\sim(1-p)\sqrt{\log n/n}/6$.
 
+For fixed $0<p<1$, [maximum conditional regret](SLT_WORST_POPULATION.md)
+tends to $2$ for separate records and $0$ for grouped records.
+
 Both learn the decision. The difference is how much regret
 remains. Grouping signs makes it easier to distinguish a rare
 low-signal individual from noise in a high-signal individual's
