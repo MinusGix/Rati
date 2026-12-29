@@ -15,6 +15,8 @@ to where the posterior changes its prediction.
 same rule works at every true fraction of low-signal people.
 The [worst population can move with the horizon](SLT_WORST_POPULATION.md)
 even though the rule succeeds at every fixed population.
+With uniform success required, [grouping can improve the best
+average exponent from 2/9 to 1/2](SLT_REGRET_FRONTIER.md).
 For independently sampled people at the latest mismatch, the
 [fresh panel criterion](SLT_BATCH_MOMENTS.md) gives a separate sharp
 threshold for every population moment.

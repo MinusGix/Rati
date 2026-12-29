@@ -1002,6 +1002,12 @@ import RatiSLT.RootDisplacement
 import RatiSLT.ScaledStake
 import RatiSLT.PriorBudget
 import RatiSLT.RadiusChange
+import RatiSLT.RegretExponent
+import RatiSLT.PolynomialTransfer
+import RatiSLT.DecisionObstruction
+import RatiSLT.CriticalDivergence
+import RatiSLT.ExponentCeiling
+import RatiSLT.OptimalParts
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

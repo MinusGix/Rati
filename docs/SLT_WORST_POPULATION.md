@@ -39,6 +39,11 @@ Recording one sign per person gives $b=3/2$ and worst regret tending
 to **2**. Grouping the same signs by person gives
 $b=3/\sqrt{e^4-1}<1$ and worst regret tending to **0**.
 
+The [regret frontier](SLT_REGRET_FRONTIER.md) gives the cost of
+repairing this failure with any rule, including randomized ones.
+For separate records the best average exponent under uniform
+success drops to $2/9$. For grouped records it remains $1/2$.
+
 ## The moving populations
 
 Measure fractions in units of the oracle cutoff, $r=(1+C)v$.
