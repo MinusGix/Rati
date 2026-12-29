@@ -63,9 +63,9 @@ prior schedule above and $u=1+\sqrt{r-1}$. The
 [explicit schedules](../RatiSLTExamples/OffsetExperiment.lean)
 keep the price nonnegative even at short horizons.
 
-The population law changes between the two Bayes risks. Testing a
-policy with the wrong prior on a common population law is a separate
-question.
+The population law changes between the two Bayes risks. The
+[false-alarm frontier](SLT_ALARM_FRONTIER.md) compares learners
+trained with different priors on a common population law.
 
 ## A relative formula throughout the window
 

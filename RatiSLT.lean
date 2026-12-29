@@ -1060,6 +1060,10 @@ import RatiSLT.LogRootLimit
 import RatiSLT.WindowFactors
 import RatiSLT.RootWindow
 import RatiSLT.ProfileTolerance
+import RatiSLT.LogOffset
+import RatiSLT.OffsetDecay
+import RatiSLT.LogSlope
+import RatiSLT.QuadraticOffset
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

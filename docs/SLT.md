@@ -136,6 +136,8 @@ constant and the frequency of the high action for a moving prior and price.
 when a prior atom costs one logarithm, part of one, or a bounded factor.
 [The exact constant](SLT_TRANSITION_CONSTANT.md) combines price and
 prior displacement and gives a vanishing atom with any limiting cost factor.
+[False alarms and prior mismatch](SLT_ALARM_FRONTIER.md) give a sharp
+tradeoff for every randomized learner and compare two learners on a common law.
 [Grouping equally many signs by person](SLT_GROUPING_GAIN.md) can improve
 regret by one full logarithm, the sharp bound at fixed prior.
 [Where the posterior switches actions](SLT_EFFECTIVE_SWITCH.md) gives
@@ -450,6 +452,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.FisherProfile` | [Exact posterior regret and action frequency](SLT_FISHER_PROFILE.md) |
 | `lake build RatiSLTExamples.ExposureSwitch` | [The critical price and the width of its transition](SLT_TRANSITION_WIDTH.md) |
 | `lake build RatiSLTExamples.VanishingAtom` | [The limiting constant and an atom with vanishing mass](SLT_TRANSITION_CONSTANT.md) |
+| `lake build RatiSLTExamples.MismatchExample` | [The exact cost of false alarms and a misspecified prior](SLT_ALARM_FRONTIER.md) |
+| `lake build RatiSLTExamples.OptimalTilt` | [A price-adaptive rule for any continuous risk budget](SLT_ALARM_FRONTIER.md#hitting-the-frontier-without-knowing-the-price-limit) |
 | `lake build RatiSLTExamples.UnitRecords` | [The sharp gain from grouping signs by person](SLT_GROUPING_GAIN.md) |
 | `lake build RatiSLTExamples.UnitCurve` | [The posterior action and the limiting regret curve](SLT_EFFECTIVE_SWITCH.md) |
 | `lake build RatiSLTExamples.ActionErrorRate` | [One posterior for every contamination fraction](SLT_SEGMENT_MAXIMUM.md) |
