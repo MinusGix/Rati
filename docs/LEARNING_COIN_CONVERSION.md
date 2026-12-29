@@ -23,7 +23,7 @@ The score can be negative or greater than one. The theorem assumes neither a par
 
 In Lean, [`AtLeast M N r`](../Rati/Learning/SampleConversion.lean) says $cN_i<M_i$ eventually for each $0\le c<r$. In the same file `Vanishing K L M N` requires every positive tolerance to work eventually. It is equivalent to a single sequence of tolerances tending to zero with eventual simulations.
 
-For families closed under joint mixing of the two instruments, there is a [necessary test on every pair](PARITY_STREAM.md#a-test-that-works-on-other-instruments). If the target discrimination divided by the input discrimination approaches $r$ on some pairs, these two results match. The [optimal parity records](PARITY_STREAM.md) give two examples after accounting for marked erasures. The existence of an appropriate fixed score is a hypothesis in the general theorem.
+For families closed under joint mixing of the two instruments, there is a [necessary test on every pair](PARITY_STREAM.md#a-test-that-works-on-other-instruments). If the target discrimination divided by the input discrimination approaches $r$ on some pairs, these two results match. The [optimal parity records](PARITY_STREAM.md) give two examples after accounting for marked erasures. In fact for a binary target with variance bounded below, [the test alone suffices](LEARNING_PAIR_CONVERSION.md) under this mixture assumption. The pilot can also select the score. A single fixed score can give a strictly worse variance bound.
 
 ## Why generating coins at the sample mean wastes data
 

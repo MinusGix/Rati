@@ -45,6 +45,8 @@ $$
 
 At one percent take $\delta=0.2$. The input must preserve at least 64% of **every** target budget of at least $1/2$. For simulations with vanishing error the required fraction approaches one on every fixed pair with growing target budget. See [MixtureBudget](../Rati/Learning/MixtureBudget.lean) for repeated samples and [PanelSimulation](../Rati/Learning/PanelSimulation.lean) for surveys with different instruments and headcounts. The same additive budget controls [regret on two actions](SLT_BALANCED_MARGIN.md).
 
+For a **binary target whose variance stays bounded away from zero**, the [one-reading comparison on all pairs](LEARNING_PAIR_CONVERSION.md) gives the exact asymptotic cost under joint mixing. This includes instruments with a different support at each population. The proof works even when no single score meets the optimal variance ratio.
+
 ## Why the endpoint appears
 
 For the gate and ordered laws at $u,v$, put $x=(u+v)/2$ and $a(x)=r-qr+qr\,x$, where $q,r$ are the two fixed mark probabilities. [Direct calculation](../Rati/Condensation/ParityFrozenDistance.lean) gives
