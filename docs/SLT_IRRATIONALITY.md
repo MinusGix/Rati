@@ -20,6 +20,8 @@ posterior draw of the gap, divided by 16. The squared error of the posterior
 mean is a different quantity.
 [Signed transfer decisions](SLT_SIGNED.md) use the expected gap to
 choose one of the two actions.
+[Mirrored priors](SLT_IMBALANCE.md) separate those actions even
+when the posterior distributions of absolute reward coincide.
 
 ## The demonstrator
 

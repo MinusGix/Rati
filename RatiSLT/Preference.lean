@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.ProductLoss
+import RatiSLT.RewardPrior
 
 /-! # Preferences for the sign of a reward
 
@@ -15,7 +15,7 @@ the prior tilt unchanged, for every action record.
 
 noncomputable section
 namespace Rati.SLT.DiscountProbe
-open ProductModel ScaleIdentity MeasureTheory Set Real Filter
+open ProductModel ScaleIdentity MeasureTheory Set Real
 open scoped Topology
 
 variable {w F G : ℝ → ℝ} {s t b x : ℝ} {ι : Type*} [Fintype ι]
@@ -26,15 +26,8 @@ def preference (w F : ℝ → ℝ) :=
 
 theorem preference_eq (hw : Continuous w) (hn : ∀ x ∈ ProductModel.unitInterval, 0 ≤ w x)
     (F : ℝ → ℝ) :
-    preference w F = posteriorMean (weightedPrior volume w) ProductModel.unitInterval id F := by
-  have he (g : ℝ → ℝ) : (∫ x in ProductModel.unitInterval, g x ∂weightedPrior volume w) =
-      ∫ x in ProductModel.unitInterval, w x * g x := by
-    rw [weightedPrior, setIntegral_withDensity_eq_setIntegral_toReal_smul
-      (f := fun x => ENNReal.ofReal (w x)) hw.measurable.ennreal_ofReal
-      (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _ measurableSet_Icc]
-    exact setIntegral_congr_fun measurableSet_Icc fun x hx => by
-      simp only [ENNReal.toReal_ofReal (hn x hx), smul_eq_mul]
-  simp only [preference, posteriorMean, he, mul_left_comm]
+    preference w F = posteriorMean (weightedPrior volume w) ProductModel.unitInterval id F :=
+  rewardMean_eq hw hn F id
 
 /-- A positive density with a given log odds slope between x and -x.
 The density need not be normalized. -/

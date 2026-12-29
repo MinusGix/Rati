@@ -58,6 +58,8 @@ two learners can attain on one subsequence across every shift.
 of reciprocal calibration and gives a corrected price.
 [Signed transfer decisions](SLT_SIGNED.md) relate the two deployment
 curves to the immediate action a learner prefers under a tilted prior.
+[Balanced priors](SLT_IMBALANCE.md) can give opposite strict action
+preferences with identical evidence and identical reward magnitudes.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

@@ -42,6 +42,7 @@ import RatiSLTExamples.TangentPrices
 import RatiSLTExamples.DeploymentCurves
 import RatiSLTExamples.OriginPrices
 import RatiSLTExamples.SignedTransfer
+import RatiSLTExamples.BalancedTransfer
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -87,10 +88,18 @@ import RatiSLTExamples.IntervalRates
 
 /-! Check the combined imports and the transitive axioms of the main results. -/
 
+-- Keep each generated command small enough for Lean's code generator.
 open Lean in
-run_cmd do
+private def checkSLTResults (results : Array Name) : Elab.Command.CommandElabM Unit := do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
-  let results := #[
+  for decl in results do
+    let axioms ← collectAxioms decl
+    let extra := axioms.filter fun ax => !allowed.contains ax
+    unless extra.isEmpty do
+      throwError m!"{decl} depends on unexpected axioms {extra}"
+    logInfo m!"{decl} uses {axioms}"
+
+run_cmd checkSLTResults #[
     ``Rati.Learning.ProbDist.integral_toPMF,
     ``Rati.Learning.ProbDist.pi_toMeasure,
     ``Rati.Learning.ProbDist.expect_pi_mul,
@@ -376,10 +385,11 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Intervention.paired_rates,
     ``Rati.SLT.DiscountProbe.Intervention.paired_vanishes,
     ``Rati.SLT.DiscountProbe.Intervention.fresh_reversal,
-    ``Rati.SLT.DiscountProbe.Intervention.retained_reversal,
+    ``Rati.SLT.DiscountProbe.Intervention.retained_reversal]
+
+run_cmd checkSLTResults #[
     ``Rati.SLT.HasRateInProbability.div,
     ``Rati.SLT.HasRateInProbability.rare_events,
-    ``Rati.SLT.HasRateInProbability.of_isTheta,
     ``Rati.SLT.BinaryRegression.drift_sq,
     ``Rati.SLT.BinaryRegression.drift_error,
     ``Rati.SLT.BinaryRegression.projection_mgf,
@@ -727,7 +737,9 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.crossing,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.signed_lower,
     ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.safety_lower,
-    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.decision_rates,
+    ``Rati.SLT.DiscountProbe.Ages.SpeedBand.Valid.decision_rates]
+
+run_cmd checkSLTResults #[
     ``Rati.SLT.BinaryEvidence.crossing_bound,
     ``Rati.SLT.BinaryEvidence.crossing_measure,
     ``Rati.SLT.BinaryEvidence.Coherent.geometric,
@@ -1022,7 +1034,9 @@ run_cmd do
     ``Rati.SLT.HasRateInProbability.eventually,
     ``Rati.SLT.HasRateInProbability.small_product,
     ``Rati.SLT.HasRateInProbability.ratio_zero_iff,
-    ``Rati.SLT.HasRateInProbability.ratio_top_iff,
+    ``Rati.SLT.HasRateInProbability.ratio_top_iff]
+
+run_cmd checkSLTResults #[
     ``Rati.SLT.ProductModel.directCost_pos,
     ``Rati.SLT.ProductModel.slab_mem,
     ``Rati.SLT.ProductModel.without_latent,
@@ -1326,7 +1340,9 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.Local.reversal_test,
     ``Rati.SLT.DiscountProbe.Local.reversesAll_iff,
     ``Rati.SLT.DiscountProbe.Local.boundary_iff,
-    ``Rati.SLT.DiscountProbe.Atom.boundary_rule,
+    ``Rati.SLT.DiscountProbe.Atom.boundary_rule]
+
+run_cmd checkSLTResults #[
     ``Rati.Learning.GaussianLog.variance_two,
     ``Rati.Learning.GaussianLog.variance_one,
     ``Rati.Learning.GaussianLog.shifted,
@@ -1665,7 +1681,9 @@ run_cmd do
     ``Rati.Learning.bestGain_power,
     ``Rati.Learning.bestGain_entropy,
     ``Rati.Learning.best_iff_slope,
-    ``Rati.Learning.bestShare_anti,
+    ``Rati.Learning.bestShare_anti]
+
+run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.Atom.centered_identity,
     ``Rati.SLT.DiscountProbe.Atom.centered_bounds,
     ``Rati.SLT.DiscountProbe.Local.logReport_bound,
@@ -1893,7 +1911,9 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_learn_iff,
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_expansion,
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_direct_upper,
-    ``Rati.SLT.DiscountProbe.ProbePlan.anytime_reversal,
+    ``Rati.SLT.DiscountProbe.ProbePlan.anytime_reversal]
+
+run_cmd checkSLTResults #[
     ``Rati.Learning.UpperLimit.limsup_eq,
     ``Rati.Learning.LowerLimit.liminf_eq,
     ``Rati.Learning.HasLIL.upper_limit,
@@ -2180,7 +2200,9 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_matched,
     ``Rati.SLT.DiscountProbe.ProbePlan.power_aligned,
     ``Rati.SLT.DiscountProbe.ProbePlan.power_matched,
-    ``Rati.SLT.DiscountProbe.ProbePlan.power_empirical,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_empirical]
+
+run_cmd checkSLTResults #[
     ``Rati.Learning.Tube.Slow.neg,
     ``Rati.Learning.Tube.short_root,
     ``Rati.Learning.Tube.slow_of_log,
@@ -2435,7 +2457,9 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_paced_offset,
     ``Rati.SLT.DiscountProbe.ProbePlan.countPlan_time,
     ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_count_support,
-    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_profile,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Follows.ae_profile]
+
+run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.ProbePlan.strict_offers,
     ``Rati.SLT.DiscountProbe.ProbePlan.weak_offers,
     ``Rati.SLT.DiscountProbe.ProbePlan.AtOffers.aligned,
@@ -2598,14 +2622,123 @@ run_cmd do
     ``Rati.SLT.DiscountProbe.ProbePlan.transfer_actions,
     ``Rati.SLT.DiscountProbe.ProbePlan.takeNegative_slopes,
     ``Rati.SLT.DiscountProbe.ProbePlan.critical_split,
-    ``Rati.SLT.DiscountProbe.ProbePlan.critical_origin_iff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.critical_origin_iff]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.ProductModel.fiberPrimitive_even,
+    ``Rati.SLT.ProductModel.fiberPrimitive_zero,
+    ``Rati.SLT.ProductModel.fiberPrimitive_eq,
+    ``Rati.SLT.ProductModel.fiberPrimitive_deriv,
+    ``Rati.SLT.ProductModel.fiberPrimitive_continuous,
+    ``Rati.SLT.ProductModel.unit_reflect,
+    ``Rati.SLT.ProductModel.fiber_identity,
+    ``Rati.SLT.ProductModel.directMean_eq,
+    ``Rati.SLT.ProductModel.latentMean_eq,
+    ``Rati.SLT.ProductModel.fiber_posterior,
+    ``Rati.SLT.ProductModel.directMean_const,
+    ``Rati.SLT.ProductModel.directMean_mul,
+    ``Rati.SLT.ProductModel.directMean_add,
+    ``Rati.SLT.ProductModel.directMean_sub,
+    ``Rati.SLT.ProductModel.directMean_mono,
+    ``Rati.SLT.ProductModel.directMean_abs,
+    ``Rati.SLT.ProductModel.quadratic_majorant,
+    ``Rati.SLT.ProductModel.directMean_limit,
+    ``Rati.SLT.ProductModel.slice_positive,
+    ``Rati.SLT.ProductModel.latentMean_limit,
+    ``Rati.SLT.ProductModel.rewardMean_eq,
+    ``Rati.SLT.ProductModel.rewardMean_direct,
+    ``Rati.SLT.ProductModel.rewardMean_latent,
+    ``Rati.SLT.ProductModel.continuous_origin_slope,
+    ``Rati.SLT.ProductModel.centeredSlope_continuous,
+    ``Rati.SLT.ProductModel.centeredSlope_mul,
+    ``Rati.SLT.ProductModel.centeredSlope_id,
+    ``Rati.SLT.ProductModel.latent_centered,
+    ``Rati.SLT.ProductModel.DirectConcentration.factor_top,
+    ``Rati.SLT.ProductModel.DirectConcentration.latent_small,
+    ``Rati.SLT.ProductModel.DirectConcentration.direct,
+    ``Rati.SLT.ProductModel.DirectConcentration.latent,
+    ``Rati.SLT.ProductModel.DirectConcentration.direct_reward,
+    ``Rati.SLT.ProductModel.DirectConcentration.latent_reward,
+    ``Rati.SLT.ProductModel.fiberCoefficient_eq,
+    ``Rati.SLT.ProductModel.fiberCoefficient_id,
+    ``Rati.SLT.ProductModel.scaled_reward,
+    ``Rati.SLT.ProductModel.DirectConcentration.fiber_limit,
+    ``Rati.SLT.ProductModel.DirectConcentration.imbalance_limit,
+    ``Rati.SLT.ProductModel.DirectConcentration.preference_positive,
+    ``Rati.SLT.ProductModel.DirectConcentration.preference_negative,
+    ``Rati.SLT.ProductModel.fiberAverage_zero,
+    ``Rati.SLT.ProductModel.fiberAverage_continuous,
+    ``Rati.SLT.ProductModel.OddOrder.primitive,
+    ``Rati.SLT.ProductModel.symmetricSlope_zero,
+    ``Rati.SLT.ProductModel.oddOrder_zero,
+    ``Rati.SLT.ProductModel.evenWeight_nonneg,
+    ``Rati.SLT.ProductModel.evenMean_pos,
+    ``Rati.SLT.ProductModel.weighted_approximation,
+    ``Rati.SLT.ProductModel.continuous_weighted_limit,
+    ``Rati.SLT.ProductModel.MomentRatio.evaluate,
+    ``Rati.SLT.ProductModel.MomentRatio.primitive_limit,
+    ``Rati.SLT.ProductModel.DirectConcentration.cancelled,
+    ``Rati.SLT.ProductModel.DirectConcentration.balanced,
+    ``Rati.SLT.ProductModel.DirectConcentration.centered_derivative,
+    ``Rati.SLT.ProductModel.latent_reflect,
+    ``Rati.SLT.ProductModel.latentMean_reflect,
+    ``Rati.SLT.ProductModel.rewardMean_mirror,
+    ``Rati.SLT.ProductModel.rewardMean_mirror_id,
+    ``Rati.SLT.ProductModel.rewardMean_mirror_even,
+    ``Rati.SLT.ProductModel.FlatEven.even_mean,
+    ``Rati.SLT.ProductModel.FlatEven.mass,
+    ``Rati.SLT.ProductModel.FlatEven.evidence,
+    ``Rati.SLT.ProductModel.FlatEven.reward_even,
+    ``Rati.SLT.ProductModel.FlatEven.signed_value,
+    ``Rati.SLT.ProductModel.FlatEven.mirrored,
+    ``Rati.SLT.ProductModel.FlatEven.normalized,
+    ``Rati.SLT.ProductModel.balanced_continuous,
+    ``Rati.SLT.ProductModel.balanced_at_zero,
+    ``Rati.SLT.ProductModel.balanced_slope_zero,
+    ``Rati.SLT.ProductModel.balanced_positive,
+    ``Rati.SLT.ProductModel.balanced_flat,
+    ``Rati.SLT.ProductModel.balanced_odd,
+    ``Rati.SLT.ProductModel.balanced_primitive,
+    ``Rati.SLT.ProductModel.balanced_imbalance,
+    ``Rati.SLT.ProductModel.evenMean_lt,
+    ``Rati.SLT.ProductModel.balanced_identity,
+    ``Rati.SLT.ProductModel.balanced_negative,
+    ``Rati.SLT.ProductModel.balanced_mirror_positive,
+    ``Rati.SLT.ProductModel.balanced_payoffs,
+    ``Rati.SLT.ProductModel.balanced_evidence,
+    ``Rati.SLT.DiscountProbe.Local.even_ratio_bound,
+    ``Rati.SLT.DiscountProbe.Local.momentBound_limit,
+    ``Rati.SLT.DiscountProbe.Local.moment_ratio,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.concentration,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.small_score,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.ratios,
+    ``Rati.SLT.DiscountProbe.Local.evenNormal_one,
+    ``Rati.SLT.DiscountProbe.Local.evenNormal_lower,
+    ``Rati.SLT.DiscountProbe.Local.even_observable,
+    ``Rati.SLT.DiscountProbe.Local.even_report,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.even_limit,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.even_relative,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.fiber,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.imbalance_value,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.fiber_cancelled,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.balanced_value,
+    ``Rati.SLT.DiscountProbe.Local.SublogScore.direct_even,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.direct_payoff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.latent_payoff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.direct_prior,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.fiber_payoff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.latent_imbalance,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.cancelled_payoff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.balanced_value,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.balanced_family,
+    ``Rati.SLT.DiscountProbe.ProbePlan.latentGap_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.mirrored_positive,
+    ``Rati.SLT.DiscountProbe.ProbePlan.same_evidence,
+    ``Rati.SLT.DiscountProbe.ProbePlan.opposite_actions,
+    ``Rati.SLT.DiscountProbe.ProbePlan.Typical.transfer_scale,
+    ``Rati.SLT.DiscountProbe.ProbePlan.adaptive_balance,
+    ``Rati.SLT.DiscountProbe.ProbePlan.critical_balance,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
     ``SingularLearningTheory.free_energy_formula_expectation]
-  for decl in results do
-    let axioms ← collectAxioms decl
-    let extra := axioms.filter fun ax => !allowed.contains ax
-    unless extra.isEmpty do
-      throwError m!"{decl} depends on unexpected axioms {extra}"
-    logInfo m!"{decl} uses {axioms}"

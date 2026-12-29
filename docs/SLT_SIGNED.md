@@ -47,6 +47,8 @@ because the cosh factors are even. The latent likelihood averaged over
 $y$ is even in $x$. In particular the uniform latent learner is always
 indifferent about direction, even when it learns the magnitude.
 The table applies for every record, including records of adaptive probes.
+For [more general priors](SLT_IMBALANCE.md), equal prior mass on
+both signs can still lead to a strict preference on every record.
 
 ## A common curve for three decisions
 
