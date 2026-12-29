@@ -913,6 +913,11 @@ import RatiSLT.ConfidenceFloor
 import RatiSLT.OptimalMiss
 import RatiSLT.RateBudgets
 import RatiSLT.RateFamilies
+import RatiSLT.SlowAllowance
+import RatiSLT.AllowanceScale
+import RatiSLT.RelaxedRate
+import RatiSLT.FamilyAllowance
+import RatiSLT.StrongConfidence
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

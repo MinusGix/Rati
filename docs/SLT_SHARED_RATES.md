@@ -48,6 +48,36 @@ Matching the rate at $\ell=1$ prevents the miss probability
 from falling faster than every power of $T$. Matching the rate
 at every positive integer forces exactly that.
 
+## The loss can diverge arbitrarily slowly
+
+Write $R_\ell(d)$ for the integrated regret of one rule and
+$R_\ell^*$ for the Bayes optimum under the exponent $\ell$.
+Choose **any** sequence $E_n\to\infty$ in advance. There is a
+single deterministic rule, independent of $\ell$, such that for
+every fixed $\ell>0$,
+
+$$
+\frac{R_\ell(d)}{R_\ell^*}\longrightarrow\infty,\qquad
+\frac{R_\ell(d)}{E_n R_\ell^*}\longrightarrow 0,\qquad
+R_\ell(d)=o(T^{-a})\quad\text{for all }a<\ell.
+$$
+
+So the polynomial exponent is attainable simultaneously, with
+a relative loss that can grow as slowly as desired. Moreover
+the first limit is **necessary** for any rule satisfying the
+third condition for all $\ell$. Even achieving arbitrarily high
+polynomial accuracy somewhere in the family forces that limit
+at every member. See
+[`contamination_tradeoff` and `contamination_penalty`](../RatiSLTExamples/ContaminationPenalty.lean).
+
+Why does the ratio tend to infinity, instead of just having
+unbounded peaks? By the endpoint atom, the rule's miss probability
+must eventually be smaller than each power of $1/T$. For every
+fixed $\ell$ the confidence level then grows faster than
+$\ell\log T$. The [lower bound on alternatives](../RatiSLT/StrongConfidence.lean)
+forces an arbitrarily large multiple of the optimal risk at
+all sufficiently late horizons.
+
 ## The general comparison
 
 Use the [endpoint decision model](SLT_WEIGHTED_PRICE.md).
@@ -83,6 +113,31 @@ Then the optimal Bayes regret $R_i^*$ has order $L_i(U_i)$.
   for each $i$, eventually $c_i U_j\le U_i\le M U_j$ for
   some $c_i>0$. The upper constant is shared. The lower
   constants may approach zero.
+
+For **an arbitrarily slow loss of precision**, the finite-list
+test works for every family. The [equivalence](../RatiSLT/FamilyAllowance.lean)
+is
+
+$$
+\bigl[\forall E_n\to\infty,\ \exists d,\ \forall i,
+ R_i(d)=o(E_n R_i^*)\bigr]
+ \quad\Longleftrightarrow\quad
+\bigl[\forall i,\ U_i=\Theta(U_j)\bigr].
+$$
+
+For sufficiency choose $H_n=\min(E_n,U_j)$ and test at
+$U_j\log H_n$. This eventually exceeds every individual $U_i$.
+The [inflation in regret](../RatiSLT/AllowanceScale.lean)
+is at most a constant depending on $i$ times
+$(\log H_n)^{\lambda_i/2}=o(E_n)$.
+
+Conversely, a factor of at most $U_j$ over the reference optimum
+[still forces](../RatiSLT/RelaxedRate.lean) miss probability at
+most $e^{-U_j/2}$ eventually. Thus $L_i(U_j)$ must be affordable
+with every diverging allowance at $i$. A [sequence of bad
+horizons](../RatiSLT/SlowAllowance.lean) would defeat a sufficiently
+slowly growing allowance if $L_i(U_j)/R_i^*$ were unbounded.
+Interchanging the priors gives comparability in both directions.
 
 ## How much can transferring the rule cost?
 

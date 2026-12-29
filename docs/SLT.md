@@ -415,6 +415,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.CriticalPrice` | [When data save all, some, or almost none of the initial risk](SLT_VALUE_LIMITS.md) |
 | `lake build RatiSLTExamples.RegretComparison` | [How fast Bayes regret falls below the price threshold](SLT_REGRET_CORRECTION.md) |
 | `lake build RatiSLTExamples.ContaminationFamily` | [When one rule can match several Bayes rates](SLT_SHARED_RATES.md) |
+| `lake build RatiSLTExamples.ContaminationPenalty` | [Achieving all polynomial exponents with an arbitrarily slow loss](SLT_SHARED_RATES.md#the-loss-can-diverge-arbitrarily-slowly) |
 | `lake build RatiSLTExamples.EqualBudget` | [Identical budgets at every horizon and arbitrary differences in regret](SLT_EQUAL_BUDGET.md) |
 | `lake build RatiSLTExamples.MatchedPanels` | [Arbitrary regret gaps at equal headcounts and block budgets](SLT_MATCHED_PANELS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |

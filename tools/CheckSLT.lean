@@ -129,6 +129,7 @@ import RatiSLTExamples.EquivalentPriors
 import RatiSLTExamples.ConfidenceCosts
 import RatiSLTExamples.RegretComparison
 import RatiSLTExamples.ContaminationFamily
+import RatiSLTExamples.ContaminationPenalty
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -8490,7 +8491,28 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_order,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_family_iff,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_countable,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_tests,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_tests]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.ConfidenceRadius.order_of_all_allowances,
+    ``Rati.SLT.ConfidenceRadius.smaller_allowance,
+    ``Rati.SLT.ConfidenceRadius.allowance_order,
+    ``Rati.SLT.ConfidenceRadius.expanded_dominates,
+    ``Rati.SLT.ConfidenceRadius.Moderate.expand,
+    ``Rati.SLT.ConfidenceRadius.expanded_cost,
+    ``Rati.SLT.LawFamily.RiskProfile.level_over_miss,
+    ``Rati.SLT.LawFamily.RiskProfile.transfer_relaxed,
+    ``Rati.SLT.LawFamily.RiskProfile.order_of_allowances,
+    ``Rati.SLT.LawFamily.ModerateTests.allowance_rule,
+    ``Rati.SLT.LawFamily.ModerateTests.family_allowance_iff,
+    ``Rati.SLT.LawFamily.RiskProfile.optimum_pos,
+    ``Rati.SLT.LawFamily.RiskProfile.penalty_of_small,
+    ``Rati.SLT.LawFamily.RiskProfile.penalty_of_confidence,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_exp,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_allowance,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_bayes_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_penalty,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.contamination_tradeoff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

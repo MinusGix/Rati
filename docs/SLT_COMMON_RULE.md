@@ -30,6 +30,9 @@ up to a constant times $\sqrt{B_n/U_n}$.
 
 [Matching each Bayes rate](SLT_SHARED_RATES.md) is a stronger demand.
 A countable family of contamination priors separates the two goals.
+The [relative cost of adaptation](SLT_SHARED_RATES.md#the-loss-can-diverge-arbitrarily-slowly)
+can diverge arbitrarily slowly even when each polynomial exponent
+is attained.
 
 [`boundary_prediction`](../RatiSLTExamples/PredictionThresholds.lean)
 proves the following pair of statements at $C_n=\sqrt{B_n}$.
