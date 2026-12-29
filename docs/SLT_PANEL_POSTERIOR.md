@@ -28,6 +28,8 @@ The distinction depends on discarding previous panels. With
 [all the earlier panels retained](SLT_RETAINED_PANELS.md), the
 same design recovers the whole law uniformly, and every fixed prior
 learns every continuous scalar decision in mean square.
+[The criterion for one prior](SLT_POOLED_PRIOR.md) explains when a
+decision can still be learned with fewer informative observations.
 
 ## The experiment and the thresholds
 

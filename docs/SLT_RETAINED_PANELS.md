@@ -84,6 +84,10 @@ also suffices for every prior after retaining observations. Cumulative
 information can diverge even when the contribution of each panel tends
 to zero.
 
+For [one fixed prior](SLT_POOLED_PRIOR.md), apply the criterion on a
+single set of prior probability one. The distinction matters even
+when two independent draws are almost surely distinguishable.
+
 ## Why one rule can work for all populations
 
 1. [Score each panel](../RatiSLT/PooledScores.lean) by a normalized

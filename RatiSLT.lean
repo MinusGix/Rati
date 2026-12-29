@@ -710,6 +710,10 @@ import RatiSLT.PooledEstimation
 import RatiSLT.PooledSeparation
 import RatiSLT.PooledCriterion
 import RatiSLT.PooledPosterior
+import RatiSLT.BayesFeatures
+import RatiSLT.PooledPrior
+import RatiSLT.PooledDiffuse
+import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
