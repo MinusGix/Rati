@@ -97,6 +97,9 @@ entire magnitude law. [The change in event probabilities](../RatiSLT/SignDistanc
 is bounded by the mass of the outer tail. The sign probabilities may
 vary rapidly near $R$. Diffuseness by itself imposes no regularity on
 the relative mass of the two signs there.
+[Convergence of that relative mass](SLT_TAIL_BALANCE.md) guarantees
+that all continuous reward reports settle whenever the posterior
+square cost approaches the largest feasible square.
 
 For priors with atoms below $R$, [an interior signal](SLT_REWARD_EDGE.md)
 can give another source of oscillation. At $0<|u|<R$ with growing

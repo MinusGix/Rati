@@ -51,6 +51,48 @@ theorem fraction_step (hw : ∀ n, 0 ≤ w n) (hb : ∀ n, w n ≤ 1) (hm : 0 < 
   exact add_le_add le_rfl ((mul_le_of_le_one_right (hw n) (by dsimp only; split <;> simp)).trans
     (hb n))
 
+/-- Arbitrarily late visits near two values force all intermediate
+values to recur if upward jumps are eventually small. -/
+theorem cluster_of_upcrossings (hlow : ∀ t > y, ∃ᶠ n in atTop, Z n < t)
+    (hhigh : ∀ t < z, ∃ᶠ n in atTop, t < Z n)
+    (hstep : ∀ ε > (0 : ℝ), ∀ᶠ n in atTop, Z (n + 1) < Z n + ε)
+    (hx : x ∈ Set.Icc y z) : MapClusterPt x atTop Z := by
+  refine mapClusterPt_iff_frequently.mpr fun s hs => ?_
+  obtain ⟨ε, he, hh⟩ := Metric.mem_nhds_iff.mp hs
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hstep ε he)
+  by_contra hn
+  obtain ⟨M, hM⟩ := eventually_atTop.mp (not_frequently.mp hn)
+  have gap (n : ℕ) (hn : M ≤ n) (hl : Z n < x + ε) :
+      Z n ≤ x - ε := by
+    by_contra! hu'
+    apply hM n hn
+    apply hh
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith only [hu', hl]
+  obtain ⟨k, hk, hk'⟩ := ((hlow (x + ε) (by linarith only [he, hx.1])).and_eventually
+    (eventually_ge_atTop (max M N))).exists
+  obtain ⟨n, hn, hkn⟩ := ((hhigh (x - ε) (by linarith only [he, hx.2])).and_eventually
+    (eventually_ge_atTop k)).exists
+  apply hn.not_ge
+  clear hn
+  induction n, hkn using Nat.le_induction with
+  | base => exact gap k ((le_max_left _ _).trans hk') hk
+  | succ n hn ih =>
+    have hn' := hk'.trans hn
+    have ht := hN n ((le_max_right _ _).trans hn')
+    apply gap _ ((le_max_left _ _).trans (hn'.trans (Nat.le_succ n)))
+    linarith only [ih, ht, he]
+
+theorem cluster_of_steps (hlow : MapClusterPt y atTop Z) (hhigh : MapClusterPt z atTop Z)
+    (hstep : Tendsto (fun n => Z (n + 1) - Z n) atTop (𝓝 0))
+    (hx : x ∈ Set.Icc y z) : MapClusterPt x atTop Z := by
+  refine cluster_of_upcrossings (fun t ht =>
+    mapClusterPt_iff_frequently.mp hlow _ (gt_mem_nhds ht))
+    (fun t ht => mapClusterPt_iff_frequently.mp hhigh _ (lt_mem_nhds ht)) ?_ hx
+  intro ε he
+  filter_upwards [hstep.eventually (gt_mem_nhds he)] with n hn
+  exact (sub_lt_iff_lt_add'.mp hn)
+
 structure AllFrequencies (w : ℕ → ℝ) (p : ℕ → Prop) : Prop where
   weights : Weights w
   bounded : ∀ n, w n ≤ 1
@@ -69,34 +111,12 @@ theorem cluster (x : ℝ) : MapClusterPt x atTop (fraction w p) ↔ x ∈ Set.Ic
     exact isClosed_Icc.mem_of_tendsto he (Eventually.of_forall fun n =>
       fraction_mem h.weights.nonneg _ (φ n))
   intro hx
-  refine mapClusterPt_iff_frequently.mpr fun s hs => ?_
-  obtain ⟨ε, he, hh⟩ := Metric.mem_nhds_iff.mp hs
+  refine cluster_of_upcrossings h.low.frequent h.high.frequent ?_ hx
+  intro ε he
   have hu := ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop h.weights.top).eventually
     (gt_mem_nhds he)
-  obtain ⟨N, hN⟩ := eventually_atTop.mp (h.weights.positive.and hu)
-  by_contra hn
-  obtain ⟨M, hM⟩ := eventually_atTop.mp (not_frequently.mp hn)
-  have gap (n : ℕ) (hn : M ≤ n) (hl : fraction w p n < x + ε) :
-      fraction w p n ≤ x - ε := by
-    by_contra! hu'
-    apply hM n hn
-    apply hh
-    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-    constructor <;> linarith only [hu', hl]
-  obtain ⟨k, hk, hk'⟩ := ((h.low.frequent (x + ε) (by linarith only [he, hx.1])).and_eventually
-    (eventually_ge_atTop (max M N))).exists
-  obtain ⟨n, hn, hkn⟩ := ((h.high.frequent (x - ε) (by linarith only [he, hx.2])).and_eventually
-    (eventually_ge_atTop k)).exists
-  apply hn.not_ge
-  clear hn
-  induction n, hkn using Nat.le_induction with
-  | base => exact gap k ((le_max_left _ _).trans hk') hk
-  | succ n hn ih =>
-    have hn' := hk'.trans hn
-    have ht := hN n ((le_max_right _ _).trans hn')
-    apply gap _ ((le_max_left _ _).trans (hn'.trans (Nat.le_succ n)))
-    refine (fraction_step h.weights.nonneg h.bounded ht.1 p).trans_lt ?_
-    linarith only [ih, ht.2, he]
+  filter_upwards [h.weights.positive, hu] with n hm hn
+  exact (fraction_step h.weights.nonneg h.bounded hm p).trans_lt (by gcongr)
 
 theorem not_tendsto (x : ℝ) : ¬Tendsto (fraction w p) atTop (𝓝 x) := by
   intro ht

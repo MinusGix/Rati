@@ -91,6 +91,10 @@ Every mixture of the two extreme rewards is a possible posterior limit.
 can oscillate even under logarithmic Fisher weights. A mixed
 acceptance share at a single price identifies the limiting posterior
 mixture along those observation times.
+[The positive share in prior tails](SLT_TAIL_BALANCE.md) bounds
+all limiting mixtures and can force convergence under a drifting
+signal. [Single-action updates](SLT_TRACKING.md) vanish on every
+history, including adversarial records.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.

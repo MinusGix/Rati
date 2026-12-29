@@ -53,14 +53,9 @@ variable [IsFiniteMeasure μ] (hμ : μ ProductModel.unitInterval ≠ 0)
 include hμ
 
 theorem latent_evidence (H : ProbePlan) (X : ℕ → Ω → Bool) (ω : Ω) (n : ℕ) :
-    0 < ∫ x in ProductModel.unitInterval, slice (H.signalLikelihood X n ω) x ∂μ := by
-  have hc : Continuous (H.signalLikelihood X n ω) := continuous_likelihood _ _
-  have hp := slice_positive hc (likelihood_pos _ _)
-  rw [setIntegral_pos_iff_support_of_nonneg_ae (ae_of_all _ fun x => (hp x).le)
-    (continuous_slice hc).integrableOn_Icc]
-  have he : Function.support (slice (H.signalLikelihood X n ω)) = univ :=
-    Set.eq_univ_of_forall fun x => (hp x).ne'
-  simpa only [he, univ_inter, pos_iff_ne_zero] using hμ
+    0 < ∫ x in ProductModel.unitInterval, slice (H.signalLikelihood X n ω) x ∂μ :=
+  prior_mass_pos hμ (continuous_slice (continuous_likelihood _ _))
+    (slice_positive (continuous_likelihood _ _) (likelihood_pos _ _))
 
 theorem latent_affine (H : ProbePlan) (X : ℕ → Ω → Bool) (ω : Ω)
     (hg : Continuous g) (a b : ℝ) (n : ℕ) :
