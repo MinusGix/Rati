@@ -6,6 +6,10 @@ from power **2/9** to **1/2** if the learner must also succeed
 uniformly. The difference persists even if the learner can randomize
 after reading every record.
 
+[One cutoff rule](SLT_ADAPTIVE_PRIOR.md) achieves both powers
+without knowing the limiting information per sign or the limiting
+price ratio. It uses the current price and experiment.
+
 ## What can a learner achieve?
 
 Use the [retained panel](SLT_RETAINED_PANELS.md) with a fraction

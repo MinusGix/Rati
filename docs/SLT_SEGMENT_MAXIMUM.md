@@ -8,6 +8,9 @@ prior choose its own rule.
 
 [No fixed population witnesses the worst loss](SLT_WORST_POPULATION.md)
 gives the limiting curve and a test using a price-independent radius.
+[One prior rule for changing prices](SLT_ADAPTIVE_PRIOR.md)
+extends the minimax comparison to randomized competitors and
+simultaneously optimizes average regret on the logarithmic scale.
 
 Consider the [retained sign experiment](SLT_EFFECTIVE_SWITCH.md).
 A fraction $v$ of the population has signal $-1$, the rest $+1$.

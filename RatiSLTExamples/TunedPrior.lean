@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLTExamples.MovingDivergence
+import RatiSLTExamples.OddsPrior
 
 /-! # Choose the prior by its information budget
 
@@ -20,30 +21,16 @@ open scoped Topology
 
 variable {S : Schedule} {B c d : ℝ}
 
-def tunedOdds (B c d : ℝ) := max ((1 + c) * (B ^ d - 1) / B) 0
+def tunedOdds (B c d : ℝ) := stakeOdds B c (B ^ d - 1)
 
-def tunedMass (B c d : ℝ) : unitInterval :=
-  let r := tunedOdds B c d
-  have hr : 0 ≤ r := le_max_right _ _
-  ⟨r / (1 + r), div_nonneg hr (by positivity), (div_le_one (by positivity)).mpr
-    (le_add_of_nonneg_left zero_le_one)⟩
+def tunedMass (B c d : ℝ) := stakeMass B c (B ^ d - 1)
 
-theorem tunedMass_lt (B c d : ℝ) : (tunedMass B c d).val < 1 := by
-  have hr : 0 ≤ tunedOdds B c d := le_max_right _ _
-  exact (div_lt_one (show 0 < 1 + tunedOdds B c d by positivity)).mpr (by linarith)
+theorem tunedMass_lt (B c d : ℝ) : (tunedMass B c d).val < 1 :=
+  stakeMass_lt _ _ _
 
 theorem tuned_odds (hb : 1 < B) (hc : 0 ≤ c) (hd : 0 ≤ d) :
-    (tunedMass B c d).val / switchUnit (tunedMass B c d) B c = B ^ d - 1 := by
-  have ht := zero_lt_one.trans hb
-  have hx := sub_nonneg.mpr (one_le_rpow hb.le hd)
-  let r := (1 + c) * (B ^ d - 1) / B
-  have hr : 0 ≤ r := by unfold r; positivity
-  have he : (tunedMass B c d).val = r / (1 + r) := by
-    simp only [tunedMass, tunedOdds, max_eq_left hr, r]
-  rw [switchUnit, he, show 1 - r / (1 + r) = 1 / (1 + r) by field_simp; ring]
-  field_simp
-  unfold r
-  field_simp
+    (tunedMass B c d).val / switchUnit (tunedMass B c d) B c = B ^ d - 1 :=
+  stakeMass_ratio (zero_lt_one.trans hb) hc (sub_nonneg.mpr (one_le_rpow hb.le hd))
 
 theorem tuned_log (hb : 1 < B) (hc : 0 ≤ c) (hd : 0 ≤ d) :
     switchLog (tunedMass B c d) B c = d * log B := by

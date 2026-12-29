@@ -1008,6 +1008,11 @@ import RatiSLT.DecisionObstruction
 import RatiSLT.CriticalDivergence
 import RatiSLT.ExponentCeiling
 import RatiSLT.OptimalParts
+import RatiSLT.InflatedSwitch
+import RatiSLT.EndpointFloor
+import RatiSLT.BelowSwitch
+import RatiSLT.PowerComparison
+import RatiSLT.LogarithmicRisk
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

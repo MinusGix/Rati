@@ -17,6 +17,8 @@ The [worst population can move with the horizon](SLT_WORST_POPULATION.md)
 even though the rule succeeds at every fixed population.
 With uniform success required, [grouping can improve the best
 average exponent from 2/9 to 1/2](SLT_REGRET_FRONTIER.md).
+A [single rule](SLT_ADAPTIVE_PRIOR.md) achieves each available
+exponent using just the current design and price.
 For independently sampled people at the latest mismatch, the
 [fresh panel criterion](SLT_BATCH_MOMENTS.md) gives a separate sharp
 threshold for every population moment.
