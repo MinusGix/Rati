@@ -820,6 +820,13 @@ import RatiSLT.EndpointResponse
 import RatiSLT.EndpointPrecision
 import RatiSLT.EndpointAlternatives
 import RatiSLT.EndpointLearning
+import RatiSLT.PredictiveMoment
+import RatiSLT.PosteriorAdvantage
+import RatiSLT.EndpointAdvantage
+import RatiSLT.ClippedEndpoint
+import RatiSLT.EndpointApproximation
+import RatiSLT.CostlyPosterior
+import RatiSLT.OwnBaseline
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

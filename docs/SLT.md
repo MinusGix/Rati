@@ -100,6 +100,8 @@ learning from losing all relative value at extreme prices.
 price depends only on alternatives close to a single state.
 [A cube-root price](SLT_FIXED_PRICE_PRIORS.md) lets every fixed prior
 learn while the worst prior loses all relative value.
+[The posterior under endpoint data](SLT_ENDPOINT_POSTERIOR.md) determines
+the limiting regret of a particular prior.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves

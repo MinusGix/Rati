@@ -108,3 +108,6 @@ with atom $s$ at $H$ whose normalized risk approaches $s$
 along a sequence of late horizons. The construction uses
 countably many alternatives. The statement gives a subsequential
 limit and makes no claim of convergence along all horizons.
+
+Compared with [that prior's own no-data risk](SLT_ENDPOINT_POSTERIOR.md),
+the fraction remaining tends to one along the same subsequence.

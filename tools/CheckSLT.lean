@@ -118,6 +118,7 @@ import RatiSLTExamples.PolynomialRegret
 import RatiSLTExamples.PriceExponent
 import RatiSLTExamples.CriticalPrice
 import RatiSLTExamples.PredictionPriorSeparation
+import RatiSLTExamples.OwnPriceRisk
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -7614,7 +7615,46 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.fixed_worst_separation,
     ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.full_polynomial_iff,
     ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.prior_separation,
-    ``Rati.SLT.DiscountProbe.FreshPanel.cube_root_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.cube_root_separation]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.predictiveMoment_eq,
+    ``Rati.SLT.LawFamily.predictiveMoment_integrable,
+    ``Rati.SLT.LawFamily.sum_predictiveMoment,
+    ``Rati.SLT.LawFamily.posterior_nonnegative,
+    ``Rati.SLT.LawFamily.atom_le_moment,
+    ``Rati.SLT.LawFamily.atom_le_average,
+    ``Rati.SLT.LawFamily.moment_above_atom,
+    ``Rati.SLT.LawFamily.binary_advantage,
+    ``Rati.SLT.LawFamily.PricedChoice.regret_gap,
+    ``Rati.SLT.LawFamily.PricedChoice.risk_advantage,
+    ``Rati.SLT.LawFamily.PricedChoice.ceiling_moment,
+    ``Rati.SLT.LawFamily.PricedChoice.advantage_error,
+    ``Rati.SLT.LawFamily.PricedChoice.clipped_nonneg,
+    ``Rati.SLT.LawFamily.PricedChoice.clipped_le,
+    ``Rati.SLT.LawFamily.PricedChoice.endpoint_gain,
+    ``Rati.SLT.LawFamily.PricedChoice.total_advantage_error,
+    ``Rati.SLT.LawFamily.PricedChoice.endpoint_error,
+    ``Rati.SLT.LawFamily.PricedChoice.endpoint_approximation,
+    ``Rati.SLT.LawFamily.PricedChoice.limit_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.scaled_limit_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.posteriorCost_nonneg,
+    ``Rati.SLT.LawFamily.PricedChoice.learns_iff_posterior,
+    ``Rati.SLT.LawFamily.PricedChoice.ceiling_iff_posterior,
+    ``Rati.SLT.LawFamily.PricedChoice.blind_eq_safe,
+    ``Rati.SLT.LawFamily.PricedChoice.costly_mean_pos,
+    ``Rati.SLT.LawFamily.PricedChoice.blind_limit,
+    ``Rati.SLT.LawFamily.PricedChoice.own_limit_iff,
+    ``Rati.Learning.ProbDist.clipped_zero_iff,
+    ``Rati.Learning.ProbDist.clipped_cap_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.posterior_test,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.clippedPrice_eq,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.posterior_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prior_baseline_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.own_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.own_zero_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.own_full_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.own_full_subsequence,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

@@ -104,3 +104,7 @@ price removes the monotonicity used in that argument.
 For [prediction under vanishing mismatch](SLT_FIXED_PRICE_PRIORS.md),
 the local criterion uses the first moment. The worst risk can
 depend on the second moment even at the very same horizons.
+
+For one specified prior a [clipped posterior mean](SLT_ENDPOINT_POSTERIOR.md)
+gives the integrated regret up to a vanishing error. This identity also
+applies to finite experiments outside the panel model.
