@@ -105,6 +105,15 @@ The width matters even when a short record suffices in principle.
 For a design where all actions have the same weakening signal,
 [fresh panels](SLT_BATCH_MOMENTS.md) use a second-moment estimate.
 
+## What if a person can only send a bit?
+
+Use the same randomized question for everyone, with the probability
+of yes proportional to their table score above its lower endpoint.
+This matches the consistency threshold even for [noisy links](SLT_LINKS.md)
+of different known reliabilities. In contrast a [whole distribution](SLT_ONE_BIT.md)
+with infinitely many possible feature values needs a growing list
+of distinct binary questions.
+
 ## Why linear scoring suffices
 
 [ScalarRecovery](../Rati/Math/ScalarRecovery.lean) considers the

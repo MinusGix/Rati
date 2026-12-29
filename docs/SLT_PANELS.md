@@ -108,5 +108,11 @@ The general criterion `Panel.uniform_iff` uses the horizons eventually
 available along the schedule. Only these horizons need jointly
 identify the target.
 
+With [one bit per person](SLT_ONE_BIT.md), the same threshold holds
+provided the number of available binary questions grows. Even an
+arbitrarily sparse but growing subset of the panel suffices. For
+[unreliable reports](SLT_LINKS.md) the sum of strengths replaces
+the number of people.
+
 Run `lake build RatiSLTExamples.RewardPanel` to check the application
 or `bash tools/check_slt.sh` to include the combined axiom audit.

@@ -46,6 +46,9 @@ history can outperform knowing every exactly learnable quantity.
 law from finite record probabilities, including at fast decay.
 [Independent panels](SLT_PANELS.md) give sharp requirements on the
 number of people and actions needed to estimate a feature distribution.
+[One bit per person](SLT_ONE_BIT.md) separates a common question
+for the mean from a growing list for the distribution. [Noisy links](SLT_LINKS.md)
+show why missing answers can be more useful than incorrect ones.
 [Population means](SLT_PANEL_MEANS.md) characterize when a table of
 scores suffices and why even mean reward can require long records.
 [Fresh panels](SLT_BATCH_MOMENTS.md) give the sharp thresholds to
@@ -292,6 +295,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RewardPrecision` | [Residual posterior uncertainty and shrinking reports](SLT_PRECISION.md) |
 | `lake build RatiSLTExamples.RewardValue` | [Prediction gains beyond the exactly learnable product](SLT_RESIDUAL_VALUE.md) |
 | `lake build RatiSLTExamples.PopulationValue` | [Population identification and nonmonotone tasks](SLT_POPULATION.md) |
+| `lake build RatiSLTExamples.RewardSurvey` | [How many different questions?](SLT_ONE_BIT.md) |
+| `lake build RatiSLTExamples.RewardReliability` | [When erasures permit learning and flips do not](SLT_LINKS.md) |
 | `lake build RatiSLTExamples.RewardPanel` | [Uniform recovery from panels of demonstrators](SLT_PANELS.md) |
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |

@@ -68,4 +68,6 @@ A separate [saturating response model](SLT_RESPONSE.md) gives the same warning a
 
 Across a population the question changes. Equality of the laws of **every finite action record**, with one person sampled for the whole record, is equivalent to equality of the joint laws of $(P,Q)$ for every $\alpha>0$. This [population theorem](SLT_POPULATION.md) identifies the reward law under the stated hypotheses. It supplies neither a uniform sample size nor recovery of an individual from one history. The [precision result](SLT_PRECISION.md) illustrates how severe the individual obstruction can be under a joint density.
 
+For an independent [panel](SLT_PANELS.md) of people drawn from a population on a compact parameter set, the records can be reduced to [one bit per person](SLT_ONE_BIT.md). Even infinitely many identical binary questions can be insufficient. The list of questions, [quality of each reporting channel](SLT_LINKS.md) and lengths of the original records all matter.
+
 Run `lake build Rati.Learning.ForecastFinite RatiSLTExamples.ExclusionThreshold RatiSLTExamples.PopulationValue`. The [three budget guide](CONDENSATION_RECORDS.md) gives the corresponding tests for facts and reliable choices.
