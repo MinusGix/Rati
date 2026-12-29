@@ -758,6 +758,8 @@ import RatiSLT.MovingLoss
 import RatiSLT.MeanPrecision
 import RatiSLT.PanelRisk
 import RatiSLT.PooledModulus
+import RatiSLT.MenuRisk
+import RatiSLT.PooledMenu
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

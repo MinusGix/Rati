@@ -56,20 +56,23 @@ theorem worstRisk_le_estimate [Nonempty (ProbabilityMeasure W)]
     ⟨by linarith only [(h w).1], by linarith only [(h w).2]⟩
   simpa only [add_sub_cancel_left] using hb y _ hi
 
+theorem prior_two_point [MeasurableSingletonClass W]
+    {B : Type*} {L : W → B → ℝ} (hn : ∀ w b, 0 ≤ L w b)
+    {v w : W} {r : ℝ} (h : ∀ b, r ≤ L v b + L w b) (d : Y → B) :
+    r * (1 - tvDist (P.law v) (P.law w)) / 2 ≤
+      P.policyRisk (listPrior (fun b : Bool => if b then v else w) : Measure W) L d := by
+  rw [policyRisk, listPrior_integral, Fintype.card_bool, Fintype.sum_bool]
+  simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_ofNat]
+  have ht := two_point_loss (P.law v) (P.law w)
+    (fun y => hn v (d y)) (fun y => hn w (d y)) (fun y => h (d y))
+  linarith only [ht]
+
 theorem worstRisk_two_point [MeasurableSingletonClass W]
     {B : Type*} [Fintype B] [Nonempty B] {L : W → B → ℝ}
     (hl : BoundedLoss L) {v w : W} {r : ℝ} (h : ∀ b, r ≤ L v b + L w b) :
-    r * (1 - tvDist (P.law v) (P.law w)) / 2 ≤ P.worstRisk L := by
-  let a (b : Bool) := if b then v else w
-  let π : Measure W := listPrior a
-  let d := P.posteriorAction π L
-  refine le_trans ?_ (P.le_worstRisk hl (listPrior a : Measure W))
-  change _ ≤ P.policyRisk (listPrior a : Measure W) L d
-  rw [policyRisk, listPrior_integral, Fintype.card_bool, Fintype.sum_bool]
-  simp only [a, Bool.false_eq_true, ↓reduceIte, Nat.cast_ofNat]
-  have ht := two_point_loss (P.law v) (P.law w)
-    (fun y => hl.nonneg v (d y)) (fun y => hl.nonneg w (d y)) (fun y => h (d y))
-  linarith only [ht]
+    r * (1 - tvDist (P.law v) (P.law w)) / 2 ≤ P.worstRisk L :=
+  (P.prior_two_point hl.nonneg h _).trans (P.le_worstRisk hl
+    (listPrior (fun b : Bool => if b then v else w) : Measure W))
 
 theorem worstRisk_opposite [MeasurableSingletonClass W]
     (hl : BoundedLoss (actionRegret u)) {v w : W} {r : ℝ}

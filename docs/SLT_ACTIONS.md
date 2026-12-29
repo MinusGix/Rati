@@ -8,6 +8,9 @@ prediction's expected loss need be identifiable. [An arbitrarily small
 cost asymmetry](SLT_PREDICTION.md) can change the required number of
 observations per person and the critical rate of discount mismatch.
 
+For a fixed menu of expected payoffs, [finite sample bounds](SLT_MENU_RATES.md)
+relate worst prior regret to the precision of payoff differences.
+
 [Keeping a single bit per person](SLT_TABLE_DECISIONS.md) preserves
 these action criteria on noiseless links. Noisy links give their own
 exact grouping, even with feedback and ties.

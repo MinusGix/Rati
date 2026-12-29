@@ -41,6 +41,10 @@ or power law is required. The optimization needs only single-person
 probabilities. It can still involve an infinite-dimensional pair
 of populations.
 
+For [a menu of actions](SLT_MENU_RATES.md), the largest modulus
+of a payoff difference between essential actions determines
+the order of worst prior regret.
+
 ## What this means for a posterior
 
 Put equal prior mass on the maximizing pair. Every estimator,
