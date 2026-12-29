@@ -24,6 +24,8 @@ The [whole curve is a theorem](../Rati/Learning/CertificateHundred.lean). At eig
 
 The ninth false example brings the error all the way down to what could be achieved if $P$ were known exactly. Additional false examples have zero minimax value at this design. This conclusion is about the worst case. An individual sensor can be easier to calibrate.
 
+Allow just **one more label** and the conclusion reverses. With three or more possible readings [every finite false sample](LEARNING_CERTIFICATE_LABELS.md) leaves a strict gap above $1/484$. The same guide gives a formula for the leading error that works even when the number of labels grows.
+
 ## The prices of the two sources of uncertainty
 
 Let $q=(1-d)^m$ be the largest probability of missing one possible label. Write $w=1/(1+\sqrt q)$. Consider a finite alphabet with at least two labels.
