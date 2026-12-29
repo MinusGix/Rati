@@ -1,4 +1,6 @@
 import Rati.Condensation
+import Rati.Learning.AdaptiveCoinExample
+import Rati.Learning.ConversionRange
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
 import Rati.Learning.TwoStateUniformSeed
@@ -33,6 +35,21 @@ example :
   rfl
 
 end Storage
+
+namespace AdaptiveSample
+open Rati.Learning SampleConversion ErasedCoin
+
+/-- A one-in-two marked erasure and a noisy coin. The best uniform
+variance guarantee using one fixed unbiased score misses the
+actual sharp rate. See LEARNING_PAIR_CONVERSION. -/
+example : Vanishing input output (fun n => n * 10) (fun n => n * 1) ∧
+    ¬ Vanishing input output (fun n => n * 9) (fun n => n * 1) ∧
+    ¬ Fixed 10 ∧ Fixed (31/3) := by
+  simp only [rate (growing_multiples (by decide : 0 < 1)),
+    atLeast_multiples (by decide : 0 < 1), fixed_iff]
+  norm_num
+
+end AdaptiveSample
 
 namespace BinaryRecord
 open Rati.Learning Channel TwoState.Storage

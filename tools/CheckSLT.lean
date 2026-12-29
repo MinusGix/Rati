@@ -126,6 +126,8 @@ import Rati.Learning.PanelSimulation
 import Rati.Learning.SampleSimulation
 import Rati.Learning.CoinConversion
 import Rati.Learning.ThinnedRate
+import Rati.Learning.ConversionRange
+import Rati.Learning.AdaptiveCoinExample
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1081,6 +1083,66 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.AtLeast.trans,
     ``Rati.Learning.SampleConversion.AtLeast.growing,
     ``Rati.Learning.SampleConversion.atLeast_product
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.QuadraticExtension.factor,
+    ``Rati.Math.QuadraticExtension.coefficients,
+    ``Rati.Math.QuadraticExtension.weighted_add,
+    ``Rati.Math.QuadraticExtension.weighted_mul,
+    ``Rati.Math.QuadraticExtension.weighted_eq,
+    ``Rati.Math.QuadraticExtension.bound_add,
+    ``Rati.Math.QuadraticExtension.bound_mul,
+    ``Rati.Math.QuadraticExtension.extend,
+    ``Rati.Math.QuadraticExtension.score,
+    ``Rati.Learning.SampleConversion.perturb_eq,
+    ``Rati.Learning.SampleConversion.perturb_limit,
+    ``Rati.Learning.SampleConversion.Comparison.local_bound,
+    ``Rati.Learning.SampleConversion.covers_anchor,
+    ``Rati.Learning.SampleConversion.coin_interior,
+    ``Rati.Learning.SampleConversion.coin_covers,
+    ``Rati.Learning.SampleConversion.coin_weight,
+    ``Rati.Learning.SampleConversion.Comparison.coin_bound,
+    ``Rati.Learning.SampleConversion.convex_graph,
+    ``Rati.Learning.SampleConversion.Comparison.direction,
+    ``Rati.Learning.SampleConversion.centerScore_mean,
+    ``Rati.Learning.SampleConversion.coinVar_le,
+    ``Rati.Learning.SampleConversion.shift_spread,
+    ``Rati.Learning.SampleConversion.coordinate_bound,
+    ``Rati.Learning.SampleConversion.centerScore_bound,
+    ``Rati.Learning.SampleConversion.move_coin,
+    ``Rati.Learning.SampleConversion.transfer_second,
+    ``Rati.Learning.SampleConversion.Comparison.uniform,
+    ``Rati.Learning.SampleConversion.empirical_tv,
+    ``Rati.Learning.SampleConversion.select_low,
+    ``Rati.Learning.SampleConversion.compare_estimated,
+    ``Rati.Learning.SampleConversion.select_pilot,
+    ``Rati.Learning.SampleConversion.Comparison.choose_score,
+    ``Rati.Learning.SampleConversion.selected_mean,
+    ``Rati.Learning.SampleConversion.selected_variance,
+    ``Rati.Learning.SampleConversion.amortize,
+    ``Rati.Learning.SampleConversion.Comparison.block,
+    ``Rati.Learning.SampleConversion.regroup,
+    ``Rati.Learning.SampleConversion.constant_target,
+    ``Rati.Learning.SampleConversion.Comparison.sufficient,
+    ``Rati.Learning.SampleConversion.Vanishing.atLeast,
+    ``Rati.Learning.SampleConversion.Vanishing.necessary,
+    ``Rati.Learning.SampleConversion.coin_iff,
+    ``Rati.Learning.SampleConversion.Vanishing.identifies,
+    ``Rati.Learning.SampleConversion.identified_score,
+    ``Rati.Learning.SampleConversion.finite_rate,
+    ``Rati.Learning.SampleConversion.least_rate,
+    ``Rati.Learning.SampleConversion.exchange_iff,
+    ``Rati.Learning.SampleConversion.ErasedCoin.affine,
+    ``Rati.Learning.SampleConversion.ErasedCoin.variance,
+    ``Rati.Learning.SampleConversion.ErasedCoin.covers,
+    ``Rati.Learning.SampleConversion.ErasedCoin.necessary,
+    ``Rati.Learning.SampleConversion.ErasedCoin.input_difference,
+    ``Rati.Learning.SampleConversion.ErasedCoin.output_difference,
+    ``Rati.Learning.SampleConversion.ErasedCoin.sufficient,
+    ``Rati.Learning.SampleConversion.ErasedCoin.rate,
+    ``Rati.Learning.SampleConversion.ErasedCoin.fixed_lower,
+    ``Rati.Learning.SampleConversion.ErasedCoin.fixed_iff
   ]
 
 run_cmd checkSLTResults #[

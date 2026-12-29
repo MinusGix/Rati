@@ -197,6 +197,14 @@ import Rati.Learning.SampleConversion
 import Rati.Learning.CoinConversion
 import Rati.Learning.ThinnedSample
 import Rati.Learning.ThinnedRate
+import Rati.Learning.LocalQuadratic
+import Rati.Learning.CoinScore
+import Rati.Learning.UniformCoinScores
+import Rati.Learning.PilotScore
+import Rati.Learning.AdaptiveBlock
+import Rati.Learning.CoinCriterion
+import Rati.Learning.ConversionRange
+import Rati.Learning.AdaptiveCoinExample
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedScaling
