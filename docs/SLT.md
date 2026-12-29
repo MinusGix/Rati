@@ -56,6 +56,8 @@ price shifts of this size preserve agreement by count.
 two learners can attain on one subsequence across every shift.
 [At zero](SLT_ORIGIN.md) a fourth-power estimate explains the failure
 of reciprocal calibration and gives a corrected price.
+[Signed transfer decisions](SLT_SIGNED.md) relate the two deployment
+curves to the immediate action a learner prefers under a tilted prior.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

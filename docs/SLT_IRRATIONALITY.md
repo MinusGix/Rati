@@ -18,6 +18,8 @@ That gap is $r_x(s,1)-r_x(s,-1)=4x$. At the true coefficient $x=0$,
 the posterior mean of $x^2$ measures the expected squared error of a
 posterior draw of the gap, divided by 16. The squared error of the posterior
 mean is a different quantity.
+[Signed transfer decisions](SLT_SIGNED.md) use the expected gap to
+choose one of the two actions.
 
 ## The demonstrator
 

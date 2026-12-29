@@ -76,7 +76,7 @@ end MatchesCounts
 def OrderedShares (b c x y : ℝ) :=
   x ∈ Icc (0 : ℝ) 1 ∧ y ∈ Icc (0 : ℝ) 1 ∧ (b ≤ c → x ≤ y) ∧ (c ≤ b → y ≤ x)
 
-private theorem interpolate (h : OrderedShares b c x y) :
+theorem OrderedShares.interpolate (h : OrderedShares b c x y) :
     ∃ F, ShareCurve F ∧ F b = x ∧ F c = y := by
   let F := fun t : ℝ => max (if b ≤ t then x else 0) (if c ≤ t then y else 0)
   obtain ⟨hx, hy, hl, hu⟩ := h
@@ -94,23 +94,26 @@ private theorem interpolate (h : OrderedShares b c x y) :
   simp only [F, le_refl, ite_true]
   exact max_eq_right (by split <;> first | exact hy.1 | apply hl; assumption)
 
+theorem MatchesCounts.ordered (h : MatchesCounts Y A) (h' : MatchesCounts Y B)
+    (he : MapClusterPt (x, y) atTop (fun n => (A n b, B n c))) :
+    OrderedShares b c x y := by
+  obtain ⟨φ, hp, hh⟩ := he.tendsto_subseq
+  rw [nhds_prod_eq] at hh
+  have hu := (h.at_cut hp b x).mp hh.fst
+  have hv := (h'.at_cut hp c y).mp hh.snd
+  exact ⟨isClosed_Icc.mem_of_tendsto hu (Eventually.of_forall fun k =>
+      fraction_mem count_weights.nonneg _ (φ k)),
+    isClosed_Icc.mem_of_tendsto hv (Eventually.of_forall fun k =>
+      fraction_mem count_weights.nonneg _ (φ k)),
+    fun hc => le_of_tendsto_of_tendsto' hu hv fun k => belowCount_mono Y _ hc,
+    fun hc => le_of_tendsto_of_tendsto' hv hu fun k => belowCount_mono Y _ hc⟩
+
 theorem MatchesCounts.joint (h : MatchesCounts Y A) (h' : MatchesCounts Y B)
     (hs : PrefixSupport Y) (b c x y : ℝ) :
     MapClusterPt (x, y) atTop (fun n => (A n b, B n c)) ↔ OrderedShares b c x y := by
-  constructor
-  · intro he
-    obtain ⟨φ, hp, hh⟩ := he.tendsto_subseq
-    rw [nhds_prod_eq] at hh
-    have hu := (h.at_cut hp b x).mp hh.fst
-    have hv := (h'.at_cut hp c y).mp hh.snd
-    exact ⟨isClosed_Icc.mem_of_tendsto hu (Eventually.of_forall fun k =>
-        fraction_mem count_weights.nonneg _ (φ k)),
-      isClosed_Icc.mem_of_tendsto hv (Eventually.of_forall fun k =>
-        fraction_mem count_weights.nonneg _ (φ k)),
-      fun hc => le_of_tendsto_of_tendsto' hu hv fun k => belowCount_mono Y _ hc,
-      fun hc => le_of_tendsto_of_tendsto' hv hu fun k => belowCount_mono Y _ hc⟩
+  refine ⟨h.ordered h', ?_⟩
   intro he
-  obtain ⟨F, hF, rfl, rfl⟩ := interpolate he
+  obtain ⟨F, hF, rfl, rfl⟩ := he.interpolate
   obtain ⟨φ, hp, hu, hv⟩ := (h.paired h' hs F F).mpr ⟨hF, rfl⟩
   exact MapClusterPt.of_comp hp.tendsto_atTop ((hu b).prodMk_nhds (hv c)).mapClusterPt
 

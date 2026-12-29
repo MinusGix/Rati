@@ -71,6 +71,8 @@ Disagreement including ties [vanishes uniformly](../RatiSLT/OriginAlignment.lean
 over that range of fixed thresholds. At $r\le0$, even weak deployment
 has vanishing frequency for both learners. In particular the direct
 price can stay at $1/t$ in the last row of the table.
+For different fixed thresholds, [the positive parts must agree](SLT_SIGNED.md#what-remains-free-when-deployment-is-fixed)
+for the disagreement fraction to vanish.
 
 ## Where the extra precision comes from
 
