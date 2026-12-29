@@ -13,6 +13,8 @@ A single choice of $\rho$ makes the extra two-reader cost **arbitrarily small an
 
 The quantifiers matter. Fix the tolerance, then the encoder, then let the sample sizes grow. There is no claim of a fixed linear rate working at all tolerances. The cost is the worst entropy excess for the two readers and their union. Both original readers still reconstruct their own reports exactly using their private files.
 
+If the encoder can wait for the whole block, [save the total number of disagreements](PARITY_ARCHIVE.md). This supplies the entire experiment exactly from $N$ pairs with $N+1$ possible labels. That is a different permission from processing the pairs independently.
+
 ## Why all the one-pair optima need so much data
 
 The [classification](../Rati/Condensation/ParityFrozenLabels.lean) covers arbitrary finite independent masks, finite extensions allowing hidden randomness and arbitrary finite shared alphabets. The observation maps are fixed across test noises. Every fitted record can be drawn from the **gate** $G$, which announces that both bits are one. So a lower bound for $G$ applies to every one of them.
