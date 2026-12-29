@@ -197,6 +197,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.ProbeRisk` | Prior-free estimation bounds and threshold |
 | `lake build RatiSLTExamples.PriorDecisions` | Prior sensitivity and opposite decisions |
 | `lake build RatiSLTExamples.RewardSupport` | [Support, inverse moments and residual cost](SLT_REWARD_SUPPORT.md) |
+| `lake build RatiSLTExamples.FeedbackRates` | [Finite information and learning under feedback](SLT_FINITE_HISTORY.md) |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |

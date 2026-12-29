@@ -396,6 +396,13 @@ import RatiSLT.AbsolutePower
 import RatiSLT.PowerMeasure
 import RatiSLT.PowerReward
 import RatiSLT.ProbePrior
+import RatiSLT.BinaryRatio
+import RatiSLT.ProbeHistory
+import RatiSLT.FiniteHistory
+import RatiSLT.FinitePosterior
+import RatiSLT.ProductPrior
+import RatiSLT.AdaptivePrior
+import RatiSLT.AdaptiveRecovery
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -19,6 +19,12 @@ the real line converges in posterior expectation to its value at zero.
 | Direct | $0\in\operatorname{supp}(\mu)$ |
 | Latent | $M=\int_U |x|^{-1}\,d\mu(x)=\infty$ |
 
+When $B_\infty<\infty$, either learner recovers zero exactly when
+$\mu(U\setminus\{0\})=0$. [`Follows.ae_learn_prior_iff`](../RatiSLT/AdaptivePrior.lean)
+covers both cases on the same event. The [finite-information limit](SLT_FINITE_HISTORY.md)
+also gives the probability of learning when the first action determines
+the decay schedule.
+
 An atom at zero contributes infinity to $M$. Without an atom, any
 combination of continuous and discrete mass is allowed. The second
 condition implies the first. A hole around zero bounds the reciprocal

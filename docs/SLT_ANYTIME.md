@@ -5,9 +5,11 @@ accurate, pause to observe perfectly matched choices, or choose how
 much mismatch to request after each observation. When does that
 particular history suffice to learn reward?
 
-For the [discount experiment](SLT_IRRATIONALITY.md), the answer at
-zero reward is **exactly when the realized sum of squared mismatches
-diverges**. The answer can vary across histories of the same plan.
+For the [discount experiment](SLT_IRRATIONALITY.md) with uniform priors,
+the answer at zero reward is **exactly when the realized sum of squared
+mismatches diverges**. [Other reward priors](SLT_REWARD_SUPPORT.md)
+can separate the two learners. The answer can vary across histories
+of the same plan.
 The [sharp fluctuations](SLT_SWITCHING.md) also tell us when each
 learner will keep changing its decision even as its cost approaches zero.
 The [frequency theorem](SLT_FREQUENCY.md) gives the limiting fraction
@@ -123,5 +125,6 @@ learning zero on every such history.
 
 For experiments that need not share prefixes, the
 [finite protocol result](SLT_FEEDBACK.md) instead tests growth in
-probability. For fixed schedules, [retaining the history](SLT_VANISHING.md#one-retained-history)
-also describes the limiting posterior when information stays finite.
+probability. On a [single retained history](SLT_FINITE_HISTORY.md)
+the posterior has an explicit limiting density when information stays
+finite, even if the plan chose each probe using previous actions.
