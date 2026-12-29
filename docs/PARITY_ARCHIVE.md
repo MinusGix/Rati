@@ -125,10 +125,52 @@ The deterministic step gives a useful general principle. Suppose $m$ losses admi
 
 The bound is for one source law at a time. Applying it within each count makes it useful for an entire family. Computing small tables efficiently is a separate problem.
 
+## Every fraction of the noise
+
+At a new noise the accuracy budget itself changes. Choose any fraction $0<c\le1$ before collecting the data. The designer knows the error budget will be $cp$ but has no access to $p$. Let $R_p(t)$ be the [best limiting excess per pair with error at most $t$](CONDENSATION_PREDICTION.md#the-curve) when the designer knows $p$.
+
+[One deterministic table per length and fraction](../Rati/Condensation/ParityAdaptiveLimit.lean) has mean error at most $cp$ **on each side separately**, preserves the exact experiment for the noise, and satisfies
+
+$$
+0 < V-nR_p(cp)\le 4.43+4\log(n+1).
+$$
+
+The difference is at most **32.1 nats for a thousand pairs**, throughout the curve. The same table works for all noise and independent finite mask laws once $n,c$ are fixed. Both private files still decode exactly. Each positive fraction leaves a strict finite gap. For [zero error](../Rati/Condensation/ParityAdaptiveExact.lean) simply publish both bit words. The count is already available and $V=nh(p)$ exactly.
+
+### What if the estimate picks the wrong branch?
+
+For $c>1/2$ the trial with two different guesses can demand a negative probability of disagreement. Instead look at the observed frequency $u=K/n$. The [switch](../Rati/Condensation/ParityAdaptiveCurve.lean) is at
+
+$$
+b=\frac{c-1/2}{c^2},\qquad 2(cb)(1-cb)=b.
+$$
+
+For example, allowing three quarters of the noise in mistakes puts the switch at $4/9$. Below the switch use [one common guess](../Rati/Condensation/ParityAdaptiveOne.lean). On agreements flip the common bit with probability $a=(c-1/2)u/(1-u)$. On disagreements toss a fair coin. Both expected error fractions are $(1-u)a+u/2=cu$. Above the switch use the earlier two-guess trial. The [deterministic step](../Rati/Condensation/DecisionWord.lean) can use two answers on exceptional inputs even when the trial always gives the two labs the same answer.
+
+Write $P(u)$ for the trial charge per pair for public forecasts, before adding the count, paying the covering overhead or subtracting the readers' savings. On $[0,1/2]$ the two expressions for $P(u)$ are
+
+$$
+(1-u)\big[\log 2-h(a)\big]\quad\text{and}\quad
+\log 2+h(u)-2h(cu).
+$$
+
+For $u>1/2$ replace $h(u)$ in the second formula by $\log 2$. At $b$ the agreement masses for a wrong and a correct forecast are $(cb)^2$ and $(1-cb)^2$. Hence the [two charges and their first derivatives agree](../Rati/Condensation/ParityAdaptiveJoin.lean). The useful quantity is $P(u)+2h(u)$. Its tangent at the true noise $p$ bounds it from above on **both** sides, including at counts 0 and $n$. The [common-guess](../Rati/Condensation/ParityAdaptiveShared.lean) and [two-guess](../Rati/Condensation/ParityAdaptivePair.lean) calculations are separate.
+
+The resulting estimate has a simple general form. Whenever $f+mh$ has such an upper line at $p$, with $m\ge0$, the [fitting cost](../Rati/Condensation/ParityAdaptiveMean.lean) obeys
+
+$$
+n\big(\mathbb E f(K/n)-f(p)\big)
+\le mn\big(h(p)-\mathbb E h(K/n)\big)
+\le m .
+$$
+
+The linear term cancels. Bound the binary relative entropy by $(u-p)^2/[p(1-p)]$ and use the variance of $K/n$. This prices even the cases where $u$ and $p$ straddle the switch. Here $m=2$. The remaining overhead comes from the finite table and count. The construction proves existence and gives no efficient search bound.
+
 See [the examples](../examples/Condensation.lean) and [What must a concept preserve?](CONDENSATION_SYNTHESIS.md).
 
 ```sh
 lake build Rati.Learning.CountArchive Rati.Condensation.ParityArchiveCost
 lake build Rati.Condensation.ParityArchiveLimit Rati.Condensation.ParityFittedThousand
+lake build Rati.Condensation.ParityAdaptiveLimit
 lake build examples.Condensation examples.CondensationAudit
 ```

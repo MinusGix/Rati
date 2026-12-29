@@ -10,7 +10,7 @@ At the one-pair crossing a gate costs about **0.21897 nats** per pair and lets a
 
 Lean encloses [the first two numbers](../Rati/Condensation/ParityDistortionNumbers.lean) and [the least cost](../Rati/Condensation/ParityBlockNumbers.lean). The last row asks for the most accurate shared message at that cost. Other equally economical sequences can [hide every individual bit](CONDENSATION_DECISIONS.md#why-the-two-prediction-errors-agree).
 
-**When nobody knows $p$**, choose an error fraction $0<c\le 1/2$. [One deterministic table per length and fraction](PARITY_ARCHIVE.md#matching-the-gate-with-the-noise-unknown) gives each reader mean forecast error at most $cp$ using only the public record. Its total excess is within $3.43+4\log(n+1)$ nats of $nR_p(cp)$ uniformly over noise and independent private masks. It also preserves every noise test. At gate accuracy this already saves over one eighth at the crossing at length 1,000.
+**When nobody knows $p$**, choose any error fraction $0<c\le 1$. [One deterministic table per length and fraction](PARITY_ARCHIVE.md#every-fraction-of-the-noise) gives each reader mean forecast error at most $cp$ using only the public record. Its total excess is within $4.43+4\log(n+1)$ nats of $nR_p(cp)$ uniformly over noise and independent private masks. It also preserves every statistical test of the noise. For $c\le 1/2$ the constant improves to $3.43$. At gate accuracy this [saves over one eighth](PARITY_ARCHIVE.md#matching-the-gate-with-the-noise-unknown) at the crossing at length 1,000. For zero error, publishing the words reaches the optimum exactly.
 
 ## What the error means
 
