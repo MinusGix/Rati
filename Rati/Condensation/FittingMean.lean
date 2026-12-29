@@ -57,7 +57,7 @@ theorem root_mean (μ : Law E) (n : ℕ) [NeZero n] :
   rw [mul_pow,mul_pow,sq_sqrt g,sq_sqrt (Nat.cast_nonneg _),sq_sqrt (Nat.cast_nonneg _)]
   linarith only [congrArg ((n:ℝ) * ·) v,Nat.cast_nonneg (α := ℝ) n]
 
-theorem uniform_empirical (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+theorem uniform_empirical_of_agreement (h : Envelope f) (a : ∀ P, Agrees f P)
     {ε : ℝ} (e : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (μ : Law E) (n : ℕ) [NeZero n],
       (μ.iid n).p.expect (fun u => n * f (Law.empirical u)) ≤
@@ -68,7 +68,7 @@ theorem uniform_empirical (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
   have l : r * √N ≤ ε := by
     rw [show r = ε / (√N + 1) from rfl,div_mul_eq_mul_div,div_le_iff₀ (by positivity)]
     linarith only [e]
-  obtain ⟨B,c,u⟩ := uniform_remainder h a p
+  obtain ⟨B,c,u⟩ := uniform_remainder_of_agreement h a p
   have g : 0 ≤ N := Nat.cast_nonneg _
   refine ⟨B * N,mul_nonneg c g,fun μ n _ => ?_⟩
   obtain ⟨s,_,y,b⟩ := u μ
@@ -81,5 +81,12 @@ theorem uniform_empirical (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
   have m := congrArg (B * ·) (empirical_chi μ n)
   unfold N at d ⊢
   linarith only [v,d,m,c]
+
+theorem uniform_empirical (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+    {ε : ℝ} (e : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (μ : Law E) (n : ℕ) [NeZero n],
+      (μ.iid n).p.expect (fun u => n * f (Law.empirical u)) ≤
+        n * f μ.p + ε * √(n:ℝ) + C :=
+  uniform_empirical_of_agreement h (fun P => (a P).choose_spec.agrees) e
 
 end Rati.Condensation.TwoReader.Histogram.Fitting

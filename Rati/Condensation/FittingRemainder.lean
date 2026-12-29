@@ -46,12 +46,12 @@ theorem shifted {z u ε δ M v : ℝ} (p : 0 < ε) (d : 0 < δ) (n : 0 ≤ M)
     linarith only [k,sq_nonneg (u - 2 * δ)]
   exact s.trans (add_le_add (l.trans (le_add_of_nonneg_right (by positivity))) le_rfl)
 
-theorem uniform_remainder (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+theorem uniform_remainder_of_agreement (h : Envelope f) (a : ∀ P, Agrees f P)
     {ε : ℝ} (e : 0 < ε) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ μ : Law E, ∃ g, Score f μ g ∧ μ.p.expect g = f μ.p ∧
       ∀ Q : ProbDist E ℝ, f Q ≤ Q.expect g + ε * √(chi Q.prob μ.p.prob) +
         C * chi Q.prob μ.p.prob := by
-  obtain ⟨δ,d,k⟩ := uniform_alignment h a (sq_pos_of_pos e)
+  obtain ⟨δ,d,k⟩ := uniform_alignment_of_agreement h a (sq_pos_of_pos e)
   let M := (36:ℝ) * Fintype.card E
   have m : 0 ≤ M := by unfold M; positivity
   refine ⟨M / (4 * δ) + 1,by positivity,fun μ => ?_⟩
@@ -65,5 +65,12 @@ theorem uniform_remainder (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
     (fun i => r.trans (mul_le_mul_of_nonneg_left (k μ l g c b y i) w))
   rw [expect_sub,expect_sub,y] at j
   linarith only [t,j]
+
+theorem uniform_remainder (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+    {ε : ℝ} (e : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ μ : Law E, ∃ g, Score f μ g ∧ μ.p.expect g = f μ.p ∧
+      ∀ Q : ProbDist E ℝ, f Q ≤ Q.expect g + ε * √(chi Q.prob μ.p.prob) +
+        C * chi Q.prob μ.p.prob :=
+  uniform_remainder_of_agreement h (fun P => (a P).choose_spec.agrees) e
 
 end Rati.Condensation.TwoReader.Histogram.Fitting
