@@ -16,6 +16,13 @@ import Rati.Learning.IndependentProduct
 import Rati.Learning.SignedWeights
 import Rati.Learning.ProductMoments
 import Rati.Learning.Maximal
+import Rati.Learning.FourthCumulant
+import Rati.Learning.ProductFourth
+import Rati.Learning.ProductTransport
+import Rati.Learning.FiniteCoupling
+import Rati.Learning.ProductVariance
+import Rati.Learning.CoupledSum
+import Rati.Learning.CentralMoment
 import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
 import Rati.Learning.StationaryBlocks

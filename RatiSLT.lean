@@ -1013,6 +1013,17 @@ import RatiSLT.EndpointFloor
 import RatiSLT.BelowSwitch
 import RatiSLT.PowerComparison
 import RatiSLT.LogarithmicRisk
+import RatiSLT.QuadraticScore
+import RatiSLT.ProductScore
+import RatiSLT.RepeatedScore
+import RatiSLT.CoupledLikelihood
+import RatiSLT.MixtureScore
+import RatiSLT.FifthRatio
+import RatiSLT.LogScoreError
+import RatiSLT.MixtureLogBias
+import RatiSLT.MixtureLogTails
+import RatiSLT.MixtureCoupling
+import RatiSLT.MixtureExpansion
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

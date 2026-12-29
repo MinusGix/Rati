@@ -16,6 +16,9 @@ $$
 The [record calculation](../RatiSLT/RecordFisher.lean) holds at
 any mismatch and length, including zero. The parameter here is
 the population fraction. The mismatch is known.
+The [coupled likelihood estimate](SLT_COUPLED_LIKELIHOOD.md)
+also controls fluctuations of the log likelihood when the
+sampling fraction and the tested fraction differ.
 
 ## Read a regret rate off the schedule
 
