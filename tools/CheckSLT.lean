@@ -61,6 +61,7 @@ import RatiSLTExamples.CostBands
 import RatiSLTExamples.LargeSwitches
 import RatiSLTExamples.OscillatingSamples
 import RatiSLTExamples.DecisionStream
+import RatiSLTExamples.RewardStream
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -3725,7 +3726,51 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.ProbePlan.ae_decodes,
     ``Rati.SLT.DiscountProbe.ProbePlan.power_decoding,
     ``Rati.SLT.DiscountProbe.ProbePlan.row_follows,
-    ``Rati.SLT.DiscountProbe.ProbePlan.critical_decoding,
+    ``Rati.SLT.DiscountProbe.ProbePlan.critical_decoding]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.BinaryReports.ReadsAnswers.subfamily,
+    ``Rati.Learning.BinaryReports.no_affirmative,
+    ``Rati.Learning.BinaryReports.reads_answers,
+    ``Rati.SLT.ProductModel.Edge.weight_between,
+    ``Rati.SLT.ProductModel.Edge.report_between,
+    ``Rati.SLT.ProductModel.Edge.report_right_bound,
+    ``Rati.SLT.ProductModel.Edge.report_right,
+    ``Rati.SLT.ProductModel.Edge.reward_bound,
+    ``Rati.SLT.ProductModel.Edge.signed_balance,
+    ``Rati.SLT.ProductModel.Edge.signed_outer,
+    ``Rati.SLT.ProductModel.Edge.positive_reward_tail,
+    ``Rati.SLT.ProductModel.Edge.positive_tail_ext,
+    ``Rati.SLT.ProductModel.Edge.ext_by_sign,
+    ``Rati.SLT.ProductModel.Edge.outside_null,
+    ``Rati.SLT.ProductModel.Edge.reward_law,
+    ``Rati.SLT.ProductModel.Edge.reward_law_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.ae_normal_rows,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.costs,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.near_report,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.near_signed,
+    ``Rati.SLT.DiscountProbe.ProbePlan.signed_quote,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.gap,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.signed_separation,
+    ``Rati.SLT.DiscountProbe.ProbePlan.reward_enumeration,
+    ``Rati.SLT.DiscountProbe.ProbePlan.PreferenceGap.separates,
+    ``Rati.SLT.DiscountProbe.ProbePlan.reward_query_separates,
+    ``Rati.SLT.DiscountProbe.ProbePlan.acceptedNear_le,
+    ``Rati.SLT.DiscountProbe.ProbePlan.acceptedNear_of_lt,
+    ``Rati.SLT.DiscountProbe.ProbePlan.readSigned_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.matchesReward_iff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.decode_reward,
+    ``Rati.SLT.DiscountProbe.ProbePlan.signed_stream_separation,
+    ``Rati.SLT.DiscountProbe.ProbePlan.signed_robust,
+    ``Rati.SLT.DiscountProbe.ProbePlan.common_reward_iff,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalRows.recovers,
+    ``Rati.SLT.DiscountProbe.ProbePlan.ae_recovers_rewards,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_recovers_rewards,
+    ``Rati.SLT.DiscountProbe.ProbePlan.critical_recovers_rewards,
+    ``Rati.SLT.ProductModel.Edge.restrict_positive_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.initialPrice_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.upperPrice_eq,
+    ``Rati.SLT.DiscountProbe.ProbePlan.matchesCosts_iff,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

@@ -63,6 +63,8 @@ including the degenerate case where all rewards vanish.
 Equal magnitude laws give [exactly equal costs](../RatiSLT/InitialCost.lean)
 on every common finite record, since the integrated likelihood is
 even in the reward. The signs remain unidentifiable.
+Adding [immediate reward comparisons](SLT_SIGNED_RECOVERY.md) recovers
+the full signed prior at the same sharp error threshold.
 
 ## The schedule and its sharp error threshold
 

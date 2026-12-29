@@ -93,6 +93,8 @@ determine the conditional distribution of nonzero reward magnitudes.
 [One bit per query](SLT_DECISION_STREAM.md) recovers the entire magnitude
 law using initial and trained decisions. A fixed schedule tolerates any
 upper reporting error rate strictly below one half.
+[Immediate reward comparisons](SLT_SIGNED_RECOVERY.md) added to the
+same schedule recover the full signed prior at the same error threshold.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
@@ -232,6 +234,9 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PosteriorRanks` | [Repeated coverage at the critical decay rate](SLT_POSTERIOR_RANKS.md) |
 | `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
 | `lake build RatiSLTExamples.UnstablePriors` | [All finite priors and prescribed exceptional signals](SLT_COST_LIMITS.md) |
+| `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
+| `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
+| `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |
 | `lake build RatiSLTExamples.EdgeCounts` | [Ordinary coverage and joint deployment curves](SLT_SIGNAL_COUNTS.md) |
 | `lake build RatiSLTExamples.FisherRuns` | [Four sampling rules on one history](SLT_FISHER_RUNS.md) |
 | `lake build RatiSLTExamples.PowerCurves` | [Power decay and joint decisions across priors](SLT_POWER_CURVES.md) |

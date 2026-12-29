@@ -474,6 +474,15 @@ import RatiSLT.QueryTable
 import RatiSLT.Transcripts
 import RatiSLT.PriceRecovery
 import RatiSLT.DecodedPrior
+import RatiSLT.RightReports
+import RatiSLT.SignedTails
+import RatiSLT.RewardLaw
+import RatiSLT.SignedSamples
+import RatiSLT.SignedSeparation
+import RatiSLT.SignedQueries
+import RatiSLT.PreferenceRecovery
+import RatiSLT.PreferenceStream
+import RatiSLT.RewardIdentification
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

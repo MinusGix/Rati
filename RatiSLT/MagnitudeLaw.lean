@@ -76,9 +76,9 @@ theorem magnitudeTail_scale (hr : 0 ≤ r)
   have he := congrArg (fun ρ : Measure ℝ => ρ.restrict (Ioi r)) hh
   rwa [Measure.restrict_smul, magnitudeTail_restrict, magnitudeTail_restrict, max_eq_left hr] at he
 
-theorem magnitudeTail_zero
-    (hh : ∀ r > (0 : ℝ), magnitudeTail μ r = ENNReal.ofReal k • magnitudeTail ν r) :
-    magnitudeTail μ 0 = ENNReal.ofReal k • magnitudeTail ν 0 := by
+theorem restrict_positive_eq
+    (hh : ∀ r > (0 : ℝ), μ.restrict (Ioi r) = ν.restrict (Ioi r)) :
+    μ.restrict (Ioi 0) = ν.restrict (Ioi 0) := by
   have he : Ioi (0 : ℝ) = ⋃ n : ℕ, Ioi (1 / ((n : ℝ) + 1)) := by
     ext x
     rw [mem_Ioi, mem_iUnion]
@@ -88,9 +88,15 @@ theorem magnitudeTail_zero
       exact ⟨n, hn⟩
     rintro ⟨n, hn⟩
     exact lt_trans (by positivity) (show 1 / ((n : ℝ) + 1) < x from hn)
-  rw [magnitudeTail, magnitudeTail, ← Measure.restrict_smul, he, Measure.restrict_iUnion_congr]
-  intro n
+  rw [he, Measure.restrict_iUnion_congr]
+  exact fun n => hh _ (by positivity)
+
+theorem magnitudeTail_zero
+    (hh : ∀ r > (0 : ℝ), magnitudeTail μ r = ENNReal.ofReal k • magnitudeTail ν r) :
+    magnitudeTail μ 0 = ENNReal.ofReal k • magnitudeTail ν 0 := by
+  rw [magnitudeTail, magnitudeTail, ← Measure.restrict_smul]
+  refine restrict_positive_eq fun r hr => ?_
   rw [Measure.restrict_smul]
-  exact hh _ (by positivity)
+  exact hh r hr
 
 end Rati.SLT.ProductModel.Edge

@@ -25,28 +25,30 @@ variable {Ω : Type*} {H : RationalSignal → ProbePlan}
 
 variable {ν : Measure ℝ}
 
-def MatchesPrices (z : ℕ → DecisionQuery) (Z : ℕ → Bool) (ν : Measure ℝ) : Prop :=
-  readInitial z Z = priorCost ν 1 ∧
-    ∀ q, readUpper z Z (signalValue q) = costProfile ν (signalValue q) 0
+def MatchesCosts (V : DecisionQuery → Prop) (ν : Measure ℝ) : Prop :=
+  initialPrice V = priorCost ν 1 ∧
+    ∀ q, upperPrice V (signalValue q) = costProfile ν (signalValue q) 0
+
+def MatchesPrices (z : ℕ → DecisionQuery) (Z : ℕ → Bool) := MatchesCosts (votesYes z Z)
 
 theorem query_enumeration : ∃ z : ℕ → DecisionQuery, Function.Surjective z := by
   have h : Nonempty RationalSignal := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
   obtain ⟨z, hz⟩ := (countable_univ (α := DecisionQuery)).exists_eq_range univ_nonempty
   exact ⟨z, range_eq_univ.mp hz.symm⟩
 
-theorem matchesPrices_iff [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+theorem matchesCosts_iff [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hm : μ ProductModel.unitInterval = 1) (hn : ν ProductModel.unitInterval = 1)
-    (hz : Function.Surjective z) (hx : IdentifiesCosts H X ω)
-    (hf : Fits Z (decisionStream (schedule z) H X ω μ) ε) (he : ε < 1 / 2) :
-    MatchesPrices z Z ν ↔ magnitudeLaw μ = magnitudeLaw ν := by
+    (hx : IdentifiesCosts H X ω) {V : DecisionQuery → Prop}
+    (hv : ReadsAnswers (queryTable H X ω μ) V) :
+    MatchesCosts V ν ↔ magnitudeLaw μ = magnitudeLaw ν := by
   have hμ := hm.trans_ne one_ne_zero
   have hν := hn.trans_ne one_ne_zero
-  rw [MatchesPrices, readInitial_eq hz hf he hm, magnitude_iff_initial hm hn]
+  rw [MatchesCosts, initialPrice_eq hv hm, magnitude_iff_initial hm hn]
   constructor
   · rintro ⟨hi, hh⟩
     refine ⟨(rational_costs_iff hμ hν).mp ?_, hi⟩
     intro q hq
-    have hu := (readUpper_eq hz hf he hm hx hq).symm.trans (hh ⟨q, hq⟩)
+    have hu := (upperPrice_eq hv hm hx hq).symm.trans (hh ⟨q, hq⟩)
     rw [limitingCosts_eq, limitingCosts_eq, abs_of_pos hq.1]
     change costProfile μ q 0 = costProfile ν q 0 at hu
     refine ⟨_, right_mem_Icc.mpr (profile_endpoints hμ (q : ℝ)), ?_⟩
@@ -54,8 +56,15 @@ theorem matchesPrices_iff [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     exact right_mem_Icc.mpr (profile_endpoints hν _)
   rintro ⟨hh, hi⟩
   refine ⟨hi, fun q => ?_⟩
-  rw [readUpper_eq hz hf he hm hx (signalValue_mem q)]
+  rw [upperPrice_eq hv hm hx (signalValue_mem q)]
   exact profile_of_positive_law hμ hν (samePositiveLaw_iff.mpr hh) (signalValue_mem q).1 0
+
+theorem matchesPrices_iff [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (hm : μ ProductModel.unitInterval = 1) (hn : ν ProductModel.unitInterval = 1)
+    (hz : Function.Surjective z) (hx : IdentifiesCosts H X ω)
+    (hf : Fits Z (decisionStream (schedule z) H X ω μ) ε) (he : ε < 1 / 2) :
+    MatchesPrices z Z ν ↔ magnitudeLaw μ = magnitudeLaw ν := by
+  exact matchesCosts_iff hm hn hx (reads_answers hz hf he)
 
 theorem ae_decodes [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (hX : ∀ q, Follows P (H q) (signalValue q) (X q)) (hb : ∀ q, (H q).Bounded) :
