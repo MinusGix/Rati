@@ -100,6 +100,10 @@ of $v$ with a positive volume exponent. Smaller prices may
 bring other parts of the prior into play. These sufficient
 conditions do not establish the rate there.
 
+On the contamination path $z=0$, [an explicit threshold test](SLT_MOVING_SWITCH.md)
+covers the smaller power prices and quantifies the cost of a shrinking
+atom, even when its mass depends on the horizon.
+
 ## Why the extra logarithm appears
 
 * For an upper bound, ask the rule to miss the free action at

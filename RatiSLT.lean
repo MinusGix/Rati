@@ -918,6 +918,16 @@ import RatiSLT.AllowanceScale
 import RatiSLT.RelaxedRate
 import RatiSLT.FamilyAllowance
 import RatiSLT.StrongConfidence
+import RatiSLT.PanelDirection
+import RatiSLT.PanelThreshold
+import RatiSLT.ThresholdIntegral
+import RatiSLT.ThresholdBounds
+import RatiSLT.SegmentVariation
+import RatiSLT.SegmentExposure
+import RatiSLT.ThresholdShift
+import RatiSLT.ThresholdTradeoff
+import RatiSLT.SwitchEnvelope
+import RatiSLT.SwitchCeiling
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
