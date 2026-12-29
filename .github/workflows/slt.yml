@@ -34,6 +34,8 @@ jobs:
           auto-config: 'false'
           use-mathlib-cache: 'true'
           build: 'true'
-          build-args: SLT RatiSLT RatiSLTExamples RatiSLT.Analytic
+          # Keep the targets in sync with tools/check_slt.sh. The audit
+          # imports learning modules outside the SLT bridge dependency tree.
+          build-args: Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic SLT
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean
