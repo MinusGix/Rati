@@ -54,6 +54,8 @@ $$
 
 We can take both $w$ and $a$ arbitrarily close to one. [TagValidation](../Rati/Learning/TagValidation.lean) proves the bounds. This is a failure of a **uniform** sample guarantee. For each fixed finite instrument, every possible false-input label eventually appears with probability one.
 
+What improves with a quantitative assumption? Give every positive $P_i$ a known floor $d>0$. The [calibration guide](LEARNING_CERTIFICATE_CALIBRATION.md) computes exact errors. In one two-label example with 100 true inputs, nine false inputs buy the full value of knowing $P$. Eight leave strictly higher error.
+
 ```sh
 lake build Rati.Learning.TagValidation Rati.Learning.CertificateTest
 lake build examples.Condensation examples.CondensationAudit
