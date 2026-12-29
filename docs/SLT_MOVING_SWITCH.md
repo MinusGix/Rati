@@ -87,6 +87,10 @@ zero and the oracle action is known. The two coefficients of $M$
 can differ. These inequalities alone do not locate a sharp constant
 in the transition region $U\asymp M$.
 
+[The KL formula](SLT_SWITCH_INFORMATION.md) resolves that remaining
+region. It replaces the exposure comparison by a difference of square
+roots using the divergence at the actual decision threshold.
+
 At or above $1+C=\sqrt B$ we have $M\le1$, so the bounds
 [agree up to constants](../RatiSLTExamples/FastSwitch.lean) with
 
