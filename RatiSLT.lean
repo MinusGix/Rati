@@ -435,6 +435,17 @@ import RatiSLT.SignalProfile
 import RatiSLT.PosteriorCurves
 import RatiSLT.DeploymentError
 import RatiSLT.SignalLaws
+import RatiSLT.PriorMaximum
+import RatiSLT.PosteriorSelection
+import RatiSLT.SignalSeparation
+import RatiSLT.SliceSeparation
+import RatiSLT.RadialSelection
+import RatiSLT.PriorRadius
+import RatiSLT.RadiusAtom
+import RatiSLT.RewardRadius
+import RatiSLT.CostLimits
+import RatiSLT.ExceptionalRadii
+import RatiSLT.PriorContamination
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

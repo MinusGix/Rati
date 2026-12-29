@@ -102,3 +102,5 @@ $$
 
 At $u=0$ the edge formula is singular. The [inverse-mass
 criterion](SLT_REWARD_SUPPORT.md) handles that case separately.
+The [complete cost classification](SLT_COST_LIMITS.md) also covers priors
+with no outer mass and identifies every exceptional signal for a fixed prior.

@@ -81,6 +81,9 @@ preferences with identical evidence and identical reward magnitudes.
 at a support point from latent recovery by an infinite inverse moment.
 [A boundary atom](SLT_REWARD_EDGE.md) can keep both the deployment
 decision and the preferred action switching at a nonzero signal.
+[The exact criterion for all finite priors](SLT_COST_LIMITS.md) includes
+misspecified rewards. An arbitrarily small change to a diffuse prior can
+prescribe any countable set of exceptional signal magnitudes in $(0,1)$.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
@@ -219,6 +222,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.FeedbackRates` | [Finite information and learning under feedback](SLT_FINITE_HISTORY.md) |
 | `lake build RatiSLTExamples.PosteriorRanks` | [Repeated coverage at the critical decay rate](SLT_POSTERIOR_RANKS.md) |
 | `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
+| `lake build RatiSLTExamples.UnstablePriors` | [All finite priors and prescribed exceptional signals](SLT_COST_LIMITS.md) |
 | `lake build RatiSLTExamples.EdgeCounts` | [Ordinary coverage and joint deployment curves](SLT_SIGNAL_COUNTS.md) |
 | `lake build RatiSLTExamples.FisherRuns` | [Four sampling rules on one history](SLT_FISHER_RUNS.md) |
 | `lake build RatiSLTExamples.PowerCurves` | [Power decay and joint decisions across priors](SLT_POWER_CURVES.md) |
