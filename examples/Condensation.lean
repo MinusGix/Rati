@@ -46,6 +46,39 @@ example :
 
 end Storage
 
+namespace Decisions
+open Rati.Learning TwoReader Experiment
+
+variable {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
+    {μ : Law E} {x : Bool → E → X} {K : Channel E D ℝ} {v t : ℝ}
+
+/-- Even if each task uses its own length and code, the same loss
+bound can be met by one archive at every positive length with the
+stated extra storage. See CONDENSATION_MINIMAX. -/
+example (h : ∀ ε : ℝ, 0 < ε →
+    ∀ (prior : ProbDist E ℝ) (u : E → D → ℝ), Channel.UnitPayoff u →
+      ∃ (k : ℕ) (_ : NeZero k) (B : Type) (_ : Fintype B) (L : Channel E (B × Fin k) ℝ),
+        Published μ x k (v+ε) L ∧ K.bayesValue prior u - L.bayesValue prior u ≤ t+ε)
+    (n : ℕ) [NeZero n] :
+    ∃ (S : Type) (_ : Fintype S) (M : Channel E (S × Fin n) ℝ),
+      Published μ x n (v + penalty (Fintype.card E) (Fintype.card D) n / n) M ∧
+      Protects M K t :=
+  (separate_blocks_iff.mpr h).publish n
+
+/-- A single task detects the full loss against every competing
+experiment at the budget. Above the floor it prices all three bills
+even when the designer changes the budget. -/
+example (b : singleRate μ x < v) :
+    ∃ c prior u, Experiment.Support μ x K v (minimumError μ x K v) c prior u :=
+  prices K b
+
+/-- One fixed weighting of the two readers and their union gives
+the same lower bound as charging the worst of the three bills. -/
+example (a : 0 ≤ t) : ∃ w, SupportsPrice μ x K t (minimumPrice μ x K t) w :=
+  word_weights μ x K a
+
+end Decisions
+
 namespace Visible
 open Rati.Learning TwoReader Histogram Filter
 

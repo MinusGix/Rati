@@ -15,6 +15,7 @@ import Rati.Condensation.TwoReaderRefinement
 import Rati.Condensation.TwoReaderTension
 import Rati.Condensation.TwoReaderExtra
 import Rati.Condensation.BlockGap
+import Rati.Condensation.CoalitionWords
 import Rati.Condensation.Transfer
 import Rati.Condensation.ParityModel
 import Rati.Condensation.ParitySpectrum

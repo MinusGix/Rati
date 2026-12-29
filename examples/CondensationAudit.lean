@@ -30,7 +30,8 @@ run_cmd do
         name == `Rati.Math.ChebyshevOutside || name == `Rati.Math.MovingAverage ||
         name == `Rati.Math.QuadraticExtension || name == `Rati.Math.PositiveExtension ||
         name == `Rati.Math.EndpointMixture || name == `Rati.Math.WeightedRolle ||
-        name == `Rati.Math.FiniteSeparation || name == `Rati.Math.ActiveConstraints ||
+        name == `Rati.Math.FiniteSeparation || name == `Rati.Math.FinitePrices ||
+        name == `Rati.Math.ActiveConstraints ||
         #[`Rati.Math.TentBounds, `Rati.Math.TentMix, `Rati.Math.TentSecant,
           `Rati.Math.TentCurves, `Rati.Math.TentChords, `Rati.Math.TentRecovery].contains name ||
         name == `examples.Condensation do continue
