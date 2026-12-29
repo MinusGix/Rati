@@ -530,6 +530,17 @@ import RatiSLT.StrictTail
 import RatiSLT.TailTargets
 import RatiSLT.BoundarySchedule
 import RatiSLT.DriftStability
+import RatiSLT.PredictableProduct
+import RatiSLT.HellingerBet
+import RatiSLT.HellingerProduct
+import RatiSLT.AdaptiveHellinger
+import RatiSLT.PrefixDensity
+import RatiSLT.AdaptiveDecomposition
+import RatiSLT.LogitHellinger
+import RatiSLT.FeedbackSeparation
+import RatiSLT.AdaptiveTesting
+import RatiSLT.StoppingGate
+import RatiSLT.FixedHellinger
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

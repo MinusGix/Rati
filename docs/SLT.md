@@ -98,6 +98,9 @@ history, including adversarial records.
 [Arbitrarily small deterministic drift](SLT_DRIFT.md) realizes
 the full interval permitted by the prior. A single test with fair
 actions suffices to check the probing rule.
+[Identification from action histories](SLT_IDENTIFICATION.md) locates
+the histories on which two signals remain possible and gives the
+limiting Bayes error for every prior on the pair.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -250,6 +253,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.UnstablePriors` | [All finite priors and prescribed exceptional signals](SLT_COST_LIMITS.md) |
 | `lake build RatiSLTExamples.EndpointChoices` | [All endpoint mixtures with a diffuse prior](SLT_ENDPOINTS.md) |
 | `lake build RatiSLTExamples.DriftingReward` | [Stability under drift and the sharp power threshold](SLT_DRIFT.md) |
+| `lake build RatiSLTExamples.PartialLearning` | [Identification, stopping and the cost of a wrong decision](SLT_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |
