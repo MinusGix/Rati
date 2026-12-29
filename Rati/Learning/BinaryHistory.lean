@@ -99,27 +99,31 @@ theorem Causal.bound (h : Causal K p n P)
       ← Real.sqrt_mul (mul_nonneg ((A x).nonneg z) ((A y).nonneg z))]
     exact le_of_eq (congrArg Real.sqrt (by ring))
 
+theorem summable_logBound
+    (hs : Summable (fun i => total (K i) * (1 - bhattacharyya (p i x) (p i y)))) :
+    Summable (fun i => logBound (K i) (p i x) (p i y)) := by
+  have hi : Summable (fun i => information (K i) (p i x) (p i y)) := by
+    apply (hs.mul_left 4).congr
+    intro i
+    unfold information
+    ring
+  refine Summable.of_norm_bounded_eventually_nat (hi.mul_left 2) ?_
+  filter_upwards [hi.tendsto_atTop_zero.eventually_lt_const
+    (show (0 : ℝ) < 1 / 2 by norm_num)] with i he
+  have he' : 1 / 2 ≤ max (1 - information (K i) (p i x) (p i y))
+      (bhattacharyya (p i x) (p i y)) := le_max_of_le_left (by linarith)
+  have hu := information_nonneg (K i) (p i x) (p i y)
+  rw [logBound, Real.norm_of_nonneg (div_nonneg hu (by linarith)),
+    div_le_iff₀ (by linarith)]
+  nlinarith only [he', hu]
+
 /-- One positive lower bound, simultaneous in horizon and policy. -/
 theorem history_overlap (hp : ∀ i u, 0 < p i x u)
     (hr : ∀ i, 0 < bhattacharyya (p i x) (p i y))
     (hs : Summable (fun i => total (K i) * (1 - bhattacharyya (p i x) (p i y)))) :
     ∃ c > 0, ∀ (n : ℕ) (P : Θ → ProbDist (History (Outputs N Y) n) ℝ), Causal K p n P →
       c ≤ 1 - tvDist (P x) (P y) := by
-  have hi : Summable (fun i => information (K i) (p i x) (p i y)) := by
-    apply (hs.mul_left 4).congr
-    intro i
-    unfold information
-    ring
-  have hl : Summable (fun i => logBound (K i) (p i x) (p i y)) := by
-    refine Summable.of_norm_bounded_eventually_nat (hi.mul_left 2) ?_
-    filter_upwards [hi.tendsto_atTop_zero.eventually_lt_const
-      (show (0 : ℝ) < 1 / 2 by norm_num)] with i he
-    have he' : 1 / 2 ≤ max (1 - information (K i) (p i x) (p i y))
-        (bhattacharyya (p i x) (p i y)) := le_max_of_le_left (by linarith)
-    have hu := information_nonneg (K i) (p i x) (p i y)
-    rw [logBound, Real.norm_of_nonneg (div_nonneg hu (by linarith)),
-      div_le_iff₀ (by linarith)]
-    nlinarith only [he', hu]
+  have hl := summable_logBound hs
   let C := ∑' i, logBound (K i) (p i x) (p i y)
   refine ⟨exp (-C) ^ 2 / 2, by positivity, fun n P h => ?_⟩
   have ha : exp (-C) ≤ bhattacharyya (P x) (P y) := by

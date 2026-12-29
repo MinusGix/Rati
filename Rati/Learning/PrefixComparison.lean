@@ -62,19 +62,19 @@ private theorem event_domination {X : Type*} [Fintype X] (p q : ProbDist X ℝ)
 abbrev prefixLaw (p : ∀ i, ProbDist (A i) ℝ) (n : ℕ) : ProbDist (History A n) ℝ :=
   ProbDist.pi fun i : Fin n => p i.val
 
-private def splice (p q : ∀ i, ProbDist (A i) ℝ) (N i : ℕ) :=
+def prefixSplice (p q : ∀ i, ProbDist (A i) ℝ) (N i : ℕ) :=
   if N ≤ i then q i else p i
 
-private theorem splice_dominated (hq : ∀ i x, 0 < q i x) (N : ℕ) :
-    ∃ C ≥ 0, ∀ n (w : History A n), prefixLaw (splice p q N) n w ≤ C * prefixLaw q n w := by
+theorem prefixSplice_dominated (hq : ∀ i x, 0 < q i x) (N : ℕ) :
+    ∃ C ≥ 0, ∀ n (w : History A n), prefixLaw (prefixSplice p q N) n w ≤ C * prefixLaw q n w := by
   let M (i : ℕ) : ℝ := 1 + ∑ x, p i x / q i x
   have hM (i) : 1 ≤ M i := le_add_of_nonneg_right (Finset.sum_nonneg fun x _ =>
     div_nonneg ((p i).nonneg x) (hq i x).le)
   have hn (i) : 0 ≤ M i := zero_le_one.trans (hM i)
   let c i := if i < N then M i else 1
   refine ⟨∏ i ∈ Finset.range N, M i, Finset.prod_nonneg fun i _ => hn i, fun n w => ?_⟩
-  have he (i : Fin n) : splice p q N i (w i) ≤ c i * q i (w i) := by
-    unfold c splice
+  have he (i : Fin n) : prefixSplice p q N i (w i) ≤ c i * q i (w i) := by
+    unfold c prefixSplice
     by_cases h : i.val < N
     · rw [ite_eq_right h.not_ge, ite_eq_left h, ← div_le_iff₀ (hq _ _)]
       refine le_trans ?_ (le_add_of_nonneg_left zero_le_one)
@@ -82,7 +82,7 @@ private theorem splice_dominated (hq : ∀ i x, 0 < q i x) (N : ℕ) :
         (fun x _ => div_nonneg ((p i).nonneg x) (hq i x).le) (Finset.mem_univ _)
     rw [ite_eq_left (not_lt.mp h), ite_eq_right h, one_mul]
   refine (Finset.prod_le_prod₀ (s := Finset.univ (α := Fin n))
-    (fun i _ => (splice p q N i).nonneg (w i))
+    (fun i _ => (prefixSplice p q N i).nonneg (w i))
     (fun i _ => he i)).trans ?_
   rw [Finset.prod_mul_distrib, Fin.prod_univ_eq_prod_range c]
   apply mul_le_mul_of_nonneg_right _ ((prefixLaw q n).nonneg w)
@@ -106,39 +106,27 @@ private theorem small_tail {f : ℕ → ℝ} (hf : Summable f) (hn : ∀ i, 0 �
   change (∑ i ∈ s, f i) ≤ ε
   linarith
 
-private theorem splice_close (ha : ∀ i, 0 < bhattacharyya (p i) (q i))
-    (h : Summable (fun i => -log (bhattacharyya (p i) (q i)))) (hε : 0 < ε) :
-    ∃ N, ∀ n (E : History A n → Prop),
-      (prefixLaw p n).chance E - (prefixLaw (splice p q N) n).chance E ≤ ε := by
-  obtain ⟨N, hN⟩ := small_tail h
-    (fun i => neg_nonneg.mpr (log_nonpos (ha i).le (bhattacharyya_le_one _ _)))
-    (by positivity : 0 < ε ^ 2 / 8)
-  let r := splice p q N
-  have he (i) : -log (bhattacharyya (p i) (r i)) =
-      if N ≤ i then -log (bhattacharyya (p i) (q i)) else 0 := by
-    unfold r splice
-    split
-    · rfl
-    rw [Coding.affinity_self, log_one, neg_zero]
-  have hp (i) : 0 < bhattacharyya (p i) (r i) := by
-    unfold r splice
-    split
-    · exact ha i
-    rw [Coding.affinity_self]
-    exact zero_lt_one
-  refine ⟨N, fun n E => ?_⟩
-  have hc : bhattacharyya (prefixLaw p n) (prefixLaw r n) =
-      exp (-(∑ i ∈ Finset.range n, -log (bhattacharyya (p i) (r i)))) := by
-    rw [prefixLaw, prefixLaw, affinity_pi, Finset.sum_neg_distrib, neg_neg, exp_sum,
-      ← Fin.prod_univ_eq_prod_range]
-    exact Finset.prod_congr rfl fun i _ => (exp_log (hp i.val)).symm
-  have hl := Real.add_one_le_exp (-(∑ i ∈ Finset.range n, -log (bhattacharyya (p i) (r i))))
-  rw [← hc] at hl
-  simp_rw [he] at hl
-  refine le_trans (le_abs_self _) ((sq_le_sq.mp
-    ((event_contrast (prefixLaw p n) (prefixLaw r n) E).trans ?_)).trans_eq (abs_of_pos hε))
-  rw [ProbDist.hellingerSq]
-  linarith only [hl, hN n]
+/-- A law which dominates every fixed initial segment up to a constant,
+and gives a summable tail comparison, transfers all rare events.
+The number of observations may be chosen separately for every test. -/
+theorem UniformAC.of_summable {f : ℕ → ℝ} (u : ℕ → ℕ)
+    (hf : Summable f) (hn : ∀ i, 0 ≤ f i)
+    (h : ∀ N, ∃ C ≥ 0, ∀ n, ∃ r : ProbDist (A n) ℝ, (∀ z, r z ≤ C * q n z) ∧
+      exp (-(∑ i ∈ Finset.range (u n), if N ≤ i then f i else 0)) ≤
+        bhattacharyya (p n) r) :
+    UniformAC p q := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := small_tail hf hn (by positivity : 0 < ε ^ 2 / 8)
+  obtain ⟨C, hc, hr⟩ := h N
+  refine ⟨C, hc, fun n E => ?_⟩
+  obtain ⟨r, hd, he⟩ := hr n
+  have hl := (Real.add_one_le_exp _).trans he
+  have hb : (p n).chance E - r.chance E ≤ ε := by
+    refine le_trans (le_abs_self _) ((sq_le_sq.mp
+      ((event_contrast (p n) r E).trans ?_)).trans_eq (abs_of_pos hε))
+    rw [ProbDist.hellingerSq]
+    linarith only [hl, hN (u n)]
+  linarith only [hb, event_domination _ _ hd E]
 
 /-- Compare the prefix of p to a hybrid: keep p through a fixed
 cutoff and replace its remaining observations by q. The old
@@ -147,10 +135,47 @@ theorem uniformAC_prefix (hq : ∀ i x, 0 < q i x)
     (ha : ∀ i, 0 < bhattacharyya (p i) (q i))
     (h : Summable (fun i => -log (bhattacharyya (p i) (q i)))) :
     UniformAC (prefixLaw p) (prefixLaw q) := by
-  intro ε hε
-  obtain ⟨N, hn⟩ := splice_close ha h hε
-  obtain ⟨C, hc, hd⟩ := splice_dominated (p := p) hq N
-  refine ⟨C, hc, fun n E => ?_⟩
-  linarith only [hn n E, event_domination _ _ (hd n) E]
+  apply UniformAC.of_summable id h (fun i =>
+    neg_nonneg.mpr (log_nonpos (ha i).le (bhattacharyya_le_one _ _)))
+  intro N
+  obtain ⟨C, hc, hd⟩ := prefixSplice_dominated (p := p) hq N
+  refine ⟨C, hc, fun n => ⟨_, hd n, ?_⟩⟩
+  let r := prefixSplice p q N
+  have he (i) : -log (bhattacharyya (p i) (r i)) =
+      if N ≤ i then -log (bhattacharyya (p i) (q i)) else 0 := by
+    unfold r prefixSplice
+    split
+    · rfl
+    rw [Coding.affinity_self, log_one, neg_zero]
+  have hp (i) : 0 < bhattacharyya (p i) (r i) := by
+    unfold r prefixSplice
+    split
+    · exact ha i
+    rw [Coding.affinity_self]
+    exact zero_lt_one
+  have heq : bhattacharyya (prefixLaw p n) (prefixLaw r n) =
+      exp (-(∑ i ∈ Finset.range n, -log (bhattacharyya (p i) (r i)))) := by
+    rw [prefixLaw, prefixLaw, affinity_pi, Finset.sum_neg_distrib, neg_neg, exp_sum,
+      ← Fin.prod_univ_eq_prod_range]
+    exact Finset.prod_congr rfl fun i _ => (exp_log (hp i.val)).symm
+  simp_rw [he] at heq
+  exact heq.symm.le
+
+/-- Uniform absolute continuity in even one direction rules out
+separation at arbitrary horizons. -/
+theorem UniformAC.overlap (h : UniformAC p q) :
+    ∃ c > 0, ∀ n, c ≤ 1 - tvDist (p n) (q n) := by
+  classical
+  obtain ⟨C, hc, ht⟩ := h (1 / 2) (by norm_num)
+  refine ⟨(1 / 2) / (C + 1), by positivity, fun n => ?_⟩
+  let E := fun x => q n x ≤ p n x
+  have he : tvDist (p n) (q n) = (p n).chance E - (q n).chance E := by
+    rw [tvDist_eq_sum_pos, Finset.sum_sub_distrib, Finset.sum_filter, Finset.sum_filter]
+    simp [ProbDist.chance, ProbDist.expect, E]
+  have hu : (p n).chance E ≤ 1 := by
+    refine ((p n).chance_mono (Q := fun _ => True) (fun _ _ => trivial)).trans ?_
+    simp [ProbDist.chance, ProbDist.expect_const]
+  rw [he, div_le_iff₀ (by positivity)]
+  nlinarith only [ht n E, hu, mul_nonneg hc (sub_nonneg.mpr hu), (q n).chance_nonneg E]
 
 end Rati.Learning.Experiments
