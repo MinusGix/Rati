@@ -80,9 +80,11 @@ theorem pooled_lists_iff (hs : Vanishing S) :
 
 /-- An unobserved moment can vary while fixing all lower moments
 and every observed moment, including higher ones of the other parity. -/
-theorem pooled_moment_witness (hk : 0 < k) (hp : ¬ Pooled S k) :
+theorem parity_moment_witness {P : ℕ → Prop}
+    (lower : ∀ {i j}, P i → j ≤ i → width j = width i → P j)
+    (hk : 0 < k) (hp : ¬ P k) :
     ∃ μ ν : Population, MatchBelow k μ ν ∧ moment k μ ≠ moment k ν ∧
-      ∀ j, 0 < j → Pooled S j → moment j μ = moment j ν := by
+      ∀ j, 0 < j → P j → moment j μ = moment j ν := by
   obtain ⟨μ, ν, ha, hn⟩ := moment_pair hk
   rcases Nat.even_or_odd k with he | ho
   · refine ⟨oddMix μ μ, oddMix ν ν, ?_, by
@@ -94,30 +96,50 @@ theorem pooled_moment_witness (hk : 0 < k) (hp : ¬ Pooled S k) :
     intro j _ hj
     rcases Nat.even_or_odd j with he' | ho'
     · have hlt : j < k :=
-        lt_of_not_ge fun hl => hp (hj.lower hl (by rw [width_even he, width_even he']))
+        lt_of_not_ge fun hl => hp (lower hj hl (by rw [width_even he, width_even he']))
       rw [symmetric_even_moment he', symmetric_even_moment he', ha j hlt]
     rw [symmetric_odd_moment ho', symmetric_odd_moment ho']
-  exact ⟨μ, ν, ha, hn, fun j _ hj => ha j (lt_of_not_ge fun hl =>
-    hp (hj.lower hl (by rw [width_odd ho]; exact width_pos j)))⟩
+  refine ⟨oddMix μ ν, oddMix ν μ, ?_, ?_, ?_⟩
+  · intro j hj
+    rcases Nat.even_or_odd j with he' | ho'
+    · exact oddMix_even he' _ _
+    exact sub_eq_zero.mp ((oddMix_odd ho' μ ν).trans (sub_eq_zero.mpr (ha j hj)))
+  · exact fun h => hn (sub_eq_zero.mp ((oddMix_odd ho μ ν).symm.trans (sub_eq_zero.mpr h)))
+  intro j _ hj
+  rcases Nat.even_or_odd j with he' | ho'
+  · exact oddMix_even he' _ _
+  have hlt : j < k :=
+    lt_of_not_ge fun hl => hp (lower hj hl (by rw [width_odd ho, width_odd ho']))
+  exact sub_eq_zero.mp ((oddMix_odd ho' μ ν).trans (sub_eq_zero.mpr (ha j hlt)))
 
-theorem from_pooled_moment_iff (S : Schedule) (hk : 0 < k) :
-    FromMoments (Pooled S) (moment k) ↔ Pooled S k := by
+theorem pooled_moment_witness (hk : 0 < k) (hp : ¬ Pooled S k) :
+    ∃ μ ν : Population, MatchBelow k μ ν ∧ moment k μ ≠ moment k ν ∧
+      ∀ j, 0 < j → Pooled S j → moment j μ = moment j ν :=
+  parity_moment_witness (fun h hj he => h.lower hj he.le) hk hp
+
+/-- Also applies when link strength replaces the number of people. -/
+theorem from_parity_moment_iff {P : ℕ → Prop}
+    (lower : ∀ {i j}, P i → j ≤ i → width j = width i → P j) (hk : 0 < k) :
+    FromMoments P (moment k) ↔ P k := by
   refine ⟨fun h => ?_, fun h μ ν he => he k hk h⟩
   by_contra hp
-  obtain ⟨μ, ν, _, hn, he⟩ := pooled_moment_witness hk hp
+  obtain ⟨μ, ν, _, hn, he⟩ := parity_moment_witness lower hk hp
   exact hn (h μ ν he)
+
+theorem from_pooled_moment_iff (S : Schedule) (hk : 0 < k) :
+    FromMoments (Pooled S) (moment k) ↔ Pooled S k :=
+  from_parity_moment_iff (fun h hj he => h.lower hj he.le) hk
 
 theorem pooled_moment_iff (hs : Vanishing S) (hk : 0 < k) :
     Estimable S.pooled (moment k) ↔ Pooled S k :=
   (pooled_estimable_iff hs (continuous_moment k)).trans (from_pooled_moment_iff S hk)
 
-theorem pooled_full_law_iff (hs : Vanishing S) :
-    Estimable S.pooled (probabilityMeasureHomeomorph (Ω := Signal)) ↔
-      ∀ j, 0 < j → Pooled S j := by
-  rw [pooled_estimable_iff hs probabilityMeasureHomeomorph.continuous]
+theorem from_parity_law_iff {P : ℕ → Prop}
+    (lower : ∀ {i j}, P i → j ≤ i → width j = width i → P j) :
+    FromMoments P (probabilityMeasureHomeomorph (Ω := Signal)) ↔ ∀ j, 0 < j → P j := by
   constructor
   · intro h j hj
-    apply (from_pooled_moment_iff S hj).mp
+    apply (from_parity_moment_iff lower hj).mp
     exact fun μ ν he => congrArg (moment j) (probabilityMeasureHomeomorph.injective (h μ ν he))
   intro h μ ν he
   apply congrArg
@@ -126,6 +148,12 @@ theorem pooled_full_law_iff (hs : Vanishing S) :
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · rw [moment_zero, moment_zero]
   exact he j hj (h j hj)
+
+theorem pooled_full_law_iff (hs : Vanishing S) :
+    Estimable S.pooled (probabilityMeasureHomeomorph (Ω := Signal)) ↔
+      ∀ j, 0 < j → Pooled S j := by
+  rw [pooled_estimable_iff hs probabilityMeasureHomeomorph.continuous]
+  exact from_parity_law_iff (fun h hj he => h.lower hj he.le)
 
 theorem pooled_of_fresh (hs : Vanishing S) (hf : Continuous F)
     (h : Estimable S.experiments F) : Estimable S.pooled F := by

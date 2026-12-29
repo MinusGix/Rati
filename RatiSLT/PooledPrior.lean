@@ -3,8 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.PooledPosterior
-import RatiSLT.BayesFeatures
+import RatiSLT.MomentArchive
 
 /-! # The exact criterion under a single fixed prior
 
@@ -32,13 +31,8 @@ theorem pooled_determined_iff (S : Schedule) (π : Measure Population) (g : Popu
     AEDetermined π S.features g ↔
       ∃ s : Set Population, MeasurableSet s ∧ π sᶜ = 0 ∧
         ∀ μ ∈ s, ∀ ν ∈ s,
-          (∀ j, 0 < j → Pooled S j → moment j μ = moment j ν) → g μ = g ν := by
-  constructor
-  · rintro ⟨s, hs, hp, h⟩
-    exact ⟨s, hs, hp, fun μ hm ν hn he =>
-      h μ hm ν hn fun j => he _ j.property.1 j.property.2⟩
-  rintro ⟨s, hs, hp, h⟩
-  exact ⟨s, hs, hp, fun μ hm ν hn he => h μ hm ν hn fun j hj hp' => he ⟨j, hj, hp'⟩⟩
+          (∀ j, 0 < j → Pooled S j → moment j μ = moment j ν) → g μ = g ν :=
+  order_features_iff π (Pooled S) g
 
 open Real in
 theorem pooled_overlap_lower (hs : Vanishing S)
@@ -64,22 +58,26 @@ theorem pooled_overlap (hs : Vanishing S) : OverlapWithin S.pooledFamily S.featu
   exact ⟨_, by positivity, pooled_overlap_lower hs (μ := μ) (ν := ν)
     fun j hj hp => he ⟨j, hj, hp⟩⟩
 
+/-- With the original records the list consists of the pooled orders. -/
+theorem pooled_archive (hs : Vanishing S) :
+    MomentArchive S.pooledFamily (Pooled S) :=
+  ⟨fun _ hk h => h.estimable hs hk, pooled_overlap hs⟩
+
 theorem pooled_prior_iff (hs : Vanishing S) (hg : BoundedReport g) :
     VanishingRisk S.pooledFamily π g ↔ AEDetermined π S.features g :=
-  vanishingRisk_iff_determined (pooled_overlap hs) hg
-    (fun _ => continuous_moment _) (fun j => j.property.2.estimable hs j.property.1)
+  (pooled_archive hs).prior_iff hg
 
 /-- Failure gives a positive bound simultaneously at all horizons,
 including the first few panels at arbitrary mismatch. -/
 theorem pooled_prior_floor (hs : Vanishing S) (hg : BoundedReport g)
     (hn : ¬ AEDetermined π S.features g) :
     ∃ c > 0, ∀ n, c ≤ (S.pooledFamily n).bayesLoss π g :=
-  (pooled_overlap hs).floor hg hn
+  (pooled_archive hs).prior_floor hg hn
 
 theorem pooled_prior_draw_iff (hs : Vanishing S) (hg : BoundedReport g) :
     Tendsto (fun n => PosteriorRisk.drawRisk π univ g (S.pooled n)) atTop (𝓝 0) ↔
       AEDetermined π S.features g :=
-  (drawRisk_vanishes_iff (P := S.pooledFamily) hg).trans (pooled_prior_iff hs hg)
+  (pooled_archive hs).draw_iff hg
 
 theorem pooled_prior_all (hs : Vanishing S) (hp : ∀ j, 0 < j → Pooled S j)
     (hg : BoundedReport g) : VanishingRisk S.pooledFamily π g := by

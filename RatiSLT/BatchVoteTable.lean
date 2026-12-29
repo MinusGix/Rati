@@ -64,6 +64,20 @@ theorem power_error {a b z : ℝ} (h : |a - b| ≤ z) (hb : |b| ≤ 1)
         linarith only [h₁, h₂, mul_le_mul_of_nonneg_right
           (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 3) (n := k)) hu]
 
+def voteMean (d : ℝ) (b : Row m → Bool) (μ : Population) :=
+  2 * ((records m d).population μ).map b true - 1
+
+theorem voteMean_sign (d : ℝ) (b : Row m → Bool) (μ : Population) :
+    voteMean d b μ =
+      ((records m d).population μ).expect (fun w => DiscountProbe.sign (b w)) := by
+  let p := (records m d).population μ
+  have hs := (p.map b).sum_eq_one
+  change 2 * p.map b true - 1 = p.expect (fun w => DiscountProbe.sign (b w))
+  rw [← ProbDist.expect_map b p DiscountProbe.sign, ProbDist.expect, Fintype.sum_bool]
+  rw [Fintype.sum_bool] at hs
+  norm_num [DiscountProbe.sign] at hs ⊢
+  linarith only [hs]
+
 theorem vote_table (hk : 0 < k) (hm : k ≤ m) (hd : 0 < d)
     (hu : u ∈ Ioc (0 : ℝ) (1 / 4)) (h : d ≤ u) :
     ∃ (b : Row m → Bool) (a : ℝ), a ∈ Ioc (0 : ℝ) 1 ∧
@@ -83,13 +97,7 @@ theorem vote_table (hk : 0 < k) (hm : k ≤ m) (hd : 0 < d)
   let p := (records m d).population μ
   have e : (2 * p.map b true - 1) / a = p.expect (fun w => a⁻¹ * sign (b w)) := by
     rw [ProbDist.expect_const_mul, div_eq_inv_mul]
-    have hz := (p.map b).sum_eq_one
-    rw [Fintype.sum_bool] at hz
-    have f : p.expect (fun w => sign (b w)) = 2 * p.map b true - 1 := by
-      rw [← ProbDist.expect_map b p sign, ProbDist.expect, Fintype.sum_bool]
-      norm_num [DiscountProbe.sign] at hz ⊢
-      linarith only [hz]
-    rw [f]
+    exact congrArg (a⁻¹ * ·) (voteMean_sign d b μ)
   rw [e]
   apply score_bias μ (power_integrable k μ)
   intro x

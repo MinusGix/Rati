@@ -26,6 +26,21 @@ variable {m k j : ℕ} {d : ℝ} {μ ν : Population}
 open Experiments
 variable {S : Schedule} {N : ℕ}
 
+theorem short_gap_bound {c : ℝ} (hk : 0 < k) (hm : m < k) (hd : 0 < d)
+    (hc : 0 < c) {x : ℝ} (h : c * d ^ k ≤ |x|) :
+    c ^ 2 / (k : ℝ) ^ k * min 1 (info m d) ^ k ≤ x ^ 2 := by
+  have hi : 0 ≤ info m d := by unfold info; positivity
+  calc
+    _ ≤ c ^ 2 / (k : ℝ) ^ k * ((k : ℝ) * d ^ 2) ^ k := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply pow_le_pow_left₀ (by positivity)
+      exact (min_le_right _ _).trans
+        (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm.le) (sq_nonneg _))
+    _ = (c * d ^ k) ^ 2 := by
+      rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm 2 k]
+      field_simp
+    _ ≤ x ^ 2 := sq_le_sq.mpr ((abs_of_pos (by positivity : 0 < c * d ^ k)).trans_le h)
+
 private theorem short_score_gap (hk : 0 < k) (hm : width k ≤ m) (hm' : m < k)
     (hd : 0 < d) (hd' : d ≤ 1) {c : ℝ} (hc : 0 < c)
     (h : c * d ^ k ≤ |linkedMoment d (width k) μ - linkedMoment d (width k) ν|) :
@@ -33,23 +48,12 @@ private theorem short_score_gap (hk : 0 < k) (hm : width k ≤ m) (hm' : m < k)
       min 1 (info m d) ^ width k *
         (scaledMoment d (width k) μ - scaledMoment d (width k) ν) ^ 2 := by
   have hi := info_pos ((width_pos k).trans_le hm) hd
-  calc
-    _ ≤ c ^ 2 / (k : ℝ) ^ k * ((k : ℝ) * d ^ 2) ^ k := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply pow_le_pow_left₀ (by positivity)
-      exact (min_le_right _ _).trans
-        (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm'.le) (sq_nonneg _))
-    _ = (c * d ^ k) ^ 2 := by
-      rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm 2 k]
-      field_simp
-    _ ≤ (linkedMoment d (width k) μ - linkedMoment d (width k) ν) ^ 2 :=
-      sq_le_sq.mpr ((abs_of_pos (by positivity : 0 < c * d ^ k)).trans_le h)
-    _ ≤ _ := by
-      rw [linked_scaled hd.ne', linked_scaled hd.ne', ← sub_mul, mul_pow, mul_comm,
-        ← pow_mul, mul_comm (width k) 2, pow_mul]
-      refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _)
-        (le_min (pow_le_one₀ hd.le hd') ?_) _) (sq_nonneg _)
-      exact le_mul_of_one_le_left (sq_nonneg _) (by exact_mod_cast (width_pos k).trans_le hm)
+  refine (short_gap_bound hk hm' hd hc h).trans ?_
+  rw [linked_scaled hd.ne', linked_scaled hd.ne', ← sub_mul, mul_pow, mul_comm,
+    ← pow_mul, mul_comm (width k) 2, pow_mul]
+  refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _)
+    (le_min (pow_le_one₀ hd.le hd') ?_) _) (sq_nonneg _)
+  exact le_mul_of_one_le_left (sq_nonneg _) (by exact_mod_cast (width_pos k).trans_le hm)
 
 theorem pooled_contrast (hk : 0 < k) (hn : moment k μ ≠ moment k ν) :
     ∃ c > 0, ∀ᶠ d in 𝓝[>] (0 : ℝ), ∀ m N,
