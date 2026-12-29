@@ -84,6 +84,9 @@ decision and the preferred action switching at a nonzero signal.
 [The exact criterion for all finite priors](SLT_COST_LIMITS.md) includes
 misspecified rewards. An arbitrarily small change to a diffuse prior can
 prescribe any countable set of exceptional signal magnitudes in $(0,1)$.
+[A diffuse prior near the uniform law](SLT_ENDPOINTS.md) can keep
+immediate choices reversing while the squared reward settles.
+Every mixture of the two extreme rewards is a possible posterior limit.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -234,6 +237,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PosteriorRanks` | [Repeated coverage at the critical decay rate](SLT_POSTERIOR_RANKS.md) |
 | `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
 | `lake build RatiSLTExamples.UnstablePriors` | [All finite priors and prescribed exceptional signals](SLT_COST_LIMITS.md) |
+| `lake build RatiSLTExamples.EndpointChoices` | [All endpoint mixtures with a diffuse prior](SLT_ENDPOINTS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

@@ -6,6 +6,9 @@ learner prefer taking the reward immediately to a guaranteed payoff?
 In the latent discount model the two kinds of decisions together
 identify **every probability prior on $[-1,1]$**, including the
 probability of a zero reward and the sign distribution at each atom.
+For example, a [perturbation near the largest magnitude](SLT_ENDPOINTS.md)
+can leave every squared cost unchanged while making the immediate
+choice reverse infinitely often.
 
 The [joint experiment](../RatiSLT/RewardIdentification.lean) uses one
 reported bit per step. Its upper error threshold is exactly $1/2$.

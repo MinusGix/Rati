@@ -48,6 +48,8 @@ reward posterior converges in total variation to the prior conditioned
 on $|x|=R$. The posterior odds of $R$ against $-R$ are exactly their
 prior odds whenever both atoms are present. Without an atom, concentration
 of the magnitude alone leaves the distribution of signs undetermined.
+[Every mixture of the two extreme signs](SLT_ENDPOINTS.md) can occur
+on one history even for a diffuse prior arbitrarily close to uniform.
 
 ## A dense exceptional set from an arbitrarily small change
 

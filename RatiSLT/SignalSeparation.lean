@@ -52,13 +52,15 @@ theorem likelihood_gap_bound (hd : ∀ i, |d i| ≤ 1) (hu : |u| ≤ 1)
   rw [← div_le_iff₀ (likelihood_pos d a w), likelihood_ratio, Real.exp_le_exp]
   linarith only [hb, hle, (abs_le.mp ha).2]
 
-/-- A pathwise statement for arbitrary arrays, including adaptive rows. -/
-theorem likelihood_separation (hd : ∀ n i, |D n i| ≤ 1) (hu : |u| ≤ 1)
+/-- Separation is uniform even when row lengths and true signals vary. -/
+theorem family_separation {N : ℕ → ℕ} {D : (n : ℕ) → Fin (N n) → ℝ}
+    {A : (n : ℕ) → Fin (N n) → Bool} {U : ℕ → ℝ}
+    (hd : ∀ n i, |D n i| ≤ 1) (hu : ∀ n, |U n| ≤ 1)
     (hB : Tendsto (fun n => strength (D n)) atTop atTop)
-    (hx : Tendsto (fun n => score (D n) u (A n) / strength (D n)) atTop (𝓝 0))
+    (hx : Tendsto (fun n => score (D n) (U n) (A n) / strength (D n)) atTop (𝓝 0))
     (hr : 0 < r) (he : 0 < ε) :
     ∀ᶠ n in atTop, ∀ v w : ℝ, |v| ≤ 1 → |w| ≤ 1 →
-      (v ≤ w ∧ w ≤ u ∨ u ≤ w ∧ w ≤ v) → r ≤ |v - w| →
+      (v ≤ w ∧ w ≤ U n ∨ U n ≤ w ∧ w ≤ v) → r ≤ |v - w| →
       likelihood (D n) (A n) v ≤ ε * likelihood (D n) (A n) w := by
   have hp := curvature_pos
   have ht : Tendsto (fun n => Real.exp (-(curvature * r ^ 2 / 2 * strength (D n))))
@@ -71,7 +73,17 @@ theorem likelihood_separation (hd : ∀ n i, |D n i| ≤ 1) (hu : |u| ≤ 1)
     hs.eventually (gt_mem_nhds (show 0 < curvature * r ^ 2 / 4 by positivity)),
     hB.eventually (eventually_gt_atTop 0)] with n hn hm hb v w hv hw ho hgap
   rw [Function.comp_apply, abs_div, abs_of_pos hb, div_lt_iff₀ hb] at hm
-  exact (likelihood_gap_bound (hd n) hu hv hw ho hr hgap hm.le).trans
+  exact (likelihood_gap_bound (hd n) (hu n) hv hw ho hr hgap hm.le).trans
     (mul_le_mul_of_nonneg_right hn.le (likelihood_pos _ _ _).le)
+
+/-- A pathwise statement for arbitrary arrays, including adaptive rows. -/
+theorem likelihood_separation (hd : ∀ n i, |D n i| ≤ 1) (hu : |u| ≤ 1)
+    (hB : Tendsto (fun n => strength (D n)) atTop atTop)
+    (hx : Tendsto (fun n => score (D n) u (A n) / strength (D n)) atTop (𝓝 0))
+    (hr : 0 < r) (he : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ v w : ℝ, |v| ≤ 1 → |w| ≤ 1 →
+      (v ≤ w ∧ w ≤ u ∨ u ≤ w ∧ w ≤ v) → r ≤ |v - w| →
+      likelihood (D n) (A n) v ≤ ε * likelihood (D n) (A n) w :=
+  family_separation (N := id) (U := fun _ => u) hd (fun _ => hu) hB hx hr he
 
 end Rati.SLT.DiscountProbe
