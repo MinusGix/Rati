@@ -46,22 +46,22 @@ theorem Uniform.consistent (h : Uniform P F R) : Consistent P F R := by
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hp]
   exact (hi x).trans_lt (half_lt_self hδ)
 
-/-- Combine fixed-precision guarantees into one estimator while
-preserving the allowed type of report at each stage. -/
-theorem uniform_select {J : ℕ → Type*} [∀ i, Nonempty (J i)]
-    (rule : (i : ℕ) → J i → A i → D)
-    (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ k, ∀ x, (P i x).chance
+/-- Choose a single sequence of procedures from fixed-precision guarantees.
+The procedure can change the observed law, for instance by randomization. -/
+theorem uniform_select_law {J Y : ℕ → Type*} [∀ i, Nonempty (J i)] [∀ i, Fintype (Y i)]
+    (K : ∀ i, J i → Θ → ProbDist (Y i) ℝ) (rule : ∀ i, J i → Y i → D)
+    (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ k, ∀ x, (K i k x).chance
       (fun w => ε ≤ dist (rule i k w) (F x)) ≤ ε) :
-    ∃ k : (i : ℕ) → J i, Uniform P F (fun i => rule i (k i)) := by
+    ∃ k : ∀ i, J i, Uniform (fun i => K i (k i)) F (fun i => rule i (k i)) := by
   classical
   let r := fun j : ℕ => 1 / ((j : ℝ) + 1)
   have hr (j : ℕ) : 0 < r j := by unfold r; positivity
   let Good (i j : ℕ) := ∃ k, ∀ x,
-    (P i x).chance
+    (K i k x).chance
       (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j
   have hev (j : ℕ) : ∀ᶠ i in atTop, Good i j := h _ (hr j)
   have sel (i : ℕ) : ∃ k, ∀ j ≤ i, Good i j → ∀ x,
-      (P i x).chance
+      (K i k x).chance
         (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j := by
     by_cases h : ∃ j ≤ i, Good i j
     · obtain ⟨j, hj, hj'⟩ := h
@@ -81,6 +81,15 @@ theorem uniform_select {J : ℕ → Type*} [∀ i, Nonempty (J i)]
   filter_upwards [eventually_ge_atTop j, hev j] with i hi hi' x
   exact (ProbDist.chance_mono _ (fun _ hw => hjε.le.trans hw)).trans
     ((hk i j hi hi' x).trans hjδ.le)
+
+/-- Combine fixed-precision guarantees into one estimator while
+preserving the allowed type of report at each stage. -/
+theorem uniform_select {J : ℕ → Type*} [∀ i, Nonempty (J i)]
+    (rule : (i : ℕ) → J i → A i → D)
+    (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ k, ∀ x, (P i x).chance
+      (fun w => ε ≤ dist (rule i k w) (F x)) ≤ ε) :
+    ∃ k : (i : ℕ) → J i, Uniform P F (fun i => rule i (k i)) := by
+  exact uniform_select_law (fun i (_ : J i) => P i) rule h
 
 theorem estimable_of_precision [Nonempty D]
     (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ f : A i → D, ∀ x, (P i x).chance

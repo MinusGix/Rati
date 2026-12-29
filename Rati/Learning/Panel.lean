@@ -43,6 +43,11 @@ theorem Identified.along (h : Identified P F) {n : ℕ → ℕ} (hn : Tendsto n 
     IdentifiedAlong P F n :=
   fun x y he => h x y fun k => he k (hn.eventually (eventually_ge_atTop k))
 
+theorem Design.nonempty (P : Design Θ E) [Nonempty Θ] (k : ℕ) : Nonempty (E k) := by
+  by_contra! h
+  have e := (P.law k (Classical.arbitrary Θ)).sum_eq_one
+  simp at e
+
 theorem Design.earlier (P : Design Θ E) {x y : Θ} {k n : ℕ} (h : k ≤ n)
     (he : P.law n x = P.law n y) : P.law k x = P.law k y := by
   rw [← P.truncate h, ← P.truncate h, he]
@@ -110,11 +115,28 @@ theorem IdentifiedAlong.gap (h : IdentifiedAlong P F length) (hc : Regular P)
 
 variable [Nonempty Θ]
 
-theorem Regular.exists_fit (hc : Regular P) (k : ℕ) (q : ProbDist (E k) ℝ) :
-    ∃ x, ∀ y, dist (P.law k x).prob q.prob ≤ dist (P.law k y).prob q.prob := by
+/-- A table of estimates can come from disjoint subpanels and need
+not sum to one. Fit directly in the sup norm. -/
+theorem Regular.exists_fit_table (hc : Regular P) (k : ℕ) (q : E k → ℝ) :
+    ∃ x, ∀ y, dist (P.law k x).prob q ≤ dist (P.law k y).prob q := by
   obtain ⟨x, _, h⟩ := isCompact_univ.exists_isMinOn univ_nonempty
-    ((hc k).dist (continuous_const (y := q.prob))).continuousOn
+    ((hc k).dist (continuous_const (y := q))).continuousOn
   exact ⟨x, fun y => h (mem_univ y)⟩
+
+/-- Use the same robustness argument for a full empirical distribution
+and a table assembled from separately transmitted entries. -/
+theorem Regular.fit_close (hc : Regular P) {k : ℕ} {r : ℝ}
+    (g : ∀ x y, dist (P.law k x).prob (P.law k y).prob < 2 * r → dist (F x) (F y) < ε)
+    {x : Θ} {q : E k → ℝ} (near : dist q (P.law k x).prob < r) :
+    dist (F (hc.exists_fit_table k q).choose) (F x) < ε := by
+  have best := (hc.exists_fit_table k q).choose_spec x
+  rw [dist_comm (P.law k x).prob] at best
+  apply g
+  exact (dist_triangle _ q _).trans_lt (by linarith only [near, best])
+
+theorem Regular.exists_fit (hc : Regular P) (k : ℕ) (q : ProbDist (E k) ℝ) :
+    ∃ x, ∀ y, dist (P.law k x).prob q.prob ≤ dist (P.law k y).prob q.prob :=
+  hc.exists_fit_table k q.prob
 
 /-- A minimum-distance fit to one empirical distribution. -/
 def Regular.fit (hc : Regular P) (k : ℕ) (q : ProbDist (E k) ℝ) : Θ :=
@@ -155,10 +177,6 @@ theorem IdentifiedAlong.exponential (h : IdentifiedAlong P F length) (hc : Regul
     rw [← P.truncate hn x]
     exact he
   rw [Regular.report, dite_eq_left (And.intro hn hN.ne')] at hw
-  apply hw.not_gt
-  refine hd (hc.fit k q) x ((dist_triangle _ q.prob _).trans_lt ?_)
-  have hle := hc.fit_le k q x
-  rw [dist_comm (P.law k x).prob] at hle
-  linarith
+  exact hw.not_gt (hc.fit_close hd ha)
 
 end Rati.Learning.Panel
