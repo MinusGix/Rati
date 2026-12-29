@@ -78,11 +78,28 @@ the same lower bound as charging the worst of the three bills. -/
 example (a : 0 ≤ t) : ∃ w, SupportsPrice μ x K t (minimumPrice μ x K t) w :=
   word_weights μ x K a
 
+example (a : 0 ≤ t) :
+    IsGreatest (Set.range (weightedPrice μ x K t)) (minimumPrice μ x K t) :=
+  worst_weighted μ x K a
+
+open Histogram in
+/-- For any weighting chosen before the law, a deterministic table
+serves all laws with logarithmic total overhead. See CONDENSATION_WEIGHTS. -/
+example [Nonempty E] (x : Bool → E → X) (K : Channel E D ℝ)
+    (a : 0 ≤ t) (w : ProbDist (Option Bool) ℝ) (n : ℕ) [NeZero n] :
+    ∃ (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ),
+      ∀ μ : Law E,
+        (∀ e, tvDist (K e) (R.comp ((μ.iid n).push_id.withIndex f) e) ≤ t) ∧
+        w.expect (account (excesses (μ.iid n) (words n x) (raw (words n x) f))) ≤
+          n * weightedPrice μ x K t w + weightedFee (Fintype.card E) (Fintype.card D) n := by
+  obtain ⟨f,R,_,_,h⟩ := weighted_archive x K a w n
+  exact ⟨f,R,fun μ => ⟨(h μ id).2.1,(h μ id).2.2.2.2⟩⟩
+
 open Histogram in
 /-- A single simulator for the actual marked state, fixed even
 before the choice of hidden source. At zero tolerance it produces
 the exact target row. See CONDENSATION_DESIGN. -/
-example [Nonempty E] [Finite X] (x : Bool → E → X) (K : Channel E D ℝ)
+example [Nonempty E] (x : Bool → E → X) (K : Channel E D ℝ)
     (n : ℕ) [NeZero n] :
     ∃ (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ),
       ∀ {F : Type} [Fintype F] (ν : Law F) (p : F → E),
@@ -93,6 +110,15 @@ example [Nonempty E] [Finite X] (x : Bool → E → X) (K : Channel E D ℝ)
           designOverhead (Fintype.card E) (Fintype.card D) n := by
   obtain ⟨f,R,h⟩ := design_table x K (le_refl 0) n
   exact ⟨f,R,fun {_} _ ν p => ⟨h.exact_read ν p,h.upper le_rfl ν p⟩⟩
+
+open Histogram in
+/-- Even when the largest bill can switch, the empirical optimum
+underestimates the target in expectation by at most N − 1 nats in total. -/
+example (a : 0 ≤ t) (n : ℕ) [NeZero n] :
+    n * minimumPrice μ x K t ≤
+      (μ.iid n).p.expect (fun z => n * designPrice x K t (Law.empirical z)) +
+        (Fintype.card E - 1 : ℝ) :=
+  empirical_floor μ x K n a
 
 end Decisions
 
