@@ -31,6 +31,10 @@ Here are four ways to use the result.
 * **Approximate simulation.** [`bayes_iff`](../Rati/Learning/BayesComparison.lean) compares bounded rewards for every prior up to an additive tolerance.
 * **One specified prior.** [`gains_iff`](../Rati/Learning/Gains.lean) describes exactly the attainable value differences. It absorbs the prior into the payoffs, so row $x$ ranges from $0$ to $\pi(x)$. This also works with unnormalized weights on part of an experiment.
 
+### What if we can redesign the observation?
+
+In the [two-reader storage problem](CONDENSATION_MINIMAX.md), the smallest possible deficiency at a given storage budget has a single decision witness against the entire class of affordable experiments. This gives the same limiting loss whether the designer sees the task before or after choosing the archive. The [finite argument](../Rati/Learning/DesignPrices.lean) also produces prices for each resource when there is a strictly affordable design.
+
 ### When the prior changes
 
 An alternative input to decision comparison is a bound $b$ on the **mean relative entropy** from the target to a particular simulation, under prior $\pi$. [`SimulatesKL.control` and `bayes_change`](../Rati/Learning/SimulationKL.lean) give, for a new prior $\rho$ supported on $\pi$ and any unit reward,

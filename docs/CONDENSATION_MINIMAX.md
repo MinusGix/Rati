@@ -1,0 +1,80 @@
+# Can we choose the archive before we know the task?
+
+A laboratory says it can afford to keep enough evidence to support **any one** decision. It can pick a different file for each decision. Can we ask for one file now and decide what to do with it later?
+
+**Yes, for a fixed reference experiment and all bounded decision problems.** At the limiting storage price both promises give exactly the same guarantee. A single task measures the loss that even the best designer cannot avoid. At every positive block length the general construction pays at most a logarithmic extra storage charge to keep that guarantee.
+
+## What is fixed
+
+* The finite state $Z$ has a specified positive distribution $\mu$. Two readers have reports $X,Y$ determined by $Z$. An encoder can see the states, including details that the reports omit. The readers must recover their own actual words without error.
+* The state word consists of independent draws from $\mu$. Each reader can use the shared message and its own private file. The storage budget is the largest of the three [entropy excesses](CONDENSATION_BLOCKS.md#the-same-charge-in-all-three-coordinates) per draw, in nats.
+* An analyst sees the **whole shared message and a uniformly sampled position**. A decision concerns the state there. The reference experiment $K$ is any finite observation of that state, such as the state itself, an instrument or a statistic.
+* A task specifies a prior $\pi$, a finite action menu and rewards $u$ between zero and one. The analyst may choose a new action rule for each task. The prior reweights the conditional rows of the experiment. It leaves the storage law $\mu$ fixed.
+
+Write $V(L,\pi,u)$ for the best expected reward using $L$, and $D_v$ for the finite experiments attainable at limiting price $v$. The [single-draw criterion](CONDENSATION_EXPERIMENTS.md#the-finite-optimization-behind-the-result) describes $D_v$ with finite probability tables. It allows randomization. Choose $v$ at least the least unconstrained rate $r$.
+
+## The designer and the tester can move in either order
+
+Let $\Delta(L,\pi,u)=V(K,\pi,u)-V(L,\pi,u)$. Then
+
+$$
+\boxed{
+\min_{L\in D_v}\ \max_{\pi,u}\Delta(L,\pi,u)
+=
+\max_{\pi,u}\ \inf_{L\in D_v}\Delta(L,\pi,u)
+=
+\min_{L\in D_v}\delta(L,K).
+}
+$$
+
+Here $\delta$ is the smallest [worst-state simulation error](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss). Both players have optimal choices. On the left the analyst may use any finite menu. On the right **as many actions as outputs of $K$ suffice**. The hardest task can depend on the target, budget and storage law. It works against every affordable experiment, whatever the size of its alphabet. The optimal experiment can use the same output alphabet as $K$.
+
+The equality has an operational form. Suppose for every positive slack, each task on that smaller menu admits some block code meeting the storage and loss bounds up to that slack. The length can depend on the task and slack. Then for every $n\ge1$ there is **one code** that works on all finite menus with the original loss bound and at most $nv+O(\log(n+1))$ total storage excess. Conversely a task witnessing the unavoidable loss works against all finite codes meeting the exact budget $nv$. At the limit we may request the same loss bound in the reverse direction as well.
+
+| Lean result | Guarantee |
+|---|---|
+| [`saddle`](../Rati/Condensation/DecisionSaddle.lean) | One optimizer and one worst task with equal value |
+| [`separate_blocks_iff`, `together_iff` and `Separately.publish`](../Rati/Condensation/DecisionTransfer.lean) | Reversal with separate lengths, a single experiment, and a finite code |
+| [`totalCost_bound`](../Rati/Condensation/SignalBounds.lean) | Explicit bound on the extra storage for fixed alphabets |
+| [`CondensationExamples.Decisions`](../examples/Condensation.lean) | Direct use for an arbitrary source and target |
+
+**Why can the tester move first?** Consider all affordable tables with outputs in the alphabet of $K$. This includes the results of all decision rules with that action menu. Mixing two designs is possible at their average budget. Use an independent selector, include it in the auxiliary signal, and finally read out only the requested observation. Each conditional entropy averages over the selector.
+
+For each design there is a state and an event on which its probability falls short of the reference by at least the optimal error. Finite separation gives one distribution on state-event pairs with that average shortfall against every design. Draw a pair secretly and reward an action by one if it belongs to the event. Conditional on the state, this gives an ordinary bounded payoff for each action. The reference can simply name its observation. The designer can optimize its entire file and action rule and still faces the lower bound. The [comparison argument](../Rati/Learning/DesignComparison.lean) applies to any convex collection of designs closed under postprocessing.
+
+## The value of an extra nat
+
+The storage bill has three entries. For an auxiliary $Q$ from which the analyst's observation $L$ can be read, let $C=I(Z;Q)$. The [entries](../Rati/Condensation/ExperimentAccounts.lean) are
+
+$$
+p_X=C+H(X\mid Q)-H(X),\qquad
+p_Y=C+H(Y\mid Q)-H(Y),\qquad
+p_{XY}=C+H(X\mid Q)+H(Y\mid Q)-H(X,Y).
+$$
+
+Let $e(v)$ denote the optimum error above. Whenever $v>r$, one can choose the hardest task and three nonnegative prices $c_i$ so that **every** design, including one outside the budget, obeys
+
+$$
+\Delta(L,\pi,u)+\sum_i c_i(p_i-v)\ \ge\ e(v).
+$$
+
+A saving on one bill with a positive price makes the decision requirement stricter. Every optimum at $v$ must therefore spend the whole budget on each such bill. In particular, for any alternative budget $w$,
+
+$$
+e(w)\ge e(v)-(w-v)\sum_i c_i,\qquad
+(v-r)\sum_i c_i\le 1-e(v).
+$$
+
+[`prices`, `Support.tight` and `Support.slope`](../Rati/Condensation/DecisionPrices.lean) establish these claims. The [finite separation lemma](../Rati/Math/FinitePrices.lean) uses strict feasibility to put positive mass on decisions. At $v=r$ the unpriced task theorem still applies.
+
+## Fix the tolerated loss instead
+
+Let $m(t)$ be the least price at loss at most $t\ge0$. There is one probability distribution $w$ on the two readers and their union such that every design meeting the loss bound has $\sum_i w_i p_i\ge m(t)$. The best design keeps every entry at most $m(t)$. This works even at zero tolerance.
+
+The same weights work across **all block lengths and private encodings**. Any exactly decodable code meeting the decision guarantee has weighted total excess at least $n m(t)$. There are codes with every total excess at most $n m(t)+O(\log(n+1))$. See [`weights`](../Rati/Condensation/SharedWeights.lean), [`sampled_costs`](../Rati/Condensation/CoalitionCost.lean) and [`word_weights`](../Rati/Condensation/CoalitionWords.lean).
+
+## Where the quantifiers matter
+
+The reference stays fixed across tasks. A list of tasks that individually admit cheap codes need not include the separating task. The result allows the reader's action to change with the task. It gives no single rule for all priors, nor does it restore the original word from the public file.
+
+The three prices and the choice of design may depend on $\mu$. The [universal archive problem](CONDENSATION_UNIVERSAL.md) asks what can be chosen before the storage law is available. For that problem the distinction between a fixed weighted average and the largest of the three averages is especially important.

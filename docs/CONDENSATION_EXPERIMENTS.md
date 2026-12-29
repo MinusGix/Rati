@@ -6,6 +6,8 @@ For noisy parity there is an exact answer at the [optimal long-word cost](CONDEN
 
 The observation at a uniformly sampled position includes the entire message and the index. Giving away the earlier pairs as well changes the answer. For [arbitrary finite sources](CONDENSATION_GENERAL.md), the same test that handles one random position also decides exact simultaneous realization on small tuples. [Merging states with identical reports](CONDENSATION_PROJECTION.md) gives a chain rule for the price.
 
+For [any finite source and reference](CONDENSATION_MINIMAX.md), allowing a different code for every bounded task gives the same limiting decision guarantee as requiring one archive to work on all of them. The theorem also prices the two individual storage constraints and the joint constraint separately.
+
 ## The parity result
 
 The hidden state is a pair of fair bits that disagree with probability $0<p<1/2$. The reference experiment $B$ flips the common value on an agreement with probability $q=p/[2(1-p)]$ and tosses a fresh fair coin on a disagreement. The [decision guide](CONDENSATION_DECISIONS.md#the-experiment-to-compare-against) gives the reverse conditional probabilities.
