@@ -2833,6 +2833,44 @@ example (D : Device) {M N : ℕ → ℕ} {e : ℕ → ℝ}
     ∀ᶠ i in atTop, 978.73 * N i < (M i : ℝ) :=
   D.necessary_flags h hn he (by norm_num) ratio_end.1.1
 
+open SampleConversion
+
+/-- A fixed number of ordered records per gate. 979 suffices
+asymptotically, while 978 fails, even if the simulator processes
+the whole sample at once. -/
+example (D : Device) :
+    Vanishing D.flags D.gates (fun n => n * 979) (fun n => n * 1) ∧
+    ¬ Vanishing D.flags D.gates (fun n => n * 978) (fun n => n * 1) := by
+  rw [D.make_gates (growing_multiples Nat.zero_lt_one),
+    D.make_gates (growing_multiples Nat.zero_lt_one),
+    atLeast_multiples Nat.zero_lt_one, atLeast_multiples Nat.zero_lt_one]
+  simp only [Nat.cast_one, mul_one, Nat.cast_ofNat, not_le]
+  constructor <;> linarith only [ratio_end.1.1, ratio_end.1.2]
+
+/-- In the reverse direction, a single gate per 688 labels
+suffices. A single gate per 689 fails. -/
+example (D : Device) :
+    Vanishing D.gates D.flags (fun n => n * 1) (fun n => n * 688) ∧
+    ¬ Vanishing D.gates D.flags (fun n => n * 1) (fun n => n * 689) := by
+  have ha : 0 < 688 := by decide
+  have hb : 0 < 689 := by decide
+  rw [D.make_flags (growing_multiples ha), D.make_flags (growing_multiples hb),
+    atLeast_multiples ha, atLeast_multiples hb]
+  simp only [Nat.cast_one, Nat.cast_ofNat, div_mul_eq_mul_div, div_le_iff₀ ratio_zero_pos,
+    not_le]
+  constructor <;> linarith only [ratio_end.2.1, ratio_end.2.2]
+
+/-- A faithful intermediate data set forces a loss on return.
+The intermediate sample size is an unrestricted function of n. -/
+example (D : Device) :
+    (∃ J, Vanishing D.gates D.flags (fun n => n * 1000) J ∧
+      Vanishing D.flags D.gates J (fun n => n * 703)) ∧
+    ¬ (∃ J, Vanishing D.gates D.flags (fun n => n * 1000) J ∧
+      Vanishing D.flags D.gates J (fun n => n * 704)) := by
+  rw [D.cycle_blocks (by decide : 0 < 703), D.cycle_blocks (by decide : 0 < 704)]
+  simp only [Nat.cast_ofNat, not_le]
+  constructor <;> linarith only [efficiency_box.1, efficiency_box.2]
+
 end FrozenRecords
 
 /-- A uniform bound on the excess price of retaining the gate.

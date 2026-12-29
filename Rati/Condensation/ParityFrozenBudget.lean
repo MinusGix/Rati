@@ -65,9 +65,9 @@ theorem ratio_inner : 938 < ratio 0.47 := by
   linarith only [slope_box.2, mul_le_mul hb.1 hu (by norm_num)
     (show 0 ≤ secondMass 0.47 by linarith only [hb.1])]
 
-/-- The limiting obstruction is stronger than 978 to one. -/
-theorem ratio_end :
-    ratio (1 / 2) ∈ Ioo (978.73 : ℝ) 978.75 ∧ ratio 0 ∈ Ioo (688.06 : ℝ) 688.08 := by
+theorem scale_end :
+    scale (1 / 2) ∈ Icc (2 * (0.13785902 * 1.73540396) : ℝ) (2 * (0.13785904 * 1.73540399)) ∧
+    scale 0 ∈ Icc (2 * (0.12853206 * 1.74473091) : ℝ) (2 * (0.12853209 * 1.74473095)) := by
   have h (t a b c e : ℝ) (hb : secondMass t ∈ Icc a b)
       (hd : 2 - star.q - secondMass t ∈ Icc c e) (ha : 0 ≤ a) (hc : 0 ≤ c) :
       scale t ∈ Icc (2 * (a*c)) (2 * (b*e)) := by
@@ -86,6 +86,12 @@ theorem ratio_end :
     (by unfold secondMass; constructor <;>
       linarith only [r_box.1, r_box.2, keep_box.1, keep_box.2, q_box.1, q_box.2])
     (by norm_num) (by norm_num)
+  exact ⟨he, hz⟩
+
+/-- The limiting obstruction is stronger than 978 to one. -/
+theorem ratio_end :
+    ratio (1 / 2) ∈ Ioo (978.73 : ℝ) 978.75 ∧ ratio 0 ∈ Ioo (688.06 : ℝ) 688.08 := by
+  obtain ⟨he, hz⟩ := scale_end
   constructor
   · have hp := denom_pos (1 / 2) (by constructor <;> norm_num)
     rw [mem_Ioo, ratio, lt_div_iff₀ hp, div_lt_iff₀ hp]

@@ -130,6 +130,7 @@ import Rati.Condensation.ParityFrozenExchange
 import Rati.Condensation.ParityFrozenRecovery
 import Rati.Condensation.ParityFrozenTask
 import Rati.Condensation.ParityFrozenStream
+import Rati.Condensation.ParityFrozenCycle
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
