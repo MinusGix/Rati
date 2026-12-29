@@ -23,6 +23,11 @@ penalty on positive predictions or raising it by a millionth has
 the same effect on consistency. No fixed record length suffices.
 The **size** of the remaining regret depends on the change.
 
+[Which bit to keep](SLT_TABLE_DECISIONS.md) depends on the task.
+With two signs per person, saving only the first sign handles equal
+costs throughout the attainable range. Saving whether both were
+positive also covers every attainable unequal-cost prediction.
+
 ## Why the threshold moves
 
 Write $M_j=\mathbb E_\mu[x^j]$. With utility equal to negative loss,

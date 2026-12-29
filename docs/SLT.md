@@ -70,6 +70,8 @@ differences between essential actions for expected utility.
 record length and halve the critical decay exponent.
 [Moving costs](SLT_MOVING_COST.md) reveal when the effect of this
 asymmetry overtakes sampling noise.
+[Choosing one question before seeing the menu](SLT_TABLE_DECISIONS.md) can
+prepare us for both sign prediction and a choice with many tied optimizers.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
 to depend on one population average. [A two-action example](SLT_GATE.md)
 prices the precision of private coins and shows when two questions are necessary.
@@ -329,6 +331,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.TwoActionGate` | [Dense lists, a sharp private coin budget and two questions for variance](SLT_GATE.md) |
 | `lake build RatiSLTExamples.PanelPooling` | [When one bit matches a whole record and when pooling helps](SLT_BATCH_BITS.md) |
 | `lake build RatiSLTExamples.RetainedGate RatiSLTExamples.RetainedPowers` | [One bit per person, kept over time](SLT_RETAINED_BITS.md) |
+| `lake build RatiSLTExamples.TableDecisions` | [Which decisions should we save a bit for?](SLT_TABLE_DECISIONS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLT.AvailableMoments` | [Why a large panel cannot replace repeated actions](SLT_BATCH_MOMENTS.md#why-a-large-panel-cannot-replace-repeated-actions) |
 | `lake build RatiSLTExamples.TwoActions` | [Fixed pairs, countable lists and all populations](SLT_POPULATION_LISTS.md) |

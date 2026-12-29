@@ -8,6 +8,10 @@ prediction's expected loss need be identifiable. [An arbitrarily small
 cost asymmetry](SLT_PREDICTION.md) can change the required number of
 observations per person and the critical rate of discount mismatch.
 
+[Keeping a single bit per person](SLT_TABLE_DECISIONS.md) preserves
+these action criteria on noiseless links. Noisy links give their own
+exact grouping, even with feedback and ties.
+
 ## Which populations need a common action?
 
 Use the [retained panel experiment](SLT_RETAINED_PANELS.md). Each

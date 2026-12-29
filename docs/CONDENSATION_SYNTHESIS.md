@@ -151,6 +151,17 @@ More generally the receiver can choose one question per date before seeing any a
 
 There is a caveat about priors. With only one action per person and mismatch $1/\sqrt{i+1}$, consider [two populations indexed by a continuous parameter](SLT_POOLED_PRIOR.md). Both have mean $t/2$. Their second moments are $t/2$ and $t/2+1/2$. Their action laws agree at every mismatch. A scientist who knows the branch can learn the second moment. With equal prior weight on both branches the limiting Bayes squared error is $1/16$. Two independent prior draws almost surely have different $t$, so almost every pair can be told apart. The ambiguity lies along the matching values of $t$. The right test needs one set of prior probability one on which the accessible moments determine the answer.
 
+## 10. Can we act well without knowing the value?
+
+Choose $-1$ or $+1$ to predict a fresh trait. Under squared loss, knowing the mean is enough to choose. Suppose one population puts everybody at zero and another splits them equally between the two endpoints. Both give fair signs, forever, for one action per person. Any prediction is optimal. Its expected loss is 1 in the first world and 2 in the second.
+
+Now put a multiplier $c>0$ on the cost of a positive prediction. Its advantage becomes $2(1+c)M_1-(c-1)(1+M_2)$. With one new person per date and mismatch $(i+1)^{-\alpha}$, equal prices require $\alpha\le1/2$ and one sign. For **any fixed $c\ne1$** we need $\alpha\le1/4$ and at least two signs per person. For one sign and a learnable mean the [limiting worst Bayes regret](SLT_PREDICTION.md) is asymptotic to $|c-1|/4$ near equality. An abrupt change in what can be learned can coexist with a small cost of acting on what remains.
+
+[One bit per person](SLT_TABLE_DECISIONS.md) attains the two-sign thresholds. Ask whether both were positive. The very same record also supports a second task in which a different option is bad at each of several populations and the remaining options tie. Even when any two populations have an optimal choice in common, the whole group might lack one.
+
+The general test for a finite menu is a common optimal action on each group of populations agreeing on the accessible moments. For [expected utility](SLT_ACTIONS.md) this simplifies. Remove actions that are never needed and compare the remaining **payoff differences**. It suffices, and is necessary, to estimate those differences. A term that shifts every payoff equally may change the value of the experiment to its owner while leaving every choice intact.
+
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.

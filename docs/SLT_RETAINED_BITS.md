@@ -57,6 +57,7 @@ $$
 
 * **One schedule for all targets.** There is a deterministic question for each panel. Everyone in the panel gets that question. These choices can be made before seeing any replies or choosing a target, using the schedule and links. The [construction](../RatiSLT/RetainedBits.lean) works simultaneously for every qualifying order.
 * **Every continuous decision.** For a continuous metric-valued $F$, pointwise consistency with full local feedback is possible exactly when equality on these moments implies equality of $F$. In that case the deterministic questions achieve uniform consistency. The estimate can depend on $F$.
+* **Actions with ties.** For continuous nonnegative loss on a finite menu, the [criterion](SLT_TABLE_DECISIONS.md) is one common zero-loss action on each group with matching accessible moments. Even for a fixed prior and bounded measurable loss, the same questions match full feedback.
 * **Every fixed prior.** For a bounded measurable real target, posterior mean squared error vanishes exactly when the moments determine the answer on one common set of prior probability one. If this fails, a [single positive error floor](../RatiSLT/RetainedPrior.lean) holds across all horizons and all local feedback policies for this prior and target. Checking almost every pair from the prior can [miss the obstruction](SLT_POOLED_PRIOR.md).
 * **Noiseless links.** Then $S_i=N_i$. The criterion is exactly the one for [keeping the raw actions](SLT_RETAINED_PANELS.md), for both continuous decisions and prior-specific consistency.
 
