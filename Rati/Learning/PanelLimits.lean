@@ -46,16 +46,8 @@ bounds the sum of the two failure probabilities. -/
 theorem error_lower (R : Estimator E D n N) (i : ℕ) {ε : ℝ} (h : 2 * ε ≤ dist (F x) (F y)) :
     (1 - tvDist (P.law (n i) x) (P.law (n i) y)) ^ N i ≤
       error P F R i x ε + error P F R i y ε := by
-  classical
-  refine (iid_overlap _ _ _).trans ?_
-  rw [← one_mul (1 - _)]
-  unfold error ProbDist.chance
-  refine two_point_loss _ _ (fun w => by split <;> norm_num)
-    (fun w => by split <;> norm_num) ?_
-  intro w
-  have ht := dist_triangle (F x) (R i w) (F y)
-  rw [dist_comm (F x) (R i w)] at ht
-  split_ifs <;> linarith
+  exact (iid_overlap _ _ _).trans
+    (Experiments.error_lower (P := P.experiments n N) (F := F) R i h)
 
 theorem Consistent.overlap_zero (h : Consistent P F R) (hne : F x ≠ F y) :
     Tendsto (fun i => (1 - tvDist (P.law (n i) x) (P.law (n i) y)) ^ N i)

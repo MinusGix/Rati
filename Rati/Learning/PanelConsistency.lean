@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Learning.Panel
+import Rati.Learning.Experiments
 
 /-! # One estimator for a changing panel size and record length
 
@@ -23,6 +24,10 @@ variable {P : Design Θ E} {F : Θ → D} {n N : ℕ → ℕ}
 abbrev Estimator (E : ℕ → Type*) (D : Type*) (n N : ℕ → ℕ) :=
   (i : ℕ) → (Fin (N i) → E (n i)) → D
 
+def Design.experiments (P : Design Θ E) (n N : ℕ → ℕ) :
+    Experiments.Sequence Θ (fun i => Fin (N i) → E (n i)) :=
+  fun i x => (P.law (n i) x).iid (N i)
+
 variable [PseudoMetricSpace D] {R : Estimator E D n N}
 
 def error (P : Design Θ E) (F : Θ → D) (R : Estimator E D n N)
@@ -36,12 +41,7 @@ def Uniform (P : Design Θ E) (F : Θ → D) (R : Estimator E D n N) : Prop :=
   ∀ ε > 0, ∀ δ > 0, ∀ᶠ i in atTop, ∀ x, error P F R i x ε ≤ δ
 
 theorem Uniform.consistent (h : Uniform P F R) : Consistent P F R := by
-  intro x ε hε
-  refine Metric.tendsto_nhds.mpr fun δ hδ => ?_
-  filter_upwards [h ε hε (δ / 2) (half_pos hδ)] with i hi
-  have hp : 0 ≤ error P F R i x ε := ProbDist.chance_nonneg _ _
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg hp]
-  exact (hi x).trans_lt (half_lt_self hδ)
+  exact Experiments.Uniform.consistent (P := P.experiments n N) (F := F) (R := R) h
 
 /-- Combine fixed-precision guarantees into one estimator while
 preserving the allowed type of report at each stage. -/
@@ -50,34 +50,7 @@ theorem uniform_select {J : ℕ → Type*} [∀ i, Nonempty (J i)]
     (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ k, ∀ x, ((P.law (n i) x).iid (N i)).chance
       (fun w => ε ≤ dist (rule i k w) (F x)) ≤ ε) :
     ∃ k : (i : ℕ) → J i, Uniform P F (fun i => rule i (k i)) := by
-  classical
-  let r := fun j : ℕ => 1 / ((j : ℝ) + 1)
-  have hr (j : ℕ) : 0 < r j := by unfold r; positivity
-  let Good (i j : ℕ) := ∃ k, ∀ x,
-    ((P.law (n i) x).iid (N i)).chance
-      (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j
-  have hev (j : ℕ) : ∀ᶠ i in atTop, Good i j := h _ (hr j)
-  have sel (i : ℕ) : ∃ k, ∀ j ≤ i, Good i j → ∀ x,
-      ((P.law (n i) x).iid (N i)).chance
-        (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j := by
-    by_cases h : ∃ j ≤ i, Good i j
-    · obtain ⟨j, hj, hj'⟩ := h
-      obtain ⟨k, hk⟩ := Nat.findGreatest_spec hj hj'
-      refine ⟨k, fun a ha hgood x => ?_⟩
-      have hl : r (Nat.findGreatest (Good i) i) ≤ r a := by
-        unfold r
-        exact one_div_le_one_div_of_le (by positivity)
-          (add_le_add_left (Nat.cast_le.mpr (Nat.le_findGreatest ha hgood)) _)
-      exact (ProbDist.chance_mono _ (fun _ hw => hl.trans hw)).trans ((hk x).trans hl)
-    exact ⟨Classical.arbitrary (J i), fun j hj hj' => (h ⟨j, hj, hj'⟩).elim⟩
-  choose k hk using sel
-  refine ⟨k, fun ε hε δ hδ => ?_⟩
-  have ht : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  obtain ⟨j, hjε, hjδ⟩ := ((ht.eventually (gt_mem_nhds hε)).and
-    (ht.eventually (gt_mem_nhds hδ))).exists
-  filter_upwards [eventually_ge_atTop j, hev j] with i hi hi' x
-  exact (ProbDist.chance_mono _ (fun _ hw => hjε.le.trans hw)).trans
-    ((hk i j hi hi' x).trans hjδ.le)
+  exact Experiments.uniform_select (P := P.experiments n N) (F := F) rule h
 
 variable [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
 

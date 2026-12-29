@@ -86,6 +86,9 @@ import Rati.Learning.Panel
 import Rati.Learning.PanelConsistency
 import Rati.Learning.PanelLimits
 import Rati.Learning.ScoreTail
+import Rati.Learning.Experiments
+import Rati.Learning.SampleBlocks
+import Rati.Learning.SampleVariance
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit

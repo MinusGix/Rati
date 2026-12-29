@@ -102,6 +102,8 @@ bias is at most $b$ at all parameters, [ScoreTail](../Rati/Learning/ScoreTail.le
 and `LawFamily.score_confidence` give the same inequality with
 $\varepsilon-b$ in place of $\varepsilon$ whenever $\varepsilon\ge b$.
 The width matters even when a short record suffices in principle.
+For a design where all actions have the same weakening signal,
+[fresh panels](SLT_BATCH_MOMENTS.md) use a second-moment estimate.
 
 ## Why linear scoring suffices
 
