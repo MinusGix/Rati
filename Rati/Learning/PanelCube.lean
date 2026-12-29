@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Learning.PanelShifts
+import Rati.Math.FiniteKernel
 
 /-!
 # A family of populations with independently variable weights
@@ -91,23 +92,10 @@ theorem hidden {Q : Type*} [Fintype Q] (f : Q → People d → ℝ) (small : Fin
     ∃ v : Point d, ‖v‖ = 1 ∧ ∀ x ∈ ball (0 : Point d) 1, ∀ q,
       (population x).expect (f q) = (population (x + v)).expect (f q) := by
   let A (j : Fin d) (q : Q) := f q (j, true) - f q (j, false)
-  have h : ¬ LinearIndependent ℝ A := by
-    intro e
-    have g := e.fintype_card_le_finrank
-    rw [Module.finrank_pi, Fintype.card_fin] at g
-    exact small.not_ge g
-  obtain ⟨w, e, j, hj⟩ := Fintype.not_linearIndependent_iff.mp h
-  have p : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr fun g => hj (congrFun g j)
-  let v : Point d := ‖w‖⁻¹ • w
-  have hv : ‖v‖ = 1 := by
-    rw [show v = ‖w‖⁻¹ • w from rfl, norm_smul, Real.norm_of_nonneg (by positivity),
-      inv_mul_cancel₀ p]
+  obtain ⟨v, hv, he⟩ := Math.finite_kernel A (by rwa [Fintype.card_fin])
   refine ⟨v, hv, fun x hx q => Eq.symm (sub_eq_zero.mp ?_)⟩
   rw [change_mean x v (by simpa [mem_ball] using hx) hv]
-  unfold v
-  have g : ∑ i, w i * (f q (i, true) - f q (i, false)) = 0 := by
-    simpa [A, Finset.sum_apply] using congrFun e q
-  simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, g, mul_zero]
+  exact (congrArg (_ * ·) (he q)).trans (mul_zero _)
 
 /-- A finite experiment may process the list of population means in
 arbitrary ways. If its output laws vary continuously and permit
