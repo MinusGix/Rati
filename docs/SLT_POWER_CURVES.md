@@ -52,6 +52,50 @@ for the prior with equal weights at $u,1$ identifies $p=1/a$ with the
 negative preference test above. `power_prior_curves` records the result
 in reciprocal odds.
 
+## What does the current posterior tell us about past decisions?
+
+Let $q_n$ be the current radial rank, the direct posterior probability
+of $[-|u|,|u|]$ under the uniform prior. Compare the ordinary fraction
+to the log-Fisher prediction across the whole price range,
+
+$$
+E_n=\sup_{0\le p\le1}|D_n(p)-(1-p)|.
+$$
+
+[`power_errors` and `power_error_range`](../RatiSLTExamples/PowerErrors.lean)
+classify the joint subsequential limits of $(q_n,E_n)$ almost surely.
+
+| Decay | Joint limits $(q,e)$ | Possible limiting errors |
+| --- | --- | --- |
+| $0\le\alpha<1/2$ | The full square $[0,1]^2$ | $[0,1]$ |
+| $\alpha=1/2$ | The graph $e=\max(q,1-q)$ | $[1/2,1]$ |
+
+For the [two equal atoms at $1/2$ and $1$](SLT_REWARD_EDGE.md), take
+$u=1/2$. On prefixes where the posterior cost approaches $3/4$, the
+rank approaches $1/4$. At critical decay the worst error must approach
+$3/4$ as well. Below critical decay every limiting error is possible
+at this very same cost. This is `half_errors`.
+
+At critical decay the [difference $E_n-\max(q_n,1-q_n)$ tends to zero](../Rati/Learning/CutoffError.lean).
+Consequently the log-Fisher fraction of prefixes with $E_n\le t$
+tends to $2t-1$ uniformly over $t\in[1/2,1]$. For example, half the
+log-Fisher weight falls on prefixes with errors exceeding **75 percentage
+points**. The inner count defining $E_n$ still gives equal weight to
+each of the first $n$ decisions.
+
+Below critical decay [`StableSignal.current_and_past`](../RatiSLT/DeploymentError.lean)
+allows a prescribed limiting rank **at the same time** as the full
+target deployment curve for a countable family of priors. One can
+[change a short final segment](../Rati/Learning/FinalScore.lean) of a
+continuous score profile to reach any final score. The effect on
+all the counted shares tends to zero as the segment shrinks.
+[Choosing the curve](../Rati/Learning/ProfileError.lean)
+$\min(1,1-p+e)$ gives worst error $e$. A [dense set of price
+comparisons](../Rati/Learning/PriceDiscrepancy.lean) controls the
+supremum despite possible jumps of the empirical curves.
+
+Run `lake build RatiSLTExamples.PowerErrors` to check these claims.
+
 ## Why the exponent matters
 
 For $\alpha<1/2$ put $\beta=1-2\alpha$. [Accumulated squared probes](../RatiSLTExamples/PowerClock.lean)
