@@ -16,6 +16,10 @@ for this one design.
 | A dense countable list | The same pointwise guarantee, yet even the third moment cannot be estimated uniformly |
 | All populations | No estimator of the third moment consistent at every population |
 
+[The Bayesian version](SLT_PANEL_POSTERIOR.md) recovers the exact
+population under any countably supported prior. There are fixed
+atomless priors with positive limiting lower bounds on third-moment risk.
+
 The uniform and pointwise claims concern the *same* dense list.
 An estimator may depend on the list. Its input omits the index of
 the true population. Parameter spaces are mathematical objects
