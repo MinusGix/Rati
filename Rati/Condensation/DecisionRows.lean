@@ -28,19 +28,19 @@ theorem kl_as_cost (q p : Law B) :
   unfold klDiv expect
   exact Finset.sum_congr rfl fun b _ => by rw [log_div (q.pos b).ne' (p.pos b).ne']
 
-theorem decision_rows (μ : Law X) (q : X → Law B) (p : Law B)
-    (z : X → B → T) (d : J → T → ℝ) (best : X → B)
+theorem decision_rows_map {D : Type} [Finite D] (μ : Law X) (q : X → Law B) (p : Law B)
+    (read : B → D) (z : X → D → T) (d : J → T → ℝ) (best : X → D)
     (h : ∀ i a b, d i (z a (best a)) ≤ d i (z a b)) :
-    ∃ f : X → B,
+    ∃ f : X → D,
       μ.H f ≤ μ.p.expect (fun a => klDiv (q a).p p.p) +
         decisionOverhead (Fintype.card T) (Fintype.card B) (Fintype.card J) ∧
       ∀ i, μ.p.expect (fun a => d i (z a (f a))) ≤
-        μ.p.expect (fun a => (q a).p.expect (fun b => d i (z a b))) := by
+        μ.p.expect (fun a => (q a).p.expect (fun b => d i (z a (read b)))) := by
   let ν := μ.compound (A:=fun _ => B) q
   let s : (Σ _ : X, B) → B := Sigma.snd
-  obtain ⟨f,cost,loss⟩ := (μ.compound_fst (A:=fun _ => B) q).decision_cover s z d best h
+  obtain ⟨f,cost,loss⟩ := (μ.compound_fst (A:=fun _ => B) q).decision_cover_map s read z d best h
   refine ⟨f,cost.trans ?_,fun i => (loss i).trans_eq
-    (μ.compound_expect (A:=fun _ => B) q (fun u => d i (z u.1 u.2)))⟩
+    (μ.compound_expect (A:=fun _ => B) q (fun u => d i (z u.1 (read u.2))))⟩
   have ref := (ν.reference_entropy s p.p p.p.nonneg (fun _ => p.pos _) p.p.sum_eq_one.le).1
   have price : ν.p.expect (fun w => -log (p.p (s w))) - ν.given s Sigma.fst =
       μ.p.expect (fun a => klDiv (q a).p p.p) := by
@@ -58,5 +58,15 @@ theorem decision_rows (μ : Law X) (q : X → Law B) (p : Law B)
   rw [← price,decisionOverhead]
   simp only [← add_assoc]
   gcongr
+
+theorem decision_rows (μ : Law X) (q : X → Law B) (p : Law B)
+    (z : X → B → T) (d : J → T → ℝ) (best : X → B)
+    (h : ∀ i a b, d i (z a (best a)) ≤ d i (z a b)) :
+    ∃ f : X → B,
+      μ.H f ≤ μ.p.expect (fun a => klDiv (q a).p p.p) +
+        decisionOverhead (Fintype.card T) (Fintype.card B) (Fintype.card J) ∧
+      ∀ i, μ.p.expect (fun a => d i (z a (f a))) ≤
+        μ.p.expect (fun a => (q a).p.expect (fun b => d i (z a b))) :=
+  μ.decision_rows_map q p id z d best h
 
 end Rati.Condensation.Law
