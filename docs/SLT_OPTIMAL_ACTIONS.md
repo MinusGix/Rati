@@ -23,6 +23,8 @@ even though *which* wrong gap can be excluded depends on the record.
 
 **What should the observer save?** For $0<\alpha\le1/2$, [one, three and six labels](CONDENSATION_RECORDS.md) are the respective minima for retaining every learnable fact, every reliable choice and every bounded decision value. A three-label report can settle permanently, almost surely, even though the observer need never know when the last revision has happened.
 
+For $\alpha>1/2$ a constant record suffices for every reliable choice. Retaining all values with vanishing error now requires and suffices that the number of available labels tend to infinity. The [forecast guide](LEARNING_FORECAST_MEMORY.md) and [`storage_threshold`](../RatiSLTExamples/ExclusionThreshold.lean) give both sides, including what happens for a varying alphabet.
+
 ## Where the information comes from
 
 The unknown hypothesis specifies both the reward coefficient

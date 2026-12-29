@@ -96,6 +96,8 @@ G(t_y)\le t_y d+(1-t_y)e\quad\text{for all }y.
 $$
 Thus $\delta(K,L)=\max\{0,\max_y G(t_y)\}$. Only $m$ ordinary guesses are needed. The [proof](../Rati/Learning/TwoStateComparison.lean) uses two facts. [Every two-state decision](../Rati/Learning/TwoStateHull.lean) can be decomposed into scaled binary bets and a common baseline. Between consecutive reference knots $C_K$ is affine and $C_L$ is convex, so the endpoint bounds suffice.
 
+The same guessing curve gives an exact storage theorem. For $m$ labels, the [sharp worst loss over all two-state instruments](LEARNING_TWO_STATE_RECORDS.md) is $1/(m-1+\sqrt2)^2$ for deterministic encoders or $1/(2m^2)$ for randomized encoders.
+
 **What changes when the prior is fixed?** Add $(0,0)$ and $(1,0)$ to the points $(t_y,G(t_y))$. At the specified prior $t$, the largest possible decision gain is the height of their [upper concave envelope](../Rati/Learning/TwoStatePrior.lean). Draw the highest chord through that vertical line. Its two endpoints ask for two guesses at different odds. In likelihood order the optimal decisions switch at those two thresholds, so there are only **three** relevant actions. [`sharp_three`](../Rati/Learning/TwoStateThreeActions.lean) works for any nonempty compact convex family of priors. One simulator must serve the entire family.
 
 With only two actions and $0<t<1$, the best gain instead equals the largest of zero and

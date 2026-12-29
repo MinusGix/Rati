@@ -55,6 +55,8 @@ The [proof](../Rati/Learning/DecisionStability.lean) compares $K$ to the closest
 
 If $\varepsilon\to0$, matching this one score is equivalent to convergence in both simulation directions. It is also equivalent to matching [mutual information](SLT_INFORMATION.md) under any one full-support prior. The observation alphabets may grow. The reference and its test stay fixed.
 
+For a **moving reference**, the [quadratic loss between the two posterior forecasts](LEARNING_FORECAST_MEMORY.md) gives a bound independent of the separation $d$ for actual readouts. If the goal is to save only a fixed number of labels, [the sharp two-state bound](LEARNING_TWO_STATE_RECORDS.md) works for every instrument and every prior.
+
 ## How to check the missing direction
 
 Suppose the columns of the matrix $B(y\mid\theta)$ are linearly independent. This is statistical completeness. Reconstruct candidate transition probabilities using a signed left inverse. A purported simulation can fail because a recovered probability is negative, or because the recovered table fails to reproduce some state. [ResidualTests](../Rati/Learning/ResidualTests.lean) reduces these checks to one binary bet per hidden state.

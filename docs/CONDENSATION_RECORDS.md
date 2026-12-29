@@ -2,7 +2,7 @@
 
 Suppose you can watch another agent for as long as you like, but you get to send only one label to the person who will use the evidence. The recipient chooses the question **after** you send the label. How many different labels do you need?
 
-For the same [three possible rewards](SLT_OPTIMAL_ACTIONS.md), the answers are **one, three and six**.
+For the same [three possible rewards](SLT_OPTIMAL_ACTIONS.md), the answers are **one, three and six** when $0<\alpha\le 1/2$.
 
 | What the recipient must retain | Minimum number of labels | What to send |
 |---|---:|---|
@@ -11,6 +11,8 @@ For the same [three possible rewards](SLT_OPTIMAL_ACTIONS.md), the answers are *
 | The optimal expected value of every bounded decision | 6 | Name either a singleton or a pair, keeping the distinction |
 
 These are sizes of a fixed alphabet. The corresponding fixed-width records take 0, 2 and 3 bits. They measure what to save **after** processing the observation. The cost of doing that processing and the [entropy price of giving two readers a shared file](CONDENSATION_SYNTHESIS.md) answer different questions.
+
+Make the very same evidence fade faster, with $\alpha>1/2$. Now one label keeps both the facts and the reliable choices. **No bounded number of labels** keeps all values, even asymptotically. [Why weaker evidence can take more space](LEARNING_FORECAST_MEMORY.md) proves the sharp change and explains why any growth to infinity is enough.
 
 ## Why a pair can be more useful than a fact
 
@@ -76,4 +78,4 @@ The encoder can inspect the full history at each horizon. The proof gives no eff
 
 A stored record might have to answer a query using a local reading, such as the result of trying to restore a premise. Regard a whole contingent plan as one action. For **each** persistent group, query and local reading, the states in that group giving that reading must admit a common acceptable answer. This [criterion](../Rati/Bridge/LearnedMemory.lean) permits infinite queries, readings and answers. It reduces exactly to [decision memory](DECISION_MEMORY.md) when the evidence is a fixed deterministic record.
 
-Run `lake build examples.Condensation examples.CondensationAudit RatiSLTExamples.ExclusionStorage` to check the examples and their dependencies.
+Run `lake build examples.Condensation examples.CondensationAudit RatiSLTExamples.ExclusionThreshold` to check the examples and their dependencies.

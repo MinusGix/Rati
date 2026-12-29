@@ -14,6 +14,8 @@ Three quantities separate the roles of private detail and repetition. Use nats t
 
 For any **imperfect** finite pair, $0<R<V_{\rm priv}\le V$. All three vanish together. The proofs are in [Forecast](../Rati/Condensation/Forecast.lean), [MaskValue](../Rati/Condensation/MaskValue.lean) and [MaskRate](../Rati/Condensation/MaskRate.lean).
 
+If instead the user wants to preserve the value of later decisions, the [forecast memory theorem](LEARNING_FORECAST_MEMORY.md) quantifies what happens when two **nearby** predictions are merged. It also applies to predictions of a hidden state in a sequence of experiments.
+
 ## Read it off a table
 
 Give each occupied row and column a name. Include zero cells in the rectangular table. Form

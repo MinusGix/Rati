@@ -72,7 +72,7 @@ The [finite overhead](CONDENSATION_PRICES.md) distinguishes guarantees that look
 
 ## 4. How many labels should we save?
 
-[One observation, three memory budgets](CONDENSATION_RECORDS.md) gives a different answer to each use of a concept. An agent has one of three possible reward gaps. Its first two actions nominate a gap. From its later actions a scientist can eventually tell whether that nomination was right. Any two gaps can be left together by the same negative answer. All three can never be left together by the limiting experiment.
+[One observation, three memory budgets](CONDENSATION_RECORDS.md) gives a different answer to each use of a concept. An agent has one of three possible reward gaps. Its first two actions nominate a gap. With a signal decaying like $n^{-\alpha}$ for $0<\alpha\le1/2$, a scientist can eventually tell from the later actions whether that nomination was right. Any two gaps can be left together by the same negative answer. All three can never be left together by the limiting experiment.
 
 * **One label** keeps every learnable fact. A fact has to agree on every pair.
 * **Three labels** keep every reliably solvable choice. Name a pair containing the truth. The pair can depend on the observed history. In this action model the same label will eventually stay put, almost surely.
@@ -80,9 +80,23 @@ The [finite overhead](CONDENSATION_PRICES.md) distinguishes guarantees that look
 
 The general calculation uses the [common probability mass](../Rati/Learning/JointOverlap.lean) of each group of states. Facts need the connected components of the pair graph. Choices need the maximal groups whose common mass persists. Values need the full posteriors. The exact counts above are for a finite limiting experiment with accumulating evidence. A stored label is the result of processing the history, so bounding its alphabet leaves the working memory of the encoder open.
 
+Weaker evidence reverses part of this ordering **across experiments**. Make the same signal fade faster, with $\alpha>1/2$. The counts become **one, one and a growing alphabet**. Every hypothesis survives, so every reliable choice has an acceptable constant answer. The posterior probabilities still shift by amounts that depend on the history. [The exact memory threshold](LEARNING_FORECAST_MEMORY.md) distinguishes a list of six forecasts from a distribution of forecasts with no atoms.
+
+## 5. What if small losses are acceptable?
+
+For **any two-state instrument**, save one of $m$ labels before learning the recipient's prior or decision. Under payoffs in $[0,1]$, the sharp worst loss of optimal expected value is
+
+$$
+\frac{1}{(m-1+\sqrt2)^2}\quad\text{for deterministic records},\qquad
+\frac{1}{2m^2}\quad\text{with randomization}.
+$$
+
+[Ten labels](LEARNING_TWO_STATE_RECORDS.md) suffice for half a percentage point with one binary choice per reading. Eleven readings can force that loss. The same theorem prices a limit on the entropy of each choice and an independent, uniform draw with an odd number of outcomes. The private randomness here helps serve unknown future users. In the original parity problem the reader also has a private report to reconstruct.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.
+* **One history and many histories.** One demonstrator may never reveal a nonconstant fact about their reward. In the [saturating response model](SLT_POPULATION.md), the family of all finite record laws across demonstrators still determines the population reward law for positive amplitude and bounded response coefficients. The distinction concerns what is sampled repeatedly.
 * **Knowing when to commit.** At the mask threshold a revisable learner can eventually get the answer right almost surely. A procedure with at most a 5% chance of ever answering incorrectly, uniformly over populations, can [answer at all on at most 10% of streams](LEARNING_STOPPING.md) at the tie. Learning a label and recognizing when it is safe to rely on it are distinct requirements.
 * **Memory and interventions.** Restoring a deleted premise changes [the required memory](DECISION_MEMORY.md) from zero bits to one per conclusion. Two circuits that agree passively can [disagree under a change to their inputs](PATTERN_PHYSICS.md). To cover those uses, include the permitted interventions in the comparison. A theorem about the original observation law alone gives no such guarantee.
 
