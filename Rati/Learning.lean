@@ -127,6 +127,12 @@ import Rati.Learning.ScalarEstimation
 import Rati.Learning.AccumulatedExperiments
 import Rati.Learning.AffineEstimation
 import Rati.Learning.AlmostEstimation
+import Rati.Learning.PrefixComparison
+import Rati.Learning.FeatureActions
+import Rati.Learning.ActionCriterion
+import Rati.Learning.AlmostActions
+import Rati.Learning.EssentialActions
+import Rati.Learning.AffineActions
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection

@@ -5,6 +5,8 @@ learn a decision that is impossible to estimate over all populations.
 The right condition is a statement about **one common set** of
 possible truths. Testing two independent draws from the prior can
 miss the obstruction entirely.
+When several actions tie, [the corresponding decision test](SLT_ACTIONS.md)
+asks for one optimal action on each group of indistinguishable truths.
 
 ## Two learnable priors whose mixture fails
 

@@ -51,22 +51,8 @@ theorem odd_moment (hk : Odd k) (t : unitInterval) :
   rw [branch_moment hk.pos, branch_moment hk.pos, neutral_moment hk.pos, he]
 
 theorem single_law (hm : ∀ i, S.m i = 1) (n : ℕ)
-    (t : unitInterval) : S.pooled n (branch neutral t) = S.pooled n (branch extremes t) := by
-  have he (i) : S.experiments i (branch neutral t) = S.experiments i (branch extremes t) := by
-    have hh : (records (S.m i) (S.d i)).population (branch neutral t) =
-        (records (S.m i) (S.d i)).population (branch extremes t) := by
-      rw [hm]
-      by_cases hd : S.d i = 0
-      · rw [hd]
-        ext a
-        change (∫ x : Signal, (choice (0 * x.val)).iid 1 a
-          ∂(branch neutral t : Measure Signal)) = ∫ x : Signal,
-            (choice (0 * x.val)).iid 1 a ∂(branch extremes t : Measure Signal)
-        simp
-      exact one_action_eq (fun _ hk => odd_moment hk t) hd
-    exact congrArg (fun p => ProbDist.iid p (S.N i)) hh
-  unfold Schedule.pooled accumulated
-  simp_rw [he]
+    (t : unitInterval) : S.pooled n (branch neutral t) = S.pooled n (branch extremes t) :=
+  pooled_single_law hm (fun _ hk => odd_moment hk t) n
 
 def prior := pairedPrior uniformWeight (branch neutral) (branch extremes)
 

@@ -25,29 +25,40 @@ variable {W : Type*} [MeasurableSpace W] {π : Measure W} [IsProbabilityMeasure 
     {g : W → ℝ} {I : Type*} {f : I → W → ℝ}
     {A : ℕ → Type*} [∀ i, Fintype (A i)] {P : ∀ i, LawFamily W (A i)}
 
+/-- Extract a single sequence converging pointwise almost everywhere
+when nonnegative integrals can be made arbitrarily small. -/
+theorem ae_sequence_of_small_integrals {r : ℕ → W → ℝ}
+    (hn : ∀ i w, 0 ≤ r i w) (hi : ∀ i, Integrable (r i) π)
+    (h : ∀ ε > 0, ∃ n, (∫ w, r n w ∂π) < ε) :
+    ∃ u : ℕ → ℕ, ∀ᵐ w ∂π, Tendsto (fun n => r (u n) w) atTop (𝓝 0) := by
+  choose v hv using fun i : ℕ => h (1 / ((i : ℝ) + 1)) (by positivity)
+  have ht : Tendsto (fun i => ∫ w, r (v i) w ∂π) atTop (𝓝 0) :=
+    squeeze_zero (fun i => integral_nonneg (hn _)) (fun i => (hv i).le)
+      tendsto_one_div_add_atTop_nhds_zero_nat
+  have hu : TendstoInMeasure π (r ∘ v) atTop 0 := by
+    refine tendstoInMeasure_iff_measureReal_norm.mpr fun ε hε => ?_
+    have he := ht.div_const ε
+    rw [zero_div] at he
+    refine squeeze_zero (fun _ => measureReal_nonneg) (fun i => ?_) he
+    simp only [Function.comp_apply, Pi.zero_apply, sub_zero, Real.norm_of_nonneg (hn _ _)]
+    rw [le_div_iff₀ hε, mul_comm]
+    exact mul_meas_ge_le_integral_of_nonneg (.of_forall (hn _)) (hi _) ε
+  obtain ⟨u, _, ha⟩ := hu.exists_seq_tendsto_ae
+  exact ⟨v ∘ u, ha⟩
+
 /-- Arbitrarily small Bayes risk implies simultaneous convergence
 of conditional risks along one sequence on a set of full prior mass. -/
 theorem ae_risk_subsequence (hg : BoundedReport g)
     (h : ∀ ε > 0, ∃ n, (P n).bayesLoss π g < ε) :
     ∃ u : ℕ → ℕ, ∀ᵐ w ∂π, Tendsto
       (fun n => (P (u n)).riskAt g ((P (u n)).posterior π g) w) atTop (𝓝 0) := by
-  choose v hv using fun i : ℕ => h (1 / ((i : ℝ) + 1)) (by positivity)
-  let r (i : ℕ) := (P (v i)).riskAt g ((P (v i)).posterior π g)
-  have ht : Tendsto (fun i => (P (v i)).bayesLoss π g) atTop (𝓝 0) :=
-    squeeze_zero (fun i => (P (v i)).bayesLoss_nonneg _ _) (fun i => (hv i).le)
-      tendsto_one_div_add_atTop_nhds_zero_nat
-  have hu : TendstoInMeasure π r atTop 0 := by
-    refine tendstoInMeasure_iff_measureReal_norm.mpr fun ε hε => ?_
-    have he := ht.div_const ε
-    rw [zero_div] at he
-    refine squeeze_zero (fun _ => measureReal_nonneg) (fun i => ?_) he
-    have hp (w) : 0 ≤ r i w := (P (v i)).riskAt_nonneg _ _ _
-    simp only [Pi.zero_apply, sub_zero, Real.norm_of_nonneg (hp _)]
-    rw [le_div_iff₀ hε, mul_comm, bayesLoss, squareLoss_eq]
-    exact mul_meas_ge_le_integral_of_nonneg (.of_forall hp)
-      ((P (v i)).riskAt_integrable hg _) ε
-  obtain ⟨u, _, ha⟩ := hu.exists_seq_tendsto_ae
-  exact ⟨v ∘ u, ha⟩
+  refine ae_sequence_of_small_integrals (π := π)
+    (r := fun i => (P i).riskAt g ((P i).posterior π g)) (fun i => (P i).riskAt_nonneg _ _)
+    (fun i => (P i).riskAt_integrable hg _) ?_
+  intro ε hε
+  obtain ⟨n, hn⟩ := h ε hε
+  refine ⟨n, ?_⟩
+  rwa [bayesLoss, squareLoss_eq] at hn
 
 /-- Positive overlap within each feature fiber forbids a common
 sequence of successful estimates at two truths with different answers. -/

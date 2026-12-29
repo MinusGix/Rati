@@ -85,26 +85,37 @@ def AEDetermined (π : Measure Θ) (f : I → Θ → ℝ) (F : Θ → D) : Prop 
 variable [TopologicalSpace Θ] [T2Space Θ] [MeasurableSpace D] [MetricSpace D] [Nonempty D]
     [MeasurableEq D] [OpensMeasurableSpace (Θ × D)] [IsFiniteMeasure π]
 
-theorem AEDetermined.consistent
-    [(π.map (fun x => (x, F x))).InnerRegularCompactLTTop]
-    (h : AEDetermined π f F) (hf : ∀ j, Continuous (f j))
-    (he : ∀ j, Estimable P (f j)) (hm : Measurable F) :
-    ∃ R : Rule A D, ∀ᵐ x ∂π, ∀ ε > 0, Tendsto (fun i => error P F R i x ε) atTop (𝓝 0) := by
-  obtain ⟨s, hs, hs', h⟩ := h
+omit [Nonempty D] in
+/-- Compact pieces of a measurable graph over a common set of full
+mass. Almost every graph point belongs to all sufficiently late pieces. -/
+theorem graph_exhaustion [(π.map (fun x => (x, F x))).InnerRegularCompactLTTop]
+    (hm : Measurable F) {s : Set Θ} (hs : MeasurableSet s) (hs' : π sᶜ = 0) :
+    ∃ K : ℕ → Set (Θ × D), (∀ j, IsCompact (K j)) ∧
+      (∀ j, ∀ z ∈ K j, z.1 ∈ s ∧ z.2 = F z.1) ∧
+      ∀ᵐ x ∂π, ∀ᶠ j in atTop, (x, F x) ∈ K j := by
   let m (x : Θ) := (x, F x)
   let T := {z : Θ × D | z.1 ∈ s ∧ z.2 = F z.1}
   have ht : MeasurableSet T := (measurable_fst hs).inter
     (measurableSet_eq_fun measurable_snd (hm.comp measurable_fst))
   have hx : Measurable m := measurable_id.prodMk hm
   obtain ⟨K, hk, he'⟩ := Math.compact_exhaustion (π.map m) ht (measure_ne_top _ _)
-  obtain ⟨R, hr⟩ := graph_sequence (fun j => (hk j).2) hf he (by
-    intro n x hx' y hy' hw
-    obtain ⟨hx₁, hx₂⟩ := (hk n).1 hx'
-    obtain ⟨hy₁, hy₂⟩ := (hk n).1 hy'
-    exact hx₂.trans ((h x.1 hx₁ y.1 hy₁ hw).trans hy₂.symm))
   have ha : ∀ᵐ x ∂π, x ∈ s := ae_iff.mpr hs'
-  refine ⟨R, ?_⟩
+  refine ⟨K, fun j => (hk j).2, fun j _ h => (hk j).1 h, ?_⟩
   filter_upwards [ha, ae_of_ae_map hx.aemeasurable he'] with x hxs hx'
-  exact hr (m x) (hx' ⟨hxs, rfl⟩)
+  exact hx' ⟨hxs, rfl⟩
+
+theorem AEDetermined.consistent
+    [(π.map (fun x => (x, F x))).InnerRegularCompactLTTop]
+    (h : AEDetermined π f F) (hf : ∀ j, Continuous (f j))
+    (he : ∀ j, Estimable P (f j)) (hm : Measurable F) :
+    ∃ R : Rule A D, ∀ᵐ x ∂π, ∀ ε > 0, Tendsto (fun i => error P F R i x ε) atTop (𝓝 0) := by
+  obtain ⟨s, hs, hs', h⟩ := h
+  obtain ⟨K, hk, hz, ha⟩ := graph_exhaustion hm hs hs'
+  obtain ⟨R, hr⟩ := graph_sequence hk hf he (by
+    intro n x hx y hy hw
+    obtain ⟨hx₁, hx₂⟩ := hz n x hx
+    obtain ⟨hy₁, hy₂⟩ := hz n y hy
+    exact hx₂.trans ((h x.1 hx₁ y.1 hy₁ hw).trans hy₂.symm))
+  exact ⟨R, ha.mono fun x hx => hr (x, F x) hx⟩
 
 end Rati.Learning.Experiments

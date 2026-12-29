@@ -31,7 +31,7 @@ open MeasureTheory.LevyProkhorov
 theorem moment_zero (μ : Population) : moment 0 μ = 1 := by
   simp [moment, populationMean, power]
 
-private theorem polynomial_mean (p : Polynomial ℝ) (μ : Population) :
+theorem polynomial_mean (p : Polynomial ℝ) (μ : Population) :
     (∫ x, p.eval x.val ∂(μ : Measure Signal)) =
       ∑ j ∈ Finset.range (p.natDegree + 1), p.coeff j * moment j μ := by
   simp_rw [Polynomial.eval_eq_sum_range]

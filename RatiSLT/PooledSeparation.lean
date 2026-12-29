@@ -137,4 +137,22 @@ theorem summable_cost (hs : Vanishing S)
   have ht := (single_cost hs h).add (other_cost hs hk ha fun hp => he (h k hk hp))
   exact ht.congr fun i => by split <;> simp
 
+theorem pooled_single_law (hm : ∀ i, S.m i = 1)
+    (h : ∀ j, Odd j → moment j μ = moment j ν) (n : ℕ) :
+    S.pooled n μ = S.pooled n ν := by
+  have he (i) : S.experiments i μ = S.experiments i ν := by
+    have hh : (records (S.m i) (S.d i)).population μ =
+        (records (S.m i) (S.d i)).population ν := by
+      rw [hm]
+      by_cases hd : S.d i = 0
+      · rw [hd]
+        ext a
+        change (∫ x : Signal, (choice (0 * x.val)).iid 1 a ∂(μ : Measure Signal)) =
+          ∫ x : Signal, (choice (0 * x.val)).iid 1 a ∂(ν : Measure Signal)
+        simp
+      exact one_action_eq h hd
+    exact congrArg (fun p => ProbDist.iid p (S.N i)) hh
+  unfold Schedule.pooled accumulated
+  simp_rw [he]
+
 end Rati.SLT.DiscountProbe.FreshPanel

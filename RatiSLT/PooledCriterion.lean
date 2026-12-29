@@ -78,23 +78,34 @@ theorem pooled_lists_iff (hs : Vanishing S) :
       Consistent (fun i n => S.pooled i (e n)) (F ∘ e) R) ↔ FromMoments (Pooled S) F :=
   separates_iff_lists.symm.trans (pooled_separates_iff hs)
 
-theorem from_pooled_moment_iff (S : Schedule) (hk : 0 < k) :
-    FromMoments (Pooled S) (moment k) ↔ Pooled S k := by
-  refine ⟨fun h => ?_, fun h μ ν he => he k hk h⟩
+/-- An unobserved moment can vary while fixing all lower moments
+and every observed moment, including higher ones of the other parity. -/
+theorem pooled_moment_witness (hk : 0 < k) (hp : ¬ Pooled S k) :
+    ∃ μ ν : Population, MatchBelow k μ ν ∧ moment k μ ≠ moment k ν ∧
+      ∀ j, 0 < j → Pooled S j → moment j μ = moment j ν := by
   obtain ⟨μ, ν, ha, hn⟩ := moment_pair hk
-  by_contra hp
   rcases Nat.even_or_odd k with he | ho
-  · apply hn
-    rw [← symmetric_even_moment he μ, ← symmetric_even_moment he ν]
-    apply h
+  · refine ⟨oddMix μ μ, oddMix ν ν, ?_, by
+      rwa [symmetric_even_moment he, symmetric_even_moment he], ?_⟩
+    · intro j hj
+      rcases Nat.even_or_odd j with he' | ho'
+      · rw [symmetric_even_moment he', symmetric_even_moment he', ha j hj]
+      rw [symmetric_odd_moment ho', symmetric_odd_moment ho']
     intro j _ hj
     rcases Nat.even_or_odd j with he' | ho'
     · have hlt : j < k :=
         lt_of_not_ge fun hl => hp (hj.lower hl (by rw [width_even he, width_even he']))
       rw [symmetric_even_moment he', symmetric_even_moment he', ha j hlt]
     rw [symmetric_odd_moment ho', symmetric_odd_moment ho']
-  exact hn (h μ ν fun j _ hj => ha j (lt_of_not_ge fun hl =>
-    hp (hj.lower hl (by rw [width_odd ho]; exact width_pos j))))
+  exact ⟨μ, ν, ha, hn, fun j _ hj => ha j (lt_of_not_ge fun hl =>
+    hp (hj.lower hl (by rw [width_odd ho]; exact width_pos j)))⟩
+
+theorem from_pooled_moment_iff (S : Schedule) (hk : 0 < k) :
+    FromMoments (Pooled S) (moment k) ↔ Pooled S k := by
+  refine ⟨fun h => ?_, fun h μ ν he => he k hk h⟩
+  by_contra hp
+  obtain ⟨μ, ν, _, hn, he⟩ := pooled_moment_witness hk hp
+  exact hn (h μ ν he)
 
 theorem pooled_moment_iff (hs : Vanishing S) (hk : 0 < k) :
     Estimable S.pooled (moment k) ↔ Pooled S k :=
