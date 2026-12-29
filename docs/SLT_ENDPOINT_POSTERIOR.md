@@ -58,3 +58,7 @@ $$
 Take $r=\sqrt c$ and use dominated convergence. Clipping keeps
 the influence of rare, expensive records bounded even when the
 unclipped posterior cost has no usable expectation limit.
+
+For experiments admitting a quantitative change of sampling law,
+[weighted volume exponents](SLT_WEIGHTED_PRICE.md) determine
+when the clipped expectation reaches either extreme.

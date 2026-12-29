@@ -169,6 +169,9 @@ import Rati.Learning.PanelEstimator
 import Rati.Learning.PanelMixture
 import Rati.Learning.PanelTilt
 import Rati.Learning.ClippedExpectation
+import Rati.Learning.TiltedChance
+import Rati.Learning.QuantileScale
+import Rati.Learning.ClippedScale
 import Rati.Learning.EndpointScore
 import Rati.Learning.ActionStability
 import Rati.Learning.MenuModulus

@@ -827,6 +827,11 @@ import RatiSLT.ClippedEndpoint
 import RatiSLT.EndpointApproximation
 import RatiSLT.CostlyPosterior
 import RatiSLT.OwnBaseline
+import RatiSLT.WeightedPrediction
+import RatiSLT.RescaledVolumes
+import RatiSLT.EndpointScale
+import RatiSLT.EndpointQuantiles
+import RatiSLT.WeightedPrice
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
