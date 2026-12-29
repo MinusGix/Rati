@@ -6,7 +6,12 @@ There is one randomized rule for all test noises. Its error is the largest total
 
 * **Zero error.** Gates can simulate ordered labels exactly if and only if $m\ge n$, for $n>0$. No finite number of ordered labels can produce even one gate exactly.
 * **One percent.** To simulate $n\ge250$ gates we need **more than $600n$ ordered records**. For 250 simulated hits or misses this means more than 150,000 input records. A fixed multiple of $n$ also suffices. The explicit estimate below uses a much larger constant.
-* **Vanishing error.** As $n$ grows, the lower limit of the number of ordered records per simulated gate must be at least $R(1/2)$, between **978.73 and 978.75**. In the other direction the lower limit of the number of gates per ordered record must be at least $1/R(0)$, where $688.06<R(0)<688.08$.
+* **Vanishing error.** As $n$ grows the [necessary and sufficient rates](#why-both-rates-suffice) are
+  $$
+    \liminf m/n\ge R(1/2)\quad\text{for making gates},\qquad
+    \liminf m/n\ge 1/R(0)\quad\text{for making ordered labels}.
+  $$
+  Here $978.73<R(1/2)<978.75$ and $688.06<R(0)<688.08$. Thus **979 ordered labels per gate suffice, 978 fail**. One gate per **688 ordered labels** suffices, one per **689** fails. Even a [round trip](#why-a-round-trip-loses-almost-thirty-percent) through the other archive comes with a sharp cost.
 
 These are sample counts for learning the test noise. The two labs that reconstruct their own reports have their private files as well. Their storage cost and reconstruction guarantees at the design noise are unchanged.
 
@@ -55,6 +60,46 @@ At $u=0.442,v=0.498$, $R(0.47)>938$ and 250 gates carry more than $1/2$ unit of 
 
 Each interior midpoint is available with two distinct test noises. For vanishing error, take a fixed midpoint arbitrarily close to $1/2$ to obtain the bound for making gates, or close to zero to obtain the reverse bound. [`necessary_flags` and `necessary_gates`](../Rati/Condensation/ParityFrozenRate.lean) use continuity. The endpoints themselves need never be tested.
 
+## Why both rates suffice
+
+The [general conversion theorem](LEARNING_COIN_CONVERSION.md) says that if a score on one input has the right mean for the target coin and at most $r$ times its variance, then $r$ inputs per output suffice asymptotically. This assumes the target coin variance stays bounded away from zero. It includes equality.
+
+### Ordered labels to gates
+
+Write $s=q/2$, $A=1-s$, $k=qr$ and $d(p)=a(p)/2$. The indicators $Y,Z$ of the first and second announcements have means $s,d(p)$. They cannot both be one. With $t=(1-p)/2$ we have $d(p)=r/2-kt$. The first announcement has **constant probability**, yet it is useful. Set
+
+$$
+u=\frac{d(1/2)}{A},\qquad
+f=\frac{r/2-Z-u(Y-s)}{k}.
+$$
+
+The mean is $t$. At $p=1/2$, the chosen coefficient $u$ minimizes the variance over all corrections of this form. At that endpoint
+
+$$
+\operatorname{Var}(f)=\frac{d(1/2)(A-d(1/2))}{A k^2}
+=R(1/2)\cdot\frac{3}{16}.
+$$
+
+Over the entire test interval the variance of $f$ is at most this large, while the variance of a gate is at least $3/16$. This **one fixed score** gives the upper bound at the same endpoint as the lower bound. See [`Device.make_gates`](../Rati/Condensation/ParityFrozenControl.lean).
+
+### Gates to ordered labels
+
+First choose each position for a first announcement with probability $s$, independently. At every remaining position the problem is to make a coin of probability $d(p)/A$. On a genuine gate $G$, the score $(r/2-kG)/A$ has exactly that mean. Its variance is greatest at $p=0$, where the variance of the desired coin is smallest. Their ratio there is $1/(A R(0))$. Only a fraction $A$ of the positions need this coin. [Independent thinning](../Rati/Learning/ThinnedRate.lean) cancels that factor, giving [`Device.make_flags`](../Rati/Condensation/ParityFrozenReverse.lean).
+
+This explains three quite different costs for making ordered records from gates. Exact simulation with a fixed supply needs one gate per record. With independent marked erasures the exact retention threshold is $k\approx0.018654$. Allow vanishing joint error at growing lengths and a fixed budget of about $1/688.07$ per record suffices.
+
+## Why a round trip loses almost thirty percent
+
+Start with gates. Produce a faithful ordered sample of any length, then produce gates from that sample. The second rule also works on a real ordered sample. The total variation errors add. The largest asymptotic fraction of gates that can return is
+
+$$
+\eta=\frac{R(0)}{R(1/2)},\qquad 0.70301<\eta<0.70302.
+$$
+
+[`Device.cycle`](../Rati/Condensation/ParityFrozenCycle.lean) allows the intermediate length to be any function of the horizon. Thus **1,000 gates per block can return 703 gates per block, but cannot return 704**, as the number of blocks grows. Each stage has to work at every noise. Its most demanding test settings are near the opposite end of the interval from those of the other stage. The two worst rates multiply.
+
+This conclusion concerns preserving a specified intermediate statistical experiment. Copying the input gates outright would of course keep all of them. Likewise, the existence of a good simulation in the limit gives no finite length at which its optimal ratio is practical.
+
 ## A simple simulator for a fixed tolerance
 
 Use the fraction $\bar Z$ of second announcements to form $\widehat t=(r/2-\bar Z)/(qr)$. It estimates the gate probability $t=(1-p)/2$ without bias and with mean squared error at most $186/m$. Move it to the nearest point $z$ in $[1/4,1/2]$. Generate $n$ independent coins **given** $z$.
@@ -65,11 +110,11 @@ $$
 \sqrt{248\,n/m}.
 $$
 
-[`Device.stream_bound`](../Rati/Condensation/ParityFrozenStream.lean) proves this uniformly. For one output the [exponential bound](PARITY_FROZEN.md#how-much-does-a-tolerance-change) is much better. For a whole stream, sharing one estimate induces correlations. Matching the variance of the number of hits is a promising route to a smaller overhead.
+[`Device.stream_bound`](../Rati/Condensation/ParityFrozenStream.lean) proves this uniformly. For one output the [exponential bound](PARITY_FROZEN.md#how-much-does-a-tolerance-change) is much better. For a whole stream, sharing one estimate induces correlations. The sharper procedure above accounts for those correlations by targeting the distribution of the count itself.
 
 The [worked examples](../examples/Condensation.lean) are in `CondensationExamples.PrivateMasks.FrozenRecords`.
 
 ```sh
-lake build Rati.Learning.PanelSimulation Rati.Condensation.ParityFrozenStream
+lake build Rati.Learning.PanelSimulation Rati.Condensation.ParityFrozenCycle
 lake build examples.Condensation examples.CondensationAudit
 ```
