@@ -24,14 +24,6 @@ variable {K : Set (ℝ × ℝ)} {α : ℝ} {n N : ℕ → ℕ}
 def restricted (α : ℝ) (K : Set (ℝ × ℝ)) :=
   (model α).precomp (X := K) Subtype.val measurable_subtype_coe
 
-private theorem continuous_choice (b : Bool) : Continuous fun z => choice z b := by
-  simp only [choice, Rati.Irrationality.boltzPolicy_apply, Fintype.sum_bool]
-  apply Continuous.div₀
-  · fun_prop
-  · fun_prop
-  intro z
-  positivity
-
 theorem continuous_records (α : ℝ) (hy : ∀ w : K, 0 ≤ w.val.2) :
     (restricted α K).ContinuousRows := by
   intro k a

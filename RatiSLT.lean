@@ -627,6 +627,11 @@ import RatiSLT.BatchDistance
 import RatiSLT.BatchNoise
 import RatiSLT.BatchLimit
 import RatiSLT.MomentDegree
+import RatiSLT.PopulationAnchors
+import RatiSLT.ResponseMoments
+import RatiSLT.MatchingAnchors
+import RatiSLT.ShortRecords
+import RatiSLT.AvailableMoments
 import RatiSLT.BatchIdentification
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

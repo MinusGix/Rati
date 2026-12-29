@@ -24,9 +24,16 @@ open BinaryEvidence.HistoryModel
 variable {W : Type*} [MeasurableSpace W] {ν : Measure W} {H : ProbePlan}
     {r : W → ℝ → ℝ} {f g : ℝ → ℝ} {n k : ℕ} {s : Stream}
 
-theorem measurable_choice (b : Bool) : Measurable fun z => choice z b := by
+theorem continuous_choice (b : Bool) : Continuous fun z => choice z b := by
   simp only [choice, Rati.Irrationality.boltzPolicy_apply, Fintype.sum_bool]
-  fun_prop
+  apply Continuous.div₀
+  · fun_prop
+  · fun_prop
+  intro z
+  positivity
+
+theorem measurable_choice (b : Bool) : Measurable fun z => choice z b :=
+  (continuous_choice b).measurable
 
 theorem measurable_plan_law {F : W → ProbePlan} {x : W → ℝ}
     (hF : ∀ n a, Measurable fun w => (F w).pick n a) (hx : Measurable x) (a : Row n) :

@@ -34,14 +34,18 @@ consistency in probability when $N\min(1,B)^k\to\infty$. The exact
 constant in the bound is conservative. Even when $B$ is very large,
 the estimator still has only $N$ people from which to estimate $\mu$.
 
-This condition is **necessary even for pointwise consistency** across
-all populations. Under the same assumptions, [MomentDegree](../RatiSLT/MomentDegree.lean)
-proves that the following three statements are equivalent for each
-positive order $k$.
+[AvailableMoments](../RatiSLT/AvailableMoments.lean) removes all
+assumptions on record lengths and panel sizes. For $d\to0$ through
+positive values and any fixed positive order $k$, these three
+statements are equivalent.
 
 1. Some estimator is consistent in probability at every population.
 2. Some estimator is uniformly consistent in probability.
-3. $N\min(1,B)^k\to\infty$.
+3. Eventually $m\ge k$ **and** $N\min(1,B)^k\to\infty$.
+
+Both requirements matter. Even if every effective panel size grows
+without bound, observing at most two actions per person at infinitely
+many stages rules out consistent estimation of the third moment.
 
 For example, take $m=n$, $d=1/n$ and $N=n^2$. Then $B=1/n$.
 The effective panel size grows linearly for mean reward, stays at
@@ -50,10 +54,9 @@ The mean is consistently estimable. The second moment is not.
 
 ## Which decisions are possible?
 
-Suppose $m\to\infty$ and $d\to0$ through positive values. Call a
-positive order $k$ *available* when $N\min(1,B)^k\to\infty$. For a
-continuous target $F$ on populations with the weak topology, the
-[decision criterion](../RatiSLT/BatchIdentification.lean) is exact.
+Call a positive order $k$ *available* when both conditions in item
+3 hold. For a continuous target $F$ on populations with the weak
+topology, [the criterion](../RatiSLT/AvailableMoments.lean) is exact.
 
 $$
   \big(\forall k\ \text{available},\ M_k(\mu)=M_k(\nu)\big)
@@ -75,6 +78,50 @@ differ. For sufficiency, [EstimableFeatures](../Rati/Learning/EstimableFeatures.
 shows that at each fixed target accuracy only finitely many separating
 continuous tests are needed. Their estimators can all use the same
 panel. This principle applies even to changing observation alphabets.
+
+In particular, weak recovery of the whole population requires and
+suffices that $m\to\infty$ and $N\min(1,B)^k\to\infty$ for every
+fixed positive $k$. The [growing-length specialization](../RatiSLT/BatchIdentification.lean)
+uses the effective panel sizes alone because the length requirement
+then holds automatically.
+
+## Why a large panel cannot replace repeated actions
+
+Matching moments below $k$ need not make the probabilities of short
+records exactly equal. In principle, enough people could reveal even
+a tiny difference in their probabilities. The following proof also
+handles estimators with a different convergence speed at each
+population.
+
+1. Add $k$ [atoms at distinct signals](../RatiSLT/PopulationAnchors.lean)
+   to each of two populations matching below $k$. Give them weights
+   $\exp(s_j)$ and renormalize. The original populations are limits
+   as all log weights tend to minus infinity.
+2. The [response](../RatiSLT/ResponseMoments.lean)
+   $u_d(x)=\tanh(dx)/d$ converges uniformly to $x$. Consequently the
+   differences in moments of $u_d$ below $k$ tend to zero. To cancel
+   these differences exactly, solve a [Vandermonde system](../Rati/Math/MomentCorrection.lean)
+   at the $k$ anchor responses. The limiting nodes are distinct, so
+   the corrections tend to zero. The order-zero equation preserves
+   total mass. For each fixed $s$, all weights stay positive eventually.
+3. After [changing just the second vector](../RatiSLT/MatchingAnchors.lean)
+   to $t_i\to s$, the two laws on records of length below $k$ agree
+   exactly. The panel laws therefore coincide whenever a short stage
+   recurs, for every number of people.
+4. Pointwise consistency at a fixed parameter gives no error bound
+   along a moving sequence $t_i$. The [Baire lemma](../Rati/Math/MovingCoincidence.lean)
+   addresses this. For each tolerance, the closed sets on which all
+   later errors of a bounded continuous statistic are below that
+   tolerance cover log-weight space. Their interiors have dense
+   union. On each interior the moving parameters eventually stay
+   inside, so the two limiting expectations agree to that tolerance.
+   Continuity extends the bound to every $s$.
+
+[MovingExperiments](../Rati/Learning/MovingExperiments.lean) applies
+this argument to expected bounded continuous functions of the
+estimate. [ShortRecords](../RatiSLT/ShortRecords.lean) then passes to
+the original populations. If short stages recur, every consistently
+estimable continuous target must agree on the two populations.
 
 ## A sharp cutoff with polynomial panel sizes
 

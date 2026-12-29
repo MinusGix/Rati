@@ -110,6 +110,7 @@ import Rati.Learning.PanelLimits
 import Rati.Learning.ScoreTail
 import Rati.Learning.Experiments
 import Rati.Learning.EstimableFeatures
+import Rati.Learning.MovingExperiments
 import Rati.Learning.SampleBlocks
 import Rati.Learning.SampleVariance
 import Rati.Learning.AffinityBound
