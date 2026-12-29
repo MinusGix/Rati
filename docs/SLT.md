@@ -124,6 +124,8 @@ gives a logarithmic correction and, near the critical price, an iterated logarit
 logarithmic penalty on a decision with a moving threshold.
 [One KL divergence at the switch](SLT_SWITCH_INFORMATION.md) determines
 the regret rate even through the transition between regimes.
+[Information in a whole record](SLT_RECORD_INFORMATION.md) gives a closed
+formula and a sharp criterion for using four times exposure.
 [Matching each prior's Bayes rate](SLT_SHARED_RATES.md) may be possible
 on every finite prefix and impossible on the whole list.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
@@ -420,6 +422,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RegretComparison` | [How fast Bayes regret falls below the price threshold](SLT_REGRET_CORRECTION.md) |
 | `lake build RatiSLTExamples.ShrinkingAtom` | [How little mass can change a decision rate](SLT_MOVING_SWITCH.md) |
 | `lake build RatiSLTExamples.SwitchFormula` | [A sharp regret formula from two data laws](SLT_SWITCH_INFORMATION.md) |
+| `lake build RatiSLTExamples.FisherPrices` | [A schedule formula for information and regret](SLT_RECORD_INFORMATION.md) |
 | `lake build RatiSLTExamples.SlowSwitchRates` | [The cost of learning an interior switch](SLT_MOVING_SWITCH.md#other-prices) |
 | `lake build RatiSLTExamples.ContaminationFamily` | [When one rule can match several Bayes rates](SLT_SHARED_RATES.md) |
 | `lake build RatiSLTExamples.ContaminationPenalty` | [Achieving all polynomial exponents with an arbitrarily slow loss](SLT_SHARED_RATES.md#the-loss-can-diverge-arbitrarily-slowly) |

@@ -51,6 +51,9 @@ avoids the much larger space of full histories. The order of the
 two arguments in the divergence matters. The signs from one person
 share a latent signal, so mixing occurs after forming that person's
 record law.
+When $U=O(\sqrt B)$, including any fixed $p<1$, the
+[record Fisher formula](SLT_RECORD_INFORMATION.md) avoids even that
+sum over record outcomes.
 
 ## Reading the transition
 
