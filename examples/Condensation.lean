@@ -4,6 +4,7 @@ import Rati.Learning.BothOutcomes
 import Rati.Learning.BinaryEqualStrength
 import Rati.Learning.TagValidation
 import Rati.Learning.CertificateTest
+import Rati.Learning.CertificateHundred
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -2988,6 +2989,18 @@ example {Y : Type} [Fintype Y] (K : Channel Bool Y ℝ) :
     ∃ n : ℕ, bid K n = bid K (n + 1) ∧ bid K n = certified K true := by
   obtain ⟨n,h⟩ := (bid_stops K).exists
   exact ⟨n,h,(bid_iff K (lt_add_one _)).mp h⟩
+
+open BinarySource.Calibration BinarySource.Calibration.Binary in
+/-- Calibrate a two-label device on one hundred known true inputs.
+Assume every possible label on false has probability at least a half.
+A ninth known false input buys the full value of learning the false row. -/
+example : IsLeast {r : ℝ | Feasible (1/2) 8 100 r} (1/289) ∧
+    ∀ m ≥ 9, IsLeast {r : ℝ | Feasible (1/2) m 100 r} (1/484) := by
+  refine ⟨?_,fun _ h => ninth h⟩
+  have h := eight
+  rw [eight_risk] at h
+  norm_num at h
+  exact h
 
 end FrozenRecords
 
