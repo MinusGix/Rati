@@ -560,6 +560,7 @@ import RatiSLT.FeasibleReports
 import RatiSLT.Precision
 import RatiSLT.DecisionLearnability
 import RatiSLT.StableRecord
+import RatiSLT.ResidualGap
 import RatiSLT.SignalDecisions
 import RatiSLT.FollowupProbe
 import RatiSLT.FollowupPosterior

@@ -71,6 +71,7 @@ import RatiSLTExamples.FiniteReward
 import RatiSLTExamples.Exclusion
 import RatiSLTExamples.ExclusionMDP
 import RatiSLTExamples.ExclusionStorage
+import RatiSLTExamples.ExclusionThreshold
 import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
@@ -146,7 +147,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.ProbePlan.feasible.stabilizes,
     ``Rati.SLT.DiscountProbe.ProbePlan.stable_size,
     ``Rati.SLT.DiscountProbe.Exclusion.one_three_six,
-    ``Rati.SLT.DiscountProbe.Exclusion.three_stable
+    ``Rati.SLT.DiscountProbe.Exclusion.three_stable,
+    ``Rati.SLT.DiscountProbe.ProbePlan.value_size,
+    ``Rati.SLT.DiscountProbe.ProbePlan.value_growth,
+    ``Rati.SLT.DiscountProbe.ProbePlan.value_gap,
+    ``Rati.SLT.DiscountProbe.ProbePlan.toggle_limit,
+    ``Rati.SLT.DiscountProbe.ProbePlan.diffuse_odds,
+    ``Rati.SLT.DiscountProbe.ProbePlan.outside,
+    ``Rati.SLT.DiscountProbe.ProbePlan.residual_gap,
+    ``Rati.SLT.DiscountProbe.ProbePlan.residual_growth,
+    ``Rati.SLT.DiscountProbe.Exclusion.no_atoms,
+    ``Rati.SLT.DiscountProbe.Exclusion.weak_choices,
+    ``Rati.SLT.DiscountProbe.Exclusion.weak_gap,
+    ``Rati.SLT.DiscountProbe.Exclusion.storage_threshold
   ]
 
 run_cmd checkSLTResults #[
