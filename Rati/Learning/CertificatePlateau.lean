@@ -57,13 +57,7 @@ theorem line_bound (hw : w ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q)
 theorem plateau (K : Channel Bool Y ℝ) (h : Floor (K false) d) (hd : d ≤ 1)
     (hn : 0 < n) (hs : 1 / (n : ℝ) ≤ 2 * (1 - d) ^ m) :
     sampleLoss K (empirical d (m:=m) (n:=n)) ≤ risk d m := by
-  have ht : certified K true ∈ Icc (0:ℝ) 1 := by
-    refine ⟨certified_nonneg K true,?_⟩
-    rw [certified,← (K true).sum_eq_one]
-    refine Finset.sum_le_sum fun i _ => ?_
-    split
-    · exact le_rfl
-    exact (K true).nonneg _
+  have ht := cert_mem K
   have hu : 1/(n:ℝ) ∈ Icc (0:ℝ) 1 :=
     ⟨by positivity,(div_le_one (by positivity)).mpr (by exact_mod_cast hn)⟩
   obtain ⟨c,hc,hb⟩ := line_bound (weight_mem d m) (pow_nonneg (sub_nonneg.mpr hd) m)

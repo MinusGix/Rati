@@ -73,6 +73,14 @@ theorem miss (m : ℕ) (i : Y) :
 open Classical in
 def isNull (P : ProbDist Y ℝ) (i : Y) : ℝ := if P i = 0 then 1 else 0
 
+theorem cert_mem (K : Channel Bool Y ℝ) : certified K true ∈ Icc (0:ℝ) 1 := by
+  refine ⟨certified_nonneg K true,?_⟩
+  rw [certified,← (K true).sum_eq_one]
+  refine Finset.sum_le_sum fun i _ => ?_
+  split
+  · exact le_rfl
+  exact (K true).nonneg _
+
 theorem local_risk (hd : d ≤ 1) (h : Floor P d) (m : ℕ) (i : Y) :
     (P.iid m).expect (fun w => (score d w i - isNull P i)^2) ≤ risk d m := by
   have hs : (P.iid m).expect (fun w => score d w i ^ 2) =
