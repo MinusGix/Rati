@@ -174,6 +174,11 @@ import Rati.Learning.OpposedGaps
 import Rati.Learning.OpposedScore
 import Rati.Learning.ThresholdLoss
 import Rati.Learning.UnbiasedThreshold
+import Rati.Learning.TriangularEvidence
+import Rati.Learning.TriangularComparison
+import Rati.Learning.MixtureBudget
+import Rati.Learning.PanelSimulation
+import Rati.Learning.SampleSimulation
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedPair

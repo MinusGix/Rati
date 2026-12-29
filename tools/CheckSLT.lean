@@ -119,6 +119,8 @@ import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
 import Rati.Learning.MixtureExtrapolation
 import Rati.Learning.UnbiasedThreshold
+import Rati.Learning.PanelSimulation
+import Rati.Learning.SampleSimulation
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -943,6 +945,36 @@ run_cmd checkSLTResults #[
     ``Rati.Math.Extrapolation.affine,
     ``Rati.Learning.ProbDist.half_overlap_of_triangular,
     ``Rati.Learning.Experiments.unbiased_regret
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.ProbDist.test_mean,
+    ``Rati.Learning.ProbDist.test_second,
+    ``Rati.Learning.ProbDist.test_evidence,
+    ``Rati.Learning.ProbDist.Evidence.lower,
+    ``Rati.Learning.ProbDist.Evidence.pi,
+    ``Rati.Learning.ProbDist.Evidence.iid,
+    ``Rati.Learning.ProbDist.triangular_iid_lower,
+    ``Rati.Learning.ProbDist.triangular_pi_lower,
+    ``Rati.Learning.ProbDist.mean_error_le,
+    ``Rati.Learning.ProbDist.test_sum,
+    ``Rati.Learning.ProbDist.test_range,
+    ``Rati.Learning.ProbDist.quadratic_transfer,
+    ``Rati.Learning.ProbDist.tv_sq_triangular,
+    ``Rati.Learning.ProbDist.tv_mixture_le,
+    ``Rati.Learning.ProbDist.tv_sample_le,
+    ``Rati.Learning.Channel.Simulates.triangular,
+    ``Rati.Learning.Channel.Simulates.counts,
+    ``Rati.Learning.Channel.MixtureBudget.budget,
+    ``Rati.Learning.Channel.MixtureBudget.symmetric,
+    ``Rati.Learning.Channel.MixtureBudget.scale,
+    ``Rati.Learning.Channel.MixtureBudget.JointlyAffine.comparison,
+    ``Rati.Learning.Channel.MixtureBudget.below,
+    ``Rati.Learning.Channel.MixtureBudget.JointlyAffine.necessary,
+    ``Rati.Learning.Channel.MixtureBudget.JointlyAffine.symm,
+    ``Rati.Learning.Experiments.Panels.joint_lower,
+    ``Rati.Learning.Experiments.Panels.comparison,
+    ``Rati.Learning.Experiments.Panels.AffineLaws.necessary
   ]
 
 run_cmd checkSLTResults #[
