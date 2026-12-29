@@ -1056,6 +1056,10 @@ import RatiSLT.EndpointFrequency
 import RatiSLT.FrequencyLimits
 import RatiSLT.FrequencyProfile
 import RatiSLT.RiskProfileLimit
+import RatiSLT.LogRootLimit
+import RatiSLT.WindowFactors
+import RatiSLT.RootWindow
+import RatiSLT.ProfileTolerance
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

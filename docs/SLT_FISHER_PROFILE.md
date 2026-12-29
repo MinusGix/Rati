@@ -63,6 +63,8 @@ The condition on $m$ is local. For example, a bounded price
 keeps the oracle cutoff away from zero and is outside this
 result. The [all-price rate](SLT_SWITCH_INFORMATION.md) covers
 that case.
+The [finite-width limit](SLT_TRANSITION_CONSTANT.md) gives
+explicit constants in terms of the price and prior odds.
 
 ## Proof
 

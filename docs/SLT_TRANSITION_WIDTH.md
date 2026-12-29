@@ -54,9 +54,11 @@ gives order $1/\sqrt{B\log B}$ throughout the window. Thus
 the bracket in the display is also the order of the ratio to
 the atom-free Bayes regret.
 
-The result locates the threshold at the accuracy relevant for
-two-sided rate bounds. It leaves open the limiting multiplicative
-constant at a displacement of finitely many widths.
+The [exact constant](SLT_TRANSITION_CONSTANT.md) refines this
+rate. For a fixed interior prior, if $(C-C_*)/W\to q$ and
+$J/B\to r>0$, then $R\sqrt{J\log B}/(2(1-p))\to1+q_+^2/r$.
+Measuring displacement in units of $\sqrt J/\log B$ also
+handles designs with no limiting information ratio.
 For displacements that grow in units of width above the threshold,
 the [effective switch calculation](SLT_EFFECTIVE_SWITCH.md)
 also gives the leading constant.

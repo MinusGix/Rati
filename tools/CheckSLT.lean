@@ -146,6 +146,7 @@ import RatiSLTExamples.AdaptiveExponent
 import RatiSLTExamples.CutoffBayes
 import RatiSLTExamples.ContaminationScore
 import RatiSLTExamples.FisherProfile
+import RatiSLTExamples.VanishingAtom
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -9414,7 +9415,52 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.FisherRange.profile_at,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.FisherRange.action,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.FisherRange.regret,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.FisherRange.ratio,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.FisherRange.ratio]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.Switch.sqrt_linear,
+    ``Rati.SLT.Switch.log_one_correction,
+    ``Rati.SLT.Switch.log_root_limit,
+    ``Rati.SLT.Switch.window_factors,
+    ``Rati.SLT.Switch.price_shift_error,
+    ``Rati.SLT.Switch.log_multiple,
+    ``Rati.SLT.Switch.log_factor,
+    ``Rati.SLT.Switch.log_cubic,
+    ``Rati.SLT.Switch.log_cubic_range,
+    ``Rati.SLT.Switch.max_close,
+    ``Rati.SLT.Switch.penalty_difference,
+    ``Rati.SLT.Switch.penalty_limit,
+    ``Rati.SLT.Switch.profile_rescale,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.factors,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.oracle_error,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.range,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.fixed,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.stake_parts,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.stake,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.range,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.gap,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.profile,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.action,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.exact,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.no_atom,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.InWindow.exact_slab,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.informationWidth_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.informationWidth_eq,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.informationOffset_eq,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.offset_price,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.offset_relative,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.offset_margin,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.constant,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.displacement,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.regret_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.transition_constant,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.offsetPrice_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.windowAtom_mem,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.windowAtom_odds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.windowAtom_vanishes,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.WindowOdds.relative_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.vanishing_penalty,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.any_vanishing_penalty,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

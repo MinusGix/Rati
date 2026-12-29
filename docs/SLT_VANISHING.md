@@ -11,6 +11,8 @@ can change prediction regret by a logarithmic factor even at identical
 sign counts and mismatches.
 The [effective switch](SLT_EFFECTIVE_SWITCH.md) relates that cost
 to where the posterior changes its prediction.
+At a finite price displacement the [limiting constant](SLT_TRANSITION_CONSTANT.md)
+shows how even a vanishing atom can change regret by any fixed factor above one.
 [Uniform prediction](SLT_SEGMENT_MAXIMUM.md) asks whether that
 same rule works at every true fraction of low-signal people.
 The [worst population can move with the horizon](SLT_WORST_POPULATION.md)
