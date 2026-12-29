@@ -6,6 +6,16 @@ On one small experiment, two equally economical records give the scientist **7.9
 
 The lesson for choosing a concept is to specify who will use it, what else they can see, and when the task is chosen. Three different mathematical objects answer those questions.
 
+### A short route through the results
+
+| What will the next reader need? | What must survive? | A revealing example |
+|---|---|---|
+| A fact everyone can recover | Agreement along paths of indistinguishable states | [Any positive parity noise can erase the common bit](#1-a-fact-both-labs-can-recover) |
+| A lossless record at minimum cost | The information needed by each reader with their private file | [Two different optimizers at one noise level](#2-a-record-worth-storing) |
+| A good choice on any future task | The ability to simulate the relevant observations, or a bound on lost value | [One, three or six labels for the same history](#4-how-many-labels-should-we-save) |
+| A survey for a specified use | Distinctions that survive mixing into a common background | [Two questions in use can require an unbounded list](#8-what-can-one-follow-up-do) |
+| A decision today | The stakes on opposite sides that the records can still confuse | [Sharp bounds from one pair](#12-how-much-can-a-wrong-choice-cost-today) |
+
 ## 1. A fact both labs can recover
 
 Consider the possible states of the world. Join two states when **one or more** of the readers sees the same report in both. Any fact recoverable by *each* reader must agree along an edge, hence along any path. Conversely, one report suffices to determine the component. So the component is the most informative common fact. [CommonPart](../Rati/Condensation/CommonPart.lean) proves this for any selected family of views.
@@ -161,9 +171,7 @@ Now put a multiplier $c>0$ on the cost of a positive prediction. Its advantage b
 
 Suppose the cost $c_n$ approaches one as we collect more data. With one sign from one new person per date and $d_i=1/\sqrt{i+1}$, the [worst Bayes regret](SLT_MOVING_COST.md) is of order $|c_n-1|+1/\sqrt{\log n}$. So we can compare the price change to the sampling error. More generally, at **any finite sample size**, the largest difference in a population average between [two sufficiently similar populations](SLT_PANEL_RATES.md) determines its best worst-case squared error within a factor of four.
 
-
 The general test for a finite menu is a common optimal action on each group of populations agreeing on the accessible moments. For [expected utility](SLT_ACTIONS.md) this simplifies. Remove actions that are never needed and compare the remaining **payoff differences**. It suffices, and is necessary, to estimate those differences. A term that shifts every payoff equally may change the value of the experiment to its owner while leaving every choice intact.
-
 
 ## 11. How many questions should we prepare before seeing the prices?
 
@@ -173,6 +181,19 @@ The reason is that choosing well can reveal a number. For a product of independe
 
 The one-question design has its own cost. With two signs each, give everyone an independent private uniform draw from $m_i$ possibilities. For a known price, in addition to enough evidence, the product of $m_i$ with the mismatch must approach at least $|c-1|/(2(1+c))$. This [sharp threshold](../RatiSLTExamples/PriceGrid.lean) is $1/4$ at a threefold cost. Even a tiny fixed asymmetry rules out **every fixed finite set of common tables** for fresh panels. Keeping yesterday's replies lets one deterministic question do all those jobs.
 
+## 12. How much can a wrong choice cost today?
+
+It is possible to keep [exactly the same cumulative evidence budget](SLT_EQUAL_BUDGET.md) at every date in two surveys and make their regrets differ by **any prescribed factors**, even as both tend to zero. The surveys use different numbers of people. To assess a design today, look at the actual probability of each possible record.
+
+Consider a choice between two actions. Find two populations that give similar record probabilities but favor opposite actions by **exactly the same amount**. Maximize that common stake $B$. Similarity means that triangular discrimination of the expected counts is at most two. The [finite-sample result](SLT_BALANCED_MARGIN.md) is
+
+$$
+ B/8\ \le\ \text{worst Bayes regret}\ \le\ B.
+$$
+
+The constants are sharp. The rule can add one bounded score per record and compare the sum to a threshold. It can be chosen before knowing anyone's prior. For the lower bound one equally weighted pair of populations suffices. The result assumes independent finite records and continuous record probabilities and payoff differences that respect mixing on a compact model. Payoffs can change at every horizon. For [larger menus](SLT_MENU_RATES.md) we have bounds with constants depending on the menu.
+
+With one observation that says yes with probability $(1+m)/2$ and advantage $m$, the stake is $1$, but copying the bit costs at most $1/8$. Equal prior weight on means $\pm1/2$ forces that much. At the other extreme, if positive predictions cost 99 times as much and we see nobody, the full range of the payoff difference has width **400**. We can choose well enough to bound regret by **4**. The [actual worst Bayes regret](SLT_RELATIVE.md) is **3.96**. A wide range on just one side of indifference can be almost irrelevant to the decision.
 
 ## Where the other parts of Rati fit
 
@@ -182,6 +203,14 @@ The one-question design has its own cost. With two signs each, give everyone an 
 * **Memory and interventions.** Restoring a deleted premise changes [the required memory](DECISION_MEMORY.md) from zero bits to one per conclusion. Two circuits that agree passively can [disagree under a change to their inputs](PATTERN_PHYSICS.md). To cover those uses, include the permitted interventions in the comparison. A theorem about the original observation law alone gives no such guarantee.
 
 There are useful external coordinates for the mathematics. The finite charges are the [tension vector of Prabhakaran and Prabhakaran](https://arxiv.org/pdf/1206.1282#page=3) plus $H(S\mid L,R)$ in every coordinate. The [many-pair limit](CONDENSATION_BLOCKS.md) minimizes the largest tension coordinate, locating a particular point on the [Gray–Wyner region](https://arxiv.org/pdf/1206.1282#page=12). [Yu's solution for the doubly symmetric binary source](https://arxiv.org/pdf/2212.14696#page=3) gives the wider rate geometry. Asking which observations suffice for every later action is the [Blackwell comparison of experiments](https://doi.org/10.1214/aoms/1177729032). Here we can also ask how expensive it is to realize the comparison with an actual shared record.
+
+The survey side is close to [inference under information constraints](https://proceedings.mlr.press/v99/acharya19a.html) and [testing convex hypotheses](https://arxiv.org/abs/1311.6765). There is a useful division of labor here. Comparison of experiments asks which future uses are preserved. Local statistical bounds tell us whether the samples can supply them. The entropy charges tell us how expensive it is to make them available to several readers.
+
+## What should be unified?
+
+Take the same proposed record through three tests. First choose the **permitted changes of context**. Can the recipient vary the price, add a background population, inspect a second position, or observe private information? Second specify **what success means**. Reliable answers, optimal choices and preservation of every expected value impose different requirements even on the same data. Finally count the **resources** needed to pass that test. These include the alphabet that survives, the occupied entropy, the number of available questions, the private draw and the evidence from all people.
+
+A useful joint problem would minimize the entropy charges subject to a bound on regret for each permitted context. At zero loss for all tasks, simulation supplies the target. For just two actions, the balanced margin gives a finite-sample test on each proposed design. Making this into one optimization theorem requires a bridge between the joint encoder in condensation and the independent records used by the margin theorem. Encoding all the samples together generally destroys the product structure. One clean first case would compress independent short blocks separately, then treat each block as one observation.
 
 ## What I would try next
 

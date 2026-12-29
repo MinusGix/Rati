@@ -43,6 +43,8 @@ populations about the tie gives explicit constants for a range of
 prices.
 For [any binary decision](SLT_BINARY_RATES.md) comparing just
 opposed pairs removes the dependence on the menu.
+Taking [equal and opposite stakes](SLT_BALANCED_MARGIN.md)
+gives sharp bounds in terms of a single margin.
 
 Both bounds say more.
 

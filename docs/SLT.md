@@ -82,6 +82,8 @@ asymmetry overtakes sampling noise.
 uncertainties of the first two moments for arbitrary panel designs.
 [Two-action regret](SLT_BINARY_RATES.md) is controlled by the
 stakes of close populations favoring opposite decisions.
+[Equal and opposite stakes](SLT_BALANCED_MARGIN.md) give sharp
+universal constants, with a single bit attaining the lower bound.
 [Relative regret](SLT_RELATIVE.md) shows when learning removes
 nearly all the original risk as prices change.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
@@ -366,6 +368,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PredictionCritical` | [Changing the costs as observations accumulate](SLT_MOVING_COST.md) |
 | `lake build RatiSLTExamples.PredictionBounds` | [Regret under every record design for moderate cost ratios](SLT_PREDICTION_RATES.md) |
 | `lake build RatiSLT.PooledThreshold` | [Regret for arbitrary sequences of binary decisions](SLT_BINARY_RATES.md) |
+| `lake build RatiSLTExamples.MarginSharp RatiSLTExamples.PredictionMargin` | [Sharp comparisons between binary regret and a balanced pair](SLT_BALANCED_MARGIN.md) |
 | `lake build RatiSLTExamples.PredictionRelative` | [What fraction of the original decision risk remains](SLT_RELATIVE.md) |
 | `lake build RatiSLTExamples.EqualBudget` | [Identical budgets at every horizon and arbitrary differences in regret](SLT_EQUAL_BUDGET.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |

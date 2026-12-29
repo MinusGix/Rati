@@ -52,6 +52,12 @@ algorithm for solving the optimization.
   and threshold may depend on the payoff gap and the design.
   They are independent of the true population and of the prior.
 
+For [sharp universal constants](SLT_BALANCED_MARGIN.md), raise the
+distance cutoff to two and require equal stakes on opposite sides.
+Writing $B$ for the resulting maximum, $H\le B\le\sqrt{2}H$.
+The risk lies in $[B/8,B]$. One observed bit attains the lower
+constant. A sequence of prices approaches the upper constant.
+
 ## Why one additive score works for the whole decision
 
 Fix $h>H$. If one side has no truths with stake at least $h$,

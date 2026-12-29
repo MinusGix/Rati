@@ -31,6 +31,8 @@ vanishing mismatch nor any specific rate of decay is required.
 
 For costs outside this range, [opposed decisions](SLT_BINARY_RATES.md)
 give an alternative bound with absolute constants.
+At [equal and opposite stakes](SLT_BALANCED_MARGIN.md), the
+constants are sharp and apply to every sequence of prices.
 [Relative regret](SLT_RELATIVE.md) compares the result to deciding
 without any data.
 

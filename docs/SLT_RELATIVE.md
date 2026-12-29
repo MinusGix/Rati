@@ -20,6 +20,8 @@ endpoint and $1/(1+c)$ on the low endpoint.
 [BinaryBaseline](../RatiSLT/BinaryBaseline.lean) proves the
 corresponding rule for any gap in $[-a,b]$, with baseline
 $ab/(a+b)$ when the extremes are attained and indistinguishable.
+The [sharp upper constant](SLT_BALANCED_MARGIN.md#extreme-prices-give-the-upper-constant)
+for the balanced margin follows by letting the price grow here.
 
 If $c_n\to0$, then $R_n(c_n)\to0$ for **every** design, even
 one with zero people. To ask how much the data have helped,
