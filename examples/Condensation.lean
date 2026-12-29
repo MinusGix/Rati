@@ -1,5 +1,7 @@
 import Rati.Condensation
 import Rati.Learning.DecisionLayers
+import Rati.Learning.TwoStateCoinEntropy
+import Rati.Learning.TwoStateUniformSeed
 
 /-! Two encodings of parity and a failed splice. See docs/CONDENSATION.md. -/
 
@@ -31,6 +33,47 @@ example :
   rfl
 
 end Storage
+
+namespace BinaryRecord
+open Rati.Learning Channel TwoState.Storage
+
+/-- Ten labels for every binary experiment. The threshold is exact
+even when the instrument's original alphabet is left unrestricted. -/
+example (ε : ℝ) :
+    (∀ (Y : Type) [Fintype Y] [Nonempty Y] (K : Channel Bool Y ℝ),
+      ∃ G : Channel Y (Fin 10) ℝ, (G.comp K).deficiency K ≤ ε) ↔
+    1 / 200 ≤ ε := by
+  have e := randomized_iff 9 ε
+  norm_num at e ⊢
+  exact e
+
+/-- At the same loss, ten deterministic labels do not suffice. -/
+example : ∃ K : Channel Bool (Outcome 9) ℝ, ∀ d : Outcome 9 → Fin 10,
+    1 / 200 < ((ofDet d).comp K).deficiency K := by
+  refine ⟨fixed.experiment 9, fun d => lt_of_lt_of_le ?_
+    (fixed.extremal_le (ofDet d) (Fintype.card_fin _).le
+      (fixed.avoids fun y => ⟨d y, by simp [fixed]⟩))⟩
+  rw [Budget.value_eq]
+  norm_num [fixed]
+  have a : √2 < 2 := by
+    exact (Real.sqrt_lt (by norm_num) (by norm_num)).mpr (by norm_num)
+  have c := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have p := Real.sqrt_nonneg 2
+  field_simp
+  nlinarith
+
+/-- An independent three-sided draw has a precise intermediate price. -/
+example (ε : ℝ) :
+    (∀ (Y : Type) [Fintype Y] [Nonempty Y] (K : Channel Bool Y ℝ),
+      ∃ G : Channel Y (Fin 10) ℝ, Seeded (ProbDist.uniform (α := Fin 3)) G ∧
+        (G.comp K).deficiency K ≤ ε) ↔
+    (2 / 3) / (9 + √(4 / 3)) ^ 2 ≤ ε := by
+  have e := odd_iff (Ω := Fin 3) (by rw [Fintype.card_fin]; exact ⟨1, rfl⟩) 9 ε
+  rw [Budget.value_eq] at e
+  norm_num [gridBudget] at e ⊢
+  exact e
+
+end BinaryRecord
 
 -- (parity, left mask, right mask). Each instrument reports two bits.
 abbrev World := Bool × Bool × Bool

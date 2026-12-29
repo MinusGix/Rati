@@ -39,6 +39,7 @@ import Rati.Learning.SimulationKL
 import Rati.Learning.TwoStateSeparation
 import Rati.Learning.TwoStateCrossover
 import Rati.Learning.TwoStateCoinEntropy
+import Rati.Learning.TwoStateUniformSeed
 import Rati.Learning.TwoStateRisk
 import Rati.Learning.TwoStateLimit
 import Rati.Learning.TwoStateRecovery
