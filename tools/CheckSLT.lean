@@ -72,6 +72,10 @@ import RatiSLTExamples.Exclusion
 import RatiSLTExamples.ExclusionMDP
 import RatiSLTExamples.ExclusionStorage
 import RatiSLTExamples.ExclusionThreshold
+import RatiSLTExamples.RewardBits
+import RatiSLTExamples.RewardSurvey
+import RatiSLTExamples.RewardLinks
+import RatiSLTExamples.RewardReliability
 import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
@@ -163,6 +167,60 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.Exclusion.weak_choices,
     ``Rati.SLT.DiscountProbe.Exclusion.weak_gap,
     ``Rati.SLT.DiscountProbe.Exclusion.storage_threshold
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.small_pair_shift,
+    ``Rati.Math.separate_shifts,
+    ``Rati.Learning.Experiments.uniform_select_law,
+    ``Rati.Learning.ProbDist.iid_select,
+    ``Rati.Learning.Panel.OneBit.exponential,
+    ``Rati.Learning.Panel.OneBit.communication_iff,
+    ``Rati.Learning.Panel.OneBit.scheduled_iff,
+    ``Rati.Learning.Panel.Survey.uniform,
+    ``Rati.Learning.Panel.RandomReport.input,
+    ``Rati.Learning.Panel.Cube.dimension,
+    ``Rati.Learning.BinaryLink.strength_formula,
+    ``Rati.Learning.BinaryLink.Feedback.moment,
+    ``Rati.Learning.BinaryLink.packing,
+    ``Rati.Learning.BinaryLink.Central.grows,
+    ``Rati.Learning.BinaryLink.allocate,
+    ``Rati.Learning.BinaryLink.table_tail,
+    ``Rati.Learning.BinaryLink.recover_tail,
+    ``Rati.Learning.BinaryLink.flip_strength,
+    ``Rati.Learning.BinaryLink.erasure_strength,
+    ``Rati.Learning.Panel.Survey.link_exponential,
+    ``Rati.Learning.Panel.Survey.link_uniform,
+    ``Rati.Learning.Panel.Survey.central_iff,
+    ``Rati.Learning.Panel.Survey.local_iff,
+    ``Rati.SLT.LawFamily.infinite_means,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.feature_bits_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.feature_schedule_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.tests_grow,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.answers_grow,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.survey_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.deterministic_survey_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.feature_central_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.feature_sent_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.feature_local_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.common_uniform,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.common_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.common_central_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_bits_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_schedule_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_bits,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_survey_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_random_survey_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.one_question_impossible,
+    ``Rati.SLT.DiscountProbe.Saturating.mean_link_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_central_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_sent_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.reward_local_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.total_flips,
+    ``Rati.SLT.DiscountProbe.Saturating.total_erasures,
+    ``Rati.SLT.DiscountProbe.Saturating.flips_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.erasures_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.local_beats_feedback
   ]
 
 run_cmd checkSLTResults #[

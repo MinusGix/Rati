@@ -83,6 +83,27 @@ theorem score_confidence (μ : ProbabilityMeasure W) (N : ℕ) [NeZero N]
 
 variable [MetricSpace W] [CompactSpace W] [BorelSpace W]
 
+/-- Even a two-point population gives infinitely many different means
+whenever the score distinguishes the two points. -/
+theorem infinite_means {x y : W} (hg : Continuous g) (hne : g x ≠ g y) :
+    (range (populationMean g)).Infinite := by
+  let f (a : ℝ) := a * g x + (1 - a) * g y
+  have hinj : Function.Injective f := by
+    intro a b e
+    unfold f at e
+    exact sub_eq_zero.mp ((mul_eq_zero.mp (show (a - b) * (g x - g y) = 0 by
+      linarith only [e])).resolve_right (sub_ne_zero.mpr hne))
+  refine ((Icc_infinite (show (0 : ℝ) < 1 from zero_lt_one)).image hinj.injOn).mono ?_
+  rintro _ ⟨a, ha, rfl⟩
+  let δ (z : W) : ProbabilityMeasure W := ⟨Measure.dirac z, inferInstance⟩
+  have hm (z : W) : populationMean g (δ z) = g z := integral_dirac g z
+  have hi (z : W) : Integrable g (δ z : Measure W) :=
+    hg.integrable_of_hasCompactSupport (.of_compactSpace _)
+  have u := populationMean_mix (δ x) (δ y) ha.1 (sub_nonneg.mpr ha.2)
+    (show a + (1 - a) = 1 by ring) (hi x) (hi y)
+  rw [hm, hm] at u
+  exact ⟨_, u⟩
+
 theorem continuous_populationMean (hg : Continuous g) : Continuous (populationMean g) :=
   ProbabilityMeasure.continuous_integral_boundedContinuousFunction
     (BoundedContinuousFunction.mkOfCompact ⟨_, hg⟩)

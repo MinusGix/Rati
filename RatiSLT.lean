@@ -610,6 +610,11 @@ import RatiSLT.FeatureRisk
 import RatiSLT.LawRank
 import RatiSLT.PopulationPanel
 import RatiSLT.WeakPanel
+import RatiSLT.OneBitPopulation
+import RatiSLT.PopulationTests
+import RatiSLT.PopulationSurvey
+import RatiSLT.PopulationLinks
+import RatiSLT.MeanLinks
 import RatiSLT.PopulationMean
 import RatiSLT.PanelScores
 import RatiSLT.ScoreCriterion
