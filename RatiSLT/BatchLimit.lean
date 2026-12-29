@@ -51,6 +51,28 @@ theorem panel_grows_of_separation (hc : Separates S.experiments F)
   exact hi.not_ge ((pow_le_pow_of_le_one (share_pos n).le (share_le n) hlt.le).trans
     ((pow_le_pow_left₀ (share_pos n).le hh _).trans (Panel.iid_overlap _ _ _)))
 
+/-- Transfer the weak-record distance bound to any nonnegative
+weight (a head count, or the sum of strengths of noisy reports). -/
+theorem MatchBelow.effective_grows (ha : MatchBelow k μ ν) (hs : Vanishing S)
+    (hm : ∀ᶠ i in atTop, 0 < S.m i) {w : ℕ → ℝ} (hwgt : ∀ i, 0 ≤ w i)
+    (hp : Tendsto w atTop atTop) (ht : Tendsto (fun i =>
+      w i * (fair (S.m i)).referenceDistance ((records (S.m i) (S.d i)).population μ)
+        ((records (S.m i) (S.d i)).population ν)) atTop atTop) :
+    Tendsto (fun i => w i * min 1 (info (S.m i) (S.d i)) ^ k) atTop atTop := by
+  obtain ⟨C, hC, hb⟩ := ha.distance
+  have hd : Tendsto S.d atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr ⟨hs.limit, hs.positive⟩
+  have hh := hp.atTop_mul_const (pow_pos (by norm_num : (0 : ℝ) < 1/2) k)
+  refine tendsto_atTop.mpr fun b => ?_
+  filter_upwards [hm, hd.eventually hb, ht.eventually (eventually_ge_atTop (C * b)),
+    hh.eventually (eventually_ge_atTop b)] with i hi hi' hu hv
+  rcases le_total (info (S.m i) (S.d i)) (1 / 2) with hw | hw
+  · rw [min_eq_right (hw.trans (by norm_num))]
+    have hle := hu.trans (mul_le_mul_of_nonneg_left (hi' _ hi hw) (hwgt i))
+    rw [mul_left_comm] at hle
+    exact le_of_mul_le_mul_left hle hC
+  exact hv.trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (by norm_num) (le_min (by norm_num) hw) k) (hwgt i))
+
 theorem necessary_of_separation (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < S.m i)
     (hc : Separates S.experiments F) (hf : Continuous F)
     (ha : MatchBelow k μ ν) (h : F μ ≠ F ν) : Enough S k := by
@@ -62,20 +84,8 @@ theorem necessary_of_separation (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < 
     (Q := fun i => (records (S.m i) (S.d i)).population (dilute n ν))
     (fun _ => fair_pos _) (fun _ => dilute_record _ _ _ _) (fun _ => dilute_record _ _ _ _)
     (share_pos n) ho
-  obtain ⟨C, hC, hb⟩ := (ha.dilute_both n).distance
-  have hd : Tendsto S.d atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr ⟨hs.limit, hs.positive⟩
   have hp := (tendsto_natCast_atTop_atTop (R := ℝ)).comp (panel_grows_of_separation hc hf h)
-  have hh := hp.atTop_mul_const (pow_pos (by norm_num : (0 : ℝ) < 1/2) k)
-  refine tendsto_atTop.mpr fun b => ?_
-  filter_upwards [hm, hd.eventually hb, ht.eventually (eventually_ge_atTop (C * b)),
-    hh.eventually (eventually_ge_atTop b)] with i hi hi' hu hv
-  rcases le_total (info (S.m i) (S.d i)) (1 / 2) with hw | hw
-  · rw [effective, min_eq_right (hw.trans (by norm_num))]
-    have hle := hu.trans (mul_le_mul_of_nonneg_left (hi' _ hi hw) (Nat.cast_nonneg _))
-    rw [mul_left_comm] at hle
-    exact le_of_mul_le_mul_left hle hC
-  exact hv.trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by norm_num) (le_min (by norm_num) hw) k) (Nat.cast_nonneg _))
+  exact (ha.dilute_both n).effective_grows hs hm (fun _ => Nat.cast_nonneg _) hp ht
 
 theorem panel_grows (hc : Consistent S.experiments F R)
     (hf : Continuous F) (h : F μ ≠ F ν) : Tendsto S.N atTop atTop :=

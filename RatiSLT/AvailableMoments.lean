@@ -109,12 +109,20 @@ theorem first_difference (hn : μ ≠ ν) :
     (by rw [hz, moment_zero, moment_zero])
   exact ⟨_, hk, fun j hj => not_not.mp (Nat.find_min hx hj), Nat.find_spec hx⟩
 
-theorem from_available (hs : Vanishing S) (hf : Continuous F)
-    (hc : Consistent S.experiments F R) : FromMoments (Available S) F := by
+omit [MetricSpace D] in
+/-- To certify a set of orders it suffices to include the first
+discrepancy of every pair separated by the target. -/
+theorem fromMoments_of_separation {P : ℕ → Prop}
+    (hp : ∀ {j μ ν}, 0 < j → MatchBelow j μ ν → F μ ≠ F ν → P j) :
+    FromMoments P F := by
   intro μ ν h
   by_contra hn
   obtain ⟨k, hk, ha, he⟩ := first_difference (fun h => hn (congrArg F h))
-  exact he (h k hk (available_of_consistent hs hc hf hk ha hn))
+  exact he (h k hk (hp hk ha hn))
+
+theorem from_available (hs : Vanishing S) (hf : Continuous F)
+    (hc : Consistent S.experiments F R) : FromMoments (Available S) F :=
+  fromMoments_of_separation fun hk ha hn => available_of_consistent hs hc hf hk ha hn
 
 theorem FromMoments.estimable (h : FromMoments (Available S) F)
     (hs : Vanishing S) (hf : Continuous F) : Estimable S.experiments F := by
@@ -155,25 +163,35 @@ theorem mean_iff_available (hs : Vanishing S) (hlo : ∀ j, 0 < j → j < k → 
   rw [estimable_iff_available hs (continuous_populationMean hg),
     fromMoments_iff (fun hi hj => hi.lower hj) hlo hhi, below_iff k hg]
 
-theorem full_law_iff_available (hs : Vanishing S) :
-    Estimable S.experiments (probabilityMeasureHomeomorph (Ω := Signal)) ↔
-      Tendsto S.m atTop atTop ∧ ∀ j, 0 < j → Enough S j := by
-  rw [estimable_iff_available hs probabilityMeasureHomeomorph.continuous]
+theorem fromMoments_law_iff {P : ℕ → Prop} (hl : ∀ {i j}, P i → j ≤ i → P j) :
+    FromMoments P (probabilityMeasureHomeomorph (Ω := Signal)) ↔
+      ∀ j, 0 < j → P j := by
   constructor
-  · intro h
-    have ha (j : ℕ) (hj : 0 < j) : Available S j := by
-      obtain ⟨μ, ν, he, hn⟩ := moment_pair hj
-      by_contra hx
-      have heq := h μ ν fun l _ hl => he l (lt_of_not_ge fun hle => hx (hl.lower hle))
-      exact hn (congrArg (moment j) (probabilityMeasureHomeomorph.injective heq))
-    exact ⟨tendsto_atTop.mpr fun j =>
-      (ha (j+1) (by omega)).1.mono fun _ h => (Nat.le_succ j).trans h, fun j hj => (ha j hj).2⟩
-  rintro ⟨hm, h⟩ μ ν he
+  · intro h j hj
+    obtain ⟨μ, ν, he, hn⟩ := moment_pair hj
+    by_contra hx
+    have heq := h μ ν fun l _ ht => he l (lt_of_not_ge fun hle => hx (hl ht hle))
+    exact hn (congrArg (moment j) (probabilityMeasureHomeomorph.injective heq))
+  intro h μ ν he
   apply congrArg
   apply population_ext
   intro j
   rcases Nat.eq_zero_or_pos j with rfl | hj
   · rw [moment_zero, moment_zero]
-  exact he j hj ⟨hm.eventually (eventually_ge_atTop _), h j hj⟩
+  exact he j hj (h j hj)
+
+theorem all_orders_iff {P : ℕ → Prop} :
+    (∀ j, 0 < j → (∀ᶠ i in atTop, j ≤ S.m i) ∧ P j) ↔
+      Tendsto S.m atTop atTop ∧ ∀ j, 0 < j → P j := by
+  refine ⟨fun h => ⟨tendsto_atTop.mpr fun j => ?_, fun j hj => (h j hj).2⟩,
+    fun ⟨hm, hp⟩ j hj => ⟨hm.eventually (eventually_ge_atTop _), hp j hj⟩⟩
+  exact (h (j+1) (by omega)).1.mono fun _ h => (Nat.le_succ j).trans h
+
+theorem full_law_iff_available (hs : Vanishing S) :
+    Estimable S.experiments (probabilityMeasureHomeomorph (Ω := Signal)) ↔
+      Tendsto S.m atTop atTop ∧ ∀ j, 0 < j → Enough S j := by
+  rw [estimable_iff_available hs probabilityMeasureHomeomorph.continuous,
+    fromMoments_law_iff (fun hi hj => hi.lower hj)]
+  exact all_orders_iff (P := Enough S)
 
 end Rati.SLT.DiscountProbe.FreshPanel

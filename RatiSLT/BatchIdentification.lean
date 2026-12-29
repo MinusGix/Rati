@@ -29,11 +29,8 @@ def Determined (S : Schedule) (F : Population → D) : Prop :=
   FromMoments (Enough S) F
 
 theorem determined_of_separation (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < S.m i)
-    (hf : Continuous F) (hc : Separates S.experiments F) : Determined S F := by
-  intro μ ν h
-  by_contra hn
-  obtain ⟨k, hk, ha, he⟩ := first_difference (fun h => hn (congrArg F h))
-  exact he (h k hk (necessary_of_separation hs hm hc hf ha hn))
+    (hf : Continuous F) (hc : Separates S.experiments F) : Determined S F :=
+  fromMoments_of_separation fun _ ha hn => necessary_of_separation hs hm hc hf ha hn
 
 theorem determined_of_consistent (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < S.m i)
     (hf : Continuous F) (hc : Consistent S.experiments F R) : Determined S F :=

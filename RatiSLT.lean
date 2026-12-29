@@ -616,6 +616,7 @@ import RatiSLT.PopulationSurvey
 import RatiSLT.PopulationLinks
 import RatiSLT.MeanLinks
 import RatiSLT.PopulationMean
+import RatiSLT.PopulationRange
 import RatiSLT.PanelScores
 import RatiSLT.ScoreCriterion
 import RatiSLT.BatchMoments
@@ -625,6 +626,10 @@ import RatiSLT.BatchKernel
 import RatiSLT.BatchMatching
 import RatiSLT.BatchDistance
 import RatiSLT.BatchNoise
+import RatiSLT.BatchVote
+import RatiSLT.BatchLinearVote
+import RatiSLT.BatchVoteSize
+import RatiSLT.BatchVoteTable
 import RatiSLT.BatchLimit
 import RatiSLT.MomentDegree
 import RatiSLT.PopulationAnchors
@@ -633,6 +638,9 @@ import RatiSLT.MatchingAnchors
 import RatiSLT.ShortRecords
 import RatiSLT.AvailableMoments
 import RatiSLT.BatchIdentification
+import RatiSLT.BatchLinkBudget
+import RatiSLT.BatchLocalLimit
+import RatiSLT.BatchJoint
 import RatiSLT.TanhTaylor
 import RatiSLT.ShortContrast
 import RatiSLT.BlockContrast
