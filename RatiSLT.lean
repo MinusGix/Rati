@@ -592,6 +592,13 @@ import RatiSLT.PosteriorMeasureClass
 import RatiSLT.PosteriorEvents
 import RatiSLT.VanishingReports
 import RatiSLT.PosteriorPrecision
+import RatiSLT.QuadraticDecision
+import RatiSLT.LabelRisk
+import RatiSLT.HistoryRisk
+import RatiSLT.ResidualValue
+import RatiSLT.PrefixValue
+import RatiSLT.LabelResampling
+import RatiSLT.OrderedValue
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

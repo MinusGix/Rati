@@ -34,6 +34,8 @@ probability zero of converging to the true reward above the threshold.
 For integrable reward the posterior mean still converges. Almost surely
 its limiting value differs from the truth. These results leave room for
 useful decisions at fixed positive tolerance.
+In fact [a single action](SLT_RESIDUAL_VALUE.md) can strictly improve
+reward prediction even for someone given the exact product.
 
 ## Where does the limiting posterior live?
 
