@@ -108,6 +108,10 @@ import Rati.Learning.BinarySequential
 import Rati.Learning.BinaryProtocols
 import Rati.Learning.BinaryReadout
 import Rati.Learning.BinaryVector
+import Rati.Learning.BinarySignal
+import Rati.Learning.BinaryScores
+import Rati.Learning.BinaryCommon
+import Rati.Learning.AffineScores
 import Rati.Learning.SurveyLink
 import Rati.Learning.SurveyLinkUniform
 import Rati.Learning.PanelShifts
@@ -119,6 +123,9 @@ import Rati.Learning.ScoreTail
 import Rati.Learning.Experiments
 import Rati.Learning.EstimableFeatures
 import Rati.Learning.MovingExperiments
+import Rati.Learning.ScalarObservation
+import Rati.Learning.ScalarDirection
+import Rati.Learning.ScalarMixture
 import Rati.Learning.CountableExperiments
 import Rati.Learning.SampleBlocks
 import Rati.Learning.SampleVariance
