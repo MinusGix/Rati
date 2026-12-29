@@ -14,6 +14,8 @@ For each $0<p<1/2$, let $V$ be the [scalar pinning formula](PARITY_PINNING.md) a
 
 The crossing $p_\star$ is the unique solution of the [entropy equation](PARITY_PINNING.md#one-inverse-used-twice). Its [rational enclosure](../Rati/Condensation/ParityBracket.lean) is $0.15895568287411<p_\star<0.15895568287412$. The [four-cost bound](PARITY_PEAK.md#the-spread-is-an-error-bar) sharpens this to $|p_\star-0.15895568287411615723|\le10^{-18}$. Strict improvement starts **above** it. Below it only agreement gates attain the minimum. Above it only ordered flags do. At equality both are possible, subject to the [event test](PARITY_EQUALITY.md#the-event-test) for the flag solution. The threshold concerns the existence of a choice of laws. A particular pair can fail to improve above it.
 
+If an optimal shared map is frozen at its design noise, [two test settings](PARITY_FROZEN.md) determine its exact usefulness relative to every other optimum for learning a new noise. The [classification of experiments](../Rati/Condensation/ParityFrozenLabels.lean) uses the full equality statement, including the elimination of hidden randomization at optimality.
+
 ## What the proof must exclude
 
 Write $S$ for the shared label, $X,Y$ for the reports, $I=\log 2-h(p)$ and

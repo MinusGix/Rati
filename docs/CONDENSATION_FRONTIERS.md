@@ -84,6 +84,12 @@ At the tie, the flag errors are about $0.394279$ and $0.391028$, compared with $
 
 The gap also appears under logarithmic loss. [`ParityReadout`](../Rati/Condensation/ParityReadout.lean) proves that $H(B_i\mid S)$ at an optimal gate is $\log 2+h(p)/2-h((1-p)/2)<0.2325$. At optimal flags it is $h(p)+I(S;U_i\mid B_i)>0.4379$. The last term measures precisely how much information about the report is spent distinguishing masks at fixed parity.
 
+### Learning the noise after fixing the code
+
+Change the unknown from today's bits to the disagreement probability of fresh pairs. For any two one-pair optimizers, [compare the public label laws at two test settings](PARITY_FROZEN.md). The one with the larger total variation can exactly simulate the other at every noise. A strict inequality cannot be reversed by any finite increase in sample size. At the crossing the ordered experiment can be reproduced by keeping only about 1.8654% of gates independently with marked erasures. In reverse the error of simulating a single gate is positive at every finite sample size and decays exponentially.
+
+There is a cost to the weaker evidence on actual decisions. With a loss equal to the distance to the crossing for a wrong answer about the side, a fixed rule on $n\ge169$ gates has smaller worst-case risk than any randomized rule on $43n$ ordered records. Both encoders use the same fixed parameters as in the next comparison.
+
 ### A small budget change with a large effect
 
 Fix **one** three-atom law and **both** encoders before varying the noise. Use the mark probabilities at $p_\star$. For every $p_\star<p\le 0.16$, [`Risk.frozen`](../Rati/Condensation/ParityRiskBudget.lean) proves

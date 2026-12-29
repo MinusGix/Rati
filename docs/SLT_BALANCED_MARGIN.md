@@ -136,6 +136,12 @@ factor. The ratio to the balanced margin tends to one.
 
 ## Using the result
 
+For a concrete comparison, two [equally economical parity records](PARITY_FROZEN.md#a-decision-that-separates-the-two-records)
+give very different decisions about a change in noise. The two-point
+argument applies directly to their finite laws. An unbiased gate score
+gives a sharper upper bound for this task, enough to establish a strict
+separation even with a factor of 43 in sample size.
+
 For retained data, [`Schedule.balanced_bounds`](../RatiSLT/PooledBalance.lean)
 gives the pointwise inequalities. `Schedule.balanced_rate` allows
 a new gap at every horizon. The [prediction example](../RatiSLTExamples/PredictionMargin.lean)

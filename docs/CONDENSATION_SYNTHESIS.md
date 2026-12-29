@@ -12,6 +12,7 @@ The lesson for choosing a concept is to specify who will use it, what else they 
 |---|---|---|
 | A fact everyone can recover | Agreement along paths of indistinguishable states | [Any positive parity noise can erase the common bit](#1-a-fact-both-labs-can-recover) |
 | A lossless record at minimum cost | The information needed by each reader with their private file | [Two different optimizers at one noise level](#2-a-record-worth-storing) |
+| A record for studying change | The family of laws under the allowed changes | [An exact comparison using two test settings](#which-record-should-a-later-scientist-keep) |
 | A good choice on any future task | The ability to simulate the relevant observations, or a bound on lost value | [One, three or six labels for the same history](#4-how-many-labels-should-we-save) |
 | A survey for a specified use | Distinctions that survive mixing into a common background | [Two questions in use can require an unbounded list](#8-what-can-one-follow-up-do) |
 | A decision today | The stakes on opposite sides that the records can still confuse | [Sharp bounds from one pair](#12-how-much-can-a-wrong-choice-cost-today) |
@@ -47,6 +48,20 @@ For one noisy pair, allow arbitrary finite independent private masks, a hidden r
 Some of the record's information concerns **which private draw occurred**. A reader who already knows that draw and a stranger trying to predict parity value that distinction differently. Even the three equal information quantities above concern whole reports.
 
 If the masks must be purchased before $p$ is known, independent draws from one common law require a sharp entropy cap of [0.89712517… bits per reader](PARITY_COMMON_MASK.md) for arbitrarily accurate uniform approximation. The finite law can depend on the desired accuracy. No single finite law is exact for every $p$. This is a separate resource question from choosing the record after seeing the reports.
+
+### Which record should a later scientist keep?
+
+Freeze both encoders at the crossing and change the noise of the fresh pairs. The new question is about a **population parameter**. If only one label stream can be saved, keep the gates. For the purpose of learning the noise they can reproduce the entire ordered stream even if each gate is independently erased with probability about 98.13%, provided the erasures are marked.
+
+The reason fits in one line. When a gate fires with probability $t=(1-p)/2$, the ordered labels have probabilities
+
+$$
+\left(q/2,\ r/2-qr\,t,\ 1-q/2-r/2+qr\,t\right).
+$$
+
+Only a mass proportional to $qr$ moves when the noise changes. Both mark probabilities decrease as the design noise rises. In fact, [all frozen one-pair optima are ordered](PARITY_FROZEN.md). Compare how much the two public laws change in total variation between **any two distinct test settings**. At a fixed sample size the more sensitive one can simulate the less sensitive one at *every* noise.
+
+Two consequences help interpret the result. No finite number of ordered records can reproduce a single gate exactly at all noises, yet the error of simulating one gate can be exponentially small. And if a wrong guess about the side of the crossing costs the distance to it, a fixed rule on $n\ge169$ gates beats every randomized rule on $43n$ ordered records in worst-case regret. The two codes tie on the original storage objective. Neither the original private files nor an estimate of the new noise reach the later scientist.
 
 ## 3. An observation that supports future decisions
 
@@ -183,7 +198,7 @@ The one-question design has its own cost. With two signs each, give everyone an 
 
 ## 12. How much can a wrong choice cost today?
 
-It is possible to keep [exactly the same cumulative evidence budget](SLT_EQUAL_BUDGET.md) at every date in two surveys and make their regrets differ by **any prescribed factors**, even as both tend to zero. The surveys use different numbers of people. To assess a design today, look at the actual probability of each possible record.
+It is possible to keep [exactly the same cumulative evidence budget](SLT_EQUAL_BUDGET.md) at every date in two surveys and make their regrets differ by **any prescribed factors**, even as both tend to zero. The surveys use different numbers of people. To assess a design today, look at the actual probability of each possible record. A [stronger control on headcounts](SLT_MATCHED_PANELS.md) matches the numbers of people at every date and keeps the mismatches within a factor of two. In that construction the budgets agree at every two-panel checkpoint and the regret gap can again exceed any prescribed factors at those checkpoints.
 
 Consider a choice between two actions. Find two populations that give similar record probabilities but favor opposite actions by **exactly the same amount**. Maximize that common stake $B$. Similarity means that triangular discrimination of the expected counts is at most two. The [finite-sample result](SLT_BALANCED_MARGIN.md) is
 
@@ -210,14 +225,14 @@ The survey side is close to [inference under information constraints](https://pr
 
 Take the same proposed record through three tests. First choose the **permitted changes of context**. Can the recipient vary the price, add a background population, inspect a second position, or observe private information? Second specify **what success means**. Reliable answers, optimal choices and preservation of every expected value impose different requirements even on the same data. Finally count the **resources** needed to pass that test. These include the alphabet that survives, the occupied entropy, the number of available questions, the private draw and the evidence from all people.
 
-A useful joint problem would minimize the entropy charges subject to a bound on regret for each permitted context. At zero loss for all tasks, simulation supplies the target. For just two actions, the balanced margin gives a finite-sample test on each proposed design. Making this into one optimization theorem requires a bridge between the joint encoder in condensation and the independent records used by the margin theorem. Encoding all the samples together generally destroys the product structure. One clean first case would compress independent short blocks separately, then treat each block as one observation.
+A useful joint problem would minimize the entropy charges subject to a bound on regret for each permitted context. At zero loss for all tasks, simulation supplies the target. For two actions, the balanced margin gives a finite-sample test on each proposed design. We now have [a first comparison](PARITY_FROZEN.md) when the encoder is applied separately to each independent pair. The next step is to optimize over the encoders themselves. With independent short blocks we can still treat a block as one observation. A joint encoder over the whole sample can destroy that product structure.
 
 ## What I would try next
 
 These are research proposals. The linked results above describe what has been proved.
 
 1. **Make validation informative for large records.** [Two one-sided checks](CONDENSATION_VALIDATION.md) control the risk of a false certificate on fresh data without an alphabet penalty. When no label appears twice, the empirical optimum is 1 even for pure noise. Can we characterize the sample size needed to distinguish a useful representation from a hidden codebook?
-2. **Test a frozen record under changes to the experiment.** Train or design a record once. Hold the bits fixed and redraw the masks, then separately change the disagreement probability. Compare retained value on a previously hidden payoff, including one that rewards identifying disagreements. Measure changes in the record and in the best available action separately. A simulation theorem concerns optimal decoders. A small trained decoder could miss information still present in the record.
+2. **Allow a little error in simulation.** For [the two optimal parity codes](PARITY_FROZEN.md) we know the exact order, the exponential scale of the reverse error for one output and a large separation on an actual decision. How many ordered labels suffice to approximate a *growing* sequence of gates? A pilot experiment could also hold the bits fixed, redraw the masks and measure which label changes affect a hidden payoff. Distinguish an optimal decoder from one trained on finite data.
 3. **Count questions at a fixed error tolerance.** Between one question and perfect consistency lies a quantitative problem. For mean absolute deviation, a grid of possible centers gives an immediate approximation. What is the best possible error with $k$ preassigned averages? Compare it to two successive averages with a $k$-symbol feedback message, including sampling and transmission noise.
 4. **Price a short, usable code.** Compare the explicit two-pair table to a certified optimum at small lengths, with a forecast constraint. The [one-pair intermediate budgets](CONDENSATION_FRONTIERS.md#from-finite-decisions-to-a-transfer-experiment) and the best practical approach to the limit deserve separate attention. An existence theorem for long words gives no efficient implementation by itself.
 5. **Turn the archive into a small learner.** The existence proof can use the whole sequence of designs in advance. How much of that knowledge can be dispensed with? For a fixed moment, find an explicit online estimate, put a sample size on the harmonic boundary case and count the bits of working memory.
