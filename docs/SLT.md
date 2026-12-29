@@ -106,6 +106,8 @@ the limiting regret of a particular prior.
 when the experiment can separate alternatives at a common scale.
 [For retained sign records](SLT_PREDICTION_VOLUME.md), that scale depends
 on the sum of squared mismatches over all signs.
+[Priors with identical distributions of the mean](SLT_EQUAL_MEAN_PRIORS.md)
+can give opposite limits for the value of the very same records.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves

@@ -120,6 +120,7 @@ import RatiSLTExamples.CriticalPrice
 import RatiSLTExamples.PredictionPriorSeparation
 import RatiSLTExamples.OwnPriceRisk
 import RatiSLTExamples.PredictionVolume
+import RatiSLTExamples.ProductPrediction
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -7889,7 +7890,47 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.own_relative_eq,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.volume_learning,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.volume_saturation,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.volume_interior,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.volume_interior]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.volume_smul,
+    ``Rati.SLT.LawFamily.spikeSlab_mass,
+    ``Rati.SLT.LawFamily.spikeSlab_weight,
+    ``Rati.SLT.LawFamily.spikeSlab_volume,
+    ``Rati.SLT.LawFamily.volume_map,
+    ``Rati.SLT.LawFamily.weighted_order,
+    ``Rati.SLT.LawFamily.volume_no_atom,
+    ``Rati.SLT.DiscountProbe.FreshPanel.continuous_equalMeanPath,
+    ``Rati.SLT.DiscountProbe.FreshPanel.movingShare_mul,
+    ``Rati.SLT.DiscountProbe.FreshPanel.meanGap_path,
+    ``Rati.SLT.DiscountProbe.FreshPanel.moment_path,
+    ``Rati.SLT.DiscountProbe.FreshPanel.equalMeanPath_zero,
+    ``Rati.SLT.DiscountProbe.FreshPanel.equalMeanSlab_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.equalMeanPrior_mass,
+    ``Rati.SLT.DiscountProbe.FreshPanel.equalMeanPrior_law,
+    ``Rati.SLT.DiscountProbe.FreshPanel.uniformWeight_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.radiusLaw_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.radiusCube_finite,
+    ``Rati.SLT.DiscountProbe.FreshPanel.productRadius_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.costly_range,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.exponent_interval,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.cost_path,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMean_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.attainable_exponents,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_volume,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.weightedScale_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_mass,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_price_zero,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_price_full,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_price_critical,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.same_mean_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logPrice_diverges,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logPrice_scale,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logPrice_learns,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logPrice_full,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logPrice_critical,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.multiplicity_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.logarithmic_example,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

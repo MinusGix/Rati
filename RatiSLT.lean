@@ -841,6 +841,11 @@ import RatiSLT.RecordSuppression
 import RatiSLT.RecordTilt
 import RatiSLT.ExposureTilt
 import RatiSLT.EndpointResolution
+import RatiSLT.SlabVolume
+import RatiSLT.SlabOrder
+import RatiSLT.EqualMeanPaths
+import RatiSLT.EqualMeanPriors
+import RatiSLT.ProductRadius
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

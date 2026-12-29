@@ -81,3 +81,6 @@ This verifies [`endpoint_scale`](../RatiSLT/EndpointResolution.lean).
 allows completely irregular prior mass near $H$. The volume
 criterion here concerns a single prior with the stated power
 and logarithmic behavior.
+
+[Holding the prior law of the mean fixed](SLT_EQUAL_MEAN_PRIORS.md)
+still leaves a full interval of possible critical price powers.
