@@ -38,6 +38,12 @@ entry using the true prior cannot guarantee learning. Each entry
 is itself a complete sequence of policies. The conclusion concerns
 choosing a sequence once.
 
+A [related example with close, equivalent priors](SLT_EQUIVALENT_PRIORS.md)
+makes the cost of using the wrong rule unbounded along a single
+subsequence, even though the probability of a mistake vanishes.
+For positive endpoint mass, [countable adaptation](../RatiSLT/CountableAdaptation.lean)
+only requires each listed prior to be learnable on its own.
+
 [The countable arguments](../RatiSLT/CountableRules.lean) use a
 [geometric mixture](../RatiSLT/CountableMixture.lean). Nonnegative
 regret under each component is bounded by mixture regret divided

@@ -114,6 +114,8 @@ can give opposite limits for the value of the very same records.
 unbounded regret even when a prior-specific rule has bounded regret.
 [Posterior distributions can merge](SLT_POSTERIOR_MERGING.md) while
 the Bayes factor tends to one and the optimal actions disagree.
+[Arbitrarily close equivalent priors](SLT_EQUIVALENT_PRIORS.md) can lead to
+agreement on almost all records while switching rules costs unbounded regret.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves

@@ -49,6 +49,10 @@ has cost $2K$ and shift has cost $K^2$. An increasing price
 can amplify the difference. The [cost of using one rule](SLT_RISK_BUDGET.md)
 quantifies the resulting conflict even for randomized decisions.
 
+For [nearby equivalent priors](SLT_EQUIVALENT_PRIORS.md) even the
+actions can agree with probability tending to one. Rare disagreements
+can still carry unbounded expected regret.
+
 ## General results behind the example
 
 For a finite observation and an arbitrary measurable state
