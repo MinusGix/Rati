@@ -23,6 +23,9 @@ respectively. Both no-data regrets tend to $4p$.
 [`same_mean_separation`](../RatiSLTExamples/EqualMeanPrices.lean)
 includes the equality of the prior distributions of the mean.
 The observation laws need not coincide at a fixed $u$.
+[Using a single decision rule](SLT_RISK_BUDGET.md) raises a
+stronger issue. Any rule learning under the second prior pays
+more than every constant multiple of $B^{\delta-1}$ under the first.
 
 ## The full range
 

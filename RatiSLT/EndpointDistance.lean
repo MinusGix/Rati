@@ -24,15 +24,21 @@ variable {s : unitInterval} {x : Signal}
 variable {w K : ℝ}
 variable {L s₀ : ℝ}
 
-theorem endpoint_binomial (m : ℕ) (d : ℝ) (μ : Population) :
+theorem endpoint_comparison (m : ℕ) (d : ℝ) (μ : Population) :
     recordContrast m d (point high) μ ≤
+    ((records m d).population (point high)).referenceDistance
+      ((records m d).population (point high)) ((records m d).population μ) := by
+  exact Finset.sum_le_sum fun y _ => div_le_div_of_nonneg_left
+    (sq_nonneg _) (record_positive _ y _)
+    (le_add_of_nonneg_right (((records m d).population μ).nonneg y))
+
+theorem endpoint_reference_binomial (m : ℕ) (d : ℝ) (μ : Population) :
+    ((records m d).population (point high)).referenceDistance
+      ((records m d).population (point high)) ((records m d).population μ) ≤
       (((2 * |d| * cosh d) ^ 2 + 1) ^ m - 1) * meanGap μ ^ 2 := by
   let p := (records m d).population (point high)
   let q := (records m d).population μ
-  have hp : recordContrast m d (point high) μ ≤ p.referenceDistance p q :=
-    Finset.sum_le_sum fun y _ => div_le_div_of_nonneg_left
-      (sq_nonneg _) (record_positive _ y _) (le_add_of_nonneg_right (q.nonneg y))
-  refine hp.trans ?_
+  change p.referenceDistance p q ≤ _
   have he : p = (choice d).iid m := by
     rw [show p = _ from records_point m d high, show high.val = 1 from rfl, mul_one]
   conv => lhs; arg 1; rw [he]
@@ -48,12 +54,18 @@ theorem endpoint_binomial (m : ℕ) (d : ℝ) (μ : Population) :
   rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm 2 (j + 1)]
   ring
 
-/-- A common constant works for every record with m d² ≤ L². -/
-theorem endpoint_distance (hL : 0 ≤ L) (hi : info m d ≤ L ^ 2) (μ : Population) :
+theorem endpoint_binomial (m : ℕ) (d : ℝ) (μ : Population) :
     recordContrast m d (point high) μ ≤
+      (((2 * |d| * cosh d) ^ 2 + 1) ^ m - 1) * meanGap μ ^ 2 := by
+  exact (endpoint_comparison m d μ).trans (endpoint_reference_binomial m d μ)
+
+/-- A common constant works for every record with m d² ≤ L². -/
+theorem endpoint_reference_distance (hL : 0 ≤ L) (hi : info m d ≤ L ^ 2) (μ : Population) :
+    ((records m d).population (point high)).referenceDistance
+      ((records m d).population (point high)) ((records m d).population μ) ≤
       (4 * cosh L ^ 2 * exp (4 * cosh L ^ 2 * L ^ 2)) * info m d * meanGap μ ^ 2 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp [recordContrast_empty, info]
+  · exact (endpoint_reference_binomial 0 d μ).trans (by simp [info])
   have hd : |d| ≤ L := by
     apply le_of_sq_le_sq _ hL
     rw [sq_abs]
@@ -75,11 +87,17 @@ theorem endpoint_distance (hL : 0 ≤ L) (hi : info m d ≤ L ^ 2) (μ : Populat
   have he := mul_le_mul_of_nonneg_right (add_one_le_exp (-z)) (exp_pos z).le
   rw [← exp_add, neg_add_cancel, exp_zero] at he
   have hv : exp z - 1 ≤ z * exp z := by linarith only [he]
-  refine (endpoint_binomial m d μ).trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+  refine (endpoint_reference_binomial m d μ).trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
   refine ((sub_le_sub hb (le_refl (1 : ℝ))).trans hv).trans ?_
   refine (mul_le_mul_of_nonneg_left
     (exp_le_exp.mpr (mul_le_mul_of_nonneg_left hi ha)) hn).trans_eq ?_
   unfold z A
   ring
+
+/-- A common constant works for every record with m d² ≤ L². -/
+theorem endpoint_distance (hL : 0 ≤ L) (hi : info m d ≤ L ^ 2) (μ : Population) :
+    recordContrast m d (point high) μ ≤
+      (4 * cosh L ^ 2 * exp (4 * cosh L ^ 2 * L ^ 2)) * info m d * meanGap μ ^ 2 := by
+  exact (endpoint_comparison m d μ).trans (endpoint_reference_distance hL hi μ)
 
 end Rati.SLT.DiscountProbe.FreshPanel

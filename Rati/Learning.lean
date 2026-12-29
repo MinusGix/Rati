@@ -224,6 +224,7 @@ import Rati.Learning.WeightedPairs
 import Rati.Learning.BothOutcomes
 import Rati.Learning.QuadraticSupply
 import Rati.Learning.RareOverlap
+import Rati.Learning.PanelSecondMoment
 import Rati.Learning.BinaryFraction
 import Rati.Learning.BinaryMidpoint
 import Rati.Learning.BinaryInterval
