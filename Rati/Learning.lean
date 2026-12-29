@@ -121,6 +121,17 @@ import Rati.Learning.BinaryHellinger
 import Rati.Learning.BinaryHistory
 import Rati.Learning.BinaryImplementation
 import Rati.Learning.BinaryTransfer
+import Rati.Learning.ActionSeparation
+import Rati.Learning.ActionReadout
+import Rati.Learning.SimulatedActions
+import Rati.Learning.PayoffProfile
+import Rati.Learning.ProfileDecision
+import Rati.Learning.ProductMixture
+import Rati.Learning.ActionObservation
+import Rati.Learning.ExperimentFactors
+import Rati.Learning.ChoiceFactors
+import Rati.Learning.BinaryActionProtocols
+import Rati.Learning.BinaryActionEvidence
 import Rati.Learning.BinaryAccumulation
 import Rati.Learning.AffineScores
 import Rati.Learning.SurveyLink
