@@ -64,6 +64,8 @@ import Rati.LogicalInduction.EffectiveTraderPastDates
 import Rati.LogicalInduction.EffectiveTraderRates
 import Rati.LogicalInduction.EffectiveTraderSeparations
 import Rati.LogicalInduction.EffectiveTraderSpikes
+import Rati.LogicalInduction.ForecastHierarchy
+import Rati.LogicalInduction.ForecastCalendar
 import Rati.LogicalInduction.Endogenous
 import Rati.LogicalInduction.ExposureBlocks
 import Rati.LogicalInduction.ExposureSelections
@@ -159,4 +161,10 @@ of an unbounded auxiliary quote. `Chain.open_iff`, `convexify_iff` and
 memory guarantee. `Compact.Recall.threshold` shows one remembered bit
 can be essential. See `examples.LogicalInterval`, `LogicalLaws`,
 `LogicalChains` and `LogicalPortfolioTrees`.
+
+For the fair binary disclosure market, `Forecast.criterion` equates
+polynomial-time safety with rational martingale randomness.
+`Forecast.growth_iff` preserves growth envelopes. `Forecast.tape_separation`
+separates each fixed polynomial tape clock from the full metered class.
+See `examples.LogicalClock` for the role of unresolved gains.
 -/

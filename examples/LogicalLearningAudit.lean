@@ -19,6 +19,7 @@ import examples.LogicalAmplification
 import examples.LogicalAnnouncements
 import examples.LogicalCash
 import examples.LogicalChains
+import examples.LogicalClock
 import examples.LogicalCompactness
 import examples.LogicalComputableSearch
 import examples.LogicalConcepts
@@ -91,6 +92,19 @@ import examples.SupportConcept
 open Lean Elab Command in
 run_cmd do
   let targets := #[
+    `Rati.LogicalInduction.BitArithmetic, `Rati.LogicalInduction.BitComposition,
+    `Rati.LogicalInduction.BitControl, `Rati.LogicalInduction.BitEncoding,
+    `Rati.LogicalInduction.BitIteration, `Rati.LogicalInduction.BitLists,
+    `Rati.LogicalInduction.BitMap, `Rati.LogicalInduction.BitProgram,
+    `Rati.LogicalInduction.BitSimulation, `Rati.LogicalInduction.BitTape,
+    `Rati.LogicalInduction.BitWidth, `Rati.LogicalInduction.ForecastAvoidance,
+    `Rati.LogicalInduction.ForecastBook, `Rati.LogicalInduction.ForecastCalendar,
+    `Rati.LogicalInduction.ForecastComplexity, `Rati.LogicalInduction.ForecastCriterion,
+    `Rati.LogicalInduction.ForecastDiagonal, `Rati.LogicalInduction.ForecastGrowth,
+    `Rati.LogicalInduction.ForecastHierarchy, `Rati.LogicalInduction.ForecastOdds,
+    `Rati.LogicalInduction.ForecastRecovery, `Rati.LogicalInduction.ForecastReduction,
+    `Rati.LogicalInduction.ForecastSeparation, `Rati.LogicalInduction.ForecastUniform,
+    `examples.LogicalClock,
     `Rati.LogicalTheory, `Rati.Bridge.RestrictedContext, `Rati.Bridge.RestrictedContextDynamic,
     `Rati.Bridge.RestrictedContextLearning, `Rati.Bridge.RestrictedContextLimits,
     `Rati.Bridge.RestrictedContextMarket, `Rati.Bridge.RestrictedContextObservation,

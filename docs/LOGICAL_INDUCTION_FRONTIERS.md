@@ -90,7 +90,9 @@ A [discontinuous response to today's price](../Rati/LogicalInduction/Online.lean
 
 ### What remains open
 
-**Next fork.** Distinguish the precision of a price read from the number of reads. Specify a clocked program language and charge for input encoding, claim generation, price precision, evidence queries and output bit lengths. Measure the cost of replacing branch choices by static expressions. Track the market maker's cost separately. B1 proves protection for a given enumeration. It puts no polynomial bound on producing orders or on finding a passing quote.
+[Clocked traders](LOGICAL_COMPLEXITY.md) now cover a binary disclosure market with exact rational arithmetic. They account for the whole order list, replaying evidence and printing quantities. One uniform polynomial interpreter cannot test all the exploitable paths.
+
+**Next fork.** Distinguish the precision of a price read from the number of reads. Extend those clocks to precision requests on arbitrary quote menus. Measure the cost of replacing branch choices by static expressions. Track the market maker's cost separately. B1 proves protection for a given enumeration. It puts no polynomial bound on producing orders or on finding a passing quote.
 
 ## B2. Delay and open positions
 

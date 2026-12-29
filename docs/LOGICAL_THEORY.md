@@ -30,6 +30,10 @@ For a fixed price path over an Archimedean ordered field, protection against **a
 
 The third test permits a different holding each night. A succession of small revisions can therefore matter even if every individual quote converges. We also studied [which evidence admits prices](LOGICAL_RESOLUTION.md), [what additional logical operations change](LOGICAL_PROFILES.md), [when traders can find a violation by computation](LOGICAL_TRADERS.md) and [when a market can be computed](LOGICAL_COMPUTABLE_SEARCH.md).
 
+### Computation and prediction
+
+In a market revealing one bit a day at fair odds, [polynomial-time safety](LOGICAL_COMPLEXITY.md) is equivalent to rational martingale randomness in a uniform bit-cost model. A trader can already own many distant claims. The liability of those positions bounds their possible upside, so a fast forecaster can match the growth rate of every funded book. Conversely one new order per day suffices to trade a forecast. A single common polynomial-time interpreter misses paths that another fast trader exploits. At [odds approaching zero](LOGICAL_COMPLEXITY.md#when-the-odds-approach-zero) a gain on a world about to disappear can still separate the market criterion from settled log loss.
+
 ### What a trader can observe and remember
 
 For rational prices and adaptive expression policies, [joint protection](LOGICAL_ANNOUNCEMENTS.md) is equivalent to nonempty price menus, the local floor-to-ceiling condition, and some date and positive stake from which the market can block gains above one for every finite horizon. The market may choose a different response for each horizon. At an [exact threshold](LOGICAL_ANNOUNCEMENTS.md#why-the-extra-cash-matters), defending every finite horizon can differ from defending forever.
