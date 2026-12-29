@@ -101,6 +101,10 @@ actions suffices to check the probing rule.
 [Identification from action histories](SLT_IDENTIFICATION.md) locates
 the histories on which two signals remain possible and gives the
 limiting Bayes error for every prior on the pair.
+[The cost of silence](SLT_DISCLOSURE.md) measures how much decision
+value survives on histories that never identify the signal. A late
+stop can leave half the histories inconclusive while the decision
+value approaches that of perfect information.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -254,6 +258,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.EndpointChoices` | [All endpoint mixtures with a diffuse prior](SLT_ENDPOINTS.md) |
 | `lake build RatiSLTExamples.DriftingReward` | [Stability under drift and the sharp power threshold](SLT_DRIFT.md) |
 | `lake build RatiSLTExamples.PartialLearning` | [Identification, stopping and the cost of a wrong decision](SLT_IDENTIFICATION.md) |
+| `lake build RatiSLTExamples.DelayedPower` | [The exact decision cost of erasing inconclusive histories](SLT_DISCLOSURE.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

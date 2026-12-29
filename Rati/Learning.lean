@@ -39,6 +39,10 @@ import Rati.Learning.SimulationKL
 import Rati.Learning.TwoStateSeparation
 import Rati.Learning.TwoStateCrossover
 import Rati.Learning.TwoStateRisk
+import Rati.Learning.TwoStateLimit
+import Rati.Learning.RefiningExperiments
+import Rati.Learning.LimitExperiment
+import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit
 import Rati.Learning.IntermediateExtremes

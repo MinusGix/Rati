@@ -541,6 +541,16 @@ import RatiSLT.FeedbackSeparation
 import RatiSLT.AdaptiveTesting
 import RatiSLT.StoppingGate
 import RatiSLT.FixedHellinger
+import RatiSLT.FeedbackComparison
+import RatiSLT.StoppingDisclosure
+import RatiSLT.ConditionalVariation
+import RatiSLT.OverlapReport
+import RatiSLT.OverlapVariation
+import RatiSLT.DelayedStop
+import RatiSLT.DelayedDecision
+import RatiSLT.DelayedRecovery
+import RatiSLT.SequentialSimulation
+import RatiSLT.ProbeSimulation
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
