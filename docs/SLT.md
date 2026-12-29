@@ -109,6 +109,10 @@ value approaches that of perfect information.
 every future observation using remaining information. A finite
 reward example learns the sign while retaining the entire prior
 uncertainty about magnitude.
+[Learning an optimal action](SLT_OPTIMAL_ACTIONS.md) depends on which
+rewards survive together on a history. A learner can eventually
+shortlist two out of three reward gaps correctly even when every
+nonconstant fixed label remains uncertain.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -264,6 +268,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PartialLearning` | [Identification, stopping and the cost of a wrong decision](SLT_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DelayedPower` | [The exact decision cost of erasing inconclusive histories](SLT_DISCLOSURE.md) |
 | `lake build RatiSLTExamples.FiniteReward` | [Information, posterior changes and finite reward decisions](SLT_INFORMATION.md) |
+| `lake build RatiSLTExamples.ExclusionMDP` | [Optimal actions, precision and lists under vanishing mismatch](SLT_OPTIMAL_ACTIONS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

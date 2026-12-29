@@ -54,6 +54,10 @@ import Rati.Learning.RefiningInformation
 import Rati.Learning.InformationBudget
 import Rati.Learning.LabelRecovery
 import Rati.Learning.LabelLimit
+import Rati.Learning.PosteriorDecision
+import Rati.Learning.BayesLoss
+import Rati.Learning.PosteriorLimit
+import Rati.Learning.AdaptiveQuestion
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit
