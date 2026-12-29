@@ -832,6 +832,15 @@ import RatiSLT.RescaledVolumes
 import RatiSLT.EndpointScale
 import RatiSLT.EndpointQuantiles
 import RatiSLT.WeightedPrice
+import RatiSLT.EndpointMoments
+import RatiSLT.EndpointDistance
+import RatiSLT.EndpointExposure
+import RatiSLT.PanelWeights
+import RatiSLT.EndpointSign
+import RatiSLT.RecordSuppression
+import RatiSLT.RecordTilt
+import RatiSLT.ExposureTilt
+import RatiSLT.EndpointResolution
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

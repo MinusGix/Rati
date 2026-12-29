@@ -90,3 +90,6 @@ $s_n$. [Clip the priced cost](../Rati/Learning/ClippedScale.lean)
 at $a(x)$ and use $R_n=p E_{n,x}\min(a(x),c_nY_n)+o(1)$.
 The proof does not replace this clipped expectation by a
 function of the raw posterior cost averaged over records.
+
+[Prediction from retained signs](SLT_PREDICTION_VOLUME.md) verifies
+both experiment conditions even with variable record lengths.

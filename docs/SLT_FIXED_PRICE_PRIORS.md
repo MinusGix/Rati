@@ -111,3 +111,6 @@ limit and makes no claim of convergence along all horizons.
 
 Compared with [that prior's own no-data risk](SLT_ENDPOINT_POSTERIOR.md),
 the fraction remaining tends to one along the same subsequence.
+
+With a [power-log law for the weighted volume](SLT_PREDICTION_VOLUME.md),
+one can determine the actual threshold for an individual prior.

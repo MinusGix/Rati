@@ -104,6 +104,8 @@ learn while the worst prior loses all relative value.
 the limiting regret of a particular prior.
 [Cost-weighted volume](SLT_WEIGHTED_PRICE.md) gives sharp price thresholds
 when the experiment can separate alternatives at a common scale.
+[For retained sign records](SLT_PREDICTION_VOLUME.md), that scale depends
+on the sum of squared mismatches over all signs.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves
