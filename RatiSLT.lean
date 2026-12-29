@@ -1064,6 +1064,15 @@ import RatiSLT.LogOffset
 import RatiSLT.OffsetDecay
 import RatiSLT.LogSlope
 import RatiSLT.QuadraticOffset
+import RatiSLT.ScoreBarrier
+import RatiSLT.WeightedLikelihood
+import RatiSLT.AlarmScore
+import RatiSLT.AlarmEvidence
+import RatiSLT.ObservedScore
+import RatiSLT.FiniteAlarm
+import RatiSLT.ObservedMoments
+import RatiSLT.ObservedPanel
+import RatiSLT.OffsetRemainder
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

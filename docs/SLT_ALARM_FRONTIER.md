@@ -103,6 +103,10 @@ give the following conclusions.
   for any two fixed interior weights. Equality of the two log
   offsets alone allows unbounded odds ratios.
 
+For the posterior rule itself the [protection floor](SLT_PROTECTION_FLOOR.md)
+covers arbitrary small or zero masses on either side. The uniform
+posterior already achieves correction $-u$.
+
 With the budget $1+d^2$ above, the tilted rule attains
 $\log M_f(q)/t\to(u+z-d)_+$ simultaneously for every $z$.
 For any randomized rule that stays within this budget the

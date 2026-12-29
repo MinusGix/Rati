@@ -51,6 +51,8 @@ $\sqrt{2KJr^3}+2KJr^3$. This goes to zero when $Jr^3\to0$,
 including the scale $r=O(\sqrt{\log J/J})$.
 The [finite Bayes risk bounds](SLT_FINITE_PROFILE.md) use this
 coupling to compare decisions under different sampling fractions.
+For rare endpoint mistakes the [observed likelihood](SLT_PROTECTION_FLOOR.md)
+instead gives a pathwise score constraint under the pure population.
 
 The score depends on the reference sample in a proof coupling.
 It need not be computable from the learner's data alone.
