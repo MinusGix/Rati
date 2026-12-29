@@ -8,6 +8,8 @@ Suppose the two reports on each trial are drawn independently across trials from
 * A scientist with only the shared file can reproduce the **joint law of a fresh sample** for every possible law of the reports. One randomized decoder works throughout.
 * The two-reader entropy excess per trial approaches the optimum achievable with the law known. The accuracy of this approximation is uniform over laws on the chosen alphabet.
 
+For every fixed source the same files have [logarithmic total overhead](CONDENSATION_ADAPTATION.md). The coefficient depends only on the alphabet. The additive constant can depend on the source.
+
 For the precise quantifiers see [`Archive`, `archive` and `archive_limit`](../Rati/Condensation/HistogramArchive.lean). The [worked examples](../examples/Condensation.lean) are in `CondensationExamples.Visible`.
 
 ## What the scientist needs
@@ -83,7 +85,15 @@ The [largest atom of the fair count](../Rati/Condensation/HistogramPeak.lean) is
 
 For a known law $P$, let $r(P)$ be the [minimum of the largest tension coordinate](CONDENSATION_BLOCKS.md#the-many-pair-limit) on one draw. The earlier theorem chose a code after seeing $P$. To choose one table for all laws, group words by joint histogram. Within a group the law is uniform whenever that group occurs. Choose a deterministic labeling that minimizes the conditional two-reader objective there. Publish its output and the histogram.
 
-For $d$ possible joint symbols in the design alphabet, the [finite bound](../Rati/Condensation/HistogramBound.lean) for this table is
+Let $d$ count possible joint symbols in the design alphabet. [`logarithmic_archive`](../Rati/Condensation/LogarithmicArchive.lean) chooses the entire sequence before the law. For every fixed $P$ and every positive length,
+
+$$
+0\le V(S)-nr(P)\le(d^2+4d+1)\log(n+1)+C_P.
+$$
+
+The [proof](CONDENSATION_ADAPTATION.md) compares a table with the optimum at the empirical law, then balances the first-order changes of the two private costs independently.
+
+The [finite bound](../Rati/Condensation/HistogramBound.lean) for the same table, uniform in $P$, is
 
 $$
 \begin{aligned}
@@ -95,7 +105,7 @@ $$
 
 In [`reports_only`](../Rati/Condensation/HistogramReports.lean) each lab has alphabet $X$ and $d=|X|^2$. If the admissible pairs are known in advance, use them as the alphabet in [`universal`](../Rati/Condensation/HistogramLimit.lean), with the two projections as reports. The bound then uses the smaller $d$. The source can omit any subset of those letters. [`Keeps.masks`](../Rati/Condensation/HistogramLimit.lean) also allows independent private draws of any finite size on the positive source, including a whole mask word per lab.
 
-Three steps explain the bound.
+Three steps explain the uniform bound.
 
 1. **Compare inside each group.** The [table choice](../Rati/Condensation/HistogramChoice.lean) uses no probabilities. A different [competitor](../Rati/Condensation/HistogramWords.lean) can be supplied for each law. The cover preserves additive charges, so its guarantees still apply after conditioning. Conditioning and publishing the histogram together cost at most twice its entropy in this comparison.
 2. **Pay for changing which charge is largest.** Maximizing three costs within each group can be dearer than taking the largest of their averages. [Control the positive deviations](../Rati/Condensation/HistogramPrices.lean) of the three sums. The bound $p(\log p)^2\le1$ keeps the estimate uniform even for very rare symbols. This step gives the square root.
@@ -103,8 +113,8 @@ Three steps explain the bound.
 
 ## What remains open
 
-[`Archive.necessary`](../Rati/Condensation/HistogramPrice.lean) forces at least logarithmic total overhead for a universal binary archive. The general construction gives a square-root upper bound at fixed alphabet size. The lower bound already comes from the statistical requirement. **Does choosing the rest of the file without the law cost more than logarithmic overhead?** In [noisy parity](PARITY_ARCHIVE.md) a logarithmic bound suffices even with a prediction constraint. There the family is smaller and the two price formulas meet with matching derivatives.
+[`Archive.necessary`](../Rati/Condensation/HistogramPrice.lean) forces at least logarithmic total overhead for a universal binary archive. The fixed-law result matches this order. **Can one bound the total overhead by $O_d(\log(n+1))$ even when the law changes with $n$?** The term $C_P$ is the gap. One sufficient condition would be [a law-uniform bound on the upward bias of the empirical optimum](CONDENSATION_ADAPTATION.md#where-uniformity-can-fail-in-this-proof). In [noisy parity](PARITY_ARCHIVE.md) a uniform logarithmic bound suffices even with a prediction constraint.
 
-One place to look is [Watanabe's second-order analysis of the Gray–Wyner network](https://arxiv.org/abs/1508.04227). It uses a type cover and relates rate fluctuations to the tangent to the rate region under a regularity condition. Here the labs require zero decoding error and pay an entropy excess averaged under the source law. The question is whether the first-order fluctuations can cancel in that average. This is a possible route, separate from the Lean results above.
+One place to look is [Watanabe's second-order analysis of the Gray–Wyner network](https://arxiv.org/abs/1508.04227). It uses a type cover and relates rate fluctuations to the tangent to the rate region under a regularity condition. Here the labs require zero decoding error and pay an entropy excess averaged under the source law. The Lean argument gets the needed cancellation at every fixed law by balancing reference charges. It assumes no smoothness of the optimum.
 
 The theorem is an existence result over finite tables. It gives no efficient search or memory bound, and it makes no prediction guarantee at an original position for general sources. The shuffle needs exchangeability within a histogram. A source with order-dependent probabilities needs a separate analysis.

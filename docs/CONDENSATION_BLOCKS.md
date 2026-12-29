@@ -16,7 +16,7 @@ What if the designer is never told $p$? [One table per length](PARITY_ARCHIVE.md
 
 **The general result.** Either a perfect model exists already for one pair, or the per-pair limit $r$ is positive and **strictly below the cost at every finite length**. Even if the two readers can choose their own arbitrarily large independent private masks for a fixed length, a sufficiently long unmasked block beats all those choices. This is a statement about eventual improvement. It leaves the order of adjacent lengths open.
 
-**One table before the law is known.** For any fixed finite report alphabet, [a single deterministic encoder per length](CONDENSATION_UNIVERSAL.md) approaches $r$ uniformly over all joint laws, including those with missing pairs. Its shared record alone can reproduce the full sample law exactly. Its total excess above $nr$ is at most $O(\sqrt n)$ at fixed alphabet size. That bound includes the cost of learning which histogram occurred. The known-law construction below gives logarithmic overhead.
+**One table before the law is known.** For any fixed finite report alphabet, [a single deterministic encoder per length](CONDENSATION_UNIVERSAL.md) approaches $r$ uniformly over all joint laws, including those with missing pairs. Its shared record alone can reproduce the full sample law exactly. For every fixed law, the total excess above $nr$ is [at most logarithmic](CONDENSATION_ADAPTATION.md). The same table has a uniform $O(\sqrt n)$ bound when the law can change with $n$. Both bounds include the cost of the histogram.
 
 Already at [length two](CONDENSATION_TWO.md), an explicit code with identical, independent binary masks beats the unrestricted single-pair optimum in cost per pair and both forecasts.
 
