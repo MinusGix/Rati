@@ -756,6 +756,8 @@ import RatiSLT.GapEstimate
 import RatiSLT.PanelOverlap
 import RatiSLT.MovingLoss
 import RatiSLT.MeanPrecision
+import RatiSLT.PanelRisk
+import RatiSLT.PooledModulus
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

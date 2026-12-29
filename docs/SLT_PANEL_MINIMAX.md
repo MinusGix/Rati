@@ -4,6 +4,9 @@ With fresh panels, the [moment criterion](SLT_BATCH_MOMENTS.md)
 determines when consistent learning is possible. In the regime where
 record length limits learning, we can also compute the exact limiting
 minimax squared error.
+[Finite-sample bounds](SLT_PANEL_RATES.md) for population averages
+also apply when the number of people limits learning and when we
+keep the old panels.
 
 ## Why the second action can be worth zero for one decision
 

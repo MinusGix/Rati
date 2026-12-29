@@ -81,6 +81,8 @@ power sum by a constant times $\sqrt{B_n}$. This proves
 [$R_n(c_n)=\Theta(\delta_n+\tau_n)$](../RatiSLTExamples/PredictionRate.lean)
 as $c_n\to1$. The sixth power condition is sufficient for this
 estimator. It is not a requirement for consistency.
+[The finite-panel modulus](SLT_PANEL_RATES.md) bounds the best
+achievable precision for arbitrary mismatches and record lengths.
 
 ## Arbitrary record lengths and converging costs
 

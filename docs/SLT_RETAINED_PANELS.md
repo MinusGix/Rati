@@ -26,6 +26,8 @@ unlearnable even when every payoff difference that matters is known.
 the first-order cost of moving away from equal penalties.
 [Sampling error](SLT_MOVING_COST.md) determines how large this
 imbalance must be to dominate the regret at finite horizons.
+[A two-population comparison](SLT_PANEL_RATES.md) bounds the best
+possible squared error of any continuous population average.
 
 ## What changed?
 
