@@ -180,6 +180,9 @@ import Rati.Learning.CertificateUniform
 import Rati.Learning.CertificateContrast
 import Rati.Learning.CertificateAttain
 import Rati.Learning.CertificateStrict
+import Rati.Learning.StationaryRatio
+import Rati.Learning.CountLikelihood
+import Rati.Learning.CountArchive
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1471,6 +1474,23 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.eight,
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.ninth,
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.hundred
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Channel.stationary_ratio,
+    ``Rati.Learning.Channel.shared_ratio,
+    ``Rati.Learning.CountSimulation.all_tallies,
+    ``Rati.Learning.CountSimulation.ratio_strict,
+    ``Rati.Learning.CountSimulation.equal_level,
+    ``Rati.Learning.CountSimulation.reference_pos,
+    ``Rati.Learning.CountSimulation.retains_of_two,
+    ``Rati.Learning.CountSimulation.same_decoder,
+    ``Rati.Learning.CountSimulation.Retains.read,
+    ``Rati.Learning.CountSimulation.Retains.card,
+    ``Rati.Learning.CountSimulation.Retains.restore,
+    ``Rati.Learning.CountSimulation.two_tests,
+    ``Rati.Learning.CountSimulation.counter_retains,
+    ``Rati.Learning.CountSimulation.archive_size
   ]
 
 run_cmd checkSLTResults #[

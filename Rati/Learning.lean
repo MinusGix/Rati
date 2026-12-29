@@ -192,6 +192,9 @@ import Rati.Learning.SampleSimulation
 import Rati.Learning.CountReplacement
 import Rati.Learning.CountKernel
 import Rati.Learning.CountShuffle
+import Rati.Learning.StationaryRatio
+import Rati.Learning.CountLikelihood
+import Rati.Learning.CountArchive
 import Rati.Learning.CountShift
 import Rati.Learning.CountSmoothing
 import Rati.Learning.CountBlocks
