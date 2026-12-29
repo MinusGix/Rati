@@ -49,6 +49,8 @@ allows $H=KJ$ with a single constant at every horizon. If both
 fractions are at most $r\le1/2$, the error is at most
 $\sqrt{2KJr^3}+2KJr^3$. This goes to zero when $Jr^3\to0$,
 including the scale $r=O(\sqrt{\log J/J})$.
+The [finite Bayes risk bounds](SLT_FINITE_PROFILE.md) use this
+coupling to compare decisions under different sampling fractions.
 
 The score depends on the reference sample in a proof coupling.
 It need not be computable from the learner's data alone.

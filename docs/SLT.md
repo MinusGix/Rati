@@ -128,6 +128,8 @@ the regret rate even through the transition between regimes.
 formula and a sharp criterion for using four times exposure.
 [A common score for nearby populations](SLT_COUPLED_LIKELIHOOD.md)
 controls the random log likelihood under changing sampling laws.
+[A finite interval for Bayes risk](SLT_FINITE_PROFILE.md) separates
+the effects of score variance and displacement of the decision cutoff.
 [The width of the price transition](SLT_TRANSITION_WIDTH.md) explains
 when a prior atom costs one logarithm, part of one, or a bounded factor.
 [Grouping equally many signs by person](SLT_GROUPING_GAIN.md) can improve
@@ -440,6 +442,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.SwitchFormula` | [A sharp regret formula from two data laws](SLT_SWITCH_INFORMATION.md) |
 | `lake build RatiSLTExamples.FisherPrices` | [A schedule formula for information and regret](SLT_RECORD_INFORMATION.md) |
 | `lake build RatiSLTExamples.ContaminationScore` | [A coupled quadratic likelihood approximation](SLT_COUPLED_LIKELIHOOD.md) |
+| `lake build RatiSLT.FiniteProfile` | [Finite upper and lower bounds with explicit errors](SLT_FINITE_PROFILE.md) |
 | `lake build RatiSLTExamples.ExposureSwitch` | [The critical price and the width of its transition](SLT_TRANSITION_WIDTH.md) |
 | `lake build RatiSLTExamples.UnitRecords` | [The sharp gain from grouping signs by person](SLT_GROUPING_GAIN.md) |
 | `lake build RatiSLTExamples.UnitCurve` | [The posterior action and the limiting regret curve](SLT_EFFECTIVE_SWITCH.md) |
