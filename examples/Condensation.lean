@@ -65,11 +65,15 @@ example {n : ℕ} {s : Sample (Bool × Bool) n → Label (Bool × Bool) n}
 def weights : Fin 3 → ℕ := ![2,3,5]
 
 /-- The uniform and prime-weighted tests already force 19 bits of alphabet
-capacity for a thousand ternary draws. The count vector attains this size. -/
+capacity for a thousand ternary draws. A single decision test needs
+exactly the same number of actions as there are count vectors. -/
 example :
     ∃ Q : ProbDist (Fin 3) ℝ, (∀ i, Q i = (weights i : ℝ) / 10) ∧
       IsLeast {m : ℕ | ∃ K : Channel (Sample (Fin 3) 1000) (Fin m) ℝ,
-        ∃ D, Restores K D ProbDist.uniform ∧ Restores K D Q} 501501 := by
+        ∃ D, Restores K D ProbDist.uniform ∧ Restores K D Q} 501501 ∧
+      IsLeast {m : ℕ | ∃ (A : Type) (_ : Fintype A) (_ : Nonempty A) (u : Bool → A → ℝ),
+        Fintype.card A = m ∧ Channel.UnitPayoff u ∧
+          Checks ProbDist.uniform Q 1000 ProbDist.uniform u} 501501 := by
   have hp : ∀ i, Nat.Prime (weights i) := by decide +kernel
   have hi : Function.Injective weights := by unfold Function.Injective; decide +kernel
   obtain ⟨Q,_,b,h⟩ := prime_tests weights hp hi
@@ -80,7 +84,8 @@ example :
     change Nat.choose 1002 1000 = 501501
     rw [← Nat.choose_symm (by decide : 1000 ≤ 1002)]
     norm_num [Nat.choose_two_right]
-  exact e ▸ h.archive_size 1000
+  rw [← e]
+  exact ⟨h.archive_size 1000,h.menu 1000 (fun _ => by rw [ProbDist.uniform_apply]; positivity)⟩
 
 example : 2^18 < 501501 ∧ 501501 ≤ 2^19 := by decide +kernel
 

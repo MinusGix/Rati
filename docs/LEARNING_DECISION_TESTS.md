@@ -14,6 +14,8 @@ The first row concerns a *known direction* of simulation. A shorter file or a sm
 
 The same count of distinct posteriors gives the minimum size of a record preserving all expected decision values for [a sequence approaching a finite experiment](CONDENSATION_RECORDS.md#how-to-compute-the-three-sizes). Fewer labels may preserve every reliably solvable choice.
 
+For a [categorical sample of length $n$](CONDENSATION_UNIVERSAL.md#one-forecast-can-certify-the-whole-archive), just two carefully chosen laws on $d$ letters give $\binom{n+d-1}{n}$ distinct posteriors. The one forecast test for those two laws certifies exact statistical reuse under **all** laws on the alphabet. Saving the optimal action proves why the test needs as many answers as the archive needs labels.
+
 ## Why one task can be enough
 
 For each signal $y$ of positive probability under $\pi$, compute the posterior $p_y$ on the states. Make a list of these distributions, keeping only distinct entries. The test asks for one distribution $q$ from the list. If the state is $\theta$, pay

@@ -41,6 +41,16 @@ For $d$ letters, use the uniform law and weights proportional to $d$ distinct pr
 
 The two tests require **exact equalities of laws**. They give no guarantee from a finite calibration sample or a small numerical discrepancy.
 
+## One forecast can certify the whole archive
+
+The analyst can check a score without exhibiting a decoder. Randomly choose between the two test laws, giving each positive probability. Keep the choice hidden from the forecaster. Draw the sample and ask for a forecast of **which law generated it**. The available answers are the posterior probabilities arising from the histograms. Use the [bounded quadratic score](LEARNING_DECISION_TESTS.md#why-one-task-can-be-enough). The hidden state in this decision problem has only two possibilities.
+
+If the best expected score based on the archive equals the best score on the full sample, the archive [can simulate the sample at every categorical law](../Rati/Condensation/HistogramDecision.lean). The converse also holds. The score, prior and menu can be chosen before seeing the archive.
+
+What about a cheaper test? Store just the optimal action from any proposed test. By construction this little archive attains the full test value. If passing the test certifies reuse, the action alone must therefore be a sufficient archive. The [sharp minimum menu size](../Rati/Condensation/HistogramMenu.lean) for one test is precisely $\binom{n+d-1}{n}$, attained by that quadratic score. This explains the 501,501 actions in the example even though there are only two hypotheses.
+
+The menu size counts possible answers. How much calibration data would suffice to detect a bad archive is a separate question. The test compares **optimal expected values**, and the proof gives no lower bound independent of block length on the score gap from merging distinct histograms.
+
 ## What the labs pay
 
 Write $L,R$ for the full report words, $S$ for the shared record and $T$ for the histogram of joint reports. Keeping the raw reports privately gives the [least possible excess for this $S$](../Rati/Condensation/TwoReader.lean). With $A=H(S\mid L)$ and $B=H(S\mid R)$ this is
@@ -94,5 +104,7 @@ Three steps explain the bound.
 ## What remains open
 
 [`Archive.necessary`](../Rati/Condensation/HistogramPrice.lean) forces at least logarithmic total overhead for a universal binary archive. The general construction gives a square-root upper bound at fixed alphabet size. The lower bound already comes from the statistical requirement. **Does choosing the rest of the file without the law cost more than logarithmic overhead?** In [noisy parity](PARITY_ARCHIVE.md) a logarithmic bound suffices even with a prediction constraint. There the family is smaller and the two price formulas meet with matching derivatives.
+
+One place to look is [Watanabe's second-order analysis of the Gray–Wyner network](https://arxiv.org/abs/1508.04227). It uses a type cover and relates rate fluctuations to the tangent to the rate region under a regularity condition. Here the labs require zero decoding error and pay an entropy excess averaged under the source law. The question is whether the first-order fluctuations can cancel in that average. This is a possible route, separate from the Lean results above.
 
 The theorem is an existence result over finite tables. It gives no efficient search or memory bound, and it makes no prediction guarantee at an original position for general sources. The shuffle needs exchangeability within a histogram. A source with order-dependent probabilities needs a separate analysis.

@@ -196,6 +196,8 @@ import Rati.Condensation.HistogramRadius
 import Rati.Condensation.HistogramEntropy
 import Rati.Condensation.HistogramPremium
 import Rati.Condensation.HistogramPrice
+import Rati.Condensation.HistogramDecision
+import Rati.Condensation.HistogramMenu
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
