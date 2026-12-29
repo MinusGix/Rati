@@ -633,6 +633,11 @@ import RatiSLT.MatchingAnchors
 import RatiSLT.ShortRecords
 import RatiSLT.AvailableMoments
 import RatiSLT.BatchIdentification
+import RatiSLT.TanhTaylor
+import RatiSLT.ShortContrast
+import RatiSLT.BlockContrast
+import RatiSLT.PairSeparation
+import RatiSLT.PopulationLists
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

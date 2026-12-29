@@ -53,6 +53,8 @@ show why missing answers can be more useful than incorrect ones.
 scores suffices and why even mean reward can require long records.
 [Fresh panels](SLT_BATCH_MOMENTS.md) give the sharp thresholds to
 estimate each population moment as every action becomes less informative.
+[Two actions per person](SLT_POPULATION_LISTS.md) can distinguish every
+fixed pair while leaving even the third moment unlearnable.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
@@ -301,6 +303,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLT.AvailableMoments` | [Why a large panel cannot replace repeated actions](SLT_BATCH_MOMENTS.md#why-a-large-panel-cannot-replace-repeated-actions) |
+| `lake build RatiSLTExamples.TwoActions` | [Fixed pairs, countable lists and all populations](SLT_POPULATION_LISTS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

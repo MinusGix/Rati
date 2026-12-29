@@ -58,14 +58,15 @@ private theorem partial_bias (p : FormalMultilinearSeries ℝ ℝ ℝ) (j k : �
     (.of_forall fun x => (Real.norm_eq_abs _).trans_le (hh x))
   simpa using hb
 
-theorem MatchBelow.linked (h : MatchBelow k μ ν) (j : ℕ) :
-    ∃ C > 0, ∀ᶠ d in 𝓝[>] (0 : ℝ),
-      |linkedMoment d j μ - linkedMoment d j ν| ≤ C * d ^ k := by
-  have ha : AnalyticAt ℝ (fun z => tanh z ^ j) 0 := (link_analytic _).pow j
-  obtain ⟨p, hp⟩ := ha
+/-- A Taylor approximation with one error bound for all populations. -/
+theorem linked_taylor {p : FormalMultilinearSeries ℝ ℝ ℝ}
+    (hp : HasFPowerSeriesAt (fun z => tanh z ^ j) p 0) (k : ℕ) :
+    ∃ c > 0, ∀ᶠ d in 𝓝[>] (0 : ℝ), ∀ ρ : Population,
+      |linkedMoment d j ρ - ∑ l ∈ Finset.range k, d ^ l * p.coeff l * moment l ρ| ≤
+        c * d ^ k := by
   obtain ⟨c, hc, he⟩ := (hp.isBigO_sub_partialSum_pow k).exists_pos
   obtain ⟨δ, hδ, hb⟩ := Metric.eventually_nhds_iff.mp he.bound
-  refine ⟨2 * c, by positivity, ?_⟩
+  refine ⟨c, hc, ?_⟩
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hδ)]
     with d hd hd'
   change 0 < d at hd
@@ -77,8 +78,18 @@ theorem MatchBelow.linked (h : MatchBelow k μ ν) (j : ℕ) :
       rw [dist_zero_right, Real.norm_eq_abs]; exact hx.trans_lt hd')
     simp only [zero_add, Real.norm_eq_abs, abs_pow, abs_abs] at ht
     exact ht.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hx _) hc.le)
-  have h₁ := partial_bias p j k d _ μ hh
-  have h₂ := partial_bias p j k d _ ν hh
+  exact fun ρ => partial_bias p j k d _ ρ hh
+
+theorem MatchBelow.linked (h : MatchBelow k μ ν) (j : ℕ) :
+    ∃ C > 0, ∀ᶠ d in 𝓝[>] (0 : ℝ),
+      |linkedMoment d j μ - linkedMoment d j ν| ≤ C * d ^ k := by
+  have ha : AnalyticAt ℝ (fun z => tanh z ^ j) 0 := (link_analytic _).pow j
+  obtain ⟨p, hp⟩ := ha
+  obtain ⟨c, hc, he⟩ := linked_taylor hp k
+  refine ⟨2 * c, by positivity, ?_⟩
+  filter_upwards [he] with d hd
+  have h₁ := hd μ
+  have h₂ := hd ν
   have hx := Finset.sum_congr (rfl : Finset.range k = _) (fun l hl =>
     congrArg (fun a => (d ^ l * p.coeff l) * a) (h l (Finset.mem_range.mp hl)))
   rw [hx] at h₁

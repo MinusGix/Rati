@@ -28,10 +28,16 @@ open MeasureTheory.LevyProkhorov
 def Determined (S : Schedule) (F : Population → D) : Prop :=
   FromMoments (Enough S) F
 
--- Keep the previous argument for callers using the growing-length specialization.
-theorem determined_of_consistent (hs : Vanishing S) (_hm : ∀ᶠ i in atTop, 0 < S.m i)
+theorem determined_of_separation (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < S.m i)
+    (hf : Continuous F) (hc : Separates S.experiments F) : Determined S F := by
+  intro μ ν h
+  by_contra hn
+  obtain ⟨k, hk, ha, he⟩ := first_difference (fun h => hn (congrArg F h))
+  exact he (h k hk (necessary_of_separation hs hm hc hf ha hn))
+
+theorem determined_of_consistent (hs : Vanishing S) (hm : ∀ᶠ i in atTop, 0 < S.m i)
     (hf : Continuous F) (hc : Consistent S.experiments F R) : Determined S F :=
-  fun μ ν he => from_available hs hf hc μ ν fun j hj ha => he j hj ha.2
+  determined_of_separation hs hm hf hc.pairwise
 
 theorem Determined.estimable (h : Determined S F) (hs : Vanishing S)
     (hm : Tendsto S.m atTop atTop) (hf : Continuous F) : Estimable S.experiments F :=

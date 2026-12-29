@@ -46,6 +46,9 @@ statements are equivalent.
 Both requirements matter. Even if every effective panel size grows
 without bound, observing at most two actions per person at infinitely
 many stages rules out consistent estimation of the third moment.
+Yet [the very same design](SLT_POPULATION_LISTS.md) can distinguish
+every fixed pair and admit exact pointwise recovery on any given
+countable list of populations.
 
 For example, take $m=n$, $d=1/n$ and $N=n^2$. Then $B=1/n$.
 The effective panel size grows linearly for mean reward, stays at

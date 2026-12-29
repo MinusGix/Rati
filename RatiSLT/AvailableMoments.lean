@@ -101,17 +101,20 @@ The zeroth moment is always one. -/
 def FromMoments (P : ℕ → Prop) (F : Population → D) : Prop :=
   ∀ μ ν, (∀ j, 0 < j → P j → moment j μ = moment j ν) → F μ = F ν
 
+theorem first_difference (hn : μ ≠ ν) :
+    ∃ k, 0 < k ∧ MatchBelow k μ ν ∧ moment k μ ≠ moment k ν := by
+  have hx : ∃ j, moment j μ ≠ moment j ν :=
+    by_contra fun he => hn (population_ext (fun j => by_contra fun h => he ⟨j, h⟩))
+  have hk : 0 < Nat.find hx := Nat.pos_of_ne_zero fun hz => Nat.find_spec hx
+    (by rw [hz, moment_zero, moment_zero])
+  exact ⟨_, hk, fun j hj => not_not.mp (Nat.find_min hx hj), Nat.find_spec hx⟩
+
 theorem from_available (hs : Vanishing S) (hf : Continuous F)
     (hc : Consistent S.experiments F R) : FromMoments (Available S) F := by
   intro μ ν h
   by_contra hn
-  have hx : ∃ j, moment j μ ≠ moment j ν :=
-    by_contra fun he => hn (congrArg F (population_ext
-      (fun j => by_contra fun h => he ⟨j, h⟩)))
-  have hk : 0 < Nat.find hx := Nat.pos_of_ne_zero fun hz => Nat.find_spec hx
-    (by rw [hz, moment_zero, moment_zero])
-  have ha : MatchBelow (Nat.find hx) μ ν := fun j hj => not_not.mp (Nat.find_min hx hj)
-  exact Nat.find_spec hx (h _ hk (available_of_consistent hs hc hf hk ha hn))
+  obtain ⟨k, hk, ha, he⟩ := first_difference (fun h => hn (congrArg F h))
+  exact he (h k hk (available_of_consistent hs hc hf hk ha hn))
 
 theorem FromMoments.estimable (h : FromMoments (Available S) F)
     (hs : Vanishing S) (hf : Continuous F) : Estimable S.experiments F := by

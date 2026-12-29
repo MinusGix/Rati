@@ -111,9 +111,11 @@ import Rati.Learning.ScoreTail
 import Rati.Learning.Experiments
 import Rati.Learning.EstimableFeatures
 import Rati.Learning.MovingExperiments
+import Rati.Learning.CountableExperiments
 import Rati.Learning.SampleBlocks
 import Rati.Learning.SampleVariance
 import Rati.Learning.AffinityBound
+import Rati.Learning.AffinityTest
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit
