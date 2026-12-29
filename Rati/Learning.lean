@@ -110,6 +110,7 @@ import Rati.Learning.BinaryReadout
 import Rati.Learning.BinaryVector
 import Rati.Learning.BinarySignal
 import Rati.Learning.BinaryScores
+import Rati.Learning.BinaryMenu
 import Rati.Learning.BinaryCommon
 import Rati.Learning.AffineScores
 import Rati.Learning.SurveyLink
@@ -129,6 +130,13 @@ import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection
 import Rati.Learning.ScalarMixture
+import Rati.Learning.MixtureSubspace
+import Rati.Learning.MixtureCube
+import Rati.Learning.VectorObservation
+import Rati.Learning.DecisionBasis
+import Rati.Learning.FrameContinuity
+import Rati.Learning.FrameMinimal
+import Rati.Learning.DecisionChain
 import Rati.Learning.CountableExperiments
 import Rati.Learning.SampleBlocks
 import Rati.Learning.SampleVariance

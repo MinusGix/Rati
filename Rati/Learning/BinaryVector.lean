@@ -55,13 +55,24 @@ theorem Menu.fixed (h : Menu K p I F) : Fixed K p F := by
   obtain ⟨b, q, d, hu⟩ := h
   exact ⟨fun i => b i ∘ q i, d, hu⟩
 
-theorem Readable.menu [Fintype I] [Nonempty I] {g : I → Θ → ℝ}
-    (h : ∀ j, Readable K p (g j)) : Menu K p I (fun x j => g j x) := by
+variable {T : ℕ → Type*}
+
+/-- Jointly estimate finitely many calibrated binary response probabilities.
+The choice of an item includes any private randomization on that item. -/
+theorem estimate_menu [Fintype I] [Nonempty I] [∀ i, Nonempty (T i)] {g : I → Θ → ℝ}
+    (law : ∀ i, T i → Θ → ProbDist Bool ℝ)
+    (hs : Tendsto (fun i => total (K i)) atTop atTop)
+    (h : ∀ j, ∀ ε > 0, ∀ B > (0 : ℝ), ∀ᶠ i in atTop, ∃ (b : T i) (r : ℝ) (d : ℝ → ℝ),
+      r ∈ Ioc (0 : ℝ) 1 ∧ B ≤ r ^ 2 * total (K i) ∧
+        ∀ x z, |z - law i b x true| < r → |d z - g j x| < ε) :
+    ∃ (b : ∀ i, I → T i) (q : ∀ i, Fin (N i) → I),
+      Estimable (fun i x => receive (K i) (q i) (fun j => law i (b i j) x))
+        (fun x j => g j x) := by
   classical
-  let J (i : ℕ) := (I → U i → Bool) × (Fin (N i) → I) × ((Fin (N i) → Y i) → I → ℝ)
+  let J (i : ℕ) := (I → T i) × (Fin (N i) → I) × ((Fin (N i) → Y i) → I → ℝ)
   let _ : ∀ i, Nonempty (J i) := fun _ =>
-    ⟨fun _ _ => false, fun _ => Classical.arbitrary I, fun _ => 0⟩
-  let A (i : ℕ) (a : J i) (x : Θ) := receive (K i) a.2.1 (fun j => (p i x).map (a.1 j))
+    ⟨fun _ => Classical.arbitrary _, fun _ => Classical.arbitrary I, fun _ => 0⟩
+  let A (i : ℕ) (a : J i) (x : Θ) := receive (K i) a.2.1 (fun j => law i (a.1 j) x)
   suffices ∃ a : ∀ i, J i, Uniform (fun i => A i (a i))
       (fun x j => g j x) (fun i => (a i).2.2) by
     obtain ⟨a, ha⟩ := this
@@ -72,15 +83,14 @@ theorem Readable.menu [Fintype I] [Nonempty I] {g : I → Θ → ℝ}
   have hc : 0 < c := by unfold c; positivity
   obtain ⟨B, hB, hb⟩ := tail_threshold c hε
   have hu := eventually_all.mpr (fun j => h j ε hε _ (show 0 < 2 * c * B by positivity))
-  filter_upwards [hu, (h (Classical.arbitrary I)).grows.eventually
-    (eventually_ge_atTop (2 * c))] with i hi hS
+  filter_upwards [hu, hs.eventually (eventually_ge_atTop (2 * c))] with i hi hS
   choose b r d hr he hd using hi
   have a₁ : c * (total (K i) / (2 * c) + 1) ≤ total (K i) := by
     rw [mul_add, show c * (total (K i) / (2 * c)) = total (K i) / 2 by field_simp]
     linarith
   obtain ⟨q, u⟩ := allocate (I := I) (K i) a₁
   refine ⟨⟨b, q, fun w j => d j (estimate (K i) q w j)⟩, fun x => ?_⟩
-  let P (j : I) := (p i x).map (b j)
+  let P (j : I) := law i (b j) x
   let bad (j : I) (w : Fin (N i) → Y i) := r j ≤ |estimate (K i) q w j - P j true|
   have bound (j : I) : (receive (K i) q P).chance (bad j) ≤ 2 * exp (-B / 2) := by
     have t : B ≤ r j ^ 2 * load (K i) q j := by
@@ -102,6 +112,10 @@ theorem Readable.menu [Fintype I] [Nonempty I] {g : I → Θ → ℝ}
     exact hd j x _ (lt_of_not_ge (e j))
   refine (Finset.sum_le_sum fun j _ => bound j).trans ?_
   simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using hb.le
+
+theorem Readable.menu [Fintype I] [Nonempty I] {g : I → Θ → ℝ}
+    (h : ∀ j, Readable K p (g j)) : Menu K p I (fun x j => g j x) :=
+  estimate_menu (fun i (b : U i → Bool) x => (p i x).map b) (h (Classical.arbitrary I)).grows h
 
 theorem Menu.transfer [Fintype I] [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
     {g : I → Θ → ℝ} (h : Menu K p I (fun x j => g j x))
