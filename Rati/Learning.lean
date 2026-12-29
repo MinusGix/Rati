@@ -53,6 +53,10 @@ import Rati.Learning.ApproximateInformation
 import Rati.Learning.InformationLimits
 import Rati.Learning.SingleDecisionTest
 import Rati.Learning.DecisionValidation
+import Rati.Learning.AnswerCount
+import Rati.Learning.DecisionLayers
+import Rati.Learning.GroupLoss
+import Rati.Learning.OverlapPosterior
 import Rati.Learning.PairedRows
 import Rati.Learning.RefiningInformation
 import Rati.Learning.InformationBudget
