@@ -21,14 +21,16 @@ variable {I W : Type*} [Fintype I] {Y : I → Type*} [∀ i, Fintype (Y i)]
 variable [TopologicalSpace W] {M : Mixtures W}
 variable [CompactSpace W] [Nonempty W] {t r a b : ℝ}
 
-theorem opposed_score (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
-    (hg : Continuous g) (hm : M.Affine g) (hr : opposition N p g < r)
+omit [Nonempty W] in
+theorem opposed_score_of_bound (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
+    (hg : Continuous g) (hm : M.Affine g) (ht : 0 ≤ t)
+    (h : ∀ v w, r ≤ g v → g w ≤ -r → g v - g w ≤ t * separation N p v w)
     (hx : r ≤ g x) (hy : g y ≤ -r) :
     ∃ s : (Σ i, Y i) → ℝ, ∃ c : ℝ, (∀ j, s j ∈ Icc (-1 : ℝ) 1) ∧
-      (∀ x, r ≤ g x → g x + 2*r * quadratic s (counts N p x) ≤
-        c + 2*(2*r) * linear s (counts N p x)) ∧
-      (∀ y, g y ≤ -r → c + 2*(2*r) * linear s (counts N p y) ≤
-        g y - 2*r * quadratic s (counts N p y)) := by
+      (∀ x, r ≤ g x → g x + t * quadratic s (counts N p x) ≤
+        c + 2*t * linear s (counts N p x)) ∧
+      (∀ y, g y ≤ -r → c + 2*t * linear s (counts N p y) ≤
+        g y - t * quadratic s (counts N p y)) := by
   let T := range fun w => (counts N p w, g w)
   let U := T ∩ {z | r ≤ z.2}
   let V := T ∩ {z | z.2 ≤ -r}
@@ -45,15 +47,26 @@ theorem opposed_score (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M
   have hv : Convex ℝ V := hk.inter (convex_halfSpace_le hl _)
   have hxu : U.Nonempty := ⟨_, ⟨x, rfl⟩, hx⟩
   have hyv : V.Nonempty := ⟨_, ⟨y, rfl⟩, hy⟩
-  have hh : ∀ z ∈ U, ∀ w ∈ V, z.2 - w.2 ≤ 2*r * distance z.1 w.1 := by
+  have hh : ∀ z ∈ U, ∀ w ∈ V, z.2 - w.2 ≤ t * distance z.1 w.1 := by
     rintro _ ⟨⟨v, rfl⟩, hb⟩ _ ⟨⟨w, rfl⟩, ha'⟩
     change r ≤ g v at hb
     change g w ≤ -r at ha'
-    exact opposed_separation (x := v) (y := w) N hp ha hg hm hr hb ha'
-  have hr' : 0 < r := (opposition_nonneg N hp hg).trans_lt hr
+    exact h v w hb ha'
   obtain ⟨s, c, hs, hu', hv'⟩ := threshold_score h₁ hu hxu (fun z hz => hn z hz.1)
-    h₂ hv hyv (fun z hz => hn z hz.1) (by positivity : 0 ≤ 2*r) hh
+    h₂ hv hyv (fun z hz => hn z hz.1) ht hh
   exact ⟨s, c, hs, fun v h => hu' (counts N p v, g v) ⟨⟨v, rfl⟩, h⟩,
     fun v h => hv' (counts N p v, g v) ⟨⟨v, rfl⟩, h⟩⟩
+
+theorem opposed_score (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
+    (hg : Continuous g) (hm : M.Affine g) (hr : opposition N p g < r)
+    (hx : r ≤ g x) (hy : g y ≤ -r) :
+    ∃ s : (Σ i, Y i) → ℝ, ∃ c : ℝ, (∀ j, s j ∈ Icc (-1 : ℝ) 1) ∧
+      (∀ x, r ≤ g x → g x + 2*r * quadratic s (counts N p x) ≤
+        c + 2*(2*r) * linear s (counts N p x)) ∧
+      (∀ y, g y ≤ -r → c + 2*(2*r) * linear s (counts N p y) ≤
+        g y - 2*r * quadratic s (counts N p y)) := by
+  have hr' : 0 < r := (opposition_nonneg N hp hg).trans_lt hr
+  exact opposed_score_of_bound N hp ha hg hm (by positivity : 0 ≤ 2*r)
+    (fun _ _ => opposed_separation N hp ha hg hm hr) hx hy
 
 end Rati.Learning.Experiments.Panels

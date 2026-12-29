@@ -55,39 +55,52 @@ theorem threshold_const (N : I → ℕ) (b : Bool) :
 
 variable [TopologicalSpace W] {M : Mixtures W} [CompactSpace W] [Nonempty W] [DecidableEq I]
 
-theorem binary_rule_strict (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
+omit [Nonempty W] in
+theorem binary_rule_of_bound (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
     (hg : Continuous (payoffGap u true false)) (hm : M.Affine (payoffGap u true false))
-    (hr : opposition N p (payoffGap u true false) < r) :
+    (hr' : 0 < r) (hrt : r ≤ t)
+    (hD : ∀ v w, r ≤ payoffGap u true false v → payoffGap u true false w ≤ -r →
+      payoffGap u true false v - payoffGap u true false w ≤ t * separation N p v w) :
     ∃ d : Data N Y → Bool, IsThreshold N d ∧
-      ∀ x, (joint N p x).expect (fun w => actionRegret u x (d w)) ≤ 2*r := by
+      ∀ x, (joint N p x).expect (fun w => actionRegret u x (d w)) ≤ t := by
   let g := payoffGap u true false
-  have hr' := (opposition_nonneg N hp hg).trans_lt hr
+  have ht := hr'.trans_le hrt
   by_cases hx : ∃ x, r ≤ g x
   swap
   · push Not at hx
     refine ⟨_, threshold_const N false, fun x => ?_⟩
     rw [ProbDist.expect_const, actionRegret, finMax_bool, sub_le_iff_le_add, max_le_iff]
     have he : u x true - u x false < r := hx x
-    constructor <;> linarith only [he, hr']
+    constructor <;> linarith only [he, ht, hrt]
   by_cases hy : ∃ y, g y ≤ -r
   swap
   · push Not at hy
     refine ⟨_, threshold_const N true, fun x => ?_⟩
     rw [ProbDist.expect_const, actionRegret, finMax_bool, sub_le_iff_le_add, max_le_iff]
     have he : -r < u x true - u x false := hy x
-    constructor <;> linarith only [he, hr']
+    constructor <;> linarith only [he, ht, hrt]
   obtain ⟨v, hv⟩ := hx
   obtain ⟨w, hw⟩ := hy
-  obtain ⟨s, c, hs, h₁, h₂⟩ := opposed_score (x := v) (y := w) N hp ha hg hm hr hv hw
-  refine ⟨fun a => thresholdAction (c + 2*(2*r) * total N s a),
-    ⟨s, c, 2*(2*r), hs, fun _ => rfl⟩, fun x => ?_⟩
-  refine threshold_loss _ (by positivity : 0 < 2*r) (total_variance N p x s) ?_ ?_
+  obtain ⟨s, c, hs, h₁, h₂⟩ := opposed_score_of_bound N hp ha hg hm
+    ht.le hD hv hw
+  refine ⟨fun a => thresholdAction (c + 2*t * total N s a),
+    ⟨s, c, 2*t, hs, fun _ => rfl⟩, fun x => ?_⟩
+  refine threshold_loss _ ht (total_variance N p x s) ?_ ?_
   · rw [total_mean]
     intro h
-    exact h₁ x (by linarith only [h, hr'])
+    exact h₁ x (by linarith only [h, hrt])
   rw [total_mean]
   intro h
-  exact h₂ x (by linarith only [h, hr'])
+  exact h₂ x (by linarith only [h, hrt])
+
+theorem binary_rule_strict (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
+    (hg : Continuous (payoffGap u true false)) (hm : M.Affine (payoffGap u true false))
+    (hr : opposition N p (payoffGap u true false) < r) :
+    ∃ d : Data N Y → Bool, IsThreshold N d ∧
+      ∀ x, (joint N p x).expect (fun w => actionRegret u x (d w)) ≤ 2*r := by
+  have hr' := (opposition_nonneg N hp hg).trans_lt hr
+  exact binary_rule_of_bound N hp ha hg hm hr' (by linarith)
+    fun _ _ => opposed_separation N hp ha hg hm hr
 
 theorem binary_rule (N : I → ℕ) (hp : ContinuousLaws p) (ha : AffineLaws M p)
     (hg : Continuous (payoffGap u true false)) (hm : M.Affine (payoffGap u true false)) :
