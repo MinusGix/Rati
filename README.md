@@ -66,6 +66,7 @@ Both experiments use the same [decision test](Rati/Physics/DecisionMemory.lean).
 | [Pattern physics](docs/PATTERN_PHYSICS.md) | Two circuits emit identical signals. Invert one input and their outputs diverge. |
 | [Decision memory](docs/DECISION_MEMORY.md) | Allow a deleted premise to be restored. The record grows from zero bits to one per conclusion. |
 | [Shared concepts](docs/CONDENSATION_SYNTHESIS.md) | Each bit on one instrument is independent of each bit on the other. Yet both instruments can tell whether the other's two bits agree. |
+| [Learning what to save](docs/CONDENSATION_RECORDS.md) | For the same three possible rewards, preserving all learnable facts takes one label, reliable choices take three, and all decision values take six. |
 | [Memory over time](docs/APPROXIMATE_MEMORY.md) | Suppose the next use is worth $1/(n+1)$ after $n$ uses. Five states limit the loss on one decision to 1/10. Why does every finite memory fail to guarantee a uniform bound over [repeated purchases](docs/LIFETIME_REGRET.md#two-checked-examples)? |
 | [Time and value](docs/TIME_GRANULARITY.md) | Split the morning into two entries. Summing the recorded rates now favors a different treatment. Weighting by duration preserves the choice. |
 | [Human welfare and authority](docs/HUMAN_CARE.md) | An assistant can predict a person's informed choice perfectly. What reason does it have to leave them the final say? |

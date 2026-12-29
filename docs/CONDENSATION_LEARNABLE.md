@@ -8,6 +8,8 @@ Two scientists watch different demonstrators. The rewards have the same sign. Th
 
 This is [SharedSign](../RatiSLTExamples/SharedSign.lean). Learning means **vanishing worst-case probability of error**, with a decoder chosen for each reader and horizon. It gives no stopping rule that declares certainty. See [when a decision can be made irrevocable](LEARNING_STOPPING.md).
 
+When each state may admit **several** acceptable answers, pairs no longer suffice. A [three-state example](CONDENSATION_RECORDS.md) has no nonconstant learnable fact, yet a reader can reliably exclude one state and settle permanently on the exclusion.
+
 ## One graph in three settings
 
 Let $\Theta$ be the finite set of candidate worlds. Give each selected reader $i$ an observation. Join $x,y$ if **any** selected reader has the indicated difficulty. Take connected components, allowing the reader to change at each step.

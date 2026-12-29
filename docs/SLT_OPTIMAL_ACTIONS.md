@@ -21,6 +21,8 @@ Always reporting $3$ attains the one-number bound. With two numbers
 and $\alpha\le 1/2$ the learner can eventually exclude a wrong gap,
 even though *which* wrong gap can be excluded depends on the record.
 
+**What should the observer save?** For $0<\alpha\le1/2$, [one, three and six labels](CONDENSATION_RECORDS.md) are the respective minima for retaining every learnable fact, every reliable choice and every bounded decision value. A three-label report can settle permanently, almost surely, even though the observer need never know when the last revision has happened.
+
 ## Where the information comes from
 
 The unknown hypothesis specifies both the reward coefficient

@@ -70,6 +70,16 @@ For **any finite two-reader source**, [one optimization on one draw](CONDENSATIO
 
 The [finite overhead](CONDENSATION_PRICES.md) distinguishes guarantees that look identical in the limit. For noisy parity and $2\le k\le n$, providing the full bit on each such group costs order $\sqrt{nk}$ extra nats in total. Erasing the bit with any fixed positive probability drops the order to $k\log(en/k)$. Selecting positions **after** reading the record is a different experiment.
 
+## 4. How many labels should we save?
+
+[One observation, three memory budgets](CONDENSATION_RECORDS.md) gives a different answer to each use of a concept. An agent has one of three possible reward gaps. Its first two actions nominate a gap. From its later actions a scientist can eventually tell whether that nomination was right. Any two gaps can be left together by the same negative answer. All three can never be left together by the limiting experiment.
+
+* **One label** keeps every learnable fact. A fact has to agree on every pair.
+* **Three labels** keep every reliably solvable choice. Name a pair containing the truth. The pair can depend on the observed history. In this action model the same label will eventually stay put, almost surely.
+* **Six labels** keep every expected decision value. There are three possible singleton posteriors as well as three pair posteriors.
+
+The general calculation uses the [common probability mass](../Rati/Learning/JointOverlap.lean) of each group of states. Facts need the connected components of the pair graph. Choices need the maximal groups whose common mass persists. Values need the full posteriors. The exact counts above are for a finite limiting experiment with accumulating evidence. A stored label is the result of processing the history, so bounding its alphabet leaves the working memory of the encoder open.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.

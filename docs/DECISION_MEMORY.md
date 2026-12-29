@@ -67,6 +67,8 @@ This also explains a feature of the [two-echo updater](PATTERN_PHYSICS.md#how-mu
 
 ## Several acceptable answers change the problem
 
+If the encoder sees growing evidence about the context, a [group test](CONDENSATION_RECORDS.md#what-if-a-question-comes-with-a-fresh-observation) replaces the test on a single storage cell. The [Lean bridge](../Rati/Bridge/LearnedMemory.lean) proves that the two criteria coincide on a fixed deterministic record.
+
 Suppose exactly one of three conclusion wires is missing. After the root is restored, the decoder may name **any** supported conclusion.
 
 | Missing wire | Acceptable answers |

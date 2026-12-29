@@ -17,6 +17,8 @@ The [Lean example](../examples/Condensation.lean) proves the component character
 
 For the central results in one worked example, see [What must a concept preserve?](CONDENSATION_SYNTHESIS.md). [What survives compression?](CONDENSATION_FRONTIERS.md) maps the wider set of results and open questions.
 
+[One observation, three memory budgets](CONDENSATION_RECORDS.md) asks how many labels to keep when the recipient chooses the task later. It connects learnable concepts to decision memory and inference from an agent's behavior.
+
 ## What is established
 
 | Question | Status |
