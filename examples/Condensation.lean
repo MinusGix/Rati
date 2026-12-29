@@ -46,6 +46,46 @@ example :
 
 end Storage
 
+namespace Visible
+open Rati.Learning TwoReader Histogram Filter
+
+/-- Choose one table before any hidden source or its probabilities.
+Its public file also reproduces the experiment at every sample length.
+See CONDENSATION_UNIVERSAL. -/
+example (X : Type) [Fintype X] [Nonempty X] {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∃ s : Sample (X × X) n → Label (X × X) n, Archive s (n * ε) :=
+  archive_limit X he
+
+/-- Even a source with one constant report forces a growing total
+allowance if the file has to preserve the whole statistical experiment. -/
+example {n : ℕ} {s : Sample (Bool × Bool) n → Label (Bool × Bool) n}
+    {a : ℝ} (h : Archive s a) : Real.log (n+1:ℝ) / 2 ≤ a :=
+  h.necessary
+
+def weights : Fin 3 → ℕ := ![2,3,5]
+
+/-- The uniform and prime-weighted tests already force 19 bits of alphabet
+capacity for a thousand ternary draws. The count vector attains this size. -/
+example :
+    ∃ Q : ProbDist (Fin 3) ℝ, (∀ i, Q i = (weights i : ℝ) / 10) ∧
+      IsLeast {m : ℕ | ∃ K : Channel (Sample (Fin 3) 1000) (Fin m) ℝ,
+        ∃ D, Restores K D ProbDist.uniform ∧ Restores K D Q} 501501 := by
+  have hp : ∀ i, Nat.Prime (weights i) := by decide +kernel
+  have hi : Function.Injective weights := by unfold Function.Injective; decide +kernel
+  obtain ⟨Q,_,b,h⟩ := prime_tests weights hp hi
+  refine ⟨Q,fun i => ?_,?_⟩
+  · rw [b]
+    norm_num [Fin.sum_univ_succ,weights]
+  have e : Nat.choose (Fintype.card (Fin 3) + 1000 - 1) 1000 = 501501 := by
+    change Nat.choose 1002 1000 = 501501
+    rw [← Nat.choose_symm (by decide : 1000 ≤ 1002)]
+    norm_num [Nat.choose_two_right]
+  exact e ▸ h.archive_size 1000
+
+example : 2^18 < 501501 ∧ 501501 ≤ 2^19 := by decide +kernel
+
+end Visible
+
 namespace AdaptiveSample
 open Rati.Learning SampleConversion ErasedCoin
 
