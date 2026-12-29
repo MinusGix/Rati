@@ -100,6 +100,14 @@ import Rati.Learning.BinaryEstimate
 import Rati.Learning.BinaryLinkExamples
 import Rati.Learning.BinaryLimit
 import Rati.Learning.BinaryScore
+import Rati.Learning.CodingAffinity
+import Rati.Learning.BinaryCode
+import Rati.Learning.BinaryRelay
+import Rati.Learning.BinaryContraction
+import Rati.Learning.BinarySequential
+import Rati.Learning.BinaryProtocols
+import Rati.Learning.BinaryReadout
+import Rati.Learning.BinaryVector
 import Rati.Learning.SurveyLink
 import Rati.Learning.SurveyLinkUniform
 import Rati.Learning.PanelShifts

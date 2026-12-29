@@ -58,18 +58,21 @@ theorem affinity_deficit (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a) :
   refine (mul_le_mul_of_nonneg_right hb (sq_nonneg _)).trans_eq ?_
   rw [← mul_pow, ← sq_sub_sq, Real.sq_sqrt (p.nonneg _), Real.sq_sqrt (q.nonneg _)]
 
+theorem affinity_log_gap (hη : 0 < η) (hl : η ≤ bhattacharyya p q) :
+    η * (-Real.log (bhattacharyya p q)) ≤ 1 - bhattacharyya p q := by
+  have hc := hη.trans_le hl
+  have ht := log_le_sub_one_of_pos (inv_pos.mpr hc)
+  rw [Real.log_inv] at ht
+  refine (mul_le_mul_of_nonneg_right hl (neg_nonneg.mpr
+    (Real.log_nonpos hc.le (bhattacharyya_le_one p q)))).trans ?_
+  refine (mul_le_mul_of_nonneg_left ht hc.le).trans ?_
+  rw [mul_sub, mul_inv_cancel₀ hc.ne', mul_one]
+
 theorem log_affinity (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
     (hq : ∀ a, η * r a ≤ q a) (hη : 0 < η) :
     η ^ 2 * (-Real.log (bhattacharyya p q)) ≤ referenceDistance r p q := by
   have hl := affinity_lower hp hq hη
-  have hc := hη.trans_le hl
-  have ht := log_le_sub_one_of_pos (inv_pos.mpr hc)
-  rw [Real.log_inv] at ht
-  have hs : η * (-Real.log (bhattacharyya p q)) ≤ 1 - bhattacharyya p q := by
-    refine (mul_le_mul_of_nonneg_right hl (neg_nonneg.mpr
-      (Real.log_nonpos hc.le (bhattacharyya_le_one p q)))).trans ?_
-    refine (mul_le_mul_of_nonneg_left ht hc.le).trans ?_
-    rw [mul_sub, mul_inv_cancel₀ hc.ne', mul_one]
+  have hs := affinity_log_gap hη hl
   refine le_trans ?_ (affinity_deficit (q := q) hr hp)
   rw [sq, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hs.trans (by linarith [bhattacharyya_le_one p q])) hη.le

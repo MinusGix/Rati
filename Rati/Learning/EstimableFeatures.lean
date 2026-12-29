@@ -78,6 +78,22 @@ theorem finite_tests {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous 
     exact hxy.not_ge hlo
   exact ⟨∅, 1, zero_lt_one, fun x y _ => lt_of_not_ge fun h => hn ⟨(x, y), h⟩⟩
 
+/-- Fit the closest feature vector in the compact image. A feature
+error below half a separating distance suffices for the desired
+target accuracy, independently of the source of the estimate. -/
+theorem decode_features [Nonempty Θ] {V : Type*} [PseudoMetricSpace V]
+    {v : Θ → V} (hv : Continuous v) {ε r : ℝ}
+    (hd : ∀ x y, dist (v x) (v y) < 2 * r → dist (F x) (F y) < ε) :
+    ∃ d : V → D, ∀ q x, dist q (v x) < r → dist (d q) (F x) < ε := by
+  have hex (q : V) : ∃ x, ∀ y, dist (v x) q ≤ dist (v y) q := by
+    obtain ⟨x, _, hx⟩ := isCompact_univ.exists_isMinOn univ_nonempty
+      (hv.dist (continuous_const (y := q))).continuousOn
+    exact ⟨x, fun y => hx (mem_univ y)⟩
+  choose fit hfit using hex
+  refine ⟨fun q => F (fit q), fun q x h => hd _ _ ?_⟩
+  have e := (hfit q x).trans_lt ((dist_comm _ _).trans_lt h)
+  exact (dist_triangle _ q _).trans_lt (by linarith only [h, e])
+
 /-- A compact family turns pairwise separation by estimable features
 into a single sequence of uniformly accurate estimators. -/
 theorem Estimable.of_tests [Nonempty Θ] {I : Type*} {g : I → Θ → ℝ}
@@ -92,20 +108,9 @@ theorem Estimable.of_tests [Nonempty Θ] {I : Type*} {g : I → Θ → ℝ}
   have hv : Continuous v := continuous_pi fun j => hg j.val
   have hs : Estimable P v := Estimable.vector (fun j : s => he j.val)
   obtain ⟨R, hu⟩ := hs
-  have hex (q : s → ℝ) : ∃ x, ∀ y, dist (v x) q ≤ dist (v y) q := by
-    obtain ⟨x, _, hx⟩ := isCompact_univ.exists_isMinOn univ_nonempty
-      (hv.dist (continuous_const (y := q))).continuousOn
-    exact ⟨x, fun y => hx (mem_univ y)⟩
-  choose fit hfit using hex
+  obtain ⟨d, hd'⟩ := decode_features hv hd
   filter_upwards [hu r hr ε hε] with i hi
-  refine ⟨fun w => F (fit (R i w)), fun x => (ProbDist.chance_mono _ ?_).trans (hi x)⟩
-  intro w hw
-  by_contra! hh
-  let q := R i w
-  have h₁ : dist q (v x) < r := hh
-  have h₂ : dist (v (fit q)) q < r := (hfit q x).trans_lt ((dist_comm _ _).trans_lt h₁)
-  have ht : dist (v (fit q)) (v x) < 2 * r :=
-    (dist_triangle _ q _).trans_lt (by linarith)
-  exact hw.not_gt (hd (fit q) x ht)
+  refine ⟨fun w => d (R i w), fun x => (ProbDist.chance_mono _ ?_).trans (hi x)⟩
+  exact fun w hw => le_of_not_gt fun h => hw.not_gt (hd' _ x h)
 
 end Rati.Learning.Experiments
