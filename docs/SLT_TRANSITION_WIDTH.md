@@ -72,6 +72,8 @@ equality. In this case $b\le2$ gives the low rate and $b>2$ gives
 the high rate. With per-record exposure tending to a positive
 $t$ and vanishing mismatch per sign, the critical coefficient
 instead tends to $\sqrt{(e^{4t}-1)/t}$.
+[Grouping or splitting the same signs](SLT_GROUPING_GAIN.md)
+can therefore move a decision across the entire transition.
 
 ## Proof outline
 

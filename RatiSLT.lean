@@ -971,6 +971,12 @@ import RatiSLT.CrossoverLog
 import RatiSLT.CrossoverShift
 import RatiSLT.CrossoverMargin
 import RatiSLT.TransitionWidth
+import RatiSLT.RecordAllocation
+import RatiSLT.SignAllocation
+import RatiSLT.StationaryMixtures
+import RatiSLT.AllocationEntropy
+import RatiSLT.GapComparison
+import RatiSLT.SeparateSigns
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

@@ -17,6 +17,9 @@ import Rati.Learning.ProductMoments
 import Rati.Learning.Maximal
 import Rati.Learning.DataProcessing
 import Rati.Learning.FiniteSample
+import Rati.Learning.StationaryBlocks
+import Rati.Learning.RecordIncrement
+import Rati.Learning.RecordLength
 import Rati.Learning.ThresholdClassification
 import Rati.Learning.CountableExceptions
 import Rati.Learning.HalfBoundary
