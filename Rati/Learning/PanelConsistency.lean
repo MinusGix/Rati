@@ -43,29 +43,23 @@ theorem Uniform.consistent (h : Uniform P F R) : Consistent P F R := by
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hp]
   exact (hi x).trans_lt (half_lt_self hδ)
 
-variable [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
-
-/-- As soon as enough record lengths are eventually available and the
-number of independent draws diverges, some estimator works uniformly.
-No relative growth assumption is placed on the two sample sizes. -/
-theorem IdentifiedAlong.uniform (h : IdentifiedAlong P F n) (hc : Regular P)
-    (hf : Continuous F) (hN : Tendsto N atTop atTop) :
-    ∃ R : Estimator E D n N, Uniform P F R := by
+/-- Combine fixed-precision guarantees into one estimator while
+preserving the allowed type of report at each stage. -/
+theorem uniform_select {J : ℕ → Type*} [∀ i, Nonempty (J i)]
+    (rule : (i : ℕ) → J i → (Fin (N i) → E (n i)) → D)
+    (h : ∀ ε > 0, ∀ᶠ i in atTop, ∃ k, ∀ x, ((P.law (n i) x).iid (N i)).chance
+      (fun w => ε ≤ dist (rule i k w) (F x)) ≤ ε) :
+    ∃ k : (i : ℕ) → J i, Uniform P F (fun i => rule i (k i)) := by
   classical
   let r := fun j : ℕ => 1 / ((j : ℝ) + 1)
   have hr (j : ℕ) : 0 < r j := by unfold r; positivity
   let Good (i j : ℕ) := ∃ k, ∀ x,
     ((P.law (n i) x).iid (N i)).chance
-      (fun w => r j ≤ dist (hc.report F k w) (F x)) ≤ r j
-  have hev (j : ℕ) : ∀ᶠ i in atTop, Good i j := by
-    obtain ⟨k, hk, t, ht, hb⟩ := h.exponential hc hf (hr j)
-    have ht' := (errorBound_tendsto (E k) ht.1).comp hN
-    filter_upwards [hk, hN.eventually (eventually_gt_atTop 0),
-      ht'.eventually (gt_mem_nhds (hr j))] with i hi hi' hi''
-    exact ⟨k, fun x => (hb _ hi _ hi' x).trans hi''.le⟩
+      (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j
+  have hev (j : ℕ) : ∀ᶠ i in atTop, Good i j := h _ (hr j)
   have sel (i : ℕ) : ∃ k, ∀ j ≤ i, Good i j → ∀ x,
       ((P.law (n i) x).iid (N i)).chance
-        (fun w => r j ≤ dist (hc.report F k w) (F x)) ≤ r j := by
+        (fun w => r j ≤ dist (rule i k w) (F x)) ≤ r j := by
     by_cases h : ∃ j ≤ i, Good i j
     · obtain ⟨j, hj, hj'⟩ := h
       obtain ⟨k, hk⟩ := Nat.findGreatest_spec hj hj'
@@ -75,15 +69,34 @@ theorem IdentifiedAlong.uniform (h : IdentifiedAlong P F n) (hc : Regular P)
         exact one_div_le_one_div_of_le (by positivity)
           (add_le_add_left (Nat.cast_le.mpr (Nat.le_findGreatest ha hgood)) _)
       exact (ProbDist.chance_mono _ (fun _ hw => hl.trans hw)).trans ((hk x).trans hl)
-    exact ⟨0, fun j hj hj' => (h ⟨j, hj, hj'⟩).elim⟩
+    exact ⟨Classical.arbitrary (J i), fun j hj hj' => (h ⟨j, hj, hj'⟩).elim⟩
   choose k hk using sel
-  refine ⟨fun i => hc.report F (k i), fun ε hε δ hδ => ?_⟩
+  refine ⟨k, fun ε hε δ hδ => ?_⟩
   have ht : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   obtain ⟨j, hjε, hjδ⟩ := ((ht.eventually (gt_mem_nhds hε)).and
     (ht.eventually (gt_mem_nhds hδ))).exists
   filter_upwards [eventually_ge_atTop j, hev j] with i hi hi' x
   exact (ProbDist.chance_mono _ (fun _ hw => hjε.le.trans hw)).trans
     ((hk i j hi hi' x).trans hjδ.le)
+
+variable [TopologicalSpace Θ] [CompactSpace Θ] [Nonempty Θ]
+
+/-- As soon as enough record lengths are eventually available and the
+number of independent draws diverges, some estimator works uniformly.
+No relative growth assumption is placed on the two sample sizes. -/
+theorem IdentifiedAlong.uniform (h : IdentifiedAlong P F n) (hc : Regular P)
+    (hf : Continuous F) (hN : Tendsto N atTop atTop) :
+    ∃ R : Estimator E D n N, Uniform P F R := by
+  suffices hh : ∃ k : ℕ → ℕ, Uniform (n := n) (N := N) P F (fun i => hc.report F (k i)) by
+    obtain ⟨k, hk⟩ := hh
+    exact ⟨_, hk⟩
+  apply uniform_select (J := fun _ => ℕ) (fun _ k => hc.report F k)
+  intro ε hε
+  obtain ⟨k, hk, t, ht, hb⟩ := h.exponential hc hf hε
+  have ht' := (errorBound_tendsto (E k) ht.1).comp hN
+  filter_upwards [hk, hN.eventually (eventually_gt_atTop 0),
+    ht'.eventually (gt_mem_nhds hε)] with i hi hi' hi''
+  exact ⟨k, fun x => (hb _ hi _ hi' x).trans hi''.le⟩
 
 theorem Identified.uniform (h : Identified P F) (hc : Regular P) (hf : Continuous F)
     (hn : Tendsto n atTop atTop) (hN : Tendsto N atTop atTop) :

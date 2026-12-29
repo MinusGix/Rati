@@ -4,6 +4,8 @@ Suppose we want the distribution of rewards in a population.
 Each of $N$ independently sampled demonstrators supplies $n$ actions.
 Within a record the same person supplies every action. Which resource
 needs to grow?
+For a scalar target see [population means](SLT_PANEL_MEANS.md),
+including the sharp obstruction for mean reward.
 
 Take the [saturating response](SLT_RESPONSE.md) with half log odds
 $xy d_i/(1+y d_i)$ at $d_i=i^{-\alpha}$. Fix **any** $\alpha>0$ and

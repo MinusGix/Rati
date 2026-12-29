@@ -610,6 +610,9 @@ import RatiSLT.FeatureRisk
 import RatiSLT.LawRank
 import RatiSLT.PopulationPanel
 import RatiSLT.WeakPanel
+import RatiSLT.PopulationMean
+import RatiSLT.PanelScores
+import RatiSLT.ScoreCriterion
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

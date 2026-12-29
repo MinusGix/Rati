@@ -79,6 +79,8 @@ import RatiSLTExamples.RewardPrecision
 import RatiSLTExamples.RewardValue
 import RatiSLTExamples.PopulationValue
 import RatiSLTExamples.RewardPanel
+import RatiSLTExamples.MeanReward
+import RatiSLTExamples.TwoRewards
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -5168,7 +5170,43 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.Saturating.reward_panel_uniform_iff,
     ``Rati.SLT.DiscountProbe.Saturating.feature_uniform,
     ``Rati.SLT.DiscountProbe.Saturating.reward_uniform,
-    ``Rati.SLT.DiscountProbe.Saturating.pair_uniform,
+    ``Rati.SLT.DiscountProbe.Saturating.pair_uniform]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Panel.uniform_select,
+    ``Rati.Math.ScalarRecovery.affine_of_fibers,
+    ``Rati.Math.ScalarRecovery.necessary,
+    ``Rati.Math.ScalarRecovery.robust_iff,
+    ``Rati.Math.ScalarRecovery.affine_exact,
+    ``Rati.Learning.ProbDist.score_tail,
+    ``Rati.SLT.LawFamily.affine_statistic,
+    ``Rati.SLT.LawFamily.score_bias,
+    ``Rati.SLT.LawFamily.score_confidence,
+    ``Rati.SLT.LawFamily.continuous_populationMean,
+    ``Rati.SLT.LawFamily.compact_feasible,
+    ``Rati.SLT.LawFamily.convex_feasible,
+    ``Rati.SLT.LawFamily.resolved_of_decoder,
+    ``Rati.SLT.LawFamily.robust_statistic_iff,
+    ``Rati.SLT.LawFamily.unbiased_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.score_robust,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.score_exponential,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.score_uniform,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.mean_along_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.score_complete,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.approximation_iff,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.mean_label_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.analytic_expected_score,
+    ``Rati.SLT.DiscountProbe.Saturating.no_unbiased_table,
+    ``Rati.SLT.DiscountProbe.Saturating.panel_mean_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.mean_scores,
+    ``Rati.SLT.DiscountProbe.Saturating.analytic_mean_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.mean_reward_iff,
+    ``Rati.SLT.DiscountProbe.Saturating.yesScore_mean,
+    ``Rati.SLT.DiscountProbe.Saturating.yesRate_lt,
+    ``Rati.SLT.DiscountProbe.Saturating.spread_pos,
+    ``Rati.SLT.DiscountProbe.Saturating.calibrated_mean,
+    ``Rati.SLT.DiscountProbe.Saturating.calibrated_range,
+    ``Rati.SLT.DiscountProbe.Saturating.two_rewards,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
