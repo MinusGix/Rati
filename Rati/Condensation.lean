@@ -140,6 +140,14 @@ import Rati.Condensation.ParityFrozenMarkRate
 import Rati.Condensation.ParityArchive
 import Rati.Condensation.ParityArchiveTests
 import Rati.Condensation.ParityArchiveCost
+import Rati.Condensation.LayerCover
+import Rati.Condensation.ShellHalf
+import Rati.Condensation.ParityArchiveAllowance
+import Rati.Condensation.ParityArchiveTable
+import Rati.Condensation.ParityArchiveCover
+import Rati.Condensation.ParityArchiveMean
+import Rati.Condensation.ParityArchiveRate
+import Rati.Condensation.ParityArchiveLimit
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan

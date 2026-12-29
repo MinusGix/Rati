@@ -7,7 +7,7 @@ import Rati.Learning.CertificateTest
 import Rati.Learning.CertificateHundred
 import Rati.Learning.CertificateContrast
 import Rati.Learning.CertificateStrict
-import Rati.Condensation.ParityArchiveCost
+import Rati.Condensation.ParityArchiveLimit
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -3038,6 +3038,20 @@ example {U V Y : Type} [Fintype U] [Fintype V] [Fintype Y] (μ : Law U) (ν : La
     objective ((Masks.law x μ ν).iid n) (words n Masks.obs) (save s) ≤
       objective ((Masks.law x μ ν).iid n) (words n Masks.obs) s + Real.log (n+1:ℝ) := by
   exact ⟨sufficient μ ν n,(raw_worst _ _ _).symm.trans_le ((upgrade μ ν s).2.2 x)⟩
+
+open Words.Universal CountSimulation in
+/-- One table works at every noise and needs no mask. The
+private files still give both labs their full observations.
+The cost of all 1,000 pairs is less than half the best
+single-pair cost repeated at the crossing. -/
+example :
+    ∃ s : Words.Universal.Input 1000 → Word 1000,
+      (∀ w i, (changes w i (s w)).card ≤ (different w).card) ∧
+      ∀ {A B : Type} [Fintype A] [Fintype B] (μ : Law A) (ν : Law B),
+        Same (Block.archive μ ν (send s)) (Block.reports μ ν 1000) ∧
+        (∀ x : Noise, expense μ ν s x < 102) ∧
+        2 * expense μ ν s crossingNoise < ((1000 : ℕ) : ℝ) * Masks.optimum crossingNoise :=
+  Words.Universal.thousand
 
 end FrozenRecords
 
