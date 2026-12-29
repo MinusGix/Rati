@@ -111,6 +111,7 @@ import RatiSLTExamples.PredictionCritical
 import RatiSLTExamples.PredictionBounds
 import RatiSLTExamples.PredictionRelative
 import RatiSLTExamples.EqualBudget
+import RatiSLTExamples.MatchedPanels
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import RatiSLTExamples.AdaptiveAverages
@@ -6917,7 +6918,53 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.single_consistency,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.expanded_rate,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_budget_separation,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.no_budget_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.no_budget_rate]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.DiscountProbe.FreshPanel.tanh_fifth,
+    ``Rati.SLT.DiscountProbe.FreshPanel.responseGap_lower,
+    ``Rati.SLT.DiscountProbe.FreshPanel.linked_cubic,
+    ``Rati.SLT.DiscountProbe.FreshPanel.two_scale_signal,
+    ``Rati.SLT.DiscountProbe.FreshPanel.two_scale_bound,
+    ``Rati.SLT.DiscountProbe.FreshPanel.linked_lipschitz,
+    ``Rati.SLT.DiscountProbe.FreshPanel.linked_collision,
+    ``Rati.SLT.DiscountProbe.FreshPanel.nearby_collision,
+    ``Rati.SLT.DiscountProbe.FreshPanel.shift_bounds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.near_bounds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.near_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.signContrast_nonneg,
+    ``Rati.SLT.DiscountProbe.FreshPanel.near_contrast,
+    ``Rati.SLT.DiscountProbe.FreshPanel.alternate_even,
+    ``Rati.SLT.DiscountProbe.FreshPanel.alternate_odd,
+    ``Rati.SLT.DiscountProbe.FreshPanel.pairCounts_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.pair_census,
+    ``Rati.SLT.DiscountProbe.FreshPanel.pair_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.paired_budgets,
+    ``Rati.SLT.DiscountProbe.FreshPanel.sign_contrast_succ,
+    ``Rati.SLT.DiscountProbe.FreshPanel.pair_contrast,
+    ``Rati.SLT.DiscountProbe.FreshPanel.linked_accurate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.two_scale_precision,
+    ``Rati.SLT.DiscountProbe.FreshPanel.close_scale_ambiguity,
+    ``Rati.SLT.DiscountProbe.FreshPanel.scaleCount_mem,
+    ``Rati.SLT.DiscountProbe.FreshPanel.paired_plan_exists,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.people,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.regular,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.two_regular,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.close_regular,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.comparable,
+    ``Rati.SLT.DiscountProbe.FreshPanel.signBudget_mono,
+    ``Rati.SLT.DiscountProbe.FreshPanel.two_scales_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.budget_grows,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.diverges,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.past,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.previous_scale,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.full_scale,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PairedPlan.mean_gap,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_cost_bounds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.separated_cost,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matched_cost,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matched_separation,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

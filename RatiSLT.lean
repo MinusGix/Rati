@@ -779,6 +779,13 @@ import RatiSLT.SingleCollision
 import RatiSLT.LastPanel
 import RatiSLT.DilutedSigns
 import RatiSLT.GrowingPanels
+import RatiSLT.LinkedExpansion
+import RatiSLT.NearbyResponses
+import RatiSLT.PairedPanels
+import RatiSLT.TwoScaleBounds
+import RatiSLT.PairedPlan
+import RatiSLT.PairedScales
+import RatiSLT.PairedPrecision
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

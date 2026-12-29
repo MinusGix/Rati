@@ -36,6 +36,10 @@ depending on the design. See `no_budget_rate`. The two designs
 here use different numbers of people. The factors are indexed
 by panel, and panel sizes may grow extremely quickly.
 
+[A second theorem](SLT_MATCHED_PANELS.md) keeps the number of
+people identical in every panel and the mismatch within a factor
+of two. It matches budgets after each block of two panels.
+
 ## Why the last panel can do so little
 
 Fix $d>0$. Compare a point mass at $1/2$ with a population
