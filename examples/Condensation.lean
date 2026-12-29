@@ -7,6 +7,7 @@ import Rati.Learning.CertificateTest
 import Rati.Learning.CertificateHundred
 import Rati.Learning.CertificateContrast
 import Rati.Learning.CertificateStrict
+import Rati.Condensation.ParityArchiveCost
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -3017,6 +3018,26 @@ third label increases the leading minimax error by a third. -/
 example : Tendsto (fun j : ℕ => minimax (Fin 3) (1/2) (j+2) (2^j) /
     minimax Bool (1/2) (j+2) (2^j)) atTop (nhds (4/3)) :=
   sharp_contrast
+
+open CountSimulation in
+/-- A thousand pairs need exactly 1001 possible labels to supply
+the whole disagreement experiment. Even two design points force
+this many. Both the encoder and decoder may randomize. -/
+example :
+    IsLeast {m : ℕ | ∃ (K : Channel (Word 1000) (Fin m) ℝ), ∃ D,
+      Restores K D (disagreements ⟨1/8,by norm_num,by norm_num⟩) ∧
+      Restores K D (disagreements ⟨1/4,by norm_num,by norm_num⟩)} 1001 :=
+  archive_size 1000 (by rw [yes];norm_num) (by rw [no];norm_num) (by rw [yes,yes];norm_num)
+
+open Masks.Frozen.Block in
+/-- The sum alone simulates the full observations at every noise.
+Appending it to another archive costs at most log(n+1) extra nats. -/
+example {U V Y : Type} [Fintype U] [Fintype V] [Fintype Y] (μ : Law U) (ν : Law V)
+    {n : ℕ} (s : Sample U V n → Y) (x : Noise) :
+    Same (archive μ ν (total (n:=n))) (Masks.Frozen.Block.reports μ ν n) ∧
+    objective ((Masks.law x μ ν).iid n) (words n Masks.obs) (save s) ≤
+      objective ((Masks.law x μ ν).iid n) (words n Masks.obs) s + Real.log (n+1:ℝ) := by
+  exact ⟨sufficient μ ν n,(raw_worst _ _ _).symm.trans_le ((upgrade μ ν s).2.2 x)⟩
 
 end FrozenRecords
 
