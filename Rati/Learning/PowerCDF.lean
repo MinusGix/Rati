@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
+import Rati.Learning.ClipUnit
 import Rati.Learning.QuantileCurve
 import Rati.Learning.MassShare
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -21,14 +22,6 @@ open scoped Topology
 
 variable {ι Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {L : Filter ι}
   {F : ι → ℝ → ℝ} {p x : ℝ}
-
-def clipUnit (x : ℝ) := max 0 (min x 1)
-
-theorem clipUnit_mem (x : ℝ) : clipUnit x ∈ Icc (0 : ℝ) 1 :=
-  ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
-
-theorem clipUnit_eq (hx : x ∈ Icc (0 : ℝ) 1) : clipUnit x = x := by
-  rw [clipUnit, min_eq_left hx.2, max_eq_right hx.1]
 
 def powerCDF (p x : ℝ) := clipUnit x ^ p
 
