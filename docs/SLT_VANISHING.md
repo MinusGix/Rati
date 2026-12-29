@@ -188,6 +188,9 @@ to probes chosen using previous outcomes. The same theorem tracks the
 fluctuations in both posterior costs along a growing history.
 [General reward priors](SLT_REWARD_SUPPORT.md) give different criteria
 for the two learners, including priors with atoms and unbounded densities.
+[Drifting signals](SLT_DRIFT.md) give an exact test of stability
+when the learner assumes a shared amplitude but the demonstrator's
+amplitude changes over time.
 
 The cumulative result is stronger than convergence in probability.
 For each fixed sequence $|d_i|\le1$,

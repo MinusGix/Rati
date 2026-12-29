@@ -95,6 +95,9 @@ mixture along those observation times.
 all limiting mixtures and can force convergence under a drifting
 signal. [Single-action updates](SLT_TRACKING.md) vanish on every
 history, including adversarial records.
+[Arbitrarily small deterministic drift](SLT_DRIFT.md) realizes
+the full interval permitted by the prior. A single test with fair
+actions suffices to check the probing rule.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -246,6 +249,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
 | `lake build RatiSLTExamples.UnstablePriors` | [All finite priors and prescribed exceptional signals](SLT_COST_LIMITS.md) |
 | `lake build RatiSLTExamples.EndpointChoices` | [All endpoint mixtures with a diffuse prior](SLT_ENDPOINTS.md) |
+| `lake build RatiSLTExamples.DriftingReward` | [Stability under drift and the sharp power threshold](SLT_DRIFT.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

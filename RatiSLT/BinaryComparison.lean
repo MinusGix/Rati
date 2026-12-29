@@ -19,8 +19,8 @@ open Rati.Learning BinaryRegression DiscountProbe MeasureTheory Filter Set
 
 variable {u v : ℕ → ℝ}
 
-private theorem chance_compare {E : Type*} [Fintype E] {p q r : ProbDist E ℝ}
-    {C : ℝ} (h : ∀ x, p x ^ 2 * C ^ 2 ≤ q x * r x) (A : Set E) :
+theorem chance_compare {E : Type*} [Fintype E] {p q r : ProbDist E ℝ}
+    {C : ℝ} (A : Set E) (h : ∀ x ∈ A, p x ^ 2 * C ^ 2 ≤ q x * r x) :
     p.chance (· ∈ A) * C ≤ Real.sqrt (q.chance (· ∈ A)) := by
   classical
   let f x := Real.sqrt (q x * if x ∈ A then 1 else 0)
@@ -31,7 +31,7 @@ private theorem chance_compare {E : Type*} [Fintype E] {p q r : ProbDist E ℝ}
     by_cases hx : x ∈ A
     · simp only [hx, ite_true, mul_one, f, g]
       rw [← Real.sqrt_mul (q.nonneg _)]
-      exact Real.le_sqrt_of_sq_le (by rw [mul_pow]; exact h x)
+      exact Real.le_sqrt_of_sq_le (by rw [mul_pow]; exact h x hx)
     simp [hx, f]
   refine he.trans (Real.le_sqrt_of_sq_le ?_)
   refine (Finset.sum_mul_sq_le_sq_mul_sq _ f g).trans_eq ?_
@@ -55,8 +55,8 @@ theorem prefix_compare (hs : Summable fun i => (v i - u i) ^ 2) (n : ℕ) (A : S
     exact hs.sum_le_tsum _ (fun _ _ => sq_nonneg _)
   rw [stream_chance, stream_chance, ← div_le_iff₀ (Real.exp_pos _), div_eq_mul_inv,
     ← Real.exp_neg]
-  refine chance_compare (r := law (fun i => 2 * a i - b i)) ?_ A
-  intro x
+  refine chance_compare (r := law (fun i => 2 * a i - b i)) A ?_
+  intro x _
   refine le_trans ?_ (mirror_point a b x)
   rw [sq (Real.exp _), ← Real.exp_add]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [hh])) (sq_nonneg _)

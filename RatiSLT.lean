@@ -520,6 +520,16 @@ import RatiSLT.AdaptiveSteps
 import RatiSLT.PosteriorSteps
 import RatiSLT.EndpointRange
 import RatiSLT.MovingEndpoints
+import RatiSLT.CoherentStream
+import RatiSLT.AdaptiveStream
+import RatiSLT.AdaptiveComparison
+import RatiSLT.FairGrowth
+import RatiSLT.StageDeadline
+import RatiSLT.StagedStream
+import RatiSLT.StrictTail
+import RatiSLT.TailTargets
+import RatiSLT.BoundarySchedule
+import RatiSLT.DriftStability
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -47,6 +47,8 @@ different roles. The bounds enclose every history satisfying the
 square-cost hypothesis. Equality requires an argument about how
 the experiment visits the tails. A [diffuse prior](SLT_ENDPOINTS.md)
 can realize the entire unit interval even at a fixed true signal.
+[An arbitrarily small monotone drift](SLT_DRIFT.md) realizes both
+bounds for every prior under the fair-action growth condition.
 
 ## A finite-sample certificate
 
