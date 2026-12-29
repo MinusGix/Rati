@@ -20,6 +20,11 @@ import Rati.Learning.FiniteSample
 import Rati.Learning.StationaryBlocks
 import Rati.Learning.RecordIncrement
 import Rati.Learning.RecordLength
+import Rati.Learning.ProductComparison
+import Rati.Learning.LikelihoodOrder
+import Rati.Learning.ProductLikelihoodOrder
+import Rati.Learning.AffineLikelihoodOrder
+import Rati.Learning.PanelOrder
 import Rati.Learning.ThresholdClassification
 import Rati.Learning.CountableExceptions
 import Rati.Learning.HalfBoundary

@@ -119,3 +119,7 @@ $\sqrt{\log B}-\sqrt J/C$. This yields the curve above. The
 [all-price estimate](SLT_SWITCH_INFORMATION.md) still works for
 larger prior budgets and for losses too small for a bounded
 root error to determine the rate.
+
+[Worst conditional regret](SLT_SEGMENT_MAXIMUM.md) uses monotonicity
+of the action probabilities to turn agreement on average into a
+guarantee at each true fraction.

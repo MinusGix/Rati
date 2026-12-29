@@ -988,6 +988,16 @@ import RatiSLT.InteriorAverage
 import RatiSLT.OptimalDisagreement
 import RatiSLT.FisherRadius
 import RatiSLT.RootLossLimit
+import RatiSLT.SwitchGain
+import RatiSLT.OrderedSwitch
+import RatiSLT.MonotoneSwitch
+import RatiSLT.PointwiseSwitch
+import RatiSLT.MaximumCutRisk
+import RatiSLT.MaximumDisplacement
+import RatiSLT.MaximumLower
+import RatiSLT.DisagreementScale
+import RatiSLT.StakeOrder
+import RatiSLT.MaximumRadius
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

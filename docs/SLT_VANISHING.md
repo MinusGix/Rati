@@ -11,6 +11,8 @@ can change prediction regret by a logarithmic factor even at identical
 sign counts and mismatches.
 The [effective switch](SLT_EFFECTIVE_SWITCH.md) relates that cost
 to where the posterior changes its prediction.
+[Uniform prediction](SLT_SEGMENT_MAXIMUM.md) asks whether that
+same rule works at every true fraction of low-signal people.
 For independently sampled people at the latest mismatch, the
 [fresh panel criterion](SLT_BATCH_MOMENTS.md) gives a separate sharp
 threshold for every population moment.
