@@ -32,6 +32,43 @@ private theorem flat (μ : Law E) (q : E → I) [DecidableEq I]
       simp [hw]
   rw [nsmul_eq_mul]
 
+/-- On each fibre choose the uniform law, independently of the
+original probabilities. Only the mixture weights vary. -/
+theorem flat_fibres (q : E → I) :
+    ∃ (K : Type) (_ : Fintype K) (A : K → Type) (_ : ∀ k, Fintype (A k))
+      (ρ : ∀ k, Law (A k)) (e : (Σ k, A k) ≃ E),
+      (∀ a b, (q ∘ e) a = (q ∘ e) b ↔ a.1 = b.1) ∧
+      ∀ μ : Law E, Function.FactorsThrough μ.p q →
+        ∃ w : Law K, (w.compound ρ).Push μ e := by
+  classical
+  let g := rangeFactorization q
+  let A := fun j => {w // g w = j}
+  have nonempty (j : range q) : Nonempty (A j) := by
+    obtain ⟨w,hw⟩ := j.property
+    exact ⟨⟨w,Subtype.ext hw⟩⟩
+  let ρ : ∀ j, Law (A j) := fun j =>
+    ⟨ProbDist.uniform,fun w => by rw [ProbDist.uniform_apply]; positivity⟩
+  let e : (Σ j, A j) ≃ E := Equiv.sigmaFiberEquiv g
+  have same (a b : Σ j, A j) : (q ∘ e) a = (q ∘ e) b ↔ a.1 = b.1 := by
+    rw [← a.2.property,← b.2.property]
+    exact ⟨fun h' => Subtype.ext h', fun h' => congrArg Subtype.val h'⟩
+  refine ⟨range q,inferInstance,A,inferInstance,ρ,e,same,fun μ h => ?_⟩
+  obtain ⟨weights,hweights⟩ := μ.to_range q
+  refine ⟨weights,?_⟩
+  intro x
+  rw [Law.mass,Finset.sum_eq_single (⟨g x,⟨x,rfl⟩⟩ : Σ j, A j)]
+  · rw [ite_eq_left (show e ⟨g x,⟨x,rfl⟩⟩ = x from rfl)]
+    change weights.p (g x) * (ρ (g x)).p ⟨x,rfl⟩ = _
+    have hh : Function.FactorsThrough μ.p g := fun _ _ l => h (congrArg Subtype.val l)
+    rw [← hweights]
+    change μ.mass g (g x) * ProbDist.uniform (R:=ℝ) (α:=A (g x)) ⟨x,rfl⟩ = _
+    rw [flat μ g hh,ProbDist.uniform_apply]
+    have hp : 0 < (Fintype.card (A (g x)) : ℝ) := by positivity
+    change ↑(Fintype.card (A (g x))) * μ.p x * _ = _
+    field_simp
+  · exact fun a _ ne => ite_eq_right (fun h' => ne ((Equiv.sigmaFiberEquiv g).injective h'))
+  simp
+
 omit [Fintype B] in
 /-- Solve a problem separately on each level. Both the conditional
 entropy and the mean loss tests pass to every mixture that is
@@ -47,41 +84,25 @@ theorem assemble {J : Type} (q : E → I) (hit : E → B → Prop) (price : E �
       ∀ μ : Law E, Function.FactorsThrough μ.p q →
         μ.given s q ≤ μ.p.expect price + fee ∧
         ∀ j, μ.p.expect (fun w => d j w (s w)) ≤ μ.p.expect (budget j) := by
-  classical
-  let g := rangeFactorization q
-  let A := fun j => {w // g w = j}
-  have nonempty (j : range q) : Nonempty (A j) := by
-    obtain ⟨w,hw⟩ := j.property
-    exact ⟨⟨w,Subtype.ext hw⟩⟩
-  let ρ : ∀ j, Law (A j) := fun j =>
-    ⟨ProbDist.uniform,fun w => by rw [ProbDist.uniform_apply]; positivity⟩
-  have layer (j : range q) :=
-    solve (ρ j) Subtype.val j.val (fun w => congrArg Subtype.val w.property)
+  obtain ⟨K,_,A,_,ρ,e,same,mix⟩ := flat_fibres q
+  have layer (j : K) : ∃ s : A j → B, (∀ a, hit (e ⟨j,a⟩) (s a)) ∧
+      (ρ j).H s ≤ (ρ j).p.expect (fun a => price (e ⟨j,a⟩)) + fee ∧
+      ∀ i, (ρ j).p.expect (fun a => d i (e ⟨j,a⟩) (s a)) ≤
+        (ρ j).p.expect (fun a => budget i (e ⟨j,a⟩)) := by
+    obtain ⟨a⟩ := (ρ j).nonempty
+    exact solve (ρ j) (fun w => e ⟨j,w⟩) (q (e ⟨j,a⟩))
+      (fun w => (same ⟨j,w⟩ ⟨j,a⟩).mpr rfl)
   choose s valid cost loss using layer
-  let f (w : E) := s (g w) ⟨w,rfl⟩
-  refine ⟨f,fun w => valid (g w) ⟨w,rfl⟩,fun μ h => ?_⟩
-  obtain ⟨weights,hweights⟩ := μ.to_range q
-  let e : (Σ j, A j) → E := Equiv.sigmaFiberEquiv g
-  have push : (weights.compound ρ).Push μ e := by
-    intro x
-    rw [Law.mass,Finset.sum_eq_single (⟨g x,⟨x,rfl⟩⟩ : Σ j, A j)]
-    · rw [ite_eq_left (show e ⟨g x,⟨x,rfl⟩⟩ = x from rfl)]
-      change weights.p (g x) * (ρ (g x)).p ⟨x,rfl⟩ = _
-      have hh : Function.FactorsThrough μ.p g := fun _ _ l => h (congrArg Subtype.val l)
-      rw [← hweights]
-      change μ.mass g (g x) * ProbDist.uniform (R:=ℝ) (α:=A (g x)) ⟨x,rfl⟩ = _
-      rw [flat μ g hh,ProbDist.uniform_apply]
-      have hp : 0 < (Fintype.card (A (g x)) : ℝ) := by positivity
-      change ↑(Fintype.card (A (g x))) * μ.p x * _ = _
-      field_simp
-    · exact fun a _ ne => ite_eq_right (fun h' => ne ((Equiv.sigmaFiberEquiv g).injective h'))
-    simp
+  let f : E → B := (fun z : Σ k, A k => s z.1 z.2) ∘ e.symm
   have hev (j) (a : A j) : f (e ⟨j,a⟩) = s j a := by
-    obtain ⟨w,rfl⟩ := a
-    rfl
-  have same (a b : Σ j, A j) : (q ∘ e) a = (q ∘ e) b ↔ a.1 = b.1 := by
-    rw [← a.2.property,← b.2.property]
-    exact ⟨fun h' => Subtype.ext h', fun h' => congrArg Subtype.val h'⟩
+    unfold f
+    rw [Function.comp_apply,e.symm_apply_apply]
+  refine ⟨f,?_,fun μ h => ?_⟩
+  · intro w
+    obtain ⟨⟨j,a⟩,rfl⟩ := e.surjective w
+    rw [hev]
+    exact valid j a
+  obtain ⟨weights,push⟩ := mix μ h
   have avg (l : E → ℝ) : μ.p.expect l =
       weights.p.expect (fun j => (ρ j).p.expect (fun a => l (e ⟨j,a⟩))) := by
     exact (push.expect l).symm.trans (weights.compound_expect ρ (l ∘ e))
@@ -89,8 +110,7 @@ theorem assemble {J : Type} (q : E → I) (hit : E → B → Prop) (price : E �
   · rw [← push.given f q, (weights.compound ρ).given_congr _ same, weights.compound_given,avg]
     simp only [Function.comp_apply,hev]
     exact (weights.p.expect_mono cost).trans_eq (by
-      rw [ProbDist.expect_add,ProbDist.expect_const]
-      rfl)
+      rw [ProbDist.expect_add,ProbDist.expect_const])
   intro j
   rw [avg,avg (budget j)]
   simp only [hev]

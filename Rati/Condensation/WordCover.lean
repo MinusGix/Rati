@@ -26,7 +26,7 @@ def counts (w : Fin n → E) (a : E) : Fin (n+1) :=
   ⟨(Finset.univ.filter fun i => w i = a).card,Nat.lt_succ_of_le
     ((Finset.card_filter_le _ _).trans (by simp))⟩
 
-private theorem counts_sum (w : Fin n → E) (f : E → ℝ) :
+theorem counts_sum (w : Fin n → E) (f : E → ℝ) :
     (∑ a, ((counts n w a).val : ℝ) * f a) = ∑ i, f (w i) := by
   classical
   have h (a : E) : ((counts n w a).val : ℝ) * f a = ∑ i, if w i = a then f a else 0 := by
@@ -57,6 +57,32 @@ theorem H_pair_le (x : E → X) (y : E → Y) :
 /-- The cost of keeping the histogram as a constraint on the cover. -/
 def overhead (m k n : ℕ) := m * log (n+1 : ℝ) + Cover.overhead (k^n)
 
+/-- Reassign labels while preserving both the observations and
+the entire histogram. Conditional charges remain valid when
+the resulting table is later used with a different input law. -/
+theorem word_reassign (z : E → Z) (q : E → B) :
+    ∃ e : (Fin n → E) → Fin n → E,
+      (∀ w, (word n z (e w),counts n (e w)) = (word n z w,counts n w)) ∧
+      (μ.iid n).H (word n q ∘ e) ≤ n * (μ.H z - μ.given z q) +
+        overhead (Fintype.card E) (Fintype.card B) n := by
+  classical
+  let d := fun w => (word n z w,counts n w)
+  obtain ⟨e,h,b⟩ := Cover.reassign (μ.iid n) d (word n q)
+  refine ⟨e,h,?_⟩
+  have up : (μ.iid n).H d ≤ n * μ.H z + Fintype.card E * log (n+1) := by
+    refine ((μ.iid n).H_pair_le (word n z) (counts n)).trans ?_
+    rw [iid_H]
+    exact add_le_add le_rfl (μ.counts_entropy n)
+  have low : n * μ.given z q ≤ (μ.iid n).given d (word n q) := by
+    rw [← iid_given,given,given]
+    refine sub_le_sub ?_ le_rfl
+    apply (μ.iid n).H_mono
+    exact fun _ _ h => congrArg (fun p => (p.1.1,p.2)) h
+  have swap := (μ.iid n).given_swap d (word n q)
+  rw [Fintype.card_fun,Fintype.card_fin] at b
+  unfold overhead
+  linarith only [up,low,swap,b]
+
 /-- Choose a shared label for the whole word. Every report readable
 from z has conditional entropy at most its single-letter target times n.
 The label price uses mutual information plus a logarithmic remainder.
@@ -70,23 +96,8 @@ theorem word_cover_losses (z : E → Z) (q : E → B) :
           n * μ.p.expect (fun a => loss (z a) (q a))) ∧
       ∀ {X : Type} (x : E → X), Function.FactorsThrough x z →
         (μ.iid n).given (word n x) s ≤ n * μ.given x q := by
-  classical
-  let d := fun w => (word n z w,counts n w)
-  obtain ⟨e,h,b⟩ := Cover.reassign (μ.iid n) d (word n q)
-  refine ⟨word n q ∘ e,?_,?_,?_⟩
-  · have up : (μ.iid n).H d ≤ n * μ.H z + Fintype.card E * log (n+1) := by
-      refine ((μ.iid n).H_pair_le (word n z) (counts n)).trans ?_
-      rw [iid_H]
-      exact add_le_add le_rfl (μ.counts_entropy n)
-    have low : n * μ.given z q ≤ (μ.iid n).given d (word n q) := by
-      rw [← iid_given,given,given]
-      refine sub_le_sub ?_ le_rfl
-      apply (μ.iid n).H_mono
-      exact fun _ _ h => congrArg (fun p => (p.1.1,p.2)) h
-    have swap := (μ.iid n).given_swap d (word n q)
-    rw [Fintype.card_fun,Fintype.card_fin] at b
-    unfold overhead
-    linarith only [up,low,swap,b]
+  obtain ⟨e,h,b⟩ := μ.word_reassign n z q
+  refine ⟨word n q ∘ e,b,?_,?_⟩
   · intro loss
     let f := fun a => loss (z a) (q a)
     refine Eq.trans ?_ (μ.iid_expect_sum n f)
