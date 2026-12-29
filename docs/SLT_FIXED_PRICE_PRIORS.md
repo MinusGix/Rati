@@ -42,6 +42,9 @@ prior to learn exactly for $0<\delta\le1/2$.
 For the opening design, the worst prior loses all relative
 value above $\delta=1/4$. Every fixed prior still learns
 through $\delta=3/8$, including equality.
+[One rule independent of the prior](SLT_COMMON_RULE.md) succeeds
+for all these fixed priors up to the strict boundary $\delta<3/8$.
+This includes the cube-root price.
 
 ## Arbitrary schedules
 

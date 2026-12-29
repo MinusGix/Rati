@@ -100,6 +100,8 @@ learning from losing all relative value at extreme prices.
 price depends only on alternatives close to a single state.
 [A cube-root price](SLT_FIXED_PRICE_PRIORS.md) lets every fixed prior
 learn while the worst prior loses all relative value.
+[One rule for every fixed prior](SLT_COMMON_RULE.md) has a stricter
+price threshold than allowing a separate rule for each prior.
 [The posterior under endpoint data](SLT_ENDPOINT_POSTERIOR.md) determines
 the limiting regret of a particular prior.
 [Cost-weighted volume](SLT_WEIGHTED_PRICE.md) gives sharp price thresholds

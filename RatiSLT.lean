@@ -864,6 +864,17 @@ import RatiSLT.EndpointMerging
 import RatiSLT.SeparatedPriors
 import RatiSLT.SlabVariation
 import RatiSLT.EndpointBayesFactor
+import RatiSLT.RuleExpense
+import RatiSLT.UniversalRule
+import RatiSLT.TiltRule
+import RatiSLT.TiltLearning
+import RatiSLT.PowerEnvelope
+import RatiSLT.PowerFloor
+import RatiSLT.PriorThresholds
+import RatiSLT.CountableMixture
+import RatiSLT.CountableRules
+import RatiSLT.MenuObstruction
+import RatiSLT.BoundaryPrice
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

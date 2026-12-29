@@ -124,6 +124,7 @@ import RatiSLTExamples.ProductPrediction
 import RatiSLTExamples.PredictionBudget
 import RatiSLTExamples.PredictionConflict
 import RatiSLTExamples.PredictionMerging
+import RatiSLTExamples.PredictionThresholds
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -8174,7 +8175,52 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merging_rate,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merge_mean,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merge_conflict,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_evidence_conflict,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_evidence_conflict]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.PricedChoice.expense_nonneg,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_integral,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_integrable,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_atom,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_obstruction,
+    ``Rati.SLT.LawFamily.PricedChoice.learning_of_use,
+    ``Rati.SLT.LawFamily.PricedChoice.universal_of_expense,
+    ``Rati.SLT.LawFamily.PricedChoice.universal_iff,
+    ``Rati.SLT.LawFamily.tiltRule_apply,
+    ``Rati.SLT.LawFamily.Tilt.reliable,
+    ``Rati.SLT.LawFamily.Tilt.rare,
+    ``Rati.SLT.LawFamily.EndpointScale.rules,
+    ``Rati.SLT.LawFamily.power_damping,
+    ``Rati.SLT.LawFamily.PricedChoice.dampedCost_nonneg,
+    ``Rati.SLT.LawFamily.PricedChoice.dampedCost_integrable,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_le_dampedCost,
+    ``Rati.SLT.LawFamily.PricedChoice.rules_of_laplace,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_of_laplace,
+    ``Rati.SLT.LawFamily.PricedChoice.dampedCost_upper,
+    ``Rati.SLT.LawFamily.PricedChoice.dampedCost_bound,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_of_bounded_power,
+    ``Rati.SLT.LawFamily.PricedChoice.common_of_small_power,
+    ``Rati.SLT.LawFamily.PricedChoice.floor_at_scale,
+    ``Rati.SLT.LawFamily.PricedChoice.nearby_of_unbounded_price,
+    ``Rati.SLT.LawFamily.PricedChoice.price_of_bounded_expense,
+    ``Rati.SLT.LawFamily.PricedChoice.individual_power_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.common_power_iff,
+    ``Rati.SLT.LawFamily.geometric_sum,
+    ``Rati.SLT.LawFamily.geometric_component,
+    ``Rati.SLT.LawFamily.geometric_event,
+    ``Rati.SLT.LawFamily.PricedChoice.mixture_risk,
+    ``Rati.SLT.LawFamily.PricedChoice.component_learns,
+    ``Rati.SLT.LawFamily.PricedChoice.countable_menu,
+    ``Rati.SLT.LawFamily.PricedChoice.countable_menu_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.countable_priors_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.prior_at_mass,
+    ``Rati.SLT.LawFamily.PricedChoice.menu_obstruction,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_price,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_power_bound,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_power_floor,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.individual_price_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.common_price_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.boundary_prediction,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
