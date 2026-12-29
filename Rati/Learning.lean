@@ -222,6 +222,8 @@ import Rati.Learning.AbundantInput
 import Rati.Learning.RarePrice
 import Rati.Learning.WeightedPairs
 import Rati.Learning.BothOutcomes
+import Rati.Learning.QuadraticSupply
+import Rati.Learning.RareOverlap
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedScaling

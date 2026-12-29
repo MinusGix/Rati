@@ -132,6 +132,8 @@ import Rati.Learning.ConversionRange
 import Rati.Learning.AdaptiveCoinExample
 import Rati.Learning.BothOutcomes
 import Rati.Learning.RarePrice
+import Rati.Learning.QuadraticSupply
+import Rati.Learning.RareOverlap
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1235,6 +1237,20 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.RarePrice.allowed,
     ``Rati.Learning.SampleConversion.RarePrice.price,
     ``Rati.Learning.SampleConversion.RarePrice.subtraction
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.SampleConversion.Vanishing.preprocess,
+    ``Rati.Learning.SampleConversion.clip_error,
+    ``Rati.Learning.SampleConversion.scaled_error,
+    ``Rati.Learning.SampleConversion.signed_simulation,
+    ``Rati.Learning.SampleConversion.superquadratic_iff,
+    ``Rati.Learning.SampleConversion.signed_sufficient,
+    ``Rati.Learning.SampleConversion.Vanishing.superquadratic,
+    ``Rati.Learning.SampleConversion.Rare.secondMoment_iid,
+    ``Rati.Learning.SampleConversion.Rare.test_secondMoment,
+    ``Rati.Learning.SampleConversion.Rare.secondMoment_bound,
+    ``Rati.Learning.SampleConversion.Rare.quadratic_test
   ]
 
 run_cmd checkSLTResults #[
