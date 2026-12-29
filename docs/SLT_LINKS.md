@@ -23,6 +23,8 @@ $$
 
 Set $q=0$ on impossible outputs. The score $q$ is the conditional expectation of the signed input under a fair prior. Thus $c$ is the fraction of its variance explained by the output. It lies in $[0,1]$. For a [flip and an erasure of equal guessing accuracy](../Rati/Learning/BinaryLinkExamples.lean) the values are $s_j^2$ and $s_j$. The two critical exponents now follow by summing powers.
 
+The very same strength governs [simulation of the entire bit stream](LEARNING_BINARY_RECOVERY.md) from repeated uses of a fixed link when the bias can range from zero to a half. It is one of two numbers needed. The other is the chance a true input issues a reading impossible on a false input. Two links can agree on guessing accuracy, strength and the fair output distribution, yet have different sample requirements even in the power of the sample size.
+
 For a compact regular panel family with continuous target of infinite range, the following conditions are equivalent.
 
 1. A sender with all histories, randomization and exact feedback can achieve pointwise consistency.

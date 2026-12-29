@@ -4,6 +4,8 @@ Suppose the next scientist wants a sample of independent yes-or-no readings. If 
 
 Here is the extreme example. An input has three possible symbols. Every pair of populations passes the quadratic comparison at rate 3. The actual price can be 100 inputs per requested output, or a million. In a closely related example every finite rate fails. We can tell these cases apart by comparing payoffs on just two populations at a time.
 
+An important special case has a shorter answer. If each reading measures an independently drawn hidden bit using a fixed channel, and the target is a fresh stream of those bits, [two endpoint calculations](LEARNING_BINARY_RECOVERY.md) settle **all** sample schedules, including unbounded ratios.
+
 ## The full criterion
 
 Use the [same notation and sampling rules](LEARNING_PAIR_CONVERSION.md#the-test). The paired rows $(P_x,U_x)$ are closed under common mixtures. Input alphabets are finite and the output is binary. Probabilities zero and one are allowed. We want the **joint** total variation error to go to zero uniformly over $x$. Suppose $N\to\infty$ and $r=\liminf M/N$ is finite, possibly zero.

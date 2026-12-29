@@ -49,6 +49,18 @@ A mark with weight $1/\rho$ estimates the disagreement probability. A gate with 
 
 For necessity, disagreement can be as rare as we like. A feasible finite rate $r$ requires a nonnegative score bounded by $r$ with mean $p$ everywhere. Its values at gate and neither must vanish, since both labels have positive probability even in the limit $p\downarrow0$. Its value at a mark must therefore be $1/\rho$. Lean obtains the same conclusion using only the exact equations at $1/4$ and $1/8$.
 
+## Which part of the record helps?
+
+For **any** fixed label on the two reports, [tabulate two conditional laws](../Rati/Condensation/ParityFrozenConditional.lean). Call them $P$ on agreements and $Q$ on disagreements. The public law at noise $p$ is $(1-p)P+pQ$. The [general recovery theorem](LEARNING_BINARY_RECOVERY.md) asks for just two numbers. The first is the share of disagreements that issue a label impossible on an agreement. The second is the [survey link strength](SLT_LINKS.md), $\Delta(P,Q)/2$. The smaller gives the number of fresh samples per reading in the linear regime. If it vanishes and $P\ne Q$ we need $M/N^2\to\infty$. Equal rows make recovery impossible.
+
+For $0<\rho<1$ the [two calculations](../Rati/Condensation/ParityFrozenMarkRate.lean) are
+
+| Public record | Certificate probability | Strength | Required readings per output |
+|---|---:|---:|---:|
+| Gate and mark | $\rho$ | $1/(3-2\rho)$ | $\max\{1/\rho,3-2\rho\}$ |
+| Mark alone | $\rho$ | $\rho/(2-\rho)$ | $2/\rho-1$ |
+
+Keeping the gate cuts the price at $\rho=0.01$ from **199 to 100**. The record with both labels has a second threshold. Up to $\rho=1/2$ its hardest case is rare disagreement. Above that, noise near a fair coin sets the rate. At $\rho=3/4$, for instance, counting only the witnesses would suggest $4/3$ readings per output, but the correct requirement is $3/2$.
 ## What the original readers pay
 
 [Refining a shared record](../Rati/Condensation/TwoReaderExtra.lean) can increase each of its three optimal charges by at most the increase in shared entropy. For the two individual charges use $H(S\mid X)=H(S)+H(X\mid S)-H(X)$. The union charge adds the two changes and subtracts the increase in $H(S)$. The mark adds at most its own entropy, $h(\rho p)$.
