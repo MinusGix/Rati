@@ -39,6 +39,8 @@ and the full curve of joint limiting costs on that history.
 [Decision frequencies](SLT_FREQUENCY.md) give the long-run fraction of
 deployments and disagreements when each doubling of information gets
 equal weight.
+[Gaussian score frequencies](SLT_FISHER.md) extend this averaging
+rule to every true signal under adaptive probes using Fisher information.
 [Long runs](SLT_RUNS.md) give every subsequential frequency between
 zero and one under information weighting, and under ordinary counts
 for decreasing mismatch magnitudes.

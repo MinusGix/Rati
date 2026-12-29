@@ -403,6 +403,11 @@ import RatiSLT.FinitePosterior
 import RatiSLT.ProductPrior
 import RatiSLT.AdaptivePrior
 import RatiSLT.AdaptiveRecovery
+import RatiSLT.AdaptiveContrast
+import RatiSLT.WeightedScore
+import RatiSLT.EmpiricalClock
+import RatiSLT.FisherClock
+import RatiSLT.NormalSignal
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
