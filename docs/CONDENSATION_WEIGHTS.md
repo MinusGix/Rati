@@ -77,6 +77,8 @@ $$
 
 This includes the unrestricted price when the tolerance is one. These are statements about **bias**. The absolute value surrounds the difference of two expectations. A typical sample can fluctuate more.
 
+At zero tolerance the [disclosure identity](CONDENSATION_DISCLOSURE.md) separates each weighted price into two terms. One is the weighted conditional information of the requested output. The other is an ordinary weighted condensation price for the two reports with that output attached.
+
 ## The order of choices matters
 
 For each $P$ some $w(P)$ achieves the worst-bill price. The archive above is chosen **after** $w$ and **before** $P$. Substituting $w(P)$ would let the encoder depend on the unknown law. Also, an optimizer of a weighted average need not keep every bill below that average.

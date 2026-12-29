@@ -90,6 +90,8 @@ Let $m(t)$ be the least price at loss at most $t\ge0$. There is one probability 
 
 The same weights work across **all block lengths and private encodings**. Any exactly decodable code meeting the decision guarantee has weighted total excess at least $n m(t)$. There are deterministic codes with every total excess at most $n m(t)+O(\log(n+1))$. See [`weights`](../Rati/Condensation/SharedWeights.lean), [`sampled_costs`](../Rati/Condensation/CoalitionCost.lean) and [`word_weights`](../Rati/Condensation/CoalitionWords.lean).
 
+There is also an [exact reduction to ordinary condensation](CONDENSATION_DISCLOSURE.md). At zero tolerance, include the instrument output in both reports and translate each budget by the output's conditional information. At positive tolerance, optimize over a common choice of nearby output channel.
+
 ## Where the quantifiers matter
 
 The reference stays fixed across tasks. A list of tasks that individually admit cheap codes need not include the separating task. The result allows the reader's action to change with the task. It gives no single rule for all priors, nor does it restore the original word from the public file.
