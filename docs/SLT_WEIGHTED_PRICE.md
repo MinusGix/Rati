@@ -43,6 +43,11 @@ radius. For sign records a miss tolerance $e^{-U_n}$ replaces
 $T_n$ by $T_n/\sqrt{U_n}$, and a strictly positive endpoint mass
 is no longer necessary for the learning criterion.
 
+[The optimal rate below threshold](SLT_REGRET_CORRECTION.md)
+is $s_n(\log(1/s_n))^{\lambda/2}$ up to constant factors when
+the confidence bounds apply and the moving boundary contributes
+negligibly.
+
 ## What the experiment must supply
 
 Let $P_{n,w}$ be finite observation laws. Both the alphabets

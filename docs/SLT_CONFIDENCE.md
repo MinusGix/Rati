@@ -21,6 +21,10 @@ $(1+X)^2$ for $-1$, with $C_n\to\infty$. Learning means that
 expected regret against the better sign at the true population
 tends to zero, integrated over the prior and the records.
 
+[Optimizing over miss probabilities](SLT_REGRET_CORRECTION.md)
+also gives the rate of unconstrained Bayes regret for priors
+with a positive atom and a small enough boundary contribution.
+
 For bounded information per person, $\sup_i m_i d_i^2<\infty$,
 write $B_n=\sum_{i<n}N_i m_i d_i^2$ for squared exposure. The
 confidence guarantee replaces $B_n$ by **$B_n/U_n$**. In

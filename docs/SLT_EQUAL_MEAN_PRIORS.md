@@ -60,6 +60,11 @@ gives $\lambda=\ell+1+a$. For uniform $u$ the critical price is
 $B^{1+a/2}$. At that price the regret fraction stays bounded
 away from both zero and one.
 
+[Below that price](SLT_REGRET_CORRECTION.md) the same family
+can have strictly different rates of vanishing regret. For
+instance $a=1/2$ and $a=1$ both learn at price $B$, with a
+polynomial advantage for the latter.
+
 ## A reversal from the logarithm alone
 
 Keep the first row of the table, and set $T=\sqrt B$. Use price

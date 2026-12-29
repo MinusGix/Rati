@@ -118,6 +118,8 @@ the Bayes factor tends to one and the optimal actions disagree.
 agreement on almost all records while switching rules costs unbounded regret.
 [A prescribed miss probability](SLT_CONFIDENCE.md) changes the effective
 exposure and can make knowing the prior unnecessary at the price boundary.
+[Optimizing regret without a miss constraint](SLT_REGRET_CORRECTION.md)
+gives a logarithmic correction and, near the critical price, an iterated logarithm.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves
@@ -409,6 +411,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PredictionRelative` | [What fraction of the original decision risk remains](SLT_RELATIVE.md) |
 | `lake build RatiSLTExamples.PriceExponent` | [Uniform regret rates for all positive prices](SLT_UNIFORM_PRICES.md) |
 | `lake build RatiSLTExamples.CriticalPrice` | [When data save all, some, or almost none of the initial risk](SLT_VALUE_LIMITS.md) |
+| `lake build RatiSLTExamples.RegretComparison` | [How fast Bayes regret falls below the price threshold](SLT_REGRET_CORRECTION.md) |
 | `lake build RatiSLTExamples.EqualBudget` | [Identical budgets at every horizon and arbitrary differences in regret](SLT_EQUAL_BUDGET.md) |
 | `lake build RatiSLTExamples.MatchedPanels` | [Arbitrary regret gaps at equal headcounts and block budgets](SLT_MATCHED_PANELS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |

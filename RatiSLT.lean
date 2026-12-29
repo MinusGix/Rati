@@ -896,6 +896,14 @@ import RatiSLT.ConfidenceObstruction
 import RatiSLT.ConfidentUniversal
 import RatiSLT.ConfidenceBoundary
 import RatiSLT.ConfidenceRegret
+import RatiSLT.OptimalConfidence
+import RatiSLT.ConfidenceRadius
+import RatiSLT.ConfidenceInflation
+import RatiSLT.OptimalRateBounds
+import RatiSLT.DyadicBound
+import RatiSLT.BoundaryIncrement
+import RatiSLT.BoundaryTail
+import RatiSLT.OptimalRate
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

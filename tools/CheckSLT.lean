@@ -127,6 +127,7 @@ import RatiSLTExamples.PredictionMerging
 import RatiSLTExamples.PredictionThresholds
 import RatiSLTExamples.EquivalentPriors
 import RatiSLTExamples.ConfidenceCosts
+import RatiSLTExamples.RegretComparison
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -8410,7 +8411,47 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_separation,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.affordable_power_iff,
     ``Rati.SLT.LawFamily.PricedChoice.expense_obstruction_for,
-    ``Rati.SLT.LawFamily.mixture_integral_limit,
+    ``Rati.SLT.LawFamily.mixture_integral_limit]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_confidence_lower,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_confidence_upper,
+    ``Rati.SLT.ConfidenceRadius.budget_grows,
+    ``Rati.SLT.ConfidenceRadius.log_budget,
+    ``Rati.SLT.ConfidenceRadius.log_resolution,
+    ``Rati.SLT.ConfidenceRadius.resolution_grows,
+    ``Rati.SLT.ConfidenceRadius.resolution_power,
+    ``Rati.SLT.ConfidenceRadius.scaled_volume,
+    ``Rati.SLT.ConfidenceRadius.rate_pos,
+    ``Rati.SLT.ConfidenceRadius.exp_budget,
+    ``Rati.SLT.ConfidenceRadius.priced_volume,
+    ``Rati.SLT.ConfidenceRadius.rate_over_miss,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_rate_upper,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_rate_lower,
+    ``Rati.SLT.ConfidenceRadius.dyadic_bound,
+    ``Rati.SLT.ConfidenceRadius.dyadic_laplace,
+    ``Rati.SLT.LawFamily.PricedChoice.safe_drop,
+    ``Rati.SLT.LawFamily.PricedChoice.safe_regret_integrable,
+    ``Rati.SLT.LawFamily.PricedChoice.blindTail_antitone,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_radius,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_increment,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_power,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_negligible_at,
+    ``Rati.SLT.LawFamily.PricedChoice.boundary_negligible,
+    ``Rati.SLT.LawFamily.PricedChoice.optimal_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_at_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_rate_of_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_rate_quadratic,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_rate_near,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMean_cost,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMean_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMean_rate_near,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.scale_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_power_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_log_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMean_faster,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
