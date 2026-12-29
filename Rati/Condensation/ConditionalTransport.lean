@@ -24,12 +24,13 @@ open ProbDist
 variable {E F D B : Type} [Fintype E] [Fintype F] [Fintype D]
     {μ : Law E} {ν : Law F} {p : F → E}
 
-theorem Push.transport (h : ν.Push μ p) (ρ : Law D) (u : D → E) :
+theorem Push.transport_rows (h : ν.Push μ p) (ρ : Law D) (u : D → E) :
     ∃ (G : Type) (_ : Fintype G) (ξ : Law G) (z : G → D) (y : G → F),
-      ξ.Push ρ z ∧ (∀ a, p (y a) = u (z a)) ∧
+      ∃ k : ξ.Push ρ z, (∀ a, p (y a) = u (z a)) ∧
       (∀ g, ξ.p.expect (g ∘ y) = ρ.p.expect (fun a => (h.conditional (u a)).expect g)) ∧
       ∀ {S : Type} [Fintype S] (s : F → S),
-        ξ.given (s ∘ y) z = ξ.p.expect (ν.charge s p ∘ y) := by
+        ξ.given (s ∘ y) z = ξ.p.expect (ν.charge s p ∘ y) ∧
+          ∀ i, k.observe (s ∘ y) i = h.observe s (u i) := by
   classical
   let K : Channel D F ℝ := ⟨h.conditional.kernel ∘ u⟩
   obtain ⟨G,_,ξ,z,y,k,obs⟩ := ρ.realize_channel K
@@ -48,8 +49,20 @@ theorem Push.transport (h : ν.Push μ p) (ρ : Law D) (u : D → E) :
   have law (a : G) (b : S) : ξ.posterior (s ∘ y) z (z a) b = ν.posterior s p (p (y a)) b := by
     rw [← k.observe_row,← h.observe_row,← k.observe_map y s,obs,same]
     rfl
-  rw [ξ.given_log]
-  exact ξ.p.expect_congr fun a => by rw [law,comp_apply,comp_apply,charge_log]
+  refine ⟨?_,fun i => ?_⟩
+  · rw [ξ.given_log]
+    exact ξ.p.expect_congr fun a => by rw [law,comp_apply,comp_apply,charge_log]
+  rw [← k.observe_map y s,obs]
+  rfl
+
+theorem Push.transport (h : ν.Push μ p) (ρ : Law D) (u : D → E) :
+    ∃ (G : Type) (_ : Fintype G) (ξ : Law G) (z : G → D) (y : G → F),
+      ξ.Push ρ z ∧ (∀ a, p (y a) = u (z a)) ∧
+      (∀ g, ξ.p.expect (g ∘ y) = ρ.p.expect (fun a => (h.conditional (u a)).expect g)) ∧
+      ∀ {S : Type} [Fintype S] (s : F → S),
+        ξ.given (s ∘ y) z = ξ.p.expect (ν.charge s p ∘ y) := by
+  obtain ⟨G,_,ξ,z,y,k,b,m,t⟩ := h.transport_rows ρ u
+  exact ⟨G,_,ξ,z,y,k,b,m,fun {_} _ s => (t s).1⟩
 
 theorem Push.conditional_word (h : ν.Push μ p) (n : ℕ) (w : Fin n → E) :
     (h.iid n).conditional w = ProbDist.pi (fun i => h.conditional (w i)) := by
