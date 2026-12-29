@@ -71,6 +71,36 @@ theorem step (p : ProbDist U ℝ) {K : Fin (N + 1) → Channel Bool Y ℝ}
   simp only [Fin.cons_succ, Fin.cons_zero, Channel.comp]
   ring
 
+/-- Any nonnegative affinity guarantee for each link, valid for
+every local question, multiplies under arbitrary feedback. -/
+theorem Sequential.product_bound (h : Sequential K H) {p q : ProbDist U ℝ}
+    {g : Fin N → ℝ} (hg : ∀ j, 0 ≤ g j)
+    (ha : ∀ j (G : Channel U Bool ℝ),
+      g j ≤ bhattacharyya (transmit G (K j) p) (transmit G (K j) q)) :
+    ∏ j, g j ≤ bhattacharyya ((p.iid N).bind H) ((q.iid N).bind H) := by
+  induction N with
+  | zero =>
+    have a := ((p.iid 0).bind H).sum_eq_one
+    have b := ((q.iid 0).bind H).sum_eq_one
+    rw [Fintype.sum_unique] at a b
+    rw [bhattacharyya, Fintype.sum_unique, a, b]
+    simp
+  | succ n ih =>
+    obtain ⟨G, A, a, e⟩ := h
+    rw [Fin.prod_univ_succ]
+    apply le_trans (mul_le_mul_of_nonneg_right (ha 0 G)
+      (Finset.prod_nonneg fun j _ => hg j.succ))
+    rw [bhattacharyya, bhattacharyya, Finset.sum_mul,
+      ← (Fin.consEquiv (fun _ => Y)).sum_comp, Fintype.sum_prod_type]
+    refine Finset.sum_le_sum fun y _ => ?_
+    have hh := ih (a y) (fun j => hg j.succ) (fun j => ha j.succ)
+    refine (mul_le_mul_of_nonneg_left hh (sqrt_nonneg _)).trans ?_
+    rw [bhattacharyya, Finset.mul_sum]
+    refine Finset.sum_le_sum fun z _ => ?_
+    rw [step p (K := K) e, step q (K := K) e, Fin.consEquiv_apply, Fin.cons_zero, Fin.tail_cons,
+      ← Real.sqrt_mul (mul_nonneg ((transmit G (K 0) p).nonneg _) ((transmit G (K 0) q).nonneg _))]
+    exact le_of_eq (congrArg Real.sqrt (by ring))
+
 /-- Multiplicative affinity bound. It holds even if the next local
 test is selected by the recipient using the entire output transcript. -/
 theorem Sequential.affinity (h : Sequential K H) {p q r : ProbDist U ℝ} {η : ℝ}
@@ -78,28 +108,8 @@ theorem Sequential.affinity (h : Sequential K H) {p q r : ProbDist U ℝ} {η : 
     (hq : ∀ a, η * r a ≤ q a) (hη : 0 < η) :
     exp (-(referenceDistance r p q * total K) / η ^ 2) ≤
       bhattacharyya ((p.iid N).bind H) ((q.iid N).bind H) := by
-  induction N with
-  | zero =>
-    have a := ((p.iid 0).bind H).sum_eq_one
-    have b := ((q.iid 0).bind H).sum_eq_one
-    rw [Fintype.sum_unique] at a b
-    rw [bhattacharyya, Fintype.sum_unique, a, b]
-    simp [total]
-  | succ n ih =>
-    obtain ⟨G, A, a, e⟩ := h
-    let L (j : Fin n) := K j.succ
-    have ht : total K = strength (K 0) + total L := Fin.sum_univ_succ _
-    rw [ht, mul_add, neg_add, add_div, Real.exp_add]
-    apply le_trans (mul_le_mul_of_nonneg_right (affinity_bound G (K 0) hr hp hq hη)
-      (exp_pos _).le)
-    rw [bhattacharyya, bhattacharyya, Finset.sum_mul,
-      ← (Fin.consEquiv (fun _ => Y)).sum_comp, Fintype.sum_prod_type]
-    refine Finset.sum_le_sum fun y _ => ?_
-    refine (mul_le_mul_of_nonneg_left (ih (a y)) (sqrt_nonneg _)).trans ?_
-    rw [bhattacharyya, Finset.mul_sum]
-    refine Finset.sum_le_sum fun z _ => ?_
-    rw [step p (K := K) e, step q (K := K) e, Fin.consEquiv_apply, Fin.cons_zero, Fin.tail_cons,
-      ← Real.sqrt_mul (mul_nonneg ((transmit G (K 0) p).nonneg _) ((transmit G (K 0) q).nonneg _))]
-    exact le_of_eq (congrArg Real.sqrt (by ring))
+  rw [total, Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_div, Real.exp_sum]
+  exact h.product_bound (fun _ => (exp_pos _).le) fun j G =>
+    affinity_bound G (K j) hr hp hq hη
 
 end Rati.Learning.BinaryLink

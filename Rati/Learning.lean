@@ -117,6 +117,9 @@ import Rati.Learning.BinaryVariable
 import Rati.Learning.BinaryFollowup
 import Rati.Learning.BinarySplit
 import Rati.Learning.BinaryRounds
+import Rati.Learning.BinaryHellinger
+import Rati.Learning.BinaryHistory
+import Rati.Learning.BinaryAccumulation
 import Rati.Learning.AffineScores
 import Rati.Learning.SurveyLink
 import Rati.Learning.SurveyLinkUniform

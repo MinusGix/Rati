@@ -83,8 +83,8 @@ theorem output_square (hr : ∀ a, 0 < r a) (y : Y) :
 theorem distance_nonneg (r p q : ProbDist U ℝ) : 0 ≤ referenceDistance r p q :=
   Finset.sum_nonneg fun _ _ => div_nonneg (sq_nonneg _) (r.nonneg _)
 
-theorem output_root (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
-    (hη : 0 < η) (y : Y) :
+theorem output_root_of_le (hr : ∀ a, 0 < r a) (hη : 0 < η) (y : Y)
+    (h : η * transmit G K r y ≤ transmit G K p y + transmit G K q y) :
     η * (√(transmit G K p y) - √(transmit G K q y)) ^ 2 ≤
       referenceDistance r p q * ((K true y - K false y) ^ 2 / (K true y + K false y)) := by
   let P := transmit G K p y
@@ -92,7 +92,6 @@ theorem output_root (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
   let R := transmit G K r y
   have a : 0 ≤ P := (transmit G K p).nonneg _
   have b : 0 ≤ Q := (transmit G K q).nonneg _
-  have c : η * R ≤ P := bind_lower K (bind_lower G hp) y
   have u := distance_nonneg r p q
   have z := add_nonneg ((K true).nonneg y) ((K false).nonneg y)
   by_cases e : P = Q
@@ -109,8 +108,9 @@ theorem output_root (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
     · positivity
     have : 0 < Q := b.lt_of_ne (fun t => e ((le_antisymm (not_lt.mp h) a).trans t))
     positivity
-  have v : η * R ≤ (√P + √Q)^2 := c.trans ((Real.sq_sqrt a).symm.le.trans
-    (pow_le_pow_left₀ (sqrt_nonneg _) (le_add_of_nonneg_right (sqrt_nonneg _)) _))
+  have v : η * R ≤ (√P + √Q) ^ 2 := h.trans (by
+    change P + Q ≤ _
+    nlinarith only [Real.sq_sqrt a, Real.sq_sqrt b, mul_nonneg (sqrt_nonneg P) (sqrt_nonneg Q)])
   rw [← mul_div_assoc, le_div_iff₀ hz]
   apply le_of_mul_le_mul_right _ s
   calc
@@ -126,14 +126,19 @@ theorem output_root (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
       change (P - Q)^2 * _ ≤ _ * R * _ at hm
       linarith only [mul_le_mul_of_nonneg_left hm hη.le, h₂]
 
-/-- The Hellinger deficit is at most the product of the discrepancy
-of the source records and the strength of the reporting link, up to
-the reciprocal of the common share. -/
-theorem deficit (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a) (hη : 0 < η) :
+theorem output_root (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
+    (hη : 0 < η) (y : Y) :
+    η * (√(transmit G K p y) - √(transmit G K q y)) ^ 2 ≤
+      referenceDistance r p q * ((K true y - K false y) ^ 2 / (K true y + K false y)) :=
+  output_root_of_le G K hr hη y ((bind_lower K (bind_lower G hp) y).trans
+    (le_add_of_nonneg_right ((transmit G K q).nonneg y)))
+
+theorem deficit_of_le (hr : ∀ a, 0 < r a) (hη : 0 < η)
+    (v : ∀ y, η * transmit G K r y ≤ transmit G K p y + transmit G K q y) :
     η * (1 - bhattacharyya (transmit G K p) (transmit G K q)) ≤
       referenceDistance r p q * strength K := by
   have h := Finset.sum_le_sum (s := Finset.univ) fun y _ =>
-    output_root (q := q) G K hr hp hη y
+    output_root_of_le G K hr hη y (v y)
   rw [← Finset.mul_sum, sum_sq_sqrt_sub_eq, ← Finset.mul_sum] at h
   have e : ∑ y, (K true y - K false y)^2 / (K true y + K false y) = 2 * strength K := by
     rw [strength_formula, Finset.mul_sum]
@@ -141,6 +146,15 @@ theorem deficit (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a) (hη : 0 < 
       rw [← div_div, ← mul_div_assoc, mul_div_cancel₀ _ two_ne_zero]
   rw [e] at h
   linarith only [h]
+
+/-- The Hellinger deficit is at most the product of the discrepancy
+of the source records and the strength of the reporting link, up to
+the reciprocal of the common share. -/
+theorem deficit (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a) (hη : 0 < η) :
+    η * (1 - bhattacharyya (transmit G K p) (transmit G K q)) ≤
+      referenceDistance r p q * strength K :=
+  deficit_of_le G K hr hη fun y => (bind_lower K (bind_lower G hp) y).trans
+    (le_add_of_nonneg_right ((transmit G K q).nonneg y))
 
 theorem affinity_bound (hr : ∀ a, 0 < r a) (hp : ∀ a, η * r a ≤ p a)
     (hq : ∀ a, η * r a ≤ q a) (hη : 0 < η) :
