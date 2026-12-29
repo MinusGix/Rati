@@ -54,17 +54,32 @@ theorem expect_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.m
   rw [Function.comp_def,expect,← (μ.iid n).group_on (word n p) _ (fun _ => Finset.mem_univ _) g]
   exact u
 
+theorem entropy_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mass p e)))
+    (n : ℕ) {B : Type} (f : Sample E n → B) :
+    Tendsto (fun j => ((ν j).iid n).H f) atTop (𝓝 ((μ.iid n).H (f ∘ word n p))) := by
+  have b := ((Weighted.continuous_entropy f).tendsto _).comp (mass_limit t n)
+  have g (j) : Weighted.entropy ((ν j).iid n).p.prob f = ((ν j).iid n).H f :=
+    Weighted.entropy_eq ((ν j).iid n).push_id _
+  simpa only [Function.comp_def,g,Weighted.entropy_eq
+    (ρ := μ.iid n) (e := word n p) (fun _ => rfl)] using b
+
+open Experiment in
+theorem account_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mass p e)))
+    (n : ℕ) (x : Bool → E → X) (s : Sample E n → S) (i : Option Bool) :
+    Tendsto (fun j => account (sharedCosts ((ν j).iid n) (words n x) s) i) atTop
+      (𝓝 (account (sharedCosts (μ.iid n) (words n (fun i => x i ∘ p)) (s ∘ word n p)) i)) := by
+  have h {B : Type} (f : Sample E n → B) := entropy_limit t n f
+  have l (j) := (h (fun w => (words n x j w,s w))).sub (h s)
+  simp only [account_shared]
+  cases i with
+  | some j => exact ((l j).add (h s)).sub (h (words n x j))
+  | none => exact (((l false).add (l true)).add (h s)).sub (h (reports (words n x)))
+
 theorem objective_limit (t : ∀ e, Tendsto (fun j => (ν j).p e) atTop (𝓝 (μ.mass p e)))
     (n : ℕ) (x : Bool → E → X) (s : Sample E n → S) :
     Tendsto (fun j => objective ((ν j).iid n) (words n x) s) atTop
       (𝓝 (objective (μ.iid n) (words n (fun i => x i ∘ p)) (s ∘ word n p))) := by
-  have h {B : Type} (f : Sample E n → B) :
-      Tendsto (fun j => ((ν j).iid n).H f) atTop (𝓝 ((μ.iid n).H (f ∘ word n p))) := by
-    have b := ((Weighted.continuous_entropy f).tendsto _).comp (mass_limit t n)
-    have g (j) : Weighted.entropy ((ν j).iid n).p.prob f = ((ν j).iid n).H f :=
-      Weighted.entropy_eq ((ν j).iid n).push_id _
-    simpa only [Function.comp_def,g,Weighted.entropy_eq
-      (ρ := μ.iid n) (e := word n p) (fun _ => rfl)] using b
+  have h {B : Type} (f : Sample E n → B) := entropy_limit t n f
   have priv (i) := (h (fun w => (s w,words n x i w))).sub (h (words n x i))
   have j := ((h (words n x false)).add (h (words n x true))).sub (h (reports (words n x)))
   simp only [objective,info,joint_reports]

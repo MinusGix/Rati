@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Condensation.CoalitionCost
+import Rati.Condensation.BudgetMinimum
 
 /-!
 # Fixed coalition weights against all block codes
@@ -47,23 +48,41 @@ def SupportsPrice (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (t v
 
 variable [Nonempty D]
 
-theorem word_weights (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t) :
-    ∃ w, SupportsPrice μ x K t (minimumPrice μ x K t) w := by
+theorem weighted_word (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
+    (w : ProbDist (Option Bool) ℝ) (h : ν.Push (μ.iid n) z) (f : F → S)
+    (sim : (h.withIndex f).Simulates K t) :
+    n * weightedPrice μ x K t w ≤
+      w.expect (account (sharedCosts ν (fun j => words n x j ∘ z) f)) := by
+  let c := account (sharedCosts ν (fun j => words n x j ∘ z) f)
+  have u : (fun i => c i / n) ∈ Budgets μ x K t :=
+    budgets_iff.mpr ⟨_,_,_,word_allocation x h f,sim⟩
+  have y := weighted_le a u w
+  simp only [ProbDist.expect,← mul_div_assoc,← Finset.sum_div] at y
+  exact (le_div_iff₀' (Nat.cast_pos.mpr (NeZero.pos n))).mp y
+
+theorem weighted_converse (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
+    (w : ProbDist (Option Bool) ℝ) :
+    SupportsPrice μ x K t (weightedPrice μ x K t w) w := by
   have : Nonempty E := μ.nonempty
-  obtain ⟨w,l⟩ := weights μ x K a
-  refine ⟨w,?_⟩
   intro k _ A _ σ p B _ h s d b
   let f := s Finset.univ
-  let c := account (sharedCosts σ (fun j => words k x j ∘ p) f)
   have sim : (h.withIndex f).Simulates K t :=
     (bayes_iff a).mpr fun r u g => sub_le_iff_le_add'.mp (b r u g)
-  have u : (fun i => c i / k) ∈ Budgets μ x K t :=
-    budgets_iff.mpr ⟨_,_,_,word_allocation x h f,sim⟩
-  have y := l.2 (mem_image_of_mem w.expect u)
-  change minimumPrice μ x K t ≤ w.expect (fun i => c i / k) at y
-  simp only [ProbDist.expect,← mul_div_assoc,← Finset.sum_div] at y
-  refine le_trans ?_ (w.expect_mono (account_mono (sharedCosts_le σ d)))
-  exact (le_div_iff₀' (Nat.cast_pos.mpr (NeZero.pos k))).mp y
+  exact (weighted_word x K a w h f sim).trans
+    (w.expect_mono (account_mono (sharedCosts_le σ d)))
+
+theorem worst_weighted (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t) :
+    IsGreatest (Set.range (weightedPrice μ x K t)) (minimumPrice μ x K t) := by
+  obtain ⟨w,l⟩ := weights μ x K a
+  refine ⟨⟨w,(least_weighted μ x K a w).unique l⟩,?_⟩
+  rintro _ ⟨p,rfl⟩
+  exact (weighted_le a (budgets_uniform.mpr (least_price μ x K a).1) p).trans_eq
+    (p.expect_const _)
+
+theorem word_weights (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t) :
+    ∃ w, SupportsPrice μ x K t (minimumPrice μ x K t) w := by
+  obtain ⟨w,l⟩ := (worst_weighted μ x K a).1
+  exact ⟨w,l ▸ weighted_converse μ x K a w⟩
 
 theorem publish_at_price (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
     (n : ℕ) [NeZero n] :
