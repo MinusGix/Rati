@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.PooledPrior
-import RatiSLT.ActionWitness
+import RatiSLT.ArchiveActions
 
 /-! # Actions based on retained panels
 
@@ -38,48 +38,45 @@ theorem pooled_transfers (hs : Vanishing S) : Transfers S.pooled S.features := b
   unfold panelCost at h
   simpa only [ha, Real.log_pow, mul_neg] using h
 
+theorem pooled_action_archive (hs : Vanishing S) :
+    ActionArchive S.pooledFamily (Pooled S) :=
+  ⟨(pooled_archive hs).read, pooled_transfers hs⟩
+
 omit [Fintype B] in
 theorem pooled_action_uniform_iff [Finite B] (hs : Vanishing S)
     (hl : ∀ a, Continuous (fun μ => L μ a)) (hn : ∀ μ a, 0 ≤ L μ a) :
-    (∃ R, ActsUniformly S.pooled L R) ↔ CommonActionOn S.features L univ := by
-  obtain ⟨_, hm, hb⟩ := (BoundedLoss.of_continuous hl hn).bound
-  exact uniform_action_iff (pooled_transfers hs) (fun _ => continuous_moment _)
-    (fun j => j.property.2.estimable hs j.property.1) hl hm hn hb
+    (∃ R, ActsUniformly S.pooled L R) ↔ CommonActionOn S.features L univ :=
+  (pooled_action_archive hs).uniform_iff hl hn
 
 omit [Fintype B] in
 theorem pooled_action_pointwise_iff [Finite B] (hs : Vanishing S)
     (hl : ∀ a, Continuous (fun μ => L μ a)) (hn : ∀ μ a, 0 ≤ L μ a) :
-    (∃ R, Acts S.pooled L R) ↔ CommonActionOn S.features L univ := by
-  obtain ⟨_, hm, hb⟩ := (BoundedLoss.of_continuous hl hn).bound
-  exact pointwise_action_iff (pooled_transfers hs) (fun _ => continuous_moment _)
-    (fun j => j.property.2.estimable hs j.property.1) hl hm hn hb
+    (∃ R, Acts S.pooled L R) ↔ CommonActionOn S.features L univ :=
+  (pooled_action_archive hs).pointwise_iff hl hn
 
 theorem pooled_prior_action_iff (hs : Vanishing S) (hl : BoundedLoss L) :
     LearnsActions S.pooledFamily π L ↔ AECommonAction π S.features L :=
-  learns_actions_iff hl (pooled_transfers hs) (fun _ => continuous_moment _)
-    (fun j => j.property.2.estimable hs j.property.1)
+  (pooled_action_archive hs).prior_iff hl
 
 theorem pooled_action_floor (hs : Vanishing S) (hl : BoundedLoss L)
     (hn : ¬ AECommonAction π S.features L) :
     ∃ c > 0, ∀ n, c ≤ (S.pooledFamily n).optimalRisk π L :=
-  optimalRisk_floor hl (pooled_transfers hs) hn
+  (pooled_action_archive hs).floor hl hn
 
 theorem pooled_list_action_iff (hs : Vanishing S) (hl : BoundedLoss L) :
     (∀ y : B → Population, LearnsActions S.pooledFamily (listPrior y : Measure Population) L) ↔
-      CommonActionOn S.features L univ := by
-  simp_rw [pooled_prior_action_iff hs hl]
-  exact common_action_lists
+      CommonActionOn S.features L univ :=
+  (pooled_action_archive hs).lists_iff hl
 
 theorem pooled_all_action_iff (hs : Vanishing S) (hl : BoundedLoss L) :
     (∀ π : Measure Population, IsProbabilityMeasure π → LearnsActions S.pooledFamily π L) ↔
       CommonActionOn S.features L univ :=
-  ⟨fun h => (pooled_list_action_iff hs hl).mp fun _ => h _ inferInstance,
-    fun h π _ => (pooled_prior_action_iff hs hl).mpr (common_action_ae h π)⟩
+  (pooled_action_archive hs).all_priors_iff hl
 
 theorem pooled_action_witness (hs : Vanishing S) (hl : BoundedLoss L)
     (hn : ¬ CommonActionOn S.features L univ) :
     ∃ y : B → Population, ∃ c > 0, ∀ n,
       c ≤ (S.pooledFamily n).optimalRisk (listPrior y : Measure Population) L :=
-  action_witness hl (pooled_transfers hs) hn
+  (pooled_action_archive hs).witness hl hn
 
 end Rati.SLT.DiscountProbe.FreshPanel

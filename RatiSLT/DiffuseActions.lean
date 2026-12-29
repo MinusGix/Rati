@@ -43,11 +43,13 @@ theorem pathMixture_diffuse {y : B → Population} (hv : ν ∉ range y) :
     NullSingletonClass (pathMixture y ν : Measure Population) :=
   averagePrior_diffuse fun a => pathPrior_diffuse fun ha => hv ⟨a, ha⟩
 
-theorem pathMixture_obstruction {y : B → Population}
+variable {J : ℕ → Prop}
+
+theorem path_order_obstruction {y : B → Population}
     (hl : ∀ a, Continuous (fun μ => L μ a))
-    (he : ∀ a j, S.features j μ = S.features j (y a))
+    (he : ∀ a j, orderFeatures J j μ = orderFeatures J j (y a))
     (hb : ∀ a, L (y a) a ≠ 0) (ν : Population) :
-    ¬ AECommonAction (pathMixture y ν : Measure Population) S.features L := by
+    ¬ AECommonAction (pathMixture y ν : Measure Population) (orderFeatures J) L := by
   rintro ⟨s, hs, hp, hc⟩
   have ha : ∀ᵐ t ∂(volume : Measure unitInterval), ∀ a, path (y a) ν t ∈ s := by
     refine ae_all_iff.mpr fun a => ?_
@@ -71,13 +73,13 @@ theorem pathMixture_obstruction {y : B → Population}
   apply ha _ (ht' a)
   intro j
   have hh : moment j.val (y b) = moment j.val (y a) := (he b j).symm.trans (he a j)
-  rw [Schedule.features, path_moment, path_moment, hh]
+  rw [orderFeatures, path_moment, path_moment, hh]
 
 omit [Fintype B] in
-theorem diffuse_action_obstruction [Finite B] (hl : ∀ a, Continuous (fun μ => L μ a))
-    (hn : ¬ CommonActionOn S.features L univ) :
+theorem diffuse_order_obstruction [Finite B] (hl : ∀ a, Continuous (fun μ => L μ a))
+    (hn : ¬ CommonActionOn (orderFeatures J) L univ) :
     ∃ π : ProbabilityMeasure Population, NullSingletonClass (π : Measure Population) ∧
-      ¬ AECommonAction (π : Measure Population) S.features L := by
+      ¬ AECommonAction (π : Measure Population) (orderFeatures J) L := by
   let _ := Fintype.ofFinite B
   unfold CommonActionOn at hn
   push Not at hn
@@ -85,16 +87,37 @@ theorem diffuse_action_obstruction [Finite B] (hl : ∀ a, Continuous (fun μ =>
   choose y _ he hb using h
   have := infinite_population
   obtain ⟨ν, hv⟩ := (finite_range y).exists_notMem
-  exact ⟨pathMixture y ν, pathMixture_diffuse hv, pathMixture_obstruction hl he hb ν⟩
+  exact ⟨pathMixture y ν, pathMixture_diffuse hv, path_order_obstruction hl he hb ν⟩
+
+theorem ActionArchive.diffuse_iff {A : ℕ → Type*} [∀ n, Fintype (A n)]
+    {P : ∀ n, LawFamily Population (A n)} (ha : ActionArchive P J)
+    (hl : ∀ a, Continuous (fun μ => L μ a)) (hn : ∀ μ a, 0 ≤ L μ a) :
+    (∀ π : Measure Population, IsProbabilityMeasure π → NullSingletonClass π →
+      LearnsActions P π L) ↔ CommonActionOn (orderFeatures J) L univ := by
+  have hb := BoundedLoss.of_continuous hl hn
+  refine ⟨fun h => ?_, fun h π hp _ => (ha.all_priors_iff hb).mpr h π hp⟩
+  by_contra hc
+  obtain ⟨π, hd, he⟩ := diffuse_order_obstruction hl hc
+  exact he ((ha.prior_iff hb).mp (h _ inferInstance hd))
+
+theorem pathMixture_obstruction {y : B → Population}
+    (hl : ∀ a, Continuous (fun μ => L μ a))
+    (he : ∀ a j, S.features j μ = S.features j (y a))
+    (hb : ∀ a, L (y a) a ≠ 0) (ν : Population) :
+    ¬ AECommonAction (pathMixture y ν : Measure Population) S.features L :=
+  path_order_obstruction (J := Pooled S) hl he hb ν
+
+omit [Fintype B] in
+theorem diffuse_action_obstruction [Finite B] (hl : ∀ a, Continuous (fun μ => L μ a))
+    (hn : ¬ CommonActionOn S.features L univ) :
+    ∃ π : ProbabilityMeasure Population, NullSingletonClass (π : Measure Population) ∧
+      ¬ AECommonAction (π : Measure Population) S.features L :=
+  diffuse_order_obstruction (J := Pooled S) hl hn
 
 theorem pooled_diffuse_action_iff (hs : Vanishing S)
     (hl : ∀ a, Continuous (fun μ => L μ a)) (hn : ∀ μ a, 0 ≤ L μ a) :
     (∀ π : Measure Population, IsProbabilityMeasure π → NullSingletonClass π →
-      LearnsActions S.pooledFamily π L) ↔ CommonActionOn S.features L univ := by
-  have hb := BoundedLoss.of_continuous hl hn
-  refine ⟨fun h => ?_, fun h π hp _ => (pooled_all_action_iff hs hb).mpr h π hp⟩
-  by_contra hc
-  obtain ⟨π, hd, ha⟩ := diffuse_action_obstruction hl hc
-  exact ha ((pooled_prior_action_iff hs hb).mp (h _ inferInstance hd))
+      LearnsActions S.pooledFamily π L) ↔ CommonActionOn S.features L univ :=
+  (pooled_action_archive hs).diffuse_iff hl hn
 
 end Rati.SLT.DiscountProbe.FreshPanel
