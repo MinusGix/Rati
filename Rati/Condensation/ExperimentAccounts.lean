@@ -23,27 +23,6 @@ variable {E X F B D : Type} [Fintype E] [Fintype F] [Fintype D]
     {μ : Law E} {ν : Law F} {p : F → E} {x : Bool → E → X}
     {K : Channel E D ℝ} {r : Option Bool → ℝ} {v : ℝ}
 
-def costs (x : Bool → E → X) (_ : ν.Push μ p) (q : F → B) : Option Bool → ℝ
-  | some i => ν.given (x i ∘ p) q + (μ.H id - ν.given p q) - μ.H (x i)
-  | none => ν.given (x false ∘ p) q + ν.given (x true ∘ p) q +
-      (μ.H id - ν.given p q) - μ.H (reports x)
-
-theorem costs_le (h : ν.Push μ p) (q : F → B) :
-    costs x h q ≤ (fun _ => v) ↔ price x h q ≤ v := by
-  rw [price_iff]
-  constructor
-  · exact fun a => ⟨a (some false),a (some true),a none⟩
-  rintro ⟨l,k,j⟩ (_|(_|_))
-  · exact j
-  · exact l
-  exact k
-
-def Allocated (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ)
-    (r : Option Bool → ℝ) : Prop :=
-  ∃ (F B : Type) (_ : Fintype F) (_ : Fintype B) (ν : Law F)
-      (p : F → E) (q : F → B) (h : ν.Push μ p),
-    costs x h q ≤ r ∧ (h.observe q).BlackwellDominates K
-
 theorem allocated_iff :
     Allocated μ x K (fun _ => v) ↔ Dominated μ x K v := by
   simp only [Allocated,Dominated,costs_le]

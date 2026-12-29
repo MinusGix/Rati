@@ -21,11 +21,6 @@ open Channel Rati.Math
 variable {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
     {μ : Law E} {x : Bool → E → X} {K : Channel E D ℝ} {t : ℝ}
 
-/-- Component budgets for delivering the target to tolerance t. -/
-def Budgets (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (t : ℝ) :
-    Set (Option Bool → ℝ) :=
-  {p | ∃ L, Allocated μ x L p ∧ ∀ z, tvDist (K z) (L z) ≤ t}
-
 omit [Nonempty D] in
 theorem budgets_iff {p : Option Bool → ℝ} :
     p ∈ Budgets μ x K t ↔
@@ -37,10 +32,6 @@ theorem budgets_iff {p : Option Bool → ℝ} :
     exact ⟨D,_,L,l,Channel.id,by rwa [id_comp]⟩
   rintro ⟨A,_,L,l,G,r⟩
   exact ⟨G.comp L,l.post G,r⟩
-
-theorem budgets_uniform {v : ℝ} :
-    (fun _ => v) ∈ Budgets μ x K t ↔ Region μ x K v t := by
-  simp only [Budgets,mem_ofPred_eq,allocated_iff,← exact_iff_dominated,region_iff_exact]
 
 omit [Nonempty D] in
 theorem budgets_convex (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (t : ℝ) :

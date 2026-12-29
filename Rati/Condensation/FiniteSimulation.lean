@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Rati.Condensation.ComparisonTables
-import Rati.Condensation.ExperimentPrice
+import Rati.Condensation.AccountRates
 
 /-!
 # A finite alphabet for simulating an arbitrary target
@@ -38,10 +38,10 @@ variable [Nonempty D]
 
 /-- Each retained label uses a row of the original postprocessing.
 In particular deterministic rules stay deterministic. -/
-theorem reduce_with_map (G : Channel B D ℝ) :
+theorem reduce_accounts (G : Channel B D ℝ) :
     ∃ (A : Type) (_ : Fintype A) (ρ : Law A) (r : A → E) (s : A → Alphabet E D)
         (w : ρ.Push μ r) (f : Alphabet E D → B),
-      price x w s ≤ price x h q ∧
+      costs x w s ≤ costs x h q ∧
       (⟨fun j => G (f j)⟩ : Channel (Alphabet E D) D ℝ).comp (w.observe s) =
         G.comp (h.observe q) := by
   classical
@@ -58,10 +58,8 @@ theorem reduce_with_map (G : Channel B D ℝ) :
   obtain ⟨A,i,ρ,r,s,f,w,priv,u,_,keep⟩ := reduce_conditionals x id h q c size
   let H : Channel (Alphabet E D) D ℝ := ⟨fun j => G (f j)⟩
   refine ⟨A,i,ρ,r,s,w,f,?_,?_⟩
-  · rw [price_rates,price_rates]
-    dsimp only [Function.id_comp] at u ⊢
-    rw [priv,priv]
-    exact max_le_max (max_le_max (by gcongr) (by gcongr)) (by gcongr)
+  · dsimp only [Function.id_comp] at u
+    rintro (_|j) <;> simp only [costs,priv] <;> gcongr
   change H.comp (w.observe s) = G.comp (h.observe q)
   ext a b
   have t (v) (hv : v ∈ M) : H.comp (w.observe s) a v = G.comp (h.observe q) a v :=
@@ -76,6 +74,17 @@ theorem reduce_with_map (G : Channel B D ℝ) :
       Finset.sum_congr (s₁ := M) rfl t] at l
     exact add_right_cancel l
   exact t b (Finset.mem_erase.mpr ⟨e,Finset.mem_univ _⟩)
+
+theorem reduce_with_map (G : Channel B D ℝ) :
+    ∃ (A : Type) (_ : Fintype A) (ρ : Law A) (r : A → E) (s : A → Alphabet E D)
+        (w : ρ.Push μ r) (f : Alphabet E D → B),
+      price x w s ≤ price x h q ∧
+      (⟨fun j => G (f j)⟩ : Channel (Alphabet E D) D ℝ).comp (w.observe s) =
+        G.comp (h.observe q) := by
+  obtain ⟨A,i,ρ,r,s,w,f,b,u⟩ := reduce_accounts x h q G
+  refine ⟨A,i,ρ,r,s,w,f,?_,u⟩
+  rw [max_costs,max_costs]
+  exact max_le_max (max_le_max (b _) (b _)) (b _)
 
 /-- Preserve the actual output channel of a postprocessing, with
 weakly lower price and an alphabet independent of the input code. -/

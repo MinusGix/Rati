@@ -2,7 +2,7 @@
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Rati.Condensation.FiniteSimulation
+import Rati.Condensation.BudgetTables
 import Rati.Condensation.ExperimentCode
 
 /-!
@@ -41,7 +41,8 @@ theorem Region.nonneg (r : Region μ x K v a) : 0 ≤ v ∧ 0 ≤ a := by
   obtain ⟨_,_,_,_,ν,p,q,h,f,G,t⟩ := r
   exact ⟨(price_nonneg x h q).trans f,(tvDist_nonneg _ _).trans (t (Classical.choice μ.nonempty))⟩
 
-abbrev Tables (μ : Law E) (D : Type) [Fintype D] := JointTable μ (Alphabet E D)
+theorem budgets_uniform : (fun _ => v) ∈ Budgets μ x K a ↔ Region μ x K v a := by
+  simp only [budgets_design,costs_le,Region]
 
 theorem table_price (x : Bool → E → X) {F L : Type} [Fintype F] [Fintype L] {ν : Law F}
     {w : E × L → ℝ} {e : F → E × L} (h : ν.Push μ (Prod.fst ∘ e))
@@ -57,40 +58,14 @@ variable [Nonempty D]
 theorem region_tables :
     Region μ x K v a ↔
       ∃ t : Tables μ D, tableRates μ x id t.val ≤ v ∧ (signal t).deficiency K ≤ a := by
-  have : Nonempty E := μ.nonempty
-  constructor
-  · rintro ⟨F,B,i,j,ν,p,q,h,l,G,g⟩
-    obtain ⟨A,f,ρ,r,s,w,H,c,u⟩ := reduce x h q G
-    let e := fun z => (r z,s z)
-    let t : Tables μ D := ⟨ρ.mass e,Weighted.pad (e := e) («π» := Prod.fst) w⟩
-    have m : w.observe s = signal t := by
-      ext y b
-      exact w.observe_apply s y b
-    refine ⟨t,(table_price x (e := e) w (fun _ => rfl)).trans_le (c.trans l),
-      Channel.simulates_iff_deficiency.mp ⟨H,?_⟩⟩
-    rw [← m,u]
-    exact g
-  rintro ⟨t,l,g⟩
-  obtain ⟨A,i,ρ,e,_,w,k⟩ := Weighted.restrict t.property
-  have m : w.observe (Prod.snd ∘ e) = signal t := by
-    ext y b
-    rw [w.observe_apply]
-    exact congrArg (· / μ.p y) (k (y,b))
-  refine ⟨A,_,i,inferInstance,ρ,_,_,w,(table_price x w k).symm.trans_le l,?_⟩
-  rw [m]
-  exact Channel.simulates_iff_deficiency.mpr g
+  simp only [← budgets_uniform,budgets_tables,tableCosts_le]
 
 /-- Closed jointly in the budget and the error. The message
 alphabets in any approximating sequence may grow without bound. -/
 theorem region_closed (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) :
     IsClosed {z : ℝ × ℝ | Region μ x K z.1 z.2} := by
-  have : Nonempty E := μ.nonempty
   let : CompactSpace (Tables μ D) := isCompact_iff_compactSpace.mp (Weighted.compact _ _)
-  have e : Continuous (fun t : Tables μ D => (signal t).deficiency K) := by
-    apply Channel.continuous_deficiency _ (fun _ _ => continuous_const)
-    intro i j
-    change Continuous (fun t : Tables μ D => t.val (i,j) / μ.p i)
-    exact ((continuous_apply (i,j)).comp continuous_subtype_val).div_const _
+  have e := continuous_table_error μ K
   have c : IsClosed {w : (ℝ × ℝ) × Tables μ D |
       tableRates μ x id w.2.val ≤ w.1.1 ∧ (signal w.2).deficiency K ≤ w.1.2} :=
     (isClosed_le ((continuous_tableRates μ x id).comp
