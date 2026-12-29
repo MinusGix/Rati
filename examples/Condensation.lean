@@ -1,10 +1,36 @@
 import Rati.Condensation
+import Rati.Learning.DecisionLayers
 
 /-! Two encodings of parity and a failed splice. See docs/CONDENSATION.md. -/
 
 open Rati.Condensation
 
 namespace CondensationExamples
+
+namespace Storage
+open Rati.Learning Channel JointOverlap
+
+/-- A sensor reports a five-element set containing the truth. No
+nonconstant fact is recoverable. Preserving all the reliable decisions
+requires 252 labels, even with randomization. See CONDENSATION_RECORDS. -/
+example :
+    ∃ K : Channel (Fin 10) (Finset (Fin 10)) ℝ,
+      (∀ i S, 0 < K i S ↔ i ∈ S ∧ S.card = 5) ∧
+      (∀ {A : Type} (f : Fin 10 → A), Record.Knows (fun _ => K) f → ∀ i j, f i = f j) ∧
+      ∀ m : ℕ, (∃ G : ℕ → Channel (Finset (Fin 10)) (Fin m) ℝ,
+        Retains (fun _ => K) G) ↔ 252 ≤ m := by
+  obtain ⟨K, a, l, v⟩ := layer (Fin 10) (show 0 < 5 by decide) (by decide)
+  refine ⟨K, a, ?_, fun m => ?_⟩
+  · intro A f h i j
+    rw [Record.knows_iff, Record.via_pairs] at h
+    apply h i j
+    rw [← persists_pair, l]
+    exact ⟨by simp, (Finset.card_insert_le i {j}).trans (by simp)⟩
+  have r : Refining (fun _ => K) := fun _ _ _ => BlackwellDominates.refl _
+  rw [JointOverlap.storage_iff r, v, Fintype.card_fin, Fintype.card_fin]
+  rfl
+
+end Storage
 
 -- (parity, left mask, right mask). Each instrument reports two bits.
 abbrev World := Bool × Bool × Bool

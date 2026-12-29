@@ -1,5 +1,6 @@
 import Rati.Condensation.CommonPart
 import Rati.Condensation.LearnablePart
+import Rati.Condensation.RecordSpectrum
 import Rati.Condensation.CommonKnowledge
 import Rati.Condensation.Support
 import Rati.Condensation.Decision

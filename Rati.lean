@@ -66,6 +66,7 @@ import Rati.Irrationality
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory
+import Rati.Bridge.LearnedMemory
 import Rati.Bridge.ProbeValue
 import Rati.Bridge.OneSlot
 import Rati.Bridge.IrrationalityInfra
