@@ -35,16 +35,21 @@ theorem share_le (n : ℕ) : share n ≤ 1 :=
 def dilute (n : ℕ) (μ : Population) : Population :=
   populationMix μ neutral (sub_nonneg.mpr (share_le n)) (share_pos n).le (sub_add_cancel _ _)
 
-theorem dilute_tendsto (μ : Population) : Tendsto (fun n => dilute n μ) atTop (𝓝 μ) := by
+theorem small_share_limit (μ ρ : Population) :
+    Tendsto (fun n => populationMix μ ρ (sub_nonneg.mpr (share_le n))
+      (share_pos n).le (sub_add_cancel _ _)) atTop (𝓝 μ) := by
   rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
   intro f
   have ht : Tendsto share atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   have hh := (((tendsto_const_nhds (x := (1 : ℝ))).sub ht).mul_const
-    (populationMean f μ)).add (ht.mul_const (populationMean f neutral))
+    (populationMean f μ)).add (ht.mul_const (populationMean f ρ))
   rw [sub_zero, one_mul, zero_mul, add_zero] at hh
   apply hh.congr
-  exact fun n => (populationMean_mix μ neutral (sub_nonneg.mpr (share_le n))
+  exact fun n => (populationMean_mix μ ρ (sub_nonneg.mpr (share_le n))
     (share_pos n).le (sub_add_cancel _ _) (f.integrable _) (f.integrable _)).symm
+
+theorem dilute_tendsto (μ : Population) : Tendsto (fun n => dilute n μ) atTop (𝓝 μ) :=
+  small_share_limit μ neutral
 
 theorem MatchBelow.dilute_both (h : MatchBelow k μ ν) (n : ℕ) :
     MatchBelow k (dilute n μ) (dilute n ν) := by

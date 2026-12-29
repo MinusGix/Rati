@@ -51,6 +51,39 @@ populations are exactly the functions of the mean and second moment.
 The variance is one such target. The third moment separates some
 populations with the same first two moments.
 
+## A single action can reveal a higher odd moment
+
+For unrestricted record lengths, replace $J$ in the list criterion
+by the set of positive orders in $J$ that are **odd** or for which
+there are eventually at least two actions per person. The
+all-populations criterion still uses $L$. These statements include
+oscillating designs. See [TestableOrders](../RatiSLT/TestableOrders.lean).
+
+[OneAction](../RatiSLTExamples/OneAction.lean) keeps the same panel
+sizes and mismatch as the two-action example, but each person
+supplies just one sign. On each known countable list one can
+recover any fixed odd moment exactly with probability tending to
+one. A pair of symmetric populations can hide every positive even
+order. Across all populations, the consistently learnable continuous
+decisions are exactly the functions of the mean.
+
+Here is the subtle step for arbitrary continuous targets. When
+one-action stages recur, [the test criterion](SLT_PAIR_TESTS.md#one-action-or-occasionally-no-actions)
+forces the target to depend only on odd moments. Separately, it
+must depend only on orders in $J$. Feasible moment vectors do not
+vary independently. Why should the intersection suffice?
+
+[MomentTransfer](../RatiSLT/MomentTransfer.lean) constructs an
+interpolation. If $\mu,\nu$ agree on the odd orders in $J$, the
+two reflected mixtures $\alpha,\beta$ agree on $J$ and preserve
+the odd-moment differences of $\mu,\nu$. Form a mixture of $n+1$
+equal parts, starting with $n$ copies of $\mu$ and one of $\beta$.
+Replace a copy of $\mu$ by $\nu$ while replacing $\beta$ by $\alpha$.
+Every odd moment stays unchanged. Change $\alpha$ back to $\beta$.
+Every moment in $J$ stays unchanged. Neither step changes the
+decision. Repeat $n$ times, then let $n$ grow to remove the auxiliary
+part by continuity.
+
 ## What two actions reveal
 
 Conditional independence makes the mean product of two signs

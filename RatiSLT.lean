@@ -655,6 +655,13 @@ import RatiSLT.PairBudget
 import RatiSLT.PopulationRecovery
 import RatiSLT.OnePersonLimit
 import RatiSLT.PairTesting
+import RatiSLT.SignalReflection
+import RatiSLT.OneActionLaw
+import RatiSLT.OddContrast
+import RatiSLT.SingleStage
+import RatiSLT.AllLengths
+import RatiSLT.MomentTransfer
+import RatiSLT.TestableOrders
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

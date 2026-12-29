@@ -42,6 +42,35 @@ relates that criterion to consistent decisions.
   a high-order Taylor coefficient. This explains how a fixed pair
   can be easier than [estimating a moment over all populations](SLT_POPULATION_LISTS.md).
 
+## One action or occasionally no actions
+
+[AllLengths](../RatiSLT/AllLengths.lean) removes the assumption
+$m\ge2$. Keep both conditions above. If $m=1$ infinitely often,
+also require a differing **odd** moment. For the first such order
+$j$ the following additional condition is exact.
+
+$$
+            N d^{2j}\to\infty\quad\text{along stages with }m=1.
+$$
+
+When the first difference already has odd order, the extra budget
+is automatic. If all odd moments agree, one-action stages give
+identical laws. For example, a point mass at zero and a symmetric
+pair of unit signals both produce fair signs at every mismatch.
+Infinitely many empty stages preclude separation because the
+original condition $NB^k\to\infty$ already fails there.
+
+To isolate the odd orders, [reflect the signal](../RatiSLT/SignalReflection.lean)
+by $x\mapsto-x$. Compare the equal mixture of $\mu$ and the
+reflection of $\nu$ with the equal mixture of $\nu$ and the
+reflection of $\mu$. These new populations have identical even
+moments and the same odd-moment differences as the original pair.
+They also preserve the difference in the means of the sign.
+[OddContrast](../RatiSLT/OddContrast.lean) and
+[SingleStage](../RatiSLT/SingleStage.lean) give matching bounds at
+the first differing odd order. [OneAction](../RatiSLTExamples/OneAction.lean)
+shows why the third moment can be easier to test than the second.
+
 ## Testing error from one informative record
 
 For one person let $p_\mu,p_\nu$ denote the laws of the record.
