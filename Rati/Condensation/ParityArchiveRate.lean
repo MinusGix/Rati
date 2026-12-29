@@ -58,17 +58,30 @@ theorem lower (μ : Law U) (ν : Law V) (s : Input n → Word n) (x : Noise) :
   exact h.trans (best_le (x:=words n Masks.obs) ((law x μ ν).iid n).push_id
     (raw_decodes _ (send s)))
 
-theorem masks_le (μ : Law U) (ν : Law V) (s : Input n → Word n) (x : Noise) :
-    expense μ ν s x ≤ objective ((square x).iid n) (words n read) (publicWord s) := by
+omit [Fintype U] [Fintype V] in
+theorem masked_reads (i : Bool) :
+    Function.FactorsThrough (words n read i ∘ word n (bits (U:=U) (V:=V)))
+      (words n Masks.obs i) := fun _ _ e => funext fun j => reads i (congrFun e j)
+
+theorem masked_info (x : Noise) (μ : Law U) (ν : Law V) (n : ℕ) :
+    info ((law x μ ν).iid n) (words n Masks.obs) ≤ info ((square x).iid n) (words n read) := by
+  rw [info_words,info_words,Masks.info_eq,square_info]
+
+/-- Any message determined by the bits alone can be used on all
+the masked inputs without increasing the cost. -/
+theorem masks_le_label {B : Type} (μ : Law U) (ν : Law V) (f : Input n → B) (x : Noise) :
+    let y := words n (Masks.obs (U:=U) (V:=V))
+    worst ((law x μ ν).iid n) y (raw y (f ∘ word n bits)) ≤
+      objective ((square x).iid n) (words n read) f := by
   have push := (bits_push x μ ν).iid n
-  let y := words n (Masks.obs (U:=U) (V:=V))
-  have finer (i : Bool) : Function.FactorsThrough (words n read i ∘ word n bits) (y i) :=
-    fun _ _ e => funext fun j => reads i (congrFun e j)
-  have hi : info ((law x μ ν).iid n) y ≤ info ((square x).iid n) (words n read) := by
-    rw [show y = words n Masks.obs from rfl,info_words,info_words,Masks.info_eq,square_info]
-  rw [expense,raw_worst]
-  exact (objective_refinement push finer hi (send s)).trans_eq
-    (objective_pull push (words n read) (publicWord s))
+  dsimp only
+  rw [raw_worst]
+  exact (objective_refinement push masked_reads (masked_info x μ ν n) _).trans_eq
+    (objective_pull push (words n read) f)
+
+theorem masks_le (μ : Law U) (ν : Law V) (s : Input n → Word n) (x : Noise) :
+    expense μ ν s x ≤ objective ((square x).iid n) (words n read) (publicWord s) :=
+  masks_le_label μ ν (publicWord s) x
 
 /-- Every quantifier on the masks and the noise is inside the
 existence of the deterministic table. -/

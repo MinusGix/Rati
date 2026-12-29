@@ -8,6 +8,7 @@ import Rati.Learning.CertificateHundred
 import Rati.Learning.CertificateContrast
 import Rati.Learning.CertificateStrict
 import Rati.Condensation.ParityArchiveLimit
+import Rati.Condensation.ParityFittedThousand
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -3052,6 +3053,17 @@ example :
         (∀ x : Noise, expense μ ν s x < 102) ∧
         2 * expense μ ν s crossingNoise < ((1000 : ℕ) : ℝ) * Masks.optimum crossingNoise :=
   Words.Universal.thousand
+
+open Words.Fitted Words.Universal in
+/-- At the gate's accuracy one can still save more than an eighth
+at the crossing, with the noise unknown. Meets includes exact
+simulation and an excess bound at every noise. -/
+example :
+    ∃ s : Input 1000 → Input 1000, Meets s (1/2) (Words.Fitted.bound 1000) ∧
+      (∀ (x : Noise) i, forecasts s x i ≤ 1000 * (x.p/2)) ∧
+      ∀ {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V),
+        bill s μ ν crossingNoise < (7/8) * (1000 * Masks.optimum crossingNoise) :=
+  Words.Fitted.thousand
 
 end FrozenRecords
 
