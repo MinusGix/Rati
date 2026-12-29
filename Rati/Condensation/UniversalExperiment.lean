@@ -33,7 +33,7 @@ theorem designOverhead_small (N d : ℕ) {ε : ℝ} (b : 0 < ε) :
   have u : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   let c := (N:ℝ) - 1 + announcementCost 2 N d
   have e := half_pos b
-  filter_upwards [overhead_small (supportSize N d + 2*N) (Nat.succ_pos (N*d+1)) e,
+  filter_upwards [overhead_small (supportSize N d + N) (Nat.succ_pos (N*d+1)) e,
     u.eventually (eventually_gt_atTop (16 * N / (ε/2)^2 : ℝ)),
     u.eventually (eventually_gt_atTop (c / (ε/4))),eventually_gt_atTop 0] with n l r k p
   have h : 0 < (n:ℝ) := Nat.cast_pos.mpr p
@@ -43,26 +43,25 @@ theorem designOverhead_small (N d : ℕ) {ε : ℝ} (b : 0 < ε) :
     nlinarith only [mul_lt_mul_of_pos_left ((div_lt_iff₀ (sq_pos_of_pos e)).mp r) h]
   have g := (div_lt_iff₀ (by positivity : 0 < ε/4)).mp k
   unfold c at g
-  simp only [designOverhead,fitting,designFee,publicationCost,Law.overhead,Nat.cast_add,
-    Nat.cast_mul,Nat.cast_ofNat] at l ⊢
+  simp only [designOverhead,fitting,designFee,publicationCost,Law.overhead,Nat.cast_add] at l ⊢
   linarith only [l,s,g]
 
-variable [Nonempty D]
+variable [Nonempty D] {b : ProbDist E ℝ → Option Bool → ℝ}
 
-theorem DesignTable.protects (h : DesignTable x K t f R) (a : 0 ≤ t) (ν : Law F) (p : F → E) :
+theorem DesignTable.protects (h : DesignTable x K t f R b) (a : 0 ≤ t) (ν : Law F) (p : F → E) :
     Protects ((ν.iid n).push_id.withIndex (f ∘ word n p)) (onStates K p) t :=
   protects_of_simulates (K := onStates K p)
     (L := (ν.iid n).push_id.withIndex (f ∘ word n p)) a ⟨R,fun i => h.read ν p i⟩
 
 /-- The same decoder recovers the reference exactly at zero tolerance. -/
-theorem DesignTable.exact_read (h : DesignTable x K 0 f R) (ν : Law F) (p : F → E) :
+theorem DesignTable.exact_read (h : DesignTable x K 0 f R b) (ν : Law F) (p : F → E) :
     R.comp ((ν.iid n).push_id.withIndex (f ∘ word n p)) = onStates K p := by
   ext a d
   have b := (tvDist_eq_zero_iff _ _).mp ((h.read ν p a).antisymm (tvDist_nonneg _ _))
   exact congrArg (fun Q : ProbDist D ℝ => Q d) b.symm
 
 open Classical in
-theorem universal_experiment [Nonempty E] [Finite X] (x : Bool → E → X)
+theorem universal_experiment [Nonempty E] (x : Bool → E → X)
     (K : Channel E D ℝ) (a : 0 ≤ t) (n : ℕ) [NeZero n] :
     ∃ (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ),
       (∀ w, f (f w) = f w ∧ counts n (f w) = counts n w) ∧

@@ -6,6 +6,7 @@ Authors: Rati Contributors
 import Rati.Condensation.ConditionalScores
 import Rati.Condensation.RepeatedStates
 import Rati.Condensation.SharedWeights
+import Rati.Condensation.GrossAccount
 
 /-!
 # All three budget estimates under an arbitrary change of law
@@ -56,9 +57,19 @@ theorem residualScore_bound [Finite B] (x : Bool → E → X) (h : ν.Push μ p)
     rw [residualScore,abs_le]
     constructor <;> linarith only [l.1,l.2,r.1,r.2,d.1,d.2]
 
-theorem transport_budgets [Fintype B] (x : Bool → E → X) (h : ν.Push μ p) (q : F → B)
+def grossScore (x : Bool → E → X) (h : ν.Push μ p) (q : F → B) : Option Bool → E → ℝ
+  | some i => fun a => commonScore h q a + privateScore h q (x i) a
+  | none => fun a => commonScore h q a + privateScore h q (x false) a + privateScore h q (x true) a
+
+theorem grossScore_mean (x : Bool → E → X) (h : ν.Push μ p) (q : F → B) (i : Option Bool) :
+    μ.p.expect (grossScore x h q i) = costs x h q i + accountBase μ x i := by
+  cases i <;> simp only [grossScore,expect_add,commonScore_mean,
+    privateScore_mean,costs,accountBase] <;> ring
+
+theorem transport_gross [Fintype B] (x : Bool → E → X) (h : ν.Push μ p) (q : F → B)
     (r : (h.observe q).Simulates K t) (ρ : Law A) (u : A → E) :
-    (fun i => ρ.p.expect (budgetScore x h q i ∘ u) + divergence (ρ.mass u) μ.p.prob) ∈
+    (fun i => ρ.p.expect (grossScore x h q i ∘ u) -
+      accountBase ρ (fun j => x j ∘ u) i) ∈
       Budgets ρ (fun i => x i ∘ u) (onStates K u) t := by
   obtain ⟨G,_,ξ,z,s,k,o,c,b⟩ := score_transport h q ρ u
   obtain ⟨d,l⟩ := r
@@ -67,15 +78,28 @@ theorem transport_budgets [Fintype B] (x : Bool → E → X) (h : ν.Push μ p) 
   · intro i
     cases i with
     | some j =>
-      simp only [costs,budgetScore,residualScore,comp_def,expect_add,expect_sub]
-      linarith! only [b (x j),c,surprise_map_lower μ ρ u (x j)]
+      simp only [costs,grossScore,accountBase,comp_def,expect_add]
+      linarith! only [b (x j),c]
     | none =>
-      simp only [costs,budgetScore,residualScore,comp_def,expect_add,expect_sub]
-      linarith! only [b (x false),b (x true),c,surprise_map_lower μ ρ u (reports x)]
+      simp only [costs,grossScore,accountBase,comp_def,expect_add]
+      linarith! only [b (x false),b (x true),c]
   have e : d.comp (k.observe s) a = d.comp (h.observe q) (u a) := by
     ext y
     simp only [Channel.comp_apply,o]
   rw [e]
   exact l (u a)
+
+theorem transport_budgets [Fintype B] (x : Bool → E → X) (h : ν.Push μ p) (q : F → B)
+    (r : (h.observe q).Simulates K t) (ρ : Law A) (u : A → E) :
+    (fun i => ρ.p.expect (budgetScore x h q i ∘ u) + divergence (ρ.mass u) μ.p.prob) ∈
+      Budgets ρ (fun i => x i ∘ u) (onStates K u) t := by
+  refine budgets_mono (transport_gross x h q r ρ u) (fun i => ?_)
+  cases i with
+  | some j =>
+    simp only [grossScore,accountBase,budgetScore,residualScore,comp_def,expect_add,expect_sub]
+    linarith! only [surprise_map_lower μ ρ u (x j)]
+  | none =>
+    simp only [grossScore,accountBase,budgetScore,residualScore,comp_def,expect_add,expect_sub]
+    linarith! only [surprise_map_lower μ ρ u (reports x)]
 
 end Rati.Condensation.TwoReader.Histogram

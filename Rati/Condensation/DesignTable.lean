@@ -28,22 +28,42 @@ variable {E F X D : Type} [Fintype E] [Fintype D] [Fintype F]
 variable [Nonempty D]
 
 structure DesignTable (x : Bool → E → X) (K : Channel E D ℝ) (t : ℝ)
-    (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ) : Prop where
+    (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ)
+    (b : ProbDist E ℝ → Option Bool → ℝ := fun P _ => designPrice x K t P) : Prop where
   fixed : ∀ w, f (f w) = f w
   counts_eq : ∀ w, counts n (f w) = counts n w
   tests : ∀ ω : Law (Sample E n), FactorsThrough ω.p (counts n) →
     ∀ l, K.SafeTest t l → ω.p.expect (queryLoss (position n) (uncurry id) f R l) ≤ 0
-  cost : ∀ μ : Law E, objective (μ.iid n) (words n x) f ≤
-    (μ.iid n).p.expect (designBill x K t) + 2 * (μ.iid n).H (counts n)
+  gross : ∀ (μ : Law E) i, grossCost (μ.iid n) (words n x) f i ≤
+    (μ.iid n).p.expect (grossBill D x b i) + (μ.iid n).H (counts n)
 
-theorem design_table [Nonempty E] [Finite X] (x : Bool → E → X)
-    (K : Channel E D ℝ) (a : 0 ≤ t) (n : ℕ) [NeZero n] :
-    ∃ f R, DesignTable (n := n) x K t f R := by
+theorem DesignTable.limits {b : ProbDist E ℝ → Option Bool → ℝ}
+    (h : DesignTable x K t f R b) (μ : Law E) (i : Option Bool) :
+    account (sharedCosts (μ.iid n) (words n x) f) i ≤
+      (μ.iid n).p.expect (profileBill D b i) + (μ.iid n).H (counts n) := by
+  have k := h.gross μ i
+  rw [grossCost,accountBase_words] at k
+  unfold grossBill at k
+  unfold profileBill
+  simp only [expect_add,expect_const_mul] at k ⊢
+  linarith only [k,mul_le_mul_of_nonneg_left (empirical_base (n := n) μ x i)
+    (Nat.cast_nonneg (α := ℝ) n)]
+
+theorem DesignTable.cost (h : DesignTable x K t f R) (μ : Law E) :
+    objective (μ.iid n) (words n x) f ≤
+      (μ.iid n).p.expect (designBill x K t) + (μ.iid n).H (counts n) := by
+  rw [objective_eq_maxExcess,← account_le]
+  exact fun i => h.limits μ i
+
+theorem profile_table [Nonempty E] (x : Bool → E → X)
+    (K : Channel E D ℝ) (b : ProbDist E ℝ → Option Bool → ℝ)
+    (ok : ∀ P, b P ∈ profiles x K t P) (n : ℕ) [NeZero n] :
+    ∃ f R, DesignTable (n := n) x K t f R b := by
   classical
   obtain ⟨J,_,A,_,ρ,e,same,mix⟩ := Cover.flat_fibres (counts (E := E) n)
   let z (k : J) (b : A k) := e ⟨k,b⟩
   have inj (k) : Injective (z k) := fun _ _ h => by simpa using e.injective h
-  choose s R tests cost using fun k => class_design x K a (ρ k) (z k) (inj k)
+  choose s R tests cost using fun k => class_gross x K b ok (ρ k) (z k) (inj k)
     (fun b c => (same ⟨k,b⟩ ⟨k,c⟩).mpr rfl)
   let key (w : Sample E n) := (e.symm w).1
   let g (w : Sample E n) := s (key w) (e.symm w).2
@@ -72,12 +92,20 @@ theorem design_table [Nonempty E] [Finite X] (x : Bool → E → X)
     change (R (key (f (e ⟨j,y⟩))) (g (f (e ⟨j,y⟩)),i)).expect _ = _
     rw [ky,l',g',label]
     rfl
-  intro μ
+  intro μ i
   obtain ⟨w,push⟩ := mix _ (flat μ n)
-  rw [objective_congr _ _ cell]
-  apply component_bound push same _ g
-  intro j part
-  simp_rw [label]
-  exact cost j (w.pos j) part
+  have u : (μ.iid n).p.expect (grossBill D x b i) =
+      w.p.expect (fun j => (ρ j).p.expect (grossBill D x b i ∘ z j)) :=
+    (push.expect _).symm.trans (w.compound_expect ρ (grossBill D x b i ∘ e))
+  rw [grossCost,account_congr _ _ cell,← grossCost,gross_mixture push same,u,
+    add_comm (_ : ℝ) ((μ.iid n).H (counts n))]
+  refine add_le_add le_rfl (w.p.expect_mono fun j => ?_)
+  simp only [label]
+  exact cost j i
+
+theorem design_table [Nonempty E] (x : Bool → E → X)
+    (K : Channel E D ℝ) (a : 0 ≤ t) (n : ℕ) [NeZero n] :
+    ∃ f R, DesignTable (n := n) x K t f R := by
+  exact profile_table x K _ (uniform_profile x K a) n
 
 end Rati.Condensation.TwoReader.Histogram

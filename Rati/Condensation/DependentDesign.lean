@@ -6,6 +6,8 @@ Authors: Rati Contributors
 import Rati.Condensation.DeterministicPublication
 import Rati.Condensation.QueryTests
 import Rati.Condensation.DesignPrice
+import Rati.Condensation.BudgetMinimum
+import Rati.Condensation.GrossAccount
 
 /-!
 # Publishing a reference from dependent words
@@ -40,35 +42,66 @@ def Deficit (μ : Law E) (ρ : Law A) (u : A → Sample E n) (x : Bool → E →
   (∀ i, n * μ.H (x i) + b ≤ ρ.H (words n x i ∘ u)) ∧
     n * μ.H (reports x) + b ≤ ρ.H (reports (fun i => words n x i ∘ u))
 
+theorem dependent_gross [Nonempty D] (a : ρ.MeanLetters u μ) {v : Option Bool → ℝ}
+    (r : v ∈ Budgets μ x K t)
+    {N : ℕ} (size : Fintype.card E ≤ N) (emb : A ↪ S) :
+    ∃ (f : A → S) (R : Channel (S × Fin n) D ℝ),
+      (∀ e, tvDist (K e) (R.comp (ρ.push_id.queried a.position f) e) ≤ t) ∧
+      ∀ i, grossCost ρ (fun j => words n x j ∘ u) f i ≤
+        n * (v i + accountBase μ x i) + publicationCost N (Fintype.card D) n := by
+  classical
+  obtain ⟨G,_,ν,p,q,h,j,c,g,k⟩ := small_budgets r
+  obtain ⟨s,l,b,m⟩ := a.publish h q (X := fun _ => X) x (K := g.comp (h.observe q)) ⟨g,rfl⟩
+  obtain ⟨f,read,eq,H,priv⟩ := recode_read ρ s emb
+  have w : (ρ.push_id.queried a.position f).BlackwellDominates
+      (ρ.push_id.queried a.position s) := by
+    rw [← eq]
+    exact ⟨_,a.position.observe_map (fun w => (f w.1,w.2)) (Prod.map read id)⟩
+  obtain ⟨R,eq'⟩ := w.trans m
+  refine ⟨f,R,by rw [eq']; exact k,fun i => ?_⟩
+  rw [Fintype.card_bool,show Fintype.card (Alphabet E D) = _ from
+    Fintype.card_fin (Fintype.card E * Fintype.card D + 2),add_assoc] at l
+  have common := H.trans_le (l.trans (add_le_add le_rfl (publication_le size j n)))
+  have pr (i) : ρ.given (words n x i ∘ u) f ≤ n * ν.given (x i ∘ p) q :=
+    (priv _).trans_le (b i)
+  have v := mul_le_mul_of_nonneg_left (c i) (Nat.cast_nonneg (α:=ℝ) n)
+  rw [grossCost_eq]
+  cases i with
+  | some j =>
+    rw [costs] at v
+    simp only [accountBase]
+    linarith only [pr j,common,v]
+  | none =>
+    rw [costs] at v
+    simp only [accountBase]
+    linarith only [pr false,pr true,common,v]
+
+theorem dependent_budgets [Nonempty D] (a : ρ.MeanLetters u μ) {v : Option Bool → ℝ}
+    (r : v ∈ Budgets μ x K t)
+    {N : ℕ} (size : Fintype.card E ≤ N) (emb : A ↪ S) :
+    ∃ (f : A → S) (R : Channel (S × Fin n) D ℝ),
+      (∀ e, tvDist (K e) (R.comp (ρ.push_id.queried a.position f) e) ≤ t) ∧
+      ∀ b, Deficit μ ρ u x b → ∀ i,
+        account (sharedCosts ρ (fun j => words n x j ∘ u) f) i ≤
+          n * v i + publicationCost N (Fintype.card D) n - b := by
+  obtain ⟨f,R,l,k⟩ := dependent_gross a r size emb
+  refine ⟨f,R,l,fun z h i => ?_⟩
+  have e := k i
+  have b : n * accountBase μ x i + z ≤
+      accountBase ρ (fun j => words n x j ∘ u) i := by
+    cases i with
+    | some j => exact h.1 j
+    | none => exact h.2
+  unfold grossCost at e
+  linarith only [b,e]
+
 theorem dependent_design [Nonempty D] (a : ρ.MeanLetters u μ) (r : Region μ x K v t)
     {N : ℕ} (size : Fintype.card E ≤ N) (emb : A ↪ S) :
     ∃ (f : A → S) (R : Channel (S × Fin n) D ℝ),
       (∀ e, tvDist (K e) (R.comp (ρ.push_id.queried a.position f) e) ≤ t) ∧
       ∀ b, Deficit μ ρ u x b → objective ρ (fun i => words n x i ∘ u) f ≤
         n * v + publicationCost N (Fintype.card D) n - b := by
-  classical
-  obtain ⟨L,d,k,_⟩ := r.via
-  obtain ⟨G,_,ν,p,q,h,g,j,c,e⟩ := d.small
-  obtain ⟨s,l,b,m⟩ := a.publish h q (X := fun _ => X) x (K := L)
-    ⟨_,(h.observe_map q g).trans e⟩
-  obtain ⟨f,read,eq,H,priv⟩ := recode_read ρ s emb
-  have w : (ρ.push_id.queried a.position f).BlackwellDominates
-      (ρ.push_id.queried a.position s) := by
-    rw [← eq]
-    exact ⟨_,a.position.observe_map (fun w => (f w.1,w.2)) (Prod.map read id)⟩
-  obtain ⟨R,le⟩ := (Channel.simulates_zero.mpr (w.trans m)).trans k
-  rw [zero_add] at le
-  refine ⟨f,R,le,fun z hz => ?_⟩
-  rw [Fintype.card_bool,show Fintype.card (Alphabet E D) = _ from
-    Fintype.card_fin (Fintype.card E * Fintype.card D + 2),add_assoc] at l
-  have common := H.trans_le (l.trans (add_le_add le_rfl (publication_le size j n)))
-  have pr (i) : ρ.given (words n x i ∘ u) f ≤ n * ν.given (x i ∘ p) q :=
-    (priv _).trans_le (b i)
-  obtain ⟨f',t',both⟩ := (Experiment.price_iff x h q).mp c
-  have mul {r s : ℝ} (l : r ≤ s) := mul_le_mul_of_nonneg_left l (Nat.cast_nonneg (α:=ℝ) n)
-  refine (price_iff _ _ _).mpr ?_
-  exact ⟨by linarith only [pr false,common,hz.1 false,mul f'],
-    by linarith only [pr true,common,hz.1 true,mul t'],
-    by linarith only [pr false,pr true,common,hz.2,mul both]⟩
+  obtain ⟨f,R,k,b⟩ := dependent_budgets a (budgets_uniform.mpr r) size emb
+  exact ⟨f,R,k,fun z h => account_le.mp (b z h)⟩
 
 end Rati.Condensation.TwoReader.Histogram
