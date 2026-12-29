@@ -47,6 +47,8 @@ At one percent take $\delta=0.2$. The input must preserve at least 64% of **ever
 
 For a **binary target whose variance stays bounded away from zero**, the [one-reading comparison on all pairs](LEARNING_PAIR_CONVERSION.md) gives the exact asymptotic cost under joint mixing. This includes instruments with a different support at each population. The proof works even when no single score meets the optimal variance ratio.
 
+A [second family of payoff tests](LEARNING_RARE_EVENTS.md) covers binary outputs whose probabilities approach zero or one at a finite limiting rate. It matters when the new user wants to count an event whose frequency can vanish.
+
 ## Why the endpoint appears
 
 For the gate and ordered laws at $u,v$, put $x=(u+v)/2$ and $a(x)=r-qr+qr\,x$, where $q,r$ are the two fixed mark probabilities. [Direct calculation](../Rati/Condensation/ParityFrozenDistance.lean) gives

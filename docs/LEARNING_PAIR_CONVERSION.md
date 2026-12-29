@@ -31,6 +31,8 @@ For irregular counts, [`exchange_iff`](../Rati/Learning/ConversionRange.lean) sa
 
 The [necessary inequality](PARITY_STREAM.md#a-test-that-works-on-other-instruments) holds for **any finite target** on a joint mixture family. The proof there moves both populations towards their midpoint. The sufficiency proof here uses the binary target and its lower variance bound.
 
+**If a cell can become arbitrarily rare**, add [a second payoff test on pairs](LEARNING_RARE_EVENTS.md). This gives a complete criterion for any binary target at a finite lower limiting rate. With three input symbols the quadratic test alone can price the stream at 3 when the true cost is a million.
+
 ## A case where learning the score helps
 
 Let $-1/4\le x\le1/4$. Half the readings are marked blanks. Conditional on a reading arriving, it is a coin with probability $1/2+x/2$. We want coins of probability $1/2+x$. This gives three input probabilities
