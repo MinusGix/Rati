@@ -28,6 +28,8 @@ The contrast between weighting rules remains for $\alpha=0$, when
 the first three rules give identical fractions at every positive
 sample size. At $\alpha=1/2$ there is a stronger
 [restriction on simultaneous limits across prices and odds](SLT_SIGNAL_COUNTS.md).
+For $\alpha<1/2$, [every monotone curve](SLT_POWER_CURVES.md)
+occurs, including curves with several jumps.
 
 ## Adaptive probes
 

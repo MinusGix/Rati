@@ -33,7 +33,7 @@ structure Clock (T : ℕ → ℝ) : Prop where
   step : ∀ n, T (n + 1) ≤ T n + 1
   grow : Tendsto T atTop atTop
 
-private theorem rescale (hr : 0 < r) (hd : 0 < δ) (he : 0 < ε) (ht : δ * r ^ 2 ≤ t)
+theorem rescale_score (hr : 0 < r) (hd : 0 < δ) (he : 0 < ε) (ht : δ * r ^ 2 ≤ t)
     (hh : |s / r - z * √(t / r ^ 2)| < ε * √δ) : |s / √t - z| < ε := by
   have hp := (show 0 < δ * r ^ 2 by positivity).trans_le ht
   have hu := Real.sqrt_le_sqrt ht
@@ -79,7 +79,7 @@ theorem Universal.windows (h : Universal S T) (hc : Clock T) (z : ℝ) :
   have hd' : 2 * d ≤ δ := by linarith only [show d ≤ δ / 2 from min_le_right _ _]
   refine ⟨k, hm, i, hi, hil.trans (mul_le_mul_of_nonneg_right hd' (hc.pos _).le), fun n hn => ?_⟩
   have hn' : T n < start j ^ 2 := lt_of_not_ge (Nat.find_min hu hn.2)
-  apply rescale (zero_lt_two.trans_le (start_ge j)) hp he _ (hj n hn')
+  apply rescale_score (zero_lt_two.trans_le (start_ge j)) hp he _ (hj n hn')
   exact (mul_le_mul_of_nonneg_left hk hp.le).trans (hir.trans (hc.mono hn.1))
 
 end Rati.Learning.Tube
