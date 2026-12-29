@@ -95,6 +95,8 @@ comparisons](../Rati/Learning/PriceDiscrepancy.lean) controls the
 supremum despite possible jumps of the empirical curves.
 
 Run `lake build RatiSLTExamples.PowerErrors` to check these claims.
+See [the joint empirical laws](SLT_REPORT_LAWS.md) for the possible
+distributions of all earlier report values at any given current cost.
 
 ## Why the exponent matters
 

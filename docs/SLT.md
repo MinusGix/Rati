@@ -54,6 +54,8 @@ deployment curve below the critical exponent. At the critical exponent
 only a single cutoff is possible.
 The [largest error across prices](SLT_POWER_CURVES.md#what-does-the-current-posterior-tell-us-about-past-decisions)
 then tracks the current rank and has no limit point below one half.
+[Empirical report distributions](SLT_REPORT_LAWS.md) characterize which
+histories can coexist with a given current posterior.
 [Long runs](SLT_RUNS.md) give every subsequential frequency between
 zero and one under information weighting, and under ordinary counts
 for decreasing mismatch magnitudes.
@@ -221,6 +223,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.FisherRuns` | [Four sampling rules on one history](SLT_FISHER_RUNS.md) |
 | `lake build RatiSLTExamples.PowerCurves` | [Power decay and joint decisions across priors](SLT_POWER_CURVES.md) |
 | `lake build RatiSLTExamples.PowerErrors` | [Current posterior versus historical frequencies](SLT_POWER_CURVES.md#what-does-the-current-posterior-tell-us-about-past-decisions) |
+| `lake build RatiSLTExamples.PowerLaws` | [Joint empirical distributions of posterior reports](SLT_REPORT_LAWS.md) |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |

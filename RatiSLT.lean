@@ -434,6 +434,7 @@ import RatiSLT.SignalRuns
 import RatiSLT.SignalProfile
 import RatiSLT.PosteriorCurves
 import RatiSLT.DeploymentError
+import RatiSLT.SignalLaws
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

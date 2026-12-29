@@ -53,6 +53,7 @@ import RatiSLTExamples.FisherRuns
 import RatiSLTExamples.PowerClock
 import RatiSLTExamples.PowerCurves
 import RatiSLTExamples.PowerErrors
+import RatiSLTExamples.PowerLaws
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -3376,7 +3377,45 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.ProbePlan.power_error_range,
     ``Rati.SLT.DiscountProbe.ProbePlan.power_errors,
     ``Rati.SLT.DiscountProbe.ProbePlan.critical_errors,
-    ``Rati.SLT.DiscountProbe.ProbePlan.half_errors,
+    ``Rati.SLT.DiscountProbe.ProbePlan.half_errors]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Tube.compact_carried,
+    ``Rati.Learning.Tube.countLaw_carried,
+    ``Rati.Learning.Tube.countLaw_map,
+    ``Rati.Learning.Tube.limit_map,
+    ``Rati.Learning.Tube.limit_transfer,
+    ``Rati.Learning.Tube.limit_of_dense,
+    ``Rati.Learning.Tube.limit_of_fractions,
+    ``Rati.Learning.NormalRank.all_laws,
+    ``Rati.Learning.NormalRank.AllLaws.joint,
+    ``Rati.Learning.NormalRank.project_mem,
+    ``Rati.Learning.NormalRank.project_eq,
+    ``Rati.Learning.NormalRank.project_continuous,
+    ``Rati.Learning.NormalRank.project_map,
+    ``Rati.Learning.NormalRank.Response.map_law,
+    ``Rati.Learning.NormalRank.Response.joint_laws,
+    ``Rati.Learning.NormalRank.Response.reindex,
+    ``Rati.Learning.NormalRank.firstRank_right,
+    ``Rati.Learning.NormalRank.firstRank_le,
+    ``Rati.Learning.NormalRank.firstRank_outside,
+    ``Rati.Learning.NormalRank.firstRank_measurable,
+    ``Rati.Learning.NormalRank.lift_law,
+    ``Rati.Learning.NormalRank.Response.full_laws,
+    ``Rati.Learning.NormalRank.Response.slow_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.radialIndex_maps,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalSignal.radial_reference,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalSignal.reward_reference,
+    ``Rati.SLT.DiscountProbe.ProbePlan.NormalSignal.truth_cost_response,
+    ``Rati.SLT.DiscountProbe.ProbePlan.StableSignal.reference_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.StableSignal.radial_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.StableSignal.common_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_report_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_truth_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_cost_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_joint_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.power_laws,
+    ``Rati.SLT.DiscountProbe.ProbePlan.half_laws,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
