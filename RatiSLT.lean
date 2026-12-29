@@ -599,6 +599,13 @@ import RatiSLT.ResidualValue
 import RatiSLT.PrefixValue
 import RatiSLT.LabelResampling
 import RatiSLT.OrderedValue
+import RatiSLT.RecordMoments
+import RatiSLT.RecordSteps
+import RatiSLT.FixedResponseTests
+import RatiSLT.SaturatingMoments
+import RatiSLT.SaturatingTests
+import RatiSLT.PriorSeparation
+import RatiSLT.FeatureRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

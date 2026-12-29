@@ -48,6 +48,10 @@ $g(x)=1_{\{x>t\}}$ makes this the Brier risk of predicting that event.
   The first action already gives a strict gain over the best constant
   forecast. No amount of additional data removes all error.
 
+For bounded response coefficients, [population identification](SLT_POPULATION.md)
+extends the strict gain to nonmonotone scores, with a finite witness
+that can depend on the task.
+
 These comparisons concern expected losses. A particular action can
 still move a forecast away from the truth. For contrast, the
 [precision results](SLT_PRECISION.md) give vanishing coverage for every

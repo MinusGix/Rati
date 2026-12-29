@@ -78,6 +78,7 @@ import Rati.Learning.ConditionalExperiment
 import Rati.Learning.PosteriorEquivalence
 import Rati.Learning.SmallReports
 import Rati.Learning.ShrinkingPrecision
+import Rati.Learning.SeparatingMoments
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit
