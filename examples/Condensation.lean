@@ -2818,6 +2818,21 @@ example (D : Device) {m n : ℕ} (hn : 169 ≤ n) (hm : m ≤ 43 * n) :
   obtain ⟨x, y, _, _, h⟩ := D.beats hn hm
   exact ⟨x, y, fun d w => (h d w).1.trans_lt (h d w).2⟩
 
+/-- Tolerance is for the full output law, jointly over all gates.
+A single noisy estimate followed by independent draws suffices
+with a fixed overhead. -/
+example (D : Device) {m n : ℕ} (hm : 0 < m) (hn : 250 ≤ n) :
+    ((D.flags.iid m).Simulates (D.gates.iid n) 0.01 → 600 * n < m) ∧
+      (D.flags.iid m).Simulates (D.gates.iid n) (Real.sqrt (248 * n / m)) :=
+  ⟨D.six_hundred hn, D.stream_bound hm n⟩
+
+open Filter Topology in
+example (D : Device) {M N : ℕ → ℕ} {e : ℕ → ℝ}
+    (h : ∀ᶠ i in atTop, (D.flags.iid (M i)).Simulates (D.gates.iid (N i)) (e i))
+    (hn : Tendsto N atTop atTop) (he : Tendsto e atTop (𝓝 0)) :
+    ∀ᶠ i in atTop, 978.73 * N i < (M i : ℝ) :=
+  D.necessary_flags h hn he (by norm_num) ratio_end.1.1
+
 end FrozenRecords
 
 /-- A uniform bound on the excess price of retaining the gate.
