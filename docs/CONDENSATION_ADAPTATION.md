@@ -13,7 +13,7 @@ $$
 
 The [theorem in Lean](../Rati/Condensation/LogarithmicArchive.lean) puts the choice of all encoders **before** the choice of $P$, then chooses $C_P$ **before** the length. Hidden refinements and missing letters are allowed. For an alphabet $X$ of individual readings use `logarithmic_archive` with $d=|X|^2$. With a smaller list of possible pairs use `tables` and `Chosen.pointwise` on that list.
 
-The [fair count example](CONDENSATION_UNIVERSAL.md#what-the-labs-pay) forces logarithmic overhead even at a fixed law. Thus the order is sharp in general. The coefficient above is an upper bound. The same files still satisfy the previous bound uniform in $P$. In the other direction, [the source mixture inequality](CONDENSATION_WEIGHTS.md#what-this-says-about-the-empirical-optimum) shows that $n\,\mathbb E r(\widehat P)$ can undershoot $nr(P)$ by at most the alphabet size minus one. Thus the total bias is bounded on both sides at each fixed source.
+The [fair count example](CONDENSATION_UNIVERSAL.md#what-the-labs-pay) forces logarithmic overhead even at a fixed law. Thus the order is sharp in general. The coefficient above is an upper bound. The same files also give [total overhead uniformly smaller than square-root order](CONDENSATION_UNIFORM.md). In the other direction, [the source mixture inequality](CONDENSATION_WEIGHTS.md#what-this-says-about-the-empirical-optimum) shows that $n\,\mathbb E r(\widehat P)$ can undershoot $nr(P)$ by at most the alphabet size minus one. Thus the total bias is bounded on both sides at each fixed source.
 
 ## Two estimates with different quantifiers
 
@@ -30,7 +30,7 @@ $$
 A_d(n)=(d^2+4d)\log(n+1)+1+\log\log(1+(d+2)^n)+\log 3.
 $$
 
-See [`Selects.image`](../Rati/Condensation/HistogramEstimate.lean) and [`empirical_rate`](../Rati/Condensation/EmpiricalRate.lean). The second bound is one-sided. There is no estimate on the absolute fluctuations of $nr(\widehat P)$ here.
+See [`Selects.image`](../Rati/Condensation/HistogramEstimate.lean) and [`empirical_rate`](../Rati/Condensation/EmpiricalRate.lean). A separate [linear approximation](CONDENSATION_UNIFORM.md#what-fluctuates-in-a-sample) predicts the fluctuations with bounded expected absolute error at every fixed source.
 
 ## Coding a whole histogram
 
@@ -99,4 +99,4 @@ No uniqueness or differentiability of the minimizing auxiliary is assumed. Now $
 
 ## Where uniformity can fail in this proof
 
-The exchange construction divides by a nonzero change of log charges. The [positivity estimate](../Rati/Condensation/LiftStability.lean) also uses the reference extension's atom masses. These quantities can enter $C_P$. The argument supplies no common bound on $C_P$ as the law varies. A uniform $O(\log(n+1))$ upper bound on the upward bias of $nr(\widehat P)$ would suffice for a uniform logarithmic archive. Even a large bias would only obstruct this comparison, since an archive can trade costs between different histograms.
+The exchange construction divides by a nonzero change of log charges. The [positivity estimate](../Rati/Condensation/LiftStability.lean) also uses the reference extension's atom masses. These quantities can enter $C_P$. The argument supplies no common bound on $C_P$ as the law varies. [Uniform agreement of near-optimal scores](CONDENSATION_UNIFORM.md#why-the-result-survives-disappearing-letters) does give a uniform $o(\sqrt n)$ estimate even along laws with vanishing probabilities. A uniform $O(\log(n+1))$ upper bound on the upward bias of $nr(\widehat P)$ would suffice for a uniform logarithmic archive. Even a large bias would only obstruct this comparison, since an archive can trade costs between different histograms.

@@ -8,7 +8,7 @@ Suppose the two reports on each trial are drawn independently across trials from
 * A scientist with only the shared file can reproduce the **joint law of a fresh sample** for every possible law of the reports. One randomized decoder works throughout.
 * The two-reader entropy excess per trial approaches the optimum achievable with the law known. The accuracy of this approximation is uniform over laws on the chosen alphabet.
 
-For every fixed source the same files have [logarithmic total overhead](CONDENSATION_ADAPTATION.md). The coefficient depends only on the alphabet. The additive constant can depend on the source.
+For every fixed source the same files have [logarithmic total overhead](CONDENSATION_ADAPTATION.md). The coefficient depends only on the alphabet. The additive constant can depend on the source. With the law allowed to change arbitrarily with $n$, the [overhead divided by $\sqrt n$ still tends to zero uniformly](CONDENSATION_UNIFORM.md).
 
 If a later user also needs an instrument on the **actual state** at a random position, [one file and a fixed simulator](CONDENSATION_DESIGN.md) meet both requirements at the same limiting price as the instrument alone.
 
@@ -115,7 +115,7 @@ Three steps explain the uniform bound.
 
 ## What remains open
 
-[`Archive.necessary`](../Rati/Condensation/HistogramPrice.lean) forces at least logarithmic total overhead for a universal binary archive. The fixed-law result matches this order. **Can one bound the total overhead by $O_d(\log(n+1))$ even when the law changes with $n$?** The term $C_P$ is the gap. One sufficient condition would be [a law-uniform bound on the upward bias of the empirical optimum](CONDENSATION_ADAPTATION.md#where-uniformity-can-fail-in-this-proof). In [noisy parity](PARITY_ARCHIVE.md) a uniform logarithmic bound suffices even with a prediction constraint.
+[`Archive.necessary`](../Rati/Condensation/HistogramPrice.lean) forces at least logarithmic total overhead for a universal binary archive. The fixed-law result matches this order. **Can one bound the total overhead by $O_d(\log(n+1))$ even when the law changes with $n$?** The uniform upper bound is now [$o(\sqrt n)$](CONDENSATION_UNIFORM.md), with no explicit convergence rate. One sufficient condition would be [a law-uniform bound on the upward bias of the empirical optimum](CONDENSATION_ADAPTATION.md#where-uniformity-can-fail-in-this-proof). In [noisy parity](PARITY_ARCHIVE.md) a uniform logarithmic bound suffices even with a prediction constraint.
 
 One place to look is [Watanabe's second-order analysis of the Gray–Wyner network](https://arxiv.org/abs/1508.04227). It uses a type cover and relates rate fluctuations to the tangent to the rate region under a regularity condition. Here the labs require zero decoding error and pay an entropy excess averaged under the source law. The Lean argument gets the needed cancellation at every fixed law by balancing reference charges. It assumes no smoothness of the optimum.
 

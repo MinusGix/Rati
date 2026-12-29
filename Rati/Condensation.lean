@@ -199,7 +199,8 @@ import Rati.Condensation.HistogramPremium
 import Rati.Condensation.HistogramPrice
 import Rati.Condensation.HistogramDecision
 import Rati.Condensation.HistogramMenu
-import Rati.Condensation.LogarithmicArchive
+import Rati.Condensation.UniformArchive
+import Rati.Condensation.RateScore
 import Rati.Condensation.WeightedArchive
 import Rati.Condensation.PriceBias
 import Rati.Condensation.ParityRefinedSplit

@@ -61,4 +61,4 @@ The common term averages exactly. The relative entropy remainder costs at most $
 
 [Agreed weights for the three bills](CONDENSATION_WEIGHTS.md) give a uniform logarithmic allowance $B_{N,d}(n)$ even with an instrument. The fit of the weighted price is free once the original report entropies are credited at the end.
 
-The square root is an upper estimate for the price of switching which bill is largest. The argument supplies no matching lower bound. In the [unconstrained archive problem](CONDENSATION_ADAPTATION.md) a special property of its optimal experiments aligns the three first-order terms, giving a logarithmic bound at every fixed source. An arbitrary reference can prevent those adjustments.
+The square root is an upper estimate for the price of switching which bill is largest. The argument supplies no matching lower bound. In the [unconstrained archive problem](CONDENSATION_ADAPTATION.md) a special property of its optimal experiments aligns the three first-order terms, giving a logarithmic bound at every fixed source and [uniform $o(\sqrt n)$ overhead](CONDENSATION_UNIFORM.md). An arbitrary reference can prevent those adjustments.

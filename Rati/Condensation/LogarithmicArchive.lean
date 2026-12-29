@@ -109,6 +109,23 @@ theorem Chosen.archive [Nonempty X] (h : Chosen (pair X) z) (n : ℕ) :
   have e : (fun i => pair X i ∘ reports y) = y := funext fun i => by cases i <;> rfl
   simpa only [e] using (h.keeps n).image μ (reports y)
 
+theorem Chosen.logarithmic [Nonempty X] (h : Chosen (pair X) z) :
+    let d := Fintype.card (X × X)
+    ∀ {F : Type} [Fintype F] (μ : Law F) (x : Bool → F → X),
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, [NeZero n] →
+        let y := words n x
+        let t := z n ∘ word n (reports x)
+        worst (μ.iid n) y (raw y t) ∈ Icc (n * singleRate μ x)
+          (n * singleRate μ x + coefficient d * log (n + 1 : ℝ) + C) := by
+  intro d F _ μ x
+  have e : (fun i => pair X i ∘ reports x) = x := funext fun i => by cases i <;> rfl
+  have b := h.pointwise μ (reports x)
+  rw [e] at b
+  obtain ⟨C,c,g⟩ := b
+  refine ⟨C,c,fun n _ => ⟨(g n).1,(g n).2.trans ?_⟩⟩
+  rw [add_assoc]
+  exact add_le_add le_rfl (min_le_right _ _)
+
 /-- The choice of all files precedes the choice of source.
 The logarithmic coefficient precedes it as well. -/
 theorem logarithmic_archive (X : Type) [Fintype X] [Nonempty X] :
@@ -122,13 +139,6 @@ theorem logarithmic_archive (X : Type) [Fintype X] [Nonempty X] :
             (n * singleRate μ x + coefficient d * log (n + 1 : ℝ) + C) := by
   intro d
   obtain ⟨z,h⟩ := tables (pair X)
-  refine ⟨z,h.archive,fun μ x => ?_⟩
-  have e : (fun i => pair X i ∘ reports x) = x := funext fun i => by cases i <;> rfl
-  have b := h.pointwise μ (reports x)
-  rw [e] at b
-  obtain ⟨C,c,g⟩ := b
-  refine ⟨C,c,fun n _ => ⟨(g n).1,(g n).2.trans ?_⟩⟩
-  rw [add_assoc]
-  exact add_le_add le_rfl (min_le_right _ _)
+  exact ⟨z,h.archive,h.logarithmic⟩
 
 end Rati.Condensation.TwoReader.Histogram

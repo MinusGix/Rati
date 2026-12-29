@@ -104,3 +104,8 @@ every $t<s$. [`cutoff_universal`](../RatiSLTExamples/AdaptiveExponent.lean)
 shows the same $g$ passes every feasible test. This includes the
 [matched designs](SLT_REGRET_FRONTIER.md#a-matched-design)
 with different optimal powers and the same exposure.
+
+Within a few information widths of the critical price,
+the same rule achieves the [best false-alarm correction](SLT_ALARM_FRONTIER.md)
+compatible with uniform-prior efficiency. Multiplying its odds by a
+known factor lets the user set a different budget for average loss.
