@@ -81,6 +81,7 @@ import RatiSLTExamples.PopulationValue
 import RatiSLTExamples.RewardPanel
 import RatiSLTExamples.MeanReward
 import RatiSLTExamples.TwoRewards
+import RatiSLTExamples.PanelPowers
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -5283,7 +5284,31 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.power_not_below,
     ``Rati.SLT.DiscountProbe.FreshPanel.moment_pair,
     ``Rati.SLT.DiscountProbe.FreshPanel.moment_iff,
-    ``Rati.SLT.DiscountProbe.FreshPanel.moment_uniform_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.moment_uniform_iff]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Experiments.Estimable.vector,
+    ``Rati.Learning.Experiments.finite_tests,
+    ``Rati.Learning.Experiments.Estimable.of_tests,
+    ``Rati.SLT.DiscountProbe.FreshPanel.moment_zero,
+    ``Rati.SLT.DiscountProbe.FreshPanel.population_ext,
+    ``Rati.SLT.DiscountProbe.FreshPanel.determined_of_consistent,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Determined.estimable,
+    ``Rati.SLT.DiscountProbe.FreshPanel.estimable_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.consistent_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.determined_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.mean_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.full_law_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.enough_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_vanish,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_length,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_people,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_enough,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_moment,
+    ``Rati.SLT.DiscountProbe.FreshPanel.powers_population,
+    ``Rati.SLT.DiscountProbe.FreshPanel.mean_only,
+    ``Rati.SLT.DiscountProbe.FreshPanel.mean_without_second,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

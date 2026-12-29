@@ -294,7 +294,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PopulationValue` | [Population identification and nonmonotone tasks](SLT_POPULATION.md) |
 | `lake build RatiSLTExamples.RewardPanel` | [Uniform recovery from panels of demonstrators](SLT_PANELS.md) |
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
-| `lake build RatiSLT.MomentDegree` | [Sharp thresholds for moments from fresh panels](SLT_BATCH_MOMENTS.md) |
+| `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

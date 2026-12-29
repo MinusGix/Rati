@@ -48,6 +48,54 @@ The effective panel size grows linearly for mean reward, stays at
 one for the second moment and tends to zero at higher orders.
 The mean is consistently estimable. The second moment is not.
 
+## Which decisions are possible?
+
+Suppose $m\to\infty$ and $d\to0$ through positive values. Call a
+positive order $k$ *available* when $N\min(1,B)^k\to\infty$. For a
+continuous target $F$ on populations with the weak topology, the
+[decision criterion](../RatiSLT/BatchIdentification.lean) is exact.
+
+$$
+  \big(\forall k\ \text{available},\ M_k(\mu)=M_k(\nu)\big)
+       \Longrightarrow F(\mu)=F(\nu).
+$$
+
+This is necessary for pointwise consistency across all populations.
+It suffices for one uniformly consistent estimator. The available
+orders form an initial segment. If the first missing order is $k$,
+the estimable continuous population averages are exactly the averages
+of polynomials of degree below $k$. The target itself can depend
+nonlinearly on the available moments. Variance, for example, is
+determined by the first two.
+
+For necessity, take the first order at which the two populations differ.
+Such an order exists by polynomial approximation on a compact interval.
+The lower bound forces this order to be available if the decisions
+differ. For sufficiency, [EstimableFeatures](../Rati/Learning/EstimableFeatures.lean)
+shows that at each fixed target accuracy only finitely many separating
+continuous tests are needed. Their estimators can all use the same
+panel. This principle applies even to changing observation alphabets.
+
+## A sharp cutoff with polynomial panel sizes
+
+Take $m=n$, $N=\lceil n^\beta\rceil$ and $d=n^{-\alpha}$ with
+$\alpha,\beta>0$. [PanelPowers](../RatiSLTExamples/PanelPowers.lean)
+proves the strict cutoff
+
+$$
+             k\ \text{available}\iff \beta+k(1-2\alpha)>0.
+$$
+
+At equality the moment is unavailable. Weak estimation of the
+**entire population** is possible precisely for $\alpha\le1/2$.
+For larger exponents, each fixed polynomial panel size can resolve
+only finitely many moments. Raising $\beta$ increases the cutoff.
+The example $\alpha=1,\ \beta=2$ therefore leaves exactly the
+continuous functions of mean signal as learnable targets.
+
+The power-law results assume $d$ is known at each stage. They do
+not infer an unknown decay exponent from the same observations.
+
 ## Constructing the score
 
 Split a person's actions into $k$ disjoint blocks of size
@@ -110,5 +158,5 @@ make $x^k$ a polynomial of lower degree on $[-1,1]$. More generally,
 by moments through degree $k-1$ exactly when its integrand is a
 polynomial of degree at most $k-1$ on the signal interval.
 
-Run `lake build RatiSLT.MomentDegree` or `bash tools/check_slt.sh`
+Run `lake build RatiSLTExamples.PanelPowers` or `bash tools/check_slt.sh`
 for the combined axiom audit.

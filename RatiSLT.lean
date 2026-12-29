@@ -622,6 +622,7 @@ import RatiSLT.BatchDistance
 import RatiSLT.BatchNoise
 import RatiSLT.BatchLimit
 import RatiSLT.MomentDegree
+import RatiSLT.BatchIdentification
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
