@@ -123,6 +123,7 @@ import RatiSLTExamples.PredictionVolume
 import RatiSLTExamples.ProductPrediction
 import RatiSLTExamples.PredictionBudget
 import RatiSLTExamples.PredictionConflict
+import RatiSLTExamples.PredictionMerging
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -7991,7 +7992,46 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_penalty,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.priced_power_large,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.bounded_risk_floor,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_conflict,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_conflict]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.eventValue_mem,
+    ``Rati.SLT.LawFamily.bounded_event,
+    ``Rati.SLT.LawFamily.posteriorEvent_mem,
+    ``Rati.SLT.LawFamily.posteriorTV_le,
+    ``Rati.SLT.LawFamily.le_posteriorTV,
+    ``Rati.SLT.LawFamily.posteriorEvent_mul,
+    ``Rati.SLT.LawFamily.posteriorEvent_mono,
+    ``Rati.SLT.LawFamily.posteriorEvent_compl,
+    ``Rati.SLT.LawFamily.average_pos_of_atom,
+    ``Rati.SLT.LawFamily.outside_identity,
+    ``Rati.SLT.LawFamily.posteriorTV_le_max,
+    ``Rati.SLT.LawFamily.weighted_event,
+    ``Rati.SLT.LawFamily.endpoint_laplace_zero,
+    ``Rati.SLT.LawFamily.EndpointScale.outside_scale,
+    ``Rati.SLT.LawFamily.outside_tilt,
+    ``Rati.SLT.LawFamily.EndpointScale.outside_zero,
+    ``Rati.SLT.LawFamily.posteriorTV_nonneg,
+    ``Rati.SLT.LawFamily.EndpointScale.variation_zero,
+    ``Rati.SLT.LawFamily.EndpointScale.merge_on,
+    ``Rati.SLT.LawFamily.posteriorTV_comm,
+    ``Rati.SLT.LawFamily.posteriorTV_lower,
+    ``Rati.SLT.LawFamily.posteriorTV_eq_max,
+    ``Rati.SLT.LawFamily.spikeSlab_restrict,
+    ``Rati.SLT.LawFamily.slab_outside,
+    ``Rati.SLT.LawFamily.slab_variation,
+    ``Rati.SLT.LawFamily.bayesFactor_bound,
+    ``Rati.SLT.LawFamily.EndpointScale.factor_and_merge_on,
+    ``Rati.Learning.ProbDist.QuantileScale.maximum,
+    ``Rati.Learning.ProbDist.chance_small_and,
+    ``Rati.Learning.ProbDist.chance_one_of_imp,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.meanGap_positive,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equalMeanSlab_singular,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniformWeight_interior,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merging_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merge_mean,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_merge_conflict,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_evidence_conflict,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

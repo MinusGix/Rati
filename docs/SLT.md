@@ -110,6 +110,8 @@ on the sum of squared mismatches over all signs.
 can give opposite limits for the value of the very same records.
 [Using one rule across two priors](SLT_RISK_BUDGET.md) can force
 unbounded regret even when a prior-specific rule has bounded regret.
+[Posterior distributions can merge](SLT_POSTERIOR_MERGING.md) while
+the Bayes factor tends to one and the optimal actions disagree.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves

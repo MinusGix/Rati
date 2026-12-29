@@ -858,6 +858,12 @@ import RatiSLT.RiskBudget
 import RatiSLT.EndpointContiguity
 import RatiSLT.EndpointAbstention
 import RatiSLT.PosteriorConflict
+import RatiSLT.PosteriorVariation
+import RatiSLT.EndpointConcentration
+import RatiSLT.EndpointMerging
+import RatiSLT.SeparatedPriors
+import RatiSLT.SlabVariation
+import RatiSLT.EndpointBayesFactor
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

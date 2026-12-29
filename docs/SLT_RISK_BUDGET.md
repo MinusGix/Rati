@@ -96,3 +96,4 @@ When $s_n\to\infty$, even [bounded risk](../RatiSLT/EndpointAbstention.lean)
 under $\pi$ forces $u_n(x)\to0$. This explains the
 [opposite posterior decisions](../RatiSLT/PosteriorConflict.lean)
 on the same observations.
+At the common atom the [two posteriors also merge in total variation](SLT_POSTERIOR_MERGING.md).

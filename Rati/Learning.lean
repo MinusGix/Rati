@@ -171,6 +171,8 @@ import Rati.Learning.PanelTilt
 import Rati.Learning.ClippedExpectation
 import Rati.Learning.TiltedChance
 import Rati.Learning.QuantileScale
+import Rati.Learning.QuantileMaximum
+import Rati.Learning.FrequentEvents
 import Rati.Learning.ClippedScale
 import Rati.Learning.EndpointScore
 import Rati.Learning.ActionStability
