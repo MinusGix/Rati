@@ -24,6 +24,8 @@ For [selecting among actions](SLT_ACTIONS.md), absolute values may be
 unlearnable even when every payoff difference that matters is known.
 [Asymmetric prediction](SLT_PREDICTION.md) gives sharp thresholds and
 the first-order cost of moving away from equal penalties.
+[Sampling error](SLT_MOVING_COST.md) determines how large this
+imbalance must be to dominate the regret at finite horizons.
 
 ## What changed?
 

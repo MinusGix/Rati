@@ -68,6 +68,8 @@ mixture whose posterior retains a positive decision error forever.
 differences between essential actions for expected utility.
 [A small cost asymmetry](SLT_PREDICTION.md) can double the required
 record length and halve the critical decay exponent.
+[Moving costs](SLT_MOVING_COST.md) reveal when the effect of this
+asymmetry overtakes sampling noise.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
 to depend on one population average. [A two-action example](SLT_GATE.md)
 prices the precision of private coins and shows when two questions are necessary.
@@ -339,6 +341,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.HiddenSpread` | [Exactly what a particular prior learns and how mixture can break it](SLT_POOLED_PRIOR.md) |
 | `lake build RatiSLTExamples.ActionWitness` | [Finite decisions with ties and sharp prior support bounds](SLT_ACTIONS.md) |
 | `lake build RatiSLTExamples.PredictionPrice` | [Learning to act without learning value, and the cost of asymmetry](SLT_PREDICTION.md) |
+| `lake build RatiSLTExamples.PredictionCritical` | [Changing the costs as observations accumulate](SLT_MOVING_COST.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

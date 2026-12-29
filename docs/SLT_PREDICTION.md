@@ -94,3 +94,6 @@ large-sample limit first. It gives a first-order result near equality.
 The bounds can differ at fixed unequal costs. The quantity being
 bounded is the worst Bayes regret over priors, with no claim that a
 single deterministic prior-independent rule attains it.
+
+[Costs approaching equality as the data arrive](SLT_MOVING_COST.md)
+give a joint limit and a finite bound that includes sampling error.

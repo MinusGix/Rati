@@ -141,6 +141,7 @@ import Rati.Learning.ActionCriterion
 import Rati.Learning.AlmostActions
 import Rati.Learning.EssentialActions
 import Rati.Learning.AffineActions
+import Rati.Learning.ProductError
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection

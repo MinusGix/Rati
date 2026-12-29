@@ -745,6 +745,12 @@ import RatiSLT.MixedActions
 import RatiSLT.BinaryActionBounds
 import RatiSLT.WorstPrior
 import RatiSLT.PooledWorst
+import RatiSLT.SingleScores
+import RatiSLT.SinglePrecision
+import RatiSLT.GapEstimate
+import RatiSLT.PanelOverlap
+import RatiSLT.MovingLoss
+import RatiSLT.MeanPrecision
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

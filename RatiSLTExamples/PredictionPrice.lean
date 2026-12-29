@@ -48,9 +48,10 @@ theorem price_lower (hm : ∀ i, S.m i = 1) (hc : 0 < c) :
   exact (irreducible hc hm n _).symm.trans_le
     ((S.pooledFamily n).le_worstRisk (bounded_regret (utility_continuous c)) _)
 
-theorem gap_interval (c : ℝ) (μ : Population) :
-    ∃ l, ∀ ν, moment 1 μ = moment 1 ν → gap c ν ∈ Icc l (l + |c - 1|) := by
-  refine ⟨2 * (1 + c) * moment 1 μ - (c - 1) * (3/2) - |c - 1| / 2, fun ν he => ?_⟩
+def gapLeft (c m : ℝ) := 2 * (1 + c) * m - (c - 1) * (3/2) - |c - 1| / 2
+
+theorem gap_location (c : ℝ) (ν : Population) :
+    gap c ν ∈ Icc (gapLeft c (moment 1 ν)) (gapLeft c (moment 1 ν) + |c - 1|) := by
   have hn : 0 ≤ moment 2 ν := integral_nonneg fun x => sq_nonneg x.val
   have hu : moment 2 ν ≤ 1 := by
     have h := integral_mono (power_integrable 2 ν) (integrable_const 1) (fun x =>
@@ -61,8 +62,12 @@ theorem gap_interval (c : ℝ) (μ : Population) :
   have h : |(c - 1) * (moment 2 ν - 1/2)| ≤ |c - 1| * (1/2) := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (abs_le.mpr ⟨by linarith, by linarith⟩) (abs_nonneg _)
-  rw [gap_eq, he]
+  rw [gap_eq, gapLeft]
   constructor <;> linarith only [(abs_le.mp h).1, (abs_le.mp h).2]
+
+theorem gap_interval (c : ℝ) (μ : Population) :
+    ∃ l, ∀ ν, moment 1 μ = moment 1 ν → gap c ν ∈ Icc l (l + |c - 1|) := by
+  exact ⟨gapLeft c (moment 1 μ), fun ν he => he.symm ▸ gap_location c ν⟩
 
 theorem price_upper (hs : Vanishing S) (hp : Pooled S 1) (c : ℝ) :
     priceLimit S c ≤ |c - 1| / 4 := by
