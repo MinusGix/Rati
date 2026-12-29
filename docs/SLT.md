@@ -96,6 +96,8 @@ nearly all the original risk as prices change.
 for how fast a wrong prediction can grow more expensive.
 [The fraction of risk saved](SLT_VALUE_LIMITS.md) distinguishes partial
 learning from losing all relative value at extreme prices.
+[Learning under every fixed prior](SLT_ENDPOINT_TEST.md) at a growing
+price depends only on alternatives close to a single state.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves

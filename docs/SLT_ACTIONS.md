@@ -145,3 +145,6 @@ There is a way to [recover these differences from a decision rule](SLT_PRICE_QUE
   attains its limiting value. At each horizon the set of priors giving
   risk at least the limiting value is nonempty and closed. These sets
   are nested inside a compact space. See the [general proof](../RatiSLT/WorstPrior.lean).
+* With one price growing without bound, [a local criterion](SLT_ENDPOINT_TEST.md)
+  replaces the fixed-loss argument. It separates learning under every
+  fixed prior from learning uniformly over priors.

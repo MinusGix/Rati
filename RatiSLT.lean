@@ -810,6 +810,12 @@ import RatiSLT.RiskTransport
 import RatiSLT.CautiousRisk
 import RatiSLT.RareVariation
 import RatiSLT.EarlySign
+import RatiSLT.PricedChoice
+import RatiSLT.EndpointMistakes
+import RatiSLT.EndpointRisk
+import RatiSLT.CountableChallenges
+import RatiSLT.CostlyPrior
+import RatiSLT.EndpointCriterion
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

@@ -167,6 +167,8 @@ import Rati.Learning.PanelDistance
 import Rati.Learning.PanelModulus
 import Rati.Learning.PanelEstimator
 import Rati.Learning.PanelMixture
+import Rati.Learning.PanelTilt
+import Rati.Learning.EndpointScore
 import Rati.Learning.ActionStability
 import Rati.Learning.MenuModulus
 import Rati.Learning.MenuEstimator
