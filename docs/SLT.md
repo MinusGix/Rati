@@ -57,6 +57,9 @@ estimate each population moment as every action becomes less informative.
 where even adaptive individual questions reveal only constants consistently.
 [Two actions per person](SLT_POPULATION_LISTS.md) can distinguish every
 fixed pair while leaving even the third moment unlearnable.
+[One question for everyone](SLT_COMMON_QUESTION.md) forces the target
+to depend on one population average. [A two-action example](SLT_GATE.md)
+prices the precision of private coins and shows when two questions are necessary.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
@@ -303,6 +306,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RewardReliability` | [When erasures permit learning and flips do not](SLT_LINKS.md) |
 | `lake build RatiSLTExamples.RewardPanel` | [Uniform recovery from panels of demonstrators](SLT_PANELS.md) |
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
+| `lake build RatiSLT.CommonDecisions RatiSLT.BatchCommon` | [Exactly which decisions one common question can learn](SLT_COMMON_QUESTION.md) |
+| `lake build RatiSLTExamples.TwoActionGate` | [Dense lists, a sharp private coin budget and two questions for variance](SLT_GATE.md) |
 | `lake build RatiSLTExamples.PanelPooling` | [When one bit matches a whole record and when pooling helps](SLT_BATCH_BITS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLT.AvailableMoments` | [Why a large panel cannot replace repeated actions](SLT_BATCH_MOMENTS.md#why-a-large-panel-cannot-replace-repeated-actions) |

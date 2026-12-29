@@ -106,6 +106,15 @@ For any continuous target the test is whether those accessible moments determine
 
 Even the **set of possible explanations** can decide how much we need to save. With two actions per person and a sufficiently large crowd, [any known countable list](SLT_POPULATION_LISTS.md) allows exact identification at each entry with probability tending to one. Over all populations, even the third moment can escape every estimator. A guarantee at every member of a dense list can fail to be uniform on that same list.
 
+## 7. How many different questions should we ask?
+
+Give everyone the same [two actions](SLT_GATE.md). Ask whether both were positive. This one bit still identifies every entry of a known countable list given enough people. On the whole population space, it retains just the continuous functions of the mean.
+
+There is a test that uses **the target itself** to decide what any common question must measure. Put two populations into the same background in the same proportion. Do they give the same answer for every background and proportion? When one common question can learn the target, this is precisely equality of a [single population mean](SLT_COMMON_QUESTION.md). The target fixes that mean up to scale and offset. The same test works even when the common question changes at every stage.
+
+* For $M_1+M_2$, ask whether the two actions agree, except with probability $d/(1+d)$ when the person reports the first sign. The coin's entropy tends to zero. No fixed finite list of tables can do this by choosing just one table per stage. A private draw from $M$ equally likely outcomes works exactly when $\min(1,Md)\to1$ and $Sd^4\to\infty$.
+* For variance, $M_2-M_1^2$, no common question works. Every continuous individual score takes the same average on the equal mixture of $-1,1$ as on some point mass. Their variances differ by one. [Two questions](../RatiSLT/BatchVariance.lean) suffice as soon as the second moment is available. Each person still sends one bit.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.

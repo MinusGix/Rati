@@ -97,6 +97,10 @@ Consistent estimates of different answers force the left side to zero. When the 
 
 A joint sender can first estimate the answer from the raw panel, then [relay it](../Rati/Learning/BinaryRelay.lean) by sending a label for a nearby point in a finite net. That is why the two budgets separate.
 
+## One question for everyone
+
+A fixed collection of tests can assign different questions to different people. Requiring everyone to answer the same randomized question adds [exactly one condition](SLT_COMMON_QUESTION.md) to the local criterion. The target must factor through a single continuous population mean. [Variance](../RatiSLT/BatchVariance.lean) needs two groups, whereas the sum of the first two moments needs just [one carefully tuned coin](SLT_GATE.md#how-a-vanishing-amount-of-private-randomness-helps).
+
 ## Scope and checks
 
 The estimators may depend on the target, channel laws and schedule. These are existence theorems. They do not bound computation, the cost of specifying questions or the memory of a person processing their own actions. Different questions arise when [early informative actions are retained](SLT_ONE_BIT.md) or the population is known to come from a [countable list](SLT_POPULATION_LISTS.md).

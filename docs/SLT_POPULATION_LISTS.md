@@ -20,6 +20,8 @@ for this one design.
 population under any countably supported prior. There are fixed
 atomless priors with positive limiting lower bounds on third-moment risk.
 
+What if each person reports only whether **both** actions were positive? [The same list guarantee survives](SLT_GATE.md), while the uniform obstruction moves down to the second moment.
+
 The uniform and pointwise claims concern the *same* dense list.
 An estimator may depend on the list. Its input omits the index of
 the true population. Parameter spaces are mathematical objects
