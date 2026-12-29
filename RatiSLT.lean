@@ -754,6 +754,13 @@ import RatiSLT.PosteriorRegret
 import RatiSLT.PooledUtility
 import RatiSLT.PooledPolynomial
 import RatiSLT.MixedActions
+import RatiSLT.DecisionSegment
+import RatiSLT.DecisionCrossing
+import RatiSLT.EndpointDecision
+import RatiSLT.BalancedDecision
+import RatiSLT.DecisionDual
+import RatiSLT.DecisionLottery
+import RatiSLT.PriorInterval
 import RatiSLT.BinaryActionBounds
 import RatiSLT.WorstPrior
 import RatiSLT.PooledWorst

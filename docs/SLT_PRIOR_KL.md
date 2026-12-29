@@ -26,6 +26,10 @@ the two learners. The price and priors vary with the horizon.
 For a related failure with two fixed priors and a different price,
 see [rare mistakes and unbounded regret](SLT_EQUIVALENT_PRIORS.md).
 
+If the learner knows only that its weight is between the two,
+[the best worst ratio](SLT_INTERVAL_DECISION.md) tends to two.
+The heavier posterior achieves that guarantee.
+
 ## What passes from priors to posteriors
 
 For a measurable state space, a finite observation and prior laws
