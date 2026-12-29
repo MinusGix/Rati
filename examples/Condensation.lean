@@ -52,18 +52,19 @@ open Rati.Learning TwoReader Experiment
 variable {E X D : Type} [Fintype E] [Fintype D] [Nonempty D]
     {μ : Law E} {x : Bool → E → X} {K : Channel E D ℝ} {v t : ℝ}
 
-/-- Even if each task uses its own length and code, the same loss
-bound can be met by one archive at every positive length with the
-stated extra storage. See CONDENSATION_MINIMAX. -/
+/-- Even if each task uses its own length and randomized code, one
+deterministic file per length meets the same loss bound for every
+bounded task. See CONDENSATION_MINIMAX. -/
 example (h : ∀ ε : ℝ, 0 < ε →
     ∀ (prior : ProbDist E ℝ) (u : E → D → ℝ), Channel.UnitPayoff u →
       ∃ (k : ℕ) (_ : NeZero k) (B : Type) (_ : Fintype B) (L : Channel E (B × Fin k) ℝ),
         Published μ x k (v+ε) L ∧ K.bayesValue prior u - L.bayesValue prior u ≤ t+ε)
     (n : ℕ) [NeZero n] :
-    ∃ (S : Type) (_ : Fintype S) (M : Channel E (S × Fin n) ℝ),
-      Published μ x n (v + penalty (Fintype.card E) (Fintype.card D) n / n) M ∧
-      Protects M K t :=
-  (separate_blocks_iff.mpr h).publish n
+    ∃ f : PublicTable E (Alphabet E D) n,
+      objective (μ.iid n) (words n x) f ≤ n * v +
+        publicationCost (Fintype.card E) (Fintype.card D) n ∧
+      Protects ((μ.iid n).push_id.withIndex f) K t :=
+  (separate_blocks_iff.mpr h).deterministic n
 
 /-- A single task detects the full loss against every competing
 experiment at the budget. Above the floor it prices all three bills

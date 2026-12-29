@@ -29,18 +29,35 @@ $$
 
 Here $\delta$ is the smallest [worst-state simulation error](LEARNING_COMPARISON.md#simulation-is-the-worst-decision-loss). Both players have optimal choices. On the left the analyst may use any finite menu. On the right **as many actions as outputs of $K$ suffice**. The hardest task can depend on the target, budget and storage law. It works against every affordable experiment, whatever the size of its alphabet. The optimal experiment can use the same output alphabet as $K$.
 
-The equality has an operational form. Suppose for every positive slack, each task on that smaller menu admits some block code meeting the storage and loss bounds up to that slack. The length can depend on the task and slack. Then for every $n\ge1$ there is **one code** that works on all finite menus with the original loss bound and at most $nv+O(\log(n+1))$ total storage excess. Conversely a task witnessing the unavoidable loss works against all finite codes meeting the exact budget $nv$. At the limit we may request the same loss bound in the reverse direction as well.
+The equality has an operational form. Suppose for every positive slack, each task on that smaller menu admits some block code meeting the storage and loss bounds up to that slack. The length can depend on the task and slack. Then for every $n\ge1$ there is **one deterministic table**, even when the separate codes used randomization, that works on all finite menus with the original loss bound and at most $nv+O(\log(n+1))$ total storage excess. Conversely a task witnessing the unavoidable loss works against all finite codes meeting the exact budget $nv$. At the limit we may request the same loss bound in the reverse direction as well.
 
 | Lean result | Guarantee |
 |---|---|
 | [`saddle`](../Rati/Condensation/DecisionSaddle.lean) | One optimizer and one worst task with equal value |
 | [`separate_blocks_iff`, `together_iff` and `Separately.publish`](../Rati/Condensation/DecisionTransfer.lean) | Reversal with separate lengths, a single experiment, and a finite code |
-| [`totalCost_bound`](../Rati/Condensation/SignalBounds.lean) | Explicit bound on the extra storage for fixed alphabets |
+| [`deterministic_iff` and `deterministic_price`](../Rati/Condensation/DeterministicSaddle.lean) | A deterministic table per length, even at the minimum price up to a logarithmic fee |
+| [`deterministic_accounts`](../Rati/Condensation/DeterministicPublication.lean) | Each coalition keeps its own upper bound |
 | [`CondensationExamples.Decisions`](../examples/Condensation.lean) | Direct use for an arbitrary source and target |
 
 **Why can the tester move first?** Consider all affordable tables with outputs in the alphabet of $K$. This includes the results of all decision rules with that action menu. Mixing two designs is possible at their average budget. Use an independent selector, include it in the auxiliary signal, and finally read out only the requested observation. Each conditional entropy averages over the selector.
 
 For each design there is a state and an event on which its probability falls short of the reference by at least the optimal error. Finite separation gives one distribution on state-event pairs with that average shortfall against every design. Draw a pair secretly and reward an action by one if it belongs to the event. Conditional on the state, this gives an ordinary bounded payoff for each action. The reference can simply name its observation. The designer can optimize its entire file and action rule and still faces the lower bound. The [comparison argument](../Rati/Learning/DesignComparison.lean) applies to any convex collection of designs closed under postprocessing.
+
+## The file can be deterministic
+
+A randomized encoder for a finite input has $j$ private reports to preserve. A public query, drawn independently after storage, selects a state of interest with $N$ possible values. For instance the query might select a position of a word. Assume the reader can simulate a $d$-output instrument about that state from the file and the query.
+
+[`Push.deterministic_observation`](../Rati/Condensation/DeterministicObservation.lean) replaces the encoder by a function of the input. Every private conditional entropy weakly decreases. The shared file costs at most $\log(1+j+Nd)$ additional nats. The reader can still simulate the instrument, using randomization if needed. The number of queries, priors, rewards and actions never enters this bound.
+
+The proof preserves the $Nd$ joint masses of the state and the simulated output and $j$ expected log losses. A [sparse solution](../Rati/Condensation/SparseDecision.lean) has at most $j+Nd$ rows beyond the one per input that is unavoidable. Announce each input with several rows by name. On these cells the reader can compute the state once the query arrives. On all other cells the original file is available. This gives the simulation and explains why the file can reveal **more** than the instrument.
+
+For a length-$n$ word put $b=Nd+2$. The two-reader guarantee pays at most
+
+$$
+Nb\log(n+1)+1+\log\log(1+b^n)+\log(3+Nd)
+$$
+
+extra nats in total, at exactly the requested forward tolerance. It combines a [bounded auxiliary](../Rati/Condensation/SmallReadout.lean), [coding with a prescribed average letter law](../Rati/Condensation/MeanObservation.lean) and the replacement above. If the analyst must also learn little beyond the reference, the [randomized construction](CONDENSATION_EXPERIMENTS.md) controls the reverse error.
 
 ## The value of an extra nat
 
@@ -71,7 +88,7 @@ $$
 
 Let $m(t)$ be the least price at loss at most $t\ge0$. There is one probability distribution $w$ on the two readers and their union such that every design meeting the loss bound has $\sum_i w_i p_i\ge m(t)$. The best design keeps every entry at most $m(t)$. This works even at zero tolerance.
 
-The same weights work across **all block lengths and private encodings**. Any exactly decodable code meeting the decision guarantee has weighted total excess at least $n m(t)$. There are codes with every total excess at most $n m(t)+O(\log(n+1))$. See [`weights`](../Rati/Condensation/SharedWeights.lean), [`sampled_costs`](../Rati/Condensation/CoalitionCost.lean) and [`word_weights`](../Rati/Condensation/CoalitionWords.lean).
+The same weights work across **all block lengths and private encodings**. Any exactly decodable code meeting the decision guarantee has weighted total excess at least $n m(t)$. There are deterministic codes with every total excess at most $n m(t)+O(\log(n+1))$. See [`weights`](../Rati/Condensation/SharedWeights.lean), [`sampled_costs`](../Rati/Condensation/CoalitionCost.lean) and [`word_weights`](../Rati/Condensation/CoalitionWords.lean).
 
 ## Where the quantifiers matter
 
