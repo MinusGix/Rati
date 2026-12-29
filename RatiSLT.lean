@@ -566,6 +566,16 @@ import RatiSLT.FollowupDecision
 import RatiSLT.FollowupAnswers
 import RatiSLT.ExclusionDecision
 import RatiSLT.ExclusionInformation
+import RatiSLT.ResponseOrder
+import RatiSLT.ResponseEstimator
+import RatiSLT.LogitEstimator
+import RatiSLT.DerivativeLearning
+import RatiSLT.ResponsePosterior
+import RatiSLT.ResponseTests
+import RatiSLT.SaturatingResponse
+import RatiSLT.SaturatingLearning
+import RatiSLT.SaturatingIdentification
+import RatiSLT.StrictTesting
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

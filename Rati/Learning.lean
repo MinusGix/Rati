@@ -58,6 +58,12 @@ import Rati.Learning.PosteriorDecision
 import Rati.Learning.BayesLoss
 import Rati.Learning.PosteriorLimit
 import Rati.Learning.AdaptiveQuestion
+import Rati.Learning.ObservableOrder
+import Rati.Learning.TriangularRecovery
+import Rati.Learning.ResponseMoments
+import Rati.Learning.ResponseRecovery
+import Rati.Learning.InverseResponse
+import Rati.Learning.ResidualInformation
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit

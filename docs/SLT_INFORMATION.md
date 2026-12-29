@@ -29,6 +29,12 @@ The distinction is operational. In the [shaped MDP](SLT_IRRATIONALITY.md)
 the sign gives the better action for immediate reward. The size of
 the immediate reward gap, $4|x|$, remains uncertain.
 
+[Changing only the response curve](SLT_RESPONSE.md) gives a different
+outcome for these four demonstrators. A saturating discount mismatch
+reveals the magnitude through $\alpha=1/4$. Between $1/4$ and $1/2$
+the sign can still be learned, and the remaining evidence carries
+strictly positive information about magnitude.
+
 ## Which questions can the observer answer?
 
 Give each of finitely many states $i$ a candidate feedback rule and
