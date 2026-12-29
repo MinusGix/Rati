@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import RatiSLT.BatchIdentification
 import RatiSLT.BatchVoteTable
@@ -73,9 +74,8 @@ theorem linkEnough_iff :
   rw [min_eq_right hu]
   exact hi'
 
-theorem LinkAvailable.readable (h : LinkAvailable S L k) (hs : Vanishing S) (hk : 0 < k) :
-    Readable L S.individual (moment k) := by
-  apply readable_of_bias
+theorem LinkAvailable.calibrated (h : LinkAvailable S L k) (hs : Vanishing S) (hk : 0 < k) :
+    Calibrated L S.individual (moment k) := by
   intro ε hε B _
   let u := min (1 / 4 : ℝ) (ε / (3 ^ k * 4))
   have hu : u ∈ Ioc (0 : ℝ) (1 / 4) := ⟨by unfold u; positivity, min_le_left _ _⟩
@@ -92,5 +92,9 @@ theorem LinkAvailable.readable (h : LinkAvailable S L k) (hs : Vanishing S) (hk 
   have ht := (div_le_iff₀ hC).mp hb
   rw [mul_assoc, mul_comm _ C] at ht
   exact ht.trans (mul_le_mul_of_nonneg_left e (total_nonneg _))
+
+theorem LinkAvailable.readable (h : LinkAvailable S L k) (hs : Vanishing S) (hk : 0 < k) :
+    Readable L S.individual (moment k) :=
+  readable_of_bias (h.calibrated hs hk)
 
 end Rati.SLT.DiscountProbe.FreshPanel
