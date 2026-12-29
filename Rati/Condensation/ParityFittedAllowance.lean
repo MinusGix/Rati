@@ -37,18 +37,23 @@ theorem cross_best (hu : u ∈ Icc (0 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) 1) :
   unfold crossEntropy
   linarith only [r,l]
 
-theorem cap_best (x : Noise) (hu : u ∈ Icc (0 : ℝ) 1) :
-    crossEntropy u (cap u) ≤ crossEntropy u x.p := by
-  have hx : x.p ∈ Ioo (0 : ℝ) 1 := ⟨x.pos,by linarith only [x.small]⟩
+theorem cap_best_at (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) (hu : u ∈ Icc (0 : ℝ) 1) :
+    crossEntropy u (cap u) ≤ crossEntropy u p := by
+  have hx : p ∈ Ioo (0 : ℝ) 1 := ⟨hp.1,by linarith only [hp.2]⟩
   rcases le_total u (1/2) with h|h
   · rw [cap,min_eq_left h]
     exact cross_best hu hx
   have q := cross_best (u:=1/2) (by norm_num) hx
-  have e := mul_nonneg (sub_nonneg.mpr h) (log_gap x).le
+  have gap : log p ≤ log (1-p) := log_le_log hp.1 (by linarith only [hp.2])
+  have e := mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr gap)
   rw [cap,min_eq_right h]
   unfold crossEntropy at *
   rw [show (1:ℝ)-1/2 = 1/2 by norm_num] at q ⊢
   linarith only [q,e]
+
+theorem cap_best (x : Noise) (hu : u ∈ Icc (0 : ℝ) 1) :
+    crossEntropy u (cap u) ≤ crossEntropy u x.p :=
+  cap_best_at ⟨x.pos,x.small.le⟩ hu
 
 theorem level_eq (h : t ∈ Icc (0 : ℝ) 1) :
     Shell.level t = log 2 - binEntropy t := by

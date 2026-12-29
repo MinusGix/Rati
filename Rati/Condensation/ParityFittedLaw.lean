@@ -32,8 +32,9 @@ structure Fit (u t : ℝ) where
 
 variable {u t : ℝ}
 
-theorem fit (hu : u ≤ 1) (ht : 0 < t) (h : t ≤ u / 2) : Nonempty (Fit u t) := by
-  have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨ht,by linarith⟩
+theorem fit_of_mix (ht' : t ∈ Ioo (0 : ℝ) 1) (h : t ≤ u) (mix : 2 * t * (1 - t) < u) :
+    Nonempty (Fit u t) := by
+  have ht := ht'.1
   rcases le_or_gt (1/2 : ℝ) u with hi | lo
   · have hk : cap u = 1/2 := min_eq_right hi
     exact ⟨⟨1/2,by norm_num,ht',by rw [hk]; norm_num,by rw [hk]; ring,
@@ -45,10 +46,13 @@ theorem fit (hu : u ≤ 1) (ht : 0 < t) (h : t ≤ u / 2) : Nonempty (Fit u t) :
     unfold r
     rw [div_lt_iff₀ (pow_pos pos 2)]
     nlinarith only [lo,sq_nonneg (1-2*t)]
-  have more : 0 < r := div_pos (by nlinarith) (pow_pos pos 2)
+  have more : 0 < r := div_pos (sub_pos.mpr mix) (pow_pos pos 2)
   refine ⟨⟨r,⟨more,less⟩,ht',by rw [hk];constructor <;> linarith,?_,.inl hk⟩⟩
   rw [hk,mul_div_cancel₀ _ (pow_pos pos 2).ne']
   ring
+
+theorem fit (hu : u ≤ 1) (ht : 0 < t) (h : t ≤ u / 2) : Nonempty (Fit u t) :=
+  fit_of_mix ⟨ht,by linarith⟩ (by linarith) (by nlinarith)
 
 namespace Fit
 
