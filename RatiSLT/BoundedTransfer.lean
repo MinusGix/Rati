@@ -3,8 +3,13 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+module
+
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! # Bounded tests under a change of prior
 
@@ -12,8 +17,11 @@ Small mean loss under one prior controls a bounded test under
 any absolutely continuous prior. The loss need only dominate
 the test eventually at each state. There is no uniform cutoff
 in the sample size and no bound on the change of density.
+For countable mixtures a summable envelope of component
+integrals suffices even for unbounded tests.
 -/
 
+@[expose] public section
 noncomputable section
 namespace Rati.SLT.LawFamily
 open MeasureTheory Set Filter
@@ -58,5 +66,27 @@ theorem bounded_test_of_loss (hac : ν ≪ π)
     (fun j => .of_forall fun w => by
       rw [Real.norm_eq_abs, abs_of_nonneg (hb _ _).1]
       exact (hb _ _).2) h
+
+
+theorem mixture_integral_limit {ι : Type*} (ρ : ι → Measure W)
+    {a b : ι → ℝ} (ha : ∀ j, 0 ≤ a j) (hs : Summable (fun j => a j * b j))
+    (hi : ∀ᶠ n in atTop, Integrable (F n) (Measure.sum fun j => ENNReal.ofReal (a j) • ρ j))
+    (ht : ∀ j, Tendsto (fun n => ∫ w, F n w ∂ρ j) atTop (𝓝 0))
+    (hb : ∀ᶠ n in atTop, ∀ j, |∫ w, F n w ∂ρ j| ≤ b j) :
+    Tendsto (fun n => ∫ w, F n w ∂(Measure.sum fun j => ENNReal.ofReal (a j) • ρ j))
+      atTop (𝓝 0) := by
+  have h := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
+    (f := fun n j => a j * ∫ w, F n w ∂ρ j) (g := fun _ => 0) hs
+    (fun j => by simpa only [mul_zero] using (ht j).const_mul (a j))
+    (by
+      filter_upwards [hb] with n hn j
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (ha j)]
+      exact mul_le_mul_of_nonneg_left (hn j) (ha j))
+  rw [tsum_zero] at h
+  refine h.congr' ?_
+  filter_upwards [hi] with n hn
+  rw [integral_sum_measure hn]
+  exact tsum_congr fun j => by
+    rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal (ha j)]
 
 end Rati.SLT.LawFamily

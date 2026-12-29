@@ -126,6 +126,7 @@ import RatiSLTExamples.PredictionConflict
 import RatiSLTExamples.PredictionMerging
 import RatiSLTExamples.PredictionThresholds
 import RatiSLTExamples.EquivalentPriors
+import RatiSLTExamples.ConfidenceCosts
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -8366,7 +8367,50 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.BayesLearns.joint,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.nearby_match,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equivalent_prior_failure,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.countable_nearby,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.countable_nearby]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.Tilt.confidence,
+    ``Rati.SLT.LawFamily.uptake_of_confidence,
+    ``Rati.SLT.LawFamily.ConfidenceScale.necessary,
+    ``Rati.SLT.LawFamily.ConfidenceScale.attainable,
+    ``Rati.SLT.LawFamily.ConfidenceScale.use_lower,
+    ``Rati.SLT.LawFamily.ConfidenceScale.use_upper,
+    ``Rati.SLT.DiscountProbe.FreshPanel.BoundedInfo.confidence_tilts,
+    ``Rati.SLT.DiscountProbe.FreshPanel.BoundedInfo.confidence_scale,
+    ``Rati.SLT.LawFamily.Confident.reliable,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_necessary,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_rule,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.BoundedInfo.fixed_radius,
+    ``Rati.SLT.DiscountProbe.FreshPanel.BoundedInfo.confidence_requires_exposure,
+    ``Rati.SLT.LawFamily.PricedChoice.half_damping,
+    ``Rati.SLT.LawFamily.PricedChoice.universal_confident_rule,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_counterprior,
+    ``Rati.SLT.LawFamily.PricedChoice.confident_individual_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.confident_common_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_lower,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_upper,
+    ``Rati.SLT.LawFamily.PricedChoice.confidence_diverges,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.sign_confidence,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_volume_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.common_confident_predictor,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_precision_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.uniform_confidence_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.ConfidentLearning.exposure,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_threshold,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_ratio_zero,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.effective_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_priced_power,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_power_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.prediction_counterprior,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confident_individual,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confident_common,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confident_power_diverges,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.confidence_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.affordable_power_iff,
+    ``Rati.SLT.LawFamily.PricedChoice.expense_obstruction_for,
+    ``Rati.SLT.LawFamily.mixture_integral_limit,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

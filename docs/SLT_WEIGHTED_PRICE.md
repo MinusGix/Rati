@@ -38,6 +38,11 @@ The intermediate case requires no limiting distribution and gives
 no specific limiting fraction. The logarithmic factor can decide
 which regime occurs at a critical power of the sample size.
 
+[A confidence constraint](SLT_CONFIDENCE.md) enlarges the relevant
+radius. For sign records a miss tolerance $e^{-U_n}$ replaces
+$T_n$ by $T_n/\sqrt{U_n}$, and a strictly positive endpoint mass
+is no longer necessary for the learning criterion.
+
 ## What the experiment must supply
 
 Let $P_{n,w}$ be finite observation laws. Both the alphabets

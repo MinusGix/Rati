@@ -21,6 +21,11 @@ Uniform convergence requires $\delta<1/4$. The price $n^{1/3}$
 therefore allows one common rule even though the worst prior
 loses all relative value.
 
+[Prescribing the endpoint miss probability](SLT_CONFIDENCE.md) changes
+both thresholds. For a miss tolerance $e^{-U_n}$ with $U_n\to\infty$,
+both quantifier orders require $B_n/U_n\to\infty$ and allow prices
+up to a constant times $\sqrt{B_n/U_n}$.
+
 ## Exactly at square root exposure
 
 [`boundary_prediction`](../RatiSLTExamples/PredictionThresholds.lean)

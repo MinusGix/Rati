@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.CountableMixture
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.Analysis.Normed.Group.Tannery
+import RatiSLT.BoundedTransfer
 
 /-! # Convergence of integrals under a geometric mixture
 
@@ -49,16 +48,8 @@ theorem geometric_limit (hi : ∀ᶠ n in atTop, Integrable (F n) (geometricMixt
     (hb : ∃ b : ℝ, ∀ᶠ n in atTop, ∀ j, |∫ w, F n w ∂(ρ j : Measure W)| ≤ b) :
     Tendsto (fun n => ∫ w, F n w ∂(geometricMixture ρ : Measure W)) atTop (𝓝 0) := by
   obtain ⟨b, hu⟩ := hb
-  have h := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
-    (f := fun n j => challengeWeight 0 j * ∫ w, F n w ∂(ρ j : Measure W))
-    (g := fun _ => 0) ((summable_geometric_two' (1 - 0)).mul_right b)
-    (fun j => by simpa only [mul_zero] using (ht j).const_mul (challengeWeight 0 j))
-    (by
-      filter_upwards [hu] with n hn j
-      have hp := challengeWeight_pos zero_lt_one j
-      rw [Real.norm_eq_abs, abs_mul, abs_of_pos hp]
-      exact mul_le_mul_of_nonneg_left (hn j) hp.le)
-  rw [tsum_zero] at h
-  exact h.congr' (hi.mono fun n hn => (geometric_integral ρ hn).symm)
+  exact mixture_integral_limit (fun j => (ρ j : Measure W)) (b := fun _ => b)
+    (fun j => (challengeWeight_pos zero_lt_one j).le)
+    ((summable_geometric_two' (1 - 0)).mul_right b) hi ht hu
 
 end Rati.SLT.LawFamily

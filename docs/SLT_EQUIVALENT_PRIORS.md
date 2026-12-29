@@ -9,6 +9,10 @@ arbitrarily much in expectation?
 **Yes, even for equivalent priors arbitrarily close in total variation.**
 The price of a mistake matters as well as its frequency.
 
+[Fixing an endpoint miss tolerance](SLT_CONFIDENCE.md) gives a
+complementary positive result. A single rule works for all
+eligible priors with power-log cost-weighted volume.
+
 ## The comparison
 
 Use the [retained sign model](SLT_PREDICTION_VOLUME.md). In panel

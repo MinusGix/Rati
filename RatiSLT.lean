@@ -887,6 +887,15 @@ import RatiSLT.StrictError
 import RatiSLT.DecisionAgreement
 import RatiSLT.CountableScreen
 import RatiSLT.CountableAdaptation
+import RatiSLT.ConfidenceTest
+import RatiSLT.ConfidenceScale
+import RatiSLT.ConfidenceVolume
+import RatiSLT.ExposureConfidence
+import RatiSLT.ConfidenceLearning
+import RatiSLT.ConfidenceObstruction
+import RatiSLT.ConfidentUniversal
+import RatiSLT.ConfidenceBoundary
+import RatiSLT.ConfidenceRegret
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
