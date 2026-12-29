@@ -383,6 +383,7 @@ import RatiSLT.BalancedPrior
 import RatiSLT.BalancedPreference
 import RatiSLT.ProbePreference
 import RatiSLT.PosteriorDomination
+import RatiSLT.PosteriorL1
 import RatiSLT.InversePrior
 import RatiSLT.PriorConcentration
 import RatiSLT.SliceLimit
@@ -408,6 +409,13 @@ import RatiSLT.WeightedScore
 import RatiSLT.EmpiricalClock
 import RatiSLT.FisherClock
 import RatiSLT.NormalSignal
+import RatiSLT.FisherExpansion
+import RatiSLT.FisherRegular
+import RatiSLT.FisherKernel
+import RatiSLT.FisherIntegral
+import RatiSLT.FisherPosterior
+import RatiSLT.FisherCoverage
+import RatiSLT.SignalRanks
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
