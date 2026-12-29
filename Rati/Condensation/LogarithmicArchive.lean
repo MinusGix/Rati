@@ -20,10 +20,8 @@ noncomputable section
 namespace Rati.Condensation.TwoReader.Histogram
 open Real Set Rati.Learning Law ProbDist Function
 
-def coefficient (d : ℕ) : ℝ := (d:ℝ) * (d + 2) + 2 * d + 1
-
-theorem fee_bound (d n : ℕ) :
-    fee d n ≤ coefficient d * log (n + 1 : ℝ) + (1 + log 3 + log (d + 3 : ℝ)) := by
+theorem log_cover (d n : ℕ) : log (log (1 + (d+2:ℝ)^n)) ≤
+    log (n+1:ℝ) + log (d+3:ℝ) := by
   let k : ℝ := d + 2
   have v : 1 ≤ k := by unfold k; linarith only [Nat.cast_nonneg (α:=ℝ) d]
   have p := zero_lt_one.trans_le v
@@ -38,6 +36,13 @@ theorem fee_bound (d n : ℕ) :
   have u := log_le_log (log_pos (lt_add_of_pos_right _ (pow_pos p n))) l
   rw [log_mul (by positivity) (by positivity)] at u
   unfold k at u
+  exact u
+
+def coefficient (d : ℕ) : ℝ := (d:ℝ) * (d + 2) + 2 * d + 1
+
+theorem fee_bound (d n : ℕ) :
+    fee d n ≤ coefficient d * log (n + 1 : ℝ) + (1 + log 3 + log (d + 3 : ℝ)) := by
+  have u := log_cover d n
   simp only [fee,coding,Law.overhead,Cover.overhead,coefficient,Nat.cast_pow,
     Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat]
   linarith only [u]
