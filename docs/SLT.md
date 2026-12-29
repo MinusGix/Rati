@@ -48,7 +48,7 @@ law from finite record probabilities, including at fast decay.
 number of people and actions needed to estimate a feature distribution.
 [Population means](SLT_PANEL_MEANS.md) characterize when a table of
 scores suffices and why even mean reward can require long records.
-[Fresh panels](SLT_BATCH_MOMENTS.md) bound the effort needed to
+[Fresh panels](SLT_BATCH_MOMENTS.md) give the sharp thresholds to
 estimate each population moment as every action becomes less informative.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
@@ -294,7 +294,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PopulationValue` | [Population identification and nonmonotone tasks](SLT_POPULATION.md) |
 | `lake build RatiSLTExamples.RewardPanel` | [Uniform recovery from panels of demonstrators](SLT_PANELS.md) |
 | `lake build RatiSLTExamples.TwoRewards` | [Scoring records for mean reward](SLT_PANEL_MEANS.md) |
-| `lake build RatiSLT.BatchEstimation` | [Estimating moments from fresh panels](SLT_BATCH_MOMENTS.md) |
+| `lake build RatiSLT.MomentDegree` | [Sharp thresholds for moments from fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

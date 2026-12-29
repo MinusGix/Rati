@@ -616,6 +616,12 @@ import RatiSLT.ScoreCriterion
 import RatiSLT.BatchMoments
 import RatiSLT.BatchRate
 import RatiSLT.BatchEstimation
+import RatiSLT.BatchKernel
+import RatiSLT.BatchMatching
+import RatiSLT.BatchDistance
+import RatiSLT.BatchNoise
+import RatiSLT.BatchLimit
+import RatiSLT.MomentDegree
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

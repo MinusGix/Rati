@@ -15,7 +15,7 @@ the signal is their product. Each stage uses a fresh panel. An
 estimator only sees that stage's records. This differs from
 [retaining the early actions](SLT_PANELS.md) of each person.
 
-## Accuracy of a population moment
+## Sharp threshold for a population moment
 
 Write $B=m d^2$ for the Fisher information of one person's record at
 signal zero, and $M_k=\int x^k\,d\mu(x)$. With $1\le k\le m$ and
@@ -33,6 +33,20 @@ designs with $d\to0$ and eventually at least $k$ actions per person,
 consistency in probability when $N\min(1,B)^k\to\infty$. The exact
 constant in the bound is conservative. Even when $B$ is very large,
 the estimator still has only $N$ people from which to estimate $\mu$.
+
+This condition is **necessary even for pointwise consistency** across
+all populations. Under the same assumptions, [MomentDegree](../RatiSLT/MomentDegree.lean)
+proves that the following three statements are equivalent for each
+positive order $k$.
+
+1. Some estimator is consistent in probability at every population.
+2. Some estimator is uniformly consistent in probability.
+3. $N\min(1,B)^k\to\infty$.
+
+For example, take $m=n$, $d=1/n$ and $N=n^2$. Then $B=1/n$.
+The effective panel size grows linearly for mean reward, stays at
+one for the second moment and tends to zero at higher orders.
+The mean is consistently estimable. The second moment is not.
 
 ## Constructing the score
 
@@ -54,5 +68,47 @@ This estimate uses second moments of the table. A bound based only
 on its [full score range](SLT_PANEL_MEANS.md) would miss the benefit
 of averaging within a person.
 
-Run `lake build RatiSLT.BatchEstimation` or `bash tools/check_slt.sh`
+## Why no estimator can beat the threshold
+
+Take any two populations $\mu,\nu$ matching on orders strictly
+below $k$. Let $p,q$ be their respective laws of one record,
+$R$ the law of $m$ fair signs and $T_j(\mu)=\int\tanh(dx)^j\,d\mu(x)$.
+The [exact expansion](../RatiSLT/BatchKernel.lean) is
+
+$$
+   \sum_a\frac{(p(a)-q(a))^2}{R(a)}
+       =\sum_{j=0}^m \binom mj (T_j(\mu)-T_j(\nu))^2.
+$$
+
+Indeed, the inner product of two individual likelihood ratios under
+$R$ is $(1+\tanh(dx)\tanh(dy))^m$. Integrating the binomial expansion
+against the two populations gives the identity.
+
+Matching ordinary moments only approximately matches the $T_j$.
+For $j<k$ the [analytic remainder](../RatiSLT/BatchMatching.lean)
+bounds their difference by $C d^k$. The terms of lower degree
+integrate equally. For $j\ge k$ the elementary bound $2d^j$ suffices.
+When $B\le 1/2$, [summing the series](../RatiSLT/BatchDistance.lean)
+bounds the discrepancy by $C' B^k$ with a constant independent of
+record length.
+
+Suppose a continuous target takes different values at $\mu,\nu$.
+Mix a small common share of zero-signal demonstrators into both.
+[This perturbation](../RatiSLT/BatchNoise.lean) preserves moment
+matching, keeps the target values different and gives both record
+laws a positive lower bound relative to $R$. The
+[affinity bound](../Rati/Learning/AffinityBound.lean) then forces
+$N$ times the discrepancy to diverge for consistent estimation.
+The common share also forces $N\to\infty$. Together they give the
+[necessary condition](../RatiSLT/BatchLimit.lean) at order $k$.
+
+Finally, such a pair exists for the kth moment itself. If the lower
+moments determined it, the [affine recovery argument](SLT_PANEL_MEANS.md)
+applied to the compact convex set of feasible moment vectors would
+make $x^k$ a polynomial of lower degree on $[-1,1]$. More generally,
+`below_iff` shows that a continuous population average is determined
+by moments through degree $k-1$ exactly when its integrand is a
+polynomial of degree at most $k-1$ on the signal interval.
+
+Run `lake build RatiSLT.MomentDegree` or `bash tools/check_slt.sh`
 for the combined axiom audit.

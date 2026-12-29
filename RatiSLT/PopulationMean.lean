@@ -28,16 +28,18 @@ def populationMean (g : W → ℝ) (μ : ProbabilityMeasure W) : ℝ :=
 def feasible (P : LawFamily W A) (g : W → ℝ) : Set ((A → ℝ) × ℝ) :=
   range fun μ => ((P.population μ).prob, populationMean g μ)
 
-private def mixture (μ ν : ProbabilityMeasure W) {u v : ℝ}
+/-- Mix two populations with nonnegative weights summing to one. -/
+def populationMix (μ ν : ProbabilityMeasure W) {u v : ℝ}
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : u + v = 1) : ProbabilityMeasure W :=
   ⟨ENNReal.ofReal u • (μ : Measure W) + ENNReal.ofReal v • (ν : Measure W), ⟨by
     simp only [add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
     rw [← ENNReal.ofReal_add hu hv, hs, ENNReal.ofReal_one]⟩⟩
 
-private theorem mixture_mean (μ ν : ProbabilityMeasure W) {u v : ℝ}
+theorem populationMean_mix (μ ν : ProbabilityMeasure W) {u v : ℝ}
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hs : u + v = 1) (hμ : Integrable g (μ : Measure W))
     (hν : Integrable g (ν : Measure W)) :
-    populationMean g (mixture μ ν hu hv hs) = u * populationMean g μ + v * populationMean g ν := by
+    populationMean g (populationMix μ ν hu hv hs) =
+      u * populationMean g μ + v * populationMean g ν := by
   change (∫ w, g w ∂(ENNReal.ofReal u • (μ : Measure W) +
     ENNReal.ofReal v • (ν : Measure W))) = _
   rw [integral_add_measure (hμ.smul_measure ENNReal.ofReal_ne_top)
@@ -95,10 +97,10 @@ theorem compact_feasible (hc : ∀ a, Continuous fun w => P.law w a)
 theorem convex_feasible (P : LawFamily W A) (hg : Continuous g) :
     Convex ℝ (P.feasible g) := by
   rintro _ ⟨μ, rfl⟩ _ ⟨ν, rfl⟩ u v hu hv hs
-  refine ⟨mixture μ ν hu hv hs, Prod.ext ?_ ?_⟩
+  refine ⟨populationMix μ ν hu hv hs, Prod.ext ?_ ?_⟩
   · funext a
-    exact mixture_mean μ ν hu hv hs (P.integrable _ a) (P.integrable _ a)
-  exact mixture_mean μ ν hu hv hs
+    exact populationMean_mix μ ν hu hv hs (P.integrable _ a) (P.integrable _ a)
+  exact populationMean_mix μ ν hu hv hs
     (hg.integrable_of_hasCompactSupport (.of_compactSpace _))
     (hg.integrable_of_hasCompactSupport (.of_compactSpace _))
 
