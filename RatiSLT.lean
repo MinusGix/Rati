@@ -623,6 +623,9 @@ import RatiSLT.CommonDecisions
 import RatiSLT.PopulationDimension
 import RatiSLT.PopulationQuestions
 import RatiSLT.HistoryQuestions
+import RatiSLT.PopulationPrepared
+import RatiSLT.HistoryPrepared
+import RatiSLT.CommonRisk
 import RatiSLT.PanelScores
 import RatiSLT.ScoreCriterion
 import RatiSLT.BatchMoments
@@ -651,6 +654,13 @@ import RatiSLT.BatchLinkLists
 import RatiSLT.BatchCommon
 import RatiSLT.BatchQuestions
 import RatiSLT.MomentQuestions
+import RatiSLT.BatchPrepared
+import RatiSLT.BatchFollowup
+import RatiSLT.MeanDeviation
+import RatiSLT.DeviationLaw
+import RatiSLT.DeviationQuestions
+import RatiSLT.DeviationBounds
+import RatiSLT.DeviationRisk
 import RatiSLT.TwoReports
 import RatiSLT.TwoReportContrast
 import RatiSLT.TwoReportLists
