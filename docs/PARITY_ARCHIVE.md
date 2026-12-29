@@ -10,6 +10,8 @@ There are 1,001 possible answers. **Ten bits suffice, and nine cannot suffice**,
 
 The guarantee is exact equality of distributions. The scientist can simulate the whole experiment, including private measurements of known laws. They cannot use the simulation to tell which of the original pairs disagreed. The number of disagreements in the simulated data must agree with the one in the original sample. All those statements concern a fixed block size.
 
+For an arbitrary joint distribution of the reports, save their [full histogram](CONDENSATION_UNIVERSAL.md). Two carefully chosen categorical laws force it. The parity model needs only the smaller count $K$ because the conditional distribution given agreement or disagreement is fixed in advance.
+
 ## How to read the archive
 
 1. Select $K$ positions uniformly without replacement. These will be the disagreements.
