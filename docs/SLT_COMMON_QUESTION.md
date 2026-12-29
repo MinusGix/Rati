@@ -12,6 +12,8 @@ A population concentrated at that point has variance zero and **the very same av
 
 [BatchVariance](../RatiSLT/BatchVariance.lean) proves that even pointwise consistency is impossible with one common question. Once the second moment is affordable, two deterministic questions suffice. Give each person just one question, using one group for the mean and the other for the second moment.
 
+For a larger menu there is an [exact dimension formula](SLT_DIMENSION.md). A single numerical answer can require ten different questions even when everyone sends just one bit.
+
 ## The criterion
 
 Let $\mu$ be an arbitrary probability measure on a compact metric space of types $W$. At a given stage each participant has a new, independent type drawn from $\mu$ and a finite record generated conditional on that type. Every participant applies the **same** possibly randomized yes-or-no table to their record. Coins are independent. Each answer goes through its own known finite-output [link](SLT_LINKS.md). The question can change between stages. The estimator sees only the current answers.

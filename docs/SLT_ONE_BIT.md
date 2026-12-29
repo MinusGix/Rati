@@ -60,7 +60,7 @@ Conversely, at fixed precision either send the whole required prefix as one of m
 
 ## What changes for a mean
 
-The [one-question criterion](SLT_COMMON_QUESTION.md) now covers any continuous target on all populations. In addition to the ordinary identification and transmission requirements, the target must be determined by the mean of one continuous individual score. This condition is necessary even if each stage changes the randomized question.
+The [one-question criterion](SLT_COMMON_QUESTION.md) now covers any continuous target on all populations. In addition to the ordinary identification and transmission requirements, the target must be determined by the mean of one continuous individual score. This condition is necessary even if each stage changes the randomized question. The [finite-menu theorem](SLT_DIMENSION.md) extends the test to every fixed positive number of questions.
 
 A [population mean](SLT_PANEL_MEANS.md) can be approximated by averaging one table $t$ of record scores. If $t$ takes values in $[l,l+R]$, each person can instead send a bit with probability $(t-l)/R$ of being one. Rescale the observed frequency by $R$ and add $l$. The rule is identical for everyone at that stage. Even [unreliable channels](../RatiSLT/MeanLinks.lean) preserve the consistency threshold when decoded with their known strengths.
 

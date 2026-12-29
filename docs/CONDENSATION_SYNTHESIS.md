@@ -115,6 +115,18 @@ There is a test that uses **the target itself** to decide what any common questi
 * For $M_1+M_2$, ask whether the two actions agree, except with probability $d/(1+d)$ when the person reports the first sign. The coin's entropy tends to zero. No fixed finite list of tables can do this by choosing just one table per stage. A private draw from $M$ equally likely outcomes works exactly when $\min(1,Md)\to1$ and $Sd^4\to\infty$.
 * For variance, $M_2-M_1^2$, no common question works. Every continuous individual score takes the same average on the equal mixture of $-1,1$ as on some point mass. Their variances differ by one. [Two questions](../RatiSLT/BatchVariance.lean) suffice as soon as the second moment is available. Each person still sends one bit.
 
+The same test under mixing gives the [exact number of preassigned questions](SLT_DIMENSION.md) for any continuous decision. Count the minimum number of individual averages that determine the answer. They can be chosen so that equality of the averages means precisely interchangeability in every background. This removes redundant measurements, including any that the experiment cannot supply.
+
+Here is a useful pair to remember. Summing ten moments costs one question. Squaring each first and adding the squares costs **ten questions**. For the latter decision $F$, the difference
+
+$$
+  2F(\mu)+2F(\nu)-4F((\mu+\nu)/2)
+$$
+
+is the sum of the ten squared moment differences. A substitution that works in every background must preserve all ten. [The example](../RatiSLTExamples/QuestionCount.lean) holds the people, actions and links fixed.
+
+An adjacent question is the [cost of getting the answer wrong](SLT_PANEL_MINIMAX.md). When short records are the only obstruction, the sharp limiting worst squared error for a continuous scalar target is one quarter of its largest squared difference on laws agreeing on every available moment. With an estimable mean and at most two actions, the third moment costs exactly $1/16$ in squared loss. The second action can reveal the second moment perfectly in the limit and still buy no reduction in this loss.
+
 ## Where the other parts of Rati fit
 
 * **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.
