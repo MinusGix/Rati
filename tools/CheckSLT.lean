@@ -10,6 +10,8 @@ import RatiSLT.FiniteMoments
 import RatiSLT.BoundedCosts
 import RatiSLT.SpikeFinite
 import RatiSLT.FiniteLeading
+import RatiSLTExamples.InductionProduct
+import RatiSLT.InductionScore
 import RatiSLTExamples.AtomicSchedules
 import RatiSLTExamples.NullPrice
 import RatiSLTExamples.MeanProfile
@@ -263,6 +265,27 @@ private def checkSLTResults (results : Array Name) : Elab.Command.CommandElabM U
     unless extra.isEmpty do
       throwError m!"{decl} depends on unexpected axioms {extra}"
     logInfo m!"{decl} uses {axioms}"
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.Disclosure.ae_safe,
+    ``Rati.SLT.Disclosure.safe_iff_score,
+    ``Rati.SLT.Disclosure.Volume.threshold,
+    ``Rati.SLT.Disclosure.Volume.loss_power,
+    ``Rati.SLT.Disclosure.Volume.posterior_exploit,
+    ``Rati.SLT.Disclosure.Volume.one_share,
+    ``Rati.SLT.Disclosure.Volume.atom_iff,
+    ``Rati.SLT.Disclosure.Volume.centered,
+    ``Rati.SLT.Disclosure.Evidence.exchange,
+    ``Rati.SLT.Disclosure.Volume.query_rate,
+    ``Rati.SLT.Disclosure.Search.Concept.reuse_iff,
+    ``Rati.SLT.Disclosure.Search.speedup_iff,
+    ``Rati.SLT.Disclosure.Search.finite_library,
+    ``Rati.SLT.Disclosure.Search.rejection_iff,
+    ``Rati.SLT.Disclosure.Volume.changing,
+    ``Rati.SLT.ProductDisclosure.profit_rate,
+    ``Rati.SLT.ProductDisclosure.search_rate,
+    ``Rati.SLT.ProductDisclosure.phase,
+    ``Rati.SLT.ProductDisclosure.shrunk]
 
 run_cmd checkSLTResults #[
     ``Rati.Math.ae_eventual_tolerance,

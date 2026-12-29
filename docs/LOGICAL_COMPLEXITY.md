@@ -1,6 +1,6 @@
 # What can a fast trader discover?
 
-[Research tree](LOGICAL_INDUCTION_TREE.md) · [Computable traders](LOGICAL_TRADERS.md) · [Timing a sale](LOGICAL_SPEED.md) · [Lean criterion](../Rati/LogicalInduction/ForecastCriterion.lean)
+[Research tree](LOGICAL_INDUCTION_TREE.md) · [SLT and sample complexity](LOGICAL_SLT.md) · [Computable traders](LOGICAL_TRADERS.md) · [Timing a sale](LOGICAL_SPEED.md) · [Lean criterion](../Rati/LogicalInduction/ForecastCriterion.lean)
 
 Consider a market that opens a new envelope every evening. Claim $i$ pays the bit in envelope $i$. At the start of day $n$ the first $n$ bits are public and every continuation is still possible. Revealed claims trade at their payouts. Every unrevealed bit trades at one half. A trader may already hold thousands of claims due long after today.
 
@@ -35,7 +35,7 @@ $$
 D_f(x_{<n})=2^n\prod_{i<n} f(x_i\mid x_{<i}).
 $$
 
-Here $f(0\mid w)=1-f(w)$ and $f(1\mid w)=f(w)$. Taking base-two logs gives $n$ minus the cumulative log loss in bits. Assigning zero probability to an observed bit wipes out this account. The formal test uses the exact rational product and requires no logarithm or rounding convention.
+Here $f(0\mid w)=1-f(w)$ and $f(1\mid w)=f(w)$. Taking base-two logs gives $n$ minus the cumulative log loss in bits. Assigning zero probability to an observed bit wipes out this account. The market test uses an exact rational product. [The log-loss equivalence](../RatiSLT/InductionScore.lean) is also checked in Lean, in nats with an explicit guard against zero assigned probability.
 
 [`growth_iff`](../Rati/LogicalInduction/ForecastGrowth.lean) allows **any** envelope $r(n)$. Every funded desk stays below a constant times $r(n)$ on all live worlds iff every such forecast stays below a constant times $r(n)$ on the realized prefixes. Constants can depend on the strategy. Both comparisons are at date $n$, even for an irregular envelope.
 

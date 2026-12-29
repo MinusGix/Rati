@@ -12,6 +12,12 @@ factors. The result holds for every fixed positive batch size. It uses sublevel
 volumes directly. The coin assigns zero probability to tails at a perfect fit,
 so the example makes no claim about the hypotheses of the general free energy theorem.
 
+[Logical induction and search work](LOGICAL_SLT.md) gives two operational
+interpretations of reciprocal evidence. It is the maximal surviving capital
+at posterior-predictive prices and the optimal expected draw budget for a
+likelihood test. The same analysis prices [reusable concepts](LOGICAL_SLT.md#which-concepts-pay-for-themselves)
+and identifies a sharp distinction between live and settled gains.
+
 ## Which experiments help a decision?
 
 [Decision-relevant SLT](SLT_DECISIONS.md) measures sublevel volumes under
