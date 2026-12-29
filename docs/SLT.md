@@ -82,6 +82,8 @@ record length and halve the critical decay exponent.
 asymmetry overtakes sampling noise.
 [Finite prediction bounds](SLT_PREDICTION_RATES.md) separate the
 uncertainties of the first two moments for arbitrary panel designs.
+[Spending two actions](SLT_EQUAL_ACTIONS.md) on one person or two
+can change the regret rate even as prices approach equality.
 [Two-action regret](SLT_BINARY_RATES.md) is controlled by the
 stakes of close populations favoring opposite decisions.
 [Equal and opposite stakes](SLT_BALANCED_MARGIN.md) give sharp
@@ -366,6 +368,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RetainedPanels` | [Learning the population from accumulated short records](SLT_RETAINED_PANELS.md) |
 | `lake build RatiSLT.PooledModulus` | [Finite-sample minimax and posterior errors for independent panels](SLT_PANEL_RATES.md) |
 | `lake build RatiSLTExamples.PowerRates` | [Sharp rates for every moment under power-law decay](SLT_MOMENT_RATES.md) |
+| `lake build RatiSLTExamples.EqualActions` | [One pair versus two singles at equal action budgets](SLT_EQUAL_ACTIONS.md) |
 | `lake build RatiSLT.PooledMenu` | [Regret rates from the precision of essential payoff differences](SLT_MENU_RATES.md) |
 | `lake build RatiSLTExamples.HiddenSpread` | [Exactly what a particular prior learns and how mixture can break it](SLT_POOLED_PRIOR.md) |
 | `lake build RatiSLTExamples.ActionWitness` | [Finite decisions with ties and sharp prior support bounds](SLT_ACTIONS.md) |

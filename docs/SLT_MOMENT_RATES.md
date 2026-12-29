@@ -15,6 +15,9 @@ How small can the worst-case root mean squared error be?
 One sign per person gives the same rates for the odd moments.
 It leaves **every** positive even moment hidden.
 
+The [equal-action comparison](SLT_EQUAL_ACTIONS.md) uses these
+rates to decide when to measure two signs from the same person.
+
 ## The power-law theorem
 
 As in the [retained-panel model](SLT_RETAINED_PANELS.md), each

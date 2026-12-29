@@ -113,6 +113,7 @@ import RatiSLTExamples.PredictionRelative
 import RatiSLTExamples.EqualBudget
 import RatiSLTExamples.MatchedPanels
 import RatiSLTExamples.PowerRates
+import RatiSLTExamples.EqualActions
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import RatiSLTExamples.AdaptiveAverages
@@ -7054,7 +7055,51 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.information_rate,
     ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.scale_rate,
     ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.moment_rate,
-    ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.mse_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PowerPanels.mse_rate]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.moment_modulus_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.moving_moment_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_mean_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_second_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_prediction,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_one,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_one_relative,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.power_one_slope,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.precisionRate_growing,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.precisionRate_critical,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.precisionRate_finite,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.precisionRate_small,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.precisionRate_vanishes,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.fraction_vanishes,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.ratio_bounds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.ratio_vanishes,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.positive_prediction_risk,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.second_sign_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.extra_signs_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.fixed_second_sign_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.tolerance_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_price_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.tolerance_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.tolerance_dominated,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.paired_tolerance,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.paired_tolerance_interior,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.paired_tolerance_boundary,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.paired_tolerance_finite,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.single_tolerance,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.paired_equal_rate_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matchedPrice_gap,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.tolerance_vanishes,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matchedPrice_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matchedPrice_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.matchedPrice_gain,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_actions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_action_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.twoSingles_panels,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_actions_gain,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.unequal_price_gain,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_price_comparison,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_actions_separation,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

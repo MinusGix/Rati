@@ -29,6 +29,10 @@ even if the prices oscillate in this interval. The counts of
 people and signs per person may vary with the panel. Neither
 vanishing mismatch nor any specific rate of decay is required.
 
+The [price tolerance and equal-action theorems](SLT_EQUAL_ACTIONS.md)
+use this bound to compare sampling one person twice with sampling
+two people once each.
+
 For costs outside this range, [opposed decisions](SLT_BINARY_RATES.md)
 give an alternative bound with absolute constants.
 At [equal and opposite stakes](SLT_BALANCED_MARGIN.md), the

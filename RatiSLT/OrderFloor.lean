@@ -73,4 +73,9 @@ theorem moment_floor (hk : 0 < k) :
   rw [mul_right_comm]
   exact hl S n _ (continuous_moment _) (affine_mean (power_integrable _))
 
+theorem Schedule.moment_modulus_pos (S : Schedule) (n : ℕ) (hk : 0 < k) :
+    0 < S.modulus n (moment k) := by
+  obtain ⟨a, ha, hl⟩ := moment_floor hk
+  exact (mul_pos ha (S.orderScale_pos k n)).trans_le (hl S n)
+
 end Rati.SLT.DiscountProbe.FreshPanel
