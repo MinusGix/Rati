@@ -84,6 +84,9 @@ decision and the preferred action switching at a nonzero signal.
 [The exact criterion for all finite priors](SLT_COST_LIMITS.md) includes
 misspecified rewards. An arbitrarily small change to a diffuse prior can
 prescribe any countable set of exceptional signal magnitudes in $(0,1)$.
+At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
+sides at a positive margin are possible at most at one magnitude.
+The limiting cost interval determines the deployment share there.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

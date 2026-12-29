@@ -446,6 +446,11 @@ import RatiSLT.RewardRadius
 import RatiSLT.CostLimits
 import RatiSLT.ExceptionalRadii
 import RatiSLT.PriorContamination
+import RatiSLT.TailCostOrder
+import RatiSLT.CostProfile
+import RatiSLT.OscillationSum
+import RatiSLT.DecisionInterval
+import RatiSLT.CrossingFrequency
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

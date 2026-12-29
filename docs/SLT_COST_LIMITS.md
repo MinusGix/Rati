@@ -79,9 +79,10 @@ $$
 $$
 
 The prior is fixed before the signal and schedule. The probability-one
-event is for each fixed data-generating law. This is a qualitative
-claim about convergence. It gives no common lower bound on the size
-of the oscillations across the exceptional signals.
+event is for each fixed data-generating law. The [total width of the
+oscillations](SLT_CROSSING_PRICES.md) is at most $R^2$ minus the
+limiting cost at zero signal. Only finitely many magnitudes can have
+oscillations larger than any fixed positive threshold.
 
 ## Why a misspecified learner selects the largest magnitude
 
