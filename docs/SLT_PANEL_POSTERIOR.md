@@ -117,6 +117,8 @@ third-moment example, put probability $1/3$ at $-1$ and $2/3$ at
 $1/2$, then reflect the population. Both means are zero, both second
 moments are $1/2$, and the third moments are $-1/4$ and $1/4$.
 The resulting squared half-gap is $1/16$.
+[The minimax result](SLT_PANEL_MINIMAX.md) proves that this constant
+is sharp whenever the mean is estimable and no third action is available.
 
 The [measurability argument](../RatiSLT/PopulationPriors.lean)
 identifies the evaluation σ-algebra on signal populations with the

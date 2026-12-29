@@ -315,6 +315,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.PairTesting` | [Exact testing thresholds for overlapping and mutually singular populations](SLT_PAIR_TESTS.md) |
 | `lake build RatiSLTExamples.OneAction` | [Why one action can reveal the third moment and hide the second](SLT_POPULATION_LISTS.md#a-single-action-can-reveal-a-higher-odd-moment) |
 | `lake build RatiSLTExamples.PriorContrast` | [Which decisions the posterior learns under countable and atomless priors](SLT_PANEL_POSTERIOR.md) |
+| `lake build RatiSLTExamples.ThirdRisk` | [Exact limiting minimax error from a missing observation](SLT_PANEL_MINIMAX.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

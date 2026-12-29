@@ -93,6 +93,7 @@ import RatiSLTExamples.PanelPowers
 import RatiSLTExamples.TwoActions
 import RatiSLTExamples.OneAction
 import RatiSLTExamples.PriorContrast
+import RatiSLTExamples.ThirdRisk
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -5802,6 +5803,37 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.twoActions_diffuse,
     ``Rati.SLT.DiscountProbe.FreshPanel.oneAction_diffuse,
     ``Rati.SLT.DiscountProbe.FreshPanel.MatchBelow.weight_shift,
+    ``Rati.Learning.Experiments.minimaxMSE_le,
+    ``Rati.Learning.Experiments.le_minimaxMSE,
+    ``Rati.Learning.Experiments.midpoint_decoder,
+    ``Rati.Learning.Experiments.mse_of_tests,
+    ``Rati.Learning.Experiments.minimaxMSE_of_tests,
+    ``Rati.SLT.LawFamily.bayesLoss_le_minimaxMSE,
+    ``Rati.SLT.DiscountProbe.FreshPanel.MatchBelow.closed,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_greatest,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_attained,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_nonneg,
+    ``Rati.SLT.DiscountProbe.FreshPanel.MatchBelow.le_radius,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_le_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_zero_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.minimax_nonneg,
+    ``Rati.SLT.DiscountProbe.FreshPanel.minimax_upper,
+    ``Rati.SLT.DiscountProbe.FreshPanel.radius_le_of_approximation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.mean_approximation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Below.continuous,
+    ``Rati.SLT.DiscountProbe.FreshPanel.mean_radius_le,
+    ``Rati.SLT.DiscountProbe.FreshPanel.decisionRadius_antitone,
+    ``Rati.SLT.DiscountProbe.FreshPanel.minimax_lower,
+    ``Rati.SLT.DiscountProbe.FreshPanel.minimax_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.minimax_limsup,
+    ``Rati.SLT.DiscountProbe.FreshPanel.bayes_upper,
+    ``Rati.SLT.DiscountProbe.FreshPanel.diffuse_limsup,
+    ``Rati.SLT.DiscountProbe.FreshPanel.third_approx,
+    ``Rati.SLT.DiscountProbe.FreshPanel.third_radius,
+    ``Rati.SLT.DiscountProbe.FreshPanel.third_minimax,
+    ``Rati.SLT.DiscountProbe.FreshPanel.oneAction_minimax,
+    ``Rati.SLT.DiscountProbe.FreshPanel.twoActions_minimax,
+    ``Rati.Learning.Experiments.finite_tests_at,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

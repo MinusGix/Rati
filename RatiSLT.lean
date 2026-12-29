@@ -692,6 +692,9 @@ import RatiSLT.AnchorChannel
 import RatiSLT.WeightPriors
 import RatiSLT.DiffuseRisk
 import RatiSLT.PanelBayesCriterion
+import RatiSLT.DecisionRadius
+import RatiSLT.MomentRadius
+import RatiSLT.PanelMinimax
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

@@ -39,11 +39,10 @@ theorem Estimable.vector {I : Type*} [Fintype I] {g : I → Θ → ℝ}
 
 variable [TopologicalSpace Θ] [CompactSpace Θ]
 
-/-- At every target precision a finite list of the available
-tests suffices, with a common positive tolerance. -/
-theorem finite_tests {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous (g j))
-    (hf : Continuous F) (h : ∀ x y, (∀ j, g j x = g j y) → F x = F y)
-    {ε : ℝ} (hε : 0 < ε) :
+/-- A finite selection of tests suffices at any precision
+strictly coarser than the remaining ambiguity. -/
+theorem finite_tests_at {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous (g j))
+    (hf : Continuous F) {ε : ℝ} (h : ∀ x y, (∀ j, g j x = g j y) → dist (F x) (F y) < ε) :
     ∃ s : Finset I, ∃ r > 0, ∀ x y,
       dist (fun j : s => g j.val x) (fun j : s => g j.val y) < 2 * r →
         dist (F x) (F y) < ε := by
@@ -60,8 +59,7 @@ theorem finite_tests {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous 
       by_contra hv
       have hf' := h p.1 p.2 fun j => by_contra fun he => hv (mem_iUnion.mpr ⟨j, he⟩)
       have hlo : ε ≤ dist (F p.1) (F p.2) := hp
-      rw [hf', dist_self] at hlo
-      exact hε.not_ge hlo
+      exact hf'.not_ge hlo
     obtain ⟨s, hs⟩ := hk.elim_finite_subcover U hu he
     let v := fun x (j : s) => g j.val x
     have hv : Continuous v := continuous_pi fun j => hg j.val
@@ -77,6 +75,16 @@ theorem finite_tests {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous 
     have hlo : d p ≤ d (x, y) := hm (show (x, y) ∈ K from he)
     exact hxy.not_ge hlo
   exact ⟨∅, 1, zero_lt_one, fun x y _ => lt_of_not_ge fun h => hn ⟨(x, y), h⟩⟩
+
+/-- At every target precision a finite list of the available
+tests suffices, with a common positive tolerance. -/
+theorem finite_tests {I : Type*} {g : I → Θ → ℝ} (hg : ∀ j, Continuous (g j))
+    (hf : Continuous F) (h : ∀ x y, (∀ j, g j x = g j y) → F x = F y)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ s : Finset I, ∃ r > 0, ∀ x y,
+      dist (fun j : s => g j.val x) (fun j : s => g j.val y) < 2 * r →
+        dist (F x) (F y) < ε :=
+  finite_tests_at hg hf fun x y he => by simpa [h x y he] using hε
 
 /-- Fit the closest feature vector in the compact image. A feature
 error below half a separating distance suffices for the desired

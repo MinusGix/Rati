@@ -122,6 +122,7 @@ import Rati.Learning.PanelLimits
 import Rati.Learning.ScoreTail
 import Rati.Learning.Experiments
 import Rati.Learning.EstimableFeatures
+import Rati.Learning.ScalarEstimation
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection
