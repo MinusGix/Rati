@@ -12,6 +12,7 @@ At the [crossing](PARITY_PEAK.md) $p_\star\approx0.15895568$, the two kinds of r
 | Simulate the same outputs from a fixed number of gates | Must have **at least $n$** gates |
 | Simulate one gate exactly from ordered records | Impossible at every finite sample size |
 | Simulate one gate within total variation $0.00017$ | An explicit randomized rule suffices with $60{,}000$ ordered records |
+| [Simulate 250 gates within 1% total variation](PARITY_STREAM.md) for the entire stream | More than 150,000 ordered records are necessary |
 | Decide on which side of the crossing the new noise lies | A gate rule beats every ordered rule with up to **43 times** the data in worst-case regret, for at least 169 gate records |
 
 The [worked examples](../examples/Condensation.lean) are in `CondensationExamples.PrivateMasks.FrozenRecords`. The last row charges the distance from the crossing for a mistake. The sample comparisons in the table start with the public labels alone. Neither private file, the realized bits, nor the underlying masks are available.
@@ -91,6 +92,8 @@ $$
 $$
 
 The upper proof [bounds the mean overshoots](../Rati/Learning/ClippedCoin.lean) directly. For the lower bound consider the simulated hit probability minus $t$. It is a polynomial of degree at most $m$. At $t=-1/96$ it must be at least $1/96$. After rescaling the observed interval to $[-1,1]$, this test point becomes $(6+1/6)/2$. The [Chebyshev extrapolation bound](../Rati/Math/ChebyshevOutside.lean) limits the growth to a factor of $6^m$. [The simulation lemma](../Rati/Learning/MixtureExtrapolation.lean) links the two. The estimates establish exponential decay. The best exponent is open here.
+
+For a [growing sample of gates](PARITY_STREAM.md) the problem changes. The reader may check dependencies across outputs. At a fixed tolerance a constant number of input records per output suffices. With vanishing error every ratio below 978.73 ordered records per gate eventually fails. The converse uses the same discrimination budget that controls decisions on independent survey data.
 
 ## A decision that separates the two records
 

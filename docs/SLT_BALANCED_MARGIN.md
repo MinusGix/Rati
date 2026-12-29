@@ -52,6 +52,8 @@ constraints and a convex quadratic-over-linear cost. This avoids
 enumerating all combinations of observed records. The formal result
 proves existence of a rule. It does not implement a numerical solver.
 
+[The same discrimination budget also tests whether one survey can simulate another](PARITY_STREAM.md#a-test-that-works-on-other-instruments). The number of people and the instruments may change. A joint simulation within one percent in total variation must retain at least 64% of the target budget on each pair with target budget at least $1/2$.
+
 The [earlier comparison](SLT_BINARY_RATES.md) takes the smaller of
 two opposite stakes under $D\le1$. Call that quantity $H$. Then
 $H\le B\le\sqrt{2}H$. For the first inequality move into the segment
