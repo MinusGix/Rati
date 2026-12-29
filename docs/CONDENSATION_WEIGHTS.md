@@ -81,4 +81,4 @@ This includes the unrestricted price when the tolerance is one. These are statem
 
 For each $P$ some $w(P)$ achieves the worst-bill price. The archive above is chosen **after** $w$ and **before** $P$. Substituting $w(P)$ would let the encoder depend on the unknown law. Also, an optimizer of a weighted average need not keep every bill below that average.
 
-The [general archive](CONDENSATION_DESIGN.md#where-the-square-root-enters) controls all three bills against the worst-bill benchmark. Its uniform upper bound has a square-root term. The fixed-weight result locates precisely where that proof loses its logarithmic estimate. It supplies no square-root lower bound.
+The [general archive](CONDENSATION_DESIGN.md#where-the-square-root-enters) controls all three bills against the worst-bill benchmark. Its uniform upper bound has a square-root term. The [unrestricted case](CONDENSATION_UNIFORM.md) admits a uniform $o(\sqrt n)$ improvement using agreement of the first-order scores. The fixed-weight comparison alone supplies no square-root lower bound.
