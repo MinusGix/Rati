@@ -80,6 +80,7 @@ import RatiSLTExamples.PanelLinkPowers
 import RatiSLTExamples.PanelReportNoise
 import RatiSLTExamples.PanelPooling
 import RatiSLTExamples.TwoActionGate
+import RatiSLTExamples.QuestionCount
 import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
@@ -399,6 +400,63 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.grid_cost,
     ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.grid_boundary,
     ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.grid_shortfall
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.finite_kernel,
+    ``Rati.Learning.Experiments.Mixtures.Same.cancel,
+    ``Rati.Learning.Experiments.Mixtures.Same.scale,
+    ``Rati.Learning.Experiments.Mixtures.Same.mix,
+    ``Rati.Learning.Experiments.Mixtures.same_iff,
+    ``Rati.Learning.Experiments.Mixtures.Cube.read,
+    ``Rati.Learning.Experiments.Mixtures.Cube.hidden,
+    ``Rati.Learning.Experiments.Mixtures.Cube.obstruction,
+    ``Rati.Learning.Experiments.Mixtures.Observes.dimension,
+    ``Rati.Learning.Experiments.Mixtures.Observes.frame,
+    ``Rati.Learning.Experiments.Mixtures.Frame.balance,
+    ``Rati.Learning.Experiments.Mixtures.Frame.continuous,
+    ``Rati.Learning.Experiments.Mixtures.Determines.frame,
+    ``Rati.Learning.Experiments.Mixtures.Frame.minimal,
+    ``Rati.Learning.Experiments.Mixtures.Frame.size,
+    ``Rati.Learning.Experiments.Mixtures.Frame.necessary,
+    ``Rati.Learning.Experiments.Mixtures.Frame.expand,
+    ``Rati.Learning.Experiments.Mixtures.Frame.unique,
+    ``Rati.Learning.Experiments.Mixtures.Frame.chain_bound,
+    ``Rati.Learning.Experiments.Mixtures.same_squares,
+    ``Rati.Learning.BinaryLink.estimate_menu,
+    ``Rati.Learning.BinaryLink.SmallScores.questions,
+    ``Rati.Learning.BinaryLink.Questions.adaptive,
+    ``Rati.Learning.BinaryLink.QuestionsUniform.transfer,
+    ``Rati.Learning.BinaryLink.Menu.questions,
+    ``Rati.Learning.BinaryLink.one_iff_unit,
+    ``Rati.SLT.LawFamily.frame_mean,
+    ``Rati.SLT.LawFamily.frame_means,
+    ``Rati.SLT.LawFamily.FromMeans.frame,
+    ``Rati.SLT.LawFamily.FromMeans.exact,
+    ``Rati.SLT.LawFamily.fromMeans_of_observes,
+    ``Rati.SLT.LawFamily.observes_replies,
+    ``Rati.SLT.LawFamily.fromMeans_subsequence,
+    ``Rati.SLT.LawFamily.fromMeans_questions,
+    ``Rati.SLT.LawFamily.FromMeans.questions,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.small_of_identified,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.uniform_of_means,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.means_of_sent,
+    ``Rati.SLT.BinaryEvidence.HistoryModel.sent_finite_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.means_of_questions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.questions_of_means,
+    ``Rati.SLT.DiscountProbe.FreshPanel.questions_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.questions_uniform_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.same_momentSquares,
+    ``Rati.SLT.DiscountProbe.FreshPanel.first_k_distinctions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.momentSquares_dimension,
+    ``Rati.SLT.DiscountProbe.FreshPanel.momentSquares_available,
+    ``Rati.SLT.DiscountProbe.FreshPanel.momentSquares_menu,
+    ``Rati.SLT.DiscountProbe.FreshPanel.momentSquares_questions_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.momentSquares_menu_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.mean_added,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.common_sum,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.count_squares,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.price_of_squaring
   ]
 
 run_cmd checkSLTResults #[

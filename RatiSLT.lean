@@ -620,6 +620,9 @@ import RatiSLT.PopulationRange
 import RatiSLT.PopulationScalar
 import RatiSLT.PopulationAffine
 import RatiSLT.CommonDecisions
+import RatiSLT.PopulationDimension
+import RatiSLT.PopulationQuestions
+import RatiSLT.HistoryQuestions
 import RatiSLT.PanelScores
 import RatiSLT.ScoreCriterion
 import RatiSLT.BatchMoments
@@ -646,6 +649,8 @@ import RatiSLT.BatchLinkBudget
 import RatiSLT.BatchLocalLimit
 import RatiSLT.BatchLinkLists
 import RatiSLT.BatchCommon
+import RatiSLT.BatchQuestions
+import RatiSLT.MomentQuestions
 import RatiSLT.TwoReports
 import RatiSLT.TwoReportContrast
 import RatiSLT.TwoReportLists
