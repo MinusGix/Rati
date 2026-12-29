@@ -816,6 +816,10 @@ import RatiSLT.EndpointRisk
 import RatiSLT.CountableChallenges
 import RatiSLT.CostlyPrior
 import RatiSLT.EndpointCriterion
+import RatiSLT.EndpointResponse
+import RatiSLT.EndpointPrecision
+import RatiSLT.EndpointAlternatives
+import RatiSLT.EndpointLearning
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

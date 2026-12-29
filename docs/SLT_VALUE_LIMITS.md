@@ -126,3 +126,7 @@ Now let $T\to\infty$. This [lower bound](../RatiSLTExamples/FullPriceRisk.lean)
 approaches four, also the limit of the no-data risk. The
 order of limits matters because $C_T$ may depend on $T$.
 The worst prior can vary with the horizon.
+
+[Holding the prior fixed](SLT_FIXED_PRICE_PRIORS.md) changes the
+answer. In the opening example at the cube-root price, every
+fixed prior's normalized risk tends to zero.

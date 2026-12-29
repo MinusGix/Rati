@@ -148,3 +148,5 @@ There is a way to [recover these differences from a decision rule](SLT_PRICE_QUE
 * With one price growing without bound, [a local criterion](SLT_ENDPOINT_TEST.md)
   replaces the fixed-loss argument. It separates learning under every
   fixed prior from learning uniformly over priors.
+  [Prediction at a cube-root price](SLT_FIXED_PRICE_PRIORS.md)
+  gives a case where the distinction is maximal.

@@ -27,7 +27,6 @@ variable {α β : ℝ} {C : ℕ → ℝ}
 variable {δ γ p : ℝ} {F : ℕ → ℝ}
 open ModelEffect Rati.Math
 variable {a b : ℝ}
-variable {δ : ℝ} {F : ℕ → ℝ}
 
 theorem PowerPanels.critical_price (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.m i)
     (hc : Tendsto C atTop atTop) (ha : 0 < a) (hb : 0 < b)
@@ -82,13 +81,11 @@ theorem PowerPanels.log_boundary (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.
   filter_upwards [ht.eventually (eventually_gt_atTop 0)] with n hn
   rw [he, sub_self, precisionRate_critical, mul_inv_cancel₀ hn.ne']
 
-theorem PowerPanels.polynomial_above (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.m i)
-    (hd : 0 < δ) (he : 1 + β < 4 * α + 2 * δ) :
-    Tendsto (fun n => relative S n ((n : ℝ) ^ δ)) atTop (𝓝 1) := by
-  apply h.full_above hm
+theorem polynomial_price_diverges (hd : 0 < δ) (he : γ < 2 * δ) :
+    Tendsto (fun n : ℕ => (n : ℝ) ^ δ * precisionRate γ n) atTop atTop := by
   have hn : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  rcases lt_trichotomy 0 (1 + β - 4 * α) with hg | hg | hg
-  · have hp : 0 < δ + -((1 + β - 4 * α) / 2) := by linarith
+  rcases lt_trichotomy 0 γ with hg | hg | hg
+  · have hp : 0 < δ + -(γ / 2) := by linarith
     refine ((tendsto_rpow_atTop hp).comp hn).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with n hn'
     simp only [Function.comp_apply, precisionRate_growing hg,
@@ -107,16 +104,26 @@ theorem PowerPanels.polynomial_above (h : PowerPanels S α β) (hm : ∀ i, 2 �
   simp only [precisionRate_finite hg, mul_one]
   exact (tendsto_rpow_atTop hd).comp hn
 
-theorem PowerPanels.log_above (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.m i)
-    (he : 4 * α = 1 + β) (hd : 1 / 2 < δ) :
-    Tendsto (fun n => relative S n ((Real.log n) ^ δ)) atTop (𝓝 1) := by
-  apply h.full_above hm
+theorem log_price_diverges (hd : 1 / 2 < δ) :
+    Tendsto (fun n : ℕ => (Real.log n) ^ δ * precisionRate 0 n) atTop atTop := by
   have ht : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hh : 0 < δ + -(1 / 2) := by linarith
   refine ((tendsto_rpow_atTop hh).comp ht).congr' ?_
   filter_upwards [ht.eventually (eventually_gt_atTop 0)] with n hn
-  simp only [Function.comp_apply, he, sub_self, precisionRate_critical,
+  simp only [Function.comp_apply, precisionRate_critical,
     rpow_add hn, Real.sqrt_eq_rpow, rpow_neg hn.le]
+
+theorem PowerPanels.polynomial_above (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.m i)
+    (hd : 0 < δ) (he : 1 + β < 4 * α + 2 * δ) :
+    Tendsto (fun n => relative S n ((n : ℝ) ^ δ)) atTop (𝓝 1) :=
+  h.full_above hm (polynomial_price_diverges hd (by linarith))
+
+theorem PowerPanels.log_above (h : PowerPanels S α β) (hm : ∀ i, 2 ≤ S.m i)
+    (he : 4 * α = 1 + β) (hd : 1 / 2 < δ) :
+    Tendsto (fun n => relative S n ((Real.log n) ^ δ)) atTop (𝓝 1) := by
+  apply h.full_above hm
+  rw [he, sub_self]
+  exact log_price_diverges hd
 
 end Rati.SLT.DiscountProbe.FreshPanel

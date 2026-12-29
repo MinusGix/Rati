@@ -100,3 +100,7 @@ to the learner for every fixed prior.
 For comparison, [fixed losses and nested experiments](SLT_ACTIONS.md)
 admit a single prior attaining the limiting worst risk. A growing
 price removes the monotonicity used in that argument.
+
+For [prediction under vanishing mismatch](SLT_FIXED_PRICE_PRIORS.md),
+the local criterion uses the first moment. The worst risk can
+depend on the second moment even at the very same horizons.

@@ -98,6 +98,8 @@ for how fast a wrong prediction can grow more expensive.
 learning from losing all relative value at extreme prices.
 [Learning under every fixed prior](SLT_ENDPOINT_TEST.md) at a growing
 price depends only on alternatives close to a single state.
+[A cube-root price](SLT_FIXED_PRICE_PRIORS.md) lets every fixed prior
+learn while the worst prior loses all relative value.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves
