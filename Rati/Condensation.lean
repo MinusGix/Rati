@@ -1,4 +1,5 @@
 import Rati.Condensation.CommonPart
+import Rati.Condensation.LearnablePart
 import Rati.Condensation.CommonKnowledge
 import Rati.Condensation.Support
 import Rati.Condensation.Decision
@@ -42,6 +43,9 @@ import Rati.Condensation.ParitySolution
 import Rati.Condensation.ParityBlockNumbers
 import Rati.Condensation.ParityDecisionSignals
 import Rati.Condensation.ParityPublicCompute
+import Rati.Condensation.ParityAuditSample
+import Rati.Condensation.ParityTransferCode
+import Rati.Condensation.ParityTransferPrior
 import Rati.Condensation.ParityFiniteReadout
 import Rati.Condensation.ParityPublicOperational
 import Rati.Condensation.ExactOrder

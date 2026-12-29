@@ -23,9 +23,10 @@ run_cmd do
   let mut modules : Nat := 0
   for name in env.header.moduleNames, data in env.header.moduleData do
     unless (`Rati.Condensation).isPrefixOf name || (`Rati.Learning).isPrefixOf name ||
+        name == `Rati.Math.UnitMoment ||
         name == `Rati.Math.FiniteSeparation || name == `Rati.Math.ActiveConstraints ||
         #[`Rati.Math.TentBounds, `Rati.Math.TentMix, `Rati.Math.TentSecant,
-          `Rati.Math.TentCurves, `Rati.Math.TentChords].contains name ||
+          `Rati.Math.TentCurves, `Rati.Math.TentChords, `Rati.Math.TentRecovery].contains name ||
         name == `examples.Condensation do continue
     modules := modules + 1
     for info in data.constants do

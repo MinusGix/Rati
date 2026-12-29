@@ -1050,11 +1050,71 @@ example (n : Noise) :
   exact ⟨C,u,fun _ => fun {_} [_] {_ _ _} h => a.code n u h⟩
 
 namespace PublicDecisions
-open Public
+open Public Rati.Learning
 
 private noncomputable def fifth : Noise := ⟨1 / 5,by norm_num,by norm_num⟩
 private theorem sixth : (1 : ℝ) / 6 ∈ Set.Icc 0 (1 / 2 : ℝ) := by norm_num
 private theorem fourteenth : (1 : ℝ) / 14 ∈ Set.Icc 0 (1 / 2 : ℝ) := by norm_num
+
+/-- No price assumption. A single parity guess and the five actions of
+docs/CONDENSATION_TRANSFER.md test the whole experiment. -/
+example {Y : Type} [Fintype Y] [Nonempty Y] (K : Channel (Bool × Bool) Y ℝ) :
+    (bitChannel fifth).decisions = K.decisions ↔
+      K.bayesValue (prior fifth) (Audit.test fifth) ≤ 7 / 10 ∧
+      4 / 5 ≤ K.bayesValue (prior fifth) (predict false) := by
+  rw [Audit.exact fifth false]
+  norm_num [fifth]
+
+/-- A table score at most 0.71 caps every advantage over the reference
+at 7/90. Four outputs already suffice to attain that bound. -/
+example :
+    (∀ {Y : Type} [Fintype Y] [Nonempty Y] (K : Channel (Bool × Bool) Y ℝ),
+      K.bayesValue (prior fifth) (Audit.test fifth) ≤ 71 / 100 →
+        (bitChannel fifth).deficiency K ≤ 7 / 90) ∧
+    ∃ K : Channel (Bool × Bool) (Fin 4) ℝ,
+      K.bayesValue (prior fifth) (Audit.test fifth) = 71 / 100 ∧
+        (bitChannel fifth).deficiency K = 7 / 90 := by
+  have c : Audit.scale fifth = 70 / 9 := by
+    rw [Audit.low fifth (by norm_num [fifth])]
+    norm_num [Audit.first, Audit.ratio, agreementFlip, fifth]
+  have b : Audit.base fifth = 7 / 10 := by norm_num [Audit.base, fifth]
+  constructor
+  · intro Y _ _ K h
+    have u := Audit.power fifth K
+    rw [c, b] at u
+    linarith only [u, h]
+  obtain ⟨K, e, f⟩ := Audit.Witness.sharp fifth (x := 1 / 100) (by
+    norm_num [Audit.Witness.limit, Audit.ratio, agreementFlip, fifth])
+  rw [b] at e
+  rw [c] at f
+  exact ⟨K, by linarith only [e], by linarith only [f]⟩
+
+/-- A single score suffices inside the limiting family. -/
+example {Y : Type} [Fintype Y] [Nonempty Y] (K : Channel (Bool × Bool) Y ℝ)
+    (h : Available fifth K) :
+    K.BlackwellDominates (bitChannel fifth) ↔
+      K.bayesValue (prior fifth) (predict true) = 4 / 5 := by
+  rw [recovers_iff fifth h true,shortfall,sub_eq_zero,eq_comm]
+  norm_num [fifth]
+
+/-- At 70% accuracy, the sharp worst losses to the full reference
+are 3/22 at the source prior and 3/16 when the prior may change. -/
+example {Y : Type} [Fintype Y] [Nonempty Y] (K : Channel (Bool × Bool) Y ℝ)
+    (h : Available fifth K) (e : K.bayesValue (prior fifth) (predict true) = 7 / 10) :
+    (3 / 22 : ℝ) ∈ upperBounds (K.gains (bitChannel fifth) (prior fifth).prob) ∧
+      K.deficiency (bitChannel fifth) ≤ 3 / 16 := by
+  have a : shortfall fifth true K = 1 / 10 := by rw [shortfall,e]; norm_num [fifth]
+  have b := source_transfer fifth h true
+  have c := (Public.transfer fifth h true).2
+  rw [a] at b c
+  have l : priorCeiling fifth (1 / 10) = 3 / 22 := by
+    norm_num [priorCeiling,ceiling,Rati.Math.Tent.meeting,span,room,fifth,max_def]
+  rw [l] at b
+  refine ⟨b,?_⟩
+  have r : ceiling fifth (1 / 10) = 3 / 20 := by
+    norm_num [ceiling,Rati.Math.Tent.meeting,span,fifth]
+  rw [r,show fifth.p = 1 / 5 from rfl] at c
+  linarith only [c]
 
 /-- Flip with probability 1/6 or erase with probability 1/3.
 Both attainable observations predict either bit with 70% accuracy.
