@@ -1,6 +1,7 @@
 import Rati.Condensation
 import Rati.Learning.AdaptiveCoinExample
 import Rati.Learning.BothOutcomes
+import Rati.Learning.BinaryEqualStrength
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -2938,6 +2939,24 @@ example {ε : ℝ} (he : 0 < ε) :
       s.cost x ∈ Set.Ioo (Masks.optimum x) (Masks.optimum x + ε) := by
   obtain ⟨s,_,h,_⟩ := Selection.affordable he
   exact ⟨s,h⟩
+
+open Filter in
+/-- Compare all mark rates, even when the selected fraction exceeds
+a half. The rate for the gate and mark changes formula there. -/
+example (μ ν : Law Bool) {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
+    (Vanishing (record (fun x => Masks.law x μ ν) Selection.label) disagreements M N ↔
+      AtLeast M N (max (1 / μ.p true) (3 - 2 * μ.p true))) ∧
+    (Vanishing (record (fun x => Masks.law x μ ν) Selection.mark) disagreements M N ↔
+      AtLeast M N (2 / μ.p true - 1)) :=
+  ⟨Selection.all_rates μ ν hn,Selection.alone μ ν hn⟩
+
+open Filter BinarySource.EqualStrength in
+/-- Both instruments have strength 3/8, accuracy 3/4 and the same
+fair output law. One certifies the bit one time in three. -/
+example {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
+    (Vanishing ((link true).comp disagreements) disagreements M N ↔ AtLeast M N 3) ∧
+    (Vanishing ((link false).comp disagreements) disagreements M N ↔ Superquadratic M N) :=
+  costs disagreement_range hn
 
 end FrozenRecords
 

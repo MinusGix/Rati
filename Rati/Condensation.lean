@@ -135,6 +135,8 @@ import Rati.Condensation.ParityFrozenCycle
 import Rati.Condensation.ParityFrozenDisagreement
 import Rati.Condensation.ParityFrozenMarked
 import Rati.Condensation.ParityFrozenMarkCost
+import Rati.Condensation.ParityFrozenConditional
+import Rati.Condensation.ParityFrozenMarkRate
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
