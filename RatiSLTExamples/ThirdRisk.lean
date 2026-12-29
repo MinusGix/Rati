@@ -54,21 +54,14 @@ This allows the record length to oscillate between one and two. -/
 theorem third_minimax (hs : Vanishing S) (ha : Available S 1)
     (hm : ∀ᶠ i in atTop, S.m i < 3) :
     Tendsto (S.minimax (moment 3)) atTop (𝓝 (1 / 16)) := by
-  have hg := continuous_moment 3
-  have he : decisionRadius 2 (moment 3) ^ 2 = 1 / 16 := by
-    rw [third_radius (by decide) (by decide)]
-    norm_num
   have hu : ∀ j, 0 < j → j < 2 → Available S j := by
     intro j hj hj'
     rwa [show j = 1 by omega]
-  refine tendsto_order.mpr ⟨fun b hb => ?_, fun b hb => ?_⟩
-  · obtain ⟨c, hc, hc'⟩ := exists_between hb
-    obtain ⟨π, _, ht⟩ := third_diffuse hs hm hc'
-    filter_upwards [ht] with i hi
-    exact (hc.trans_le hi).trans_le ((S.family i).bayesLoss_le_minimaxMSE (.of_continuous hg))
-  obtain ⟨c, hc, hc'⟩ := exists_between hb
-  filter_upwards [minimax_upper hs hg hu (he.trans_lt hc)] with i hi
-  exact hi.trans_lt hc'
+  have ht := minimax_between hs (continuous_moment 3) (by decide : 0 < 3) hu hm
+    ((third_radius (k := 2) (by decide) (by decide)).trans
+      (third_radius (k := 3) (by decide) (by decide)).symm)
+  rw [third_radius (by decide) (by decide), show ((1 : ℝ) / 4) ^ 2 = 1 / 16 by norm_num] at ht
+  exact ht
 
 theorem oneAction_minimax :
     Tendsto (oneAction.minimax (moment 3)) atTop (𝓝 (1 / 16)) :=

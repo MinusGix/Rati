@@ -40,18 +40,28 @@ theorem minimax_lower (hs : Vanishing S) (hg : Continuous g) (hk : 0 < k)
   rw [hz, zero_pow (by decide)] at hb
   exact Eventually.of_forall fun i _ => hb.le.trans (minimax_nonneg S hg i)
 
-/-- No monotonicity or regular variation assumption on the
-sample sizes is needed. -/
-theorem minimax_limit (hs : Vanishing S) (hg : Continuous g) (hk : 0 < k)
-    (ha : ∀ j, 0 < j → j < k → Available S j) (hm : ∀ᶠ i in atTop, S.m i < k) :
+/-- The lengths may vary across several thresholds at which the
+radius is constant. Only the smallest list of moments needs to be
+estimated, and only the longest list needs a matching pair. -/
+theorem minimax_between (hs : Vanishing S) (hg : Continuous g) (hk : 0 < k)
+    (ha : ∀ l, 0 < l → l < j → Available S l) (hm : ∀ᶠ i in atTop, S.m i < k)
+    (he : decisionRadius j g = decisionRadius k g) :
     Tendsto (S.minimax g) atTop (𝓝 (decisionRadius k g ^ 2)) := by
   refine tendsto_order.mpr ⟨fun b hb => ?_, fun b hb => ?_⟩
   · obtain ⟨c, hc, hc'⟩ := exists_between hb
     filter_upwards [minimax_lower hs hg hk hc', hm] with i hi hi'
     exact hc.trans_le (hi hi')
   obtain ⟨c, hc, hc'⟩ := exists_between hb
+  rw [← he] at hc
   filter_upwards [minimax_upper hs hg ha hc] with i hi
   exact hi.trans_lt hc'
+
+/-- No monotonicity or regular variation assumption on the
+sample sizes is needed. -/
+theorem minimax_limit (hs : Vanishing S) (hg : Continuous g) (hk : 0 < k)
+    (ha : ∀ j, 0 < j → j < k → Available S j) (hm : ∀ᶠ i in atTop, S.m i < k) :
+    Tendsto (S.minimax g) atTop (𝓝 (decisionRadius k g ^ 2)) :=
+  minimax_between hs hg hk ha hm rfl
 
 theorem minimax_limsup (hs : Vanishing S) (hg : Continuous g) (hk : 0 < k)
     (ha : ∀ j, 0 < j → j < k → Available S j) (hm : ∃ᶠ i in atTop, S.m i < k) :

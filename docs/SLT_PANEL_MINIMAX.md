@@ -85,5 +85,57 @@ shows that the supremum over fixed atomless priors of the limit
 superior of posterior risk is the same $R_k(g)^2$. Each prior stays
 fixed as the sample size grows.
 
+## Polynomial scores and the first missing moments
+
+For a continuous score $f$ the decision is its population average
+$g(\mu)=\int f\,d\mu$. [PolynomialRisk](../RatiSLT/PolynomialRisk.lean)
+identifies its radius.
+
+$$
+ R_k(g)=\inf_{\deg q<k}\sup_{x\in[-1,1]}|f(x)-q(x)|.
+$$
+
+Upper bounds follow by integrating a polynomial approximation. For
+the converse, the feasible pairs of the moment vector and the desired
+average form a compact convex set. If every vertical slice has width
+less than $2r$, [affine separation](../Rati/Math/ScalarRecovery.lean)
+gives an affine estimate of the average with error less than $r$.
+Evaluating that estimate on point masses gives the polynomial.
+
+If $f$ is itself a polynomial of degree at most $k$, write $a_k$
+for its coefficient of $x^k$. Subtract $a_k T_k/2^{k-1}$, where
+$T_k$ is the Chebyshev polynomial of the first kind. The top
+coefficient cancels. The [extremal coefficient bound](../Rati/Math/ChebyshevApproximation.lean)
+proves that this is optimal. The resulting limiting squared loss is
+$a_k^2/4^{k-1}$.
+
+[ParityRadius](../RatiSLT/ParityRadius.lean) explains the extra
+symmetry in the third-moment example. When a score has opposite
+parity to the next power, that additional moment cannot shrink the
+worst-case range of its average. For an even score, symmetrize each
+population independently. For an odd score, mix each population with
+the reflection of the other. The newly constrained moment agrees,
+all previous agreements persist, and the difference of the answers
+stays unchanged.
+
+For $M_k$, [MomentRisk](../RatiSLT/MomentRisk.lean) therefore needs
+only the positive orders through $k-2$ to be available, with
+$m_i<k$ eventually. No restriction on the availability of order
+$k-1$ is necessary.
+
+| Target | Enough lower orders | Maximum eventual actions per person | Limiting minimax squared loss |
+| --- | --- | --- | --- |
+| $M_1$ | None | 0 | $1$ |
+| $M_2$ | None | 1 | $1/4$ |
+| $M_3$ | $M_1$ | 2 | $1/16$ |
+| $M_4$ | $M_1,M_2$ | 3 | $1/64$ |
+| $M_k$ | Through $M_{k-2}$ for $k\ge3$ | $k-1$ | $4^{1-k}$ |
+
+For each row and each strictly smaller loss level, one fixed atomless
+prior forces at least that much error eventually. The lower bound
+does not require any effective sample-size assumption.
+
+Run `lake build RatiSLT.MomentRisk` for the general result.
+
 Run `lake build RatiSLTExamples.ThirdRisk` to check the example
 together with the minimax theorem.

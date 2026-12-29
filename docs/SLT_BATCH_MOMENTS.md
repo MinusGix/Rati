@@ -15,6 +15,11 @@ the signal is their product. Each stage uses a fresh panel. An
 estimator only sees that stage's records. This differs from
 [retaining the early actions](SLT_PANELS.md) of each person.
 
+With too few actions per person, some errors persist even in
+arbitrarily large panels. [The sharp minimax formula](SLT_PANEL_MINIMAX.md#polynomial-scores-and-the-first-missing-moments)
+gives squared loss $4^{1-k}$ for the first missing moment $M_k$
+when the lower moments can be learned.
+
 ## Sharp threshold for a population moment
 
 Write $B=m d^2$ for the Fisher information of one person's record at

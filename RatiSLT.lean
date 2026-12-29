@@ -695,6 +695,9 @@ import RatiSLT.PanelBayesCriterion
 import RatiSLT.DecisionRadius
 import RatiSLT.MomentRadius
 import RatiSLT.PanelMinimax
+import RatiSLT.PolynomialRisk
+import RatiSLT.ParityRadius
+import RatiSLT.MomentRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

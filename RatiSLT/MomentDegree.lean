@@ -141,4 +141,26 @@ theorem moment_uniform_iff {S : Schedule} (hs : Vanishing S) (hk : 0 < k)
     Estimable S.experiments (moment k) ↔ Enough S k :=
   ⟨fun ⟨_, hu⟩ => (moment_iff hs hk hm).mp ⟨_, hu.consistent⟩, estimable_moment hs hk hm⟩
 
+/-- A strict bound on the variation remaining after fixing the
+moments gives a polynomial approximation of half that width. -/
+theorem below_approximation (hg : Continuous g) {r : ℝ} (hr : 0 < r)
+    (h : ∀ μ ν, MatchBelow k μ ν → |populationMean g μ - populationMean g ν| < 2 * r) :
+    ∃ f, Below k f ∧ ∀ x, |g x - f x| < r := by
+  obtain ⟨L, c, hl⟩ := Math.ScalarRecovery.affine_of_fibers
+    (pairs_convex k hg) (pairs_compact k hg) hr (by
+      rintro _ _ _ ⟨μ, he⟩ ⟨ν, he'⟩
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+      obtain ⟨heq, rfl⟩ := Prod.mk.inj he'
+      exact h μ ν fun j hj => congrFun heq.symm ⟨j, hj⟩)
+  refine ⟨fun x => L (fun j : Fin k => power j.val x) + c,
+    ⟨fun j => L (Pi.single j 1), c, fun x => ?_⟩, fun x => ?_⟩
+  · dsimp only
+    rw [pi_eq_sum_univ' (fun j : Fin k => power j.val x)]
+    simp only [map_sum, map_smul, smul_eq_mul]
+  let δ : Population := ⟨Measure.dirac x, inferInstance⟩
+  have hm (f : Signal → ℝ) : populationMean f δ = f x := integral_dirac f x
+  have he := hl _ _ ⟨δ, rfl⟩
+  rw [abs_sub_comm]
+  simpa only [moment, hm] using he
+
 end Rati.SLT.DiscountProbe.FreshPanel
