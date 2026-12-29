@@ -15,6 +15,8 @@ Each trait is drawn independently from the same unknown law on $[-1,1]$. Conditi
 | Did the signs agree? | No | Yes | No |
 | Were both positive? | Yes | Yes | Yes |
 
+If the receiver only sees today's replies, [the least number of questions](SLT_PRICE_QUESTIONS.md) increases from one to two as soon as two distinct prices are possible. In that setting a specified unequal price requires a common randomized question whose probabilities change with the mismatch, or multiple questions.
+
 ## Two jobs for the price of a small asymmetry
 
 Multiply the squared loss of a positive prediction by a known $c>0$. The advantage of a positive prediction becomes

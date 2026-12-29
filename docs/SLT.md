@@ -57,6 +57,10 @@ estimate each population moment as every action becomes less informative.
 where even adaptive individual questions reveal only constants consistently.
 [Two actions per person](SLT_POPULATION_LISTS.md) can distinguish every
 fixed pair while leaving even the third moment unlearnable.
+[One known price takes one tailored question](SLT_PRICE_QUESTIONS.md).
+Two different prices require two questions on a fresh panel.
+Those two suffice for every fixed positive price.
+
 [Keeping one bit from each person](SLT_RETAINED_BITS.md) can match all local
 feedback, even with noisy links. With two actions, four of the sixteen
 fixed questions suffice to attain the general threshold.
@@ -338,6 +342,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PanelPooling` | [When one bit matches a whole record and when pooling helps](SLT_BATCH_BITS.md) |
 | `lake build RatiSLTExamples.RetainedGate RatiSLTExamples.RetainedPowers` | [One bit per person, kept over time](SLT_RETAINED_BITS.md) |
 | `lake build RatiSLTExamples.TableDecisions` | [Which decisions should we save a bit for?](SLT_TABLE_DECISIONS.md) |
+| `lake build RatiSLT.HistoryChoices RatiSLTExamples.PriceGrid` | [The number of questions and private seed outcomes needed for a decision](SLT_PRICE_QUESTIONS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLT.AvailableMoments` | [Why a large panel cannot replace repeated actions](SLT_BATCH_MOMENTS.md#why-a-large-panel-cannot-replace-repeated-actions) |
 | `lake build RatiSLTExamples.TwoActions` | [Fixed pairs, countable lists and all populations](SLT_POPULATION_LISTS.md) |

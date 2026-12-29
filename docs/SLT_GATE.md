@@ -98,6 +98,8 @@ The [rounded rule](../RatiSLT/TwoReportRounding.lean) uses $r=\max(1,\lfloor Md\
 
 For $d=1/(n+1)$ a draw from $n+1$ equally likely outcomes works. Dropping to half that many infinitely often fails. The support size of a uniform random source and the entropy of a biased coin measure different resources. These results concern the mathematical distributions. They do not bound running time or the expected number of fair bits consumed by a sampling algorithm.
 
+More generally, for $M_1+bM_2$ with $b\ne0$ the threshold for the product of grid size and mismatch is $|b|$. This includes [the choice of a prediction at unequal prices](SLT_PRICE_QUESTIONS.md#how-much-randomness-does-the-one-question-need), even if nobody has to report a moment.
+
 ## Checks
 
 Run `lake build RatiSLTExamples.TwoActionGate`. The example includes `only_gates`, `gate_full`, `gate_dense`, `three_decisions`, `grid_boundary` and `grid_shortfall`. The combined axiom check is `bash tools/check_slt.sh`.

@@ -11,6 +11,8 @@ Here $M_j=\mathbb E[X^j]$. Everyone in the first survey answers the same randomi
 
 Which measurement is missing when we save a question? Comparing decisions on two populations in isolation gives an incomplete answer. Compare the decisions **after each population is blended with the same background**.
 
+When the target is a **choice**, use the vector of essential payoff differences. In [an example with two possible prices](SLT_PRICE_QUESTIONS.md), any single price takes one question. Two distinct prices take two questions even though there are still only two actions.
+
 ## A test using only the decision
 
 Take the space of all probability laws on a compact metric type space $W$. The target $F$ is a continuous function of the law, with values in any metric space. Say that $\mu$ and $\nu$ are interchangeable if

@@ -159,7 +159,19 @@ Now put a multiplier $c>0$ on the cost of a positive prediction. Its advantage b
 
 [One bit per person](SLT_TABLE_DECISIONS.md) attains the two-sign thresholds. Ask whether both were positive. The very same record also supports a second task in which a different option is bad at each of several populations and the remaining options tie. Even when any two populations have an optimal choice in common, the whole group might lack one.
 
+Suppose the cost $c_n$ approaches one as we collect more data. With one sign from one new person per date and $d_i=1/\sqrt{i+1}$, the [worst Bayes regret](SLT_MOVING_COST.md) is of order $|c_n-1|+1/\sqrt{\log n}$. So we can compare the price change to the sampling error. More generally, at **any finite sample size**, the largest difference in a population average between [two sufficiently similar populations](SLT_PANEL_RATES.md) determines its best worst-case squared error within a factor of four.
+
+
 The general test for a finite menu is a common optimal action on each group of populations agreeing on the accessible moments. For [expected utility](SLT_ACTIONS.md) this simplifies. Remove actions that are never needed and compare the remaining **payoff differences**. It suffices, and is necessary, to estimate those differences. A term that shifts every payoff equally may change the value of the experiment to its owner while leaving every choice intact.
+
+
+## 11. How many questions should we prepare before seeing the prices?
+
+Return to a **fresh panel** where only the latest replies are available. Once the first two moments can be learned, one tailored question suffices for any specified price $c>0$. [Any two distinct prices require two questions](SLT_PRICE_QUESTIONS.md). The same two work for every fixed positive price. Each person still sends one bit.
+
+The reason is that choosing well can reveal a number. For a product of independent records we can replace each entry by a known background draw with a specified probability. A good decision rule on these simulated mixtures can tell us how far the unknown population is from indifference. Vary the background to recover the payoff difference. Two prices give two independent equations in $M_1,M_2$. The lower bound survives even if we allow feedback and only require pointwise success. The number of questions counts every one on the list, including unused branches.
+
+The one-question design has its own cost. With two signs each, give everyone an independent private uniform draw from $m_i$ possibilities. For a known price, in addition to enough evidence, the product of $m_i$ with the mismatch must approach at least $|c-1|/(2(1+c))$. This [sharp threshold](../RatiSLTExamples/PriceGrid.lean) is $1/4$ at a threefold cost. Even a tiny fixed asymmetry rules out **every fixed finite set of common tables** for fresh panels. Keeping yesterday's replies lets one deterministic question do all those jobs.
 
 
 ## Where the other parts of Rati fit

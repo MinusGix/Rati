@@ -122,6 +122,8 @@ populations agreeing below this degree and on every pooled moment,
 yet differing at that degree. All other terms cancel. See
 [`pooled_polynomial_regret`](../RatiSLT/PooledPolynomial.lean).
 
+There is a way to [recover these differences from a decision rule](SLT_PRICE_QUESTIONS.md#how-a-choice-reveals-a-number) on the very same observation whenever one can simulate admixture. It also gives exact survey budgets when the researcher only learns which menu matters after collecting the data.
+
 ## Why the general test works
 
 * [Uniform absolute continuity](../Rati/Learning/PrefixComparison.lean)

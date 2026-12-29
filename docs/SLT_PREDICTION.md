@@ -28,6 +28,8 @@ With two signs per person, saving only the first sign handles equal
 costs throughout the attainable range. Saving whether both were
 positive also covers every attainable unequal-cost prediction.
 
+When only the current replies are available, [the time at which we learn the price](SLT_PRICE_QUESTIONS.md) changes how many questions we must prepare. A single specified price can also force the required precision of the private random draw.
+
 ## Why the threshold moves
 
 Write $M_j=\mathbb E_\mu[x^j]$. With utility equal to negative loss,
