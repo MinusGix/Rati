@@ -464,6 +464,16 @@ import RatiSLT.RightCost
 import RatiSLT.DenseCosts
 import RatiSLT.SignalSamples
 import RatiSLT.HistoryIdentification
+import RatiSLT.DecisionGap
+import RatiSLT.EventualPrices
+import RatiSLT.RecurrentDecisions
+import RatiSLT.DecisionQueries
+import RatiSLT.MagnitudeMoment
+import RatiSLT.InitialCost
+import RatiSLT.QueryTable
+import RatiSLT.Transcripts
+import RatiSLT.PriceRecovery
+import RatiSLT.DecodedPrior
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

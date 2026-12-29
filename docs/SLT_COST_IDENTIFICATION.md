@@ -19,6 +19,9 @@ Knowing the signal and seeing the raw actions alone would leave
 the learner's prior unspecified. The result uses countably many
 known signal settings and exact cluster costs. It gives no
 finite-sample error bound.
+A [binary observation protocol](SLT_DECISION_STREAM.md) obtains the same
+upper curve from decisions alone, tolerates reporting errors, and uses
+initial choices to identify the mass at zero.
 
 [`ae_identifies_costs`](../RatiSLT/HistoryIdentification.lean)
 allows all the experiments on one probability space. The rows need

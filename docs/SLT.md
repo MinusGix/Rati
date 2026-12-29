@@ -90,6 +90,9 @@ The limiting cost interval determines the deployment share there.
 [Recovering the reward prior](SLT_COST_IDENTIFICATION.md) takes just one
 subsequential cost per positive rational signal below one. These costs
 determine the conditional distribution of nonzero reward magnitudes.
+[One bit per query](SLT_DECISION_STREAM.md) recovers the entire magnitude
+law using initial and trained decisions. A fixed schedule tolerates any
+upper reporting error rate strictly below one half.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
