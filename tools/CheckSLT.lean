@@ -70,6 +70,8 @@ import RatiSLTExamples.DelayedPower
 import RatiSLTExamples.FiniteReward
 import RatiSLTExamples.Exclusion
 import RatiSLTExamples.ExclusionMDP
+import RatiSLTExamples.ExclusionStorage
+import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
 import RatiSLTExamples.RewardPrecision
@@ -128,6 +130,21 @@ private def checkSLTResults (results : Array Name) : Elab.Command.CommandElabM U
     unless extra.isEmpty do
       throwError m!"{decl} depends on unexpected axioms {extra}"
     logInfo m!"{decl} uses {axioms}"
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.ae_eventual_tolerance,
+    ``Rati.SLT.DiscountProbe.ProbePlan.common_question,
+    ``Rati.SLT.DiscountProbe.ProbePlan.records_stabilize,
+    ``Rati.SLT.DiscountProbe.SharedSign.classification,
+    ``Rati.SLT.DiscountProbe.ProbePlan.overlap_limit,
+    ``Rati.SLT.DiscountProbe.ProbePlan.persists_iff_joint,
+    ``Rati.SLT.DiscountProbe.ProbePlan.works_iff_achieves,
+    ``Rati.SLT.DiscountProbe.ProbePlan.stable_support,
+    ``Rati.SLT.DiscountProbe.ProbePlan.feasible.stabilizes,
+    ``Rati.SLT.DiscountProbe.ProbePlan.stable_size,
+    ``Rati.SLT.DiscountProbe.Exclusion.one_three_six,
+    ``Rati.SLT.DiscountProbe.Exclusion.three_stable
+  ]
 
 run_cmd checkSLTResults #[
     ``Rati.Learning.ProbDist.integral_toPMF,
