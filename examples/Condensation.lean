@@ -120,6 +120,32 @@ example (a : 0 ≤ t) (n : ℕ) [NeZero n] :
         (Fintype.card E - 1 : ℝ) :=
   empirical_floor μ x K n a
 
+section Regret
+open Histogram
+
+/-- Choosing the weights after storage costs the ordinary rate of the
+two augmented reports. See CONDENSATION_REGRET. -/
+example (P : ProbDist E ℝ) :
+    (∃ r ∈ profiles x K 0 P, RegretAtMost x K 0 P r v) ↔
+      rate (augmented x Prod.fst Prod.snd) (K.joint P) ≤ v :=
+  regret_minimum x K P v
+
+/-- At exact simulation the support graphs alone decide whether one
+archive meets every weighting within the logarithmic publication fee. -/
+example [Nonempty E] :
+    (∀ (n : ℕ) [NeZero n],
+      AllWeights x K 0 n (designFee (Fintype.card E) (Fintype.card D) n)) ↔
+      OutputStars x K :=
+  all_weights_exact_iff
+
+omit [Nonempty D] in
+/-- Failure has a witness on three distinct equiprobable states. -/
+example (h : ¬ OutputStars x K) :
+    ∃ z : Fin 3 → E, Function.Injective z ∧ 0 < regretPrice x K (Law.empirical z) :=
+  regret_three h
+
+end Regret
+
 section Disclosure
 variable {G : Type} [Fintype G] {ρ : Law G} {p : G → E} {r : Option Bool → ℝ}
 

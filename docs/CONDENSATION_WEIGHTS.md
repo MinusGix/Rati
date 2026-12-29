@@ -4,6 +4,8 @@ Two labs are designing an [archive](CONDENSATION_DESIGN.md). They care about the
 
 **For any fixed weighting, ignorance of the law costs at most logarithmically many nats in total.** This holds uniformly over source laws, including laws that change with the sample length. The file also keeps the full statistical experiment and serves the requested instrument on a randomly marked record.
 
+If the labs choose their weights **after** storage, [the regret theorem](CONDENSATION_REGRET.md) gives the exact rate at zero tolerance and a support test for when this costs nothing per sample.
+
 ## One price for each weighting
 
 Write $Z$ for the source letter with law $P$, $X_0,X_1$ for the reports, $X_A$ for the tuple of reports in coalition $A$, and $w$ for a probability distribution on the three nonempty coalitions. Given an instrument $K$ and a tolerance $t\ge 0$, let $Q$ range over all finite signals from which a randomized reader can simulate $K$ within total variation $t$ on each possible state. Define
