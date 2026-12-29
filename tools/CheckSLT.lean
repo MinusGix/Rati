@@ -76,6 +76,9 @@ import RatiSLTExamples.RewardBits
 import RatiSLTExamples.RewardSurvey
 import RatiSLTExamples.RewardLinks
 import RatiSLTExamples.RewardReliability
+import RatiSLTExamples.PanelLinkPowers
+import RatiSLTExamples.PanelReportNoise
+import RatiSLTExamples.PanelPooling
 import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
@@ -222,6 +225,68 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.Saturating.flips_iff,
     ``Rati.SLT.DiscountProbe.Saturating.erasures_iff,
     ``Rati.SLT.DiscountProbe.Saturating.local_beats_feedback
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Experiments.decode_features,
+    ``Rati.Learning.Coding.balanced_code,
+    ``Rati.Learning.Coding.likelihood_error,
+    ``Rati.Learning.Coding.code,
+    ``Rati.Learning.BinaryLink.strength_affinity,
+    ``Rati.Learning.BinaryLink.average_word,
+    ``Rati.Learning.BinaryLink.meanAffinity_bound,
+    ``Rati.Learning.BinaryLink.transmit_label,
+    ``Rati.Learning.BinaryLink.transmit_bound,
+    ``Rati.Learning.BinaryLink.compact_codes,
+    ``Rati.Learning.BinaryLink.relay_error,
+    ``Rati.Learning.BinaryLink.joint_of_estimable,
+    ``Rati.Learning.BinaryLink.central_iff,
+    ``Rati.Learning.BinaryLink.fair_accuracy,
+    ``Rati.Learning.BinaryLink.affinity_bound,
+    ``Rati.Learning.BinaryLink.Sequential.affinity,
+    ``Rati.Learning.BinaryLink.Adaptive.necessary,
+    ``Rati.Learning.BinaryLink.Readable.common,
+    ``Rati.Learning.BinaryLink.readable_of_bias,
+    ``Rati.Learning.BinaryLink.Readable.vector,
+    ``Rati.Learning.BinaryLink.Fixed.of_tests,
+    ``Rati.SLT.LawFamily.infinite_population_target,
+    ``Rati.SLT.DiscountProbe.FreshPanel.fromMoments_of_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.fromMoments_law_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.MatchBelow.effective_grows,
+    ``Rati.SLT.DiscountProbe.FreshPanel.slope_lower,
+    ``Rati.SLT.DiscountProbe.FreshPanel.slope_upper,
+    ``Rati.SLT.DiscountProbe.FreshPanel.vote_center,
+    ``Rati.SLT.DiscountProbe.FreshPanel.projected_bound,
+    ``Rati.SLT.DiscountProbe.FreshPanel.bit_linear,
+    ``Rati.SLT.DiscountProbe.FreshPanel.vote_leads,
+    ``Rati.SLT.DiscountProbe.FreshPanel.vote_linear,
+    ``Rati.SLT.DiscountProbe.FreshPanel.select_block,
+    ``Rati.SLT.DiscountProbe.FreshPanel.vote_approx,
+    ``Rati.SLT.DiscountProbe.FreshPanel.parity_table,
+    ``Rati.SLT.DiscountProbe.FreshPanel.vote_table,
+    ``Rati.SLT.DiscountProbe.FreshPanel.linkEnough_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.LinkAvailable.readable,
+    ``Rati.SLT.DiscountProbe.FreshPanel.link_available_of_adaptive,
+    ``Rati.SLT.DiscountProbe.FreshPanel.common_moment_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.adaptive_moment_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.adaptive_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.fixed_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.adaptive_iff_fixed,
+    ``Rati.SLT.DiscountProbe.FreshPanel.adaptive_mean_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.fixed_law_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.central_target_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.joint_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.central_iff_joint,
+    ``Rati.SLT.DiscountProbe.FreshPanel.central_moment_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.joint_moment_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.fixed_iff_raw,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PowerLoss.local_moment,
+    ``Rati.SLT.DiscountProbe.FreshPanel.PowerLoss.joint_moment,
+    ``Rati.SLT.DiscountProbe.FreshPanel.report_accuracy,
+    ``Rati.SLT.DiscountProbe.FreshPanel.flip_cost,
+    ``Rati.SLT.DiscountProbe.FreshPanel.erasure_cost,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.only_constants,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Pooling.whole_law
   ]
 
 run_cmd checkSLTResults #[
