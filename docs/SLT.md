@@ -87,6 +87,9 @@ prescribe any countable set of exceptional signal magnitudes in $(0,1)$.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
+[Recovering the reward prior](SLT_COST_IDENTIFICATION.md) takes just one
+subsequential cost per positive rational signal below one. These costs
+determine the conditional distribution of nonzero reward magnitudes.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners

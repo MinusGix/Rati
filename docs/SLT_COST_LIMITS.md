@@ -83,6 +83,9 @@ event is for each fixed data-generating law. The [total width of the
 oscillations](SLT_CROSSING_PRICES.md) is at most $R^2$ minus the
 limiting cost at zero signal. Only finitely many magnitudes can have
 oscillations larger than any fixed positive threshold.
+Even if every rational signal is exceptional, [one subsequential cost
+per such signal](SLT_COST_IDENTIFICATION.md) identifies the conditional
+law of the positive reward magnitude.
 
 ## Why a misspecified learner selects the largest magnitude
 

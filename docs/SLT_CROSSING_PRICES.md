@@ -51,6 +51,8 @@ infinite inverse moment and $s\ge R$ by the endpoint formulas.
 The open intervals $(L(r),H(r))$ are therefore disjoint. For a
 fixed price the only possible magnitude is determined by the prior,
 independently of how the experiment adapts to previous actions.
+The ordering also lets us [recover the conditional magnitude law](SLT_COST_IDENTIFICATION.md)
+from one selected cluster cost at each positive rational signal below one.
 
 There is a [sharp quantitative bound](../RatiSLT/OscillationSum.lean)
 even for a dense exceptional set. Write $C_0$ for the limiting cost at
