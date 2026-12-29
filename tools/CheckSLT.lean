@@ -147,6 +147,14 @@ import Rati.Learning.BinaryMissing
 import Rati.Learning.BinaryRecovery
 import Rati.Learning.BinaryStrength
 import Rati.Learning.BinaryEqualStrength
+import Rati.Learning.TagAverages
+import Rati.Learning.TagLink
+import Rati.Learning.TagInterval
+import Rati.Learning.TagTriple
+import Rati.Learning.TagDecisions
+import Rati.Learning.TagSix
+import Rati.Learning.TagValidation
+import Rati.Learning.CertificateTest
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1317,6 +1325,52 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.witnesses,
     ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.distinguishes,
     ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.costs
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.interior_mixtures,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.finite_mixture,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.extra_expect,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.left_expect,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.right_expect,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.matched,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.chance_nonneg,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.fair,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.strength_eq,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.certified_eq_endpoint,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.strength_ge,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.continuous_value,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.optimum,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.certify_cost,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.uncertain_cost,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.accuracy,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.distance,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.last_segment,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.linear_value,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.common_segment,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.of_averages,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.finite_list,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.six,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.product_bound,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.Separation.sample_bound,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.hard_pair,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.validation,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.estimation,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.constant_error,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.Triple.weight_pos,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.Triple.average,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.Triple.moments,
+    ``Rati.Learning.SampleConversion.BinarySource.Tags.Triple.choose,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_eq,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_term,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_lower,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_decreasing,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_threshold,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_iff,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_stops,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_floor,
+    ``Rati.Learning.SampleConversion.BinarySource.bid_unit,
+    ``Rati.Learning.SampleConversion.BinarySource.recovery_at_stop
   ]
 
 run_cmd checkSLTResults #[

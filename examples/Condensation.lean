@@ -2,6 +2,8 @@ import Rati.Condensation
 import Rati.Learning.AdaptiveCoinExample
 import Rati.Learning.BothOutcomes
 import Rati.Learning.BinaryEqualStrength
+import Rati.Learning.TagValidation
+import Rati.Learning.CertificateTest
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -2957,6 +2959,35 @@ example {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
     (Vanishing ((link true).comp disagreements) disagreements M N ↔ AtLeast M N 3) ∧
     (Vanishing ((link false).comp disagreements) disagreements M N ↔ Superquadratic M N) :=
   costs disagreement_range hn
+
+open BinarySource in
+/-- Choose any list before seeing the instruments. Both can
+predict a single bit with error at most 1%. At the same one-bit
+decision values and survey strength, one can reproduce a sample
+with just two readings per bit. -/
+example {I : Type} [Finite I] {A : I → Type} [∀ i, Fintype (A i)]
+    [∀ i, Nonempty (A i)] (g : ∀ i, Bool → A i → ℝ) :
+    ∃ K L : Channel Bool Tags.Reading ℝ,
+      (∀ i, K.optimum (g i) = L.optimum (g i)) ∧ BinaryLink.strength K = BinaryLink.strength L ∧
+      K.Simulates Channel.id (1 / 100) ∧ L.Simulates Channel.id (1 / 100) ∧
+      Vanishing (K.comp disagreements) disagreements (fun n => n * 2) (fun n => n * 1) ∧
+      ∀ M, Vanishing (L.comp disagreements) disagreements M (fun n => n * 1) ↔
+        Superquadratic M (fun n => n * 1) := by
+  obtain ⟨K,L,h⟩ := Tags.six g (a:=98/100) (w:=1/2) (by norm_num) (by norm_num)
+  have cost := h.cost _ _ disagreement_range
+  refine ⟨K,L,h.values,h.survey,by convert h.left using 1; norm_num,
+    by convert h.right using 1; norm_num,?_,fun M =>
+      (cost M _ (growing_multiples Nat.zero_lt_one)).2⟩
+  rw [(cost _ _ (growing_multiples Nat.zero_lt_one)).1,atLeast_multiples Nat.zero_lt_one]
+  norm_num
+
+open BinarySource in
+/-- Two equal exact readings on the assertion test give the
+certificate probability. Such a stopping point always exists. -/
+example {Y : Type} [Fintype Y] (K : Channel Bool Y ℝ) :
+    ∃ n : ℕ, bid K n = bid K (n + 1) ∧ bid K n = certified K true := by
+  obtain ⟨n,h⟩ := (bid_stops K).exists
+  exact ⟨n,h,(bid_iff K (lt_add_one _)).mp h⟩
 
 end FrozenRecords
 

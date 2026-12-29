@@ -235,6 +235,14 @@ import Rati.Learning.BinaryMissing
 import Rati.Learning.BinaryRecovery
 import Rati.Learning.BinaryStrength
 import Rati.Learning.BinaryEqualStrength
+import Rati.Learning.TagAverages
+import Rati.Learning.TagLink
+import Rati.Learning.TagInterval
+import Rati.Learning.TagTriple
+import Rati.Learning.TagDecisions
+import Rati.Learning.TagSix
+import Rati.Learning.TagValidation
+import Rati.Learning.CertificateTest
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedScaling
