@@ -38,6 +38,9 @@ atom mass vary together. At $p=1$, always predicting $+1$ has zero
 regret. The [Lean definition](../RatiSLTExamples/SwitchFormula.lean)
 returns zero there as well. The formula gives a two-sided bound.
 It does not give the leading multiplicative constant of $R$.
+A [root approximation](SLT_EFFECTIVE_SWITCH.md) gives that
+constant when the displacement grows on the resolution scale
+and the information budget is attained by the radius.
 
 To compute $D$, let $H_i$ and $L_i$ be the laws of one person's
 $m_i$ signs given signal $+1$ and $-1$, respectively. Then

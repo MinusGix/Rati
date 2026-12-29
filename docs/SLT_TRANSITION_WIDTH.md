@@ -57,6 +57,9 @@ the atom-free Bayes regret.
 The result locates the threshold at the accuracy relevant for
 two-sided rate bounds. It leaves open the limiting multiplicative
 constant at a displacement of finitely many widths.
+For displacements that grow in units of width above the threshold,
+the [effective switch calculation](SLT_EFFECTIVE_SWITCH.md)
+also gives the leading constant.
 
 ## Which coefficient applies?
 

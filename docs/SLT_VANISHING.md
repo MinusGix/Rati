@@ -9,6 +9,8 @@ mismatch loses that guarantee.
 With multiple people, [who supplies the signs](SLT_GROUPING_GAIN.md)
 can change prediction regret by a logarithmic factor even at identical
 sign counts and mismatches.
+The [effective switch](SLT_EFFECTIVE_SWITCH.md) relates that cost
+to where the posterior changes its prediction.
 For independently sampled people at the latest mismatch, the
 [fresh panel criterion](SLT_BATCH_MOMENTS.md) gives a separate sharp
 threshold for every population moment.

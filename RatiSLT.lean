@@ -977,6 +977,17 @@ import RatiSLT.StationaryMixtures
 import RatiSLT.AllocationEntropy
 import RatiSLT.GapComparison
 import RatiSLT.SeparateSigns
+import RatiSLT.AverageAction
+import RatiSLT.FrequencyRisk
+import RatiSLT.CalibratedLoss
+import RatiSLT.InteriorTransfer
+import RatiSLT.ResolutionIntegral
+import RatiSLT.ThresholdErrors
+import RatiSLT.LeftError
+import RatiSLT.InteriorAverage
+import RatiSLT.OptimalDisagreement
+import RatiSLT.FisherRadius
+import RatiSLT.RootLossLimit
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

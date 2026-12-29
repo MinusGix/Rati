@@ -32,6 +32,9 @@ $$
  \frac{R_{\rm separate}}{R_{\rm grouped}}\asymp\log n.
 $$
 
+The [limiting curve](SLT_EFFECTIVE_SWITCH.md) sharpens the
+separate rate to $R_{\rm separate}\sim(1-p)\sqrt{\log n/n}/6$.
+
 Both learn the decision. The difference is how much regret
 remains. Grouping signs makes it easier to distinguish a rare
 low-signal individual from noise in a high-signal individual's
