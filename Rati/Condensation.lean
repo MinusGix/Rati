@@ -164,6 +164,16 @@ import Rati.Condensation.ParityFittedTable
 import Rati.Condensation.ParityFittedObjective
 import Rati.Condensation.ParityFittedLimit
 import Rati.Condensation.ParityFittedThousand
+import Rati.Condensation.ParityAdaptiveOne
+import Rati.Condensation.ParityAdaptiveCurve
+import Rati.Condensation.ParityAdaptiveLayer
+import Rati.Condensation.ParityAdaptiveTangent
+import Rati.Condensation.ParityAdaptivePair
+import Rati.Condensation.ParityAdaptiveShared
+import Rati.Condensation.ParityAdaptiveJoin
+import Rati.Condensation.ParityAdaptiveMean
+import Rati.Condensation.ParityAdaptiveExact
+import Rati.Condensation.ParityAdaptiveLimit
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan

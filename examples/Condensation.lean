@@ -9,6 +9,7 @@ import Rati.Learning.CertificateContrast
 import Rati.Learning.CertificateStrict
 import Rati.Condensation.ParityArchiveLimit
 import Rati.Condensation.ParityFittedThousand
+import Rati.Condensation.ParityAdaptiveLimit
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -3064,6 +3065,30 @@ example :
       ∀ {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V),
         bill s μ ν crossingNoise < (7/8) * (1000 * Masks.optimum crossingNoise) :=
   Words.Fitted.thousand
+
+open Words.Fitted Words.Universal in
+/-- Pick the length and an error fraction, then one table for every
+noise and mask law. The bound includes both branches of the curve. -/
+example {n : ℕ} (hn : 0 < n) {c : ℝ} (hc : c ∈ Set.Ioc (0 : ℝ) 1) :
+    ∃ s : Input n → Input n,
+      Meets s c (4.43 + 4 * Real.log (n+1:ℝ)) :=
+  Words.Adaptive.all_fractions hn hc
+
+open Words.Fitted Words.Universal in
+/-- At c = 3/4 the trial changes from a common guess to two
+guesses at frequency 4/9. The guarantee holds across the switch. -/
+example :
+    Words.Adaptive.joinAt (3/4) = 4/9 ∧
+    ∃ s : Input 1000 → Input 1000, Meets s (3/4) 32.1 :=
+  ⟨by norm_num [Words.Adaptive.joinAt],Words.Adaptive.thousand (by norm_num)⟩
+
+open Words.Fitted in
+/-- At c = 0, the verbatim words attain the bound exactly. -/
+example {U V : Type} [Fintype U] [Fintype V] (μ : Law U) (ν : Law V)
+    {n : ℕ} (hn : 0 < n) (x : Noise) :
+    (∀ i, forecasts (n:=n) id x i = 0) ∧ bill (n:=n) id μ ν x = n * Real.binEntropy x.p := by
+  rw [← Words.Distortion.cost_zero x]
+  exact (Words.Adaptive.verbatim hn μ ν).2.2 x
 
 end FrozenRecords
 

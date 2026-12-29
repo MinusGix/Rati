@@ -37,12 +37,12 @@ theorem forecast_identity (i : Bool) :
       (fun a => read i ∘ a.1) = forecasts s x i :=
   ((bits_push x μ ν).iid n).expect (fun w => errors i w (s w))
 
-theorem above (hn : 0 < n) (ht : 0 < t) (h : ∀ i, forecasts s x i ≤ n * t) :
-    n * Distortion.cost x.p t < bill s μ ν x := by
+theorem meets_floor (floor : Distortion.Floor x n t v)
+    (h : ∀ i, forecasts s x i ≤ n * t) : v ≤ bill s μ ν x := by
   let y := words n (Masks.obs (U:=U) (V:=V))
   let d := Sum.elim (fun a : Input n × Fin (n+1) => a.1)
     (fun _ : Fin n → (Bool × U) ⊕ (Bool × V) => (fun _ => (false,false) : Input n))
-  refine Distortion.strict_prediction ht hn ((bits_push x μ ν).iid n) masked_reads
+  refine floor ((bits_push x μ ν).iid n) masked_reads
     (masked_info x μ ν n) (raw_decodes y (publish s)) d ?_
   rw [Distortion.mean_loss]
   have eq : raw y (publish s) Finset.univ = Sum.inl ∘ publish s := by
@@ -53,6 +53,11 @@ theorem above (hn : 0 < n) (ht : 0 < t) (h : ∀ i, forecasts s x i ≤ n * t) :
   refine le_trans (b:=(forecasts s x false + forecasts s x true)/2) ?_ ?_
   · exact le_of_eq (congrArg (fun y : ℝ => y/2) (congrArg₂ (· + ·) (e false) (e true)))
   linarith only [h false,h true]
+
+theorem above (hn : 0 < n) (ht : 0 < t) (h : ∀ i, forecasts s x i ≤ n * t) :
+    n * Distortion.cost x.p t < bill s μ ν x := by
+  obtain ⟨ε,pos,floor⟩ := Distortion.uniform_gap x ht hn
+  exact (lt_add_of_pos_right _ pos).trans_le (meets_floor s μ ν x floor h)
 
 theorem under (ht : t ∈ Ioc (0 : ℝ) x.p)
     (h : ∀ i, forecasts s x i ≤ n * t) (c : ((square x).iid n).H (record s) ≤ v) :

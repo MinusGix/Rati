@@ -47,21 +47,31 @@ theorem combine (t r : ℝ → ℝ) (h : ∀ u ∈ Icc (0 : ℝ) 1, Layer n u (t
   rw [given,sub_le_iff_le_add] at hv
   exact hv.trans (add_le_add le_rfl hc)
 
+/-- Converting the error constraint c·K to an averaged target
+uses only the mean of K. The two sides need separate caps. -/
+theorem fraction (hn : 0 < n) (r : ℝ → ℝ)
+    (h : ∀ u ∈ Icc (0 : ℝ) 1, Layer n u (c * u) (r u)) :
+    ∃ s : Input n → Input n, ∀ x : Noise,
+      ((square x).iid n).H (record s) ≤
+        ((square x).iid n).p.expect (fun w => n * r (frequency w)) + fee n + log (n+1:ℝ) ∧
+      ∀ i, forecasts s x i ≤ n * (c * x.p) := by
+  obtain ⟨s,b⟩ := combine (fun u => c*u) r h
+  refine ⟨s,fun x => ⟨(b x).1,fun i => ((b x).2 i).trans_eq ?_⟩⟩
+  have e (w : Input n) : n * (c * frequency w) = c * count (pattern w) := by
+    rw [mul_left_comm,by_count w hn]
+  simp_rw [e]
+  rw [expect_const_mul,expected,mul_left_comm]
+
 def bound (n : ℕ) := 3.43 + 4 * log (n+1:ℝ)
 
 theorem common_table (hn : 0 < n) (hc : c ∈ Ioc (0 : ℝ) (1 / 2)) :
     ∃ s : Input n → Input n, ∀ x : Noise,
       ((square x).iid n).H (record s) ≤ n * base x.p c + bound n ∧
       ∀ i, forecasts s x i ≤ n * (c * x.p) := by
-  obtain ⟨s,h⟩ := combine (fun u => c*u) (fun u => price u (c*u)) (n:=n)
-    (fun _ hu => layer hn hc hu)
-  refine ⟨s,fun x => ⟨(h x).1.trans ?_,fun i => ((h x).2 i).trans_eq ?_⟩⟩
-  · change ((square x).iid n).p.expect (trialCost c) + fee n + _ ≤ _
-    rw [bound]
-    linarith only [average x hn hc,fee_bound n]
-  have e (w : Input n) : n * (c * frequency w) = c * count (pattern w) := by
-    rw [mul_left_comm,by_count w hn]
-  simp_rw [e]
-  rw [expect_const_mul,expected,mul_left_comm]
+  obtain ⟨s,h⟩ := fraction (c:=c) hn (fun u => price u (c*u)) (fun _ hu => layer hn hc hu)
+  refine ⟨s,fun x => ⟨(h x).1.trans ?_,(h x).2⟩⟩
+  change ((square x).iid n).p.expect (trialCost c) + fee n + _ ≤ _
+  rw [bound]
+  linarith only [average x hn hc,fee_bound n]
 
 end Rati.Condensation.NoisyParity.Words.Fitted

@@ -173,9 +173,9 @@ theorem strict_prediction (ht : 0 < t)
   obtain ⟨ε,pos,gap⟩ := uniform_gap n ht hk
   exact (lt_add_of_pos_right _ pos).trans_le (gap push finer same dec d budget)
 
-/-- With zero mistakes the common record can just be the two words.
-No covering overhead is needed. -/
-theorem zero_code (n : Noise) (k : ℕ) : Code n k 0 (k * cost n.p 0) := by
+/-- The identity message costs at most the zero-error floor. -/
+theorem identity_cost (n : Noise) (k : ℕ) :
+    objective ((square n).iid k) (words k read) id ≤ k * cost n.p 0 := by
   let ρ := (square n).iid k
   let x := words k read
   have zero (i) : ρ.given (x i) id ≤ 0 :=
@@ -187,13 +187,21 @@ theorem zero_code (n : Noise) (k : ℕ) : Code n k 0 (k * cost n.p 0) := by
     (reports_words (square n) read k).trans (congrArg ((k : ℝ) * ·) (pair_entropy n))
   have m (i) : ρ.H (x i) = k * log 2 :=
     ((square n).iid_H k (read i)).trans (congrArg ((k : ℝ) * ·) (fair n i))
-  refine ⟨_,_,inferInstance,ρ,id,id,id,ρ.push_id,?_,?_⟩
-  · refine (objective_le_of_rates ρ x id (zero false) (zero true) hh.le).trans ?_
-    rw [m,m,j,cost_product n n.pos.le (by linarith only [n.pos]),binEntropy_zero]
-    have pos := mul_nonneg (Nat.cast_nonneg k)
-      (binEntropy_pos n.pos (by linarith only [n.small])).le
-    rw [max_le_iff,max_le_iff]
-    exact ⟨⟨by linarith only,by linarith only⟩,by linarith only [pos]⟩
+  refine (objective_le_of_rates ρ x id (zero false) (zero true) hh.le).trans ?_
+  rw [m,m,j,cost_product n n.pos.le (by linarith only [n.pos]),binEntropy_zero]
+  have pos := mul_nonneg (Nat.cast_nonneg k)
+    (binEntropy_pos n.pos (by linarith only [n.small])).le
+  rw [max_le_iff,max_le_iff]
+  exact ⟨⟨by linarith only,by linarith only⟩,by linarith only [pos]⟩
+
+/-- With zero mistakes the common record can just be the two words.
+No covering overhead is needed. -/
+theorem zero_code (n : Noise) (k : ℕ) : Code n k 0 (k * cost n.p 0) := by
+  let ρ := (square n).iid k
+  let x := words k read
+  have zero (i) : ρ.given (x i) id ≤ 0 :=
+    ((ρ.given_zero_iff _ _).mpr (fun _ _ h => congrArg (x i) h)).le
+  refine ⟨_,_,inferInstance,ρ,id,id,id,ρ.push_id,identity_cost n k,?_⟩
   intro i
   constructor
   · simp [mistakes,words,Law.word,miss]

@@ -41,6 +41,11 @@ def Meets (s : Input n → Input n) (c v : ℝ) : Prop :=
       bill s μ ν x ∈ Ioc (n * Distortion.cost x.p (c*x.p))
         (n * Distortion.cost x.p (c*x.p) + v)
 
+theorem Meets.mono {v' : ℝ} (b : Meets s c v) (h : v ≤ v') : Meets s c v' := by
+  refine fun {_ _} _ _ μ ν => ⟨(b μ ν).1,(b μ ν).2.1,fun x => ?_⟩
+  obtain ⟨e,l,u⟩ := (b μ ν).2.2 x
+  exact ⟨e,l,u.trans (add_le_add le_rfl h)⟩
+
 theorem fitted (hn : 0 < n) (hc : c ∈ Ioc (0 : ℝ) (1 / 2)) :
     ∃ s : Input n → Input n, Meets s c (bound n) := by
   obtain ⟨s,b⟩ := Fitted.common_table hn hc
@@ -77,8 +82,6 @@ theorem uniform {ε : ℝ} (he : 0 < ε) :
   filter_upwards [small he,eventually_gt_atTop 0] with n h hn
   intro c hc
   obtain ⟨s,b⟩ := fitted hn hc
-  refine ⟨s,fun {_ _} _ _ μ ν => ⟨(b μ ν).1,(b μ ν).2.1,fun x => ?_⟩⟩
-  obtain ⟨e,l,u⟩ := (b μ ν).2.2 x
-  exact ⟨e,l,u.trans (add_le_add le_rfl h.le)⟩
+  exact ⟨s,b.mono h.le⟩
 
 end Rati.Condensation.NoisyParity.Words.Fitted
