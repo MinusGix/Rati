@@ -111,6 +111,28 @@ theorem test_bound (p : 0 ≤ ε) (h : ∀ i, L.optimum (bet (r.check b i)) ≤ 
 
 end Reconstruction
 
+/-- Retain the linear forms, so that all tests share a common
+zero reward for declining a bet. -/
+theorem Complete.state_bets (h : K.Complete) :
+    ∃ u : X → ((X → ℝ) →ₗ[ℝ] ℝ), (∀ i, K.optimum (bet (u i)) = 0) ∧
+      ∀ {A : Type*} [Fintype A] (M : Channel X A ℝ) {δ : ℝ}, 0 ≤ δ →
+        (∀ i, M.optimum (bet (u i)) ≤ δ) → K.Simulates M (2*δ) := by
+  obtain ⟨r⟩ := K.complete_iff_reconstruction.mp h
+  let b := finBasis ℝ (LinearMap.ker r.back)
+  let e := Fintype.equivOfCardEq r.count
+  let f : Y ⊕ r.Index → ((X → ℝ) →ₗ[ℝ] ℝ) :=
+    Sum.elim (fun y => r.test (.inl y)) (r.check b)
+  refine ⟨f ∘ e.symm,fun x => ?_,?_⟩
+  · rw [Function.comp_apply]
+    cases e.symm x with
+    | inl y => exact r.baseline (.inl y)
+    | inr i => exact r.check_baseline b i
+  intro A a M δ d g
+  have t (i) : M.optimum (bet (f i)) ≤ δ := by simpa using g (e i)
+  rw [two_mul]
+  exact r.simulate (fun y => (bet_le_iff M _).mp (t (.inl y)))
+    (r.test_bound b d (fun i => t (.inr i)))
+
 /-- For a complete observation, one fixed binary bet per hidden
 state suffices, independently of the size of the rival experiment.
 Its optimal value at the reference is zero. -/
@@ -118,21 +140,8 @@ theorem Complete.state_tests (h : K.Complete) :
     ∃ u : X → X → Bool → ℝ, (∀ i, K.optimum (u i) = 0) ∧
       ∀ {A : Type*} [Fintype A] (M : Channel X A ℝ) {δ : ℝ}, 0 ≤ δ →
         (∀ i, M.optimum (u i) ≤ δ) → K.Simulates M (2*δ) := by
-  obtain ⟨r⟩ := K.complete_iff_reconstruction.mp h
-  let b := finBasis ℝ (LinearMap.ker r.back)
-  let e := Fintype.equivOfCardEq r.count
-  let f : Y ⊕ r.Index → X → Bool → ℝ :=
-    Sum.elim (fun y => r.bets (.inl y)) (fun i => bet (r.check b i))
-  refine ⟨f ∘ e.symm,fun x => ?_,?_⟩
-  · rw [Function.comp_apply]
-    cases e.symm x with
-    | inl y => exact r.baseline _
-    | inr i => exact r.check_baseline _ i
-  intro A a M δ d g
-  have t (i) : M.optimum (f i) ≤ δ := by simpa using g (e i)
-  rw [two_mul]
-  exact r.simulate (fun y => (bet_le_iff M _).mp (t (.inl y)))
-    (r.test_bound b d (fun i => t (.inr i)))
+  obtain ⟨u,b,t⟩ := h.state_bets
+  exact ⟨fun i => bet (u i),b,fun M => t M⟩
 
 /-- Exact comparison requires only the signs of these optimal
 values. A positive value witnesses failure of a common simulator. -/

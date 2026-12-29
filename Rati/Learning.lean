@@ -40,6 +40,7 @@ import Rati.Learning.TwoStateSeparation
 import Rati.Learning.TwoStateCrossover
 import Rati.Learning.TwoStateRisk
 import Rati.Learning.TwoStateLimit
+import Rati.Learning.TwoStateRecovery
 import Rati.Learning.RefiningExperiments
 import Rati.Learning.LimitExperiment
 import Rati.Learning.BayesReverse
@@ -50,6 +51,9 @@ import Rati.Learning.SmoothedPosterior
 import Rati.Learning.EntropyContinuity
 import Rati.Learning.ApproximateInformation
 import Rati.Learning.InformationLimits
+import Rati.Learning.SingleDecisionTest
+import Rati.Learning.DecisionValidation
+import Rati.Learning.PairedRows
 import Rati.Learning.RefiningInformation
 import Rati.Learning.InformationBudget
 import Rati.Learning.LabelRecovery
