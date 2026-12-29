@@ -35,4 +35,17 @@ theorem erasure_strength : strength (erase u hu) = 1 - 2 * u := by
 theorem square_relation : strength (symmetric u hu) = strength (erase u hu) ^ 2 := by
   rw [flip_strength, erasure_strength]
 
+theorem fair_accuracy :
+    (symmetric u hu).optimum (Channel.guess (fun _ => 1 / 2)) = 1 - u ∧
+    (erase u hu).optimum (Channel.guess (fun _ => 1 / 2)) = 1 - u := by
+  have h := hu.2
+  constructor
+  · rw [gain_guess]
+    norm_num [gain, symmetric, ProbDist.mix_apply, ProbDist.dirac_apply]
+    simp only [max_def]; split_ifs <;> linarith
+  rw [gain_guess]
+  simp only [gain, Fintype.sum_option, Fintype.sum_bool, erase_none, erase_some]
+  norm_num
+  simp only [max_def]; split_ifs <;> linarith
+
 end Rati.Learning.BinaryLink
