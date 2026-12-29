@@ -1,6 +1,7 @@
 import Rati.Condensation
 import Rati.Learning.AdaptiveCoinExample
-import Rati.Learning.ConversionRange
+import Rati.Learning.BothOutcomes
+import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
 import Rati.Learning.TwoStateUniformSeed
@@ -50,6 +51,25 @@ example : Vanishing input output (fun n => n * 10) (fun n => n * 1) ∧
   norm_num
 
 end AdaptiveSample
+
+namespace RareSample
+open Rati.Learning SampleConversion RarePrice Filter
+
+/-- Every pair passes the quadratic test at 3, but we can
+require exactly 100 inputs per requested output. -/
+example {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
+    Comparison (input 100) (output 100) 3 ∧
+    (Vanishing (input 100) (output 100) M N ↔ AtLeast M N 100) :=
+  ⟨comparison 100,price (by norm_num) hn⟩
+
+/-- Subtraction changes the order of the answer. -/
+example {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
+    Comparison (input (-1)) (output (-1)) 3 ∧
+    (Vanishing (input (-1)) (output (-1)) M N ↔
+      Tendsto (fun i => (M i : ℝ) / N i) atTop atTop) :=
+  ⟨comparison (-1),subtraction (by norm_num) hn⟩
+
+end RareSample
 
 namespace BinaryRecord
 open Rati.Learning Channel TwoState.Storage
