@@ -32,11 +32,21 @@ private theorem flat (μ : Law E) (q : E → I) [DecidableEq I]
       simp [hw]
   rw [nsmul_eq_mul]
 
-theorem by_layer (q : E → I) (ν : ProbDist B ℝ) (hit : E → B → Prop)
-    (positive : ∀ w, 0 < chance ν hit w) :
+omit [Fintype B] in
+/-- Solve a problem separately on each level. Both the conditional
+entropy and the mean loss tests pass to every mixture that is
+uniform on each level. -/
+theorem assemble {J : Type} (q : E → I) (hit : E → B → Prop) (price : E → ℝ)
+    (fee : ℝ) (d : J → E → B → ℝ) (budget : J → E → ℝ)
+    (solve : ∀ {A : Type} [Fintype A] (ρ : Law A) (z : A → E) (i : I),
+      (∀ a, q (z a) = i) →
+      ∃ s : A → B, (∀ a, hit (z a) (s a)) ∧
+        ρ.H s ≤ ρ.p.expect (price ∘ z) + fee ∧
+        ∀ j, ρ.p.expect (fun a => d j (z a) (s a)) ≤ ρ.p.expect (budget j ∘ z)) :
     ∃ s : E → B, (∀ w, hit w (s w)) ∧
       ∀ μ : Law E, Function.FactorsThrough μ.p q →
-        μ.given s q ≤ μ.p.expect (fun w => -log (chance ν hit w)) + overhead (Fintype.card B) := by
+        μ.given s q ≤ μ.p.expect price + fee ∧
+        ∀ j, μ.p.expect (fun w => d j w (s w)) ≤ μ.p.expect (budget j) := by
   classical
   let g := rangeFactorization q
   let A := fun j => {w // g w = j}
@@ -45,8 +55,9 @@ theorem by_layer (q : E → I) (ν : ProbDist B ℝ) (hit : E → B → Prop)
     exact ⟨⟨w,Subtype.ext hw⟩⟩
   let ρ : ∀ j, Law (A j) := fun j =>
     ⟨ProbDist.uniform,fun w => by rw [ProbDist.uniform_apply]; positivity⟩
-  have layer (j) := choose (ρ j) ν (fun w => hit w.val) (fun w => positive w.val)
-  choose s valid price using layer
+  have layer (j : range q) :=
+    solve (ρ j) Subtype.val j.val (fun w => congrArg Subtype.val w.property)
+  choose s valid cost loss using layer
   let f (w : E) := s (g w) ⟨w,rfl⟩
   refine ⟨f,fun w => valid (g w) ⟨w,rfl⟩,fun μ h => ?_⟩
   obtain ⟨weights,hweights⟩ := μ.to_range q
@@ -71,14 +82,30 @@ theorem by_layer (q : E → I) (ν : ProbDist B ℝ) (hit : E → B → Prop)
   have same (a b : Σ j, A j) : (q ∘ e) a = (q ∘ e) b ↔ a.1 = b.1 := by
     rw [← a.2.property,← b.2.property]
     exact ⟨fun h' => Subtype.ext h', fun h' => congrArg Subtype.val h'⟩
-  have he : μ.p.expect (fun w => -log (chance ν hit w)) =
-      (weights.compound ρ).p.expect (fun w => -log (chance ν hit (e w))) :=
-    (push.expect (fun w => -log (chance ν hit w))).symm
-  rw [← push.given f q, (weights.compound ρ).given_congr _ same, weights.compound_given,
-    he, weights.compound_expect]
-  simp only [Function.comp_apply,hev]
-  exact (weights.p.expect_mono price).trans_eq (by
-    rw [ProbDist.expect_add,ProbDist.expect_const]
-    rfl)
+  have avg (l : E → ℝ) : μ.p.expect l =
+      weights.p.expect (fun j => (ρ j).p.expect (fun a => l (e ⟨j,a⟩))) := by
+    exact (push.expect l).symm.trans (weights.compound_expect ρ (l ∘ e))
+  constructor
+  · rw [← push.given f q, (weights.compound ρ).given_congr _ same, weights.compound_given,avg]
+    simp only [Function.comp_apply,hev]
+    exact (weights.p.expect_mono cost).trans_eq (by
+      rw [ProbDist.expect_add,ProbDist.expect_const]
+      rfl)
+  intro j
+  rw [avg,avg (budget j)]
+  simp only [hev]
+  exact weights.p.expect_mono (fun i => loss i j)
+
+theorem by_layer (q : E → I) (ν : ProbDist B ℝ) (hit : E → B → Prop)
+    (positive : ∀ w, 0 < chance ν hit w) :
+    ∃ s : E → B, (∀ w, hit w (s w)) ∧
+      ∀ μ : Law E, Function.FactorsThrough μ.p q →
+        μ.given s q ≤ μ.p.expect (fun w => -log (chance ν hit w)) + overhead (Fintype.card B) := by
+  obtain ⟨s,h,c⟩ := assemble q hit (fun w => -log (chance ν hit w))
+    (overhead (Fintype.card B)) (J:=Empty) (fun _ _ _ => 0) (fun _ _ => 0) (by
+      intro A _ ρ z _ _
+      obtain ⟨t,g,b⟩ := choose ρ ν (fun w => hit (z w)) (fun w => positive (z w))
+      exact ⟨t,g,b,fun j => nomatch j⟩)
+  exact ⟨s,h,fun μ p => (c μ p).1⟩
 
 end Rati.Condensation.Cover
