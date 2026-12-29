@@ -35,15 +35,13 @@ theorem flat (μ : Law E) (n : ℕ) : Function.FactorsThrough (μ.iid n).p (coun
     log_prod (fun i _ => (μ.pos (w i)).ne'),← counts_sum n v (fun a => log (μ.p a)),
     ← counts_sum n w (fun a => log (μ.p a)),h]
 
-theorem fit (x : Bool → E → X) (n : ℕ) :
-    ∃ f : Sample E n → Fin n → Labels E, ∀ μ : Law E,
-      objective (μ.iid n) (words n x) (fun a => (f a,counts n a)) ≤
-        n * singleRate μ x + allowance (Fintype.card E) n := by
-  obtain ⟨f,b⟩ := choose (Fin n → Labels E) (counts n) (words n x)
-  refine ⟨f,fun μ => ?_⟩
+theorem Selects.fit {x : Bool → E → X} {n : ℕ} {f : Sample E n → Fin n → Labels E}
+    (h : Selects (counts n) (words n x) f) (μ : Law E) :
+    objective (μ.iid n) (words n x) (fun a => (f a,counts n a)) ≤
+      n * singleRate μ x + allowance (Fintype.card E) n := by
   obtain ⟨F,_,ν,p,q,size,push,rate⟩ := singleRate_attained x μ
-  obtain ⟨r,h,e⟩ := competitor x n push q
-  refine (b _ (flat μ n) _ h).trans ((add_le_add e
+  obtain ⟨r,b,e⟩ := competitor x n push q
+  refine (h.global _ (flat μ n) _ b).trans ((add_le_add e
     (mul_le_mul_of_nonneg_left (μ.counts_entropy n) (by norm_num : (0:ℝ) ≤ 2))).trans ?_)
   rw [rate,show Fintype.card (Labels E) = Fintype.card E + 2 from Fintype.card_fin _]
   have l : 0 ≤ log (n+1:ℝ) := log_nonneg (by simp)
@@ -52,5 +50,12 @@ theorem fit (x : Bool → E → X) (n : ℕ) :
     (Nat.cast_nonneg (α:=ℝ) n))
   simp only [allowance,Law.overhead,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] at t u ⊢
   linarith only [t,u]
+
+theorem fit (x : Bool → E → X) (n : ℕ) :
+    ∃ f : Sample E n → Fin n → Labels E, ∀ μ : Law E,
+      objective (μ.iid n) (words n x) (fun a => (f a,counts n a)) ≤
+        n * singleRate μ x + allowance (Fintype.card E) n := by
+  obtain ⟨f,h⟩ := select (Fin n → Labels E) (counts n) (words n x)
+  exact ⟨f,h.fit⟩
 
 end Rati.Condensation.TwoReader.Histogram

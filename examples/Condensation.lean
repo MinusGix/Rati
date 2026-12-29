@@ -15,7 +15,7 @@ import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
 import Rati.Learning.TwoStateUniformSeed
 
-/-! Two encodings of parity and a failed splice. See docs/CONDENSATION.md. -/
+/-! Decision guarantees, universal archives and parity. See docs/CONDENSATION.md. -/
 
 open Rati.Condensation
 
@@ -88,6 +88,27 @@ See CONDENSATION_UNIVERSAL. -/
 example (X : Type) [Fintype X] [Nonempty X] {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∃ s : Sample (X × X) n → Label (X × X) n, Archive s (n * ε) :=
   archive_limit X he
+
+/-- The entire sequence of encoders is fixed before the source.
+The logarithmic coefficient is uniform. Only the additive constant
+and the proof of the bound may depend on the source. -/
+example (X : Type) [Fintype X] [Nonempty X] :
+    let d := Fintype.card (X × X)
+    ∃ z : Tables (X × X), (∀ n, Archive (z n) (allowance d n)) ∧
+      ∀ {F : Type} [Fintype F] (μ : Law F) (x : Bool → F → X),
+        ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, [NeZero n] →
+          let y := words n x
+          let t := z n ∘ Law.word n (reports x)
+          worst (μ.iid n) y (raw y t) ∈ Set.Icc (n * singleRate μ x)
+            (n * singleRate μ x + coefficient d * Real.log (n + 1 : ℝ) + C) :=
+  logarithmic_archive X
+
+/-- Even if an outcome is absent from the sample, evaluating the
+optimum at the empirical law costs at most a constant in expectation. -/
+example {E X : Type} [Fintype E] (μ : Law E) (x : Bool → E → X) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, [NeZero n] →
+      (μ.iid n).p.expect (fun w => n * rate x (Law.empirical w)) ≤ n * singleRate μ x + C :=
+  empirical_rate μ x
 
 /-- Even a source with one constant report forces a growing total
 allowance if the file has to preserve the whole statistical experiment. -/

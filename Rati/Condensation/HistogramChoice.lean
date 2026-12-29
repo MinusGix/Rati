@@ -30,10 +30,17 @@ def Trial (μ : Law E) (x : Bool → E → X) (B : Type) (r : E → ℝ) : Prop 
     0 < m → Part μ ρ z m →
     objective ρ (fun i => x i ∘ z) (s ∘ z) ≤ ρ.p.expect (r ∘ z) - log m
 
-theorem choose (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E → X) :
-    ∃ f : E → B, ∀ μ : Law E, Function.FactorsThrough μ.p q →
-      ∀ r, Trial μ x B r →
-      objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q := by
+/-- Permit a separate competition on each fibre. A competitor only
+has to be defined on the inputs in that fibre. -/
+def Selects {B : Type} (q : E → I) (x : Bool → E → X) (f : E → B) : Prop :=
+  ∀ μ : Law E, Function.FactorsThrough μ.p q → ∀ r : E → ℝ,
+    (∀ {D : Type} [Fintype D] (ρ : Law D) (z : D → E) {m : ℝ},
+      0 < m → Part μ ρ z m → Function.Injective z → (∀ a b, q (z a) = q (z b)) →
+      ∃ s : D → B, objective ρ (fun i => x i ∘ z) s ≤ ρ.p.expect (r ∘ z) - log m) →
+    objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q
+
+theorem select (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E → X) :
+    ∃ f : E → B, Selects q x f := by
   classical
   let := Fintype.ofFinite B
   obtain ⟨K,_,A,_,ρ,e,same,mix⟩ := Cover.flat_fibres q
@@ -44,8 +51,7 @@ theorem choose (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E 
     exact ⟨s,fun t => h t (Finset.mem_univ _)⟩
   choose s best using pick
   let f : E → B := (fun a : Σ k, A k => s a.1 a.2) ∘ e.symm
-  refine ⟨f,fun μ flat r => ?_⟩
-  rintro ⟨t,cost⟩
+  refine ⟨f,fun μ flat r cost => ?_⟩
   obtain ⟨w,push⟩ := mix μ flat
   have part (k : K) : Part μ (ρ k) (z k) (w.p k) := by
     intro Y g y
@@ -59,7 +65,11 @@ theorem choose (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E 
       unfold f
       rw [Function.comp_apply,e.symm_apply_apply]
     simp_rw [eq]
-    exact (best k (t ∘ z k)).trans (cost (ρ k) _ (w.pos k) (part k))
+    have inj : Function.Injective (z k) := fun _ _ h => by
+      simpa using e.injective h
+    obtain ⟨t,b⟩ := cost (ρ k) _ (w.pos k) (part k) inj
+      (fun a b => (same ⟨k,a⟩ ⟨k,b⟩).mpr rfl)
+    exact (best k t).trans b
   have ent : μ.H q = w.p.expect (fun k => -log (w.p k)) := by
     rw [← push.H,(w.compound ρ).H_congr (g:=Sigma.fst) same,
       show (w.compound ρ).H Sigma.fst = w.H id from (w.compound_fst ρ).H id]
@@ -68,5 +78,21 @@ theorem choose (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E 
     (w.compound_expect ρ (r ∘ e)).symm.trans (push.expect r)
   simp only [v,sub_eq_add_neg,expect_add,avg,← ent]
   ring
+
+theorem Selects.global {B : Type} {q : E → I} {x : Bool → E → X} {f : E → B}
+    (h : Selects q x f) (μ : Law E) (flat : Function.FactorsThrough μ.p q)
+    (r : E → ℝ) (t : Trial μ x B r) :
+    objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q := by
+  obtain ⟨s,b⟩ := t
+  apply h μ flat r
+  intro D _ ρ z m a l _ _
+  exact ⟨s ∘ z,b ρ z a l⟩
+
+theorem choose (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E → X) :
+    ∃ f : E → B, ∀ μ : Law E, Function.FactorsThrough μ.p q →
+      ∀ r, Trial μ x B r →
+      objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q := by
+  obtain ⟨f,h⟩ := select B q x
+  exact ⟨f,h.global⟩
 
 end Rati.Condensation.TwoReader.Histogram
