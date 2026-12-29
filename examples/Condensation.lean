@@ -2771,6 +2771,55 @@ example :
         ∀ f, 0.391 < ρ.error (Masks.parity i) s f :=
   Masks.Risk.same_source
 
+namespace FrozenRecords
+open Rati.Learning Masks.Frozen
+
+/-- Design the shared label once. Only the later noise varies.
+The two costs tie at the crossing. Independent gate retention and a
+fixed sample budget have different exact simulation thresholds. -/
+example :
+    ∃ D : Device,
+      worst (D.source crossingNoise) Masks.obs (raw Masks.obs hit) =
+        Masks.optimum crossingNoise ∧
+      worst (D.source crossingNoise) Masks.obs (raw Masks.obs D.marks) =
+        Masks.optimum crossingNoise ∧
+      ∀ (m n : ℕ), 0 < n →
+        ((D.gates.iid m).BlackwellDominates (D.flags.iid n) ↔ n ≤ m) ∧
+        (¬ (D.flags.iid m).BlackwellDominates (D.gates.iid n)) ∧
+        ∀ r : ℝ, ∀ hr : r ∈ Set.Icc (0 : ℝ) 1,
+          ((D.partialGates hr).iid n).BlackwellDominates (D.flags.iid n) ↔ keep ≤ r := by
+  obtain ⟨D⟩ := devices
+  exact ⟨D, D.tied.1, D.tied.2, fun m n hn =>
+    ⟨D.gate_count, D.no_return m hn, fun _ hr => D.retention hn hr⟩⟩
+
+/-- The reverse error for one gate is exponentially small and strictly
+positive. These constants do not identify its best exponent. -/
+example (D : Device) {m : ℕ} (hm : 0 < m) :
+    (D.flags.iid m).Simulates D.gates (1500 / m * Real.exp (-(m:ℝ) / 12000)) ∧
+      ∀ ε, (D.flags.iid m).Simulates D.gates ε → 1 / (96 * (6 : ℝ) ^ m) ≤ ε :=
+  ⟨D.approximate_gate hm, fun _ h => D.gate_lower hm h⟩
+
+/-- The two test laws determine the order on the whole family.
+See Device.classify for the passage from any attaining decoder. -/
+example {D : Device} {Y Z : Type} [Fintype Y] [Fintype Z] {K : Channel Noise Y ℝ}
+    {L : Channel Noise Z ℝ} {u v x y : Noise} (a : D.Fitted u K) (b : D.Fitted v L)
+    {m n : ℕ} (hn : 0 < n) (hne : x ≠ y) :
+    (K.iid m).BlackwellDominates (L.iid n) ↔
+      n ≤ m ∧ tvDist (L x) (L y) ≤ tvDist (K x) (K y) :=
+  a.exchange b hn hne
+
+/-- If a wrong answer about the side of the crossing costs the
+distance to it, one gate rule beats every randomized flag rule
+with up to 43 times as many samples in worst-case regret. -/
+example (D : Device) {m n : ℕ} (hn : 169 ≤ n) (hm : m ≤ 43 * n) :
+    ∃ x y : Noise, ∀ (d : (Fin m → Bool × Bool) → ProbDist Bool ℝ) (w : Noise),
+      loss w ((D.gateLaw w).iid n) Masks.Frozen.choose <
+        (loss x ((D.flagLaw x).iid m) d + loss y ((D.flagLaw y).iid m) d) / 2 := by
+  obtain ⟨x, y, _, _, h⟩ := D.beats hn hm
+  exact ⟨x, y, fun d w => (h d w).1.trans_lt (h d w).2⟩
+
+end FrozenRecords
+
 /-- A uniform bound on the excess price of retaining the gate.
 See also `Masks.Risk.frozen`, with both encoders fixed across the interval. -/
 example (n : Noise) (above : star.p ≤ n.p) :

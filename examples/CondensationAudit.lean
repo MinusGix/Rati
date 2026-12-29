@@ -26,7 +26,8 @@ run_cmd do
   for name in env.header.moduleNames, data in env.header.moduleData do
     unless (`Rati.Condensation).isPrefixOf name || (`Rati.Learning).isPrefixOf name ||
         name == `Rati.Bridge.LearnedMemory || name == `Rati.Math.MaximalFamily ||
-        name == `Rati.Math.UnitMoment ||
+        name == `Rati.Math.UnitMoment || name == `Rati.Math.LineProducts ||
+        name == `Rati.Math.ChebyshevOutside ||
         name == `Rati.Math.FiniteSeparation || name == `Rati.Math.ActiveConstraints ||
         #[`Rati.Math.TentBounds, `Rati.Math.TentMix, `Rati.Math.TentSecant,
           `Rati.Math.TentCurves, `Rati.Math.TentChords, `Rati.Math.TentRecovery].contains name ||

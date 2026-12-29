@@ -126,6 +126,9 @@ import Rati.Condensation.ParityParallelSimulate
 import Rati.Condensation.ParityParallelSize
 import Rati.Condensation.ParityParallelUniversal
 import Rati.Condensation.ParityRiskBudget
+import Rati.Condensation.ParityFrozenExchange
+import Rati.Condensation.ParityFrozenRecovery
+import Rati.Condensation.ParityFrozenTask
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan
