@@ -51,6 +51,8 @@ makes the entire law uniformly estimable. With just **one** action in
 that example, keeping the earlier panels recovers exactly the continuous
 decisions determined by the odd moments.
 
+[Keeping just one bit per person](SLT_RETAINED_BITS.md) matches the raw-data criterion on noiseless links. With exactly two signs per person we can keep the answer to the same question every time, whether both were positive. The more general theorem allows the question to depend on the date and also covers noisy links.
+
 ## Arbitrary panel sizes and record lengths
 
 At stage $i$, let $N_i$ be the number of new people and $m_i$ the

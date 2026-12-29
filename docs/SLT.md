@@ -57,6 +57,9 @@ estimate each population moment as every action becomes less informative.
 where even adaptive individual questions reveal only constants consistently.
 [Two actions per person](SLT_POPULATION_LISTS.md) can distinguish every
 fixed pair while leaving even the third moment unlearnable.
+[Keeping one bit from each person](SLT_RETAINED_BITS.md) can match all local
+feedback, even with noisy links. With two actions, four of the sixteen
+fixed questions suffice to attain the general threshold.
 [Keeping old panels](SLT_RETAINED_PANELS.md) can make the entire law
 learnable with just two actions from each new person.
 [Two individually learnable priors](SLT_POOLED_PRIOR.md) can have a
@@ -323,6 +326,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.HistoryPrepared RatiSLTExamples.AdaptiveDeviation` | [What one follow-up buys and when feedback cannot save questions](SLT_FOLLOWUP.md) |
 | `lake build RatiSLTExamples.TwoActionGate` | [Dense lists, a sharp private coin budget and two questions for variance](SLT_GATE.md) |
 | `lake build RatiSLTExamples.PanelPooling` | [When one bit matches a whole record and when pooling helps](SLT_BATCH_BITS.md) |
+| `lake build RatiSLTExamples.RetainedGate RatiSLTExamples.RetainedPowers` | [One bit per person, kept over time](SLT_RETAINED_BITS.md) |
 | `lake build RatiSLTExamples.PanelPowers` | [Which moments and decisions survive in fresh panels](SLT_BATCH_MOMENTS.md) |
 | `lake build RatiSLT.AvailableMoments` | [Why a large panel cannot replace repeated actions](SLT_BATCH_MOMENTS.md#why-a-large-panel-cannot-replace-repeated-actions) |
 | `lake build RatiSLTExamples.TwoActions` | [Fixed pairs, countable lists and all populations](SLT_POPULATION_LISTS.md) |

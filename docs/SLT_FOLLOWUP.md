@@ -86,6 +86,8 @@ The [minimax limit](SLT_PANEL_MINIMAX.md) is one quarter of the squared width, *
 
 **All records, kept over time.** At stage $i$ take $(i+1)^i$ people, two actions each and $d_i=1/(i+1)$. The current panel has the $1/64$ limit above. Keeping the raw panels gives uniform consistency for $A$ and the full law. Here the researcher can compare responses at different known mismatches.
 
+**One bit, kept over time.** On these very same panels ask everyone whether both signs were positive. The [gate archive](SLT_RETAINED_BITS.md) learns $A$ uniformly with this one fixed question. The lower bound on the list of prepared questions concerns the fresh panel or a nested sample of individual histories in the fixed population experiment above.
+
 ```sh
 lake build RatiSLT.HistoryPrepared RatiSLTExamples.AdaptiveDeviation
 ```

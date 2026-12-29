@@ -6,6 +6,8 @@ On a known countable list of possible populations, that single bit per person ca
 
 [TwoActionGate](../RatiSLTExamples/TwoActionGate.lean) gives all these results for one experiment. Stage $n$ has $(n+1)^n$ people, signal strength $d=1/(n+1)$, and perfect transmission. Every person draws a fresh $x$ independently from a common population $\mu$ on $[-1,1]$. The two signs are conditionally independent given $x$, with mean $\tanh(dx)$. The receiver sees only the current panel.
 
+[Keep the answers and their dates](SLT_RETAINED_BITS.md) and the same gate learns the **whole population law** in this example. It can even do so with a single new person per date if mismatch decays sufficiently slowly.
+
 | Target and guarantee | What works |
 | --- | --- |
 | Exact population at each entry of a known countable list | Ask whether both actions were positive |

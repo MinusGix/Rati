@@ -8,6 +8,8 @@ A yes contributes $+1$, a no contributes $-1$. Someone with a strong negative te
 
 In the model below, one deterministic question per person can match the consistency threshold of the **entire data set** on noiseless links. As the links deteriorate, it can matter enormously who sees the records before choosing the bits.
 
+Here the receiver uses only the latest panel. [Keeping earlier bits](SLT_RETAINED_BITS.md#three-thresholds-on-the-same-links) gives a third answer. In the pooling example this recovers the first two moments, even though no nonconstant continuous function can be learned from the current individual replies.
+
 ## Three ways to read a panel
 
 Use a [fresh panel](SLT_BATCH_MOMENTS.md) at each stage. There are $N$ independent people with latent signals $x\in[-1,1]$ drawn from an unknown population $\mu$. Each person supplies $m$ conditionally independent signs with mean $\tanh(dx)$. All actions at that stage use the same known $d$, eventually positive and tending to zero. Only this stage's data are available. Neither $N$ nor $m$ has to grow monotonically.
