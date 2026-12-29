@@ -676,6 +676,13 @@ import RatiSLT.ArchiveUtility
 import RatiSLT.RetainedTransfer
 import RatiSLT.RetainedActions
 import RatiSLT.TwoReportActions
+import RatiSLT.PopulationChoices
+import RatiSLT.BatchChoices
+import RatiSLT.HistoryChoices
+import RatiSLT.ChoiceMoments
+import RatiSLT.TwoReportWeights
+import RatiSLT.TwoReportAdjusted
+import RatiSLT.TwoReportGrid
 import RatiSLT.TwoReports
 import RatiSLT.TwoReportContrast
 import RatiSLT.TwoReportLists

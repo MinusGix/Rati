@@ -8,9 +8,10 @@ import RatiSLT.TwoReportCoin
 /-!
 # A necessary precision for a changing common question
 
-Every successful design for the sum of the first two moments has
-a forced ratio of the odd and even contrasts. A grid of M intervals
-therefore needs M times the attenuation asymptotically at least one.
+Every successful design with a specified direction has a forced
+ratio of the odd and even contrasts. For the sum of the first two
+moments a grid of M intervals needs M times the attenuation
+asymptotically at least one.
 -/
 
 noncomputable section
@@ -56,23 +57,24 @@ theorem endpoints (q : Question) (z : ℝ) :
     tanh_neg, tanh_zero]
   constructor <;> ring
 
-/-- The even and odd terms have to balance, even for a question
-whose entries move arbitrarily at each stage. -/
-theorem forced_ratio (h : Consistent (changing L d Q) combined R) :
+/-- The normalized reading at the neutral population fixes the relative
+weight of the even term. This applies to every target with this direction. -/
+theorem direction_ratio {D : Type*} [MetricSpace D] {F : Population → D} {v : Population → ℝ}
+    {T : Rule (fun i => Fin (N i) → Y i) D}
+    (hv : (mixtures Signal).Direction F (point high) (point low) v)
+    (h : Consistent (changing L d Q) F T) :
     (∀ᶠ i in atTop, linear (Q i) * tanh (d i) ≠ 0) ∧
-      Tendsto (fun i => quadratic (Q i) * tanh (d i) / linear (Q i)) atTop (𝓝 1) := by
+      Tendsto (fun i => quadratic (Q i) * tanh (d i) / linear (Q i)) atTop
+        (𝓝 (1 - 2 * v (point zeroSignal))) := by
   have hs := changing_scalar L d Q
   have hm : ∀ᶠ i in atTop, linear (Q i) * tanh (d i) ≠ 0 := by
-    filter_upwards [hs.distinct h combined_direction.diff] with i hi
+    filter_upwards [hs.distinct h hv.diff] with i hi
     have he := sub_ne_zero.mpr hi
     rw [(endpoints _ _).1] at he
     exact right_ne_zero_of_mul he
-  have ht := hs.normalized h combined_direction (point zeroSignal)
-  rw [show combined (point zeroSignal) / 2 = 0 by
-    norm_num [combined, point_moment, zeroSignal]] at ht
+  have ht := hs.normalized h hv (point zeroSignal)
   refine ⟨hm, ?_⟩
   have hu := (ht.const_mul 2).const_sub 1
-  rw [mul_zero, sub_zero] at hu
   apply hu.congr'
   filter_upwards [hm] with i hi
   rw [(endpoints _ _).1, (endpoints _ _).2]
@@ -80,6 +82,15 @@ theorem forced_ratio (h : Consistent (changing L d Q) combined R) :
   have hb := right_ne_zero_of_mul hi
   field_simp
   ring
+
+/-- The even and odd terms have to balance, even for a question
+whose entries move arbitrarily at each stage. -/
+theorem forced_ratio (h : Consistent (changing L d Q) combined R) :
+    (∀ᶠ i in atTop, linear (Q i) * tanh (d i) ≠ 0) ∧
+      Tendsto (fun i => quadratic (Q i) * tanh (d i) / linear (Q i)) atTop (𝓝 1) := by
+  simpa only [show combined (point zeroSignal) / 2 = 0 by
+    norm_num [combined, point_moment, zeroSignal], mul_zero, sub_zero] using
+    direction_ratio combined_direction h
 
 theorem contrast_bound (q : Question) : |quadratic q| ≤ 1 / 2 := by
   rw [abs_le]
@@ -107,12 +118,14 @@ theorem Grid.lower {m : ℕ} (hm : 0 < m) {q : Question} (h : Grid m q) (ha : li
   rw [← he, abs_mul, abs_of_pos (by positivity : 0 < 2 * (m : ℝ))] at hh
   linarith
 
-theorem necessary_precision (hs : Vanishing (design N d)) (hm : ∀ i, 0 < M i)
-    (hg : ∀ i, Grid (M i) (Q i)) (h : Consistent (changing L d Q) combined R) :
-    Precise M d := by
-  obtain ⟨hn, ht⟩ := forced_ratio h
-  have hu := ht.abs.min (tendsto_const_nhds (x := (1 : ℝ)))
-  rw [abs_one, min_self] at hu
+/-- An M-point uniform seed cannot realize normalized even weight
+larger in magnitude than M times the mismatch, up to a vanishing error. -/
+theorem grid_bound {b : ℝ} (hs : Vanishing (design N d)) (hm : ∀ i, 0 < M i)
+    (hg : ∀ i, Grid (M i) (Q i)) (hn : ∀ᶠ i in atTop, linear (Q i) * tanh (d i) ≠ 0)
+    (ht : Tendsto (fun i => quadratic (Q i) * tanh (d i) / linear (Q i)) atTop (𝓝 b)) :
+    Tendsto (fun i => min |b| (M i * d i)) atTop (𝓝 |b|) := by
+  have hu := ht.abs.min (tendsto_const_nhds (x := |b|))
+  rw [min_self] at hu
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hu tendsto_const_nhds ?_
     (.of_forall fun i => min_le_left _ _)
   filter_upwards [hn, hs.positive] with i hi hd
@@ -123,5 +136,11 @@ theorem necessary_precision (hs : Vanishing (design N d)) (hm : ∀ i, 0 < M i)
   rw [abs_div, abs_mul, div_le_iff₀ (abs_pos.mpr ha), mul_right_comm]
   exact mul_le_mul ((contrast_bound _).trans ((hg i).lower (hm i) ha))
     ((tanh_abs_le _).trans (abs_of_pos hd).le) (abs_nonneg _) (by positivity)
+
+theorem necessary_precision (hs : Vanishing (design N d)) (hm : ∀ i, 0 < M i)
+    (hg : ∀ i, Grid (M i) (Q i)) (h : Consistent (changing L d Q) combined R) :
+    Precise M d := by
+  obtain ⟨hn, ht⟩ := forced_ratio h
+  simpa only [Precise, abs_one] using grid_bound hs hm hg hn ht
 
 end Rati.SLT.DiscountProbe.FreshPanel.TwoReports
