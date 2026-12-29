@@ -622,6 +622,7 @@ import RatiSLT.ScoreCriterion
 import RatiSLT.BatchMoments
 import RatiSLT.BatchRate
 import RatiSLT.BatchEstimation
+import RatiSLT.TiltedKernel
 import RatiSLT.BatchKernel
 import RatiSLT.BatchMatching
 import RatiSLT.BatchDistance
@@ -646,6 +647,14 @@ import RatiSLT.ShortContrast
 import RatiSLT.BlockContrast
 import RatiSLT.PairSeparation
 import RatiSLT.PopulationLists
+import RatiSLT.RecordFloor
+import RatiSLT.CenteredMoments
+import RatiSLT.PairAffinity
+import RatiSLT.PopulationOverlap
+import RatiSLT.PairBudget
+import RatiSLT.PopulationRecovery
+import RatiSLT.OnePersonLimit
+import RatiSLT.PairTesting
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

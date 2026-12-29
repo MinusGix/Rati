@@ -47,6 +47,20 @@ private theorem single_term {C z : ℝ} (hm : 0 < m) (hd : 0 < d)
       exact mul_le_mul_of_nonneg_left (geometric_weight ⟨(info_pos hm hd).le, hb⟩ k j)
         (sq_nonneg _)
 
+/-- Uniform summation whenever the order-j difference is bounded
+by a constant times d to the larger of k and j. -/
+theorem binomial_distance {z : ℕ → ℝ} {c : ℝ} (hm : 0 < m) (hd : 0 < d)
+    (hb : info m d ≤ 1 / 2) (hx : ∀ j, |z j| ≤ c * d ^ max k j) :
+    ∑ j ∈ Finset.range (m+1), m.choose j * (z j)^2 ≤ c ^ 2 * 2 ^ k * 2 * info m d ^ k := by
+  refine (Finset.sum_le_sum (s := Finset.range (m + 1))
+    (fun j _ => single_term hm hd hb (hx j))).trans ?_
+  rw [← Finset.mul_sum]
+  have hs : ∑ j ∈ Finset.range (m + 1), (1 / 2 : ℝ) ^ j ≤ 2 := by
+    linarith [geom_sum_mul (1 / 2 : ℝ) (m + 1),
+      pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (m + 1)]
+  have hp := info_pos hm hd
+  exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_eq (by ring)
+
 /-- The same constant works for every record length in the weak
 regime, even when the number of actions diverges. -/
 theorem MatchBelow.distance (h : MatchBelow k μ ν) :
@@ -58,13 +72,6 @@ theorem MatchBelow.distance (h : MatchBelow k μ ν) :
   filter_upwards [self_mem_nhdsWithin, ht] with d hd hx m hm hb
   change 0 < d at hd
   rw [reference_expansion]
-  refine (Finset.sum_le_sum (s := Finset.range (m + 1))
-    (fun j _ => single_term hm hd hb (hx j))).trans ?_
-  rw [← Finset.mul_sum]
-  have hs : ∑ j ∈ Finset.range (m + 1), (1 / 2 : ℝ) ^ j ≤ 2 := by
-    linarith [geom_sum_mul (1 / 2 : ℝ) (m + 1),
-      pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (m + 1)]
-  have hp := info_pos hm hd
-  exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_eq (by ring)
+  exact binomial_distance hm hd hb hx
 
 end Rati.SLT.DiscountProbe.FreshPanel

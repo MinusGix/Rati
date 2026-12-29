@@ -93,6 +93,10 @@ lower bound $H^2\ge c'\min(1,B)^k$ for every $m\ge2$ at sufficiently
 small $d$. Total overlap of the two panel laws is at most
 $\exp(-NH^2/2)$, which tends to zero when $k\in J$.
 
+For a specified pair, [the sharp test criterion](SLT_PAIR_TESTS.md)
+also covers bounded numbers of people. It depends on whether the
+populations share positive probability mass.
+
 ## From a pair to a list
 
 [CountableExperiments](../Rati/Learning/CountableExperiments.lean)
