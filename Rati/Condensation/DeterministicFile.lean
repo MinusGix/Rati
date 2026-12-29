@@ -97,8 +97,8 @@ theorem Push.deterministic_tasks [Finite B] (p : ν.Push μ x) (s : E → B)
 
 /-- Only the partition matters. Name its cells using any alphabet
 large enough to name the inputs. -/
-theorem recode_file {A C : Type} (μ : Law X) (f : X → A) (e : X ↪ C) :
-    ∃ g : X → C, μ.H g = μ.H f ∧
+theorem recode_read {A C : Type} (μ : Law X) (f : X → A) (e : X ↪ C) :
+    ∃ (g : X → C) (read : C → A), read ∘ g = f ∧ μ.H g = μ.H f ∧
       ∀ {Y : Type} (y : X → Y), μ.given y g = μ.given y f := by
   have := μ.nonempty
   let g a := e (invFun f (f a))
@@ -106,7 +106,15 @@ theorem recode_file {A C : Type} (μ : Law X) (f : X → A) (e : X ↪ C) :
     refine ⟨fun h => ?_,congrArg (e ∘ invFun f)⟩
     exact (invFun_eq ⟨a,rfl⟩).symm.trans
       ((congrArg f (e.injective h)).trans (invFun_eq ⟨b,rfl⟩))
-  exact ⟨g,μ.H_congr same,fun {_} y => μ.given_congr y same⟩
+  refine ⟨g,f ∘ invFun e,?_,μ.H_congr same,fun {_} y => μ.given_congr y same⟩
+  funext a
+  exact (congrArg f (leftInverse_invFun e.injective _)).trans (invFun_eq ⟨a,rfl⟩)
+
+theorem recode_file {A C : Type} (μ : Law X) (f : X → A) (e : X ↪ C) :
+    ∃ g : X → C, μ.H g = μ.H f ∧
+      ∀ {Y : Type} (y : X → Y), μ.given y g = μ.given y f := by
+  obtain ⟨g,_,_,h,c⟩ := recode_read μ f e
+  exact ⟨g,h,c⟩
 
 theorem Push.deterministic_reports [Finite B] (p : ν.Push μ x) (s : E → B)
     {Y : J → Type} (y : (i : J) → X → Y i) {C : Type} (e : X ↪ C) :

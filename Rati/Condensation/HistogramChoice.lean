@@ -39,37 +39,25 @@ def Selects {B : Type} (q : E → I) (x : Bool → E → X) (f : E → B) : Prop
       ∃ s : D → B, objective ρ (fun i => x i ∘ z) s ≤ ρ.p.expect (r ∘ z) - log m) →
     objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q
 
-theorem select (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E → X) :
-    ∃ f : E → B, Selects q x f := by
-  classical
-  let := Fintype.ofFinite B
-  obtain ⟨K,_,A,_,ρ,e,same,mix⟩ := Cover.flat_fibres q
-  let z (k : K) (a : A k) := e ⟨k,a⟩
-  let score (k : K) (s : A k → B) := objective (ρ k) (fun i => x i ∘ z k) s
-  have pick (k : K) : ∃ s, ∀ t, score k s ≤ score k t := by
-    obtain ⟨s,_,h⟩ := Finset.exists_min_image Finset.univ (score k) Finset.univ_nonempty
-    exact ⟨s,fun t => h t (Finset.mem_univ _)⟩
-  choose s best using pick
-  let f : E → B := (fun a : Σ k, A k => s a.1 a.2) ∘ e.symm
-  refine ⟨f,fun μ flat r cost => ?_⟩
-  obtain ⟨w,push⟩ := mix μ flat
+/-- A class may charge its surprise once. Adding the class name to
+the shared file incurs the other copy of its entropy. -/
+theorem component_bound {B K : Type} [Fintype K] {A : K → Type} [∀ k, Fintype (A k)]
+    {μ : Law E} {w : Law K} {ρ : ∀ k, Law (A k)} {q : E → I} {e : (Σ k, A k) → E}
+    (push : (w.compound ρ).Push μ e)
+    (same : ∀ a b, (q ∘ e) a = (q ∘ e) b ↔ a.1 = b.1)
+    (x : Bool → E → X) (f : E → B) (r : E → ℝ)
+    (cost : ∀ k, Part μ (ρ k) (fun a => e ⟨k, a⟩) (w.p k) →
+      objective (ρ k) (fun i a => x i (e ⟨k, a⟩)) (fun a => f (e ⟨k, a⟩)) ≤
+        (ρ k).p.expect (fun a => r (e ⟨k, a⟩)) - log (w.p k)) :
+    objective μ x (fun a => (f a,q a)) ≤ μ.p.expect r + 2 * μ.H q := by
+  let z (k : K) (a : A k) := e ⟨k, a⟩
   have part (k : K) : Part μ (ρ k) (z k) (w.p k) := by
     intro Y g y
     rw [← push.mass,compound_mass]
     exact Finset.single_le_sum (f:=fun j => w.p j * (ρ j).mass (g ∘ z j) y)
       (fun j _ => mul_nonneg (w.p.nonneg _) ((ρ j).mass_nonneg _ _)) (Finset.mem_univ k)
   let v k := (ρ k).p.expect (r ∘ z k) - log (w.p k)
-  refine (mixture_bound push same x f v ?_).trans_eq ?_
-  · intro k
-    have eq (a : A k) : f (e ⟨k,a⟩) = s k a := by
-      unfold f
-      rw [Function.comp_apply,e.symm_apply_apply]
-    simp_rw [eq]
-    have inj : Function.Injective (z k) := fun _ _ h => by
-      simpa using e.injective h
-    obtain ⟨t,b⟩ := cost (ρ k) _ (w.pos k) (part k) inj
-      (fun a b => (same ⟨k,a⟩ ⟨k,b⟩).mpr rfl)
-    exact (best k t).trans b
+  refine (mixture_bound push same x f v (fun k => cost k (part k))).trans_eq ?_
   have ent : μ.H q = w.p.expect (fun k => -log (w.p k)) := by
     rw [← push.H,(w.compound ρ).H_congr (g:=Sigma.fst) same,
       show (w.compound ρ).H Sigma.fst = w.H id from (w.compound_fst ρ).H id]
@@ -78,6 +66,32 @@ theorem select (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E 
     (w.compound_expect ρ (r ∘ e)).symm.trans (push.expect r)
   simp only [v,sub_eq_add_neg,expect_add,avg,← ent]
   ring
+
+theorem select (B : Type) [Finite B] [Nonempty B] (q : E → I) (x : Bool → E → X) :
+    ∃ f : E → B, Selects q x f := by
+  classical
+  let := Fintype.ofFinite B
+  obtain ⟨K,_,A,_,ρ,e,same,mix⟩ := Cover.flat_fibres q
+  let z (k : K) (a : A k) := e ⟨k, a⟩
+  let score (k : K) (s : A k → B) := objective (ρ k) (fun i => x i ∘ z k) s
+  have pick (k : K) : ∃ s, ∀ t, score k s ≤ score k t := by
+    obtain ⟨s,_,h⟩ := Finset.exists_min_image Finset.univ (score k) Finset.univ_nonempty
+    exact ⟨s,fun t => h t (Finset.mem_univ _)⟩
+  choose s best using pick
+  let f : E → B := (fun a : Σ k, A k => s a.1 a.2) ∘ e.symm
+  refine ⟨f,fun μ flat r cost => ?_⟩
+  obtain ⟨w,push⟩ := mix μ flat
+  apply component_bound push same x f r
+  intro k part
+  have eq (a : A k) : f (e ⟨k, a⟩) = s k a := by
+    unfold f
+    rw [Function.comp_apply,e.symm_apply_apply]
+  simp_rw [eq]
+  have inj : Function.Injective (z k) := fun _ _ h => by
+    simpa using e.injective h
+  obtain ⟨t,b⟩ := cost (ρ k) _ (w.pos k) part inj
+    (fun a b => (same ⟨k, a⟩ ⟨k,b⟩).mpr rfl)
+  exact (best k t).trans b
 
 theorem Selects.global {B : Type} {q : E → I} {x : Bool → E → X} {f : E → B}
     (h : Selects q x f) (μ : Law E) (flat : Function.FactorsThrough μ.p q)
