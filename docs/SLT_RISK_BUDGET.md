@@ -12,6 +12,10 @@ records and can randomize. Regret means the expected excess loss
 over the best prediction given the true population. Average over
 both the data and the stated prior, without normalizing.
 
+[Requiring the Bayes rate](SLT_SHARED_RATES.md) under one prior
+gives a different budget test, including for vanishing budgets,
+when both priors are below their respective critical prices.
+
 Let $B_n=\sum_{i<n}N_i m_i d_i^2\to\infty$, with
 $\sup_i m_i d_i^2<\infty$. Set $C_n=B_n^\delta$ with
 $1\le\delta<3/2$.

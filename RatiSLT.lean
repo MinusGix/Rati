@@ -904,6 +904,15 @@ import RatiSLT.DyadicBound
 import RatiSLT.BoundaryIncrement
 import RatiSLT.BoundaryTail
 import RatiSLT.OptimalRate
+import RatiSLT.ConfidenceOrders
+import RatiSLT.RiskProfile
+import RatiSLT.RateTransfer
+import RatiSLT.RateUpper
+import RatiSLT.SharedRate
+import RatiSLT.ConfidenceFloor
+import RatiSLT.OptimalMiss
+import RatiSLT.RateBudgets
+import RatiSLT.RateFamilies
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

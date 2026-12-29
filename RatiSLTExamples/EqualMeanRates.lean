@@ -53,23 +53,42 @@ theorem equalMean_cost (p z : unitInterval) (σ : ProbabilityMeasure unitInterva
   rw [cost_path, meanGap_path, mul_rpow zero_le_two u.property.1, ← mul_assoc,
     div_mul_cancel₀ _ (by positivity)]
 
+def equalMeanProfile (hs : Pooled S 1)
+    (hp : p.val ∈ Ioo (0 : ℝ) 1) (hc : Tendsto C atTop atTop)
+    (hσ : RadiusVolume σ ℓ θ) (hℓ : 0 < ℓ)
+    (h : Tendsto (predictionScale S C (ℓ + (1 + z.val)) θ) atTop (𝓝 0))
+    (ha : 0 < a) (hC : ∀ᶠ n in atTop, a * S.exposure n ^ ((1 + z.val) / 2) ≤ C n) :
+    RiskProfile prediction meanGap (fun n => √(S.exposure n)) where
+  prior := equalMeanPrior p σ z
+  price := C
+  power := ℓ + (1 + z.val)
+  index := θ
+  atom := by
+    change 0 < (equalMeanPrior p σ z : Measure Population).real {point high}
+    rw [equalMeanPrior_mass hσ hℓ]
+    exact hp.1
+  positive := by have := z.property.1; positivity
+  volume := equalMean_volume hσ hℓ hp.2 z
+  grows := hc
+  learns := h
+  boundary := by
+    have hz := z.property.1
+    refine prediction.boundary_negligible (by positivity : 0 < (1 : ℝ) + z.val)
+      (lt_add_of_pos_left _ hℓ) (by positivity : 0 < (4 : ℝ) / 2 ^ (1 + z.val))
+      continuous_meanGap.measurable meanGap_nonneg ?_ (equalMean_volume hσ hℓ hp.2 z)
+      (tendsto_sqrt_atTop.comp hs.exposure) hc h ha ?_
+    · filter_upwards [equalMean_cost p z σ] with μ hμ using hμ.ge
+    filter_upwards [hC] with n hn
+    rwa [sqrt_eq_rpow, ← rpow_mul (S.exposure_nonneg n),
+      show 1 / 2 * (1 + z.val) = (1 + z.val) / 2 by ring]
+
 theorem equalMean_rate (hi : BoundedInfo S) (hs : Pooled S 1)
     (hp : p.val ∈ Ioo (0 : ℝ) 1) (hc : Tendsto C atTop atTop)
     (hσ : RadiusVolume σ ℓ θ) (hℓ : 0 < ℓ)
     (h : Tendsto (predictionScale S C (ℓ + (1 + z.val)) θ) atTop (𝓝 0))
     (ha : 0 < a) (hC : ∀ᶠ n in atTop, a * S.exposure n ^ ((1 + z.val) / 2) ≤ C n) :
     bestRisk S (equalMeanPrior p σ z) C =Θ[atTop] predictionRate S C (ℓ + (1 + z.val)) θ := by
-  have hz := z.property.1
-  refine prediction_rate_of_power hi hs hc (equalMean_volume hσ hℓ hp.2 z) ?_ h
-    (by positivity : 0 < (1 : ℝ) + z.val) (lt_add_of_pos_left _ hℓ)
-    (by positivity : 0 < (4 : ℝ) / 2 ^ (1 + z.val)) ?_ ha ?_
-  · rw [equalMeanPrior_mass hσ hℓ]
-    exact hp.1
-  · filter_upwards [equalMean_cost p z σ] with μ hμ using hμ.ge
-  filter_upwards [hC] with n hn
-  rwa [sqrt_eq_rpow, ← rpow_mul (S.exposure_nonneg n),
-    show 1 / 2 * (1 + z.val) = (1 + z.val) / 2 by ring]
-
+  exact (equalMeanProfile hs hp hc hσ hℓ h ha hC).own_rate (prediction_tests hi hs)
 
 theorem equalMean_rate_near (hi : BoundedInfo S) (hs : Pooled S 1)
     (hp : p.val ∈ Ioo (0 : ℝ) 1) (hc : Tendsto C atTop atTop)

@@ -28,6 +28,9 @@ up to a constant times $\sqrt{B_n/U_n}$.
 
 ## Exactly at square root exposure
 
+[Matching each Bayes rate](SLT_SHARED_RATES.md) is a stronger demand.
+A countable family of contamination priors separates the two goals.
+
 [`boundary_prediction`](../RatiSLTExamples/PredictionThresholds.lean)
 proves the following pair of statements at $C_n=\sqrt{B_n}$.
 

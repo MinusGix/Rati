@@ -30,6 +30,10 @@ proves the little-o comparison for any two shapes in their common
 range below. The data collection schedule is identical. Conditional
 record laws need not agree given the mean.
 
+[Matching these rates with one rule](SLT_SHARED_RATES.md) is
+possible for this pair. A countable family of priors shows how
+simultaneous optimality can fail.
+
 Write $A=1+z/2$. At $C=B^\delta$ the
 [power price formula](../RatiSLTExamples/UniformRates.lean) is
 
