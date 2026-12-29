@@ -200,6 +200,7 @@ import Rati.Condensation.HistogramPrice
 import Rati.Condensation.HistogramDecision
 import Rati.Condensation.HistogramMenu
 import Rati.Condensation.LogarithmicArchive
+import Rati.Condensation.UniversalExperiment
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan

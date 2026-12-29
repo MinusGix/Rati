@@ -78,6 +78,22 @@ the same lower bound as charging the worst of the three bills. -/
 example (a : 0 ≤ t) : ∃ w, SupportsPrice μ x K t (minimumPrice μ x K t) w :=
   word_weights μ x K a
 
+open Histogram in
+/-- A single simulator for the actual marked state, fixed even
+before the choice of hidden source. At zero tolerance it produces
+the exact target row. See CONDENSATION_DESIGN. -/
+example [Nonempty E] [Finite X] (x : Bool → E → X) (K : Channel E D ℝ)
+    (n : ℕ) [NeZero n] :
+    ∃ (f : Sample E n → Sample E n) (R : Channel (Sample E n × Fin n) D ℝ),
+      ∀ {F : Type} [Fintype F] (ν : Law F) (p : F → E),
+        let z := f ∘ Law.word n p
+        let y := fun i => x i ∘ p
+        R.comp ((ν.iid n).push_id.withIndex z) = onStates K p ∧
+        objective (ν.iid n) (words n y) z ≤ n * minimumPrice ν y (onStates K p) 0 +
+          designOverhead (Fintype.card E) (Fintype.card D) n := by
+  obtain ⟨f,R,h⟩ := design_table x K (le_refl 0) n
+  exact ⟨f,R,fun {_} _ ν p => ⟨h.exact_read ν p,h.upper le_rfl ν p⟩⟩
+
 end Decisions
 
 namespace Visible
