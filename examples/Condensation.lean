@@ -133,18 +133,27 @@ example (X : Type) [Fintype X] [Nonempty X] {ε : ℝ} (he : 0 < ε) :
   archive_limit X he
 
 /-- The entire sequence of encoders is fixed before the source.
-The logarithmic coefficient is uniform. Only the additive constant
-and the proof of the bound may depend on the source. -/
+The overhead divided by the square root of the length tends to zero
+uniformly, with a logarithmic bound at every fixed law. See CONDENSATION_UNIFORM. -/
 example (X : Type) [Fintype X] [Nonempty X] :
     let d := Fintype.card (X × X)
     ∃ z : Tables (X × X), (∀ n, Archive (z n) (allowance d n)) ∧
+      (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, Archive (z n) (ε * Real.sqrt n)) ∧
       ∀ {F : Type} [Fintype F] (μ : Law F) (x : Bool → F → X),
         ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, [NeZero n] →
           let y := words n x
           let t := z n ∘ Law.word n (reports x)
           worst (μ.iid n) y (raw y t) ∈ Set.Icc (n * singleRate μ x)
             (n * singleRate μ x + coefficient d * Real.log (n + 1 : ℝ) + C) :=
-  logarithmic_archive X
+  adaptive_archive X
+
+/-- The same score predicts the fluctuations of the empirical optimum.
+The absolute error is taken before averaging. -/
+example {E X : Type} [Fintype E] (x : Bool → E → X) {ε : ℝ} (e : 0 < ε) :
+    ∃ C : ℝ, ∀ (μ : Law E) (n : ℕ) [NeZero n],
+      (μ.iid n).p.expect (fun z =>
+        |n * rate x (Law.empirical z) - ∑ i, rateScore μ x (z i)|) ≤ ε * Real.sqrt n + C :=
+  linear_uniform x e
 
 /-- Even if an outcome is absent from the sample, evaluating the
 optimum at the empirical law costs at most a constant in expectation. -/
