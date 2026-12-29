@@ -14,6 +14,8 @@ Here is the [complete calculation](../Rati/Learning/BinaryEqualStrength.lean). P
 
 The first sometimes **certifies** a yes. No reading of the second can do that. This matters even when a yes has strictly positive probability in every population.
 
+The distinction survives [any finite list of decisions chosen before seeing the two instruments](LEARNING_CERTIFICATE_TESTS.md), still with six labels. An escalating false-claim penalty gives an exact stopping test for a given instrument.
+
 ## A test for any finite measurement
 
 Draw the hidden bit afresh on every trial, with true probability $t$. The fixed measurement has distribution $P$ on a false input and $Q$ on a true input. Hence one reading has law $P_t=(1-t)P+tQ$. Possible biases form an interval with endpoints $0\le a<b\le1$. Either, both or neither endpoint may be attained.
