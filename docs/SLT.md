@@ -105,6 +105,10 @@ limiting Bayes error for every prior on the pair.
 value survives on histories that never identify the signal. A late
 stop can leave half the histories inconclusive while the decision
 value approaches that of perfect information.
+[The value of waiting](SLT_INFORMATION.md) bounds the benefit of
+every future observation using remaining information. A finite
+reward example learns the sign while retaining the entire prior
+uncertainty about magnitude.
 At [a fixed price](SLT_CROSSING_PRICES.md), repeated decisions on both
 sides at a positive margin are possible at most at one magnitude.
 The limiting cost interval determines the deployment share there.
@@ -259,6 +263,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.DriftingReward` | [Stability under drift and the sharp power threshold](SLT_DRIFT.md) |
 | `lake build RatiSLTExamples.PartialLearning` | [Identification, stopping and the cost of a wrong decision](SLT_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DelayedPower` | [The exact decision cost of erasing inconclusive histories](SLT_DISCLOSURE.md) |
+| `lake build RatiSLTExamples.FiniteReward` | [Information, posterior changes and finite reward decisions](SLT_INFORMATION.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

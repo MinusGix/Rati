@@ -17,15 +17,18 @@ noncomputable section
 namespace Rati.SLT.BinaryEvidence
 open Rati.Learning
 
-theorem coherent_refining {Θ : Type*} {K : ∀ n, Channel Θ (Row n) ℝ}
-    (h : ∀ θ, Coherent (fun n a => K n θ a)) : Channel.Refining K := by
-  classical
-  refine Channel.refining_of_step fun n =>
-    ⟨Channel.ofDet (initial (Nat.le_succ n)), ?_⟩
+theorem coherent_truncate {Θ : Type*} {K : ∀ n, Channel Θ (Row n) ℝ}
+    (h : ∀ θ, Coherent (fun n a => K n θ a)) (n : ℕ) :
+    (Channel.ofDet (initial (Nat.le_succ n))).comp (K (n + 1)) = K n := by
   ext θ a
   rw [Channel.comp_apply, sum_follow]
   simp only [Channel.ofDet_apply, initial_follow, ← add_mul, (h θ).split]
   simp [mul_ite]
+
+theorem coherent_refining {Θ : Type*} {K : ∀ n, Channel Θ (Row n) ℝ}
+    (h : ∀ θ, Coherent (fun n a => K n θ a)) : Channel.Refining K :=
+  Channel.refining_of_step fun n =>
+    ⟨Channel.ofDet (initial (Nat.le_succ n)), coherent_truncate h n⟩
 
 end Rati.SLT.BinaryEvidence
 

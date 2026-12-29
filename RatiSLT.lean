@@ -551,6 +551,8 @@ import RatiSLT.DelayedDecision
 import RatiSLT.DelayedRecovery
 import RatiSLT.SequentialSimulation
 import RatiSLT.ProbeSimulation
+import RatiSLT.FeedbackLabels
+import RatiSLT.FeedbackInformation
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
