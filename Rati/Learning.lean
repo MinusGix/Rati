@@ -244,6 +244,7 @@ import Rati.Learning.TagSix
 import Rati.Learning.TagValidation
 import Rati.Learning.CertificateTest
 import Rati.Learning.CoinStationary
+import Rati.Learning.CoinTangent
 import Rati.Learning.CoinMinimax
 import Rati.Learning.CoinEndpoints
 import Rati.Learning.CertificateEstimate
@@ -257,6 +258,15 @@ import Rati.Learning.CertificateOracle
 import Rati.Learning.CertificateCorrection
 import Rati.Learning.CertificateOverlap
 import Rati.Learning.CertificateHundred
+import Rati.Learning.CertificateAtom
+import Rati.Learning.CertificateThird
+import Rati.Learning.CertificateProfile
+import Rati.Learning.CertificateRich
+import Rati.Learning.CertificateTwo
+import Rati.Learning.CertificateUniform
+import Rati.Learning.CertificateContrast
+import Rati.Learning.CertificateAttain
+import Rati.Learning.CertificateStrict
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedScaling

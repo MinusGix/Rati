@@ -157,6 +157,7 @@ import Rati.Learning.TagSix
 import Rati.Learning.TagValidation
 import Rati.Learning.CertificateTest
 import Rati.Learning.CoinStationary
+import Rati.Learning.CoinTangent
 import Rati.Learning.CoinMinimax
 import Rati.Learning.CoinEndpoints
 import Rati.Learning.CertificateEstimate
@@ -170,6 +171,15 @@ import Rati.Learning.CertificateOracle
 import Rati.Learning.CertificateCorrection
 import Rati.Learning.CertificateOverlap
 import Rati.Learning.CertificateHundred
+import Rati.Learning.CertificateAtom
+import Rati.Learning.CertificateThird
+import Rati.Learning.CertificateProfile
+import Rati.Learning.CertificateRich
+import Rati.Learning.CertificateTwo
+import Rati.Learning.CertificateUniform
+import Rati.Learning.CertificateContrast
+import Rati.Learning.CertificateAttain
+import Rati.Learning.CertificateStrict
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1461,6 +1471,53 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.eight,
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.ninth,
     ``Rati.Learning.SampleConversion.BinarySource.Calibration.Binary.hundred
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.cert_mem,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.atom_variance,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.exposure,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.mean_error,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.shared,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.test_loss,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.deterministic,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.three,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.reduction,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.center_mem,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.below,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.above,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.simple_line,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.raw_upper,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.ratio_eq,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.rich_upper,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.cost_bound,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.inflate,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.rich_lower,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.relabel,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.two_upper,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.two_lower,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.ratio_one,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.factor_le,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.factor_one,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.factor_limit,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.formula_upper,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.price_bound,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.formula_lower,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.bounds,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.uniform,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.peak_ratio,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.contrast,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.at_quarter,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.sharp_contrast,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.clipped,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.closed,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.attained,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.forced_coin,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.forced_label,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.no_oracle,
+    ``Rati.Learning.SampleConversion.BinarySource.Calibration.gap,
+    ``Rati.Learning.CoinRisk.tangent,
+    ``Rati.Learning.CoinRisk.tangent_lower
   ]
 
 run_cmd checkSLTResults #[

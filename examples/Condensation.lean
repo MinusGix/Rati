@@ -5,6 +5,8 @@ import Rati.Learning.BinaryEqualStrength
 import Rati.Learning.TagValidation
 import Rati.Learning.CertificateTest
 import Rati.Learning.CertificateHundred
+import Rati.Learning.CertificateContrast
+import Rati.Learning.CertificateStrict
 import Rati.Learning.RarePrice
 import Rati.Learning.DecisionLayers
 import Rati.Learning.TwoStateCoinEntropy
@@ -3001,6 +3003,20 @@ example : IsLeast {r : ℝ | Feasible (1/2) 8 100 r} (1/289) ∧
   rw [eight_risk] at h
   norm_num at h
   exact h
+
+open BinarySource.Calibration in
+/-- A third possible label rules out the same guarantee at
+every finite count of negative examples, even far beyond nine. -/
+example (m : ℕ) : 1/484 < minimax (Fin 3) (1/2) m 100 := by
+  rw [← Binary.price_hundred]
+  exact gap (by simp) (by norm_num) (by decide) m
+
+open BinarySource.Calibration Filter in
+/-- With one quarter divided by n as the miss probability, a
+third label increases the leading minimax error by a third. -/
+example : Tendsto (fun j : ℕ => minimax (Fin 3) (1/2) (j+2) (2^j) /
+    minimax Bool (1/2) (j+2) (2^j)) atTop (nhds (4/3)) :=
+  sharp_contrast
 
 end FrozenRecords
 
