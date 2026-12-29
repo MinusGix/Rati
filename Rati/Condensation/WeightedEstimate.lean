@@ -65,10 +65,14 @@ theorem weighted_image (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t
   simp only [comp_apply,g,weighted_sample]
   rfl
 
-theorem DesignTable.weighted_exact_fee (h : DesignTable x K t f R b) (a : 0 ≤ t)
-    (m : ∀ P, w.expect (b P) = weightedRate x K t w P) (ν : Law F) (p : F → E) :
+/-- A profile may spend a different amount above the weighted optimum
+at each empirical law. Retain that amount separately from the fee. -/
+theorem DesignTable.weighted_extra (h : DesignTable x K t f R b) (a : 0 ≤ t)
+    (c : ProbDist E ℝ → ℝ) (m : ∀ P, w.expect (b P) = weightedRate x K t w P + c P)
+    (ν : Law F) (p : F → E) :
     w.expect (account (sharedCosts (ν.iid n) (words n (fun i => x i ∘ p)) (f ∘ word n p))) ≤
       n * weightedPrice ν (fun i => x i ∘ p) (onStates K p) t w +
+        (ν.iid n).p.expect (fun z => n * c (Law.empirical (word n p z))) +
         (publicationCost (Fintype.card E) (Fintype.card D) n +
           (ν.iid n).H (counts n ∘ word n p)) := by
   let y := fun j => x j ∘ p
@@ -76,9 +80,11 @@ theorem DesignTable.weighted_exact_fee (h : DesignTable x K t f R b) (a : 0 ≤ 
   let fee := publicationCost (Fintype.card E) (Fintype.card D) n
   have avg (z : Sample F n) :
       w.expect (fun i => grossBill D x b i (word n p z)) =
-        n * weightedGross y L t w (Law.empirical z) + fee := by
+        n * weightedGross y L t w (Law.empirical z) + n * c (Law.empirical (word n p z)) +
+          fee := by
     simp only [grossBill,expect_add,expect_const_mul,expect_const,m,
       weightedGross,weighted_sample,profileBase_sample,funext (profileBase_sample y z)]
+    rw [add_right_comm (weightedPrice _ _ _ _ _) (c _) _,mul_add]
     rfl
   have k := w.expect_mono (h.gross_image ν p)
   change w.expect (fun i => grossCost (ν.iid n) (words n y) (f ∘ word n p) i) ≤ _ at k
@@ -87,8 +93,18 @@ theorem DesignTable.weighted_exact_fee (h : DesignTable x K t f R b) (a : 0 ≤ 
   simp only [comp_apply,avg,expect_add,expect_const,expect_const_mul] at k
   have g := mul_le_mul_of_nonneg_left (empirical_gross ν y L a w n) (Nat.cast_nonneg (α:=ℝ) n)
   rw [gross_positive] at g
-  change _ ≤ n * weightedPrice ν y L t w + (fee + _)
+  change _ ≤ n * weightedPrice ν y L t w + _ + (fee + _)
+  rw [expect_const_mul]
   linarith! only [k,g]
+
+theorem DesignTable.weighted_exact_fee (h : DesignTable x K t f R b) (a : 0 ≤ t)
+    (m : ∀ P, w.expect (b P) = weightedRate x K t w P) (ν : Law F) (p : F → E) :
+    w.expect (account (sharedCosts (ν.iid n) (words n (fun i => x i ∘ p)) (f ∘ word n p))) ≤
+      n * weightedPrice ν (fun i => x i ∘ p) (onStates K p) t w +
+        (publicationCost (Fintype.card E) (Fintype.card D) n +
+          (ν.iid n).H (counts n ∘ word n p)) := by
+  have eq (P) : w.expect (b P) = weightedRate x K t w P + 0 := by rw [m,add_zero]
+  simpa only [mul_zero,expect_const,add_zero] using h.weighted_extra a (fun _ => 0) eq ν p
 
 theorem DesignTable.weighted (h : DesignTable x K t f R b) (a : 0 ≤ t)
     (m : ∀ P, w.expect (b P) = weightedRate x K t w P) (ν : Law F) (p : F → E) :
