@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Condensation.FittingRemainder
+import Rati.Condensation.FittingSamples
 
 /-!
 # Estimating a price with compatible tangents on all faces
@@ -46,16 +47,7 @@ theorem Envelope.limit (h : Envelope f) {ν : ℕ → Law E}
 
 theorem root_mean (μ : Law E) (n : ℕ) [NeZero n] :
     n * (μ.iid n).p.expect (fun z => √(chi (Law.empirical z).prob μ.p.prob)) ≤
-      √(Fintype.card E : ℝ) * √(n:ℝ) := by
-  have u := (μ.iid n).p.expect_abs_le_sqrt (fun z => √(chi (Law.empirical z).prob μ.p.prob))
-  simp only [abs_of_nonneg (sqrt_nonneg _),sq_sqrt (chi_nonneg μ _)] at u
-  refine (mul_le_mul_of_nonneg_left u (Nat.cast_nonneg n)).trans ?_
-  apply le_of_sq_le_sq _ (by positivity)
-  have v := empirical_chi μ n
-  have g : 0 ≤ (μ.iid n).p.expect (fun z => chi (Law.empirical z).prob μ.p.prob) :=
-    Finset.sum_nonneg fun i _ => mul_nonneg ((μ.iid n).p.nonneg _) (chi_nonneg μ _)
-  rw [mul_pow,mul_pow,sq_sqrt g,sq_sqrt (Nat.cast_nonneg _),sq_sqrt (Nat.cast_nonneg _)]
-  linarith only [congrArg ((n:ℝ) * ·) v,Nat.cast_nonneg (α := ℝ) n]
+      √(Fintype.card E : ℝ) * √(n:ℝ) := closed_root μ.p n
 
 theorem uniform_empirical_of_agreement (h : Envelope f) (a : ∀ P, Agrees f P)
     {ε : ℝ} (e : 0 < ε) :

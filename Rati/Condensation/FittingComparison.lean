@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import Rati.Condensation.FittingSamples
+import Rati.Condensation.FittingMean
 
 /-!
 # Using a local comparison on every possible sample
@@ -22,9 +22,6 @@ variable {E : Type} [Fintype E] {f : ProbDist E ℝ → ℝ} {μ : Law E}
     {P Q : ProbDist E ℝ} {l g : E → ℝ}
 
 variable {n : ℕ} [NeZero n]
-
-theorem chi_zero_allowed (P Q : ProbDist E ℝ) : 0 ≤ chi Q.prob P.prob :=
-  Finset.sum_nonneg fun i _ => div_nonneg (sq_nonneg _) (P.nonneg i)
 
 theorem Contact.extend (c : Contact f P l) (h : ∀ Q, 0 ≤ f Q) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ Q : ProbDist E ℝ, (∀ i, P i = 0 → Q i = 0) →

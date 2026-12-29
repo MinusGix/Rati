@@ -30,12 +30,16 @@ theorem Envelope.lower (h : Envelope f) (μ : Law E) (P : ProbDist E ℝ) :
   have k := (shift_square μ P l).trans (mul_le_mul_of_nonneg_left g.moment (chi_nonneg μ _))
   exact b.trans (add_le_add (by linarith only [le_sqrt_of_sq_le k,g.below]) le_rfl)
 
-theorem chi_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
-    (c : ∀ i, Q i ≤ 2 * P i) :
+theorem absCont_of_le (c : ∀ i, Q i ≤ 2 * P i) : AbsCont Q P := by
+  intro i a e
+  exact a ((Q.nonneg i).antisymm' (by linarith only [c i,e]))
+
+theorem chi_limit_ac (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
+    (c : AbsCont Q P) :
     Tendsto (fun j => chi Q.prob (ν j).p.prob) atTop (𝓝 (chi Q.prob P.prob)) := by
   refine tendsto_finsetSum Finset.univ fun i _ => ?_
   by_cases e : P i = 0
-  · have a : Q i = 0 := by linarith only [c i,Q.nonneg i,e]
+  · have a : Q i = 0 := Classical.byContradiction fun h => c i h e
     have k (y : ℝ) : (0 - y)^2 / y = y := by
       by_cases h : y = 0
       · simp [h]
@@ -44,6 +48,11 @@ theorem chi_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
     simp only [a,k]
     exact t i
   exact ((tendsto_const_nhds (x := Q i) |>.sub (t i)).pow 2).div (t i) e
+
+theorem chi_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
+    (c : ∀ i, Q i ≤ 2 * P i) :
+    Tendsto (fun j => chi Q.prob (ν j).p.prob) atTop (𝓝 (chi Q.prob P.prob)) :=
+  chi_limit_ac t (absCont_of_le c)
 
 theorem chi_vanish (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i))) :
     Tendsto (fun j => chi P.prob (ν j).p.prob) atTop (𝓝 0) := by
@@ -59,11 +68,11 @@ theorem bounded_vanish (c : ∀ j, Score f (ν j) (s j)) (i : E)
     log_sqrt ((ν j).p.nonneg i)]
   linarith only [mul_le_mul_of_nonneg_left ((c j).bound i) (sqrt_nonneg ((ν j).p i))]
 
-theorem score_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
+theorem score_limit_ac (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
     (u : ∀ i, Tendsto (fun j => scale (ν j) (s j) i) atTop (𝓝 (v i))) :
     ∃ l, Tendsto (fun j => (ν j).p.expect (s j)) atTop (𝓝 (P.expect l)) ∧
       (∀ i, 0 < P i → v i = √(P i) * l i) ∧
-      ∀ Q : ProbDist E ℝ, (∀ i, Q i ≤ 2 * P i) →
+      ∀ Q : ProbDist E ℝ, AbsCont Q P →
         Tendsto (fun j => Q.expect (s j)) atTop (𝓝 (Q.expect l)) := by
   let l := fun i => v i / √(P i)
   have e (i : E) (b : 0 < P i) : v i = √(P i) * l i :=
@@ -80,7 +89,7 @@ theorem score_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i))
     exact (t i).sqrt.mul (u i)
   refine tendsto_finsetSum Finset.univ fun i _ => ?_
   rcases (P.nonneg i).eq_or_lt with a|a
-  · have k : Q i = 0 := by linarith only [Q.nonneg i,c i,a]
+  · have k : Q i = 0 := Classical.byContradiction fun h => c i h a.symm
     simp [k]
   have o (j) : scale (ν j) (s j) i / √((ν j).p i) = s j i :=
     mul_div_cancel_left₀ _ (sqrt_pos.mpr ((ν j).pos i)).ne'
@@ -88,5 +97,14 @@ theorem score_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i))
   change Tendsto (fun j => scale (ν j) (s j) i / √((ν j).p i)) atTop (𝓝 (l i)) at r
   simp only [o] at r
   exact r.const_mul (Q i)
+
+theorem score_limit (t : ∀ i, Tendsto (fun j => (ν j).p i) atTop (𝓝 (P i)))
+    (u : ∀ i, Tendsto (fun j => scale (ν j) (s j) i) atTop (𝓝 (v i))) :
+    ∃ l, Tendsto (fun j => (ν j).p.expect (s j)) atTop (𝓝 (P.expect l)) ∧
+      (∀ i, 0 < P i → v i = √(P i) * l i) ∧
+      ∀ Q : ProbDist E ℝ, (∀ i, Q i ≤ 2 * P i) →
+        Tendsto (fun j => Q.expect (s j)) atTop (𝓝 (Q.expect l)) := by
+  obtain ⟨l,a,b,h⟩ := score_limit_ac t u
+  exact ⟨l,a,b,fun Q c => h Q (absCont_of_le c)⟩
 
 end Rati.Condensation.TwoReader.Histogram.Fitting
