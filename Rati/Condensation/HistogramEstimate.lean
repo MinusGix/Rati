@@ -74,15 +74,15 @@ of a fixed function of the sample have to pass to the limit. -/
 theorem Selects.image (b : Selects (counts n) (words n x) f) (μ : Law F) (p : F → E) :
     objective (μ.iid n) (words n (fun i => x i ∘ p)) (file f ∘ word n p) ≤
       (μ.iid n).p.expect (benchmark (fun i => x i ∘ p)) + fee (Fintype.card E) n := by
-    obtain ⟨ν,t⟩ := approximate μ p
-    have lim : Tendsto (fun j => ((ν j).iid n).p.expect (benchmark x))
-        atTop (𝓝 ((μ.iid n).p.expect (benchmark (fun i => x i ∘ p)))) := by
-      have u := tendsto_finsetSum Finset.univ fun w _ =>
-        (tendsto_pi_nhds.mp (mass_limit t n) w).mul_const (benchmark x w)
-      rw [(μ.iid n).group_on (word n p) _ (fun _ => Finset.mem_univ _) (benchmark x)] at u
-      simp_rw [benchmark_map] at u
-      exact u
-    exact le_of_tendsto_of_tendsto (objective_limit t n x (file f)) (lim.add_const _)
-      (Eventually.of_forall (fun j => b.estimate (ν j)))
+  obtain ⟨ν,t⟩ := approximate μ p
+  have lim : Tendsto (fun j => ((ν j).iid n).p.expect (benchmark x))
+      atTop (𝓝 ((μ.iid n).p.expect (benchmark (fun i => x i ∘ p)))) := by
+    have u := tendsto_finsetSum Finset.univ fun w _ =>
+      (tendsto_pi_nhds.mp (mass_limit t n) w).mul_const (benchmark x w)
+    rw [(μ.iid n).group_on (word n p) _ (fun _ => Finset.mem_univ _) (benchmark x)] at u
+    simp_rw [benchmark_map] at u
+    exact u
+  exact le_of_tendsto_of_tendsto (objective_limit t n x (file f)) (lim.add_const _)
+    (Eventually.of_forall (fun j => b.estimate (ν j)))
 
 end Rati.Condensation.TwoReader.Histogram
