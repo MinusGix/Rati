@@ -80,6 +80,10 @@ record length and halve the critical decay exponent.
 asymmetry overtakes sampling noise.
 [Finite prediction bounds](SLT_PREDICTION_RATES.md) separate the
 uncertainties of the first two moments for arbitrary panel designs.
+[Two-action regret](SLT_BINARY_RATES.md) is controlled by the
+stakes of close populations favoring opposite decisions.
+[Relative regret](SLT_RELATIVE.md) shows when learning removes
+nearly all the original risk as prices change.
 [Choosing one question before seeing the menu](SLT_TABLE_DECISIONS.md) can
 prepare us for both sign prediction and a choice with many tied optimizers.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
@@ -359,6 +363,8 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PredictionPrice` | [Learning to act without learning value, and the cost of asymmetry](SLT_PREDICTION.md) |
 | `lake build RatiSLTExamples.PredictionCritical` | [Changing the costs as observations accumulate](SLT_MOVING_COST.md) |
 | `lake build RatiSLTExamples.PredictionBounds` | [Regret under every record design for moderate cost ratios](SLT_PREDICTION_RATES.md) |
+| `lake build RatiSLT.PooledThreshold` | [Regret for arbitrary sequences of binary decisions](SLT_BINARY_RATES.md) |
+| `lake build RatiSLTExamples.PredictionRelative` | [What fraction of the original decision risk remains](SLT_RELATIVE.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

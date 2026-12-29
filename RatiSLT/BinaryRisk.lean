@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.MenuRisk
 import Rati.Learning.BinaryModulus
+import Rati.Learning.ThresholdLoss
 
 /-! # A decision lower bound from two opposed truths
 
@@ -24,13 +25,13 @@ variable {I W : Type*} [Fintype I] [DecidableEq I] {Y : I → Type*} [∀ i, Fin
     {M : Mixtures W} {P : LawFamily W (Panels.Data N Y)}
 variable {u : W → Bool → ℝ} {r : ℝ}
 
-theorem opposition_prior [MeasurableSingletonClass W]
+theorem opposition_prior_of_gap [MeasurableSingletonClass W]
     (he : P.law = Panels.joint N p) (hp : ContinuousLaws p)
-    (hu : ∀ a, Continuous (fun w => u w a)) :
+    (hu : Continuous (payoffGap u true false)) :
     ∃ z : Bool → W, ∀ d, opposition N p (payoffGap u true false) ≤
       8 * P.policyRisk (listPrior z : Measure W) (actionRegret u) d := by
   let g := payoffGap u true false
-  obtain ⟨v, w, h, hs⟩ := opposition_attained N hp (payoffGap_continuous hu true false)
+  obtain ⟨v, w, h, hs⟩ := opposition_attained N hp hu
   let z (b : Bool) := if b then v else w
   have hn := actionRegret_nonneg u
   have hh (b) : stake g v w ≤ actionRegret u v b + actionRegret u w b := by
@@ -51,12 +52,27 @@ theorem opposition_prior [MeasurableSingletonClass W]
   change stake g v w ≤ _
   linarith only [h₂, mul_le_mul_of_nonneg_left h₁ (show 0 ≤ stake g v w from le_max_left _ _)]
 
+theorem opposition_lower_of_gap [MeasurableSingletonClass W] [OpensMeasurableSpace W]
+    (he : P.law = Panels.joint N p) (hp : ContinuousLaws p)
+    (hu : Continuous (payoffGap u true false)) :
+    opposition N p (payoffGap u true false) ≤ 8 * P.worstRisk (actionRegret u) := by
+  obtain ⟨z, hz⟩ := opposition_prior_of_gap he hp hu
+  exact (hz _).trans (mul_le_mul_of_nonneg_left
+    (P.le_worstRisk
+      (BoundedLoss.of_continuous (binary_regret_continuous hu) (actionRegret_nonneg u))
+      (listPrior z : Measure W)) (by norm_num))
+
+theorem opposition_prior [MeasurableSingletonClass W]
+    (he : P.law = Panels.joint N p) (hp : ContinuousLaws p)
+    (hu : ∀ a, Continuous (fun w => u w a)) :
+    ∃ z : Bool → W, ∀ d, opposition N p (payoffGap u true false) ≤
+      8 * P.policyRisk (listPrior z : Measure W) (actionRegret u) d :=
+  opposition_prior_of_gap he hp (payoffGap_continuous hu _ _)
+
 theorem opposition_lower [MeasurableSingletonClass W] [OpensMeasurableSpace W]
     (he : P.law = Panels.joint N p) (hp : ContinuousLaws p)
     (hu : ∀ a, Continuous (fun w => u w a)) :
-    opposition N p (payoffGap u true false) ≤ 8 * P.worstRisk (actionRegret u) := by
-  obtain ⟨z, hz⟩ := opposition_prior he hp hu
-  exact (hz _).trans (mul_le_mul_of_nonneg_left
-    (P.le_worstRisk (bounded_regret hu) (listPrior z : Measure W)) (by norm_num))
+    opposition N p (payoffGap u true false) ≤ 8 * P.worstRisk (actionRegret u) :=
+  opposition_lower_of_gap he hp (payoffGap_continuous hu _ _)
 
 end Rati.SLT.LawFamily

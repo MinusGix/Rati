@@ -165,6 +165,10 @@ import Rati.Learning.MenuModulus
 import Rati.Learning.MenuEstimator
 import Rati.Learning.TriangularScore
 import Rati.Learning.BinaryModulus
+import Rati.Learning.OpposedGaps
+import Rati.Learning.OpposedScore
+import Rati.Learning.ThresholdLoss
+import Rati.Learning.BinaryRule
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection

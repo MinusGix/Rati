@@ -770,6 +770,9 @@ import RatiSLT.PooledMenu
 import RatiSLT.ReflectedModulus
 import RatiSLT.SingleModulus
 import RatiSLT.BinaryRisk
+import RatiSLT.BinaryThreshold
+import RatiSLT.PooledThreshold
+import RatiSLT.BinaryBaseline
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

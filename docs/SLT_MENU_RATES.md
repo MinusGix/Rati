@@ -41,6 +41,8 @@ require a separate uniform bound on $t$.
 For [sign prediction](SLT_PREDICTION_RATES.md), centering a pair of
 populations about the tie gives explicit constants for a range of
 prices.
+For [any binary decision](SLT_BINARY_RATES.md) comparing just
+opposed pairs removes the dependence on the menu.
 
 Both bounds say more.
 

@@ -29,6 +29,11 @@ even if the prices oscillate in this interval. The counts of
 people and signs per person may vary with the panel. Neither
 vanishing mismatch nor any specific rate of decay is required.
 
+For costs outside this range, [opposed decisions](SLT_BINARY_RATES.md)
+give an alternative bound with absolute constants.
+[Relative regret](SLT_RELATIVE.md) compares the result to deciding
+without any data.
+
 * With **one sign per person**, $\omega_2=1$ at every horizon.
   The population concentrated at zero and the equal mixture
   at the two endpoints induce identical records and differ by
