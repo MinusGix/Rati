@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.TwoReportHistory
+import RatiSLT.RetainedTransfer
 
 /-!
 # What an arbitrary fixed two-action question retains
@@ -68,9 +69,10 @@ theorem symmetric_archive (hl : linear Q = 0) (L : ∀ i, Fin (N i) → Channel 
   rw [archive_law]
   simp only [accumulated, survey, he]
 
-private theorem odd_overlap (hs : Vanishing (design N d)) (hq : quadratic Q = 0)
+private theorem odd_transfer (hs : Vanishing (design N d)) (hq : quadratic Q = 0)
     (he : ∀ k, Odd k → Cumulative L d k → moment k μ = moment k ν) :
-    ∃ c > 0, ∀ n, c ≤ 1 - tvDist ((archive L d Q n).law μ) ((archive L d Q n).law ν) := by
+    UniformAC (A := History (Outputs N Y))
+      (fun n => (archive L d Q n).law μ) (fun n => (archive L d Q n).law ν) := by
   let T : Schedule := ⟨fun _ => 1, N, d⟩
   have ht : Vanishing T := ⟨hs.positive, hs.limit⟩
   have ha (j : ℕ) (_ : 0 < j) (hj : RetainedOrder T L j) : moment j μ = moment j ν := by
@@ -80,28 +82,32 @@ private theorem odd_overlap (hs : Vanishing (design N d)) (hq : quadratic Q = 0)
       unfold linkWeight
       simp [T, width_even he']
     exact he j ho' ((fixed_order_iff (m := 1) hs (width_odd ho').le).mp hj)
-  obtain ⟨c, hc, hc'⟩ := retained_overlap ht ha
-  refine ⟨c, hc, fun n => ?_⟩
-  have e := hc' n _ (causal_retained (p := T.individual) (K := L) (fun _ => diagonal Q) n)
-  rw [diagonal_archive hq] at e
-  exact e
+  have h := retained_transfers (S := T) (L := L) (b := fun _ => diagonal Q) ht μ ν
+    fun j => ha _ j.property.1 j.property.2
+  rw [diagonal_archive hq] at h
+  exact h
 
-private theorem even_overlap (hs : Vanishing (design N d)) (hl : linear Q = 0)
+private theorem even_transfer (hs : Vanishing (design N d)) (hl : linear Q = 0)
     (he : ∀ k, Even k → 0 < k → Cumulative L d k → moment k μ = moment k ν) :
-    ∃ c > 0, ∀ n, c ≤ 1 - tvDist ((archive L d Q n).law μ) ((archive L d Q n).law ν) := by
+    UniformAC (A := History (Outputs N Y))
+      (fun n => (archive L d Q n).law μ) (fun n => (archive L d Q n).law ν) := by
   have ha (j : ℕ) (hj : 0 < j) (ht : RetainedOrder (design N d) L j) :
       moment j (oddMix μ μ) = moment j (oddMix ν ν) := by
     rcases Nat.even_or_odd j with he' | ho'
     · rw [symmetric_even_moment he', symmetric_even_moment he']
       exact he j he' hj ((cumulative_iff hs).mp ht)
     rw [symmetric_odd_moment ho', symmetric_odd_moment ho']
-  obtain ⟨c, hc, hc'⟩ := retained_overlap hs ha
-  refine ⟨c, hc, fun n => ?_⟩
+  intro ε hε
+  obtain ⟨C, hc, hu⟩ := retained_transfers (S := design N d) (L := L)
+    (b := fun _ => Q) hs (oddMix μ μ) (oddMix ν ν)
+    (fun j => ha _ j.property.1 j.property.2) ε hε
+  refine ⟨C, hc, fun n E => ?_⟩
+  dsimp only
   rw [← symmetric_archive hl L d n μ, ← symmetric_archive hl L d n ν]
-  exact hc' n _ (causal_retained (p := (design N d).individual) (K := L) (fun _ => Q) n)
+  exact hu n E
 
-theorem recorded_archive (hs : Vanishing (design N d)) :
-    MomentArchive (archive L d Q) (Recorded L d Q) := by
+theorem recorded_actions (hs : Vanishing (design N d)) :
+    ActionArchive (archive L d Q) (Recorded L d Q) := by
   refine ⟨fun k _ ha => signal_estimate_moment (S := design N d) (b := fun _ => Q)
     (L := L) (fun _ _ hn => recorded_gap hs ha hn), ?_⟩
   intro μ ν he
@@ -111,16 +117,22 @@ theorem recorded_archive (hs : Vanishing (design N d)) :
         apply prob_ext
         rw [probability, probability, hl, hq]
         ring
-      refine ⟨1, zero_lt_one, fun n => ?_⟩
-      simp only [archive_law, accumulated, survey, eq, tvDist_self, sub_zero, le_refl]
-    exact even_overlap hs hl fun j hj hp ha =>
+      intro ε hε
+      refine ⟨1, zero_le_one, fun n E => ?_⟩
+      simp only [archive_law, accumulated, survey, eq, one_mul]
+      exact le_add_of_nonneg_right hε.le
+    exact even_transfer hs hl fun j hj hp ha =>
       he ⟨j, hp, ha, by rwa [Visible, ite_eq_left hj]⟩
   by_cases hq : quadratic Q = 0
-  · exact odd_overlap hs hq fun j hj ha =>
+  · exact odd_transfer hs hq fun j hj ha =>
       he ⟨j, hj.pos, ha, by rwa [Visible, ite_eq_right (Nat.not_even_iff_odd.mpr hj)]⟩
   have hm : mixed Q := ⟨hl, hq⟩
-  exact ((hm.covers (L := L) hs).archive hs).overlap μ ν fun j =>
+  exact ((hm.covers (L := L) hs).actions hs).transfer μ ν fun j =>
     he ⟨j.val, j.property.1, (cumulative_iff hs).mp j.property.2, hm.visible j.val⟩
+
+theorem recorded_archive (hs : Vanishing (design N d)) :
+    MomentArchive (archive L d Q) (Recorded L d Q) :=
+  (recorded_actions hs).moments
 
 theorem archive_iff (hs : Vanishing (design N d)) (hf : Continuous F) :
     Estimable (accumulated (survey L d Q)) F ↔ FromMoments (Recorded L d Q) F :=
