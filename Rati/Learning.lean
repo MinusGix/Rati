@@ -43,6 +43,9 @@ import Rati.Learning.TwoStateCoinEntropy
 import Rati.Learning.TwoStateUniformSeed
 import Rati.Learning.TwoStateRisk
 import Rati.Learning.TwoStateLimit
+import Rati.Learning.MixturePolynomial
+import Rati.Learning.MixtureComparison
+import Rati.Learning.MixtureExtrapolation
 import Rati.Learning.TwoStateRecovery
 import Rati.Learning.RefiningExperiments
 import Rati.Learning.LimitExperiment
@@ -170,6 +173,7 @@ import Rati.Learning.BinaryModulus
 import Rati.Learning.OpposedGaps
 import Rati.Learning.OpposedScore
 import Rati.Learning.ThresholdLoss
+import Rati.Learning.UnbiasedThreshold
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedPair
@@ -188,6 +192,8 @@ import Rati.Learning.DecisionChain
 import Rati.Learning.CountableExperiments
 import Rati.Learning.SampleBlocks
 import Rati.Learning.SampleVariance
+import Rati.Learning.ClipUnit
+import Rati.Learning.ClippedCoin
 import Rati.Learning.AffinityBound
 import Rati.Learning.AffinityTest
 import Rati.Learning.DisclosureProduct

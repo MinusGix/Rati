@@ -25,20 +25,7 @@ variable {I W : Type*} [Fintype I] {Y : I → Type*} [∀ i, Fintype (Y i)]
 omit [TopologicalSpace W] in
 theorem half_overlap [DecidableEq I] (h : separation N p x y ≤ 1 / 2) :
     1 / 2 ≤ 1 - tvDist (joint N p x) (joint N p y) := by
-  let P := joint N p x
-  let Q := joint N p y
-  have hu (i) : |P i - Q i| ≤ term (P i) (Q i) + (P i + Q i) / 4 := by
-    have h₁ := cost_lower (P.nonneg i) (Q.nonneg i) (1 / 2)
-    have h₂ := cost_lower (P.nonneg i) (Q.nonneg i) (-(1 / 2))
-    unfold cost at h₁ h₂
-    rw [abs_le]
-    constructor <;> linarith only [h₁, h₂]
-  have ht := Finset.sum_le_sum (s := Finset.univ) fun i _ => hu i
-  rw [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_add_distrib,
-    P.sum_eq_one, Q.sum_eq_one] at ht
-  have hd : (∑ i, term (P i) (Q i)) ≤ 1 / 2 := (joint_discrimination _ _ _ _).trans h
-  change 1 / 2 ≤ 1 - 1 / 2 * ∑ i, |P i - Q i|
-  linarith only [ht, hd]
+  exact ProbDist.half_overlap_of_triangular ((joint_discrimination _ _ _ _).trans h)
 
 variable [CompactSpace W] [Nonempty W] {u : W → Bool → ℝ}
 

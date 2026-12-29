@@ -116,6 +116,9 @@ import RatiSLTExamples.PowerRates
 import RatiSLTExamples.EqualActions
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
+import Rati.Learning.MixtureComparison
+import Rati.Learning.MixtureExtrapolation
+import Rati.Learning.UnbiasedThreshold
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -891,6 +894,55 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.margin_exact,
     ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.copy_risk,
     ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.worst_exact
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Math.LineProducts.eval_lines,
+    ``Rati.Math.LineProducts.degree_one,
+    ``Rati.Math.LineProducts.lines_degree,
+    ``Rati.Math.LineProducts.lines_coeff,
+    ``Rati.Math.LineProducts.eq_on_grid,
+    ``Rati.Learning.Channel.BlackwellDominates.iid,
+    ``Rati.Learning.Channel.BlackwellDominates.precomp,
+    ``Rati.Learning.Channel.BinaryMixture.enough_of_infinite,
+    ``Rati.Learning.Channel.BinaryMixture.row_at,
+    ``Rati.Learning.Channel.BinaryMixture.eval_word,
+    ``Rati.Learning.Channel.BinaryMixture.word_degree,
+    ``Rati.Learning.Channel.BinaryMixture.word_at,
+    ``Rati.Learning.Channel.BinaryMixture.simulated_word,
+    ``Rati.Learning.Channel.BinaryMixture.sample_size,
+    ``Rati.Learning.Channel.BinaryMixture.signed_rows,
+    ``Rati.Learning.Channel.BinaryMixture.absolute_sum,
+    ``Rati.Learning.Channel.BinaryMixture.absolute_product,
+    ``Rati.Learning.Channel.BinaryMixture.absolute_bound,
+    ``Rati.Learning.Channel.BinaryMixture.risk_norm,
+    ``Rati.Learning.Channel.BinaryMixture.risk_at,
+    ``Rati.Learning.Channel.BinaryMixture.risk_le,
+    ``Rati.Learning.Channel.BinaryMixture.dominates_iff,
+    ``Rati.Learning.Channel.BinaryMixture.retain_iff,
+    ``Rati.Learning.Channel.BinaryMixture.retain_iid_iff,
+    ``Rati.Learning.Channel.BinaryMixture.row_total,
+    ``Rati.Learning.Channel.BinaryMixture.row_nonneg,
+    ``Rati.Learning.Channel.BinaryMixture.tv_rows,
+    ``Rati.Learning.Channel.BinaryMixture.dilute,
+    ``Rati.Learning.Channel.BinaryMixture.reversal,
+    ``Rati.Learning.clipUnit_mem,
+    ``Rati.Learning.clipUnit_eq,
+    ``Rati.Learning.clipUnit_above,
+    ``Rati.Learning.clipUnit_below,
+    ``Rati.Learning.ClippedCoin.excess,
+    ``Rati.Learning.ClippedCoin.average_neg,
+    ``Rati.Learning.ClippedCoin.average_offset,
+    ``Rati.Learning.ClippedCoin.bias,
+    ``Rati.Learning.ClippedCoin.heads,
+    ``Rati.Learning.ClippedCoin.tv_bool,
+    ``Rati.Learning.ClippedCoin.simulation,
+    ``Rati.Math.Extrapolation.extremal,
+    ``Rati.Math.Extrapolation.bound,
+    ``Rati.Math.Extrapolation.geometric,
+    ``Rati.Math.Extrapolation.affine,
+    ``Rati.Learning.ProbDist.half_overlap_of_triangular,
+    ``Rati.Learning.Experiments.unbiased_regret
   ]
 
 run_cmd checkSLTResults #[
