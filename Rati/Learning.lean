@@ -160,6 +160,7 @@ import Rati.Learning.EssentialActions
 import Rati.Learning.AffineActions
 import Rati.Learning.ProductError
 import Rati.Learning.TriangularLaw
+import Rati.Learning.SharedComponent
 import Rati.Learning.TriangularAffinity
 import Rati.Learning.PanelDistance
 import Rati.Learning.PanelModulus
@@ -181,6 +182,7 @@ import Rati.Learning.PanelSimulation
 import Rati.Learning.SampleSimulation
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
+import Rati.Learning.BalancedScaling
 import Rati.Learning.BalancedPair
 import Rati.Learning.PanelScaling
 import Rati.Learning.MovingExperiments

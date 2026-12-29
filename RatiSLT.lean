@@ -802,6 +802,10 @@ import RatiSLT.MovingMenu
 import RatiSLT.PolynomialMenu
 import RatiSLT.RelevantScale
 import RatiSLT.SlowestMoment
+import RatiSLT.ReferenceBound
+import RatiSLT.SharedRecord
+import RatiSLT.RareBudget
+import RatiSLT.RareMargin
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

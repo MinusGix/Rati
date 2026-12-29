@@ -92,6 +92,8 @@ stakes of close populations favoring opposite decisions.
 universal constants, with a single bit attaining the lower bound.
 [Relative regret](SLT_RELATIVE.md) shows when learning removes
 nearly all the original risk as prices change.
+[Arbitrary positive prices](SLT_UNIFORM_PRICES.md) give a sharp test
+for how fast a wrong prediction can grow more expensive.
 [Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
 arbitrarily different rates of learning the same decision.
 [Matching the number of people too](SLT_MATCHED_PANELS.md) leaves
@@ -381,6 +383,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLT.PooledThreshold` | [Regret for arbitrary sequences of binary decisions](SLT_BINARY_RATES.md) |
 | `lake build RatiSLTExamples.MarginSharp RatiSLTExamples.PredictionMargin` | [Sharp comparisons between binary regret and a balanced pair](SLT_BALANCED_MARGIN.md) |
 | `lake build RatiSLTExamples.PredictionRelative` | [What fraction of the original decision risk remains](SLT_RELATIVE.md) |
+| `lake build RatiSLTExamples.PriceExponent` | [Uniform regret rates for all positive prices](SLT_UNIFORM_PRICES.md) |
 | `lake build RatiSLTExamples.EqualBudget` | [Identical budgets at every horizon and arbitrary differences in regret](SLT_EQUAL_BUDGET.md) |
 | `lake build RatiSLTExamples.MatchedPanels` | [Arbitrary regret gaps at equal headcounts and block budgets](SLT_MATCHED_PANELS.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |

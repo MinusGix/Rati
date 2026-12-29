@@ -35,6 +35,9 @@ two people once each.
 
 For costs outside this range, [opposed decisions](SLT_BINARY_RATES.md)
 give an alternative bound with absolute constants.
+For designs attaining the moment bounds with bounded information
+per person, [a uniform formula](SLT_UNIFORM_PRICES.md) covers all
+positive prices.
 At [equal and opposite stakes](SLT_BALANCED_MARGIN.md), the
 constants are sharp and apply to every sequence of prices.
 [Relative regret](SLT_RELATIVE.md) compares the result to deciding

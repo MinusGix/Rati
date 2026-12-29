@@ -75,6 +75,10 @@ give sharper constants.
 
 ## Any number of signs per person
 
+For [power-law designs with at least two signs](SLT_UNIFORM_PRICES.md)
+the fraction has an explicit rate at all positive prices, even
+when the prices oscillate or diverge.
+
 For arbitrary record lengths the right test uses the
 [stakes on opposite sides of the decision](SLT_BINARY_RATES.md).
 Use gap $g_n=2(1+c_n)M_1-(c_n-1)(1+M_2)$ and scale
