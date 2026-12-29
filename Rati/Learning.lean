@@ -169,6 +169,7 @@ import Rati.Learning.OpposedGaps
 import Rati.Learning.OpposedScore
 import Rati.Learning.ThresholdLoss
 import Rati.Learning.BinaryRule
+import Rati.Learning.PanelScaling
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection

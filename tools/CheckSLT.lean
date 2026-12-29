@@ -110,6 +110,7 @@ import RatiSLTExamples.PredictionPrice
 import RatiSLTExamples.PredictionCritical
 import RatiSLTExamples.PredictionBounds
 import RatiSLTExamples.PredictionRelative
+import RatiSLTExamples.EqualBudget
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -6839,6 +6840,37 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.relative_zero_iff,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.relative_criterion,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.cheap_prediction,
+    ``Rati.SLT.DiscountProbe.FreshPanel.positive_tanh,
+    ``Rati.SLT.DiscountProbe.FreshPanel.half_response,
+    ``Rati.SLT.DiscountProbe.FreshPanel.responseGap_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.response_collision,
+    ``Rati.Learning.Experiments.Panels.modulus_scaled,
+    ``Rati.SLT.DiscountProbe.FreshPanel.census_succ,
+    ``Rati.SLT.DiscountProbe.FreshPanel.contrast_ceiling,
+    ``Rati.SLT.DiscountProbe.FreshPanel.contrast_preserved,
+    ``Rati.SLT.DiscountProbe.FreshPanel.collision_lower,
+    ``Rati.SLT.DiscountProbe.FreshPanel.expanded_budget,
+    ``Rati.SLT.DiscountProbe.FreshPanel.expanded_fourth,
+    ``Rati.SLT.DiscountProbe.FreshPanel.expanded_vanishing,
+    ``Rati.SLT.DiscountProbe.FreshPanel.halving_pos,
+    ``Rati.SLT.DiscountProbe.FreshPanel.halving_limit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.halving_sum,
+    ``Rati.SLT.DiscountProbe.FreshPanel.expanded_error,
+    ``Rati.SLT.DiscountProbe.FreshPanel.halving_decreases,
+    ``Rati.SLT.DiscountProbe.FreshPanel.thinning_decreases,
+    ``Rati.SLT.DiscountProbe.FreshPanel.census_rec,
+    ``Rati.SLT.DiscountProbe.FreshPanel.signBudget_succ,
+    ``Rati.SLT.DiscountProbe.FreshPanel.signBudget_diverges,
+    ``Rati.SLT.DiscountProbe.FreshPanel.noiseScale_mul_lt,
+    ``Rati.SLT.DiscountProbe.FreshPanel.exists_dominant_panels,
+    ``Rati.SLT.DiscountProbe.FreshPanel.census_positive,
+    ``Rati.SLT.DiscountProbe.FreshPanel.census_increasing,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.positive_risk,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.expanded_risk,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.single_consistency,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.expanded_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_budget_separation,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.no_budget_rate,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

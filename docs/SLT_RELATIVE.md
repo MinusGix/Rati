@@ -56,6 +56,8 @@ c_n\to1\quad\text{and}\quad
 $$
 
 No convergence of prices is assumed in the forward implication.
+Even at equal prices, [the whole budget trajectory](SLT_EQUAL_BUDGET.md)
+does not determine how quickly learning occurs.
 The [hidden second moment](../RatiSLTExamples/PredictionImbalance.lean)
 gives the explicit lower bound
 

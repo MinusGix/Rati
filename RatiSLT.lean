@@ -773,6 +773,10 @@ import RatiSLT.BinaryRisk
 import RatiSLT.BinaryThreshold
 import RatiSLT.PooledThreshold
 import RatiSLT.BinaryBaseline
+import RatiSLT.SingleCollision
+import RatiSLT.LastPanel
+import RatiSLT.DilutedSigns
+import RatiSLT.GrowingPanels
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost

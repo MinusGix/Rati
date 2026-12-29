@@ -84,6 +84,8 @@ uncertainties of the first two moments for arbitrary panel designs.
 stakes of close populations favoring opposite decisions.
 [Relative regret](SLT_RELATIVE.md) shows when learning removes
 nearly all the original risk as prices change.
+[Identical quadratic budgets](SLT_EQUAL_BUDGET.md) can give
+arbitrarily different rates of learning the same decision.
 [Choosing one question before seeing the menu](SLT_TABLE_DECISIONS.md) can
 prepare us for both sign prediction and a choice with many tied optimizers.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
@@ -365,6 +367,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PredictionBounds` | [Regret under every record design for moderate cost ratios](SLT_PREDICTION_RATES.md) |
 | `lake build RatiSLT.PooledThreshold` | [Regret for arbitrary sequences of binary decisions](SLT_BINARY_RATES.md) |
 | `lake build RatiSLTExamples.PredictionRelative` | [What fraction of the original decision risk remains](SLT_RELATIVE.md) |
+| `lake build RatiSLTExamples.EqualBudget` | [Identical budgets at every horizon and arbitrary differences in regret](SLT_EQUAL_BUDGET.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

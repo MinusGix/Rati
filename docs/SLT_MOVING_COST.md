@@ -81,6 +81,8 @@ power sum by a constant times $\sqrt{B_n}$. This proves
 [$R_n(c_n)=\Theta(\delta_n+\tau_n)$](../RatiSLTExamples/PredictionRate.lean)
 as $c_n\to1$. The sixth power condition is sufficient for this
 estimator. It is not a requirement for consistency.
+[Two designs with identical budgets](SLT_EQUAL_BUDGET.md) show
+why the noise scale alone cannot determine the rate in general.
 [The finite-panel modulus](SLT_PANEL_RATES.md) bounds the best
 achievable precision for arbitrary mismatches and record lengths.
 For [arbitrary panels and moderate price ratios](SLT_PREDICTION_RATES.md),
