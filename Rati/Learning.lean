@@ -112,6 +112,11 @@ import Rati.Learning.BinarySignal
 import Rati.Learning.BinaryScores
 import Rati.Learning.BinaryMenu
 import Rati.Learning.BinaryCommon
+import Rati.Learning.BinaryPrepared
+import Rati.Learning.BinaryVariable
+import Rati.Learning.BinaryFollowup
+import Rati.Learning.BinarySplit
+import Rati.Learning.BinaryRounds
 import Rati.Learning.AffineScores
 import Rati.Learning.SurveyLink
 import Rati.Learning.SurveyLinkUniform
