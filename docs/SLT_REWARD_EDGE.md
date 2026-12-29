@@ -92,6 +92,8 @@ $$
   The full interval $[F_g(1),F_g(0)]$ is attained as subsequential
   limits. At price $F_g(p)$ the deployment frequency tends to $1-p$,
   uniformly in $p\in[0,1]$.
+  [Ordinary counts](SLT_SIGNAL_COUNTS.md) give a different answer
+  at critical decay, including every limiting frequency at each interior price.
 * [Two priors on one history](../RatiSLT/RewardEdge.lean) have joint
   limiting costs exactly on the curve obtained by using the same $p$
   in both formulas. [Joint responses](../Rati/Learning/RankResponse.lean)

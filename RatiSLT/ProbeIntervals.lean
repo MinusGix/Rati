@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.ProbeHuber
+import RatiSLT.AdaptiveContrast
 
 /-! # Short increments on a growing information clock
 
@@ -46,18 +47,29 @@ theorem restrict_clock (hb : H.Bounded) (hl : l < r)
     · exact sq_le_sq.mpr (hj _ _)
     exact le_rfl
 
-theorem restrict_score (hl : l ≤ H.timePath X i ω) (hr : H.timePath X n ω < r)
-    (hi : i ≤ n) (J : ProbePlan) :
-    (H.restrictTo l r J).scorePath 0 X n ω - (H.restrictTo l r J).scorePath 0 X i ω =
-      J.scorePath 0 X n ω - J.scorePath 0 X i ω := by
+theorem restrict_contrast (hl : l ≤ H.timePath X i ω) (hr : H.timePath X n ω < r)
+    (hi : i ≤ n) (u : ℝ) (J : ProbePlan) :
+    H.contrastPath u (H.restrictTo l r J) X n ω - H.contrastPath u (H.restrictTo l r J) X i ω =
+      H.contrastPath u J X n ω - H.contrastPath u J X i ω := by
   induction n, hi using Nat.le_induction with
   | base => simp
   | succ n hn ih =>
     have ht := (H.time_mono X ω (Nat.le_succ n)).trans_lt hr
     have he : (H.restrictTo l r J).pick n (history X n ω) = J.pick n (history X n ω) :=
       ite_eq_left ⟨hl.trans (H.time_mono X ω hn), ht⟩
-    rw [score_succ, score_succ J, he]
+    simp only [contrast_eq, Finset.sum_range_succ, he] at ih ⊢
     linarith only [ih ht]
+
+theorem contrast_null (H J : ProbePlan) (X : ℕ → Ω → Bool) :
+    H.contrastPath 0 J X = J.scorePath 0 X := by
+  funext n ω
+  simp only [contrastPath, contrast, scorePath, residual, score, scoreTerm, mul_zero]
+
+theorem restrict_score (hl : l ≤ H.timePath X i ω) (hr : H.timePath X n ω < r)
+    (hi : i ≤ n) (J : ProbePlan) :
+    (H.restrictTo l r J).scorePath 0 X n ω - (H.restrictTo l r J).scorePath 0 X i ω =
+      J.scorePath 0 X n ω - J.scorePath 0 X i ω := by
+  simpa only [contrast_null] using restrict_contrast hl hr hi 0 J
 
 private theorem grid_small (C : ℕ) :
     ∀ᶠ t : ℝ in atTop,
@@ -79,17 +91,17 @@ private theorem grid_small (C : ℕ) :
 
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem Follows.ae_short_grid (hx : Follows P H 0 X) (hb : H.Bounded)
+theorem Follows.ae_short_contrast_grid (hx : Follows P H u X) (hb : H.Bounded)
     (J : ℕ → ℕ → ProbePlan) (hj : ∀ k m n a, |(J k m).pick n a| ≤ |H.pick n a|) :
     ∀ᵐ ω ∂P, H.Growing X ω → ∀ C : ℕ, ∀ᶠ i in atTop,
       let t := H.timePath X i ω
       let k := ⌊t⌋₊
       ∀ m < (k + 1) ^ 2, ∀ n ≥ i, H.timePath X n ω ≤ t + C →
-        |(J k m).scorePath 0 X n ω - (J k m).scorePath 0 X i ω| ≤ log t := by
+        |H.contrastPath u (J k m) X n ω - H.contrastPath u (J k m) X i ω| ≤ log t := by
   let U (C k m : ℕ) := H.restrictTo k ((k : ℝ) + C + 2) (J k m)
-  have he (C : ℕ) := HasLineBound.ae_grid (M := fun k m => (U C k m).scorePath 0 X)
+  have he (C : ℕ) := HasLineBound.ae_grid (M := fun k m => H.contrastPath u (U C k m) X)
     (T := fun _ _ => (C : ℝ) + 5)
-    (fun k m => (hx.null_plan _).line_bound.larger_clock (fun n ω =>
+    (fun k m => (hx.contrast_bound (U C k m)).larger_clock (fun n ω =>
       (restrict_clock hb (l := k) (r := (k : ℝ) + C + 2)
         (by linarith only [Nat.cast_nonneg (α := ℝ) C]) (hj k m) X n ω).trans_eq (by ring)))
     (fun _ _ => by linarith only [Nat.cast_nonneg (α := ℝ) C])
@@ -102,20 +114,30 @@ theorem Follows.ae_short_grid (hx : Follows P H 0 X) (hb : H.Bounded)
   let k := ⌊t⌋₊
   have hp := zero_lt_two.trans_le (H.time_ge X i ω)
   have hl := log_pos (one_lt_two.trans_le (H.time_ge X i ω))
-  have hv (p : ℕ) : |(U C k m).scorePath 0 X p ω| ≤ log t / 2 :=
+  have hv (p : ℕ) : |H.contrastPath u (U C k m) X p ω| ≤ log t / 2 :=
     (sq_le_sq₀ (abs_nonneg _) (half_pos hl).le).mp (by rw [sq_abs]; exact (hh m hm p).trans hi)
-  rw [← restrict_score (Nat.floor_le hp.le) (show H.timePath X n ω < (k : ℝ) + C + 2
+  rw [← restrict_contrast (Nat.floor_le hp.le) (show H.timePath X n ω < (k : ℝ) + C + 2
     by
       change H.timePath X n ω ≤ t + C at hu
       unfold k
       linarith only [hu, Nat.lt_floor_add_one t]) hn]
   exact (abs_sub _ _).trans ((add_le_add (hv n) (hv i)).trans_eq (add_halves _))
 
-theorem Follows.ae_short (hx : Follows P H 0 X) (hb : H.Bounded) :
+theorem Follows.ae_short_grid (hx : Follows P H 0 X) (hb : H.Bounded)
+    (J : ℕ → ℕ → ProbePlan) (hj : ∀ k m n a, |(J k m).pick n a| ≤ |H.pick n a|) :
+    ∀ᵐ ω ∂P, H.Growing X ω → ∀ C : ℕ, ∀ᶠ i in atTop,
+      let t := H.timePath X i ω
+      let k := ⌊t⌋₊
+      ∀ m < (k + 1) ^ 2, ∀ n ≥ i, H.timePath X n ω ≤ t + C →
+        |(J k m).scorePath 0 X n ω - (J k m).scorePath 0 X i ω| ≤ log t := by
+  simpa only [contrast_null] using hx.ae_short_contrast_grid hb J hj
+
+theorem Follows.ae_short (hx : Follows P H u X) (hb : H.Bounded) :
     ∀ᵐ ω ∂P, H.Growing X ω → ∀ C : ℕ, ∀ᶠ i in atTop, ∀ n ≥ i,
       H.timePath X n ω ≤ H.timePath X i ω + C →
-        |H.scorePath 0 X n ω - H.scorePath 0 X i ω| ≤ log (H.timePath X i ω) := by
-  filter_upwards [hx.ae_short_grid hb (fun _ _ => H) (fun _ _ _ _ => le_rfl)] with ω ho ht C
+        |H.scorePath u X n ω - H.scorePath u X i ω| ≤ log (H.timePath X i ω) := by
+  filter_upwards [hx.ae_short_contrast_grid hb (fun _ _ => H) (fun _ _ _ _ => le_rfl)]
+    with ω ho ht C
   filter_upwards [ho ht C] with i hi using hi 0 (by positivity)
 
 end Rati.SLT.DiscountProbe.ProbePlan

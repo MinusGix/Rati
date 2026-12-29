@@ -423,6 +423,8 @@ import RatiSLT.EdgeApproximation
 import RatiSLT.EdgeReport
 import RatiSLT.EdgeCost
 import RatiSLT.RewardEdge
+import RatiSLT.SlowFisher
+import RatiSLT.SignalCounts
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries
