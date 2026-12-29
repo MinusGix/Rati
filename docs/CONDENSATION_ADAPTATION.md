@@ -13,7 +13,7 @@ $$
 
 The [theorem in Lean](../Rati/Condensation/LogarithmicArchive.lean) puts the choice of all encoders **before** the choice of $P$, then chooses $C_P$ **before** the length. Hidden refinements and missing letters are allowed. For an alphabet $X$ of individual readings use `logarithmic_archive` with $d=|X|^2$. With a smaller list of possible pairs use `tables` and `Chosen.pointwise` on that list.
 
-The [fair count example](CONDENSATION_UNIVERSAL.md#what-the-labs-pay) forces logarithmic overhead even at a fixed law. Thus the order is sharp in general. The coefficient above is an upper bound. The same files still satisfy the previous bound uniform in $P$.
+The [fair count example](CONDENSATION_UNIVERSAL.md#what-the-labs-pay) forces logarithmic overhead even at a fixed law. Thus the order is sharp in general. The coefficient above is an upper bound. The same files still satisfy the previous bound uniform in $P$. In the other direction, [the source mixture inequality](CONDENSATION_WEIGHTS.md#what-this-says-about-the-empirical-optimum) shows that $n\,\mathbb E r(\widehat P)$ can undershoot $nr(P)$ by at most the alphabet size minus one. Thus the total bias is bounded on both sides at each fixed source.
 
 ## Two estimates with different quantifiers
 
