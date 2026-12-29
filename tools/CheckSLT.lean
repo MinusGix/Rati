@@ -84,6 +84,7 @@ import RatiSLTExamples.QuestionCount
 import RatiSLTExamples.AdaptiveDeviation
 import RatiSLTExamples.RetainedGate
 import RatiSLTExamples.RetainedPowers
+import RatiSLTExamples.TableDecisions
 import RatiSLTExamples.SharedSign
 import RatiSLTExamples.CurvedReward
 import RatiSLTExamples.DiffuseReward
@@ -659,6 +660,66 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.RareReplies.marked_law,
     ``Rati.SLT.DiscountProbe.FreshPanel.RareReplies.unmarked_constants,
     ``Rati.SLT.DiscountProbe.FreshPanel.RareReplies.uncapped_diverges
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Experiments.prefixSplice_dominated,
+    ``Rati.Learning.Experiments.UniformAC.of_summable,
+    ``Rati.Learning.Experiments.UniformAC.overlap,
+    ``Rati.Learning.BinaryLink.summable_logBound,
+    ``Rati.Learning.BinaryLink.Causal.implementation,
+    ``Rati.Learning.BinaryLink.Causal.uniformAC,
+    ``Rati.SLT.DiscountProbe.FreshPanel.parity_moment_witness,
+    ``Rati.SLT.DiscountProbe.FreshPanel.pooled_action_archive,
+    ``Rati.SLT.DiscountProbe.FreshPanel.path_order_obstruction,
+    ``Rati.SLT.DiscountProbe.FreshPanel.diffuse_order_obstruction,
+    ``Rati.SLT.DiscountProbe.FreshPanel.affine_orderFeatures,
+    ``Rati.SLT.DiscountProbe.FreshPanel.polynomial_from_parity,
+    ``Rati.SLT.DiscountProbe.FreshPanel.MomentArchive.polynomial_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_transfers,
+    ``Rati.SLT.DiscountProbe.FreshPanel.retained_transfers,
+    ``Rati.SLT.DiscountProbe.FreshPanel.CoversOrders.actions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.CoversOrders.action_feedback_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_action_floor,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_action_witness,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_action_diffuse,
+    ``Rati.SLT.DiscountProbe.FreshPanel.CoversOrders.prior_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_prior_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.full_retained_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.full_retained_prior_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.history_polynomial_regret,
+    ``Rati.SLT.DiscountProbe.FreshPanel.universal_retained_actions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.table_orders,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.table_threshold,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.equal_table,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.unequal_table,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Exclusion.order_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Exclusion.table_threshold,
+    ``Rati.SLT.DiscountProbe.FreshPanel.table_two_uses,
+    ``Rati.SLT.DiscountProbe.FreshPanel.table_all_prices,
+    ``Rati.SLT.DiscountProbe.FreshPanel.table_prepared,
+    ``Rati.SLT.DiscountProbe.FreshPanel.three_questions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.moments,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.uniform_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.pointwise_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.prior_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.floor,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.lists_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.all_priors_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.witness,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.diffuse_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.posterior_value_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.regret_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.affine_pair_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.ActionArchive.polynomial_regret,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.recorded_actions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.table_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.table_polynomial_regret,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.mixed.action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.mixed.prior_action_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.gate_raw_actions,
+    ``Rati.SLT.DiscountProbe.FreshPanel.TwoReports.gate_raw_prior_actions
   ]
 
 run_cmd checkSLTResults #[
