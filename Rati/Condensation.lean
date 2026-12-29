@@ -13,6 +13,7 @@ import Rati.Condensation.ContinuousMinimum
 import Rati.Condensation.TwoReaderComponents
 import Rati.Condensation.TwoReaderRefinement
 import Rati.Condensation.TwoReaderTension
+import Rati.Condensation.TwoReaderExtra
 import Rati.Condensation.BlockGap
 import Rati.Condensation.Transfer
 import Rati.Condensation.ParityModel
@@ -131,6 +132,9 @@ import Rati.Condensation.ParityFrozenRecovery
 import Rati.Condensation.ParityFrozenTask
 import Rati.Condensation.ParityFrozenStream
 import Rati.Condensation.ParityFrozenCycle
+import Rati.Condensation.ParityFrozenDisagreement
+import Rati.Condensation.ParityFrozenMarked
+import Rati.Condensation.ParityFrozenMarkCost
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan

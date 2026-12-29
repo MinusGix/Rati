@@ -2908,6 +2908,37 @@ example (D : Device) :
   simp only [Nat.cast_ofNat, not_le]
   constructor <;> linarith only [efficiency_box.1, efficiency_box.2]
 
+open Filter in
+/-- A later scientist wants independent samples of the disagreement
+indicator. No fixed multiple of the squared output count suffices
+for an optimal one-pair record. -/
+example {D : Device} {Y : Type} [Fintype Y] {K : Channel Noise Y ℝ}
+    {x : Noise} (h : D.Fitted x K) {M N : ℕ → ℕ} (hn : Tendsto N atTop atTop) :
+    Vanishing K disagreements M N ↔
+      Tendsto (fun i => (M i : ℝ) / (N i : ℝ) ^ 2) atTop atTop :=
+  h.disagreements_iff hn
+
+/-- Mark one in a hundred disagreements on average. Exactly one
+hundred public readings per requested bit suffice asymptotically.
+Every gate answer remains available. -/
+example (D : Device) :
+    ∃ s : Selection, s.rate = 1 / 100 ∧ s.archive.BlackwellDominates D.gates ∧
+      Vanishing s.archive disagreements (fun n => n * 100) (fun n => n * 1) ∧
+      ¬ Vanishing s.archive disagreements (fun n => n * 99) (fun n => n * 1) := by
+  let s : Selection := ⟨1 / 100, by norm_num, by norm_num⟩
+  refine ⟨s,rfl,s.keep_gate D,?_⟩
+  rw [s.sharp (growing_multiples Nat.zero_lt_one), s.sharp (growing_multiples Nat.zero_lt_one),
+    atLeast_multiples Nat.zero_lt_one, atLeast_multiples Nat.zero_lt_one]
+  norm_num [s]
+
+/-- One fixed selection meets the storage tolerance simultaneously
+throughout the gate regime. -/
+example {ε : ℝ} (he : 0 < ε) :
+    ∃ s : Selection, ∀ x : Noise, x.p ≤ star.p →
+      s.cost x ∈ Set.Ioo (Masks.optimum x) (Masks.optimum x + ε) := by
+  obtain ⟨s,_,h,_⟩ := Selection.affordable he
+  exact ⟨s,h⟩
+
 end FrozenRecords
 
 /-- A uniform bound on the excess price of retaining the gate.
