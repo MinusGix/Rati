@@ -50,6 +50,9 @@ quarter-power threshold holds for amplitude and for the pair.
 Exact learning is a stringent criterion. Other features can retain
 decision value without concentrating. See the [finite reward
 example](SLT_RESPONSE.md) for strict bounds on this residual information.
+The [limiting posterior and precision results](SLT_PRECISION.md)
+characterize which events retain positive probability and show why
+small reports fail for an observer with a diffuse prior.
 
 ## From actions to posterior distributions
 

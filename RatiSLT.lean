@@ -585,6 +585,12 @@ import RatiSLT.ResponseHistory
 import RatiSLT.ResponseIdentification
 import RatiSLT.HistoryPosterior
 import RatiSLT.PosteriorConcentration
+import RatiSLT.PosteriorLabel
+import RatiSLT.FinitePosteriorSupport
+import RatiSLT.PosteriorMeasureClass
+import RatiSLT.PosteriorEvents
+import RatiSLT.VanishingReports
+import RatiSLT.PosteriorPrecision
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

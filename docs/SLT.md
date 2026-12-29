@@ -38,6 +38,8 @@ learnability thresholds, even on one adaptive action history.
 [Continuous priors](SLT_CONTINUOUS_PRIORS.md) characterize which
 posterior distributions concentrate, including when the action
 history decides which derivatives are visible.
+[Reward precision](SLT_PRECISION.md) shows when the posterior keeps
+a density and every shrinking reward report loses coverage.
 [One adaptive history](SLT_ANYTIME.md) gives a pathwise criterion and
 a whole interval of safe prices on which two learners disagree.
 [Repeated decisions](SLT_SWITCHING.md) gives exact switching thresholds
@@ -277,6 +279,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.ExclusionMDP` | [Optimal actions, precision and lists under vanishing mismatch](SLT_OPTIMAL_ACTIONS.md) |
 | `lake build RatiSLTExamples.CurvedReward` | [Nonlinear responses and the quarter-power reward threshold](SLT_RESPONSE.md) |
 | `lake build RatiSLTExamples.DiffuseReward` | [Posterior concentration for continuous and correlated priors](SLT_CONTINUOUS_PRIORS.md) |
+| `lake build RatiSLTExamples.RewardPrecision` | [Residual posterior uncertainty and shrinking reports](SLT_PRECISION.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

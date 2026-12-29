@@ -70,6 +70,10 @@ import Rati.Learning.InverseResponse
 import Rati.Learning.ResidualInformation
 import Rati.Learning.StreamKernel
 import Rati.Learning.ConditionalLawLimit
+import Rati.Learning.ConditionalExperiment
+import Rati.Learning.PosteriorEquivalence
+import Rati.Learning.SmallReports
+import Rati.Learning.ShrinkingPrecision
 import Rati.Learning.DisclosureProduct
 import Rati.Learning.TwoStateBinaryBand
 import Rati.Learning.IntermediateBit
