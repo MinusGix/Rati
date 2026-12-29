@@ -55,9 +55,20 @@ theorem weighted_profile (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤
     exact (g P).2 p u
   exact low.csInf_eq.symm
 
-theorem weighted_tangent (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
+theorem budgetScore_bound {B : Type} [Finite B] {p : F → E}
+    (x : Bool → E → X) (h : ν.Push μ p) (q : F → B) (i : Option Bool) (e : E) :
+    |budgetScore x h q i e| ≤ 3 * (-log (μ.p e)) := by
+  have b := commonScore_nonneg h q e
+  have c := (privateScore_bounds h q id e).1
+  have k := score_chain h q e
+  have u := abs_le.mp (residualScore_bound x h q i e)
+  rw [budgetScore,abs_le]
+  cases i <;> constructor <;> linarith only [u.1,u.2,k,b,c]
+
+theorem bounded_weighted_tangent (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
     (w : ProbDist (Option Bool) ℝ) :
-    ∃ l : E → ℝ, μ.p.expect l = weightedPrice μ x K t w ∧
+    ∃ l : E → ℝ, (∀ i, |l i| ≤ 3 * (-log (μ.p i))) ∧
+      μ.p.expect l = weightedPrice μ x K t w ∧
       ∀ P : ProbDist E ℝ, weightedRate x K t w P ≤ P.expect l + divergence P.prob μ.p.prob := by
   obtain ⟨v,b,eq⟩ := (least_weighted μ x K a w).1
   obtain ⟨G,B,i,j,ν,p,q,h,u,c⟩ := budgets_design.mp b
@@ -65,7 +76,11 @@ theorem weighted_tangent (μ : Law E) (x : Bool → E → X) (K : Channel E D �
   let l := fun e => w.expect (fun i => g i e)
   have swap (P : ProbDist E ℝ) : P.expect l = w.expect (fun i => P.expect (g i)) :=
     (expect_swap w P g).symm
-  refine ⟨l,?_,fun P => ?_⟩
+  refine ⟨l,?_,?_,fun P => ?_⟩
+  · intro e
+    have o (j) := abs_le.mp (budgetScore_bound x h q j e)
+    exact abs_le.mpr ⟨(w.expect_const _).symm.trans_le (w.expect_mono fun k => (o k).1),
+      (w.expect_mono fun k => (o k).2).trans_eq (w.expect_const _)⟩
   · rw [swap]
     simp only [g,budgetScore_mean]
     exact le_antisymm ((w.expect_mono u).trans_eq eq)
@@ -74,6 +89,13 @@ theorem weighted_tangent (μ : Law E) (x : Bool → E → X) (K : Channel E D �
   rw [weighted_mass x K t w ρ z e,swap]
   refine (Experiment.weighted_le a (transport_budgets x h q c ρ z) w).trans_eq ?_
   simp only [expect_mass ρ z e,e,expect_add,expect_const,g]
+
+theorem weighted_tangent (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
+    (w : ProbDist (Option Bool) ℝ) :
+    ∃ l : E → ℝ, μ.p.expect l = weightedPrice μ x K t w ∧
+      ∀ P : ProbDist E ℝ, weightedRate x K t w P ≤ P.expect l + divergence P.prob μ.p.prob := by
+  obtain ⟨l,_,h⟩ := bounded_weighted_tangent μ x K a w
+  exact ⟨l,h⟩
 
 theorem empirical_weighted (μ : Law E) (x : Bool → E → X) (K : Channel E D ℝ) (a : 0 ≤ t)
     (w : ProbDist (Option Bool) ℝ) (n : ℕ) [NeZero n] :
