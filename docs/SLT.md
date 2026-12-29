@@ -60,6 +60,8 @@ of reciprocal calibration and gives a corrected price.
 curves to the immediate action a learner prefers under a tilted prior.
 [Balanced priors](SLT_IMBALANCE.md) can give opposite strict action
 preferences with identical evidence and identical reward magnitudes.
+[General reward priors](SLT_REWARD_SUPPORT.md) separate direct recovery
+at a support point from latent recovery by an infinite inverse moment.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
@@ -194,6 +196,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RetainedHistory` | Almost sure threshold along a retained history |
 | `lake build RatiSLT.ProbeRisk` | Prior-free estimation bounds and threshold |
 | `lake build RatiSLTExamples.PriorDecisions` | Prior sensitivity and opposite decisions |
+| `lake build RatiSLTExamples.RewardSupport` | [Support, inverse moments and residual cost](SLT_REWARD_SUPPORT.md) |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |
