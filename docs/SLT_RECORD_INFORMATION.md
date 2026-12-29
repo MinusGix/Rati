@@ -66,6 +66,8 @@ The [proof](../RatiSLT/FisherCorrection.lean) sums a
 over each person. It allows occasional long records.
 An asymptotic equivalent for $J$ by itself can be too crude inside
 a difference of square roots.
+The [price transition](SLT_TRANSITION_WIDTH.md) makes the
+required accuracy explicit.
 
 A small mismatch per sign alone does not imply $J\sim 4B$.
 If $d_i\to0$ while $m_i d_i^2\to r>0$ and first-order information

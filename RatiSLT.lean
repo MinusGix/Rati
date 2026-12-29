@@ -966,6 +966,11 @@ import RatiSLT.FisherCorrection
 import RatiSLT.StrongRecord
 import RatiSLT.GapStability
 import RatiSLT.CubicGap
+import RatiSLT.CrossoverScale
+import RatiSLT.CrossoverLog
+import RatiSLT.CrossoverShift
+import RatiSLT.CrossoverMargin
+import RatiSLT.TransitionWidth
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
