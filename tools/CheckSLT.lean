@@ -135,6 +135,14 @@ import Rati.Learning.BothOutcomes
 import Rati.Learning.RarePrice
 import Rati.Learning.QuadraticSupply
 import Rati.Learning.RareOverlap
+import Rati.Learning.BinaryFraction
+import Rati.Learning.BinaryMidpoint
+import Rati.Learning.BinaryInterval
+import Rati.Learning.BinaryWitness
+import Rati.Learning.BinaryMissing
+import Rati.Learning.BinaryRecovery
+import Rati.Learning.BinaryStrength
+import Rati.Learning.BinaryEqualStrength
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -1252,6 +1260,59 @@ run_cmd checkSLTResults #[
     ``Rati.Learning.SampleConversion.Rare.test_secondMoment,
     ``Rati.Learning.SampleConversion.Rare.secondMoment_bound,
     ``Rati.Learning.SampleConversion.Rare.quadratic_test
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.SampleConversion.Rare.test_supported,
+    ``Rati.Learning.SampleConversion.Rare.moment_obstruction,
+    ``Rati.Learning.SampleConversion.BinarySource.row_positive,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_continuous,
+    ``Rati.Learning.SampleConversion.BinarySource.reciprocal_mix,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_mix,
+    ``Rati.Learning.SampleConversion.BinarySource.endpoint_min,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_half,
+    ``Rati.Learning.SampleConversion.BinarySource.term_at_mean,
+    ``Rati.Learning.SampleConversion.BinarySource.normalize,
+    ``Rati.Learning.SampleConversion.BinarySource.normalized_input,
+    ``Rati.Learning.SampleConversion.BinarySource.middle,
+    ``Rati.Learning.SampleConversion.BinarySource.same_rows,
+    ``Rati.Learning.SampleConversion.BinarySource.discrimination,
+    ``Rati.Learning.SampleConversion.BinarySource.raw_pos,
+    ``Rati.Learning.SampleConversion.BinarySource.certified_nonneg,
+    ``Rati.Learning.SampleConversion.BinarySource.certified_zero,
+    ``Rati.Learning.SampleConversion.BinarySource.certified_eq,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_zero,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_one,
+    ``Rati.Learning.SampleConversion.BinarySource.certificate_table,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.boundary,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.sharp,
+    ``Rati.Learning.SampleConversion.BinarySource.ratio_cell,
+    ``Rati.Learning.SampleConversion.BinarySource.coefficient_nonneg,
+    ``Rati.Learning.SampleConversion.BinarySource.mixture_at,
+    ``Rati.Learning.SampleConversion.BinarySource.likelihood,
+    ``Rati.Learning.SampleConversion.BinarySource.product_bound,
+    ``Rati.Learning.SampleConversion.BinarySource.missing,
+    ``Rati.Learning.SampleConversion.BinarySource.fraction_half_pos,
+    ``Rati.Learning.SampleConversion.BinarySource.positive_mix,
+    ``Rati.Learning.SampleConversion.BinarySource.interior_pos,
+    ``Rati.Learning.SampleConversion.BinarySource.distinguished,
+    ``Rati.Learning.SampleConversion.BinarySource.half_strength,
+    ``Rati.Learning.SampleConversion.BinarySource.survey_recovery,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.nonempty,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.around,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.blend,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.affine,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.comparison_iff,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.necessary,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.quadratic,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.zero_case,
+    ``Rati.Learning.SampleConversion.BinarySource.BiasRange.recovery,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.fair_law,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.accuracy,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.information,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.witnesses,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.distinguishes,
+    ``Rati.Learning.SampleConversion.BinarySource.EqualStrength.costs
   ]
 
 run_cmd checkSLTResults #[

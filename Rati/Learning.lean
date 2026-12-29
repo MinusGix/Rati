@@ -224,6 +224,14 @@ import Rati.Learning.WeightedPairs
 import Rati.Learning.BothOutcomes
 import Rati.Learning.QuadraticSupply
 import Rati.Learning.RareOverlap
+import Rati.Learning.BinaryFraction
+import Rati.Learning.BinaryMidpoint
+import Rati.Learning.BinaryInterval
+import Rati.Learning.BinaryWitness
+import Rati.Learning.BinaryMissing
+import Rati.Learning.BinaryRecovery
+import Rati.Learning.BinaryStrength
+import Rati.Learning.BinaryEqualStrength
 import Rati.Learning.BinaryRule
 import Rati.Learning.BalancedMargin
 import Rati.Learning.BalancedScaling
