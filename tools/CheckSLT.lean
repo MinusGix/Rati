@@ -111,6 +111,8 @@ import RatiSLTExamples.PredictionCritical
 import RatiSLTExamples.PredictionBounds
 import RatiSLTExamples.PredictionRelative
 import RatiSLTExamples.EqualBudget
+import RatiSLTExamples.PredictionMargin
+import RatiSLTExamples.MarginSharp
 import RatiSLTExamples.AdaptiveAverages
 import RatiSLTExamples.UniversalReversal
 import RatiSLTExamples.LatentCorrection
@@ -841,6 +843,51 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.price_grid_uniform,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.price_precision,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.quarter_grid
+  ]
+
+run_cmd checkSLTResults #[
+    ``Rati.Learning.Experiments.Panels.opposed_levels,
+    ``Rati.Learning.Experiments.Panels.opposed_score_of_bound,
+    ``Rati.Learning.Experiments.Panels.binary_rule_of_bound,
+    ``Rati.Learning.Experiments.Panels.AffineLaws.counts_mix,
+    ``Rati.Learning.Experiments.Panels.AffineLaws.symmetric_mix,
+    ``Rati.Learning.Experiments.Panels.balanced_greatest,
+    ``Rati.Learning.Experiments.Panels.balanced_nonneg,
+    ``Rati.Learning.Experiments.Panels.balanced_attained,
+    ``Rati.Learning.Experiments.Panels.balanced_le_iff,
+    ``Rati.Learning.Experiments.Panels.separated_slices,
+    ``Rati.Learning.Experiments.Panels.gap_between,
+    ``Rati.Learning.Experiments.Panels.opposition_le_balanced,
+    ``Rati.Learning.Experiments.Panels.balanced_le_opposition,
+    ``Rati.Learning.Experiments.Panels.balanced_rule,
+    ``Rati.Learning.Experiments.Panels.half_overlap,
+    ``Rati.Learning.Experiments.Panels.balanced_pair,
+    ``Rati.Learning.Experiments.Panels.balanced_lower,
+    ``Rati.SLT.LawFamily.balanced_prior,
+    ``Rati.SLT.LawFamily.balanced_upper,
+    ``Rati.SLT.LawFamily.opposition_upper_sqrt,
+    ``Rati.SLT.LawFamily.balanced_bounds,
+    ``Rati.SLT.LawFamily.balanced_comparison,
+    ``Rati.SLT.LawFamily.balanced_near_optimal,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.balanced_le_iff,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.compare_margins,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.balanced_bounds,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.balanced_comparison,
+    ``Rati.SLT.DiscountProbe.FreshPanel.Schedule.balanced_rate,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.all_costs,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.cost_sequence,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.balanced_empty,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.modulus_empty,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.modulus_overstates,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.upper_sharp,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.sample_eq,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.continuous,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.affine,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.reward_continuous,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.reward_affine,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.margin_exact,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.copy_risk,
+    ``Rati.SLT.DiscountProbe.FreshPanel.OneDraw.worst_exact
   ]
 
 run_cmd checkSLTResults #[
