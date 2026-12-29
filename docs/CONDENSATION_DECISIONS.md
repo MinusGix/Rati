@@ -6,6 +6,8 @@ For noisy parity at optimal cost there is a short answer. Any attainable perform
 
 For a single pair with freely chosen independent private masks, the [finite decision region](CONDENSATION_FORECASTS.md#a-finite-optimization-for-two-readers) gives support bounds and exact attainable expectations. The rest of this guide studies long words.
 
+A [two-task audit](CONDENSATION_TRANSFER.md) checks whether a proposed record retains all the decision value of this bit without adding any other information. One ordinary prediction suffices when the record is already known to be a randomized readout.
+
 ## The experiment to compare against
 
 Let $X,Y$ be fair bits disagreeing with probability $0<p<1/2$. Give the third person a fair bit $B$ with this conditional distribution for the original pair.

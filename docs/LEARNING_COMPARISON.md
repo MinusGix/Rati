@@ -8,6 +8,8 @@ V(K,\pi,u)=\sum_y\max_a\sum_x \pi(x)K(y\mid x)u(x,a).
 $$
 [Optimizing separately at each observation](../Rati/Learning/Payoff.lean) avoids division by zero on impossible signals. A deterministic rule attains this value. A randomized rule can be useful when several constraints have to hold at once.
 
+To compare a proposed replacement to a fixed reference, [one task can certify a summary](LEARNING_DECISION_TESTS.md). For a complete reference, two suffice even for arbitrary replacements. Try the [two scores on noisy parity](CONDENSATION_TRANSFER.md).
+
 ## Simulation is the worst decision loss
 
 Let $K$ be the available signal and $L$ the desired one. A simulator $G$ reads the output of $K$ and randomly generates an output in the alphabet of $L$. Set $\mathrm{TV}(p,q)=\tfrac12\sum_i|p_i-q_i|$. The **directed deficiency** is

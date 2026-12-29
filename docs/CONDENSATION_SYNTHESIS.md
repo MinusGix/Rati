@@ -1,0 +1,89 @@
+# What must a concept preserve?
+
+Two labs save a record of the same experiment. Each lab keeps a private file as well. Years later a third scientist gets **only the shared record**, with a question nobody anticipated. How much did the labs save by sharing a file? How much can the scientist still do?
+
+On one small experiment, two equally economical records give the scientist **7.95% and 39.10% error** on the same yes-or-no question. Both labs can reconstruct their original data perfectly in both cases. The difference survives giving the scientist the best possible decoder.
+
+The lesson for choosing a concept is to specify who will use it, what else they can see, and when the task is chosen. Three different mathematical objects answer those questions.
+
+## 1. A fact both labs can recover
+
+Consider the possible states of the world. Join two states when **one or more** of the readers sees the same report in both. Any fact recoverable by *each* reader must agree along an edge, hence along any path. Conversely, one report suffices to determine the component. So the component is the most informative common fact. [CommonPart](../Rati/Condensation/CommonPart.lean) proves this for any selected family of views.
+
+For [noisy or growing observations](CONDENSATION_LEARNABLE.md), join states if a reader cannot tell them apart with error tending to zero. This gives the most informative fact every reader can learn separately. Two scientists watching different demonstrators can each learn their own reward sign and magnitude, yet only the sign is common. Every finite action history is possible in every world.
+
+Use [two instruments](CONDENSATION.md) that return parity bits $X,Y$ and extra private detail. The bits are fair and disagree with probability $p$. Each instrument's private detail is drawn independently of both bits and of the other instrument's detail. At $p=0$, the component tells you parity. At every $0<p<1/2$, the graph is connected. Yet copying one bit to guess the other still gives error only $p$.
+
+An exact fact and a useful forecast can therefore behave very differently under tiny changes to the support. There is another place where the graph matters. For any finite two-reader source, the deterministic facts that can be made public at the [least limiting price](CONDENSATION_CUTOFF.md) are **exactly** functions of this same component. Random observations can tell us more.
+
+## 2. A record worth storing
+
+Let $L,R$ be the complete reports, including the private detail. A joint encoder chooses a shared record $S$ and two private records. Each reader must recover its own report without error. The cost is the largest entropy excess for the two readers and their union, measured in nats. It is different from the length of the shared file.
+
+For a given $S$, keeping the original reports as private records [simultaneously minimizes all three charges](../Rati/Condensation/TwoReader.lean). Put $A=H(S\mid L)$ and $B=H(S\mid R)$. The cost becomes
+
+$$
+\max\{A,\ B,\ I(L;R)+A+B-H(S)\}.
+$$
+
+The three charges tie precisely when $I(S;L)=I(S;R)=I(L;R)$. This [identity](../Rati/Condensation/TwoReaderTension.lean) works for arbitrary finite reports. The proof of **which** records win needs more.
+
+For one noisy pair, allow arbitrary finite independent private masks, a hidden random seed, and any finite shared alphabet. The [converse and equality theorem](PARITY_SOLUTION.md) leave just two possibilities, up to symmetries.
+
+* Below $p_\star\approx0.15895568$, announce whether both bits are one. This **gate** costs $h(p)/2$, with $h$ the binary entropy in nats.
+* Above $p_\star$, each lab marks a one on a selected fraction of its private draws. Announce the first mark, otherwise the second mark, otherwise neither. The three charges tie. [One scalar search](PARITY_BUDGET.md) sets both fractions. Two differently biased coins suffice.
+* At $p_\star$, both win. This is also the [unique maximum](PARITY_PEAK.md) of the optimum. On the same underlying experiment, a gate gives error $p_\star/2$ on each bit. The corresponding errors for ordered announcements are about [39.43% and 39.10%](CONDENSATION_FRONTIERS.md#an-operational-separation).
+
+Some of the record's information concerns **which private draw occurred**. A reader who already knows that draw and a stranger trying to predict parity value that distinction differently. Even the three equal information quantities above concern whole reports.
+
+If the masks must be purchased before $p$ is known, independent draws from one common law require a sharp entropy cap of [0.89712517… bits per reader](PARITY_COMMON_MASK.md) for arbitrarily accurate uniform approximation. The finite law can depend on the desired accuracy. No single finite law is exact for every $p$. This is a separate resource question from choosing the record after seeing the reports.
+
+## 3. An observation that supports future decisions
+
+There is a larger improvement available by changing **how many pairs the encoder sees at once**. [Two pairs already suffice](CONDENSATION_TWO.md) at every interior noise to lower cost per pair and lower both mean prediction errors relative to any optimal one-pair scheme. Five labels and one independent coin of the same bias per lab suffice. This averages over positions.
+
+At the crossing these are useful design points. Errors are mean errors of predicting the two bits from the shared record. The two readers still decode without error.
+
+| Goal | Excess per pair in nats | Error |
+|---|---:|---:|
+| Use the one-pair gate | 0.21897 | 7.95% |
+| Keep its accuracy and encode long words | 0.16044 | 7.95% |
+| Keep its cost and encode long words | 0.21897 | 5.71% |
+| Minimize limiting cost, then minimize error | 0.06465 | 15.90% |
+| Minimize limiting cost, then hide each position | 0.06465 | 50% |
+
+The last four rows are [limits for independent repetitions](CONDENSATION_PREDICTION.md). At a fixed positive length there is a [strict price gap](CONDENSATION_LENGTH.md), even with arbitrarily large finite private masks. The first improvement saves about 27% at the gate's accuracy. The cheapest possible price sacrifices that accuracy.
+
+**Why can the last two rows coexist?** Look at a position chosen uniformly and independently, together with the whole shared record. The most informative observation possible at the least limiting price is a fair bit $B$ with the following meaning. Given $B=b$, the sampled pair equals $(b,b)$ with probability $1-3p/2$. Each of the other three pairs has probability $p/2$.
+
+Every attainable finite observation is a [randomized function of this bit](CONDENSATION_EXPERIMENTS.md), and every such function is attainable. Discarding the bit is one option. Keeping it lets the scientist optimize each new payoff on just two posterior distributions. For example, $B$ predicts either bit with error $p$, yet gives **no improvement at all** in guessing whether the bits disagree. The conditional probability of disagreement is $p$ in both rows.
+
+To compare two records $K,L$, let $\delta(K,L)$ be the smallest worst-state total variation error in producing $L$ by randomizing from $K$. This equals the [largest advantage of $L$ over $K$](LEARNING_COMPARISON.md) over priors and finite decision problems with payoffs in $[0,1]$. This is a way to test a record *before* learning what the next user will ask. Equality on a couple of prediction tasks usually falls short. At $p=1/5$, [two records tie on both bits](CONDENSATION_ACTIONS.md) yet one gains $1/15$ on a three-action problem.
+
+**There is a small test at the top.** If the record is a readout of $B$, a single prediction at error $p$ certifies equivalence to $B$ for every later decision. If the record is arbitrary, add [one five-action table](CONDENSATION_TRANSFER.md). At $p=1/5$, the two checks are at least 80% accuracy on one bit and no more than 0.70 optimal reward on the table. No single payoff can certify this among arbitrary observations. A table score of 0.71 allows at most $7/90$ extra value over the reference on any later task. [Four outputs suffice to attain that bound](CONDENSATION_TRANSFER.md#how-much-can-a-small-excess-hide).
+
+### How far does this generalize?
+
+For **any finite reference and its summaries**, [one bounded task](LEARNING_DECISION_TESTS.md) suffices. Its smallest possible action menu has the number of distinct posteriors of positive probability. With an arbitrary replacement, two tasks suffice when the reference has linearly independent columns. The proofs give bounds for approximate success and allow the replacement's alphabet to grow.
+
+For **any finite two-reader source**, [one optimization on one draw](CONDENSATION_GENERAL.md) gives the price of a requested public observation. Choose a forecast that can simulate it, then minimize the forecast price. The price for approximate simulation in both directions at a random position also buys exact views on every preselected group of $k=o(n)$ positions. The same message works for all these groups. The statement allows small slack in price per pair.
+
+The [finite overhead](CONDENSATION_PRICES.md) distinguishes guarantees that look identical in the limit. For noisy parity and $2\le k\le n$, providing the full bit on each such group costs order $\sqrt{nk}$ extra nats in total. Erasing the bit with any fixed positive probability drops the order to $k\log(en/k)$. Selecting positions **after** reading the record is a different experiment.
+
+## Where the other parts of Rati fit
+
+* **Learning from actions.** In the [four-demonstrator example](SLT_INFORMATION.md), sufficiently persistent vanishing probes reveal the sign of a reward while two magnitudes remain indistinguishable. One bit can be enough for choosing an action and leave the size of its benefit uncertain. For a finite set of candidate states, a label is learnable with vanishing worst-case error precisely when every differently labelled pair becomes distinguishable.
+* **Knowing when to commit.** At the mask threshold a revisable learner can eventually get the answer right almost surely. A procedure with at most a 5% chance of ever answering incorrectly, uniformly over populations, can [answer at all on at most 10% of streams](LEARNING_STOPPING.md) at the tie. Learning a label and recognizing when it is safe to rely on it are distinct requirements.
+* **Memory and interventions.** Restoring a deleted premise changes [the required memory](DECISION_MEMORY.md) from zero bits to one per conclusion. Two circuits that agree passively can [disagree under a change to their inputs](PATTERN_PHYSICS.md). To cover those uses, include the permitted interventions in the comparison. A theorem about the original observation law alone gives no such guarantee.
+
+There are useful external coordinates for the mathematics. The finite charges are the [tension vector of Prabhakaran and Prabhakaran](https://arxiv.org/pdf/1206.1282#page=3) plus $H(S\mid L,R)$ in every coordinate. The [many-pair limit](CONDENSATION_BLOCKS.md) minimizes the largest tension coordinate, locating a particular point on the [Gray–Wyner region](https://arxiv.org/pdf/1206.1282#page=12). [Yu's solution for the doubly symmetric binary source](https://arxiv.org/pdf/2212.14696#page=3) gives the wider rate geometry. Asking which observations suffice for every later action is the [Blackwell comparison of experiments](https://doi.org/10.1214/aoms/1177729032). Here we can also ask how expensive it is to realize the comparison with an actual shared record.
+
+## What I would try next
+
+These are research proposals. The linked results above describe what has been proved.
+
+1. **Make validation informative for large records.** [Two one-sided checks](CONDENSATION_VALIDATION.md) control the risk of a false certificate on fresh data without an alphabet penalty. When no label appears twice, the empirical optimum is 1 even for pure noise. Can we characterize the sample size needed to distinguish a useful representation from a hidden codebook?
+2. **Test a frozen record under changes to the experiment.** Train or design a record once. Hold the bits fixed and redraw the masks, then separately change the disagreement probability. Compare retained value on a previously hidden payoff, including one that rewards identifying disagreements. Measure changes in the record and in the best available action separately. A simulation theorem concerns optimal decoders. A small trained decoder could miss information still present in the record.
+3. **Price a short, usable code.** Compare the explicit two-pair table to a certified optimum at small lengths, with a forecast constraint. The [one-pair intermediate budgets](CONDENSATION_FRONTIERS.md#from-finite-decisions-to-a-transfer-experiment) and the best practical approach to the limit deserve separate attention. An existence theorem for long words gives no efficient implementation by itself.
+
+For the broader catalogue, see [What survives compression?](CONDENSATION_FRONTIERS.md). The [original guide](CONDENSATION.md) follows the condensation paper and records the assumptions behind the formalization.

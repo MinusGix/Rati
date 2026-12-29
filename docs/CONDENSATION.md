@@ -15,12 +15,13 @@ A market can learn to price new claims involving this rule. A controller can use
 
 The [Lean example](../examples/Condensation.lean) proves the component characterization for these eight contexts. Run `lake build examples/Condensation.lean` from the Rati root. The [library](../Rati/Condensation.lean) builds with `lake build Rati.Condensation`.
 
-For a shorter route through the results, see [What survives compression?](CONDENSATION_FRONTIERS.md). It compares what each reader can compute, what an encoder should store and what a new user can predict.
+For the central results in one worked example, see [What must a concept preserve?](CONDENSATION_SYNTHESIS.md). [What survives compression?](CONDENSATION_FRONTIERS.md) maps the wider set of results and open questions.
 
 ## What is established
 
 | Question | Status |
 |---|---|
+| Which facts can several readers learn from noisy reports? | **Checked** [finite bounds, the limiting graph and a two-reader action example](CONDENSATION_LEARNABLE.md) |
 | What can every view recover separately? | **Checked** in [CommonPart](../Rati/Condensation/CommonPart.lean), including changes to the observation menu and support |
 | When can these records be consistently recombined? | **Checked** in [Support](../Rati/Condensation/Support.lean) for a specified support condition |
 | Which tasks and scores can use this information? | **Checked** in [Decision](../Rati/Condensation/Decision.lean) for exact records |
@@ -47,6 +48,7 @@ For a shorter route through the results, see [What survives compression?](CONDEN
 | When can two copies of the same biased coin help? | [Exactly above $0.16010956\ldots$](PARITY_BINARY.md). One scalar equation gives the exact best score for every $0<p<1/2$ |
 | How well does an optimal shared record predict parity? | [Optimal one-pair errors](CONDENSATION_FRONTIERS.md#an-operational-separation) differ by over 31 percentage points on the same source. [Long-word errors](CONDENSATION_BLOCKS.md#what-can-be-predicted-from-the-message-alone) range from $p$ to $1/2$ in the limit |
 | Can one encoder handle tasks chosen later? | [One fair bit suffices](CONDENSATION_DECISIONS.md) to calculate the best limiting performance for any finite additive test on noisy parity |
+| How many tests certify all later decisions? | [One prediction at the least limiting cost and two tasks for arbitrary records](CONDENSATION_TRANSFER.md), [the general action count](LEARNING_DECISION_TESTS.md) |
 | When is a constant shared record optimal? | [Sharp onset for long words](CONDENSATION_SILENCE.md) with finite tests for any mask laws. |
 | How soon does grouping help? | [Two pairs](CONDENSATION_TWO.md) strictly improve both prediction and cost at every interior noise. |
 | How much does a better forecast cost? | [The prediction curve](CONDENSATION_PREDICTION.md) gives the exact long-word excess and a closed-form price rule, with a strict gap at every finite length for positive error budgets |

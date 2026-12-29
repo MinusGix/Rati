@@ -65,6 +65,12 @@ condition that equal products $x_i y_i$ give equal answers. Above
 the threshold no nonconstant question can be answered with vanishing
 worst-case error. Constant answers require no observations.
 
+With several observers, join two candidate worlds whenever any observer's
+stream laws fail to be mutually singular. The [connected components](CONDENSATION_LEARNABLE.md)
+give the most informative question each observer can learn separately.
+Two demonstrators with different magnitudes can reveal a
+common sign even though no finite history settles it with certainty.
+
 ## How much value can a summary lose?
 
 Let $K$ have finite hidden state $\theta$ with prior $\pi$.
