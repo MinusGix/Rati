@@ -111,15 +111,21 @@ theorem ClockWeights.low (hw : ClockWeights T w) (hc : Clock T) (hz : Windows Z 
   exact hN n (le_trans (le_max_right _ _) hn.1)
     (hs n ⟨le_trans (le_max_left _ _) hn.1, hn.2⟩)
 
-theorem ClockWeights.frequencies (hw : ClockWeights T w) (hc : Clock T)
-    (hz : ∀ z, Windows Z T z) (hp : StableAt Z p x) (hq : StableAt Z (fun n => ¬p n) y) :
+theorem ClockWeights.two_windows (hw : ClockWeights T w) (hc : Clock T)
+    (hx : Windows Z T x) (hy : Windows Z T y)
+    (hp : StableAt Z p x) (hq : StableAt Z (fun n => ¬p n) y) :
     AllFrequencies w p := by
-  refine ⟨hw.toWeights, hw.bounded, hw.low hc (hz y) hq, fun _ ha =>
+  refine ⟨hw.toWeights, hw.bounded, hw.low hc hy hq, fun _ ha =>
     Eventually.of_forall fun n => ((fraction_mem hw.nonneg p n).2.trans_lt ha), fun b hb => ?_⟩
-  have hl := hw.low hc (hz x) (p := fun n => ¬p n) (hp.mono fun _ h => not_not.mpr h)
+  have hl := hw.low hc hx (p := fun n => ¬p n) (hp.mono fun _ h => not_not.mpr h)
   refine ((hl.frequent _ (sub_pos.mpr hb)).and_eventually hw.positive).mono fun n hn => ?_
   have hh := hn.1
   rw [fraction_compl hn.2] at hh
   linarith only [hh]
+
+theorem ClockWeights.frequencies (hw : ClockWeights T w) (hc : Clock T)
+    (hz : ∀ z, Windows Z T z) (hp : StableAt Z p x) (hq : StableAt Z (fun n => ¬p n) y) :
+    AllFrequencies w p :=
+  hw.two_windows hc (hz x) (hz y) hp hq
 
 end Rati.Learning.Occupation

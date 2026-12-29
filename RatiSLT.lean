@@ -425,6 +425,12 @@ import RatiSLT.EdgeCost
 import RatiSLT.RewardEdge
 import RatiSLT.SlowFisher
 import RatiSLT.SignalCounts
+import RatiSLT.BinaryWager
+import RatiSLT.ProbeVariance
+import RatiSLT.SignalTube
+import RatiSLT.SignalVisits
+import RatiSLT.FisherWindows
+import RatiSLT.SignalRuns
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

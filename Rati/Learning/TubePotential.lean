@@ -32,7 +32,7 @@ theorem bump_zero : bump 0 = 1 := by norm_num [bump]
 theorem bump_pos : 0 < bump x ↔ |x| < 1 := by
   rw [bump, sq_pos_iff, ne_eq, max_eq_left_iff, not_le, sub_pos, sq_lt_one_iff_abs_lt_one]
 
-private theorem tangent (hh : 0 ≤ h) (hu : h + u ≤ y) :
+theorem bump_tangent (hh : 0 ≤ h) (hu : h + u ≤ y) :
     h ^ 2 + 2 * h * u + (max 0 u) ^ 2 ≤ (max 0 y) ^ 2 := by
   rcases le_total 0 u with ht | ht
   · rw [max_eq_right ht, ← show (h + u) ^ 2 = h ^ 2 + 2 * h * u + u ^ 2 by ring]
@@ -41,24 +41,28 @@ private theorem tangent (hh : 0 ≤ h) (hu : h + u ≤ y) :
   nlinarith only [mul_le_mul_of_nonneg_left (hu.trans (le_max_right 0 y)) hh,
     sq_nonneg (max 0 y - h)]
 
-/-- Shift the origin by v and step by d in either direction. -/
-private theorem step_bound (hx : |x| ≤ 1) (hv : |v| ≤ K * d ^ 2)
-    (hd : (2 * K + 4) * |d| ≤ 1 / 4) :
-    (1 - x ^ 2) + (-(2 * x * d) - (2 * K + 4) * d ^ 2) ≤
-      1 - (x + d - v) ^ 2 := by
+/-- A common lower estimate for both possible jumps, including the
+cost of shifting the origin by a multiple of the clock increment. -/
+theorem bump_shift {A : ℝ} (hx : |x| ≤ 1) (hv : |v| ≤ K * d ^ 2)
+    (hd : K * |d| ≤ 1) (hy : |y| ≤ A * |d|) (hb : 2 * K + (A + 1) ^ 2 ≤ B) :
+    (1 - x ^ 2) + (-(2 * x * y) - B * d ^ 2) ≤ 1 - (x + y - v) ^ 2 := by
   have hu : |v| ≤ |d| := by
-    have hl : K * |d| ≤ 1 := by linarith only [hd, abs_nonneg d]
     apply hv.trans
     simpa only [mul_assoc, ← sq, sq_abs, one_mul] using
-      mul_le_mul_of_nonneg_right hl (abs_nonneg d)
+      mul_le_mul_of_nonneg_right hd (abs_nonneg d)
   have h₁ : -(x * v) ≤ K * d ^ 2 :=
     (neg_le_abs _).trans ((abs_mul _ _).trans_le ((mul_le_of_le_one_left
       (abs_nonneg v) hx).trans hv))
-  have h₂ : (d - v) ^ 2 ≤ 4 * d ^ 2 := by
-    have hh : |d - v| ≤ 2 * |d| := by linarith only [abs_sub d v, hu]
-    simpa only [sq_abs, mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num] using
-      pow_le_pow_left₀ (abs_nonneg _) hh 2
-  linear_combination 2 * h₁ + h₂
+  have h₂ : (y - v) ^ 2 ≤ (A + 1) ^ 2 * d ^ 2 := by
+    have hh : |y - v| ≤ (A + 1) * |d| := by linarith only [abs_sub y v, hu, hy]
+    simpa only [sq_abs, mul_pow] using pow_le_pow_left₀ (abs_nonneg _) hh 2
+  linear_combination 2 * h₁ + h₂ + mul_le_mul_of_nonneg_right hb (sq_nonneg d)
+
+private theorem step_bound (hx : |x| ≤ 1) (hv : |v| ≤ K * d ^ 2)
+    (hd : (2 * K + 4) * |d| ≤ 1 / 4) :
+    (1 - x ^ 2) + (-(2 * x * d) - (2 * K + 4) * d ^ 2) ≤
+      1 - (x + d - v) ^ 2 :=
+  bump_shift (A := 1) hx hv (by linarith only [hd, abs_nonneg d]) (by simp) (by norm_num)
 
 private theorem extra (hz : |d| ≤ |z|) (hd : B * |d| ≤ 1 / 4) :
     d ^ 2 / 4 ≤ (max 0 (-z - B * d ^ 2)) ^ 2 + (max 0 (z - B * d ^ 2)) ^ 2 := by
@@ -103,8 +107,8 @@ private theorem pair (hK : 0 ≤ K) (hv : |v| ≤ K * d ^ 2) (hd : (2 * K + 4) *
     rw [← he, mul_zero, zero_mul]
     exact add_nonneg (bump_nonneg _) (bump_nonneg _)
   have hh := sub_nonneg.mpr ((sq_le_one_iff_abs_le_one x).mpr hx)
-  have h₁ := tangent hh (step_bound hx hv hd)
-  have h₂ := tangent hh (step_bound (d := -d) (K := K) (v := v) hx
+  have h₁ := bump_tangent hh (step_bound hx hv hd)
+  have h₂ := bump_tangent hh (step_bound (d := -d) (K := K) (v := v) hx
     (by rwa [neg_sq]) (by rwa [abs_neg]))
   rw [mul_neg, neg_neg, neg_sq, ← sub_eq_add_neg] at h₂
   have h₃ := payment (x := x) (by linarith only [hK]) rfl hd
@@ -115,8 +119,9 @@ def penalty (K : ℝ) := 16 * (2 * K + 4) ^ 2
 
 theorem penalty_nonneg (K : ℝ) : 0 ≤ penalty K := by unfold penalty; positivity
 
-theorem step (hK : 0 ≤ K) (hv : |v| ≤ K * d ^ 2) (hd : (2 * K + 4) * |d| ≤ 1 / 4) (x : ℝ) :
-    2 * bump x ≤ exp (penalty K * d ^ 2) * (bump (x + d - v) + bump (x - d - v)) := by
+theorem compensate (hK : 0 ≤ K) (hd : (2 * K + 4) * |d| ≤ 1 / 4)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hb : x * (1 - 8 * (2 * K + 4) ^ 2 * d ^ 2) ≤ y) :
+    x ≤ exp (penalty K * d ^ 2) * y := by
   have ht : (2 * K + 4) ^ 2 * d ^ 2 ≤ 1 / 16 := by
     have hh := pow_le_pow_left₀ (by positivity) hd 2
     rw [mul_pow, sq_abs] at hh
@@ -125,11 +130,15 @@ theorem step (hK : 0 ≤ K) (hv : |v| ≤ K * d ^ 2) (hd : (2 * K + 4) * |d| ≤
     unfold penalty
     nlinarith only [mul_le_mul_of_nonneg_left ht
       (show 0 ≤ (2 * K + 4) ^ 2 * d ^ 2 by positivity)]
-  apply le_trans _ (mul_le_mul_of_nonneg_right (Real.add_one_le_exp _)
-    (add_nonneg (bump_nonneg _) (bump_nonneg _)))
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (pair hK hv hd)
+  apply le_trans _ (mul_le_mul_of_nonneg_right (Real.add_one_le_exp _) hy)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hb
     (add_nonneg (mul_nonneg (penalty_nonneg K) (sq_nonneg _)) zero_le_one))
   rw [mul_left_comm]
-  exact le_mul_of_one_le_right (mul_nonneg zero_le_two (bump_nonneg _)) hh
+  exact le_mul_of_one_le_right hx hh
+
+theorem step (hK : 0 ≤ K) (hv : |v| ≤ K * d ^ 2) (hd : (2 * K + 4) * |d| ≤ 1 / 4) (x : ℝ) :
+    2 * bump x ≤ exp (penalty K * d ^ 2) * (bump (x + d - v) + bump (x - d - v)) :=
+  compensate hK hd (mul_nonneg zero_le_two (bump_nonneg _))
+    (add_nonneg (bump_nonneg _) (bump_nonneg _)) (pair hK hv hd)
 
 end Rati.Learning.Tube

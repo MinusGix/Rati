@@ -46,6 +46,9 @@ approximation into repeated coverage for every interior signal.
 [Ordinary counts](SLT_SIGNAL_COUNTS.md) give every subsequential
 coverage fraction at critical decay and classify the limiting deployment
 curves across prices and prior odds.
+[Four weighting rules](SLT_FISHER_RUNS.md) show how the same posterior
+can give stable coverage in logarithmic Fisher time and every limiting
+coverage fraction under three other sampling rules.
 [Long runs](SLT_RUNS.md) give every subsequential frequency between
 zero and one under information weighting, and under ordinary counts
 for decreasing mismatch magnitudes.
@@ -210,6 +213,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.PosteriorRanks` | [Repeated coverage at the critical decay rate](SLT_POSTERIOR_RANKS.md) |
 | `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
 | `lake build RatiSLTExamples.EdgeCounts` | [Ordinary coverage and joint deployment curves](SLT_SIGNAL_COUNTS.md) |
+| `lake build RatiSLTExamples.FisherRuns` | [Four sampling rules on one history](SLT_FISHER_RUNS.md) |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |

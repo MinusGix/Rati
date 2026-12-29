@@ -19,6 +19,8 @@ independently repeated experiments.
 
 See [`critical_coverage_counts` and `critical_edge_counts`](../RatiSLTExamples/EdgeCounts.lean)
 and the [posterior rank law](SLT_POSTERIOR_RANKS.md).
+The [four weighting rules](SLT_FISHER_RUNS.md) extend the frequency
+comparison to all power schedules with divergent information.
 
 ## Almost all earlier reports resemble the latest one
 
