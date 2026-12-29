@@ -576,6 +576,15 @@ import RatiSLT.SaturatingResponse
 import RatiSLT.SaturatingLearning
 import RatiSLT.SaturatingIdentification
 import RatiSLT.StrictTesting
+import RatiSLT.HistoryModel
+import RatiSLT.PosteriorRecovery
+import RatiSLT.RecoverableLabel
+import RatiSLT.ConditionalIdentification
+import RatiSLT.SeparatingHistory
+import RatiSLT.ResponseHistory
+import RatiSLT.ResponseIdentification
+import RatiSLT.HistoryPosterior
+import RatiSLT.PosteriorConcentration
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

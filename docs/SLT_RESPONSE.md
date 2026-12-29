@@ -28,6 +28,11 @@ With the linear mismatch even the whole infinite record depends only
 on $xy$. With saturation, the ratio $-f''(0)/(2f'(0))$ gives $y$
 whenever $xy\ne0$. Recovering $x$ then takes one more division.
 
+For [continuous and correlated priors](SLT_CONTINUOUS_PRIORS.md),
+the same threshold governs concentration of the full reward
+posterior when the joint prior has a density. With known amplitude
+the first derivative is already enough.
+
 ## Two thresholds on one history
 
 For $d_n=(n+1)^{-\alpha}$, $\alpha>0$, with known inputs, the
