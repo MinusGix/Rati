@@ -416,6 +416,13 @@ import RatiSLT.FisherIntegral
 import RatiSLT.FisherPosterior
 import RatiSLT.FisherCoverage
 import RatiSLT.SignalRanks
+import RatiSLT.RadialDensity
+import RatiSLT.FisherDensity
+import RatiSLT.EdgeWeight
+import RatiSLT.EdgeApproximation
+import RatiSLT.EdgeReport
+import RatiSLT.EdgeCost
+import RatiSLT.RewardEdge
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
 import RatiSLT.IndependentSeries

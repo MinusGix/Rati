@@ -66,6 +66,8 @@ curves to the immediate action a learner prefers under a tilted prior.
 preferences with identical evidence and identical reward magnitudes.
 [General reward priors](SLT_REWARD_SUPPORT.md) separate direct recovery
 at a support point from latent recovery by an infinite inverse moment.
+[A boundary atom](SLT_REWARD_EDGE.md) can keep both the deployment
+decision and the preferred action switching at a nonzero signal.
 [Large excursions](SLT_PEAKS.md) recover one learner’s cost from the
 other’s and locate the upper correction to the latent price.
 A [series test](SLT_BOUNDARY.md) identifies exactly when both learners
@@ -203,6 +205,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.RewardSupport` | [Support, inverse moments and residual cost](SLT_REWARD_SUPPORT.md) |
 | `lake build RatiSLTExamples.FeedbackRates` | [Finite information and learning under feedback](SLT_FINITE_HISTORY.md) |
 | `lake build RatiSLTExamples.PosteriorRanks` | [Repeated coverage at the critical decay rate](SLT_POSTERIOR_RANKS.md) |
+| `lake build RatiSLTExamples.EdgeDecisions` | [A reward decision that keeps switching](SLT_REWARD_EDGE.md) |
 | `lake build RatiSLTExamples.ExpectedCosts` | [Expected deployment costs](SLT_MOMENTS.md) |
 | `lake build RatiSLT.ProbeMoments` | Exponential tails and all positive moments |
 | `lake build RatiSLTExamples.Gated` | [Feedback, testing, and adaptive posterior recovery](SLT_FEEDBACK.md) |
