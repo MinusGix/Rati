@@ -74,6 +74,8 @@ largest estimation error for these differences in a fixed menu.
 record length and halve the critical decay exponent.
 [Moving costs](SLT_MOVING_COST.md) reveal when the effect of this
 asymmetry overtakes sampling noise.
+[Finite prediction bounds](SLT_PREDICTION_RATES.md) separate the
+uncertainties of the first two moments for arbitrary panel designs.
 [Choosing one question before seeing the menu](SLT_TABLE_DECISIONS.md) can
 prepare us for both sign prediction and a choice with many tied optimizers.
 [One question for everyone](SLT_COMMON_QUESTION.md) forces the target
@@ -351,6 +353,7 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.ActionWitness` | [Finite decisions with ties and sharp prior support bounds](SLT_ACTIONS.md) |
 | `lake build RatiSLTExamples.PredictionPrice` | [Learning to act without learning value, and the cost of asymmetry](SLT_PREDICTION.md) |
 | `lake build RatiSLTExamples.PredictionCritical` | [Changing the costs as observations accumulate](SLT_MOVING_COST.md) |
+| `lake build RatiSLTExamples.PredictionBounds` | [Regret under every record design for moderate cost ratios](SLT_PREDICTION_RATES.md) |
 | `lake build RatiSLTExamples.OscillatingSamples` | [Recovery from oscillating costs](SLT_COST_IDENTIFICATION.md) |
 | `lake build RatiSLTExamples.DecisionStream` | [Noisy deployment reports](SLT_DECISION_STREAM.md) |
 | `lake build RatiSLTExamples.RewardStream` | [Full signed prior from two decisions](SLT_SIGNED_RECOVERY.md) |

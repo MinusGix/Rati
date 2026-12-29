@@ -152,6 +152,8 @@ import Rati.Learning.PanelMixture
 import Rati.Learning.ActionStability
 import Rati.Learning.MenuModulus
 import Rati.Learning.MenuEstimator
+import Rati.Learning.TriangularScore
+import Rati.Learning.BinaryModulus
 import Rati.Learning.MovingExperiments
 import Rati.Learning.ScalarObservation
 import Rati.Learning.ScalarDirection

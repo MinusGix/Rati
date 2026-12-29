@@ -760,6 +760,9 @@ import RatiSLT.PanelRisk
 import RatiSLT.PooledModulus
 import RatiSLT.MenuRisk
 import RatiSLT.PooledMenu
+import RatiSLT.ReflectedModulus
+import RatiSLT.SingleModulus
+import RatiSLT.BinaryRisk
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign
 import RatiSLT.GaussianCost
