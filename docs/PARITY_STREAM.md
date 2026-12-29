@@ -15,6 +15,8 @@ There is one randomized rule for all test noises. Its error is the largest total
 
 These are sample counts for learning the test noise. The two labs that reconstruct their own reports have their private files as well. Their storage cost and reconstruction guarantees at the design noise are unchanged.
 
+A [different choice of target](PARITY_DISAGREEMENTS.md) changes even the power of $n$. To generate fresh disagreement bits, every optimal one-pair archive needs $m/n^2\to\infty$. A small alteration to the gate reduces this to a fixed linear rate.
+
 ## A test that works on other instruments
 
 For two populations $x,y$, put

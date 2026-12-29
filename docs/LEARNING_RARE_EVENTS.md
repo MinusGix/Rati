@@ -85,7 +85,7 @@ But heads can be impossible. The states $(0,0)$, $(1/4,0)$ and $(1/4,1/(8(1+c^2)
 * For $c\ge3$ the sharp rate is **$c$**. The tails probability stays bounded away from zero, and the displayed score is admissible for heads at that rate.
 * For $c<0$ simulation is possible exactly when **$M/N\to\infty$**, however slowly. A negative coefficient rules out every bounded subsequence of input ratios.
 
-Why does a diverging ratio suffice here? Whenever a finite quadratic ratio $R$ holds, fit an input row approximately minimizing discrimination from the empirical histogram, then draw the whole output from the corresponding target row. [The error bound](../Rati/Learning/AbundantInput.lean) is $\sqrt{NR(4|A|+2)/M}$. It works for any finite target alphabet and needs no mixture assumption. The result leaves open designs without a finite quadratic bound when the input ratio diverges.
+Why does a diverging ratio suffice here? Whenever a finite quadratic ratio $R$ holds, fit an input row approximately minimizing discrimination from the empirical histogram, then draw the whole output from the corresponding target row. [The error bound](../Rati/Learning/AbundantInput.lean) is $\sqrt{NR(4|A|+2)/M}$. It works for any finite target alphabet and needs no mixture assumption. When no finite quadratic bound exists, even a diverging ratio can fail. For [the parity gate](PARITY_DISAGREEMENTS.md), making a sample of disagreement indicators requires and is possible exactly when $M/N^2\to\infty$. The general classification of superlinear requirements is open.
 
 ```sh
 lake build Rati.Learning.BothOutcomes Rati.Learning.RarePrice
