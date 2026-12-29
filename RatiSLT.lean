@@ -806,6 +806,10 @@ import RatiSLT.ReferenceBound
 import RatiSLT.SharedRecord
 import RatiSLT.RareBudget
 import RatiSLT.RareMargin
+import RatiSLT.RiskTransport
+import RatiSLT.CautiousRisk
+import RatiSLT.RareVariation
+import RatiSLT.EarlySign
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

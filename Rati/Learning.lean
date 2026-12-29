@@ -31,6 +31,7 @@ import Rati.Learning.Extraction
 import Rati.Learning.Minimax
 import Rati.Learning.TwoPointLoss
 import Rati.Learning.BinaryDecision
+import Rati.Learning.CautiousChoice
 import Rati.Learning.QaryFano
 import Rati.Learning.Deficiency
 import Rati.Learning.ComparisonContinuity

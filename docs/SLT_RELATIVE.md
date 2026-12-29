@@ -78,6 +78,8 @@ give sharper constants.
 For [power-law designs with at least two signs](SLT_UNIFORM_PRICES.md)
 the fraction has an explicit rate at all positive prices, even
 when the prices oscillate or diverge.
+The [two limiting cases](SLT_VALUE_LIMITS.md) give separate tests
+for saving almost all or almost none of the original risk.
 
 For arbitrary record lengths the right test uses the
 [stakes on opposite sides of the decision](SLT_BINARY_RATES.md).

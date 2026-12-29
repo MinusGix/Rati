@@ -13,6 +13,9 @@ For example, at price $n^{1/8}$ the fraction shrinks like
 $n^{-1/8}$. At price $n^{1/4}$ a positive fraction persists.
 The population mean and second moment can both be learned in
 this design. The increasing cost makes their precision matter.
+The [limits of the value of data](SLT_VALUE_LIMITS.md) distinguish
+the boundary, where a positive fraction is still saved, from
+faster price growth, where the fraction saved tends to zero.
 
 ## One formula for all positive prices
 
