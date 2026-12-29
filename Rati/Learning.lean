@@ -38,6 +38,7 @@ import Rati.Learning.UniversalTests
 import Rati.Learning.SimulationKL
 import Rati.Learning.TwoStateSeparation
 import Rati.Learning.TwoStateCrossover
+import Rati.Learning.TwoStateCoinEntropy
 import Rati.Learning.TwoStateRisk
 import Rati.Learning.TwoStateLimit
 import Rati.Learning.TwoStateRecovery
@@ -57,6 +58,7 @@ import Rati.Learning.AnswerCount
 import Rati.Learning.DecisionLayers
 import Rati.Learning.GroupLoss
 import Rati.Learning.OverlapPosterior
+import Rati.Learning.ForecastFinite
 import Rati.Learning.PairedRows
 import Rati.Learning.RefiningInformation
 import Rati.Learning.InformationBudget
