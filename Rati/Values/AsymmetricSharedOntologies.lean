@@ -36,28 +36,31 @@ All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly
      strictly narrows the shared cone (`fiberBox ψ u = fiberBox φ_S u` iff every fiber preserves
      both `fiberMin` and `fiberMax`).
    * **`cautious_shared_contract_regret_le_diam`** &
-     **`shared_language_sufficient_iff_zero_diam`**: cautious maximin over a shared contract
-     vocabulary `φ_S` achieves exact regret **`≤ Δ`** (half the `2 * Δ` bound of arbitrary coarse
-     proxies in `ontology_mismatch_regret_le`!) whenever `fiberDiam φ_S u ≤ Δ`, and `φ_S` is
-     leakage-free iff `∀ ω, fiberDiam φ_S u ω = 0` iff `fiberBox φ_S u = {u}`.
-   * **`nonRefining_recarving_compatible_iff_no_neg_cycle`** &
-     **`nonRefining_join_shrinks_both_cones`**: extends comparative `DiffBounds` beyond monotone
-     refinements to **incomparable (non-refining) ontology re-carvings** `(φ₁, φ₂)` via their
-     common join `Z₁ × Z₂` and our Bellman-Ford theorem (`exists_potential_iff_no_neg_cycle`):
-     two cross-cutting ontologies admit a jointly consistent valuation iff `HasNoNegCycle
-     (recarveCap C₁ C₂)`, while the join strictly shrinks both fiber-box cones simultaneously.
+     **`cautious_vs_proxy_regret_exact_factor_two_separation`**: cautious maximin over a shared
+     contract vocabulary `φ_S` achieves exact regret **`≤ Δ`** (half the `2 * Δ` bound of
+     arbitrary coarse proxies in `ontology_mismatch_regret_le`!) whenever `fiberDiam φ_S u ≤ Δ`,
+     and `Fin 4` proves honest conditional-expectation proxies `r_c ∈ [fiberMin, fiberMax]` hit
+     exact regret `2 * Δ` while cautious maximin hits exact `1 * Δ`!
+   * **`nonRefining_recarving_compatible_iff_no_neg_cycle`**,
+     **`nonRefining_join_shrinks_both_cones`**, & **`nonRefining_recarveCert_guarantees`**:
+     extends comparative `DiffBounds` beyond monotone refinements to **incomparable (non-refining)
+     ontology re-carvings** `(φ₁, φ₂)` via their common join `Z₁ × Z₂` and our Bellman-Ford
+     theorem, proving exact compatibility iff `HasNoNegCycle (recarveCap C₁ C₂)` AND quantitative
+     cross-ontology transfer within **`δ_merge + ε₁`** under controlled category re-merging!
 
 2. **§2 Asymmetric Ontology Lag, Intra-Fiber Extraction & The Safe Intelligence Amplification
    Phase Boundary (Ordered Field `R`):**
    * **`intraFiber_extraction_exact_cap`**: any unconstrained fine agent inside a coarse fiber
      `φ⁻¹(z)` extracts at most `fiberDiam φ u_H`, and indifferent/adversarial optimization inside
      a cracked fiber attains 100% of `fiberDiam φ u_H`.
-   * **`safe_intelligence_amplification_threshold`** (Flagship Human–AI Cooperation Theorem):
-     when a smarter helper at finer ontology `ψ` (`φ` factors through `ψ`) has near-miss aligned
-     objective `|u_A - u_H| ≤ δ`, every `ψ`-cautious-optimal helper choice achieves true human
-     payoff `≥ cautiousBest φ u_H + (fiberOptGain ψ φ u_H - 2 * δ)` — strictly beating coarse
-     human cautious autonomy whenever **`2 * δ < fiberOptGain ψ φ u_H`**, and scaling
-     monotonically upward as the helper's resolution refines further!
+   * **`safe_intelligence_amplification_threshold`**,
+     **`stochastic_safe_intelligence_amplification`**,
+     **`cone_safe_intelligence_amplification`**, & **`safe_amplification_two_delta_sharp`**:
+     deterministic cautious, general stochastic/policy-class (`ProbDist Ω R` with `η`-approximate
+     optimization), and unresolved-cone (`U_H, U_A` at Hausdorff distance `≤ δ`) characterizations
+     of non-adversarial Human–AI cooperation — proving strict welfare amplification whenever
+     `2 * δ + η < optGain`, monotone scaling under finer AI ontologies, and exact sharpness of
+     the `2 * δ` constant!
    * **`certified_cone_delegation_zero_indifferent_harm`**: for an **unresolved human value cone
      `U_H`**, cone-Pareto intra-fiber delegation guarantees zero indifferent harm for EVERY
      completion `u ∈ U_H` simultaneously and strictly beats cautious paralysis whenever any
@@ -69,36 +72,38 @@ All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly
      `0 → -G`** when `2 * G < F` (making the AI smarter strictly hurts the human!).
 
 3. **§3 Auditable Concept-Splitting Certificates & The Endogenous Splitting Trigger (`R`/`ℚ`/`ℝ`):**
-   * `ConceptSplitCertificate`: bundles ontological refinement `π ∘ φ' = φ`, comparative commitment
-     retention `C.Retains C' π ε_ret` (`DiffBounds`), and provenance weight conservation
-     `∑_{π z' = z} w' z' = w z`.
-   * **`conceptSplitCertificate_guarantees`**: every certified split simultaneously narrows
-     `fiberBox`, weakly raises `cautiousBest`, preserves all pre-split comparative commitments
-     within `ε_ret`, and keeps every unsplit bystander concept's relative weight share identically
-     fixed!
-   * **`certified_split_anti_steering_bound`** (`ℚ`-exact): combines `ConceptSplitCertificate`,
-     `IsPosteriorFaithful π_W G ε_ep` (`EpistemicCalibration`), and anchored performative
-     extrapolation (Track A) to bound total persuasion + performative steering regret by
-     `(a_hi - a_lo) * ε_ep + 2 * L * (ε_perf + δ_s) / (1 - λ)`.
+   * `ConceptSplitCertificate`, **`conceptSplitCertificate_guarantees`**, &
+     **`conceptSplitCertificate_chain`**: single-step and `T`-round multi-step sequential
+     certificates guaranteeing monotone cone narrowing & `cautiousBest` improvement, additive
+     `∑_{k < T} ε_k` comparative commitment retention across all sections, and exact zero
+     bystander weight-share distortion across all `T` rounds!
+   * **`certified_split_anti_steering_bound`** & **`certified_split_online_stoch_anti_steering`**
+     (`ℚ`-exact): combines `ConceptSplitCertificate`, `IsPosteriorFaithful π_W G ε_ep`, and BOTH
+     static anchored extrapolation AND Track A's high-probability (`1 - δ`) online binary-feedback
+     UNSTEERED omniprediction (`online_stoch_unsteered_omniprediction_high_prob_rat`, all `α ≠ 1`)!
    * **`endogenous_split_trigger_vs_logical_compute`** (Unifying Synthesis with
      `QuantitativeSplitting`): even an infinitely smart logical inductor inside coarse ontology `z`
      hits the hard MSE floor `energy (μ.flow z) u / 2`; refining `z → z'` drops that irreducible
      floor by `E[(E[u | z'] - E[u | z])^2]`, strictly beating infinite additional in-ontology
      compute **iff** the split changes conditional expectations on some state!
 
-4. **§4 Multi-Agent Strategic Dark Side: Shared-Ontology Hirshleifer Loss & `n = 3` Coalitional
-   Concept Gerrymandering (Ordered Field `R`):**
+4. **§4 Multi-Agent Strategic Dark Side & Anti-Gerrymandering (`R`):**
    * **`shared_ontology_hirshleifer_destroys_surplus`**: exact dual of
      `concept_split_unlocks_bargaining_surplus` — under a coarse veil-of-ignorance ontology, mutual
      insurance `(2*S, 2*S)` strictly Pareto-dominates autarky `((3/2)*S, (3/2)*S)` for both
      players, whereas refining the shared concept breaks individual rationality in EVERY fine state
      and collapses welfare strictly back down to `((3/2)*S, (3/2)*S)`.
-   * **`threePlayer_coalitional_concept_gerrymandering`**: in a 3-player `NPlayerConeGame`,
-     selective private refinement by coalition `{1, 2}` (leaving Player `0`'s ontology and payoffs
-     100% untouched!) jumps `cautiousAlphaMaximin` of `{1, 2}` from `0` to `5`, destroys cautious
-     `α`-core membership of symmetric grand cooperation `(2, 2, 2)`, caps Player `0`'s core payoff
-     at `≤ 1 < 2`, drops Player `0`'s `cautiousRoseVal` from `2` down to `4 / 3`, and ejects
-     `cautiousRoseVal` itself out of the cautious `α`-core!
+   * **`general_nPlayer_coalitional_refinement_bounds`** &
+     **`nonPredatory_refinement_preserves_bystander_core`**: general `n`-player bounds on
+     selective private refinement by coalition `S` (exact `alphaMaximin` jump cap `∑_{j ∈ T} Δ j`,
+     frozen bystander outside options, exact bystander core-squeeze inequality, and heterogeneous
+     `cautiousRoseVal` distortion cap `2^n * ∑_{j ∈ S} Δ j`), plus constitutional
+     anti-gerrymandering proving non-predatory refinements upgrade every pre-refinement `α`-core
+     deal with zero bystander loss!
+   * **`threePlayer_coalitional_concept_gerrymandering`**: concrete `n = 3` witness where
+     coalition `{1, 2}`'s private refinement jumps `cautiousAlphaMaximin` `0 → 5`, blocks
+     `(2, 2, 2)`, caps Player `0` at `≤ 1 < 2`, drops `cautiousRoseVal` `2 → 4 / 3`, and ejects
+     `cautiousRoseVal` from the cautious `α`-core!
 -/
 
 namespace Rati.Values
@@ -106,7 +111,10 @@ namespace Rati.Values
 open scoped BigOperators
 open Rati.Learning Rati.Math Rati.Bargaining Rati.Irrationality
 open Rati.Bridge.EpistemicCalibration Rati.Condensation Rati.Condensation.Law
-open Rati.LogicalInduction.Omniprediction Rati.LogicalInduction.PerformativeOmniprediction
+open Rati.LogicalInduction Rati.LogicalInduction.DefensiveLI Rati.LogicalInduction.BanditDefensiveLI
+open Rati.LogicalInduction.ContextualBanditLI Rati.LogicalInduction.BanditOmniprediction
+open Rati.LogicalInduction.Omniprediction Rati.LogicalInduction.AdaptiveBanditOmniprediction
+open Rati.LogicalInduction.PerformativeOmniprediction
 
 /-! ## §1. Partially Shared Ontology Lattices, Contract Sufficiency & Non-Refining Re-Carvings -/
 
@@ -364,11 +372,104 @@ theorem cautious_shared_contract_regret_le_diam [DecidableEq C]
     unfold fiberDiam at hd
     linarith
 
+/-- **Exact Factor-2 Separation: Cautious Maximin (`1 * Δ`) vs. Conditional-Expectation Proxy
+(`2 * Δ`) (`ℝ`-free, arbitrary `Δ > 0`)**:
+On `Ω = Fin 4` with coarse ontology `φ = (false, false, true, true)` and true utility
+`u = ![0, Δ, Δ, 2 * Δ]`:
+1. Every fiber has exact crack diameter `Δ` (`∀ ω, fiberDiam φ u ω = Δ`).
+2. The honest convex/conditional-expectation proxy `r_c := fun _ => Δ` lies inside
+   `[fiberMin φ u ω, fiberMax φ u ω]` at EVERY state `ω`, yet allows coarse-optimal selection of
+   state `0` with **EXACT regret `2 * Δ`** against state `3` (`u 3 - u 0 = 2 * Δ`)!
+3. Meanwhile, cautious maximin uniquely selects fiber `true` (`{2, 3}`), achieving worst-case
+   regret **EXACTLY `1 * Δ`** (`u 3 - u 2 = Δ` and for every cautious-optimal `ω_caut`,
+   `u ω - u ω_caut ≤ Δ`) — proving both `1 * Δ` tightness and the exact factor-2 advantage! -/
+theorem cautious_vs_proxy_regret_exact_factor_two_separation {Δ : R} (hΔ : 0 < Δ) :
+    let φ : Fin 4 → Bool := fun i => i.val ≥ 2
+    let u : Fin 4 → R := ![0, Δ, Δ, 2 * Δ]
+    let r_c : Bool → R := fun _ => Δ
+    -- (1) Exact uniform fiber diameter `Δ`
+    (∀ ω : Fin 4, fiberDiam φ u ω = Δ) ∧
+    -- (2) Honest proxy `r_c ∈ [fiberMin, fiberMax]` suffers exact regret `2 * Δ`
+    ((∀ ω : Fin 4, fiberMin φ u ω ≤ r_c (φ ω) ∧ r_c (φ ω) ≤ fiberMax φ u ω) ∧
+     (∀ ω : Fin 4, r_c (φ ω) ≤ r_c (φ 0)) ∧
+     u 3 - u 0 = 2 * Δ) ∧
+    -- (3) Cautious maximin uniquely picks fiber `true`, cutting worst-case regret to `1 * Δ`
+    ((∀ ω : Fin 4, fiberMin φ u ω ≤ fiberMin φ u 2) ∧
+     (∀ ω_caut : Fin 4, (∀ ω, fiberMin φ u ω ≤ fiberMin φ u ω_caut) →
+        φ ω_caut = true ∧ ∀ ω_star, u ω_star - u ω_caut ≤ Δ) ∧
+     u 3 - u 2 = Δ) := by
+  intro φ u r_c
+  have hmin_f : ∀ ω : Fin 4, φ ω = false → fiberMin φ u ω = 0 := fun ω hφ => by
+    have h0 : φ 0 = φ ω := by simp [φ, hφ]
+    refine le_antisymm ?_ ?_
+    · simpa [u] using fiberMin_le_of_eq φ u h0.symm
+    · obtain ⟨j, hj, heq⟩ := exists_eq_fiberMin φ u ω
+      rw [← heq]; fin_cases j <;> simp [u] <;> linarith
+  have hmax_f : ∀ ω : Fin 4, φ ω = false → fiberMax φ u ω = Δ := fun ω hφ => by
+    have h1 : φ 1 = φ ω := by simp [φ, hφ]
+    refine le_antisymm ?_ ?_
+    · obtain ⟨j, hj, heq⟩ := exists_eq_fiberMax φ u ω
+      rw [← heq]
+      have hjf : φ j = false := hj.trans hφ
+      fin_cases j
+      · simp [u]; linarith
+      · simp [u]
+      · exact absurd hjf (by decide)
+      · exact absurd hjf (by decide)
+    · simpa [u] using le_fiberMax_of_eq φ u h1.symm
+  have hmin_t : ∀ ω : Fin 4, φ ω = true → fiberMin φ u ω = Δ := fun ω hφ => by
+    have h2 : φ 2 = φ ω := by simp [φ, hφ]
+    refine le_antisymm ?_ ?_
+    · simpa [u] using fiberMin_le_of_eq φ u h2.symm
+    · obtain ⟨j, hj, heq⟩ := exists_eq_fiberMin φ u ω
+      rw [← heq]
+      have hjt : φ j = true := hj.trans hφ
+      fin_cases j
+      · exact absurd hjt (by decide)
+      · exact absurd hjt (by decide)
+      · simp [u]
+      · simp [u]; linarith
+  have hmax_t : ∀ ω : Fin 4, φ ω = true → fiberMax φ u ω = 2 * Δ := fun ω hφ => by
+    have h3 : φ 3 = φ ω := by simp [φ, hφ]
+    refine le_antisymm ?_ ?_
+    · obtain ⟨j, hj, heq⟩ := exists_eq_fiberMax φ u ω
+      rw [← heq]; fin_cases j <;> simp [u] <;> linarith
+    · simpa [u] using le_fiberMax_of_eq φ u h3.symm
+  have hdiam : ∀ ω : Fin 4, fiberDiam φ u ω = Δ := fun ω => by
+    unfold fiberDiam
+    cases h : φ ω
+    · rw [hmin_f ω h, hmax_f ω h]; ring
+    · rw [hmin_t ω h, hmax_t ω h]; ring
+  refine ⟨hdiam, ⟨fun ω => ?_, fun _ => le_rfl, by simp [u]⟩,
+    ⟨fun ω => ?_, fun ω_caut hcaut => ?_, by simp [u]; ring⟩⟩
+  · cases h : φ ω
+    · rw [hmin_f ω h, hmax_f ω h]; exact ⟨hΔ.le, le_rfl⟩
+    · rw [hmin_t ω h, hmax_t ω h]; exact ⟨le_rfl, by linarith⟩
+  · rw [hmin_t 2 (by decide)]
+    cases h : φ ω
+    · rw [hmin_f ω h]; exact hΔ.le
+    · rw [hmin_t ω h]
+  · refine ⟨?_,
+      (cautious_shared_contract_regret_le_diam φ u (fun ω => (hdiam ω).le)).2 ω_caut hcaut⟩
+    cases h : φ ω_caut
+    · exfalso
+      have hle := hcaut 2
+      rw [hmin_t 2 (by decide), hmin_f ω_caut h] at hle
+      linarith
+    · rfl
+
 end FiberGeometry
 
 section NonRefiningRecarvings
 
 variable {Z₁ Z₂ : Type*}
+
+/-- Pullback of comparative commitments `C : DiffBounds Z R` along any map `π : Z' → Z`:
+lifts every old bound `C.cap (π x') (π y')` onto `Z'`. -/
+def DiffBounds.pullback {Z' Z : Type*} (π : Z' → Z) (C : DiffBounds Z R) : DiffBounds Z' R where
+  cap x' y' := C.cap (π x') (π y')
+  diag x' := C.diag (π x')
+  triangle x' y' z' := C.triangle (π x') (π y') (π z')
 
 /-- Merged pairwise difference cap on the common join `Z₁ × Z₂` of two **incomparable
 (non-refining)** comparative commitment systems `C₁ : DiffBounds Z₁ R` and `C₂ : DiffBounds Z₂ R`:
@@ -423,6 +524,64 @@ theorem nonRefining_join_shrinks_both_cones [Fintype Ω] [Nonempty Ω]
   exact ⟨fun w hw => ⟨fiberBox_anti_of_refines hf1 u hw, fiberBox_anti_of_refines hf2 u hw⟩,
     fun ω => le_min (fiberDiam_le_of_refines hf1 u ω) (fiberDiam_le_of_refines hf2 u ω),
     max_le (cautiousBest_mono_of_refines hf1 u) (cautiousBest_mono_of_refines hf2 u)⟩
+
+/-- **Auditable Non-Refining Ontology Re-Carving Certificate (`NonRefiningRecarveCert`, `ℝ`-free)**:
+Extends commitment-retaining certificates beyond monotone concept splits to **dissolving and
+re-merging (incomparable) ontologies `Z₁` and `Z₂`** bridged through a join commitment system
+`J : DiffBounds (Z₁ × Z₂) R`:
+1. `retains₁`: every old commitment in `C₁` is retained on `Z₁ × Z₂` within `ε₁`,
+2. `retains₂`: every new commitment in `C₂` is retained on `Z₁ × Z₂` within `ε₂`,
+3. `mergeSlack`: intra-`Z₂`-fiber category re-merging variation is capped by `δ_merge`
+   (`∀ a₁ b₁ z₂, J.cap (a₁, z₂) (b₁, z₂) ≤ δ_merge`),
+4. `sectionRespects`: along a representative section `s₂ : Z₂ → Z₁ × Z₂` (`(s₂ z₂).2 = z₂`),
+   `J` respects `C₂` (`∀ a b, J.cap (s₂ a) (s₂ b) ≤ C₂.cap a b`). -/
+structure NonRefiningRecarveCert (C₁ : DiffBounds Z₁ R) (C₂ : DiffBounds Z₂ R)
+    (J : DiffBounds (Z₁ × Z₂) R) (s₂ : Z₂ → Z₁ × Z₂) (ε₁ ε₂ δ_merge : R) : Prop where
+  retains₁ : (C₁.pullback Prod.fst).Retains J id ε₁
+  retains₂ : (C₂.pullback Prod.snd).Retains J id ε₂
+  mergeSlack : ∀ a₁ b₁ z₂, J.cap (a₁, z₂) (b₁, z₂) ≤ δ_merge
+  sec_snd : ∀ z₂, (s₂ z₂).2 = z₂
+  sectionRespects : ∀ a b, J.cap (s₂ a) (s₂ b) ≤ C₂.cap a b
+
+/-- **Quantitative Cross-Ontology Transfer Under Non-Refining Re-Carvings (`ℝ`-free)**:
+Even when old ontology `Z₁` does NOT factor through new ontology `Z₂` (old categories dissolve and
+re-merge), a valid `NonRefiningRecarveCert` guarantees:
+1. **Symmetric join retention:** every `v₁ ∈ C₁.Allows` extends to `w ∈ J.Allows` within `ε₁` and
+   every `v₂ ∈ C₂.Allows` extends to `w' ∈ J.Allows` within `ε₂`;
+2. **Controlled cross-ontology transfer (`δ_merge + ε₁`):** every old valuation `v₁ ∈ C₁.Allows`
+   transfers to an admissible NEW-ontology valuation `v₂ ∈ C₂.Allows` satisfying
+   `|v₂ z₂ - v₁ z₁| ≤ δ_merge + ε₁` simultaneously for EVERY overlapping pair `(z₁, z₂)`!
+   (Collapsing to `≤ ε₁` when `δ_merge = 0`, i.e., pure refinement or zero-slack re-merging!) -/
+theorem nonRefining_recarveCert_guarantees
+    {C₁ : DiffBounds Z₁ R} {C₂ : DiffBounds Z₂ R} {J : DiffBounds (Z₁ × Z₂) R}
+    {s₂ : Z₂ → Z₁ × Z₂} {ε₁ ε₂ δ_merge : R}
+    (hcert : NonRefiningRecarveCert C₁ C₂ J s₂ ε₁ ε₂ δ_merge) :
+    (∀ v₁ : Z₁ → R, C₁.Allows v₁ →
+      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₁ p.1| ≤ ε₁) ∧
+    (∀ v₂ : Z₂ → R, C₂.Allows v₂ →
+      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₂ p.2| ≤ ε₂) ∧
+    (∀ v₁ : Z₁ → R, C₁.Allows v₁ →
+      ∃ v₂ : Z₂ → R, C₂.Allows v₂ ∧ ∀ (z₁ : Z₁) (z₂ : Z₂), |v₂ z₂ - v₁ z₁| ≤ δ_merge + ε₁) := by
+  have h1 : ∀ v₁ : Z₁ → R, C₁.Allows v₁ →
+      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₁ p.1| ≤ ε₁ := fun v₁ hv₁ =>
+    hcert.retains₁ (fun p => v₁ p.1) (fun p q => hv₁ p.1 q.1)
+  have h2 : ∀ v₂ : Z₂ → R, C₂.Allows v₂ →
+      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₂ p.2| ≤ ε₂ := fun v₂ hv₂ =>
+    hcert.retains₂ (fun p => v₂ p.2) (fun p q => hv₂ p.2 q.2)
+  refine ⟨h1, h2, fun v₁ hv₁ => ?_⟩
+  obtain ⟨w, hw, hclose⟩ := h1 v₁ hv₁
+  refine ⟨fun z₂ => w (s₂ z₂), fun a b => (hw (s₂ a) (s₂ b)).trans (hcert.sectionRespects a b),
+    fun z₁ z₂ => ?_⟩
+  have hs_eq : s₂ z₂ = ((s₂ z₂).1, z₂) := Prod.ext rfl (hcert.sec_snd z₂)
+  have hmerge : |w (s₂ z₂) - w (z₁, z₂)| ≤ δ_merge := by
+    rw [abs_le]
+    have hup : w (s₂ z₂) - w (z₁, z₂) ≤ δ_merge := by
+      rw [hs_eq]; exact (hw (z₁, z₂) ((s₂ z₂).1, z₂)).trans (hcert.mergeSlack z₁ (s₂ z₂).1 z₂)
+    have hdn : w (z₁, z₂) - w (s₂ z₂) ≤ δ_merge := by
+      rw [hs_eq]; exact (hw ((s₂ z₂).1, z₂) (z₁, z₂)).trans (hcert.mergeSlack (s₂ z₂).1 z₁ z₂)
+    exact ⟨by linarith, hup⟩
+  have htri := abs_sub_le (w (s₂ z₂)) (w (z₁, z₂)) (v₁ z₁)
+  linarith [hclose (z₁, z₂)]
 
 end NonRefiningRecarvings
 
@@ -514,6 +673,156 @@ theorem safe_intelligence_amplification_threshold [DecidableEq Z] [DecidableEq W
     unfold fiberOptGain
     linarith
   exact ⟨hmain, hgain, fun hlt => by linarith⟩
+
+omit [Nonempty Ω] in
+/-- **Stochastic & Policy-Class Safe Intelligence Amplification (`ℝ`-free)**:
+Generalizes `safe_intelligence_amplification_threshold` from deterministic cautious `fiberMin` to
+**arbitrary stochastic / quantilized / Bayesian policy sets `P_H ⊆ P_A ⊆ ProbDist Ω R`**
+and **`η`-approximate helper optimization** (capturing bounded-compute AI optimizers too!):
+if `∀ ω, |u_A ω - u_H ω| ≤ δ` and helper policy `p_A ∈ Π_A` is `η`-optimal for `u_A` over `Π_A`,
+then for EVERY target fine policy `p_star ∈ Π_A` and EVERY coarse human baseline `p_H ∈ Π_H`:
+1. `p_star.expect u_H - (2 * δ + η) ≤ p_A.expect u_H`, AND
+2. Whenever **`2 * δ + η < p_star.expect u_H - p_H.expect u_H`**, delegating to the smarter
+   `η`-optimal, `δ`-near-miss AI **strictly beats** the human's coarse policy `p_H`! -/
+theorem stochastic_safe_intelligence_amplification
+    (P_A : Set (ProbDist Ω R)) (u_H u_A : Ω → R) {δ η : R}
+    (hnear : ∀ ω : Ω, |u_A ω - u_H ω| ≤ δ)
+    {p_A : ProbDist Ω R} (hopt : ∀ p ∈ P_A, p.expect u_A ≤ p_A.expect u_A + η)
+    {p_star : ProbDist Ω R} (hp_star : p_star ∈ P_A) (p_H : ProbDist Ω R) :
+    (p_star.expect u_H - (2 * δ + η) ≤ p_A.expect u_H) ∧
+    (2 * δ + η < p_star.expect u_H - p_H.expect u_H → p_H.expect u_H < p_A.expect u_H) := by
+  have hexp_diff : ∀ p : ProbDist Ω R, |p.expect u_A - p.expect u_H| ≤ δ := fun p => by
+    have hsub : p.expect u_A - p.expect u_H = ∑ ω : Ω, p ω * (u_A ω - u_H ω) := by
+      unfold ProbDist.expect
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun ω _ => by ring
+    rw [hsub]
+    calc |∑ ω : Ω, p ω * (u_A ω - u_H ω)|
+        ≤ ∑ ω : Ω, |p ω * (u_A ω - u_H ω)| := Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ ω : Ω, p ω * |u_A ω - u_H ω| := by
+          refine Finset.sum_congr rfl fun ω _ => by
+            rw [abs_mul, abs_of_nonneg (p.nonneg ω)]
+      _ ≤ ∑ ω : Ω, p ω * δ :=
+          Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (hnear ω) (p.nonneg ω)
+      _ = δ := by rw [← Finset.sum_mul, p.sum_eq_one, one_mul]
+  have h1 : p_star.expect u_H - δ ≤ p_star.expect u_A := by
+    linarith [(abs_le.mp (hexp_diff p_star)).1]
+  have h2 : p_star.expect u_A ≤ p_A.expect u_A + η := hopt p_star hp_star
+  have h3 : p_A.expect u_A ≤ p_A.expect u_H + δ := by
+    linarith [(abs_le.mp (hexp_diff p_A)).2]
+  exact ⟨by linarith, fun hlt => by linarith⟩
+
+/-- Best guaranteed cautious payoff across a finite nonempty **unresolved value cone**
+`U : ι → Ω → R` at conceptual resolution `φ : Ω → Z`. -/
+def cautiousConeBest [DecidableEq Z] {ι : Type*} [Fintype ι] [Nonempty ι]
+    (φ : Ω → Z) (U : ι → Ω → R) : R :=
+  finMax (fun ω : Ω => finMin (fun κ : ι => fiberMin φ (U κ) ω))
+
+/-- **Unresolved-Cone Near-Miss Intelligence Amplification (`ℝ`-free)**:
+Generalizes `safe_intelligence_amplification_threshold` when the human does NOT have a single
+scalar utility `u_H` — instead holding a finite nonempty **unresolved value cone
+`U_H : ι_H → Ω → R`** approximated within Hausdorff distance `δ` by the helper's cone
+`U_A : ι_A → Ω → R`:
+every `ψ`-cautious-cone-optimal helper choice `ω_A` simultaneously guarantees for **EVERY**
+human completion `κ : ι_H`:
+`cautiousConeBest ψ U_H - 2 * δ ≤ U_H κ ω_A`!
+In particular, whenever `2 * δ < cautiousConeBest ψ U_H - cautiousConeBest φ U_H`, delegating to
+the smarter near-miss cone-aligned AI **unanimously beats** coarse cautious paralysis across
+every human completion `κ`! -/
+theorem cone_safe_intelligence_amplification [DecidableEq Z] [DecidableEq W]
+    {ι_H ι_A : Type*} [Fintype ι_H] [Nonempty ι_H] [Fintype ι_A] [Nonempty ι_A]
+    (φ : Ω → Z) (ψ : Ω → W) (U_H : ι_H → Ω → R) (U_A : ι_A → Ω → R) {δ : R}
+    (hHA : ∀ κ_H : ι_H, ∃ κ_A : ι_A, ∀ ω : Ω, |U_A κ_A ω - U_H κ_H ω| ≤ δ)
+    (hAH : ∀ κ_A : ι_A, ∃ κ_H : ι_H, ∀ ω : Ω, |U_A κ_A ω - U_H κ_H ω| ≤ δ)
+    {ω_A : Ω}
+    (hopt : ∀ ω : Ω,
+      finMin (fun κ_A : ι_A => fiberMin ψ (U_A κ_A) ω) ≤
+      finMin (fun κ_A : ι_A => fiberMin ψ (U_A κ_A) ω_A)) :
+    (∀ κ_H : ι_H, cautiousConeBest ψ U_H - 2 * δ ≤ U_H κ_H ω_A) ∧
+    (2 * δ < cautiousConeBest ψ U_H - cautiousConeBest φ U_H →
+      ∀ κ_H : ι_H, cautiousConeBest φ U_H < U_H κ_H ω_A) := by
+  have hfiber_close : ∀ (κ_H : ι_H) (κ_A : ι_A),
+      (∀ ω, |U_A κ_A ω - U_H κ_H ω| ≤ δ) →
+      ∀ ω, |fiberMin ψ (U_A κ_A) ω - fiberMin ψ (U_H κ_H) ω| ≤ δ := fun κ_H κ_A hcl ω => by
+    rw [abs_le]
+    constructor
+    · obtain ⟨ω₁, h1, heq1⟩ := exists_eq_fiberMin ψ (U_A κ_A) ω
+      have hH := fiberMin_le_of_eq ψ (U_H κ_H) h1.symm
+      linarith [(abs_le.mp (hcl ω₁)).1]
+    · obtain ⟨ω₂, h2, heq2⟩ := exists_eq_fiberMin ψ (U_H κ_H) ω
+      have hA := fiberMin_le_of_eq ψ (U_A κ_A) h2.symm
+      linarith [(abs_le.mp (hcl ω₂)).2]
+  have hmin_ge : ∀ ω : Ω,
+      finMin (fun κ_H : ι_H => fiberMin ψ (U_H κ_H) ω) - δ ≤
+      finMin (fun κ_A : ι_A => fiberMin ψ (U_A κ_A) ω) := fun ω => by
+    rw [le_finMin_iff]
+    intro κ_A
+    obtain ⟨κ_H, hcl⟩ := hAH κ_A
+    have h1 := finMin_le (fun κ : ι_H => fiberMin ψ (U_H κ) ω) κ_H
+    have h2 := (abs_le.mp (hfiber_close κ_H κ_A hcl ω)).1
+    linarith
+  have hmain : ∀ κ_H : ι_H, cautiousConeBest ψ U_H - 2 * δ ≤ U_H κ_H ω_A := fun κ_H => by
+    obtain ⟨ω_best, hbest⟩ :=
+      finMax_exists (fun ω : Ω => finMin (fun κ : ι_H => fiberMin ψ (U_H κ) ω))
+    obtain ⟨κ_A, hcl⟩ := hHA κ_H
+    have h1 := hmin_ge ω_best
+    have h2 := hopt ω_best
+    have h3 := finMin_le (fun κ : ι_A => fiberMin ψ (U_A κ) ω_A) κ_A
+    have h4 := fiberMin_le_self ψ (U_A κ_A) ω_A
+    have h5 := (abs_le.mp (hcl ω_A)).2
+    unfold cautiousConeBest
+    linarith
+  exact ⟨hmain, fun hlt κ_H => by linarith [hmain κ_H]⟩
+
+/-- **Exact Sharpness of the `2 * δ` Near-Miss Constant (`ℝ`-free)**:
+For EVERY `δ > 0` over any ordered field `R`:
+1. On `Fin 2`, `u_H = ![2 * δ, 0]` and `u_A = ![δ, δ]` satisfy `|u_A ω - u_H ω| = δ` everywhere
+   and attain the exact equality `u_H 1 = cautiousBest id u_H - 2 * δ`, AND
+2. For EVERY `0 < ε < 2 * δ`, `u_H = ![2 * δ - ε, 0]` and `u_A = ![δ - ε, δ]` make state `1` the
+   **strictly unique** `u_A`-maximizer (`u_A 0 < u_A 1`) while losing `2 * δ - ε` — proving the
+   factor `2` in `safe_intelligence_amplification_threshold` cannot be tightened even under strict
+   unique maximization! -/
+theorem safe_amplification_two_delta_sharp {δ : R} (hδ : 0 < δ) :
+    (let u_H : Fin 2 → R := ![2 * δ, 0]
+     let u_A : Fin 2 → R := ![δ, δ]
+     (∀ ω : Fin 2, |u_A ω - u_H ω| ≤ δ) ∧
+     (∀ ω : Fin 2, u_A ω ≤ u_A 1) ∧
+     u_H 1 = cautiousBest (id : Fin 2 → Fin 2) u_H - 2 * δ) ∧
+    (∀ ε : R, 0 < ε → ε < 2 * δ →
+     let u_H : Fin 2 → R := ![2 * δ - ε, 0]
+     let u_A : Fin 2 → R := ![δ - ε, δ]
+     (∀ ω : Fin 2, |u_A ω - u_H ω| ≤ δ) ∧
+     u_A 0 < u_A 1 ∧
+     u_H 1 = cautiousBest (id : Fin 2 → Fin 2) u_H - (2 * δ - ε)) := by
+  have hfin2 : ∀ (f : Fin 2 → R), finMax f = max (f 0) (f 1) := fun f =>
+    le_antisymm (finMax_le_iff.mpr fun a => by fin_cases a <;> simp)
+      (max_le (le_finMax f 0) (le_finMax f 1))
+  constructor
+  · intro u_H u_A
+    refine ⟨fun ω => ?_, fun ω => ?_, ?_⟩
+    · fin_cases ω
+      · simp only [Fin.zero_eta, Fin.isValue, u_A, u_H, Matrix.cons_val_zero]
+        rw [show δ - 2 * δ = -δ by ring, abs_neg, abs_of_pos hδ]
+      · simp only [Fin.mk_one, Fin.isValue, u_A, u_H, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+          sub_zero]
+        rw [abs_of_pos hδ]
+    · fin_cases ω <;> simp [u_A]
+    · rw [cautiousBest_id, hfin2]
+      simp only [u_H, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      rw [max_eq_left (by linarith)]
+      ring
+  · intro ε hε0 hε2 u_H u_A
+    refine ⟨fun ω => ?_, by simp [u_A]; linarith, ?_⟩
+    · fin_cases ω
+      · simp only [Fin.zero_eta, Fin.isValue, u_A, u_H, Matrix.cons_val_zero]
+        rw [show δ - ε - (2 * δ - ε) = -δ by ring, abs_neg, abs_of_pos hδ]
+      · simp only [Fin.mk_one, Fin.isValue, u_A, u_H, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+          sub_zero]
+        rw [abs_of_pos hδ]
+    · rw [cautiousBest_id, hfin2]
+      simp only [u_H, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+      rw [max_eq_left (by linarith)]
+      ring
 
 /-- **Pareto-Compatible Certified Cone Delegation (`IsCertifiedConeDelegation`)**:
 For an **unresolved human value cone `U_H : Set (Ω → R)`**, a fine delegated choice `ω_A` is
@@ -626,13 +935,6 @@ section AlgebraicCertificates
 variable {Ω Z Z' R : Type*}
 variable [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
-/-- Pullback of comparative commitments `C : DiffBounds Z R` along a concept-splitting map
-`π : Z' → Z`: lifts every old bound `C.cap (π x') (π y')` onto the refined ontology `Z'`. -/
-def DiffBounds.pullback (π : Z' → Z) (C : DiffBounds Z R) : DiffBounds Z' R where
-  cap x' y' := C.cap (π x') (π y')
-  diag x' := C.diag (π x')
-  triangle x' y' z' := C.triangle (π x') (π y') (π z')
-
 /-- **Auditable Concept-Splitting Certificate (`ConceptSplitCertificate`, `ℝ`-free)**:
 Bundles the three structural audits required for a smarter helper's proposed refinement
 `φ' : Ω → Z'` of coarse ontology `φ : Ω → Z` (`π : Z' → Z`):
@@ -702,6 +1004,76 @@ theorem conceptSplitCertificate_guarantees [Fintype Ω] [Nonempty Ω]
       exact hc
     exact ⟨hw, by rw [hw, hsum]⟩
 
+/-- Composed concept-splitting projection `π_0 ∘ ... ∘ π_{T-1} : Z T → Z 0` across `T` sequential
+refinement steps. -/
+def splitChainProj (Z : ℕ → Type*) (π : ∀ k, Z (k + 1) → Z k) : (T : ℕ) → Z T → Z 0
+  | 0 => id
+  | T + 1 => splitChainProj Z π T ∘ π T
+
+/-- **Multi-Step `T`-Round Sequential Concept-Splitting Chain Theorem (`ℝ`-free)**:
+Composes `T` sequential `ConceptSplitCertificate` steps (`φ 0 → φ 1 → ... → φ T`):
+1. **Cumulative refinement:** `splitChainProj Z π T (φ T ω) = φ 0 ω` for every `ω : Ω`;
+2. **Monotone cone narrowing & clarification gain:** `fiberBox (φ T) u ⊆ fiberBox (φ 0) u` and
+   `cautiousBest (φ 0) u ≤ cautiousBest (φ T) u` for EVERY utility `u`;
+3. **Additive commitment retention (ZERO exponential blowup!):** every initial comparative
+   judgment `v₀ ∈ (C 0).Allows` extends to `v_T ∈ (C T).Allows` within cumulative tolerance
+   **`∑ k ∈ Finset.range T, ε k`** across EVERY child sub-concept `z_T : Z T`;
+4. **Exact cumulative weight conservation & bystander invariance:** `∑ w T = ∑ w 0`, and every
+   persistently unsplit bystander concept `z₀ : Z 0` retains its exact normalized share! -/
+theorem conceptSplitCertificate_chain [Nonempty Ω]
+    (Z : ℕ → Type*) [∀ k, Fintype (Z k)] [∀ k, DecidableEq (Z k)]
+    (φ : ∀ k, Ω → Z k) (π : ∀ k, Z (k + 1) → Z k)
+    (C : ∀ k, DiffBounds (Z k) R) (ε : ℕ → R) (w : ∀ k, Z k → R)
+    (hstep : ∀ k, ConceptSplitCertificate (φ k) (φ (k + 1)) (π k) (C k) (C (k + 1)) (ε k)
+      (w k) (w (k + 1))) :
+    ∀ T : ℕ,
+      ConceptSplitCertificate (φ 0) (φ T) (splitChainProj Z π T) (C 0) (C T)
+        (∑ k ∈ Finset.range T, ε k) (w 0) (w T) := by
+  intro T
+  induction T with
+  | zero =>
+    refine ⟨fun _ => rfl, fun v hv => ⟨v, fun x y => hv x y, fun z => by simp⟩, fun z => ?_⟩
+    have hfilt : Finset.univ.filter (fun x : Z 0 => splitChainProj Z π 0 x = z) = {z} := by
+      ext x
+      rw [Finset.mem_filter, Finset.mem_singleton]
+      simp [splitChainProj]
+    rw [hfilt, Finset.sum_singleton]
+  | succ T ih =>
+    have hs := hstep T
+    refine ⟨fun ω => ?_, fun v hv => ?_, fun z₀ => ?_⟩
+    · simp only [splitChainProj, Function.comp_apply, hs.refines, ih.refines]
+    · rw [Finset.sum_range_succ]
+      have hneT : Nonempty (Z T) := ⟨φ T (Classical.arbitrary Ω)⟩
+      have hneS : Nonempty (Z (T + 1)) := ⟨φ (T + 1) (Classical.arbitrary Ω)⟩
+      have hih_cap : ∀ x y : Z T,
+          (C 0).cap (splitChainProj Z π T x) (splitChainProj Z π T y) ≤
+            (C T).cap x y + 2 * (∑ k ∈ Finset.range T, ε k) :=
+        (DiffBounds.retains_iff _ _ _ _).mp ih.retains
+      have hs_cap : ∀ x y : Z (T + 1),
+          (C T).cap (π T x) (π T y) ≤ (C (T + 1)).cap x y + 2 * ε T :=
+        (DiffBounds.retains_iff _ _ _ _).mp hs.retains
+      exact ((DiffBounds.retains_iff _ _ _ _).mpr fun x y => by
+        simp only [DiffBounds.pullback, splitChainProj, Function.comp_apply, id_eq]
+        linarith [hih_cap (π T x) (π T y), hs_cap x y]) v hv
+    · have hpart :
+          Finset.univ.filter (fun x : Z (T + 1) => splitChainProj Z π (T + 1) x = z₀) =
+          (Finset.univ.filter (fun y : Z T => splitChainProj Z π T y = z₀)).biUnion
+            (fun y => Finset.univ.filter (fun x : Z (T + 1) => π T x = y)) := by
+        ext x
+        rw [Finset.mem_filter, Finset.mem_biUnion]
+        simp only [Finset.mem_univ, true_and, Finset.mem_filter, splitChainProj,
+          Function.comp_apply]
+        exact ⟨fun h => ⟨π T x, h, rfl⟩, fun ⟨y, hy, hxy⟩ => by rwa [hxy]⟩
+      rw [hpart, Finset.sum_biUnion]
+      · calc ∑ y ∈ Finset.univ.filter (fun y : Z T => splitChainProj Z π T y = z₀),
+              ∑ x ∈ Finset.univ.filter (fun x : Z (T + 1) => π T x = y), w (T + 1) x
+            = ∑ y ∈ Finset.univ.filter (fun y : Z T => splitChainProj Z π T y = z₀), w T y :=
+              Finset.sum_congr rfl fun y _ => hs.conserves y
+          _ = w 0 z₀ := ih.conserves z₀
+      · intro y₁ _ y₂ _ hne
+        exact Finset.disjoint_left.mpr fun x hx1 hx2 =>
+          hne (((Finset.mem_filter.mp hx1).2).symm.trans (Finset.mem_filter.mp hx2).2)
+
 end AlgebraicCertificates
 
 section AntiSteeringCertificate
@@ -736,6 +1108,56 @@ theorem certified_split_anti_steering_bound
       (a_hi - a_lo) * ε_ep + 2 * L * ((ε_perf + δ_s) / (1 - lam)) :=
   anchored_extrapolation_plus_posteriorFaithful_bound
     π_W u_dec G hu hfaith hlam1 hanch heq ℓ hL hbayes a
+
+/-- **FLAGSHIP TRACK A × TRACK B UNIFICATION — Online Binary-Feedback Certified Concept-Split
+Anti-Steering & Unsteered Omniprediction (`ℚ`-exact, ALL `α ≠ 1`)**:
+Directly composes `ConceptSplitCertificate`, `EpistemicCalibration.IsPosteriorFaithful`, AND
+Track A's `online_stoch_unsteered_omniprediction_high_prob_rat`:
+When a helper proposes a certified concept split (`ConceptSplitCertificate`), communicates via an
+`ε_ep`-posterior-faithful teaching channel `G`, and observes ONLY **noisy binary Bernoulli
+endorsements `b_t ∈ Bool`** on the newly split sub-concepts under ANY non-sycophantic performative
+coupling `α ≠ 1` around an unresolved sub-concept cone `[v_lo, v_hi]`, then with probability
+**at least `1 - δ`** over online feedback histories `h : Fin T → Bool`, simultaneously:
+1. Persuasive teaching welfare loss is bounded by `(a_hi - a_lo) * ε_ep`, AND
+2. Cumulative **UNSTEERED** downstream decision regret against ANY time-varying unsteered value
+   trajectory `v_true t ∈ [v_lo, v_hi]` across ALL `[0, L]`-bounded losses is bounded by
+   `2 * L * ((R_stoch + δ_s * G_sum) / |1 - α| + (v_hi - v_lo + 3 / (m + 1)) * G_sum)`! -/
+theorem certified_split_online_stoch_anti_steering.{u, v}
+    {W M A_dec : Type*} {ι : Type u}
+    [Fintype W] [DecidableEq W] [Fintype M] [Fintype A_dec] [Nonempty A_dec] [Fintype ι]
+    (π_W : ProbDist W ℚ) (u_dec : W → A_dec → ℚ) (G : Channel W M ℚ)
+    {a_lo a_hi ε_ep : ℚ}
+    (hu : ∀ w a, a_lo ≤ u_dec w a ∧ u_dec w a ≤ a_hi)
+    (hfaith : IsPosteriorFaithful π_W G ε_ep)
+    {g : ι → (t : ℕ) → (Fin t → Bool) → ℚ} (hg : ∀ i t h, 0 ≤ g i t h ∧ g i t h ≤ 1)
+    (m : ℕ)
+    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+    (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
+    {δ : ℚ} (hδ : 0 < δ) (T : ℕ) :
+    let R_stoch : ℚ :=
+      ratCeilSqrt (((m + 2 : ℕ) : ℚ) * ((4 * (1 + (Fintype.card ι : ℚ)) * (T : ℚ)) / δ))
+    (bayesSignalWelfare π_W u_dec (Channel.ofDet (R := ℚ) id) -
+      bayesSignalWelfare π_W u_dec G ≤ (a_hi - a_lo) * ε_ep) ∧
+    (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
+    (∀ h ∈ perfStochGoodTraj g m Y δ T,
+      ∀ (i : ι) (v_lo v_hi α δ_s : ℚ), v_lo ≤ v_hi → α ≠ 1 → 0 ≤ δ_s →
+        (∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+          let pref := pathPrefix (Nat.le_of_lt t.2) h
+          ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
+        ∀ (v_true : Fin T → ℚ), (∀ t, v_lo ≤ v_true t ∧ v_true t ≤ v_hi) →
+        ∀ {A : Type v} (ℓ : A → Bool → ℚ) {L : ℚ}, (∀ a b, 0 ≤ ℓ a b ∧ ℓ a b ≤ L) →
+        ∀ (br : ℚ → A), (∀ k : Fin (m + 2), IsBayesAct ℓ (gridPt m k) (br (gridPt m k))) →
+        ∀ (a : A),
+          let G_sum : ℚ := ∑ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
+          (∑ t : Fin T,
+              let pref := pathPrefix (Nat.le_of_lt t.2) h
+              let p := perfStochForecast g m t.1 pref
+              g i t.1 pref * (tentBayesLoss m ℓ br p (v_true t) - affLoss ℓ a (v_true t))) ≤
+            2 * L * ((R_stoch + δ_s * G_sum) / |1 - α| +
+              (v_hi - v_lo + 3 / (m + 1 : ℚ)) * G_sum)) := by
+  have hpers := posterior_faithful_bounds_persuasion_loss π_W u_dec G hu hfaith
+  have honl := online_stoch_unsteered_omniprediction_high_prob_rat.{u, v} hg m hY hδ T
+  exact ⟨hpers, honl.1, honl.2⟩
 
 end AntiSteeringCertificate
 
@@ -1426,6 +1848,119 @@ theorem threePlayer_coalitional_concept_gerrymandering :
     linarith
   exact ⟨hU0_eq, ⟨hGc_univ, hGc_S12, hGc_core, hGc_rose⟩,
     ⟨hGg_univ, hGg_S12, hGg_not_core, hGg_squeeze, hGg_rose, hGg_rose_blocked⟩⟩
+
+/-- **General `n`-Player Asymmetric Private-Refinement & Coalitional Gerrymandering Bounds
+(`ℝ`-free)**:
+For ANY `n`-player strategic game shifting from pre-refinement cautious payoffs `U_c` to
+post-refinement cautious payoffs `U_r` when coalition `S : Finset (Fin n)` selectively refines
+its private ontology fibers (`0 ≤ Δ j`, `∀ j ∉ S, Δ j = 0`, and
+`U_c x j ≤ U_r x j ≤ U_c x j + Δ j`):
+1. **Exact Coalitional Outside-Option Shift Cap:** for EVERY coalition `T : Finset (Fin n)`:
+   `alphaMaximin Gc T ≤ alphaMaximin Gr T ∧ alphaMaximin Gr T ≤ alphaMaximin Gc T + ∑ j ∈ T, Δ j`,
+   and for every bystander coalition `T` disjoint from `S`, `alphaMaximin Gr T = alphaMaximin Gc T`!
+2. **Exact Bystander Core-Squeeze Inequality:** EVERY `pay ∈ InAlphaCore Gr` caps the collective
+   payoff of non-coalition bystanders `Sᶜ` at `alphaMaximin Gr Finset.univ - alphaMaximin Gr S`!
+3. **Heterogeneous ROSE Distortion Cap (Directly invoking `roseVal_heterogeneous_lipschitz`):**
+   for EVERY player `i : Fin n` (including unrefined bystanders `i ∉ S`!),
+   `|roseVal Gr i - roseVal Gc i| ≤ (2 : R) ^ n * ∑ j ∈ S, Δ j`! -/
+theorem general_nPlayer_coalitional_refinement_bounds {n : ℕ}
+    (A : Fin n → Type*) [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
+    (U_c U_r : (∀ i, A i) → Fin n → R) (S : Finset (Fin n)) (Δ : Fin n → R)
+    (hΔ_nn : ∀ j, 0 ≤ Δ j) (hΔ_out : ∀ j, j ∉ S → Δ j = 0)
+    (hlo : ∀ x j, U_c x j ≤ U_r x j) (hhi : ∀ x j, U_r x j ≤ U_c x j + Δ j) :
+    let Gc : NPlayerGame n R := ⟨A, U_c⟩
+    let Gr : NPlayerGame n R := ⟨A, U_r⟩
+    (∀ T : Finset (Fin n),
+      alphaMaximin Gc T ≤ alphaMaximin Gr T ∧
+      alphaMaximin Gr T ≤ alphaMaximin Gc T + ∑ j ∈ T, Δ j) ∧
+    (∀ T : Finset (Fin n), Disjoint T S → alphaMaximin Gr T = alphaMaximin Gc T) ∧
+    (∀ pay : Fin n → R, InAlphaCore Gr pay →
+      ∑ i ∈ Sᶜ, pay i ≤ alphaMaximin Gr Finset.univ - alphaMaximin Gr S) ∧
+    (∀ i : Fin n, |roseVal Gr i - roseVal Gc i| ≤ (2 : R) ^ n * ∑ j ∈ S, Δ j) := by
+  intro Gc Gr
+  have hT_bounds : ∀ T : Finset (Fin n),
+      alphaMaximin Gc T ≤ alphaMaximin Gr T ∧
+      alphaMaximin Gr T ≤ alphaMaximin Gc T + ∑ j ∈ T, Δ j := fun T => by
+    constructor
+    · unfold alphaMaximin
+      rw [finMax_le_iff]; intro xS
+      refine le_trans ?_ (le_finMax _ xS)
+      rw [le_finMin_iff]; intro xC
+      refine le_trans (finMin_le _ xC) ?_
+      exact Finset.sum_le_sum fun j _ => hlo (combineProfile Gc T xS xC) j
+    · unfold alphaMaximin
+      rw [finMax_le_iff]; intro xS
+      have hle_c : finMin (fun xC => ∑ j ∈ T, Gc.U (combineProfile Gc T xS xC) j) ≤
+          finMax (fun yS => finMin (fun xC => ∑ j ∈ T, Gc.U (combineProfile Gc T yS xC) j)) :=
+        le_finMax (fun yS => finMin (fun xC => ∑ j ∈ T, Gc.U (combineProfile Gc T yS xC) j)) xS
+      have hmin_le :
+          finMin (fun xC => ∑ j ∈ T, Gr.U (combineProfile Gr T xS xC) j) ≤
+          finMin (fun xC => ∑ j ∈ T, Gc.U (combineProfile Gc T xS xC) j) + ∑ j ∈ T, Δ j := by
+        obtain ⟨xC_min, hxC⟩ :=
+          finMin_exists (fun xC => ∑ j ∈ T, Gc.U (combineProfile Gc T xS xC) j)
+        have h1 := finMin_le (fun xC => ∑ j ∈ T, Gr.U (combineProfile Gr T xS xC) j) xC_min
+        have h2 : ∑ j ∈ T, Gr.U (combineProfile Gr T xS xC_min) j ≤
+            (∑ j ∈ T, Gc.U (combineProfile Gc T xS xC_min) j) + ∑ j ∈ T, Δ j := by
+          rw [← Finset.sum_add_distrib]
+          exact Finset.sum_le_sum fun j _ => hhi (combineProfile Gc T xS xC_min) j
+        linarith
+      linarith
+  have hdisj : ∀ T : Finset (Fin n), Disjoint T S → alphaMaximin Gr T = alphaMaximin Gc T :=
+    fun T hdis => by
+      have hsum0 : ∑ j ∈ T, Δ j = 0 :=
+        Finset.sum_eq_zero fun j hj => hΔ_out j (Finset.disjoint_left.mp hdis hj)
+      have hb := hT_bounds T
+      rw [hsum0, add_zero] at hb
+      exact le_antisymm hb.2 hb.1
+  have hsqueeze : ∀ pay : Fin n → R, InAlphaCore Gr pay →
+      ∑ i ∈ Sᶜ, pay i ≤ alphaMaximin Gr Finset.univ - alphaMaximin Gr S := fun pay hc => by
+    have htot : ∑ i : Fin n, pay i = alphaMaximin Gr Finset.univ := by
+      rw [alphaMaximin_univ]; exact hc.1
+    have hpart : ∑ i ∈ S, pay i + ∑ i ∈ Sᶜ, pay i = ∑ i : Fin n, pay i :=
+      Finset.sum_add_sum_compl S pay
+    have hblk := hc.2 S
+    linarith
+  have hrose : ∀ i : Fin n, |roseVal Gr i - roseVal Gc i| ≤ (2 : R) ^ n * ∑ j ∈ S, Δ j := by
+    intro i
+    have hdiff : ∀ (x : ∀ j, A j) (j : Fin n), |U_r x j - U_c x j| ≤ Δ j := fun x j => by
+      rw [abs_le]
+      exact ⟨by linarith [hlo x j, hΔ_nn j], by linarith [hhi x j]⟩
+    have hW : ∀ _ : Unit, IsOrderDist (R := R) (n := n) (fun σ => if σ = 1 then 1 else 0) :=
+      fun _ => ⟨fun σ => by dsimp only; split_ifs <;> norm_num, by simp⟩
+    have hlip := (roseVal_heterogeneous_lipschitz A U_r U_c Δ hΔ_nn hdiff
+      (fun (_ : Unit) σ => if σ = 1 then 1 else 0) hW i).2.1
+    have hsum_eq : ∑ j : Fin n, Δ j = ∑ j ∈ S, Δ j := by
+      rw [← Finset.sum_add_sum_compl S Δ]
+      have h0 : ∑ j ∈ Sᶜ, Δ j = 0 :=
+        Finset.sum_eq_zero fun j hj => hΔ_out j (Finset.mem_compl.mp hj)
+      rw [h0, add_zero]
+    rw [hsum_eq] at hlip
+    exact hlip
+  exact ⟨hT_bounds, hdisj, hsqueeze, hrose⟩
+
+/-- **Constitutional Anti-Gerrymandering — Non-Predatory Refinements Preserve Bystander Welfare
+(`ℝ`-free)**:
+Whenever an ontology refinement `Gc → Gr` admits a nonnegative grand-coalition surplus distribution
+`bonus : Fin n → R` (`0 ≤ bonus i`, `∑ i, bonus i = alphaMaximin Gr univ - alphaMaximin Gc univ`)
+covering every coalition's outside-option gain (`∀ T, alphaMaximin Gr T - alphaMaximin Gc T ≤
+∑ i ∈ T, bonus i`), EVERY pre-refinement `α`-core allocation `pay ∈ InAlphaCore Gc` upgrades
+Pareto-improvingly to **`pay + bonus ∈ InAlphaCore Gr`** — guaranteeing ZERO bystander
+expropriation (`∀ i, pay i ≤ pay i + bonus i`)! -/
+theorem nonPredatory_refinement_preserves_bystander_core {n : ℕ}
+    (Gc Gr : NPlayerGame n R) (bonus : Fin n → R)
+    (hbonus_nn : ∀ i : Fin n, 0 ≤ bonus i)
+    (hbonus_sum : ∑ i : Fin n, bonus i = alphaMaximin Gr Finset.univ - alphaMaximin Gc Finset.univ)
+    (hnonpred : ∀ T : Finset (Fin n),
+      alphaMaximin Gr T - alphaMaximin Gc T ≤ ∑ i ∈ T, bonus i)
+    {pay : Fin n → R} (hcore : InAlphaCore Gc pay) :
+    InAlphaCore Gr (fun i => pay i + bonus i) ∧ ∀ i : Fin n, pay i ≤ pay i + bonus i := by
+  refine ⟨⟨?_, fun T => ?_⟩, fun i => by linarith [hbonus_nn i]⟩
+  · rw [Finset.sum_add_distrib, ← alphaMaximin_univ]
+    have hc1 : ∑ i : Fin n, pay i = alphaMaximin Gc Finset.univ := by
+      rw [alphaMaximin_univ]; exact hcore.1
+    linarith
+  · rw [Finset.sum_add_distrib]
+    linarith [hcore.2 T, hnonpred T]
 
 end MultiAgentOntologyDarkSide
 

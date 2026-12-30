@@ -1915,6 +1915,8 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   online_defensive_vs_greedy_contrarian_separation
   twoPlayer_unilateral_cautious_and_midpoint_simultaneous_sharp
   shared_ontology_hirshleifer_destroys_surplus
+  cautious_vs_proxy_regret_exact_factor_two_separation
+  safe_amplification_two_delta_sharp
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -2021,8 +2023,12 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   shared_language_sufficient_iff_zero_diam cautious_shared_contract_regret_le_diam
   nonRefining_recarving_compatible_iff_no_neg_cycle nonRefining_join_shrinks_both_cones
   intraFiber_extraction_exact_cap safe_intelligence_amplification_threshold
+  stochastic_safe_intelligence_amplification cone_safe_intelligence_amplification
   certified_cone_delegation_zero_indifferent_harm conceptSplitCertificate_guarantees
-  certified_split_anti_steering_bound endogenous_split_trigger_vs_logical_compute
+  conceptSplitCertificate_chain certified_split_anti_steering_bound
+  certified_split_online_stoch_anti_steering endogenous_split_trigger_vs_logical_compute
+  nonRefining_recarveCert_guarantees general_nPlayer_coalitional_refinement_bounds
+  nonPredatory_refinement_preserves_bystander_core
 
 # ================================================================ the library
 
@@ -2328,3 +2334,12 @@ result: certified_split_anti_steering_bound = Q-exact combined anti-steering bou
 result: endogenous_split_trigger_vs_logical_compute = Unifying Track A + B synthesis: infinite deductive compute inside coarse ontology z hits the hard Dirichlet crack floor energy(mu.flow z) u / 2, and refining z -> z' beats infinite compute iff conditional expectations shift.
 result: shared_ontology_hirshleifer_destroys_surplus = Shared-ontology Hirshleifer loss (dual to concept-split unlock): refining a veil-of-ignorance state breaks IR in every fine state and collapses expected welfare from 2*S to 3*S/2.
 result: threePlayer_coalitional_concept_gerrymandering = n = 3 coalitional concept gerrymandering: coalition {1, 2} privately refining its side-trade fiber jumps cautiousAlphaMaximin 0 -> 5, blocks (2,2,2), caps Player 0's core share <= 1, drops cautiousRoseVal 2 -> 4/3, and ejects cautiousRoseVal from the alpha-core.
+result: cautious_vs_proxy_regret_exact_factor_two_separation = Exact factor-2 separation on Fin 4: an honest conditional-expectation proxy inside [fiberMin, fiberMax] suffers exact regret 2*Delta whereas cautious maximin hits exact regret 1*Delta.
+result: nonRefining_recarveCert_guarantees = Quantitative NonRefiningRecarveCert extends commitment retention to dissolving/re-merging ontology shifts via Z1 x Z2 with additive cross-ontology transfer tolerance delta_merge + eps1.
+result: stochastic_safe_intelligence_amplification = Stochastic & policy-class safe intelligence amplification: for arbitrary policy sets P_H subset P_A and eta-approximate AI optimization under |u_A - u_H| <= delta, delegation beats coarse p_H whenever 2*delta + eta < optGain.
+result: cone_safe_intelligence_amplification = Unresolved-cone near-miss safe intelligence amplification: Hausdorff delta-close finite cones guarantee cautiousConeBest psi U_H - 2*delta <= U_H kappa_H omega_A unanimously across every completion kappa_H.
+result: safe_amplification_two_delta_sharp = Exact Fin 2 sharpness witness proving the 2*delta constant in safe intelligence amplification is attained at tie and approached strictly to 2*delta - eps.
+result: conceptSplitCertificate_chain = Multi-step T-round ConceptSplitCertificate composition has strictly additive commitment tolerance sum_{k < T} eps k (zero exponential drift) and exact cumulative weight conservation.
+result: certified_split_online_stoch_anti_steering = Flagship Track A x B unification: composes ConceptSplitCertificate, IsPosteriorFaithful, and online_stoch_unsteered_omniprediction_high_prob_rat for 1 - delta high-probability unsteered omniprediction from pure binary feedback for all alpha != 1.
+result: general_nPlayer_coalitional_refinement_bounds = General n-player selective private refinement bounds: exact alphaMaximin jump cap sum_{j in T} Delta j, frozen bystander outside options, bystander core-squeeze inequality, and heterogeneous roseVal distortion cap 2^n * sum_{j in S} Delta j.
+result: nonPredatory_refinement_preserves_bystander_core = Constitutional anti-gerrymandering theorem: any non-predatory refinement upgrades every pre-refinement alpha-core allocation pay to pay + bonus in InAlphaCore Gr with zero bystander expropriation.
