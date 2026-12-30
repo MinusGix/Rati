@@ -17,7 +17,7 @@ flowchart LR
     P --> A0
     A1["○ understudied: Endogenous player boundaries & validity limits of game theory"]
     P --> A1
-    A2["◌ unexplored: Bargaining between logical inductors & incomplete-value agents"]
+    A2["◐ thin: Bargaining between logical inductors & incomplete-value agents"]
     P --> A2
     B0["Pattern Physics, Spatial Worlds & Embodied Control (none)"]
     P -.-> B0
@@ -29,8 +29,8 @@ flowchart LR
 
 | Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |
 |---|---|---|---|---|
-| **Bargaining between logical inductors & incomplete-value agents** (`bounded-and-incomplete-agents`) | `◌ unexplored` | **P1** | Only InfraLIDT -> CoCo and 2-player scalar NormativeBargaining. | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no bargaining over incomplete/non-scalar human values. |
 | **Endogenous player boundaries & validity limits of game theory** (`endogenous-validity`) | `○ understudied` | **P1** | Negative obstructions on carving/cloning/splitting (CarvingInvariance, HierarchicalROSE, Splitting, NoPayments) and CartesianBridge. | Players/lineages (Fin n) are still stipulated rather than derived from Patterns/Physics dynamics; no unified theorem stating when physical isolation justifies game-theoretic framing vs when boundaries dissolve. |
+| **Bargaining between logical inductors & incomplete-value agents** (`bounded-and-incomplete-agents`) | `◐ thin` | **P1** | InfraLIDT -> CoCo, 2-player scalar NormativeBargaining, and R-free incomplete-cone bargaining (Values/IncompleteBargaining: carving-invariant joint cone Pareto, Cautious vs Undominated IR exploitation, per-completion scale- & clone-invariant Cone-Nash vs Cone-KS, exact cone-proliferation separation theorem, disagreement-invariant range attainment, cautious random-dictator floor). | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond), no N-player/extensive-form incomplete-cone ROSE or threat-resistant incomplete bargaining, and no dynamic bargaining as players clarify/split cones during negotiation. |
 | **Axiomatic, strategic ROSE, NTU-to-TU & mechanism design** (`axiomatic-and-extensive`) | `● solid` | **P2** | Nash, KS, Shapley/CoCo, ROSE/MixedROSE/SuffixROSE/ImpreciseROSE, ContactTime/ExtensiveContact/TwoSidedCarried/MixedIESDS/ProvenanceBond, 6-jump NTU-to-TU, Splitting/History/Worlds/NoPayments, VCG/Myerson/Arrow/Green-Laffont/Gibbard-Satterthwaite. | No positive n >= 3 timing-stable + alpha-core-compatible rule; Myerson-Satterthwaite only on a 6-point grid; no alternating-offer Bayesian bargaining. |
 
 ## 3. Cross-Pillar Bridges
@@ -38,9 +38,9 @@ flowchart LR
 - **↔ [`patterns-physics`](patterns-physics.md)** (`P1` · `none`) — Anchors: *(none)*
   - *Question:* When is game theory the right abstraction, and when do physical boundaries make players/lineages intrinsic vs. ambiguous?
   - *Next:* Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / HierarchicalROSE / Splitting / NTUContact) to derive endogenous player boundaries and unify the four failure regimes of game-theoretic framing.
-- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [NormativeBargaining.lean](../../../Rati/Bridge/NormativeBargaining.lean), [AsymmetricAgency.lean](../../../Rati/Irrationality/AsymmetricAgency.lean), [Objections.lean](../../../Rati/Irrationality/Objections.lean), [SelfChange.lean](../../../Rati/Irrationality/SelfChange.lean)
+- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [IncompleteBargaining.lean](../../../Rati/Values/IncompleteBargaining.lean), [NormativeBargaining.lean](../../../Rati/Bridge/NormativeBargaining.lean), [AsymmetricAgency.lean](../../../Rati/Irrationality/AsymmetricAgency.lean), [Objections.lean](../../../Rati/Irrationality/Objections.lean), [SelfChange.lean](../../../Rati/Irrationality/SelfChange.lean)
   - *Question:* How do incomplete, reflective, and partially aligned human values combine across people or sub-values via bargaining — and how do extra ("foreign") values behave in a bargain?
-  - *Next:* Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar utilities to incomplete preorders, foreign-value coalitions, ontology-splitting concerns, and dynamic reflective bargaining.
+  - *Next:* Extend IncompleteBargaining (Cone-Nash / Cone-KS / cone-proliferation immunity) beyond 2-player fixed-disagreement games to threat-resistant / ROSE incomplete bargaining, foreign-value coalitions, and dynamic bargaining as agents clarify or split value concepts during negotiation.
 
 ## 4. Verified Headline Theorems
 

@@ -1903,7 +1903,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   roseVal_not_in_alphaCore_even_when_nonempty roseVal_passive_split_breaks_carving sabotage_breaks_rose2
   same_values_different_rule sparing_needs_sight steering_pays taste_pays threat_is_disrespect
   truthful_info_harms_present_biased twinStagHunt_udt11_strictly_beats_udt10 values_cannot_locate_boundary
-  wiring_required
+  wiring_required mixing_unlocks_cautious_ir
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1937,6 +1937,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   unanchored_coadaptation_spirals worst_mind_costs_its_share wrong_weights zero_best
   foreign_tiebreak_early_lockin budget_share_clone_collapse
   geometric_split_bounded_loss_on_substitutes
+  weak_ir_exploitation_by_sharp_agent coneNash_immune_to_cone_proliferation
+  coneKS_hijacked_by_cone_proliferation
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1961,6 +1963,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   commonPart_valueFaithful_iff learnablePart_valueFaithful_iff
   energy_sub_energy_of_refines transfers_uniform_cone_regret
   uniform_split_minimax_kl_optimal splitTree_leafSum_eq_rootWeight
+  jointConeLe_carving_invariant coneNash_iff_nashSolution_of_singletons
+  cautious_random_dictator_bound
 
 # ================================================================ the library
 
@@ -2129,7 +2133,7 @@ result: Adaptive.exists_market = A single market simultaneously protects against
 [topic Incomplete, cyclic and path-dependent preferences]
 joined: partly
 files: Values/*
-about: Non-scalar preference foundations (choice rules, incomplete preorders, interval/semiorders, cyclic tradeoffs, unresolved cones over mixtures, belief-value rotation boundaries, DecTree dynamic consistency & exact VOI, slack commitment vs foreign lock-in, coarsening/concept splitting, and the first human-values <-> Condensation bridge).
+about: Non-scalar preference foundations (choice rules, incomplete preorders, interval/semiorders, cyclic tradeoffs, unresolved cones over mixtures, belief-value rotation boundaries, DecTree dynamic consistency & exact VOI, slack commitment vs foreign lock-in, coarsening/concept splitting, human-values <-> Condensation bridges, and incomplete-preference bargaining).
 result: sen_alpha_beta_fin_iff_completePreorder = Sen alpha and beta on finite menus characterize complete-preorder choice.
 result: cone_sweetening_stays_incomp = Uncertainty over scalar consequentialist utilities automatically produces sweetening-resistant incomparability over mixtures.
 result: credal_belief_eq_value_cone_cond = Belief-value rotation survives Bayesian conditioning for unanimity cones, while breaking under interventions and conditioned maximin.
@@ -2147,3 +2151,10 @@ result: transfers_uniform_cone_regret = One condensation dictionary simultaneous
 result: uniform_split_minimax_kl_optimal = Provenance-conserving uniform splitting w0/k is the unique minimax-KL optimal weight rule across k unresolved sub-concepts.
 result: geometric_split_bounded_loss_on_substitutes = Uniform log-splitting loses less than w0*log 2 across all productivity ratios M > 0 on both substitutes and complements.
 result: splitTree_leafSum_eq_rootWeight = Arbitrarily deep provenance-conserving recursive SplitTrees keep total weight invariant with zero bystander drift.
+result: jointConeLe_carving_invariant = Joint Pareto dominance across incomplete-cone players equals the single-agent union cone and is invariant to carving/merging players.
+result: mixing_unlocks_cautious_ir = Lottery mixing creates strictly Cautious-IR mutual gains even when every deterministic deal fails Cautious IR.
+result: weak_ir_exploitation_by_sharp_agent = Against Undominated IR, a sharp opponent extracts arbitrary M while inflicting -M on an unresolved completion; Cautious IR blocks it.
+result: coneNash_iff_nashSolution_of_singletons = Per-completion scale-invariant Robust Cone-Nash reduces identically to classical Nash bargaining on singleton cones.
+result: coneNash_immune_to_cone_proliferation = Cone-Nash uniquely awards Alice 1/2 regardless of how many incompatible completions k Bob adds, making Bob absorb his hedging cost 1/(2k).
+result: coneKS_hijacked_by_cone_proliferation = On the same game, Cone-KS lets Bob capture k/(k+1) by proliferating k incompatible completions, collapsing Alice to 1/(k+1).
+result: cautious_random_dictator_bound = Mixing two players' cautious-dictator lotteries 50/50 guarantees each half their cautious surplus and floors the Cone-Nash product at 1/4 of the dictator product.
