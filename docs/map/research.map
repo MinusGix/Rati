@@ -1,0 +1,422 @@
+# Rati Whole-Repo Research Control Plane
+#
+# Edit this file whenever a pillar, bridge, frontier, or pruning target changes,
+# then run:
+#
+#   python3 docs/map/build.py
+#
+# That validates every theorem/file/shelf across Rati/, RatiSLT/, RatiSLTExamples/,
+# and vendor/slt/, enforces ratcheting sprawl caps, refreshes docs/map/index.html,
+# and regenerates docs/STATUS.md.
+#
+# Block kinds:
+#   [pillar <id>]    major research area with core vs sprawl shelves & graded claims
+#                    claim format: <TheoremRef> | <reach> | <scope> | <gloss>
+#                    reach: restates | example | model | broad
+#                    scope: toy | finite | general
+#   [ground <id>]    fundamental assumption the whole project rests on
+#   [bridge <a + b>] cross-pillar unification target (status: none | stub | partial | proved)
+#   [frontier <id>]  claimable research front (priority: P0 | P1 | P2; status: open | active | blocked | parked)
+#   [prune <id>]     physical refactoring / pruning target
+
+# ================================================================ pillars
+
+[pillar human-values]
+title: Human Values, Representation & Alignment
+status: active
+priority: P1
+core: Rati/Irrationality/* Rati/Bridge/{IrrationalityInfra,EpistemicCalibration,NormativeBargaining,WorldUtility,ValueExtension,CorrectionBasin,Reflection,HumanCare,InfiniteEthics,HistoryOrder,TimeGranularity,TemporalCompression,PreferenceMemory,ApproximateMemory,FadingMemory,LifetimeRegret,Consumption,FixedPrice}
+about: Abstract representation of human values, bounded/irrational planners (6-slot Bellman algebra), quantilization & mild optimization, Kosoy pre-interaction anchoring, persuasion & compartmentalization, corrigibility phase transitions, normative uncertainty & scale-hacking, ontology cracks & RLHF spirals, reflection, care, bounded pull/geometric sharing, internal Fisher markets, original-judge invariance, and reason-respecting setoids.
+missing: Richer abstract ontology of human values (partial/incomplete/incommensurable preferences, reflective endorsement without fixed utility scales, value-concept splitting under ontology refinement, dynamic multi-step stealth-then-coup games, CIRL with biased humans, and clean integration with physical boundaries, bargaining, condensation, and logical induction).
+claim: share_guaranteed_iff | model | general | Concave sharing guarantees a positive share at every scale iff its elasticity pull is bounded.
+claim: OriginalJudge.keeps_iff | broad | general | Coinductive characterization of when an original judge stays in charge across arbitrary successor chains.
+claim: Reasons.safe_iff | broad | general | Mistakes about what counts as a reason are safe iff no unendorsed lever is treated as a reason.
+claim: budget_loss | model | general | Wrong log-weights incur an exact KL-divergence budget loss.
+claim: ontology_mismatch_regret_le | broad | finite | Regret from optimizing a coarse abstraction is bounded by intra-fiber value variation.
+claim: quantilizePolicy_event_le | model | finite | Quantilization caps every bad-event amplification factor at 1/q regardless of proxy distortion.
+claim: cycle_certifies_irrationality | broad | general | Revealed-preference cycles certify irrationality without knowing the utility function.
+claim: nashMetaObj_scale_shift_inv | model | general | Nash/log meta-aggregation over moral theories is invariant to positive affine rescaling.
+claim: bma_closedLoopRegret_le | model | finite | Uncertainty over human planning biases translates directly into closed-loop Bayes regret bounds.
+claim: offSwitch_boltz_phase_transition | model | finite | Unique sharp Boltzmann rationality threshold for deferring to a human off-switch.
+claim: CorrectionBasin.basin | model | general | Local disputed-error and incentive bounds yield a geometric correction basin across successors.
+claim: HumanCare.commitment_gap | example | finite | Caring about a person's outcomes does not automatically make leaving them authority optimal.
+
+[pillar logical-induction]
+title: Logical Induction, Online Calibration & Infra-RL
+status: foundational
+priority: P1
+core: Rati/LogicalInduction/*
+about: Complete R-free Garrabrant et al. logical induction over arbitrary ordered fields (Q); Sperner/Brouwer/Kakutani/GND existence; executable log-free MWU & Blackwell market makers; 1D defensive forecasting, bandits, performative multicalibration & omniprediction; Bid-Ask Infra-LI, Infra-Stochastic games, Q-exact CFR & Infra-CFR; Cesaro Aumann CE; Doob upcrossings & Q-exact logarithmic Solomonoff; predictor-trader co-training & prior wrappers; ideal-inductor dichotomy, forced market filters & unanswerable-question disagreement thresholds; probability-zero conditioning, wobble sites & finite-alphabet de Finetti.
+missing: Concept formation / feature discovery for LI efficiency (EfficiencyClass is a pre-enumerated set and online/omniprediction bounds fix [Fintype i]); computable multi-claim coherent markets (DefensiveLI is 1D only); stitching tabular Chebyshev & adaptive regret in EpisodicInfraRL; dramatic use of SLT (free energy / RLCT / phase transitions) inside logical inductors and universal priors.
+claim: lia_is_logical_inductor | broad | general | Algebraic LIA construction resists every trader in an abstract efficiency class over any ordered field.
+claim: Dichotomy.no_market_iff | broad | general | Exact dichotomy: either infinitely many distinguishable worlds stay open (one causal trader beats every market) or uncertainty turns finite.
+claim: GapThreshold.honest_close | broad | general | Unanswerable daily fraction u is the exact supremum of lasting disagreement between two watched markets.
+claim: walley_envelope_isBidAskLI | broad | general | Any Knightian credal envelope forms a Bid-Ask logical inductor unexploitable against all traders.
+claim: performative_defensive_multicalibration_rat | broad | finite | Computable Q-exact defensive forecasting achieves multicalibration against reactive adversaries.
+claim: approx_nash_exists_rat | broad | finite | Constructive R-free approximate Nash equilibria over Q via Sperner's lemma.
+claim: cfr_converges_to_eps_nash_rat | broad | finite | Zero-Sperner executable Q-exact CFR converges to epsilon-Nash in imperfect-information extensive games.
+claim: solomonoff_expected_log_mistakes_rat | broad | general | Purely rational O(log(1/w)/eps^2) expected Solomonoff mistake bound without R or Real.log.
+claim: law_only_is_ignorant | broad | finite | Any merging-invariant rule assigning null-event beliefs from the probability law alone returns total ignorance.
+claim: NullMixture.exchangeable_eq_mix | broad | general | Finite-alphabet de Finetti theorem: every exchangeable process on N -> a is a mixture of i.i.d. coins.
+
+[pillar modal]
+title: Modal Logic, Provability & Bounded Lob
+status: foundational
+priority: P2
+core: Rati/Modal/*
+about: Heyting (iGL) and Boolean (GL) provability algebras; arbitrary multi-variable Sambin-De Jongh fixed points with kernel-reducible compiler; N-player Modal Folk Theorem; unquotiented intensional resource-graded Bounded Lob & sharp cooperation phase transitions; Kripke/iGL models; FinCofin initiality & letterless Boolos/Solovay completeness; Japaridze polymodal GLP & Beklemishev worm calculus; Lindenbaum quotient collapse; full bridges to Logical Induction, Payor's Lemma, and Bargaining.
+missing: Arithmetical self-reference derived from PA/Godel numbering/Kleene recursion (DiagForm currently bakes guarded .fix into syntax); full propositional Solovay completeness; real proof-complexity bounds; formal bridge to Counterfactual.RelCloth.
+claim: eval_sambinDeJonghMulti | broad | general | Explicit simultaneous multi-variable fixed points over arbitrary Heyting provability algebras (iGL/GL).
+claim: intensional_bounded_lob | broad | general | Resource-graded Bounded Lob with exact verification and overhead thresholds in unquotiented proof systems.
+claim: quotient_collapses_proof_cost | example | general | Lindenbaum quotienting collapses distinct syntactic proof costs (1 vs 5) into identical elements.
+claim: glp_kripke_incompleteness | broad | general | Formal Kripke incompleteness of Japaridze's polymodal provability logic GLP.
+claim: rose_modal_folk_realizable_and_achieved | model | finite | N-player ROSE outcomes are realizable as side-payment modal Folk-theorem equilibria.
+claim: capability_inversion_fairBot_vs_fiveTen | example | finite | Increasing proof budget flips FairBot to cooperation while pushing naive 5-and-10 into the spurious-proof trap.
+
+[pillar bargaining]
+title: Bargaining, Game Theory & Mechanism Design
+status: foundational
+priority: P1
+core: Rati/Bargaining/*
+about: R-free axiomatic bargaining (Nash, Kalai-Smorodinsky, ROSE); Shapley/Harsanyi dividends <=> CoCo; N-player ROSE & MixedROSE; exact Payoff Dominance & Non-Productive proportionality boundaries; SuffixROSE & Kingmaker alpha-core obstruction; n=3 timing breakdown; ImpreciseROSE; extensive-form ContactTime, TwoSidedCarried, MixedIESDS, ProvenanceBond; full 6-jump NTU-to-TU perimeter; CarvingInvariance & HierarchicalROSE; splitting vs teaming asymmetry with memory, world-marks, gladness, and geometric NTU bargaining; CartesianBridge; VCG, Myerson, Arrow, Green-Laffont, Gibbard-Satterthwaite, discrete Myerson-Satterthwaite.
+missing: Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoretic framing is valid vs breaks); positive n >= 3 timing-stable / alpha-core-compatible rules; continuous-type Myerson-Satterthwaite & alternating-offer Bayesian bargaining; deep integration with logical-inductor agents and abstract human values.
+claim: shapleyVal_unique | broad | general | Uniqueness of the Shapley value over arbitrary characteristic-zero fields via Harsanyi dividends.
+claim: roseVal_singlePerturb_invariant_iff | model | finite | Exact iff characterization of non-productive side-actions ignored by N-player ROSE.
+claim: ContactTime.supports_iff | broad | finite | Characterization of outcomes supportable by a secure contact-time-invariant late bargaining rule.
+claim: no_anonymous_pareto_cloneProof | broad | finite | No anonymous Pareto-efficient bargaining rule is invariant to cloning.
+claim: Splitting.factory_error | example | finite | Every memoryless efficient secure harmony-respecting rule rewards splitting in the factory game.
+claim: History.add_memory | broad | finite | Remembering original merged parties lifts any sound TU rule to a split-proof rule.
+claim: NoPayments.split_pays_without_payments | model | finite | Without side payments, splitting still pays even with memory whenever halves keep refusal rights.
+claim: NTUContact.ntu_pureMerlin_unsupportable | example | finite | Pure-benefactor NTU wall where derived-disagreement Nash fails to fund unilateral surplus creation.
+claim: arrow_impossibility | broad | finite | Geanakoplos pivotal-voter proof of Arrow's impossibility over arbitrary finite electorates and >= 3 options.
+claim: green_laffont_impossibility | broad | general | Combinatorial Green-Laffont impossibility over arbitrary ordered fields, contrasted with modal transparency.
+
+[pillar cartesian-counterfactual]
+title: Cartesian Frames & Counterfactuals
+status: foundational
+priority: P1
+core: Rati/Cartesian/* Rati/Counterfactual/*
+about: Arbitrary-Type Chu(W) linear logic (*-autonomous structure, subagent decomposition, rectangular frame characterization); unified finite Q policy-level decision theory (UDT 1.1/1.0/TDT/CDT/EDT) and finite Q sa-measures (InfraBayesian); Belnap-Dunn 4-valued paraconsistent wire-dependency graphs (RelCloth) compiled to bargaining and finite memory/sensing bounds.
+missing: Infinite/Polish-space Kosoy infra-measures; stochastic/continuous Chu frames; bridging RelCloth to Modal provability, Logical Induction counterfactuals, and Cartesian structural models; bridging Cartesian.Structure rectangular frames to Physics.ControlDecomposition.
+claim: isRectangular_iff_fiber_product | broad | general | Exact fiber-product characterization of rectangular Chu(W) frames with full *-autonomous closure.
+claim: subagent_iff_exists_mul_add | broad | general | Every Cartesian subagent factors into a multiplicative narrowing and an additive commitment.
+claim: decision_theory_five_way_separation | example | finite | Single SCM benchmark separating EDT, CDT, TDT, UDT 1.0, and UDT 1.1.
+claim: fiveTen_kills_spurious_proof | example | finite | Cutting only the relevant wire dependency in RelCloth avoids the 5-and-10 spurious proof paradox.
+
+[pillar patterns-physics]
+title: Pattern Physics, Spatial Worlds & Embodied Control
+status: sprawling
+priority: P1
+core: Rati/Patterns/* Rati/Physics/{Experiment,DecisionMemory,Delay,Trace,Propagation,Decision,DecisionCheck,Sensing,LocalRecovery,ControlDecomposition,ControlCenter,ControlIntrinsic,ControlFull,ControlSpectrum,ControlFactors,ControlRigid,ControlLimits,ControlLocalize,ControlWidth,ControlSharing,ControlRequests,ControlRequestBlocks,EditFactors,EditCost,EditDynamics,EditMacros,EditParallel,EditProduct,ControlRank,ControlResettable,ControlCells,ControlWritable,ControlWritableFeedback,ControlGuarantees,ControlAdaptive,ControlPair,ControlRendezvous,ControlRecorder,ControlFeedbackRank,ControlFeedbackBranch,ControlFeedbackCut,ControlFeedbackGoals,ControlFeedbackSensor,ControlFeedbackDiagnostic,ControlFeedbackNormalForm,ControlHistories,ControlHistoryGroups,ControlProbes,ControlJoint,ControlMachines,ControlReveal,Stream,StreamClock,BlockReader,RelativeCalibration,RelativeGoals,RelativeHidden,Forecast,Selection,Wires,Copies,SelfLocation,ControlRegister,ControlEffects,ControlAutonomy,ControlMenu}
+sprawl: Rati/Physics/*
+sprawl_cap: 146
+about: Two complementary layers: (1) Rati/Patterns/ builds spatial local worlds, lightcones, observer-free physical tickets, Farkas inside Dutch books, reversible-world Landauer/no-cloning copy costs, and lifetime hidden-test imitator bounds; (2) Rati/Physics/ builds polymorphic discrete-automaton operational factorization (rectangular bands, central Boolean algebras, Stone spectra, erasure-canonical parts, synchronizing guarantees).
+missing: Unifying spatial Rati/Patterns with Physics/Control operational factorization and Cartesian/Structure; fixing the "one brain everywhere" single-sensor flaw; noise-tolerant approximate boundaries (erasure faster than k*eps leakage, solving near_views_cancel); pruning ~145 bloated example/checker Physics files (33.5K -> 6-8K lines per PATTERN_PHYSICS_AUDIT.md).
+claim: World.best_iff | broad | general | Fuzzy boundaries outside a rule's lightcone agree on which rule is optimal.
+claim: Tickets.gain_eq | broad | general | Spatial division matters to physical bets solely through honored ticket counts.
+claim: Record.copies_cost | broad | finite | Producing k copies in a reversible local world requires at least k-1 blank initial places.
+claim: Hidden.lifetime_le | broad | finite | Worst-case posterior cap c bounds lifetime foolings of a hidden real test by c/(1-c) over arbitrary horizons.
+claim: ControlIntrinsic.central_iff | broad | general | Intrinsic factorization of an abstract plant via central idempotent operations (no finiteness assumed).
+claim: DecisionMemory.works_iff_no_obstruction | broad | general | A common acceptable action exists per record iff no joint obstruction exists (beyond pairwise compatibility).
+
+[pillar cybernetics]
+title: Cybernetics, Feedback & Embedded Self-Modification
+status: early
+priority: P1
+core: Rati/Bridge/{Control,ProgramChoice,Deadline,Investment,Cache,OneSlot,Preparation,ProbeValue,TimingMemory,ResponseSearch,MarketOrder,LearnedMemory}
+about: Currently only scattered operational building blocks exist (timed proof-search deadlines, cache/investment trade-offs, discrete Mealy-machine control in Physics/Control, restorative drift in Irrationality/RestoringDrift, correction basins in Bridge/CorrectionBasin, and Landauer copy bounds in Patterns/Record).
+missing: A dedicated formal Cybernetics core: Ashby's Law of Requisite Variety (exact & information-theoretic/noisy), Conant-Ashby Good Regulator Theorem & sharp failure modes, continuous/stochastic Lyapunov & homeostatic stability, thermodynamic/information-processing costs, and genuine physical self-modification where the agent's own code resides inside mutable plant state (breaking Embedded.code_fixed).
+claim: MarketOrder.forced_iff | broad | finite | Every unrestricted logical inductor eventually ranks A over B on a cell iff A weakly dominates B everywhere and strictly somewhere.
+claim: ProgramChoice.cost_iff | example | finite | Exact cost threshold c < min(q/2, (1-q)/4) for PrudentBot to beat fixed moves in Prisoner's Dilemma.
+
+[pillar condensation]
+title: Condensation & Shared Concepts
+status: sprawling
+priority: P1
+core: Rati/Condensation/*
+sprawl: Rati/Condensation/Parity* Rati/Condensation/{Bundle,Phase,Critical,Continuum,Dense,Coverage,Reuse,Inverse,Recursion,Latent,Reconstruction,Multiplicity,Scale,Overlap,PointSeparation} ns:Rati.Condensation.Law.Marginal ns:Rati.Condensation.Law.BitPoly
+sprawl_cap: 1329
+about: Genuine general finite information theory (~575 files): Eisenstat finite condensation (Gacs-Korner common part, S5 common knowledge equivalence, asymptotic noisy LearnablePart, submodular lattice rank inequality, Caratheodory support bound, continuity of bestExcess), two-reader Gray-Wyner tension, multi-letter block gap, sharp sublinear k(n)/n -> 0 inspection cutoff, and universal/adaptive histogram archives with exact o(sqrt(n)) vs Omega(sqrt(n)) fitting dichotomy. Buried under ~1,329 files of 2-bit noisy-parity and Bernoulli-factory Galois-conjugate sprawl.
+missing: Breaking out of finite discrete lookup tables + Classical.choose; connecting concept formation to Logical Induction efficiency (ExpressibleFeature discovery); connecting to SLT free-energy phase transitions; connecting to continuous/noisy Natural Abstractions and human value ontologies; physically pruning/archiving the 1,329-file Parity + Bernoulli-factory sprawl and ~93 micro-docs.
+claim: Canonical.canonical_iff | broad | finite | Finite observation family admits a perfect condensation iff its Gacs-Korner common part is perfect.
+claim: CommonKnowledge.knowledge_iff | broad | finite | Equivalence between Gacs-Korner common part and S5 Aumann common knowledge.
+claim: LearnablePart.learns_iff | broad | general | Asymptotic noisy-channel generalization of common part via persistent TV non-separation.
+claim: TwoReaderTension.tied_iff | broad | finite | The three two-reader storage excesses tie iff both readers share exactly I(X;Y) with the shared record.
+claim: UniformArchive.adaptive_archive | broad | finite | Single deterministic histogram archive achieves statistical reuse, O(log n) fixed-law overhead, and uniform o(sqrt(n)) overhead.
+claim: FittingCriterion.dichotomy | broad | finite | Exact iff dichotomy between uniform o(sqrt(n)) and Omega(sqrt(n)) archive fitting bias via unique supporting scores.
+
+[pillar slt]
+title: Singular Learning Theory
+status: sprawling
+priority: P1
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,DirectVolume,SlabVolume,ProductRadius} RatiSLTExamples/{ProductCoin,ProbeRates}
+sprawl: RatiSLT/* RatiSLTExamples/*
+sprawl_cap: 1645
+about: Full, comparator-verified Watanabe [Wat09] foundation vendored in vendor/slt/ (75K lines + 421K lines of Hironaka: global resolution, zeta meromorphic continuation, Watanabe free energy, Bayes/Gibbs equations of state, and 53-file VolumeScaling library). RatiSLT/ adds 10 clean thin bridges (KL excess loss, batching invariance, Blackwell monotonicity of RLCT, cost-weighted Laplace ratio rates, and an uninstantiated FreeEnergy wrapper) plus ProductCoin. However, >99% of RatiSLT/ and RatiSLTExamples/ files are NOT SLT — they are 1D binary logistic-coin (tanh) finite-sample decision-theory sprawl.
+missing: Dramatic theoretical application of vendor/slt to the rest of Rati: competing-singularity Bayesian phase transitions (free energy F_n(W_i) ~ n L_i + lambda_i log n) driving concept/belief/value shifts; RLCT complexity inside Logical Induction / UniversalPrior / Infra-Bayesianism; non-asymptotic multiplier-ideal / tropical formulations; first singular witness discharging SLT.free_energy_formula; separating/pruning the 1,645-file 1D DiscountProbe sprawl and 154 SLT_*.md micro-docs.
+claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
+claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
+claim: zetaFunction_meromorphic_continuation | broad | general | Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
+claim: Blackwell.exponents_le_of_blackwellDominates | broad | general | Blackwell garbling lowers the learning coefficient lambda or raises multiplicity m at equality.
+claim: Batching.hasLLCExponentsOn_iid_iff | broad | general | Fixed-size i.i.d. batching preserves both sublevel-volume exponents (lambda, m).
+claim: Analytic.temperedCost_rate | broad | general | Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
+claim: ProductCoin.batch_exponents | example | finite | Product coin with excess loss (prod w_i)^2 has RLCT 1/2 and multiplicity d+1.
+
+[pillar learning]
+title: Statistical Learning Foundations
+status: sprawling
+priority: P2
+core: Rati/Learning/{Channel,Information,FiniteSample,Extraction,Minimax,RobustInference,ActiveProbing,NonRealizable}
+sprawl: Rati/Learning/*
+sprawl_cap: 626
+about: Clean Core 8 Pillar I modules (5.8K lines, avg 721 L/file): channels, Blackwell garbling, KL/MI/DPI, finite-sample IID bounds, confounding chain rule, Pinsker/Le Cam/Fano, Armstrong-Mindermann NFL & BMA, adaptive Lindley BOED, and out-of-support non-realizable BMA. Surrounded by 626 100-line micro-files spun off mostly for RatiSLT (51% used only by RatiSLT; 168 not imported by Rati.lean).
+missing: Consolidating the genuinely reusable non-core theories (Blackwell/Le Cam deficiency, decision-test certificates, Baire learnability, safe stopping) into cohesive modules, removing single-use RatiSLT helper clutter from Rati/Learning/, and resolving the 168-file import split-brain.
+claim: nfl_posterior_eq_prior | broad | finite | Armstrong-Mindermann NFL: without planning assumptions, behavior reveals zero information about reward.
+claim: bma_nonrealizable_oracle_projection | broad | finite | Out-of-support BMA achieves near-best oracle performance plus a channel-KL misspecification penalty.
+claim: adaptive_mutualInfo_eq | broad | finite | Exact Lindley BOED chain rule for two-step adaptive sequential probing.
+
+[pillar math-shared]
+title: Shared Pure-Math & Probability-Zero Foundations
+status: foundational
+priority: P2
+core: Rati/Math/{FinExtrema,CompactExtrema,Mobius,OrderedField,Sperner,NullBelief,NullExistence,NullLearner,NullMixture,NullRecords,NullSites}
+sprawl: Rati/Math/*
+sprawl_cap: 43
+about: Core R-free math infrastructure (finite/compact extrema, Boolean-lattice Mobius inversion, ordered-field piecewise-linear ramps & Bernoulli-Kelly divergence, constructive d-dimensional Sperner's lemma & approximate Brouwer over Q) plus probability-zero conditioning, wobble sites, Borel-paradox clocks, and finite-alphabet de Finetti's theorem — alongside 43 micro-helper files mostly spun off for RatiSLT/Condensation.
+missing: Consolidating or pruning single-consumer micro-helpers tied only to quarantined RatiSLT/Condensation sprawl.
+claim: sum_powerset_subsetMobius | broad | general | Boolean-lattice subset Mobius inversion over any commutative ring.
+claim: prod_one_add_unbounded_of_sum_unbounded | broad | general | Purely algebraic ordered-field Kelly product divergence without R, log, or exp.
+
+# ================================================================ hidden grounds
+
+[ground party]
+title: What counts as one party or agent?
+about: Bargaining, modal agents, and value aggregation almost everywhere presuppose a fixed finite list of players (Fin n) or pre-assigned lineages. Only Patterns/World and Physics/Control ask when independent parts emerge from dynamics.
+
+[ground concept]
+title: What counts as a concept or feature?
+about: Logical Induction fixes an EfficiencyClass or [Fintype i] critic list up front; Irrationality fixes an ontology map; Condensation stays inside finite discrete tables. Nobody yet connects dynamic concept discovery to computational efficiency or value stability.
+
+[ground values]
+title: How are human values represented?
+about: Most theorems assume either scalar utilities, fixed weights, or a known plausible set C. Real human values involve partial/incommensurable preferences, reflective change, concept revision, and endorsement processes whose formal representation is still under-characterized.
+
+[ground baseline]
+title: Compared with what? (Default / zero / pre-contact)
+about: Disagreement points, pre-interaction theta_0, baseline policies, and value zeros are stipulated separately in each area. Changing the baseline moves bargaining outcomes, drift bounds, and deference incentives.
+
+[ground noise]
+title: Exact vs. approximate / noisy structure
+about: All 156 Physics/Control files and all Modal/Counterfactual files are exact and deterministic, while Reasons.near_views_cancel proves exact cuts shatter under infinitesimal noise. Noise-tolerant approximate boundaries remain open.
+
+[ground compute]
+title: Cost of thinking and representation
+about: Most decision, bargaining, and condensation theorems assume costless argmax or Classical.choose over finite tables. Real compute bounds appear only in Modal/IntensionalBoundedLob, LogicalInduction/Online, and small Bridge/Deadline models.
+
+[ground chance]
+title: Probability zero and non-classical uncertainty
+about: Kolmogorov conditioning fails on untaken deterministic acts (NullSites.law_only_is_ignorant), while Infra-Bayesianism in Rati is restricted to finite Q sa-measures and disconnected from localic/pointfree probability.
+
+[ground record]
+title: Physical persistence of records and rules
+about: Past values, bargaining memory marks, and original judges are only as reliable as the physical records that carry them across self-modification and convention drift.
+
+# ================================================================ cross-pillar bridges
+
+[bridge slt + logical-induction]
+status: none
+priority: P1
+question: How do singular learning geometry (RLCT lambda, multiplicity m, Watanabe free energy, phase transitions) reshape Logical Induction, universal priors, and belief formation?
+next: Formalize singular Bayesian priors & competing-singularity free-energy phase transitions inside LogicalInduction (UniversalPrior / InfraLI / Market), replacing discrete prefix complexity with effective singular dimension lambda*log(n) and exploring non-asymptotic multiplier-ideal / tropical formulations.
+
+[bridge condensation + logical-induction]
+status: stub
+priority: P1
+anchors: Rati/Condensation/CommonKnowledge.lean Rati/Condensation/Market.lean
+question: How does concept formation / condensation make Logical Induction computationally efficient by discovering compact reusable ExpressibleFeatures?
+next: Bridge Condensation (Approximate / Transfer / LearnablePart) into LogicalInduction (Features / BudgetedOnline / Omniprediction) so condensed summaries induce low-dimensional trader/critic bases with provable exploitation-vs-compression bounds.
+
+[bridge slt + condensation]
+status: stub
+priority: P1
+anchors: RatiSLTExamples/SharedLabels.lean
+question: Are Watanabe Bayesian phase transitions the dynamical mechanism by which shared concepts condense in learning systems?
+next: Formalize competing singular basins (W_1, lambda_1, L_1) vs (W_2, lambda_2, L_2) under SLT.FreeEnergy and characterize when posterior phase switches cause coarse-grained shared observables (Condensation.LearnablePart) to emerge or jump.
+
+[bridge patterns-physics + bargaining]
+status: none
+priority: P1
+question: When is game theory the right abstraction, and when do physical boundaries make players/lineages intrinsic vs. ambiguous?
+next: Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / HierarchicalROSE / Splitting / NTUContact) to derive endogenous player boundaries and unify the four failure regimes of game-theoretic framing.
+
+[bridge patterns-physics + cybernetics]
+status: stub
+priority: P1
+anchors: Rati/Bridge/Control.lean
+question: How do spatial locality, operational factorization, noise-tolerant approximate boundaries, feedback stability, and physical self-modification fit into one embedded-agent theory?
+next: Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (rectangular Chu frames), replace "one brain everywhere" with distributed private-sensor parts, prove approximate erasure vs k*eps leakage, and formalize Ashby Requisite Variety, Good Regulator, and mutable-code cybernetics.
+
+[bridge human-values + bargaining]
+status: partial
+priority: P1
+anchors: Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
+question: How do abstract human value representations (partial orders, reflective change, bounded pull, non-transferable goods) combine across people or sub-values via bargaining?
+next: Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar utilities to partial/incomplete preferences, ontology-splitting concerns, and dynamic reflective bargaining.
+
+[bridge human-values + condensation]
+status: none
+priority: P1
+question: Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort value alignment?
+next: Connect Irrationality/OntologyAndDrift and Bridge/WorldUtility with Condensation (Transfer / Approximate / LearnablePart) to characterize value-preserving abstractions without presupposing fixed fine-grained utility labels.
+
+[bridge human-values + slt]
+status: stub
+priority: P1
+anchors: RatiSLT/DiscountProbe.lean RatiSLTExamples/Irrationality.lean
+question: How do singular geometries and phase transitions affect reward identifiability, value generalization, and deceptive/mesa-objective basin switches?
+next: Move beyond the 1D tanh DiscountProbe toy to genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), analyzing phase transitions between benign and misaligned value basins.
+
+[bridge human-values + logical-induction]
+status: partial
+priority: P1
+anchors: Rati/Bridge/EpistemicCalibration.lean Rati/Bridge/IrrationalityInfra.lean
+question: How should an embedded agent reason under logical and normative uncertainty about human values, reflection, and self-modification?
+next: Connect NormativeUncertainty, OriginalJudge, and Reflection with LogicalInduction (InfraLI, PerformativeOmniprediction, GapThreshold) to analyze persistent normative disagreement and value-reflective markets.
+
+[bridge human-values + patterns-physics]
+status: stub
+priority: P1
+anchors: Rati/Irrationality/Ownership.lean Rati/Bridge/WorldUtility.lean
+question: How do human values attach to physical patterns, copies, self-location, and mutable records of past endorsement?
+next: Connect Patterns (World / Tickets / Record / Hidden) and Ownership.Settles with PastValues, OriginalJudge, and ValueExtension so value attachment and boundary-respect are grounded in physical dynamics rather than abstract labels.
+
+[bridge modal + cartesian-counterfactual]
+status: none
+priority: P2
+question: How do paraconsistent wire-dependency counterfactuals (RelCloth) relate to provability logic, bounded Lob, and probability-zero wobble sites?
+next: Translate Modal/Decision, LogicalInduction/ChoiceSite, and Cartesian/Dilemmas into RelCloth and characterize where wire-cutting agrees with vs diverges from wobble-site limits.
+
+[bridge slt + ml-models]
+status: none
+priority: P2
+question: Which theoretical theorems from SLT, Condensation, and Logical Induction yield sharp, falsifiable empirical targets on real neural networks?
+next: Parked until P1 theoretical bridges produce crisp empirical predictions (avoid ad-hoc NN modeling without a clear theoretical target).
+
+# ================================================================ prioritized frontiers
+
+[frontier p0-prune-and-refactor]
+title: Physical pruning & refactoring of sprawl and micro-docs
+priority: P0
+status: open
+owner: unassigned
+pillars: slt condensation learning patterns-physics
+question: Remove or archive misleading micro-docs and toy sprawl so the repo reflects genuine general theory and stops anchoring agents toward 100-line toy proliferation.
+done_when: (1) Micro-doc sprawl (154 SLT_*.md, 42 PARITY_*.md, excess CONDENSATION_*/LEARNING_*.md) consolidated or archived; (2) RatiSLT 1D DiscountProbe separated/pruned so RatiSLT holds actual SLT; (3) Condensation Parity+Bernoulli sprawl separated/pruned; (4) Physics pruned per PATTERN_PHYSICS_AUDIT.md; (5) lake build and build.py --check green with lowered sprawl_caps.
+anti_goals: Never delete unique general theorems before verifying they are preserved or restated cleanly.
+
+[frontier p1-human-values]
+title: Abstract representation & nuance of human values
+priority: P1
+status: open
+owner: unassigned
+pillars: human-values bargaining condensation logical-induction
+question: What is the right abstract mathematical structure for human values (beyond fixed scalar utilities) — capturing partial/incommensurable preferences, reflective endorsement, legitimate value growth vs. manipulation, ontology shifts, and multi-person aggregation — and how does it interact with boundaries, bargaining, and learning?
+done_when: Clean polymorphic Lean definitions and general theorems (scope: general/finite, reach: broad/model) characterizing value representation, partial-order/reflective stability, value-ontology splitting, and integration with at least two other pillars (e.g., Bargaining/NoPayments, Condensation, or LogicalInduction).
+anti_goals: Do not reduce human values to 2-state numerical toy examples or fixed scalar utility ratios without studying where scalarization fails.
+
+[frontier p1-slt-for-theory]
+title: Dramatic use of SLT across agent foundations & learning theory
+priority: P1
+status: open
+owner: unassigned
+pillars: slt logical-induction condensation human-values
+question: How can vendor/slt's Watanabe free-energy, resolution, and volume-scaling machinery dramatically illuminate Logical Induction, concept condensation, universal priors, and value-basin phase transitions?
+done_when: General theorems directly importing vendor/slt (SLT.FreeEnergy / SLT.VolumeScaling / SLT.BayesGibbs): (1) competing-singularity Bayesian phase-transition framework; (2) RLCT/free-energy bridge to LogicalInduction (UniversalPrior/InfraLI) or Condensation (dynamical concept emergence); (3) at least one genuine singular model discharging SLT.free_energy_formula.
+anti_goals: Zero new 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a general theoretical bridge.
+
+[frontier p1-concepts-for-li]
+title: Concept formation & condensation for Logical Induction efficiency
+priority: P1
+status: open
+owner: unassigned
+pillars: condensation logical-induction
+question: How can a resource-bounded logical inductor form or condense shared abstractions to compress its feature/trader basis and achieve tractable market efficiency?
+done_when: General bridge theorems connecting Condensation (Approximate / Transfer / LearnablePart / spectral slow modes) to LogicalInduction (Features / BudgetedOnline / Omniprediction / CoTrainedLIA), replacing pre-fixed [Fintype i] critic lists with dynamically condensed feature bases and bounding the resulting exploitation/regret gap.
+anti_goals: No new 2-bit noisy-parity or Bernoulli-factory coin-copying micro-variants.
+
+[frontier p1-embodied-physics-cybernetics]
+title: Unified embodied physics, approximate boundaries & formal cybernetics
+priority: P1
+status: open
+owner: unassigned
+pillars: patterns-physics cybernetics cartesian-counterfactual
+question: How do spatial locality, operational factorization, noise-tolerant approximate boundaries, feedback control/cybernetics, and physical self-modification unify into a theory of embodied embedded agents?
+done_when: (1) Unification of Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (fixing single-sensor "one brain everywhere"); (2) quantitative approximate-erasure theorem (erasure rate vs k*eps leakage, solving near_views_cancel); (3) clean formal Cybernetics core (Requisite Variety, Good Regulator + failure modes, Lyapunov/homeostatic stability, mutable embedded code).
+anti_goals: Do not build 20-file brute-force finite checkers or exact-only deterministic toy circuits.
+
+[frontier p1-when-game-theory-applies]
+title: Endogenous boundaries & the validity limits of game theory
+priority: P1
+status: open
+owner: unassigned
+pillars: bargaining patterns-physics logical-induction human-values
+question: When is game-theoretic / bargaining analysis actually the right abstraction for embedded agents, and how do physical boundaries, cloning/splitting, non-transferability, timing, and probability-zero counterfactuals govern its breakdown?
+done_when: General theorems deriving player boundaries/lineages from Patterns/Physics dynamics into Bargaining (Splitting / CarvingInvariance / HierarchicalROSE / NTUContact), unifying the validity/failure regimes, and extending bargaining to bounded logical-inductor agents.
+anti_goals: Do not assume fixed player sets Fin n when the core question is how parties emerge or split.
+
+[frontier p2-lesswrong-frontiers]
+title: Broader LessWrong / alignment formalizations
+priority: P2
+status: open
+owner: unassigned
+pillars: condensation human-values logical-induction patterns-physics
+question: Formalize major unaddressed alignment theories that reinforce P1 fronts: continuous Natural Abstractions, Selection Theorems & Turner POWER-seeking, Causal Influence Diagrams (CIDs), ELK, Pointfree/Localic Probability (LocaleLean + NullSites), and multi-step DynamicSoftEdges / CIRL.
+done_when: General polymorphic formulations cleanly wired into existing pillars rather than isolated standalone toys.
+anti_goals: Avoid shallow transcriptions of informal posts without surfacing hidden assumptions and sharp counterexamples.
+
+[frontier p2-empirical-ml]
+title: Empirical ML & neural-network targets
+priority: P2
+status: parked
+owner: unassigned
+pillars: slt condensation logical-induction human-values
+question: Translate mature theoretical predictions from P1 fronts into sharp empirical experiments on real ML models.
+done_when: Unparked only after P1 fronts identify specific, falsifiable empirical targets where experiments resolve genuine theoretical uncertainty.
+anti_goals: Do not write ad-hoc ML benchmarks before theory specifies what to measure.
+
+# ================================================================ physical pruning queue
+
+[prune docs-micro-sprawl]
+title: Consolidate / archive 260+ micro-docs that normalize toy sprawl
+pillar: slt
+files_approx: 261
+plan: Archive or prune the 154 docs/SLT_*.md (1D logistic-coin micro-notes), 42 docs/PARITY_*.md, ~45 narrow docs/CONDENSATION_*.md, and ~12 docs/LEARNING_*.md micro-docs, leaving concise synthesis guides so future agents read general theory rather than micro-comparison catalogs.
+status: proposed
+
+[prune ratislt-discount-probe]
+title: Separate / prune 1,157 non-SLT DiscountProbe files out of RatiSLT/
+pillar: slt
+files_approx: 1617
+plan: Extract the genuinely reusable general statistical decision-theory results (e.g. spike-slab logarithmic corrections, balanced-margin regret) into a clean small library if worth keeping, and prune/archive the ~1,157 RatiSLT + 460 RatiSLTExamples 1D binary logistic-coin micro-files so RatiSLT/ contains real Singular Learning Theory.
+status: proposed
+
+[prune condensation-parity-bernoulli]
+title: Separate / prune 956 Parity* + 373 Bernoulli-factory files in Rati/Condensation/
+pillar: condensation
+files_approx: 1329
+plan: Keep the ~575-file general condensation / Gray-Wyner / universal-archive core (and consolidate its ~100-line micro-files into cohesive modules), while pruning/archiving the 956 2-bit noisy-parity files (incl. 17 SciPy LP certificate files & 140-deep chains) and 373 Galois-conjugate coin-copying files.
+status: proposed
+
+[prune physics-audit-cleanup]
+title: Execute PATTERN_PHYSICS_AUDIT.md cleanup of Rati/Physics/ (33.5K -> 6-8K lines)
+pillar: patterns-physics
+files_approx: 145
+plan: Follow docs/threads/PATTERN_PHYSICS_AUDIT.md: restate core ideas around pool, classified, interchange_of_erasing, and synchronizing guarantees; remove 25 brute-force checker files (3.5K L) and 42 worked-example bloat files (6.9K L), unifying with Rati/Patterns/.
+status: proposed
+
+[prune learning-split-brain]
+title: Clean up 626 non-core micro-files & 168-file import split-brain in Rati/Learning/
+pillar: learning
+files_approx: 626
+plan: Preserve Core 8 + consolidate genuinely reusable Blackwell/deficiency/classification/stopping theorems into cohesive modules; remove the ~320 single-use RatiSLT helper files together with ratislt-discount-probe.
+status: proposed

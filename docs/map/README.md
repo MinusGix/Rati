@@ -1,31 +1,34 @@
-# Chart of the agent
+# Rati Research Control Plane & Agent Chart
 
-A map of the agent this project is trying to understand. It covers whose values it serves, how it combines them, what it may say, what it does when it is slightly wrong, and which theorems say so.
+This directory maintains Rati's two machine-checked maps, both validated and built by [build.py](build.py) (zero external dependencies):
 
-* [agent.map](agent.map) is the source, a plain text file. Edit this one.
-* `index.html` is the page. Download it or open it from a checkout.
-* [build.py](build.py) turns one into the other. It needs only Python.
+1. **[research.map](research.map)** — Whole-repo **Research Control Plane** covering every pillar (`Rati/`, `RatiSLT/`, `RatiSLTExamples/`, `vendor/slt/`), separating `core` general theory from quarantined `sprawl` (enforced by ratcheting `sprawl_cap` limits), grading every headline theorem by **reach** (`restates` / `example` / `model` / `broad`) and **scope** (`toy` / `finite` / `general`), and tracking cross-pillar `[bridge]`s, prioritized `[frontier]`s, `[ground]`s, and `[prune]` targets.
+   - Generates **[docs/STATUS.md](../STATUS.md)** — the primary human & agent entry point.
+2. **[agent.map](agent.map)** — Detailed **Aligned-Agent Architecture Chart** covering 17 parts, 77 options, 135 pairwise meetings, 8 three-way gaps, and 6 grounds.
+   - Generates **[index.html](index.html)** from [template.html](template.html).
 
 ```sh
-python3 docs/map/build.py          # rebuild the page
-python3 docs/map/build.py --check  # only check the source
+python3 docs/map/build.py          # validate both maps and rebuild docs/STATUS.md + docs/map/index.html
+python3 docs/map/build.py --check  # validate only (CI-safe)
 ```
 
-The build stops if a cited theorem or document does not exist, if a cited theorem has no grade, or if a Lean file is on no shelf. It does **not** check that the sentence beside a theorem describes it fairly.
+The build fails if any cited theorem, file, or document does not exist, if any Lean file in `Rati/` or `RatiSLT/` is unshelved or double-shelved, or if any pillar's sprawl exceeds its `sprawl_cap`.
 
-## How to read it
+## Grading scales
 
-Nothing here is marked as well understood. Each cited theorem has a grade for how far it reaches:
+### Reach (how general is the statement?)
 
 | Grade | Meaning |
 | --- | --- |
-| `restates` | It follows almost at once from how we defined things. |
+| `restates` | Follows almost at once from how things were defined. |
 | `example` | One worked situation, or a few. |
-| `model` | Every case of one chosen formula, rule or mechanism. |
-| `broad` | Anything that meets a stated condition. It can still answer a narrow question. |
+| `model` | Every case of one chosen formula, rule, or mechanism. |
+| `broad` | Anything meeting a stated condition (can still answer a narrow question). |
 
-An example is enough to show that something breaks. It is not enough to show that something holds, and the page says so where a "holds" has nothing better behind it.
+### Scope (what domain does it cover?)
 
-Each variant also says what its results take for granted, and asks a question that nobody here has raised. Two sections look past the parts of an agent. One lists the six questions that everything rests on, such as what counts as one party. The other lists gaps that only show up when three things meet.
-
-These are judgments and should be argued with: the grades, what is taken for granted, how central each open question is, and whether a meeting *holds*, *breaks* or *depends*. "Unknown" and "not asked yet" mean that I found nothing in the library. There may be something I missed.
+| Grade | Meaning |
+| --- | --- |
+| `toy` | A single small fixed model (e.g., 2-bit noisy parity, 1D `tanh` coin, 2-state MDP). |
+| `finite` | Arbitrary finite spaces / graphs / menus / populations. |
+| `general` | Polymorphic / arbitrary ordered fields / continuous / analytic / arbitrary `Type`. |

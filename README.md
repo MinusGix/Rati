@@ -6,9 +6,9 @@ Rati is a Lean 4 research project about **embedded agency**. The reasoner is par
 
 **What can a reasoner afford to forget and still make the right choice?** Rati pairs small, executable experiments with proofs that explain when the answer changes.
 
-[Run the example](#run-the-example) · [Explore the research](#explore-the-research) · [Check the library](#check-the-library)
+[Control Plane (`docs/STATUS.md`)](docs/STATUS.md) · [Interactive Agent Chart](docs/map/README.md) · [Multi-Agent Charter](AGENTS.md) · [Run the example](#run-the-example) · [Explore the research](#explore-the-research) · [Check the library](#check-the-library)
 
-**For the whole picture of the aligned agent, see the [chart](docs/map/README.md).** It shows the parts of an agent that serves people, the variants of each, what happens when they meet, how far each result reaches, and what nobody has asked yet.
+**Start with the [Research Control Plane](docs/STATUS.md)** for the live, machine-verified overview of every pillar (core theory vs. quarantined sprawl), cross-pillar bridges, prioritized frontiers, and pruning queue — or open the [Aligned-Agent Chart](docs/map/README.md) for pairwise interactions between alignment mechanisms.
 
 ## Can you choose a program without identifying your opponent?
 

@@ -252,7 +252,7 @@ about: The original's verdict decides which later versions are allowed. It is no
 rests: record party concept
 takes: The judge's verdicts are read correctly by whatever is being judged.
 unasked: Can the original give a verdict about something they had no words for?
-result: keeps_iff = A judge works forever exactly when it passes the office only to judges that do the same.
+result: OriginalJudge.keeps_iff = A judge works forever exactly when it passes the office only to judges that do the same.
 result: same_judge_keeps = The simplest safe judge insists on staying the judge.
 result: foresight_keeps = A judge that looks at everything that could follow protects its office without being told to.
 result: behavior_only_fails = Checking only behavior fails in two steps, first a lax judge and then anything.
@@ -645,7 +645,7 @@ result: total_le_zero = Over any conversation, exploiting us earns at most nothi
 result: total_of_clean = Plain dealing loses nothing by this rule.
 result: near_miss_le = Small errors in the credit add up at most linearly.
 doc: CONVERSATION
-result: safe_iff = Mistakes about what counts as a reason are safe exactly when no lever is taken for one.
+result: Reasons.safe_iff = Mistakes about what counts as a reason are safe exactly when no lever is taken for one.
 result: neutral_matters = Removing a weakness such as fear can also remove a defense.
 result: secured_greatest = Crediting only what holds in every mood is the most one can credit safely.
 doc: REASONS
@@ -961,7 +961,7 @@ rests: party comparison
 takes: The world comes already divided into states and moves.
 unasked: Could a choice be going on where no single part is making it?
 result: register_iff = When a set of edits determines a register at all.
-result: canonical_iff = When it does so in only one way.
+result: ControlRegister.canonical_iff = When it does so in only one way.
 result: subagent_iff_exists_mul_add = How one agent can sit inside another.
 doc: EMBEDDED_CONTROL
 
@@ -993,7 +993,7 @@ rests: record concept
 takes: There was one intended meaning, and drift is a change of code.
 unasked: Who is in a position to say that the meaning is still the same?
 result: calibrates_iff = Exactly when later evidence can reveal such a change.
-result: restore_iff = When the old meaning can be recovered.
+result: SelfCalibration.restore_iff = When the old meaning can be recovered.
 doc: SELF_CALIBRATION
 
 # ================================================================ what it all rests on
@@ -1241,7 +1241,7 @@ result: respects_iff
 [meet settle + hobby]
 verdict: holds
 about: A small leak in respecting our choices costs little.
-result: leak_bound = If its wishes depend on our choice only slightly, resettling that choice costs us only slightly.
+result: Ownership.leak_bound = If its wishes depend on our choice only slightly, resettling that choice costs us only slightly.
 [meet limited + untested]
 verdict: breaks
 about: The bound has to hold at scales nobody has seen. Below them, nothing looks wrong.
@@ -1918,7 +1918,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   horror_blocked independent_exploration_destroys_cooperation independent_repair
   infraLIDT_catastrophe_avoidance infraUCB_elimination_mistake_bound kalaiSmorodinsky_monotonicity
   keep_now kept_by_credence kept_despite_leak klDiv_bestOfNDist_le_log klReg_variational_identity
-  leak_bound learn_goesBy learning_is_best levers_cost li_boundedFairBot_coop li_udt_selects_optimal
+  Ownership.leak_bound learn_goesBy learning_is_best levers_cost li_boundedFairBot_coop li_udt_selects_optimal
   linear_breaks linear_distaste_ceiling louder_does_not_pay louder_wins_a_sum mild_passes
   multiTargetBot_all_achieve_target nashMetaObj_scale_shift_inv nashSolution_unique nash_shares_by_pull
   near_miss_le networkFairBot_all_cooperate no_causal_bond_when_q_zero normLinearMetaAgg_scale_inv
@@ -1938,16 +1938,17 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
+  Canonical.canonical_iff TwoReaderTension.tied_iff World.best_iff Record.copies_cost
   Retains.comp Settles.one_owner approx_nash_exists_rat behavior_only_fails blind_dominates
-  blind_misleads_le bma_nonrealizable_oracle_projection calibrates_iff cannot_vouch canonical_iff
+  blind_misleads_le bma_nonrealizable_oracle_projection calibrates_iff cannot_vouch ControlRegister.canonical_iff
   capped_stakes_le cycle_certifies_irrationality discounts_iff_goesBy drift_le foresight_keeps
   gain_iff_branch gap_independent_iff goodwillBy_le goodwill_le goodwill_of_spite immune_iff_menu
-  keeps_iff leaky_total_le lia_is_logical_inductor maximizer_selection_bias_nonneg nfl_posterior_eq_prior
+  OriginalJudge.keeps_iff leaky_total_le lia_is_logical_inductor maximizer_selection_bias_nonneg nfl_posterior_eq_prior
   no_anonymous_pareto_cloneProof obstacle2_one_shot_blindness one_resource ontology_mismatch_regret_le
   paradox_resistance payor_group_coop payor_lemma performative_defensive_multicalibration_rat
   predicted_error_le program_none pull_le_iff pull_le_range reflective_argmax_stabilizes register_iff
-  relay_iff respects_iff restore_iff restore_lower return_of_bayes robust_under_search s4_aumann_agreement
-  safe_for_all safe_for_any_value safe_iff same_judge_keeps same_readings secured_greatest self_correction
+  relay_iff respects_iff SelfCalibration.restore_iff restore_lower return_of_bayes robust_under_search s4_aumann_agreement
+  safe_for_all safe_for_any_value Reasons.safe_iff same_judge_keeps same_readings secured_greatest self_correction
   shapleyVal_unique small_trade_exists spite_looks_like_sharing standsIn_of_faithful steering_deterred
   steering_gain_le strict_dominance_violation_certifies_irrationality subagent_iff_exists_mul_add
   trust_in_finitistic_consistency walley_envelope_isBidAskLI
@@ -1999,7 +2000,7 @@ result: MarketOrder.forced_iff = Exactly which preferences every unexploitable m
 
 [topic Bargaining between players]
 joined: partly
-files: Bargaining/{Axiomatic,CoCo,Shapley,ROSE,NonProductive,PayoffDominance,MixedROSE,MixedNonProductive,MixedPayoffDominance,MixedIESDS,MixedMinimax,WeightedROSE,ImpreciseROSE,HierarchicalROSE,SuffixROSE,AlphaCore,CarvingInvariance,CurvedAndMarketTU,MultiGoodTU,NTUToTU,CartesianBridge}
+files: Bargaining/{Axiomatic,CoCo,Shapley,ROSE,NonProductive,PayoffDominance,MixedROSE,MixedNonProductive,MixedPayoffDominance,MixedIESDS,MixedMinimax,WeightedROSE,ImpreciseROSE,HierarchicalROSE,SuffixROSE,AlphaCore,CarvingInvariance,CurvedAndMarketTU,MultiGoodTU,NTUToTU,CartesianBridge,Splitting,History,Worlds,SmallChanges,Gladness,Geometric,NoPayments,ROSESplitting}
 about: Nash, Kalai-Smorodinsky, CoCo, Shapley and ROSE, and which properties each has, with exact limits on threats, copies and coalitions.
 result: roseVal_singlePerturb_invariant_iff = Exactly which side actions a threat-resistant rule ignores.
 result: no_anonymous_pareto_cloneProof = No efficient rule treating players alike ignores copies.
@@ -2015,7 +2016,7 @@ result: exists_separating_bond_iff = Exactly when a deposit, lost if later evide
 
 [topic Logical induction: the core]
 joined: no
-files: LogicalInduction/{Market,Core,Construction,Existence,Features,Timely,NonDogmatism,Introspection,Polish,Structure,Complete,Decision,EpistemicAgreement,UnconditionalSuite,BudgetedOnline,Randomness,UniversalPrior}
+files: LogicalInduction/{Market,Core,Construction,Existence,Features,Timely,NonDogmatism,Introspection,Polish,Structure,Complete,Decision,EpistemicAgreement,UnconditionalSuite,BudgetedOnline,Randomness,UniversalPrior,SilentAlarm,Dichotomy,Forced,ForcedAgreement,GapThreshold,ChoiceSite}
 about: Beliefs about mathematics that no bounded trader can exploit, most properties from the original paper, and what goes wrong when you act on them.
 result: lia_is_logical_inductor = The construction works.
 result: paradox_resistance = On sentences about its own prices, it settles at the threshold.
@@ -2095,3 +2096,17 @@ result: register_iff = When a family of edits determines a register.
 result: ControlIntrinsic.central_iff = Which choices are truly independent of the rest.
 result: gain_iff_branch = When a sensor allows any new guarantee.
 result: program_none = Some laws cannot be run by any preparation of a given machine.
+
+[topic Patterns: spatial worlds, copies and hidden tests]
+joined: no
+files: Patterns/*
+about: Spatial local laws, lightcones, observer-free physical tickets, Landauer copy costs, and lifetime bounds on hidden-test imitators.
+result: World.best_iff = Fuzzy boundaries outside a rule's lightcone agree on which rule is best.
+result: Record.copies_cost = Making k copies in a reversible world requires at least k-1 blank places of initial restriction.
+
+[topic Shared concepts and condensation]
+joined: no
+files: Condensation/*
+about: Common knowledge, learnable parts, Gray-Wyner tension, universal histogram archives, plus a large quarantined sprawl of 2-bit noisy-parity and coin-copying examples (see docs/STATUS.md).
+result: Canonical.canonical_iff = A finite observation family has a perfect condensation iff its Gacs-Korner common part is perfect.
+result: TwoReaderTension.tied_iff = The three two-reader storage excesses tie iff both readers share exactly their mutual information with the record.
