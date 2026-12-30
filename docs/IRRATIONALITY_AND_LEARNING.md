@@ -295,6 +295,21 @@ Rati/
 │   │                                # drift, conditional regret and disclosure games
 │   ├── PreferenceStructure.lean     # Resource scaling, control incentives and a finite penalty
 │   │                                # for exceeding quantilizer probability caps
+│   ├── GeometricChoice.lean         # Proportional shares at full power, floors that prevent
+│   │                                # rewards for harm, and the failures without them
+│   ├── Pull.lean                    # The exact condition for a guaranteed share, tests that
+│   │                                # identify it, and judging values by their own holdings
+│   ├── Distaste.lean                # Tolerable and intolerable distaste, goodwill without spite
+│   ├── InternalMarket.lean          # Weights as money, growing resources, paid trade
+│   ├── Ownership.lean               # What we can settle, respectful moves, private values
+│   ├── PastValues.lean              # Past values as facts, honest evidence, steering
+│   ├── EndorsedChange.lean          # Rules for changing values, self-correction, drift, search
+│   ├── AimedSearch.lean             # All-stakes safeguards, blind and clean arguments
+│   ├── Reasons.lean                 # What counts as a reason, safe mistakes, joining views
+│   ├── Conversation.lean            # Per-turn credit by forecast, probing, harm
+│   ├── TwoLayers.lean               # Bounded pull with leaky forecasts, safe stakes, what we keep
+│   ├── WrongValues.lean             # Wrong weights and measures, credence, a reserve for us
+│   ├── Objections.lean              # Unlikely objections, their price, defaults and vetoes
 │   ├── ReflectiveHierarchy.lean     # Contraction, strict limiting gaps, cycles and
 │   │                                # information required for cleaner endorsements
 │   ├── AsymmetricAgency.lean        # Recipient welfare and faithfulness, restricted action

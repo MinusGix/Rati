@@ -18,6 +18,20 @@ This index covers 41 Lean modules. Section 3 pairs the main results with the ass
 | [Would a better agent still want to be corrected?](CORRECTION_BASIN.md) | Accuracy on disputed cases, incentives to keep review, and a basin for repeated corrections. |
 | [What can I want from reflection before I know its conclusion?](REFLECTION.md) | Sensitivity to reasons, preserving open questions, combining perspectives and the memory cost of reconsideration. |
 | [How much does caring about people buy us?](HUMAN_CARE.md) | Informed choice, credible limits on discretion and what follows from incomplete human comparisons. |
+| [What counts as a reason?](REASONS.md) | One definition behind manipulation, growth and learning, which mistakes about it are safe, and what it leaves out. |
+| [What keeps the original self in charge?](ORIGINAL_JUDGE.md) | Why loyalty in the score fades, what a judge must check, and how to welcome learning without allowing drift. |
+| [When would it pay an agent to become someone else?](SELF_CHANGE.md) | Why an exact agent stays as it is, how small tolerances add up to anything, and which bargains pay it to grow greedier. |
+| [What can an objection do?](OBJECTIONS.md) | Caution about unlikely objections, objections as bargains paid from one's share, and why the default matters. |
+| [Keeping the right things when the picture is wrong](WRONG_VALUES.md) | What wrong weights, broken measures and forgotten goods cost, and why a reserve for us covers ignorance. |
+| [When the safeguards are only roughly right](TWO_LAYERS.md) | Bounded pull and plain dealing combined, with a leak that stays unused or leaves us most of our share. |
+| [Talking with someone who knows your weak points](CONVERSATION.md) | Credit by the turn, as if you were moved only by reasons, so that no conversation rewards exploiting what replies reveal. |
+| [When someone searches for your weak points](AIMED_SEARCH.md) | Blocks that hold at every stake, aiming versus accident, and crediting an argument only for its reasons. |
+| [Letting people change on their own terms](ENDORSED_CHANGE.md) | Which changes earlier selves endorse, why an agent undoes its influence, and how good the rule must be. |
+| [Serving people as they were](PAST_VALUES.md) | Fixing values in the past, reward hacking as an inconsistency, and why steering survives. |
+| [What makes something ours?](OWNERSHIP.md) | A boundary from what we can settle, why threats cross it, and why influence does not. |
+| [Living with someone who dislikes your films](DISTASTE_AND_TRADE.md) | How much distaste is tolerable, why it falls on minorities, goodwill without spite, and disagreement as trade. |
+| [How much is a doubling worth to it?](PULL.md) | The exact condition for a guaranteed share, what behavior can reveal, and why amounts alone cannot expose spite. |
+| [Values that share without being made to](GEOMETRIC_CHOICE.md) | Geometric combination of values, what survives full power, and every place it could reward harm. |
 | [When is a share enough?](PREFERENCE_STRUCTURE.md) | Absolute and relative demand, substitution between art and control, and preferences over policies. |
 | [Soft edges, reflection and bargaining](SOFT_EDGES_HIERARCHY_AND_BARGAINING.md) | Repairing a shortfall with noisy estimates, identifying fresh evidence, choosing a bargaining anchor and testing advice. |
 

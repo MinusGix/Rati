@@ -8,6 +8,8 @@ Rati is a Lean 4 research project about **embedded agency**. The reasoner is par
 
 [Run the example](#run-the-example) · [Explore the research](#explore-the-research) · [Check the library](#check-the-library)
 
+**For the whole picture of the aligned agent, see the [chart](docs/map/README.md).** It shows the parts of an agent that serves people, the variants of each, what happens when they meet, how far each result reaches, and what nobody has asked yet.
+
 ## Can you choose a program without identifying your opponent?
 
 You cooperate in a trial round of the Prisoner's Dilemma. Your opponent cooperates too. Now you have to install a program for a fresh match against the same opponent. The opponent has no memory of the trial.
