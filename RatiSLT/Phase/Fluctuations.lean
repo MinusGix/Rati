@@ -52,7 +52,7 @@ private theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
 
 /-- A positive half-space is a continuity set of a nondegenerate
 Gaussian. This converts the weak limit to an operational test. -/
-private theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     (h : TendstoInDistribution Y atTop id (fun _ => P) (gaussianReal 0 v)) :
     Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (1 / 2)) := by
   have hz : ((gaussianReal 0 v).map id) (frontier (Ioi 0)) = 0 := by

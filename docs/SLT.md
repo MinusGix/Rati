@@ -753,6 +753,26 @@ $$
 
 The left side already forces $bL\to1$ by §14. This applies to the exact root $\beta_*$, yielding $\sqrt L(\beta_*L-1)+H_n/\lambda\to0$ in probability. Even when the Gaussian term vanishes, multiplicity can still force a diverging $\log L$ correction.
 
+## 26. How much does a measured crossing move?
+
+[Crossing](../RatiSLT/Analytic/Crossing.lean) measures the crossing of two **empirical** free energies at a vanishing inverse temperature. Let $d=L_B-L_C>0$. Assume both reference log likelihoods are integrable and their difference has a finite second moment. The reference distributions may both be misspecified. Sample both basins on the same data.
+
+Choose a nominal power $b$ as in §25. For each basin set a log weight
+$$
+w_i=nbL_i-\log S_i(nb)-\log A_i.
+$$
+Add $\eta=O_p(b\sqrt n)$ to $w_B$. Hold the weights fixed while varying the power $t$. This design compensates the leading disadvantage of $B$. In general the weights change with $n$ and may use the data. [The threshold construction](../RatiSLT/Phase/Crossing.lean) uses only rational probes and is measurable for measurable designs. With probability tending to one, the log odds $E(t)=(F_B(t)-w_B-\eta)-(F_C(t)-w_C)$ for $C$ over $B$ are strictly increasing on $[b/2,2b]$ and cross zero at a unique interior $b_*$. Other basins can change the two shares but preserve their ordering.
+
+Set $Y_n=\sqrt n\,[d-(\widehat L_B-\widehat L_C)]$. The location satisfies
+$$
+ n d(b_*-b)=\eta+b\sqrt n\,Y_n+2\sqrt b\,(H_{B,n}-H_{C,n})+O_p(b).
+$$
+After subtracting $\eta$, divide by $b\sqrt n$ to see the reference shift. Subtract $b\sqrt n\,Y_n$ as well and divide by $2\sqrt b$ to see the singular correction. `crossing_clt` gives the joint Gaussian law in all directions. For coefficients $(u,v)$ the variance is that of $u(\log p_B^*-\log p_C^*)+v(h_B-h_C)$ under $q$. The second displacement can be absorbed into the $O_p(b)$ error exactly when $h_B=h_C$ almost surely.
+
+Even for data-dependent probes $t$ in the interval with high probability, $E(t)\to a$ in probability iff $n(t-b_*)\to a/d$ in probability. Thus at power $b_*+s/n$ the pairwise odds tend to $\exp(ds)$. This describes the width of the transition separately from the fluctuations in its location.
+
+At an **exact tie** of reference likelihoods, RLCT and multiplicity, choose prior weights proportional to $1/A_i$. The two posterior odds tend to one by §14. If the influences differ, `tie_half` gives limiting probability $1/2$ of each strict ordering for eventually positive powers. The distinction survives on the $\sqrt b$ scale even though it disappears from the limiting odds.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -771,7 +791,7 @@ lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Correction RatiSLT.Analytic.Re
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
 lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
 lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
-lake build RatiSLT.Analytic.Selection
+lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

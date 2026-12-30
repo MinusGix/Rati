@@ -10,6 +10,7 @@ import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
+import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
@@ -349,6 +350,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.calibration_iff,
     ``Rati.SLT.Phase.Basin.Atlas.optimal_inverse,
     ``Rati.SLT.Phase.Basin.Atlas.optimal_fluctuation,
+    ``Rati.SLT.Phase.Crossing.measurable_cut,
+    ``Rati.SLT.Phase.Crossing.Switch.posterior_switch,
+    ``Rati.SLT.Phase.Crossing.locate,
+    ``Rati.SLT.Phase.Crossing.local_law,
+    ``Rati.SLT.Phase.Basin.Contest.measurable,
+    ``Rati.SLT.Phase.Basin.Contest.slope,
+    ``Rati.SLT.Phase.Basin.Contest.locate,
+    ``Rati.SLT.Phase.Basin.Contest.odds_iff,
+    ``Rati.SLT.Phase.Basin.Contest.location_expansion,
+    ``Rati.SLT.Phase.Basin.Contest.correction_iff,
+    ``Rati.SLT.Phase.Basin.Contest.crossing_clt,
+    ``Rati.SLT.Phase.Basin.Atlas.odds_clt,
+    ``Rati.SLT.Phase.Basin.Atlas.tie_half,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
