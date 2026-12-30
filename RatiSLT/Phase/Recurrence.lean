@@ -654,7 +654,7 @@ private theorem move {w v : Window}
   unfold difference
   linarith
 
-private theorem Exposed.optimal {w : Window}
+theorem Exposed.optimal {w : Window}
     (h : ∀ j, j ≠ i → (adjust s a w i).Ahead (adjust s a w j)) :
     Optimal (adjust s a w) i := by
   intro j hj

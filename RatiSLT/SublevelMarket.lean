@@ -265,9 +265,21 @@ theorem ratio_nonneg (ν : Measure X) (S : Set X) (K : X → ℝ) (ρ : Measure 
     (L : Y → ℝ) (r a b : ℝ) (n : ℕ) : 0 ≤ ratio ν S K ρ T L r a b n :=
   div_nonneg (laplace_ge ..) (laplace_ge ..)
 
-theorem block_weight (v : Volume ρ T L l m) (hr : 0 < r) (hb : 0 < b) :
-    (fun k => ((block r k).card : ℝ) / laplaceIntegral ρ T L (b * exp k)) =Θ[atTop]
-      weight (l + r⁻¹) (m - 1) := by
+/-- Total exposure in each geometric range of effective sample sizes.
+All dates give order (1/r,0). One date per range gives (0,0). -/
+def Exposure (r : ℝ) (w : Pay) (x y : ℝ) :=
+  (fun k => ∑ n ∈ block r k, w n) =Θ[atTop] weight x y
+
+theorem daily (hr : 0 < r) : Exposure r (fun _ => 1) r⁻¹ 0 := by
+  unfold Exposure weight
+  simpa only [Finset.sum_const, nsmul_eq_mul, mul_one, neg_zero, rpow_zero]
+    using block_size hr
+
+variable {w : Pay} {x y : ℝ}
+
+theorem block_weight (v : Volume ρ T L l m) (hw : Exposure r w x y) (hb : 0 < b) :
+    (fun k => (∑ n ∈ block r k, w n) / laplaceIntegral ρ T L (b * exp k)) =Θ[atTop]
+      weight (l + x) (m - 1 + y) := by
   have he : Tendsto (fun k : ℕ => exp k) atTop atTop :=
     tendsto_exp_atTop.comp tendsto_natCast_atTop_atTop
   have hd : (fun k : ℕ => laplaceIntegral ρ T L (b * exp k)) =Θ[atTop]
@@ -284,48 +296,49 @@ theorem block_weight (v : Volume ρ T L l m) (hr : 0 < r) (hb : 0 < b) :
     rwa [norm_of_nonneg (laplace_ge ..), norm_of_nonneg (laplace_ge ..)]
   have hl := v.law.laplace_isTheta v.measurable.aemeasurable
     ((ae_restrict_mem v.region).mono v.nonneg) v.finite
-  refine ((block_size hr).div (hd.trans (hl.comp_tendsto he))).trans_eventuallyEq ?_
-  filter_upwards with k
-  rw [Function.comp_apply, laplaceScale, rpow_def_of_pos (exp_pos _), log_exp, weight,
-    rpow_neg (Nat.cast_nonneg _), ← div_div, ← exp_sub,
-    show r⁻¹ * k - k * -l = (l + r⁻¹) * k by ring, div_eq_mul_inv]
+  refine (hw.div (hd.trans (hl.comp_tendsto he))).trans_eventuallyEq ?_
+  filter_upwards [eventually_gt_atTop 0] with k hk
+  have hp : 0 < (k : ℝ) := by positivity
+  rw [Function.comp_apply, laplaceScale, rpow_def_of_pos (exp_pos _), log_exp, weight, weight,
+    mul_div_mul_comm, ← rpow_sub hp, ← exp_sub, show x * k - k * -l = (l + x) * k by ring,
+    show -y - (m - 1) = -(m - 1 + y) by ring]
 
 private def blockCharge (ν : Measure X) (S : Set X) (K : X → ℝ) (ρ : Measure Y)
-    (T : Set Y) (L : Y → ℝ) (r a b : ℝ) (k : ℕ) :=
-  ((block r k).card : ℝ) / laplaceIntegral ρ T L (b * exp k) *
+    (T : Set Y) (L : Y → ℝ) (r a b : ℝ) (w : Pay) (k : ℕ) :=
+  (∑ n ∈ block r k, w n) / laplaceIntegral ρ T L (b * exp k) *
     laplaceIntegral ν S K (a * exp k)
 
 private theorem blockCharge_iff (h : Data ν S K) (v : Volume ρ T L l m)
-    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) :
-    Summable (blockCharge ν S K ρ T L r a b) ↔ Bounded ν S K (l + r⁻¹) (m - 1) :=
-  ((block_weight v hr hb).mul (isTheta_refl
+    (hw : Exposure r w x y) (ha : 0 < a) (hb : 0 < b) :
+    Summable (blockCharge ν S K ρ T L r a b w) ↔ Bounded ν S K (l + x) (m - 1 + y) :=
+  ((block_weight v hw hb).mul (isTheta_refl
     (fun k : ℕ => laplaceIntegral ν S K (a * exp k)) atTop)).summable_iff_nat.trans
       (h.soft_iff ha _ _)
 
-
 private theorem blockCharge_eq (ν : Measure X) (S : Set X) (K : X → ℝ)
-    (ρ : Measure Y) (T : Set Y) (L : Y → ℝ) (r a b : ℝ) (k : ℕ) :
-    blockCharge ν S K ρ T L r a b k =
-      ∑ _n ∈ block r k, laplaceIntegral ν S K (a * exp k) /
-        laplaceIntegral ρ T L (b * exp k) := by
-  rw [Finset.sum_const, nsmul_eq_mul, blockCharge]
+    (ρ : Measure Y) (T : Set Y) (L : Y → ℝ) (r a b : ℝ) (w : Pay) (k : ℕ) :
+    blockCharge ν S K ρ T L r a b w k =
+      ∑ n ∈ block r k, w n * (laplaceIntegral ν S K (a * exp k) /
+        laplaceIntegral ρ T L (b * exp k)) := by
+  rw [← Finset.sum_mul, blockCharge]
   ring
 
-/-- Exact calendar test with **one** volume law. The other
-experiment may have arbitrary irregular sublevel masses. Neither
-temperature multiplier affects summability. -/
-theorem summable_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
-    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) :
-    Summable (ratio ν S K ρ T L r a b) ↔ Bounded ν S K (l + r⁻¹) (m - 1) := by
-  rw [summable_blocks hr (ratio_nonneg ν S K ρ T L r a b)]
+/-- Exact test for arbitrary nonnegative weights of known block
+exposure. Neither temperature multiplier affects summability. -/
+theorem weighted_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
+    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (hw : Exposure r w x y) (hp : ∀ n, 0 ≤ w n) :
+    Summable (fun n => w n * ratio ν S K ρ T L r a b n) ↔ Bounded ν S K (l + x) (m - 1 + y) := by
+  have hn (n) := mul_nonneg (hp n) (ratio_nonneg ν S K ρ T L r a b n)
+  rw [summable_blocks hr hn]
   constructor
   · intro hs
-    refine (blockCharge_iff h v hr (mul_pos ha (exp_pos 1)) hb).mp ?_
+    refine (blockCharge_iff h v hw (mul_pos ha (exp_pos 1)) hb).mp ?_
     refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) hs
     · rw [blockCharge_eq]
-      exact Finset.sum_nonneg fun _ _ => div_nonneg (laplace_ge ..) (laplace_ge ..)
+      exact Finset.sum_nonneg fun n _ =>
+        mul_nonneg (hp n) (div_nonneg (laplace_ge ..) (laplace_ge ..))
     rw [blockCharge_eq]
-    refine Finset.sum_le_sum fun n hn => ?_
+    refine Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left ?_ (hp n)
     obtain ⟨hu, hw⟩ := block_range hr hn
     rw [mul_assoc a]
     exact div_le_div₀ (laplace_ge ..)
@@ -335,10 +348,10 @@ theorem summable_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
         (mul_le_mul_of_nonneg_left hu hb.le))
   intro hs
   refine Summable.of_nonneg_of_le
-    (fun k => Finset.sum_nonneg fun _ _ => ratio_nonneg ..) (fun k => ?_)
-    ((blockCharge_iff h v hr ha (mul_pos hb (exp_pos 1))).mpr hs)
+    (fun _ => Finset.sum_nonneg fun _ _ => hn _) (fun k => ?_)
+    ((blockCharge_iff h v hw ha (mul_pos hb (exp_pos 1))).mpr hs)
   rw [blockCharge_eq]
-  refine Finset.sum_le_sum fun n hn => ?_
+  refine Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left ?_ (hp n)
   obtain ⟨hu, hw⟩ := block_range hr hn
   rw [mul_assoc b]
   exact div_le_div₀ (laplace_ge ..)
@@ -346,6 +359,14 @@ theorem summable_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
       (mul_le_mul_of_nonneg_left hu ha.le)) (v.positive (by positivity))
     (decreasing v.region v.finite v.measurable v.nonneg (by positivity)
       (mul_le_mul_of_nonneg_left hw hb.le))
+
+/-- Exact calendar test with **one** volume law. The other
+experiment may have arbitrary irregular sublevel masses. -/
+theorem summable_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
+    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) :
+    Summable (ratio ν S K ρ T L r a b) ↔ Bounded ν S K (l + r⁻¹) (m - 1) := by
+  simpa only [one_mul, add_zero] using weighted_ratio_iff h v hr ha hb (daily hr)
+    (fun _ => zero_le_one)
 
 /-- A necessary and sufficient condition for any nonnegative
 integrable cost tilt, including the critical log-order boundary. -/

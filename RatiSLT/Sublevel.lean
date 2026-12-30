@@ -409,29 +409,58 @@ theorem mem_iff_moment (f : C(X, ℝ)) (hs : 0 < s) :
 
 end Region
 
+variable {a b : ℝ}
+
+/-- A smaller exponential coefficient absorbs every logarithmic
+correction. At the same power only the log weight matters. -/
+theorem weight_le (ha : a < s ∨ a = s ∧ t ≤ b) :
+    ∀ᶠ n in atTop, weight a b n ≤ weight s t n := by
+  rcases ha with h'|⟨rfl, h'⟩
+  · have hd := decay (t - b) (sub_neg.mpr h')
+    filter_upwards [hd.eventually_lt_const one_pos, eventually_gt_atTop 0] with n hn hn'
+    have hp : 0 < (n : ℝ) := by positivity
+    refine le_trans ?_ ((mul_le_of_le_one_left (weight_nonneg s t n) hn.le))
+    rw [weight, weight, mul_mul_mul_comm, ← exp_add, ← rpow_add hp]
+    ring_nf
+    exact le_rfl
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  exact mul_le_mul_of_nonneg_left
+    (rpow_le_rpow_of_exponent_le (by exact_mod_cast hn : 1 ≤ (n : ℝ)) (neg_le_neg h'))
+    (exp_pos _).le
+
+theorem weight_order :
+    weight a b =O[atTop] weight s t ↔ a < s ∨ a = s ∧ t ≤ b := by
+  constructor
+  · intro h
+    by_contra hn
+    have hl : -a < -s ∨ -a = -s ∧ 1 - t < 1 - b := by
+      rcases lt_trichotomy a s with hl|he|hg
+      · exact (hn (.inl hl)).elim
+      · have ht := lt_of_not_ge fun ht => hn (.inr ⟨he, ht⟩)
+        exact .inr ⟨congrArg Neg.neg he, by linarith⟩
+      exact .inl (neg_lt_neg hg)
+    obtain ⟨C, _, hc⟩ := h.exists_pos
+    obtain ⟨n, hx, hy, hp⟩ := (hc.bound.and
+      (((tendsto_llcScale_div_atTop hl).comp radius_limit).eventually_gt_atTop C |>.and
+        (eventually_gt_atTop 0))).exists
+    have he (x y : ℝ) : llcScale (-x) (1 - y) (radius n) = weight x y n := by
+      rw [llcScale_eq_comp (radius_pos _), weight, radius, log_exp, neg_neg, neg_neg,
+        show 1 - y - 1 = -y by ring]
+    rw [Function.comp_apply, he, he, lt_div_iff₀ (by unfold weight; positivity)] at hy
+    rw [norm_of_nonneg (weight_nonneg ..), norm_of_nonneg (weight_nonneg ..)] at hx
+    exact hy.not_ge hx
+  intro h
+  refine IsBigO.of_bound 1 ?_
+  filter_upwards [weight_le h] with n hn
+  rwa [norm_of_nonneg (weight_nonneg ..), norm_of_nonneg (weight_nonneg ..), one_mul]
+
 omit [TopologicalSpace X] [T2Space X] [OpensMeasurableSpace X] in
-/-- Lexicographic filtration. A smaller inverse power absorbs
-every change of logarithmic weight. At the same power, increasing
-the logarithmic denominator relaxes the test. -/
-theorem Bounded.weaken {a b : ℝ} (h : Bounded μ S K s t)
-    (ha : a < s ∨ a = s ∧ t ≤ b) : Bounded μ S K a b := by
+theorem Bounded.weaken (h : Bounded μ S K s t) (ha : a < s ∨ a = s ∧ t ≤ b) :
+    Bounded μ S K a b := by
   rw [bounded_iff] at h ⊢
   refine Summable.of_norm_bounded_eventually h ?_
   rw [Nat.cofinite_eq_atTop]
-  have hu : ∀ᶠ n in atTop, weight a b n ≤ weight s t n := by
-    rcases ha with h'|⟨rfl, h'⟩
-    · have hd := decay (t - b) (sub_neg.mpr h')
-      filter_upwards [hd.eventually_lt_const one_pos, eventually_gt_atTop 0] with n hn hn'
-      have hp : 0 < (n : ℝ) := by positivity
-      refine le_trans ?_ ((mul_le_of_le_one_left (weight_nonneg s t n) hn.le))
-      rw [weight, weight, mul_mul_mul_comm, ← exp_add, ← rpow_add hp]
-      ring_nf
-      exact le_rfl
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    exact mul_le_mul_of_nonneg_left
-      (rpow_le_rpow_of_exponent_le (by exact_mod_cast hn : 1 ≤ (n : ℝ)) (neg_le_neg h'))
-      (exp_pos _).le
-  filter_upwards [hu] with n hn
+  filter_upwards [weight_le ha] with n hn
   have hv := sublevelVol_nonneg μ S K (radius n)
   rw [norm_of_nonneg (mul_nonneg (weight_nonneg _ _ _) hv)]
   exact mul_le_mul_of_nonneg_right hn hv

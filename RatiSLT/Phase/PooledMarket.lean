@@ -375,6 +375,56 @@ def pooledDiscounts (v : I → ℝ) (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ �
   fun n => (∑ i, v i * (D i).charged (g i) (u n) Xs n ω) /
     pooledEvidence D v (u n) Xs n ω
 
+/-- The actual posterior mass of one component with prior weight v i.
+The temperature may depend on the observed path. -/
+def share (i : I) (v : I → ℝ) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) : Pay :=
+  fun n => v i * evidence (D i).p (D i).W (D i).φ (u n) Xs n ω /
+    pooledEvidence D v (u n) Xs n ω
+
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+theorem share_mem (hv : ∀ i, 0 < v i) (i : I) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) (n : ℕ) :
+    share D i v Xs ω u n ∈ Icc (0 : ℝ) 1 := by
+  let Z (j : I) := v j * evidence (D j).p (D j).W (D j).φ (u n) Xs n ω
+  have hp (j) : 0 ≤ Z j := mul_nonneg (hv j).le (setIntegral_nonneg
+    (D j).standing.compact.measurableSet fun w hw =>
+      mul_nonneg (exp_pos _).le ((D j).prior.nonneg hw))
+  have hs : 0 ≤ ∑ j, Z j := Finset.sum_nonneg fun j _ => hp j
+  exact ⟨div_nonneg (hp i) hs, div_le_one_of_le₀
+    (Finset.single_le_sum (f := Z) (fun j _ => hp j) (Finset.mem_univ i)) hs⟩
+
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+/-- The same probability-one event works for all prior weights,
+temperatures, components and sample sizes. -/
+theorem ae_share [MeasurableSpace Ω] [Nonempty I] {P : Measure Ω}
+    (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ v : I → ℝ, (∀ i, 0 < v i) → ∀ u : Pay, ∀ n i,
+      share D i v Xs ω u n =
+        posterior (energies D (u n) Xs (n, ω) + fun j => -log (v j)) i := by
+  have h := ae_all_iff.mpr fun i => ae_all_iff.mpr fun n =>
+    ae_regular (D i).standing (D i).prior (D i).zeroSet hiid n
+  filter_upwards [h] with ω hw v hv u n i
+  have he (j : I) : exp (-(energies D (u n) Xs (n, ω) j + -log (v j))) =
+      v j * evidence (D j).p (D j).W (D j).φ (u n) Xs n ω := by
+    rw [energies, energy, freeEnergy, ← neg_add, neg_neg, exp_add,
+      exp_log (hw j n (u n)).2, exp_log (hv j), mul_comm]
+  simp only [share, pooledEvidence, posterior_apply, Pi.add_apply, he]
+
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+theorem share_indicator [DecidableEq I] (i : I) (v : I → ℝ)
+    (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) :
+    share D i v Xs ω u = pooledDiscounts D (fun k =>
+      Sublevel.Region.square (if k = i then 1 else 0)) v Xs ω u := by
+  funext n
+  rw [share, pooledDiscounts, Finset.sum_eq_single i]
+  · congr 2
+    rw [ite_eq_left rfl, charged, show Sublevel.Region.square
+      (1 : C(Fin (D i).d → ℝ, ℝ)) = 1 by ext; simp [Sublevel.Region.square], one_mul]
+  · intro k _ hk
+    rw [ite_eq_right hk, charged, show Sublevel.Region.square
+      (0 : C(Fin (D k).d → ℝ, ℝ)) = 0 by ext; simp [Sublevel.Region.square], zero_mul]
+    simp [evidence]
+  simp
+
 /-- Test every minimum-loss observable at the champion's exponents. -/
 def localBudgets (r : ℝ) := ∀ i, (D i).loss = (D j).loss →
   Sublevel.Bounded (weightedPrior (D i).base (g i)) (D i).W (D i).excess
@@ -394,20 +444,37 @@ private def mix (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (v : I → ℝ)
     (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :=
   ∑ i, v i * (D i).part (D j) (ν i) Xs ω u r n
 
+/-- A test of nonnegative price streams that is stable under
+finite sums and eventual domination by a constant multiple. Both
+summability and the existence of a summable cover over holding
+intervals obey these rules. -/
+structure PriceTest (I : Type*) [Fintype I] (Q : Pay → Prop) : Prop where
+  mono : ∀ {f g : Pay} {A : ℝ}, (∀ n, 0 ≤ f n) → Q g → 0 ≤ A →
+    (∀ᶠ n in atTop, f n ≤ A * g n) → Q f
+  sum : ∀ f : I → Pay, (∀ i, Q (f i)) → Q (fun n => ∑ i, f i n)
+
+theorem summable_test (I : Type*) [Fintype I] : PriceTest I Summable where
+  mono hf hg _ he := compare_series hf (hg.mul_left _) he
+  sum _ h := summable_sum fun i _ => h i
+
+variable {Q : Pay → Prop}
+
 omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
-private theorem mix_iff (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (hv : ∀ i, 0 < v i)
+private theorem mix_iff (test : PriceTest I Q)
+    (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (hv : ∀ i, 0 < v i)
     (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) :
-    Summable (mix D j ν v Xs ω u r) ↔
-      ∀ i, Summable ((D i).part (D j) (ν i) Xs ω u r) := by
+    Q (mix D j ν v Xs ω u r) ↔
+      ∀ i, Q ((D i).part (D j) (ν i) Xs ω u r) := by
   constructor
   · intro h i
-    apply (summable_mul_left_iff (hv i).ne').mp
-    refine Summable.of_nonneg_of_le
-      (fun _ => mul_nonneg (hv i).le (part_nonneg ..)) (fun n => ?_) h
+    refine test.mono (fun _ => part_nonneg ..) h (inv_pos.mpr (hv i)).le ?_
+    refine Eventually.of_forall fun n => (le_inv_mul_iff₀ (hv i)).mpr ?_
     exact Finset.single_le_sum (f := fun k => v k * (D k).part (D j) (ν k) Xs ω u r n)
       (fun k _ => mul_nonneg (hv k).le (part_nonneg ..)) (Finset.mem_univ i)
   intro h
-  exact summable_sum fun i _ => (h i).mul_left (v i)
+  exact test.sum (fun i n => v i * (D i).part (D j) (ν i) Xs ω u r n)
+    fun i => test.mono (fun _ => mul_nonneg (hv i).le (part_nonneg ..)) (h i) (hv i).le
+      (Eventually.of_forall fun _ => le_rfl)
 
 omit [Fintype X] [Nonempty X] in
 theorem normalizer_pos [Finite X] (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :
@@ -441,14 +508,14 @@ private theorem mix_bounds (hw : Tame q Xs ω) (hu : PowerCalendar u r)
   exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hn' i) (hv i).le
 
 
-/-- Exact summability test from the original local geometry alone.
-For arbitrary cost tilts only the finite-mass hypothesis is needed.
-A higher-loss basin is unconstrained, even at a smaller RLCT. -/
-theorem pooled_iff (hw : Tame q Xs ω) (hu : PowerCalendar u r)
+/-- Apply any such test to all the individual contributions with the
+champion as their common reference. -/
+theorem pooled_test (test : PriceTest I Q) (hw : Tame q Xs ω) (hu : PowerCalendar u r)
     (hj : Optimal (profiles D 1) j)
     (hc : ∀ i, (D i).loss = (D j).loss → (D i).Compatible (D j) r)
     (hg : ∀ i, Cost (D i).base (D i).W (g i)) (hv : ∀ i, 0 < v i) :
-    Summable (pooledDiscounts D g v Xs ω u) ↔ localBudgets D j g r := by
+    Q (pooledDiscounts D g v Xs ω u) ↔
+      ∀ i, Q ((D i).part (D j) (weightedPrior (D i).base (g i)) Xs ω u r) := by
   let ν := fun i => weightedPrior (D i).base (g i)
   let d := pooledDiscounts D g v Xs ω u
   let f := mix D j ν v Xs ω u r
@@ -456,9 +523,6 @@ theorem pooled_iff (hw : Tame q Xs ω) (hu : PowerCalendar u r)
   have hd : ∀ n, 0 ≤ d n := pooledDiscounts_nonneg D g hg hv Xs ω u
   have hf (n) : 0 ≤ f n :=
     Finset.sum_nonneg fun i _ => mul_nonneg (hv i).le (part_nonneg ..)
-  have hs : Summable f ↔ localBudgets D j g r :=
-    (mix_iff D j ν hv Xs ω u r).trans (forall_congr' fun i =>
-      (D i).part_iff (D j) hw hu (trailing_of_optimal D j hj i).loss_le (hc i) (hg i).finite)
   obtain ⟨c, hp, M, he⟩ := mix_bounds D j hw hu hj hc hv
   have hb : ∀ᶠ n in atTop, f n ≤ M * d n ∧ d n ≤ c⁻¹ * f n := by
     filter_upwards [he, eventually_gt_atTop 0] with n hz hn
@@ -470,9 +534,23 @@ theorem pooled_iff (hw : Tame q Xs ω) (hu : PowerCalendar u r)
     rw [le_inv_mul_iff₀ hp]
     refine le_trans (mul_le_mul_of_nonneg_right hz.1 (hd n)) ?_
     rw [he', mul_div_cancel₀ _ hz'.ne']
-  exact Iff.trans (b := Summable f)
-    ⟨fun h => compare_series hf (h.mul_left M) (hb.mono fun _ hn => hn.1),
-      fun h => compare_series hd (h.mul_left c⁻¹) (hb.mono fun _ hn => hn.2)⟩ hs
+  obtain ⟨_, hlow, hupp⟩ := he.exists
+  have hM := hp.le.trans (hlow.trans hupp)
+  exact Iff.trans (b := Q f)
+    ⟨fun h => test.mono hf h hM (hb.mono fun _ hn => hn.1),
+      fun h => test.mono hd h (inv_pos.mpr hp).le (hb.mono fun _ hn => hn.2)⟩
+        (mix_iff D j test ν hv Xs ω u r)
+
+/-- Exact summability test from the original local geometry alone.
+For arbitrary cost tilts only the finite-mass hypothesis is needed.
+A higher-loss basin is unconstrained, even at a smaller RLCT. -/
+theorem pooled_iff (hw : Tame q Xs ω) (hu : PowerCalendar u r)
+    (hj : Optimal (profiles D 1) j)
+    (hc : ∀ i, (D i).loss = (D j).loss → (D i).Compatible (D j) r)
+    (hg : ∀ i, Cost (D i).base (D i).W (g i)) (hv : ∀ i, 0 < v i) :
+    Summable (pooledDiscounts D g v Xs ω u) ↔ localBudgets D j g r :=
+  (pooled_test D j g (summable_test I) hw hu hj hc hg hv).trans (forall_congr' fun i =>
+    (D i).part_iff (D j) hw hu (trailing_of_optimal D j hj i).loss_le (hc i) (hg i).finite)
 
 /-- All four trading characterizations, now with no second volume law. -/
 theorem pooled_boundary (hw : Tame q Xs ω) (hu : PowerCalendar u r)

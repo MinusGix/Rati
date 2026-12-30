@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Recurrence
+import RatiSLT.Disclosure.Schedule
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -19,8 +20,8 @@ an arbitrarily fast polynomial rate yet return close to one on
 arbitrarily long blocks almost surely.
 
 The data are iid signs. The disclosure claims are separate from the
-data and each settles true the next day. Only discounts are inferred
-from the data.
+data. First they settle the next day, then we allow arbitrary delays
+and portfolios. Only discounts are inferred from the data.
 -/
 
 noncomputable section
@@ -579,6 +580,49 @@ theorem adaptive :
     (conflicting_not_coherent d e) hp] with ω hw c hc
   have hu := (hw c hc).2 _ Profile.logLog_div_log ht
   exact ⟨hu.1, fun v => ⟨(hw c hc).1 v, hu.2 v⟩⟩
+
+open Disclosure Disclosure.Dated LogicalInduction.Imprecise
+
+theorem middle_optimal : Optimal (profiles (triple d e) 1) none := by
+  intro i
+  rw [profiles, profiles, Basin.profile, Basin.profile, Profile.basin_ahead_iff one_pos,
+    loss, loss, lam, lam]
+  rcases i with _ | (_|_) <;> norm_num
+
+theorem multiplicity (i : Option Bool) :
+    (triple d e i).m = (if i = some true then e else d) + 2 := by
+  rcases i with _ | (_|_) <;> rfl
+
+/-- The *same* three competing singular references produce two
+different review thresholds. The logarithmic endpoint at the second
+threshold can be shifted by any integer by varying the dimensions.
+At fixed positive temperature no delay can protect even a buy-only
+book, including for the basin invisible in probability. -/
+theorem review_boundaries :
+    ∀ᵐ ω ∂P, ∀ v : Option Bool → ℝ, (∀ i, 0 < v i) →
+      (∀ (r x y : ℝ) (u R : Pay) (τ : ℕ → ℕ), r < 1 / 2 → PowerCalendar u r →
+        Schedule τ r x y → PositiveReserve R →
+        let safe := fun b => IsBidAskLogicalInductor (live τ) payoff Set.univ
+          (book τ (share (triple d e) (some b) v sample ω u) R)
+        (safe false ↔ x < 1/12 ∨ x = 1/12 ∧ 1 < y) ∧
+        (safe true ↔ x < 1/3 ∨ x = 1/3 ∧ 1 + (e : ℝ) - d < y)) ∧
+      ∀ i β, 0 < β → ∀ τ : ℕ → ℕ, (∀ n, n ≤ τ n) → ∀ R : Pay,
+        ¬ IsBidAskLogicalInductor (live τ) payoff (buyers ℕ)
+          (book τ (share (triple d e) i v sample ω (fun _ => β)) R) := by
+  filter_upwards [Frequencies.tame iid, recurrent (triple d e) (onLine d e) iid] with ω hw hf v hv
+  constructor
+  · intro r x y u R τ hr hu hτ hR
+    have hc (i) (_ : (triple d e i).loss = (triple d e none).loss) :
+        (triple d e i).Compatible (triple d e none) r := .inl hr
+    have he (i) := hτ.share_iff (triple d e) none i hw hu (middle_optimal d e) hc hv hR
+    dsimp only
+    rw [he, he]
+    norm_num [loss, lam, multiplicity]
+    constructor <;> constructor <;> intro h <;> rcases h with h|⟨h,h'⟩
+    all_goals first | exact .inl (by linarith) | exact .inr ⟨by linarith, by linarith⟩
+  intro i
+  obtain ⟨w, he⟩ := exposed d e i
+  exact hf i ⟨w, Line.Exposed.optimal he⟩ v hv
 
 end Excursion
 

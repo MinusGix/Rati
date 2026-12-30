@@ -170,8 +170,8 @@ gap: Still operates on pre-fixed finite partitions/tables rather than discoverin
 title: Singular learning geometry inside logical induction
 coverage: thin
 priority: P1
-have: Population Gibbs capital duality and almost sure settlement and restricted logical-inductor criteria for empirical posterior risks from competing singularities. A finite sublevel budget gives the geometry of accepted squared observables, even for irregular cost tilts.
-gap: Move beyond efficient next-claim desks to portfolios, UniversalPrior and InfraLI. Link finite sublevel budgets to interval prices and universal mixtures.
+have: Population Gibbs capital duality, empirical risk and settlement, and a complete imprecise disclosure test for arbitrary finite portfolios. Review frequency moves both thresholds in the sublevel ideals.
+gap: Link disclosure budgets to UniversalPrior mixtures and account for predictive uncertainty about the eventual payout.
 
 # ----------------------------------------------------------------
 
@@ -179,11 +179,11 @@ gap: Move beyond efficient next-claim desks to portfolios, UniversalPrior and In
 title: Singular Learning Theory
 status: active
 priority: P1
-core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment,Sublevel,SublevelMarket} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning,EmpiricalMarket}
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment,Sublevel,SublevelMarket} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLT/Disclosure/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning,EmpiricalMarket}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, almost sure recurrence and one-day reversals, WBIC and joint estimation from three temperatures, value and bias confounding, KL and strict Blackwell tests, sublevel filtrations, weighted integrability ideals, and deterministic and empirical disclosure markets.
-missing: Analytic jumping loci and tropical complexity in InfraLI (Track B), empirical belief and value-basin switches there, Gaussian fluctuations of WBIC, and the remaining DiscountProbe dependencies in Induction*.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, almost sure recurrence and one-day reversals, WBIC and joint estimation from three temperatures, value and bias confounding, KL and strict Blackwell tests, sublevel filtrations, weighted integrability ideals, and empirical markets with arbitrary disclosure dates and finite portfolios.
+missing: Analytic jumping loci, tropical complexity and universal mixtures (Track B), Gaussian fluctuations of WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
 claim: zetaFunction_meromorphic_continuation | broad | general | Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
@@ -198,6 +198,19 @@ claim: Sublevel.mem_iff_moment | broad | general | At positive inverse order and
 claim: Sublevel.power_iff | broad | general | Continuous powers of loss witness the ideal thresholds at lambda + 2k and the multiplicity endpoint.
 claim: SublevelMarket.soft_iff | broad | general | Summability of geometrically spaced Gibbs integrals with arbitrary exponential and power weights is equivalent to a uniform sublevel budget, without a volume law.
 claim: SublevelMarket.summable_ratio_iff | broad | general | A ratio of Laplace integrals on arbitrary spaces at times proportional to n^r is summable iff the numerator has a finite budget at the shifted denominator exponents.
+claim: Disclosure/Portfolios.limited_iff | broad | general | When a promptly settled claim realizes the daily maximum ask discount, no portfolio with bounded net short exposure exploits iff those discounts are summable.
+claim: Disclosure/Windows.all_iff | broad | general | For arbitrary disclosure dates and all finite portfolios, safety is equivalent to fair closed quotes eventually, a summable cover of ask discounts over holding windows and a uniform late bid gap.
+claim: Disclosure/Windows.sides_iff | broad | general | With fair closed claims eventually, testing pure buyers and pure sellers separately suffices for all rebalancing strategies.
+claim: Disclosure/Schedule.sharp_iff | broad | general | The next-claim sharp quote criterion extends to all bounded-net-short portfolios, including arbitrary switches between dates.
+claim: Disclosure/Schedule.some_delay_iff | broad | general | A nonnegative issue discount admits some monotone idempotent settlement policy under positive reserves iff it tends to zero.
+claim: SublevelMarket.weighted_ratio_iff | broad | general | Exposure of order exp(x k) k^(-y) per geometric block changes both thresholds of the sublevel bill for a ratio of Laplace integrals.
+claim: Schedule.pooled_iff | broad | finite | With compatible references the exact all-portfolio test on a review schedule charges every minimum-loss observable at the winning exponents shifted by the two review orders.
+claim: Schedule.ideal_iff | broad | finite | The accepted continuous squared observables form local ideals for genuine empirical bid-ask prices on the common count event.
+claim: Schedule.wider | broad | finite | InfraLI interval widening preserves the all-portfolio guarantee from the local ideal test.
+claim: Schedule.report_iff | broad | finite | A reported union of basins passes iff each reported loss tie clears the learning coefficient gap or the strict multiplicity threshold at equality.
+claim: Disclosure/Schedule.recurrent | broad | finite | Positive recurrent empirical mass at any adjusted optimum defeats even buy-only safety for every latency policy and every fixed positive temperature.
+claim: Disclosure/Schedule.schedule_iff | broad | general | The realizable polynomial and logarithmic review orders are exactly those between one and the block length, with both endpoint constraints.
+claim: EmpiricalMarket.review_boundaries | model | general | In the three singular basins review thresholds 1/12 and 1/3 coexist with an arbitrary integer logarithmic cutoff. At fixed positive temperature every choice of delay fails on the same stream.
 claim: Phase/Observable.adaptive_boundary | broad | finite | One probability-one event per observable settles all positive schedules in a controlled compact interval, with a noise bound only in the summable direction.
 claim: Phase/Observable.annealed_ideals | broad | finite | At effective size comparable to n^r for 0 < r < 1, one sample event identifies the entire ideal of accepted squared empirical observables for every basin and schedule.
 claim: Phase/PooledMarket.pooled_boundary | broad | finite | At sublinear powers with compatible minimum-loss references the pooled empirical risk passes all settlement tests exactly by checking local budgets at the champion's exponents.
@@ -311,7 +324,7 @@ gap: Extend recurrence beyond a line of log references and classify all fixed-te
 title: Non-asymptotic / structural SLT (multiplier ideals & tropicalization)
 coverage: understudied
 priority: P1
-have: Track B now has finite two-sided bounds for sublevel bills, weighted ideals of continuous observables, strict logarithmic jumps, equivalence to inverse moments, Blackwell functoriality and empirical logical-inductor tests with no second volume law.
+have: Track B now has finite two-sided bounds for sublevel bills, weighted ideals of continuous observables, strict logarithmic jumps, equivalence to inverse moments, Blackwell functoriality and empirical bid-ask logical-inductor tests with no second volume law. The attainable orders of review schedules determine which ideals can arise.
 gap: Determine the analytic jumping loci beyond the explicit powers. Relate filtrations to analytic multiplier ideal sheaves and tropicalization, and give universal or imprecise prior guarantees at finite resolution.
 
 # ----------------------------------------------------------------
@@ -593,9 +606,9 @@ about: Past values, bargaining memory marks, and original judges are only as rel
 [bridge slt + logical-induction]
 status: partial
 priority: P1
-anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/Sublevel.lean RatiSLT/SublevelMarket.lean RatiSLT/Phase/Observable.lean RatiSLT/Phase/PooledMarket.lean RatiSLT/Phase/Settlement.lean RatiSLT/Phase/Exchangeability.lean RatiSLT/Phase/Pathwise.lean RatiSLT/Analytic/Risk.lean RatiSLT/Analytic/Recurrence.lean RatiSLTExamples/EmpiricalMarket.lean
+anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/Sublevel.lean RatiSLT/SublevelMarket.lean RatiSLT/Phase/Observable.lean RatiSLT/Phase/PooledMarket.lean RatiSLT/Disclosure/Windows.lean RatiSLT/Disclosure/Schedule.lean Rati/LogicalInduction/InfraLI.lean RatiSLT/Phase/Settlement.lean RatiSLT/Phase/Exchangeability.lean RatiSLT/Phase/Pathwise.lean RatiSLT/Analytic/Risk.lean RatiSLT/Analytic/Recurrence.lean RatiSLTExamples/EmpiricalMarket.lean
 question: How do singular learning geometry (RLCT, Watanabe free energy, phase transitions, multiplier ideals / tropicalization) reshape Logical Induction, universal priors, and belief formation?
-next: Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. A recurrent nonvertex shows that even a summable polynomial order in probability can be exploitable. One event at sublinear effective size tests continuous observables by local sublevel ideals. Extend the criterion to portfolios, UniversalPrior and InfraLI.
+next: Empirical free energies now drive an almost sure criterion for unrestricted disclosure portfolios with spreads and arbitrary maturity dates. Review density shifts local ideals and InfraLI preserves safety under widening. A recurrent nonvertex defeats every delay. Extend to universal prior mixtures and uncertain final payouts.
 
 [bridge condensation + logical-induction]
 status: partial
@@ -690,7 +703,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, empirical settlement thresholds under explicit tail conditions, anytime error bounds, WBIC calibration, posterior prediction from three free energies, recurrent mixture laws for collinear references and abrupt adaptive reversals. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B now has sublevel budgets at every finite resolution and a weighted ideal criterion for empirical disclosure, including a common event for all competing families below the square-root calendar. Extend it to universal or imprecise priors and a broader range of portfolios.
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, empirical settlement thresholds under explicit tail conditions, anytime error bounds, WBIC calibration, posterior prediction from three free energies, recurrent mixture laws for collinear references and abrupt adaptive reversals. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B now has sublevel budgets at every finite resolution and a weighted ideal criterion for empirical disclosure, including a common event for all competing families below the square-root calendar. Arbitrary portfolios are classified for dated disclosures, with exact density shifts of the ideal test and a guarantee under InfraLI widening. Extend to universal priors and unknown terminal outcomes.
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

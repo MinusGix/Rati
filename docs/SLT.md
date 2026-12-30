@@ -425,12 +425,49 @@ $$
 
 `pooled_boundary` allows arbitrary measurable nonnegative costs of finite prior mass by testing their weighted bills directly. A higher-loss basin is exempt. Even a vanishing-mass minimum-loss basin must pass the test at the **champion's** exponents. For example a unit cost there pays indefinitely at $r(\lambda_i-\lambda_j)=1$ precisely when $m_i-m_j\ge-1$. The trading statements use the disclosure and trader class in Section 13. Only costs in $[0,1]$ automatically give probability-valued quotes. If the schedule uses future data the conclusion is a pathwise comparison, with no claim that such prices are available in real time.
 
+### 17. Trading across disclosure dates
+
+The [dated disclosure market](../RatiSLT/Disclosure/Portfolios.lean) uses the repository's `Imprecise.IsBidAskLogicalInductor`. A trade at date $n$ is a finitely supported portfolio over an arbitrary type of claims. A claim $i$ pays one after date $\tau_i$. Up to and including that date every combination of open outcomes is plausible. Funding and profit are tested against **all** plausible worlds at the time of marking. No complexity bound is imposed here.
+
+For arbitrary bid and ask tables, [`Dated.all_iff`](../RatiSLT/Disclosure/Windows.lean) classifies absence of exploitation by any sequence of portfolios. All three requirements are eventual, uniform over claims.
+
+1. A closed claim has bid at most one and ask at least one.
+2. One nonnegative summable sequence $e$ covers **every** outstanding offer. For $n\le\tau_i$,
+   $$1-\operatorname{ask}_{ni}\ \le\ \sum_{k=n}^{\tau_i}e_k.$$
+3. Every outstanding bid is at most $1-c$ for some common $c>0$.
+
+The cover accounts for the time that trading capital stays committed. For necessity, consider finite buying plans starting with one unit of funding. If guaranteed final gains are unbounded from every start, concatenate plans. Otherwise increments in the supremum of guaranteed gains give the charges $e_k$. For sufficiency, subtract the outstanding charges on net holdings from a capital bound with a reserve for short sales. The resulting growth factors have summable excess over one. When closed prices are fair, testing pure buyers and pure sellers separately therefore suffices even for combined strategies. The bid gap matters because a sparse sequence of short sales can incur summably small losses on the all-true path and make arbitrarily large marked gains on live assignments.
+
+#### Pricing at issue
+
+In [`Dated.book`](../RatiSLT/Disclosure/Schedule.lean) the new claim $n$ has ask $1-D_n$. Other asks are one. Open bids are capped by the ask and by $1-R_n$. Assume $\tau_n\ge n$ and the reserve $R_n$ is eventually bounded below by a positive constant. With no limit on delay, some monotone review calendar satisfying $\tau_{\tau_n}=\tau_n$ works iff a nonnegative $D_n$ tends to zero. This is a pathwise existence theorem. The constructed calendar can depend on the whole path. In the other direction, even one subsequence bounded away from zero defeats **every** delay for buy-only portfolios.
+
+For greater precision, keep the empirical setting of Section 16 and require $\tau_{\tau_n}=\tau_n$ and $(\tau_n)^r=O(n^r)$. Suppose that in each geometric block $e^k\le n^r<e^{k+1}$ the count of review dates $\tau_n=n$ has order $e^{x k}k^{-y}$. The complete set of attainable orders is
+$$
+ (x>0\ \lor\ (x=0\ \land\ y\le0))\quad\land\quad
+ (x<1/r\ \lor\ (x=1/r\ \land\ y\ge0)).
+$$
+`Design.realize` uses the last dates in each block. Daily settlement gives $(1/r,0)$ and a single review per nonempty block gives $(0,0)$.
+
+Let $j$ be a champion at minimum loss, with smallest $\lambda$ and then largest $m$. Under the compatibility conditions in Section 16, `Schedule.pooled_iff` requires the cost-weighted bill of **each** minimum-loss basin to be bounded at
+$$
+ (s,t)=(\lambda_j+x,\ m_j-1+y).
+$$
+For continuous squared costs this is the corresponding local ideal. [InfraLI](../Rati/LogicalInduction/InfraLI.lean) preserves the guarantee for every wider market. The proof uses the necessary series on review dates and bounds earlier issues at their settlement dates by rescaling the numerator temperature by a constant. Neither smooth prices nor a monotone time schedule are assumed.
+
+For $D_n$ equal to the empirical posterior probability of any union of basins, `Schedule.report_iff` reduces the test to every included loss tie $i$ satisfying
+$$
+ \lambda_i-\lambda_j>x\quad\lor\quad
+ (\lambda_i-\lambda_j=x\ \land\ 1+m_i-m_j<y).
+$$
+In [`Excursion.review_boundaries`](../RatiSLTExamples/EmpiricalMarket.lean) at $0<r<1/2$, the three conflicting singular basins of Section 15 have champion $\lambda_j=1/6$. The end phases have gaps $1/12$ and $1/3$. At equality the logarithmic tests are respectively $y>1$ and $y>1+e-d$, where the dimensions are $d+2$ and $e+2$. At fixed positive temperature **no** delay protects any of the three individual books. `Dated.recurrent` proves the general obstruction for any weak optimum of a collinear competition in any adjusted window.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
 
 ## Build and audit
 

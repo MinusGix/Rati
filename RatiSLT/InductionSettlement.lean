@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import RatiSLT.InductionMarket
 
@@ -39,39 +40,48 @@ private theorem step_bound {a b z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1 / 2)
     _ ≤ a * (2*z+1) := by rw [← mul_assoc]; gcongr
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.add_one_le_exp _) ha
 
-theorem funded_bound (hd : ∀ n, 0 ≤ d n) (hs : Summable d) (hf : Funded d q) :
-    ∃ K : ℝ, ∀ n, profit d q n ≤ K := by
-  obtain ⟨B, hb⟩ := funded_iff.mp hf
+/-- A common capital bound for a single share or a whole portfolio.
+Initial days may be arbitrary. The increment uses capital **after**
+the new trade has been booked. -/
+theorem growth_bound {f : Pay} (hd : ∀ n, 0 ≤ d n) (hs : Summable d)
+    (ht : ∀ᶠ n in atTop, 0 ≤ f (n + 1) ∧ f (n + 1) ≤ f n + f (n + 1) * d n) :
+    ∃ K : ℝ, ∀ n, f n ≤ K := by
   obtain ⟨N, hN⟩ := eventually_atTop.1
-    (hs.tendsto_atTop_zero.eventually (ge_mem_nhds (by norm_num : (0:ℝ) < 1 / 2)))
-  obtain ⟨i, _, hi⟩ := (range (N+1)).exists_max_image (profit d q) (nonempty_range_iff.mpr
+    ((hs.tendsto_atTop_zero.eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2)).and ht)
+  obtain ⟨i, _, hi⟩ := (range (N + 1)).exists_max_image f (nonempty_range_iff.mpr
     (Nat.succ_ne_zero N))
-  let M := |B + profit d q i|
+  let M := |f i|
   have hM : 0 ≤ M := abs_nonneg _
   have initial (n : ℕ) (hn : n ≤ N) :
-      B + profit d q n ≤ M * Real.exp (2 * ∑ j ∈ range n, d j) := by
+      f n ≤ M * Real.exp (2 * ∑ j ∈ range n, d j) := by
     have e := hi n (mem_range.mpr (Nat.lt_succ_of_le hn))
     have l : 1 ≤ Real.exp (2 * ∑ j ∈ range n, d j) :=
       Real.one_le_exp (mul_nonneg (by norm_num) (sum_nonneg fun j _ => hd j))
-    exact (show B + profit d q n ≤ M from
-      (add_le_add_right e B).trans (le_abs_self _)).trans (le_mul_of_one_le_right hM l)
-  have cap (n : ℕ) : B + profit d q n ≤ M * Real.exp (2 * ∑ j ∈ range n, d j) := by
+    exact (e.trans (le_abs_self _)).trans (le_mul_of_one_le_right hM l)
+  have cap (n : ℕ) : f n ≤ M * Real.exp (2 * ∑ j ∈ range n, d j) := by
     induction n with
     | zero => exact initial _ (Nat.zero_le _)
     | succ n ih =>
       rcases lt_or_ge n N with en|en
       · exact initial _ en
-      have h : B + profit d q (n+1) ≤ (B + profit d q n) * Real.exp (2*d n) := by
-        apply step_bound (hd n) (hN n en) (by linarith [(hb n).1])
-        have l := mul_le_mul_of_nonneg_right
-          (show q n ≤ B + profit d q (n+1) by linarith [(hb n).2]) (hd n)
-        linarith [profit_succ d q n]
+      obtain ⟨hz, hb, h⟩ := hN n en
       rw [sum_range_succ, mul_add, Real.exp_add, ← mul_assoc]
-      exact h.trans (mul_le_mul_of_nonneg_right ih (Real.exp_pos _).le)
-  refine ⟨M * Real.exp (2 * ∑' j, d j) - B, fun n => ?_⟩
-  rw [le_sub_iff_add_le, add_comm]
+      exact (step_bound (hd n) hz hb h).trans (mul_le_mul_of_nonneg_right ih (Real.exp_pos _).le)
+  refine ⟨M * Real.exp (2 * ∑' j, d j), fun n => ?_⟩
   exact (cap n).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
     (mul_le_mul_of_nonneg_left (hs.sum_le_tsum _ (fun i _ => hd i)) (by norm_num))) hM)
+
+theorem funded_bound (hd : ∀ n, 0 ≤ d n) (hs : Summable d) (hf : Funded d q) :
+    ∃ K : ℝ, ∀ n, profit d q n ≤ K := by
+  obtain ⟨B, hb⟩ := funded_iff.mp hf
+  let f := fun n => B + profit d q n
+  have h (n : ℕ) : 0 ≤ f (n + 1) ∧ f (n + 1) ≤ f n + f (n + 1) * d n := by
+    have l := mul_le_mul_of_nonneg_right
+      (show q n ≤ B + profit d q (n + 1) by linarith [(hb n).2]) (hd n)
+    unfold f
+    constructor <;> linarith [(hb n).1, profit_succ d q n]
+  obtain ⟨K, hk⟩ := growth_bound hd hs (Eventually.of_forall h)
+  exact ⟨K - B, fun n => by rw [le_sub_iff_add_le, add_comm]; exact hk n⟩
 
 theorem settled_iff (hd : ∀ n, 0 ≤ d n) :
     (∃ q, Settled d q) ↔ ¬ Summable d := by
