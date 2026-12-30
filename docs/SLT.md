@@ -483,6 +483,35 @@ For the converse, take the blocks won by one vertex. Every deterministic diverge
 
 `Excursion.review_transition` places both regimes on the same stream. For each endpoint in the three-basin experiment the Section 17 thresholds above hold precisely up to and including $r=1/2$. For $1/2<r<1$ **no** settlement policy protects even a buy-only book priced by either endpoint's share. In general, at a vertex, a safe delay with positive reserve exists exactly when a rival has lower loss or better pole data at the same reference.
 
+### 18. Which limiting odds can temperature changes produce?
+
+[Power](../RatiSLT/Analytic/Power.lean) treats $s_n=n\beta_n\sim c n^r(\log n)^d$ with $r,c>0$. For the pathwise analytic estimate require $\beta_n\log n$ to have a finite limit. The free-energy expansion with prior shift $v_i$ is
+
+$$
+ s_n\widehat L_{n,i}+r\lambda_i\log n
+ -(m_i-1-d\lambda_i)\log\log n + u_i+o(1),\qquad
+ u_i=\lambda_i\log c-(m_i-1)\log r-\log A_i+v_i.
+$$
+
+Here $\widehat L_{n,i}$ is the empirical reference loss. Assume the optimal reference log likelihoods lie on a line as in Section 15, $\beta_n\sqrt n/\log n\to\infty$ and $(\beta_{n+1}/\beta_n-1)\log n\to0$. These conditions include $\beta_n=c n^{r-1}$ for $1/2<r<1$. Then `OnLine.smooth_clusters` gives the exact posterior cluster set. Use the mixture formula of Section 15 with the displayed coefficients. The change of window coordinates $(z,w)\mapsto(rz,w+dz)$ preserves the optimal faces. Every limit can be approached over arbitrarily long consecutive runs. If all phases are exposed, only adjacent edges occur and every point of them occurs.
+
+This also classifies interior references for unrestricted disclosure latency. With a positive reserve, a delay making the share safe exists exactly when the phase **cannot even tie** for the best profile in any window. In the three-basin experiment every phase defeats every delay for all these powers. This includes the middle reference even though its probability of winning at a specified large date vanishes.
+
+#### Exact adjustment radius
+
+Take two distinct slopes at minimum loss. Order them by the first differing penalty so the leading gap $F_j-F_i$ before reference fluctuations has positive coefficient $L$. Let $T_n$ be its scale.
+
+| Comparison | $T_n$ | $L$ |
+| --- | --- | --- |
+| $\lambda_i<\lambda_j$ | $\log n$ | $r(\lambda_j-\lambda_i)$ |
+| $\lambda_i=\lambda_j$, $m_i>m_j$ | $\log\log n$ | $m_i-m_j$ |
+
+Change the temperature to $\beta_n(1+\alpha_n/T_n)$ with $|\alpha_n|\le\delta$. As elsewhere, only the late positive temperatures matter. Subtract $u_j-u_i$ from the log posterior odds in favor of $i$. On one event of probability one, `OnLine.attainable_iff` classifies the possible sets $S$ of **finite subsequential limits** of these centered log odds. A set is attainable exactly when it is closed and
+
+$$\forall x\in\mathbb R,\quad \exists y\in S,\quad |x-y|\le L\delta.$$
+
+At a finite limit of either the original or adjusted odds on the log scale, the change is $-L\alpha_n+o(1)$. The original odds visit every finite log level by the [walk crossing theorem](../RatiSLT/Phase/Passage.lean). For the converse take $X_n$ equal to the unshifted profile gap minus the observed contrast term. Set $\alpha_n=(X_n-\operatorname{nearest}_S X_n)/L$. This rule uses only the sample prefix for a given baseline schedule and works for all prior shifts. The nearest point need not be unique. `OnLine.rigidity` shows that smaller adjustments preserve every finite limit, including at equal pole data where the profile gap is identically zero. None of these statements requires a measurable selection from arbitrary sets of trajectories.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -498,7 +527,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
-lake build RatiSLT.Analytic.VertexMarket RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

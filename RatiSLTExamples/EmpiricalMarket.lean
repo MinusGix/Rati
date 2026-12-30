@@ -3,8 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Recurrence
-import RatiSLT.Analytic.VertexMarket
+import RatiSLT.Analytic.Power
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -525,17 +524,7 @@ theorem hidden_market (hk : 1 < k) (hβ : 0 < β) (hv : ∀ i, 0 < v i) :
   exact ⟨hw.1, hw.2.1, hw.2.2, fun h => (Disclosure.settled_iff hn).mp
     ⟨_, hw.2.2⟩ ((Disclosure.criterion_iff hn).mp h)⟩
 
-/-- The closed two-edge path through the middle phase. Every
-mixture on either edge is recurrent, while any positive simultaneous
-mass on both end phases is impossible as a limit. -/
-theorem curve :
-    ∀ᵐ ω ∂P, ∀ c : ℝ, 0 < c → ∀ v : Option Bool → ℝ,
-      Line.ClusterLaw (path (triple d e) sample ω (fun n => c / log n) v)
-        (fun p => (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧
-          (p (some false) = 0 ∨ p (some true) = 0)) := by
-  have he (i) : Line.Exposed (logProfile (triple d e)) slope i :=
-    exposed_with d e (fun j => (logProfile (triple d e) j).logLogCoeff) i
-  have hs (p : Option Bool → ℝ) : Line.Adjacent slope p ↔
+private theorem adjacent_iff (p : Option Bool → ℝ) : Line.Adjacent slope p ↔
       (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ (p (some false) = 0 ∨ p (some true) = 0) := by
     constructor
     · rintro ⟨hn, ht, ha⟩
@@ -548,10 +537,21 @@ theorem curve :
     rcases i with _|(_|_) <;> rcases j with _|(_|_) <;> rcases l with _|(_|_) <;>
       norm_num [slope]
     exact hz.elim (fun h => hi.ne' h) (fun h => hj.ne' h)
+
+/-- The closed two-edge path through the middle phase. Every
+mixture on either edge is recurrent, while any positive simultaneous
+mass on both end phases is impossible as a limit. -/
+theorem curve :
+    ∀ᵐ ω ∂P, ∀ c : ℝ, 0 < c → ∀ v : Option Bool → ℝ,
+      Line.ClusterLaw (path (triple d e) sample ω (fun n => c / log n) v)
+        (fun p => (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧
+          (p (some false) = 0 ∨ p (some true) = 0)) := by
+  have he (i) : Line.Exposed (logProfile (triple d e)) slope i :=
+    exposed_with d e (fun j => (logProfile (triple d e) j).logLogCoeff) i
   filter_upwards [(onLine d e).invLog_clusters iid] with ω hw c hc v
   have hh := hw c hc v
   simp_rw [funext (fun p => propext ((Line.mixture_iff_adjacent he
-    (logOffset (triple d e) c v) p).trans (hs p)))] at hh
+    (logOffset (triple d e) c v) p).trans (adjacent_iff p)))] at hh
   exact hh
 
 /-- On the two end phases alone the ordinary inverse-log posterior
@@ -667,6 +667,31 @@ theorem review_transition :
     exact hbad hr b τ ht.late R ((buyers_iff (book_closed ..)).mpr (all_iff.mp h).2.1)
   exact ⟨iff_of_false (hn _) (fun h => hr.not_ge h.1),
     iff_of_false (hn _) (fun h => hr.not_ge h.1)⟩
+
+/-- The endpoints recur throughout long relative intervals. On the
+same paths every mixture along either edge recurs for long consecutive
+runs, and even the invisible middle phase defeats arbitrary delays. -/
+theorem power_curve :
+    ∀ᵐ ω ∂P, ∀ r ∈ Ioo (1 / 2 : ℝ) 1, ∀ c : ℝ, 0 < c →
+      (∀ v : Option Bool → ℝ,
+        Line.ClusterLaw (path (triple d e) sample ω (power r c) v)
+          (fun p => (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧
+            (p (some false) = 0 ∨ p (some true) = 0))) ∧
+      ∀ v : Option Bool → ℝ, (∀ i, 0 < v i) → ∀ i, ∀ τ : ℕ → ℕ, (∀ n, n ≤ τ n) →
+        ∀ R : Pay, ¬ IsBidAskLogicalInductor (live τ) payoff (buyers ℕ)
+          (book τ (share (triple d e) i v sample ω (power r c)) R) := by
+  filter_upwards [(onLine d e).edges iid (exposed d e), (onLine d e).survival_iff iid]
+    with ω hw hh r hr c hc
+  have he := power_effective (r := r) ⟨by linarith [hr.1], hr.2⟩ hc
+  have hf := power_fine hr hc
+  constructor
+  · intro v
+    have ht := hw _ _ _ _ he hf v
+    rwa [funext fun p => propext (adjacent_iff p)] at ht
+  intro v hv i τ hτ
+  obtain ⟨w, hi⟩ := exposed d e i
+  exact no_delay hτ (fun n => (share_mem (triple d e) hv i sample ω (power r c) n).1)
+    ((hh _ _ _ _ he hf v hv i).mpr ⟨w, Line.Exposed.optimal hi⟩)
 
 end Excursion
 

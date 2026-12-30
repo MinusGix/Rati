@@ -378,6 +378,16 @@ theorem logs (z u v : ℝ) :
   exact ⟨by simpa using he basic_const,
     by simpa only [one_mul, add_mul, mul_assoc] using he basic_log⟩
 
+/-- Even the iterated-log part moves by a vanishing amount per step. -/
+theorem log_steps :
+    Tendsto (fun n : ℕ => log (n + 1 : ℕ) - log n) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => log (log (n + 1 : ℕ)) - log (log n)) atTop (𝓝 0) := by
+  have h {g : ℕ → ℝ} (hg : Basic g) :
+      Tendsto (fun n => g (n + 1) - g n) atTop (𝓝 0) :=
+    squeeze_zero' (hg.mono fun _ hn => hn.2.1) (hg.mono fun _ hn => hn.2.2)
+      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+  exact ⟨h basic_log, h basic_iterated⟩
+
 end Target
 
 
@@ -481,6 +491,107 @@ theorem bounded_steps [Finite X] (f : X → ℝ) (Xs : ℕ → Ω → X) (ω : �
   refine ⟨K, Eventually.of_forall fun n => ?_⟩
   rw [sum, sum, Finset.sum_range_succ, add_sub_cancel_left]
   exact hk _
+
+/-! ## Temperature-dependent crossings -/
+
+/-- The walk traverses the logarithmic window. Its multiplier
+vanishes and changes by a relative o(1/log n) per step. -/
+structure FineScale (b : ℕ → ℝ) : Prop where
+  pos : ∀ᶠ n in atTop, 0 < b n
+  zero : Tendsto b atTop (𝓝 0)
+  large : Tendsto (fun n => b n * √(n : ℝ) / log n) atTop atTop
+  step : Tendsto (fun n => (b (n + 1) / b n - 1) * log n) atTop (𝓝 0)
+
+private theorem upcrossing {H : ℕ → ℝ}
+    (hl : ∃ᶠ n in atTop, H n < 0) (hu : ∃ᶠ n in atTop, 0 < H n) :
+    ∃ᶠ n in atTop, H n ≤ 0 ∧ 0 < H (n + 1) := by
+  by_contra! hn
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hn
+  obtain ⟨k, hk, he⟩ := frequently_atTop.mp hl N
+  obtain ⟨m, hm, hh⟩ := frequently_atTop.mp hu k
+  apply hh.not_ge
+  clear hh
+  induction m, hm using Nat.le_induction with
+  | base => exact he.le
+  | succ m hm ih => exact hN m (hk.trans hm) ih
+
+/-- A discrete recurrence with vanishing forcing cannot overshoot
+zero by a fixed amount at arbitrarily late upcrossings. -/
+theorem returns_zero {H A : ℕ → ℝ} (ha : Tendsto A atTop (𝓝 1))
+    (he : Tendsto (fun n => H (n + 1) - A n * H n) atTop (𝓝 0))
+    (hl : ∃ᶠ n in atTop, H n < 0) (hu : ∃ᶠ n in atTop, 0 < H n) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k : ℕ,
+      Tendsto (fun n => H (φ n + k)) atTop (𝓝 0) := by
+  obtain ⟨ψ, hψ, hh⟩ := extraction_of_frequently_atTop (upcrossing hl hu)
+  let φ := fun n => ψ n + 1
+  have hφ : StrictMono φ := fun _ _ h => Nat.add_lt_add_right (hψ h) _
+  refine ⟨φ,hφ, fun k => ?_⟩
+  induction k with
+  | zero =>
+    refine squeeze_zero' (Eventually.of_forall fun n => (hh n).2.le) ?_
+      (he.comp hψ.tendsto_atTop)
+    filter_upwards [(ha.comp hψ.tendsto_atTop).eventually (lt_mem_nhds one_pos)] with n hn
+    exact le_sub_iff_add_le.mpr (add_le_of_nonpos_right
+      (mul_nonpos_of_nonneg_of_nonpos hn.le (hh n).1))
+  | succ k ih =>
+    have ht : Tendsto (fun n => φ n + k) atTop atTop :=
+      (tendsto_add_atTop_nat k).comp hφ.tendsto_atTop
+    simpa only [Function.comp_def, sub_add_cancel, mul_zero, add_zero, Nat.add_assoc]
+      using (he.comp ht).add ((ha.comp ht).mul ih)
+
+theorem FineScale.ratio {b : ℕ → ℝ} (h : FineScale b) :
+    Tendsto (fun n => b (n + 1) / b n) atTop (𝓝 1) := by
+  have hh := (h.step.div_atTop Profile.log_top).add_const 1
+  rw [zero_add] at hh
+  refine hh.congr' ?_
+  filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
+  rw [mul_div_cancel_right₀ _ hn.ne', sub_add_cancel]
+
+/-- In energy units every moving log/log-log target can be hit
+with vanishing error. The result allows multipliers chosen after
+the entire walk has been seen. -/
+theorem FineScale.visit {b S D : ℕ → ℝ} {C : ℝ} (h : FineScale b)
+    (hc : Crossings S D C) (hs : ∃ K : ℝ, ∀ᶠ n in atTop, |S (n + 1) - S n| ≤ K)
+    {g : ℕ → ℝ} {z : ℝ} (hg : Tendsto (fun n => g n / log n) atTop (𝓝 z))
+    (hd : Tendsto (fun n => g (n + 1) - g n) atTop (𝓝 0)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k : ℕ,
+      Tendsto (fun n => b (φ n + k) * S (φ n + k) - g (φ n + k)) atTop (𝓝 0) := by
+  obtain ⟨K, hk⟩ := hs
+  let H (n : ℕ) := b n * S n - g n
+  have he : Tendsto (fun n => b (n + 1) * (S (n + 1) - S n)) atTop (𝓝 0) := by
+    have hh := (h.zero.comp (tendsto_add_atTop_nat 1)).abs.mul_const K
+    rw [abs_zero, zero_mul] at hh
+    refine squeeze_zero_norm' ?_ hh
+    filter_upwards [hk] with n hn
+    rw [Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_left hn (abs_nonneg _)
+  have hm : Tendsto (fun n => H (n + 1) - b (n + 1) / b n * H n) atTop (𝓝 0) := by
+    have ht := (he.add (h.step.mul hg)).sub hd
+    rw [zero_mul, add_zero, sub_zero] at ht
+    refine ht.congr' ?_
+    filter_upwards [h.pos, Profile.log_top.eventually_gt_atTop 0] with n hn hn'
+    unfold H
+    field_simp
+    ring
+  have hl : ∀ᶠ n : ℕ in atTop, |g n| < b n * √(n : ℝ) := by
+    filter_upwards [hg.abs.eventually_lt_const (lt_add_one |z|),
+      h.large.eventually_gt_atTop (|z| + 1), Profile.log_top.eventually_gt_atTop 0]
+      with n hn hn' hp
+    rw [abs_div, abs_of_pos hp] at hn
+    exact (div_lt_div_iff_of_pos_right hp).mp (hn.trans hn')
+  have hh : ∃ᶠ n : ℕ in atTop, H n < 0 ∧ 0 < H (2*n) := by
+    have h₂ : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
+      tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n (by decide : 0 < 2)) tendsto_id
+    refine (hc.and_eventually ((hl.and h.pos).and (h₂.eventually (hl.and h.pos)))).mono ?_
+    rintro n ⟨⟨⟨hn, hn'⟩, _⟩, ⟨hl, hb⟩, hu, hb'⟩
+    unfold H
+    have hh := mul_lt_mul_of_pos_left hn hb
+    rw [mul_neg] at hh
+    exact ⟨sub_neg.mpr (hh.trans (abs_lt.mp hl).1),
+      sub_pos.mpr ((abs_lt.mp hu).2.trans (mul_lt_mul_of_pos_left hn' hb'))⟩
+  refine returns_zero h.ratio hm (hh.mono fun _ hn => hn.1) (frequently_atTop.mpr fun n => ?_)
+  obtain ⟨k, hk, hk'⟩ := frequently_atTop.mp hh n
+  exact ⟨2*k, by omega, hk'.2⟩
 
 end Walk
 

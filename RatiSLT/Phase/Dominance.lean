@@ -194,7 +194,6 @@ theorem Joint.contrast_limit (h : Joint D i β Xs P Z Q) (hiid : IsIIDSample q X
         hm.comp (hiid.measurePreserving k).measurable
   exact (hs.sub_const ((n : ℝ) * ((D i).loss - (D j).loss))).const_mul (√n)⁻¹
 
-
 /-- All margins are simultaneous. Multiplying pairwise CLT
 probabilities would lose the dependence between rivals. -/
 theorem Joint.advantage (h : Joint D i β Xs P Z Q) (hiid : IsIIDSample q Xs P)
@@ -386,7 +385,6 @@ theorem Joint.frequentBlocks (h : Joint D i β obs (law q) Z Q) (hβ : 0 < β)
   rw [div_eq_mul_one_div]
   exact mul_le_mul hn (hu b (hp.trans_le hn'.1)) (by norm_num) measureReal_nonneg
 
-
 omit [IsProbabilityMeasure q] [Nonempty X] [MeasurableSingletonClass X] in
 /-- One strict empirical win on supported data forces the vertex
 condition. A competing convex combination rules it out pointwise. -/
@@ -458,7 +456,7 @@ theorem vertex_iff_extreme (h : OnLine D a f) (hi : ∀ k, (D i).loss ≤ (D k).
   constructor
   · intro hv
     by_contra! hno
-    obtain ⟨⟨j,hj,hji⟩,⟨k,hk,hik⟩⟩ := hno
+    obtain ⟨⟨j, hj, hji⟩, ⟨k, hk, hik⟩⟩ := hno
     have hj' := (mem_rivals i j).mpr ⟨hj, mt (h.reference_iff hi hj).mp hji.ne'⟩
     have hk' := (mem_rivals i k).mpr ⟨hk, mt (h.reference_iff hi hk).mp hik.ne⟩
     have hp := sub_pos.mpr (hji.trans hik)
@@ -489,7 +487,7 @@ theorem vertex_iff_extreme (h : OnLine D a f) (hi : ∀ k, (D i).loss ≤ (D k).
   have hp' : ∃ j, 0 < w j := by
     by_contra! hno
     exact hs.not_ge (Finset.sum_nonpos fun j _ => hno j)
-  obtain ⟨j,hp⟩ := hp'
+  obtain ⟨j, hp⟩ := hp'
   have hj := Finset.mem_univ j
   rcases ht with ht | ht
   · have hm (k : ↥(rivals D i)) := (ht k ((mem_rivals i k).mp k.property).1).lt_of_ne (hne k)

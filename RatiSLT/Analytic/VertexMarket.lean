@@ -42,7 +42,7 @@ open Sublevel in
 /-- Blocks entirely won by the indicated reference, including
 the first date of the next block. -/
 def won (H : I → Basin q) (j : I) (r : ℝ) (k : ℕ) :=
-  lead H j (cut r k) (cut r (k+1))
+  lead H j (cut r k) (cut r (k + 1))
 
 open Sublevel in
 theorem Vertex.won_blocks [Finite X] [Nonempty X] [MeasurableSingletonClass X]
@@ -108,7 +108,6 @@ theorem PowerPath.centered (hb : B.PowerPath Xs ω) (hu : PowerCalendar u r) :
     log_rpow hp, log_rpow (log_pos hn), div_mul_div_cancel₀ (log_pos hn).ne']
   ring
 
-
 /-- In fact the empirical gap overwhelms an arbitrary log penalty.
 In particular no fixed prior weight can obstruct the comparisons. -/
 theorem PowerPath.beats (hb : B.PowerPath Xs ω) (hc : C.PowerPath Xs ω)
@@ -134,7 +133,6 @@ theorem PowerPath.dominates (hb : B.PowerPath Xs ω) (hc : C.PowerPath Xs ω)
   exact he
 
 end
-
 
 section
 omit [MeasurableSpace Ω]
@@ -197,7 +195,6 @@ theorem piece_covered (i j : I) (hw : Tame q Xs ω) (hu : PowerCalendar u r)
   filter_upwards [he, eventually_gt_atTop 0] with n hn hn'
   rw [piece_eq H g i j hw hg v u r hn', inv_mul_eq_div]
   exact div_le_div_of_nonneg_left (part_nonneg ..) hc' hn
-
 
 /-- At one date every distinct minimum-loss competitor trails by at
 least a square root in cumulative reference log likelihood. -/
@@ -290,7 +287,6 @@ theorem Visible.piece_iff (hj : Visible H j) (hw : Tame q Xs ω)
 
 end
 
-
 variable [Finite X] [Nonempty X] [MeasurableSingletonClass X]
   (H : I → Basin q) (g : ∀ i, (Fin (H i).d → ℝ) → ℝ)
 
@@ -377,8 +373,6 @@ theorem vertex_daily_ae (hiid : IsIIDSample q Xs P) (hr : 1 / 2 < r)
     at he
   exact (Disclosure.boundary_iff hd).mpr (not_congr he)
 
-
-
 /-! ## Recurring posterior distributions over growing windows -/
 
 section
@@ -418,7 +412,7 @@ loss or a better penalty at a common reference. -/
 theorem PowerPath.wins [Fintype X] (hb : B.PowerPath Xs ω) (hc : C.PowerPath Xs ω)
     (hw : Tame q Xs ω) (hu : PowerCalendar u r) (h : B.Wins C) :
     Tendsto (fun n => C.energy (u n) Xs (n, ω) - B.energy (u n) Xs (n, ω)) atTop atTop := by
-  rcases h with h|⟨_, he, h|⟨hl,h⟩⟩
+  rcases h with h|⟨_, he, h|⟨hl, h⟩⟩
   · have hs (D : Basin q) (hd : D.PowerPath Xs ω) :=
       tendsto_map'_iff.mp ((hd.tempering u r hu).energy_scale (tendsto_map' (D.fit_limit hw)))
     refine Profile.gap_of_linear hu.diverges ?_ (sub_pos.mpr h)
@@ -477,7 +471,6 @@ theorem Visible.gap [Fintype X] (hj : Visible H j) (hw : Tame q Xs ω)
   exact .inr ⟨h', he, (ht i h' he).imp_right fun ⟨e, hm⟩ =>
     ⟨e, hm.lt_of_ne fun hx => hi ⟨he, e, hx.symm⟩⟩⟩
 
-
 omit [MeasurableSingletonClass X] in
 /-- The entire limiting distribution on arbitrary sets of winning
 dates. An exact tie retains the leading constant from [Wat09, 7.1]. -/
@@ -534,7 +527,7 @@ theorem long_leads (hiid : IsIIDSample q Xs P) :
     exact Eventually.of_forall fun n =>
       ⟨Nat.le_mul_of_pos_left _ (Nat.succ_pos _), by simp⟩
   filter_upwards [ae_all_iff.mpr fun j => ae_all_iff.mpr (he j)] with ω hw j hj
-  exact hw ⟨j,hj⟩
+  exact hw ⟨j, hj⟩
 
 /-- Any itinerary of visible phases, with arbitrary relative lengths.
 The same dates work for **all** adaptive supercritical temperatures
@@ -542,7 +535,7 @@ and positive prior weights. The approximation error goes to zero
 uniformly over the dates in each chosen interval. -/
 theorem vertex_itinerary (hiid : IsIIDSample q Xs P) :
     ∀ᵐ ω ∂P, ∀ a : ℕ → I, (∀ k, Visible H (a k)) → ∀ m : ℕ → ℕ,
-      ∃ t : ℕ → ℕ, (∀ k, (m k + 1) * t k < t (k+1)) ∧
+      ∃ t : ℕ → ℕ, (∀ k, (m k + 1) * t k < t (k + 1)) ∧
         ∀ v : I → ℝ, (∀ i, 0 < v i) → ∀ (u : Pay) (r : ℝ), PowerCalendar u r → 1 / 2 < r →
           ∀ ε > (0 : ℝ), ∀ᶠ k in atTop, ∀ n ∈ Icc (t k) ((m k + 1) * t k), ∀ i,
             |share H i v Xs ω u n - vertexMass H (a k) v i| < ε := by
@@ -551,8 +544,8 @@ theorem vertex_itinerary (hiid : IsIIDSample q Xs P) :
     with ω hw hp hh a ha m
   choose f hf hg using fun k N => frequently_atTop'.mp (hh (a k) (ha k).2 (m k)) N
   let t : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ) (f 0 0)
-    (fun k n => f (k+1) ((m k + 1) * n))
-  have ht (k : ℕ) : (m k + 1) * t k < t (k+1) := hf (k+1) _
+    (fun k n => f (k + 1) ((m k + 1) * n))
+  have ht (k : ℕ) : (m k + 1) * t k < t (k + 1) := hf (k + 1) _
   have hmono : StrictMono t := strictMono_nat_of_lt_succ fun k =>
     (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans_lt (ht k)
   have hlead (k : ℕ) : ∀ n ∈ Icc (t k) ((m k + 1) * t k), leads H (a k) Xs ω n := by
@@ -571,7 +564,6 @@ theorem vertex_itinerary (hiid : IsIIDSample q Xs P) :
   obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_all.mpr fun j => eventually_all.mpr (he j))
   filter_upwards [hmono.tendsto_atTop.eventually_ge_atTop N] with k hk n hn i
   exact hN n (hk.trans hn.1) ⟨a k, ha k⟩ i (hlead k n hn)
-
 
 /-- The recurrent obstruction is simultaneous even over the power r.
 It needs no hypothesis about vertices other than the one being tested. -/
@@ -615,7 +607,7 @@ theorem vertex_delay_iff [Nonempty I] (hiid : IsIIDSample q Xs P) :
   · intro h
     by_contra! hno
     exact hw i ⟨hno, hi⟩ v hv u r hu hr h
-  rintro ⟨j,hj⟩
+  rintro ⟨j, hj⟩
   let F (n : ℕ) := energies H (u n) Xs (n, ω) + fun k => -log (v k)
   have hg : Tendsto (fun n => F n i - F n j) atTop atTop := by
     refine (tendsto_atTop_add_const_right _ (log (v j) - log (v i))

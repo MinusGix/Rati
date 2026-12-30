@@ -11,6 +11,7 @@ import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
+import RatiSLT.Analytic.Power
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -242,6 +243,14 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.vertex_no_delay,
     ``Rati.SLT.Phase.Basin.vertex_delay_iff,
     ``Rati.SLT.NormalCrossing.Excursion.review_transition,
+    ``Rati.SLT.Phase.Walk.FineScale.visit,
+    ``Rati.SLT.Phase.Basin.OnLine.smooth_clusters,
+    ``Rati.SLT.Phase.Basin.OnLine.edges,
+    ``Rati.SLT.Phase.Basin.OnLine.attainable_iff,
+    ``Rati.SLT.Phase.Basin.feedback_prefix,
+    ``Rati.SLT.Phase.Basin.OnLine.rigidity,
+    ``Rati.SLT.Phase.Basin.OnLine.delay_iff,
+    ``Rati.SLT.NormalCrossing.Excursion.power_curve,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
