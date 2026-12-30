@@ -64,6 +64,7 @@ import Rati.LogicalInduction.EffectiveTraderPastDates
 import Rati.LogicalInduction.EffectiveTraderRates
 import Rati.LogicalInduction.EffectiveTraderSeparations
 import Rati.LogicalInduction.EffectiveTraderSpikes
+import Rati.LogicalInduction.ForecastDisplay
 import Rati.LogicalInduction.ForecastLocalization
 import Rati.LogicalInduction.ForecastContrarian
 import Rati.LogicalInduction.ForecastBernoulli
@@ -176,4 +177,7 @@ dated submarket suffice. `isolation_gap` separates shared and private
 observations. `Forecast.learn_partitions` gives one polynomial-time
 learner for any jointly fast library of adaptive partitions.
 `Forecast.tape_champion` handles every trader on a fixed tape clock.
+
+`Forecast.Reflection.hidden_iff` relates the distance to a threshold
+to what a trader can see at polynomial precision, for any nearest rounding.
 -/

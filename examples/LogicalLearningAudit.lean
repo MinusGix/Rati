@@ -92,6 +92,7 @@ import examples.SupportConcept
 open Lean Elab Command in
 run_cmd do
   let targets := #[
+    `Rati.LogicalInduction.ForecastDisplay,
     `Rati.LogicalInduction.ForecastBernoulli, `Rati.LogicalInduction.ForecastContrarian,
     `Rati.LogicalInduction.ForecastCopies, `Rati.LogicalInduction.ForecastLearner,
     `Rati.LogicalInduction.ForecastLibrary, `Rati.LogicalInduction.ForecastLocalization,
