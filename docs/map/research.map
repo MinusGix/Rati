@@ -28,7 +28,7 @@ status: active
 priority: P1
 core: Rati/Irrationality/* Rati/Values/* Rati/Bridge/{IrrationalityInfra,EpistemicCalibration,NormativeBargaining,WorldUtility,ValueExtension,CorrectionBasin,Reflection,HumanCare,InfiniteEthics,HistoryOrder,TimeGranularity,TemporalCompression,PreferenceMemory,ApproximateMemory,FadingMemory,LifetimeRegret,Consumption,FixedPrice}
 about: Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
-missing: General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-step drift, non-scalar/incomplete preferences); general incomplete-preference decision & bargaining theory; open-ended reflective processes without fixed target utilities; value-concept splitting under condensation/SLT.
+missing: General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-step drift, non-scalar/incomplete preferences); general incomplete-preference decision & bargaining theory; open-ended reflective processes without fixed target utilities; continuous value-concept splitting under condensation/SLT.
 claim: share_guaranteed_iff | model | general | Concave sharing guarantees a positive share at every scale iff its elasticity pull is bounded.
 claim: OriginalJudge.keeps_iff | broad | general | Coinductive characterization of when an original judge stays in charge across arbitrary successor chains.
 claim: Reasons.safe_iff | broad | general | Mistakes about what counts as a reason are safe iff no unendorsed lever is treated as a reason.
@@ -59,6 +59,12 @@ claim: OntologySplitting.coarsening_induces_apparent_cycle | example | finite | 
 claim: OntologySplitting.budget_share_clone_collapse | model | general | Even with logarithmic pull 1, cloning a foreign concept into k equal-weight copies drives human budget share below arbitrary eps > 0 unless split weights are conserved.
 claim: OntologySplitting.commonPart_valueFaithful_iff | broad | general | Gacs-Korner common part has zero value cracks for u iff every observer separately determines u (bridging human-values and Condensation).
 claim: OntologySplitting.learnablePart_valueFaithful_iff | broad | finite | Every noisy time-varying observer asymptotically learns u iff Condensation.learnablePart is value-faithful for u.
+claim: DecisionSplitting.value_lt_iff | broad | finite | A split raises Bayes value iff some old cell has no action maximizing expected utility in all its new subcells.
+claim: DecisionSplitting.common_policy_iff | broad | finite | A single coarse policy attains the refined optimum for every completion iff all the conditional maximizers in each old cell have a common member.
+claim: DecisionSplitting.gain_sq_le_centered | broad | finite | Twice squared decision gain is at most one minus inverse menu size times the resampling energy drop summed over payoff columns, with any common baseline.
+claim: DecisionSplitting.gain_sq_sharp | broad | finite | Uniform full revelation attains the energy bound for every finite action menu.
+claim: DecisionSplitting.energy_as_gain | broad | finite | A single finite menu of squared-error predictions realizes a scalar resampling energy drop as exactly twice its value gain.
+claim: DecisionSplitting.obstruction_iff | broad | finite | With finitely many actions but arbitrary states and values, failure of robust optimality admits one witness per action forcing positive regret against every randomization.
 claim: QuantitativeSplitting.energy_sub_energy_of_refines | broad | finite | Exact Pythagorean energy drop under concept splitting: Dirichlet crack energy drops by 2*E[(E[u|z'] - E[u|z])^2].
 claim: QuantitativeSplitting.transfers_uniform_cone_regret | broad | finite | A single condensation dictionary simultaneously bounds deployment regret <= c*R*delta across every unresolved completion u in U under c-bounded shift.
 claim: QuantitativeSplitting.uniform_split_minimax_kl_optimal | broad | general | Provenance-conserving uniform split w0/k is the unique minimax-KL optimal weight allocation across k unresolved sub-concepts, with exact loss w0*log k.
@@ -105,7 +111,7 @@ title: Value ontology & concept splitting
 coverage: solid
 priority: P1
 have: Order-theoretic ontology cracks, fiber-section & fiberBox cone coarsening/refinement, premature scalarization vs cone splitting, Efron-style coarsening cycles vs faithful splitting, concept-cloning share collapse vs provenance-conserving weight splitting, exact Pythagorean Dirichlet energy drop under splitting, universal cone transfer under distribution shift (Condensation CommonPart, noisy LearnablePart, Transfer & Coupling), unique minimax-KL uniform splitting, substitutes-vs-complements & dissolution asymmetries, and recursive SplitTree conservation (Values/OntologySplitting, Values/QuantitativeSplitting, OntologyAndDrift).
-gap: Needs dynamical concept splitting driven by SLT competing-singularity phase transitions and continuous / Gaussian Natural Abstractions.
+gap: DecisionSplitting and the posterior report bridge resolve the finite decision and incomplete-preference tests for dynamical splits. Continuous reports and Gaussian Natural Abstractions remain open.
 
 [area human-values/multi-person]
 title: Multi-person aggregation & asymmetric agency
@@ -205,6 +211,11 @@ claim: Joint.confidence_limit | broad | finite | When a posterior question split
 claim: Joint.chance_pos_iff | broad | finite | Positive probability of beating all distinct tied references is equivalent to a log likelihood vertex modulo almost-sure equality, including singular covariance.
 claim: Analytic.vanishes_iff | broad | finite | A basin retains posterior support exactly when it has minimal loss, a vertex reference and an optimal singularity type within that reference.
 claim: Transition.sample_size_bracket | broad | finite | A fixed small loss gap gives opposite high-confidence decisions at two explicit sample sizes. The second-order inversion includes pure multiplicity gaps.
+claim: Phase/Decisions.solvable_iff | broad | finite | Even changing randomized policies on noisy empirical posterior draws have vanishing regret under every allowed completion iff each possible report admits a common optimal action.
+claim: Phase/Decisions.positive_gain_iff | broad | finite | Two horizons of the same loss-offset model yield a positive Bayes value gap iff no fixed action is optimal for every target label.
+claim: Phase/Decisions.question_energy | broad | finite | The resampling energy of a question bounds the lowest reader payoff change across arbitrary sample sizes, even in a switching window.
+claim: PhaseTransition.decision_gain_iff | model | finite | Exact criterion for a positive gain by the least informed posterior reader between explicit normal-crossing horizons.
+claim: PhaseTransition.robust_choice_iff | model | finite | One robust choice is jointly learnable iff a global action works or all readers pass the multiplicity-corrected threshold and each label fiber admits a common action.
 claim: Stages.expect_zero_iff | broad | finite | Along arbitrary horizon paths, high probability comparison of energy differences reduces vanishing empirical posterior risk to a deterministic profile test even for growing costs and changing priors.
 claim: Stages.stages_iff | broad | finite | Simultaneous posterior absolute error vanishes at a finite list of horizons of one fixed-offset experiment iff each requested value agrees on every optimal basin at its stage.
 claim: Stages.edge | broad | finite | A quadratic loss design exposes all distinct learning coefficients in order, with exact adjacent transitions and multiplicity-dependent tie thresholds.
@@ -272,6 +283,7 @@ claim: Analytic.learnablePart_vertices | broad | finite | The empirical SLT brid
 claim: Analytic.common_part | broad | finite | Across a family of singular readers, the labels that miss a switch for any reader pool with the common baseline, even for infinite world spaces.
 claim: Condensation.partition_window | broad | finite | For any interior overlap tolerance the finite-sample partition of posterior reports equals the common part of predicted labels outside bounded log-odds windows.
 claim: Condensation.sample_size_jump | broad | finite | With a fixed sufficiently small loss gap, the early partition is trivial and the late partition equals the learnable part of the target reports.
+claim: Phase/Decisions.individual_not_shared | broad | finite | Every reader can learn a robust answer to its own question although no two can jointly learn a robust answer in the fixed-gap posterior experiment.
 claim: PhaseTransition.partition_bracket | model | finite | The largest multiplicity disadvantage among readers controls the second-order sample size for a shared Boolean label in competing normal crossings.
 claim: PhaseTransition.learnablePart_jump | model | finite | For competing normal crossings, the shared partition jumps from trivial to the target fibers at beta = 1/4 with an exact multiplicity rule at equality.
 claim: TwoReaderTension.tied_iff | broad | finite | The three two-reader storage excesses tie iff both readers share exactly I(X;Y) with the shared record.
@@ -545,9 +557,9 @@ next: Push beyond finite partition tables in ConceptTransfer/ContextLearning to 
 [bridge slt + condensation]
 status: partial
 priority: P1
-anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Visibility.lean RatiSLT/Analytic.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
+anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Visibility.lean RatiSLT/Analytic.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
 question: When do Bayesian phase transitions create shared observables for readers of a singular posterior?
-next: The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
+next: The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
 
 [bridge patterns-physics + bargaining]
 status: none
@@ -572,16 +584,16 @@ next: Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar
 [bridge human-values + condensation]
 status: partial
 priority: P1
-anchors: Rati/Values/OntologySplitting.lean Rati/Values/QuantitativeSplitting.lean
+anchors: Rati/Values/OntologySplitting.lean Rati/Values/QuantitativeSplitting.lean Rati/Values/DecisionSplitting.lean RatiSLT/Phase/Decisions.lean
 question: Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
-next: Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
+next: Finite value splits driven by singular posterior transitions have exact decision tests and sharp energy bounds. Extend these results to continuous reports and Gaussian Natural Abstractions.
 
 [bridge human-values + slt]
 status: partial
 priority: P1
-anchors: RatiSLTExamples/ValueBias.lean RatiSLTExamples/ValueLearning.lean RatiSLT/Phase/Stages.lean RatiSLT/Phase/Risk.lean RatiSLT/Analytic/Risk.lean Rati/Values/OntologySplitting.lean
+anchors: RatiSLTExamples/ValueBias.lean RatiSLTExamples/ValueLearning.lean RatiSLT/Phase/Stages.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Risk.lean RatiSLT/Analytic/Risk.lean Rati/Values/OntologySplitting.lean
 question: How do singular geometries and phase transitions affect reward identifiability, near-miss value generalization, and benign-vs-misaligned basin switches?
-next: Continuous confounding, rare-harm transitions and arbitrary finite sequences of Bayes decisions with risk spikes are proved. Determine when shared posterior concepts suffice for decisions under incomplete values and which interventions resolve the sign ambiguity.
+next: Continuous confounding, rare-harm transitions, arbitrary finite Bayes trajectories with risk spikes and robust decisions from shared reports are proved. Determine which interventions resolve sign ambiguity and how to trade their cost against expected regret.
 
 [bridge human-values + logical-induction]
 status: partial
@@ -628,7 +640,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, and singular value/bias confounding with successive decision switches. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, and incomplete-preference decisions from shared reports. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

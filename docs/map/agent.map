@@ -328,6 +328,9 @@ rests: concept party
 takes: Each fine detail belongs to one coarse concept, and we know how much is hidden inside.
 unasked: If one concept splits into two, does that value get two shares?
 result: ontology_mismatch_regret_le = The loss is at most twice the variation hidden inside a concept.
+result: DecisionSplitting.value_lt_iff = A split improves a decision exactly when some old group has no single best action for all its new subgroups.
+result: DecisionSplitting.common_policy_iff = One old rule still works for every allowed value system exactly when all of them share a best action within each old group.
+result: DecisionSplitting.obstruction_iff = If no action works under every allowed preference, a finite list of conflicts defeats even a randomized choice.
 result: gap_independent_iff = Exactly when two plans can be compared without settling the undefined cases.
 doc: WORLD_UTILITY
 open: What happens as its concepts keep changing while it acts?
@@ -1941,7 +1944,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   geometric_split_bounded_loss_on_substitutes
 
 [reach broad]
-results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
+results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff DecisionSplitting.obstruction_iff
+  ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
   Canonical.canonical_iff TwoReaderTension.tied_iff World.best_iff Record.copies_cost Adaptive.exists_market
   Retains.comp Settles.one_owner approx_nash_exists_rat behavior_only_fails blind_dominates
   blind_misleads_le bma_nonrealizable_oracle_projection calibrates_iff cannot_vouch ControlRegister.canonical_iff

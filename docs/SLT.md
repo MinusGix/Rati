@@ -232,6 +232,27 @@ For any tolerances and confidence, every sufficiently large $t$ gives **one fixe
 
 `Series.spikes` gives an interleaved sequence on that same stream. At the visits the optimal risk is arbitrarily small. Between every adjacent *unequal* pair it is at least a positive confidence-dependent constant independent of the visit tolerance. Equal values need no spike. These are finite observations of a close-gap family. There is no claim of infinitely many switches for a single model, or of monotonicity between visits.
 
+### 12. What is a split worth for decisions?
+
+Suppose a finer reading $y$ determines an old reading $z$. [DecisionSplitting](../Rati/Values/DecisionSplitting.lean) uses a full-support law $\mu$ on a finite world, a finite action set of size $k>0$ and a payoff table $u(e,a)$. Write $V(z)$ for the expected payoff of the best rule using $z$. For finite alphabets this is exactly the repository's `Channel.bayesValue` for the deterministic observation.
+
+- **Usefulness.** The gain $V(y)-V(z)$ is the expected conditional regret of any optimal old policy. It is positive exactly when some old cell admits no action optimal in all its new subcells. Conditioning may change every payoff estimate without changing the best decision.
+- **Incomplete preferences.** One coarse policy matches the refined optimum under every allowed completion exactly when the conditional maximizers across all its subcells and all completions intersect in each old cell. Separate optimal policies for the completions need not supply one such policy.
+- **Size of the gain.** For any state-dependent baseline $v$ and $u_a(e)=u(e,a)$, let $\mathcal E_z$ be the resampling energy in [QuantitativeSplitting](../Rati/Values/QuantitativeSplitting.lean). Then
+
+$$
+2\big(V(y)-V(z)\big)^2\le
+(1-1/k)\sum_a\big[\mathcal E_z(u_a-v)-\mathcal E_y(u_a-v)\big].
+$$
+
+Uniformly hiding then revealing the correct action attains equality for every $k$. Conversely, a single menu containing the old and new conditional means of a scalar value realizes **half** its energy drop as the gain for squared-error prediction.
+
+[Phase/Decisions](../RatiSLT/Phase/Decisions.lean) connects this theory to actual stochastic reports from §8.
+
+1. A noisy posterior reader can attain vanishing regret for every state and admissible utility exactly when each possible report has a common optimal action for all its sources. One deterministic policy then suffices, with regret bounded by payoff range times the probability of reporting outside the limiting support. Otherwise at most $k$ state-utility pairs force a uniform positive regret floor on every sufficiently late randomized policy. The offending pair can depend on the policy.
+2. A jointly learnable robust choice needs a common action on each connected component of report overlaps. Each reader may learn a correct answer to its own question while no pair of readers can learn the same correct answer. In `NormalCrossing.robust_choice_iff`, either a global action already works, or the label must pass the threshold of §8 and each label fiber must admit a common action across states and utility completions.
+3. For a fixed-gap family, the actual posterior report goes from nearly blind value to nearly the target's value. The approximation is simultaneous over full-support priors and all payoff tables in $[0,1]$ for the given action space. In `NormalCrossing.decision_bracket` the minimum over readers of their **individual** Bayes values tracks both partitions at the explicit horizons of §8. These policies can differ. The gain can be bounded away from zero iff no action is optimal conditional on every realized label. Even inside the ambiguous window, `LossFamily.question_energy` bounds the change between any two such values by the energy inequality above, since every reader's channel is a garbling of the question.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -251,4 +272,4 @@ lake test
 python3 docs/map/build.py
 ```
 
-[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and the declarations of both integration libraries, including the optional examples. It permits only `propext`, `Classical.choice` and `Quot.sound`.
+[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and every declaration of the two integration libraries, the optional examples and the decision-splitting module. It permits only `propext`, `Classical.choice` and `Quot.sound`.

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic
+import RatiSLT.Phase.Decisions
 import RatiSLTExamples.NormalCrossing
 
 /-!
@@ -317,6 +318,36 @@ theorem fixed_advantage (hβ : 0 < β) (c : ℝ) (n : ℕ) :
     target_m, base_m, Nat.cast_add, SampleSize.advantage]
   ring
 
+private theorem reader_bracket (hS : S.Nonempty) (hβ : 0 < β)
+    {v : ℝ} (hv : 0 < v) {early late : ℝ → ℕ → Prop}
+    (hw : ∀ᶠ n in atTop, ∀ c : ℝ, 0 ≤ c →
+      ((∃ r ∈ S, (fixedReader (l r) (m r) hβ).advantage true c n ≤ -v) → early c n) ∧
+      ((∀ r ∈ S, v ≤ (fixedReader (l r) (m r) hβ).advantage true c n) → late c n)) :
+    let b := S.sup' hS (fun r => (l r : ℝ) - m r)
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := SampleSize.index (1 / 4) b (-C) (β * c)⁻¹
+      let k := SampleSize.index (1 / 4) b C (β * c)⁻¹
+      0 < n ∧ n < k ∧ early c n ∧ late c k := by
+  intro b
+  have hlog := (tendsto_log_atTop.comp Profile.log_top).eventually_ge_atTop 0
+  obtain ⟨C, hC, h⟩ := SampleSize.bracket (a := 1 / 4) (b := b)
+    (.inl (by norm_num)) hβ hv (hw.and hlog)
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, h] with c hc hc'
+  have hc₀ : 0 < c := hc
+  obtain ⟨hn, hnk, ⟨h₁, _⟩, ⟨h₂, hl⟩, hlow, hhigh⟩ := hc'
+  refine ⟨hn, hnk, (h₁ c hc₀.le).1 ?_, (h₂ c hc₀.le).2 ?_⟩
+  · obtain ⟨r, hr, he⟩ := S.exists_mem_eq_sup' hS (fun r => (l r : ℝ) - m r)
+    change b = _ at he
+    refine ⟨r, hr, ?_⟩
+    rw [fixed_advantage, ← he]
+    exact hlow
+  · intro r hr
+    rw [fixed_advantage]
+    refine hhigh.trans (sub_le_sub_left (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_right ?_ hl)) _)
+    exact Finset.le_sup' (s := S) (fun r => (l r : ℝ) - m r) hr
+
 /-- **The slowest reader controls sample-size emergence.** At every
 fixed overlap tolerance strictly between zero and one, the shared
 partition changes between two explicit horizons in the *same* model.
@@ -337,26 +368,86 @@ theorem partition_bracket (hS : S.Nonempty) (hβ : 0 < β)
   let H r := fixedReader (l r) (m r) hβ
   obtain ⟨v, hv, hw⟩ := LossFamily.question_window S H (fun _ => true) f hS
     (fun _ _ => Ne.symm Bool.false_ne_true) ht ht'
-  have hlog := (tendsto_log_atTop.comp Profile.log_top).eventually_ge_atTop 0
-  obtain ⟨C, hC, h⟩ := SampleSize.bracket (a := 1 / 4) (b := b)
-    (.inl (by norm_num)) hβ hv (hw.and hlog)
-  refine ⟨C, hC, ?_⟩
-  filter_upwards [self_mem_nhdsWithin, h] with c hc hc'
-  have hc₀ : 0 < c := hc
-  obtain ⟨hn, hnk, ⟨h₁, _⟩, ⟨h₂, hl⟩, hlow, hhigh⟩ := hc'
-  refine ⟨hn, hnk, (h₁ c hc₀.le).1 ?_, (h₂ c hc₀.le).2 ?_⟩
-  · obtain ⟨r, hr, he⟩ := S.exists_mem_eq_sup' hS (fun r => (l r : ℝ) - m r)
-    change b = _ at he
-    refine ⟨r, hr, ?_⟩
-    unfold H
-    rw [fixed_advantage, ← he]
-    exact hlow
-  · intro r hr
-    unfold H
-    rw [fixed_advantage]
-    refine hhigh.trans (sub_le_sub_left (add_le_add le_rfl
-      (mul_le_mul_of_nonneg_right ?_ hl)) _)
-    exact Finset.le_sup' (s := S) (fun r => (l r : ℝ) - m r) hr
+  exact reader_bracket S l m hS hβ hv
+    (early := fun c n => partAt S (fun r => K c r n) t = (fun _ => univ))
+    (late := fun c n => partAt S (fun r => K c r n) t = fun x => {y | f x = f y}) hw
+
+section Value
+
+open Rati.Values Rati.Condensation Rati.Learning
+
+variable {A : Type} [Fintype Θ] [Fintype A] [Nonempty A]
+
+/-- At the same two explicit horizons the common observation changes
+and the lowest individual Bayes value tracks the corresponding
+partition value. Both estimates hold for every prior and unit payoff. -/
+theorem decision_bracket (hS : S.Nonempty) (hβ : 0 < β)
+    {t η : ℝ} (ht : 0 < t) (ht' : t < 1) (hη : 0 < η) (hη' : η < 1) :
+    let b := S.sup' hS (fun r => (l r : ℝ) - m r)
+    let K := LossFamily.question (fun r => fixedReader (l r) (m r) hβ) (fun _ => true) f
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := SampleSize.index (1 / 4) b (-C) (β * c)⁻¹
+      let k := SampleSize.index (1 / 4) b C (β * c)⁻¹
+      0 < n ∧ n < k ∧
+      (partAt S (fun r => K c r n) t = (fun _ => univ) ∧
+        ∀ (μ : Law Θ) (u : Θ → A → ℝ), Channel.UnitPayoff u →
+          |LossFamily.worst S hS (fun r => K c r n) μ u -
+            Decision.value μ (fun _ => ()) u| ≤ η) ∧
+      (partAt S (fun r => K c r k) t = (fun x => {y | f x = f y}) ∧
+        ∀ (μ : Law Θ) (u : Θ → A → ℝ), Channel.UnitPayoff u →
+          |LossFamily.worst S hS (fun r => K c r k) μ u - Decision.value μ f u| ≤ η) := by
+  intro b K
+  let H r := fixedReader (l r) (m r) hβ
+  obtain ⟨v, hv, hw⟩ := LossFamily.question_values (B := A) S H (fun _ => true) f hS
+    (fun _ _ => Ne.symm Bool.false_ne_true) ht ht' hη hη'
+  let accurate (g : Θ → Bool) (c : ℝ) (n : ℕ) :=
+    ∀ (μ : Law Θ) (u : Θ → A → ℝ), Channel.UnitPayoff u →
+      |LossFamily.worst S hS (fun r => K c r n) μ u - Decision.value μ g u| ≤ η
+  exact reader_bracket S l m hS hβ hv
+    (early := fun c n => partAt S (fun r => K c r n) t = (fun _ => univ) ∧
+      ∀ (μ : Law Θ) (u : Θ → A → ℝ), Channel.UnitPayoff u →
+        |LossFamily.worst S hS (fun r => K c r n) μ u - Decision.value μ (fun _ => ()) u| ≤ η)
+    (late := fun c n => partAt S (fun r => K c r n) t = (fun x => {y | f x = f y}) ∧
+      accurate f c n) hw
+
+/-- **Exactly when learning the label changes decisions.** For every
+sufficiently small fixed positive gap, the guaranteed gain between the
+displayed horizons can be bounded away from zero iff no single action
+is optimal under both conditional beliefs. -/
+theorem decision_gain_iff (hS : S.Nonempty) (hβ : 0 < β) (μ : Law Θ)
+    {u : Θ → A → ℝ} (hu : Channel.UnitPayoff u) :
+    let b := S.sup' hS (fun r => (l r : ℝ) - m r)
+    let K := LossFamily.question (fun r => fixedReader (l r) (m r) hβ) (fun _ => true) f
+    let V := fun c n => LossFamily.worst S hS (fun r => K c r n) μ u
+    (∃ δ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      V c (SampleSize.index (1 / 4) b (-C) (β * c)⁻¹) + δ ≤
+        V c (SampleSize.index (1 / 4) b C (β * c)⁻¹)) ↔
+      ¬∃ a, ∀ e, Decision.Optimal μ f u e a := by
+  intro b K V
+  rw [← gain_iff μ u f]
+  constructor
+  · rintro ⟨δ, hd, C, _, h⟩
+    obtain ⟨c, hc⟩ := h.exists
+    have he (n) : Decision.value μ (fun _ => ()) u ≤ V c n ∧ V c n ≤ Decision.value μ f u :=
+      LossFamily.question_sandwich S (fun r => fixedReader (l r) (m r) hβ)
+        (fun _ => true) f hS c n μ u
+    exact lt_of_le_of_lt (he _).1 ((lt_add_of_pos_right _ hd).trans_le (hc.trans (he _).2))
+  · intro h
+    let δ := min ((Decision.value μ f u - Decision.value μ (fun _ => ()) u) / 4) (1 / 2)
+    have hd : 0 < δ := lt_min (div_pos (sub_pos.mpr h) (by norm_num)) (by norm_num)
+    have hg : δ ≤ (Decision.value μ f u - Decision.value μ (fun _ => ()) u) / 4 :=
+      min_le_left _ _
+    obtain ⟨C, hC, hw⟩ := decision_bracket (A := A) S l m f hS hβ
+      (t := 1/2) (by norm_num) (by norm_num) hd ((min_le_right _ _).trans_lt (by norm_num))
+    refine ⟨δ, hd, C, hC, ?_⟩
+    filter_upwards [hw] with c hc
+    have hl := (abs_le.mp (hc.2.2.1.2 μ u hu)).2
+    have hh := (abs_le.mp (hc.2.2.2.2 μ u hu)).1
+    change V c (SampleSize.index (1 / 4) b (-C) (β * c)⁻¹) - _ ≤ δ at hl
+    change -δ ≤ V c (SampleSize.index (1 / 4) b C (β * c)⁻¹) - _ at hh
+    linarith
+
+end Value
 
 private theorem passes (hS : S.Nonempty) :
     Family.visible (fun r => twoBasins (l r) (m r)) S β true ↔
@@ -418,6 +509,37 @@ theorem learns_iff [Fintype Θ] [Nonempty Θ] (hS : S.Nonempty)
     have he : f x = true := Bool.eq_true_of_not_eq_false hx
     rw [he]
     exact h r hr
+
+open Rati.Values.Decision in
+/-- One choice must work for every reader and every allowed completion
+of the state's preference. Below the transition it must be a globally
+valid action. At and above the transition the multiplicities decide
+whether the two fibers can use separate actions. -/
+theorem robust_choice_iff {A : Type} [Fintype Θ] [Nonempty Θ] [Fintype A]
+    [Nonempty A] [DecidableEq A] (hS : S.Nonempty) (hf : ∃ x, f x = false)
+    (hβ : 0 < β) (U : Θ → Set (A → ℝ)) :
+    (∃ g, Learns S (readers l m f hβ) g ∧ ∀ x, Best U x (g x)) ↔
+      (∃ a, ∀ x, Best U x a) ∨
+      (1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r) ∧ Supports f (Best U) := by
+  classical
+  simp only [Rati.Condensation.CommonRecovery.learns_iff, ← supports_iff_choice]
+  rw [learnablePart_jump S l m f hS hf hβ]
+  by_cases h : 1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r
+  · simp only [h, ite_true, true_and]
+    have he (x y : Θ) : {e | f x = f e} = {e | f y = f e} ↔ f x = f y := by
+      constructor
+      · intro he
+        have hm : y ∈ {e | f x = f e} := by rw [he]; exact rfl
+        exact hm
+      · intro he
+        simp only [he]
+    constructor
+    · exact fun hg => .inr (hg.refine fun _ _ hxy => (he _ _).mpr hxy)
+    · rintro (⟨a, ha⟩ | hg)
+      · exact fun _ => ⟨a, fun y _ => ha y⟩
+      · exact hg.refine fun _ _ hxy => (he _ _).mp hxy
+  · simp only [h, ite_false, false_and, or_false, supports_iff_rule]
+    exact ⟨fun ⟨g, hg⟩ => ⟨g univ, hg⟩, fun ⟨a, ha⟩ => ⟨fun _ => a, ha⟩⟩
 
 end Observables
 

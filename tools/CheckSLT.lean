@@ -58,6 +58,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.selection_iff,
     ``Rati.SLT.Phase.Basin.phaseLaw_iff,
     ``Rati.SLT.Phase.Basin.waic_limit,
+    ``Rati.Values.Decision.value_lt_iff,
+    ``Rati.Values.Decision.common_policy_iff,
+    ``Rati.Values.Decision.gain_sq_le_centered,
+    ``Rati.Values.Decision.gain_sq_sharp,
+    ``Rati.Values.Decision.energy_as_gain,
+    ``Rati.Values.Decision.obstruction_iff,
+    ``Rati.SLT.Phase.Experiment.solvable_iff,
+    ``Rati.SLT.Phase.Experiment.barrier,
+    ``Rati.SLT.Phase.shared_choice_iff,
+    ``Rati.SLT.Phase.Competition.decision_iff,
+    ``Rati.SLT.Phase.LossFamily.positive_gain_iff,
+    ``Rati.SLT.Phase.LossFamily.question_energy,
+    ``Rati.SLT.Phase.LossFamily.question_values,
+    ``Rati.SLT.Phase.LossFamily.individual_not_shared,
     ``Rati.SLT.Phase.report_separation_iff,
     ``Rati.SLT.Phase.LossFamily.partition_window,
     ``Rati.SLT.Phase.LossFamily.sample_size_jump,
@@ -88,6 +102,9 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.sample_size_switch,
     ``Rati.SLT.NormalCrossing.sample_size_bracket,
     ``Rati.SLT.NormalCrossing.partition_bracket,
+    ``Rati.SLT.NormalCrossing.decision_bracket,
+    ``Rati.SLT.NormalCrossing.decision_gain_iff,
+    ``Rati.SLT.NormalCrossing.robust_choice_iff,
     ``Rati.SLT.NormalCrossing.logistic_transition,
     ``Rati.SLT.NormalCrossing.mean_vs_sample,
     ``Rati.SLT.NormalCrossing.midpoint_vanishes,
@@ -109,7 +126,8 @@ run_cmd do
   let mut thms : Nat := 0
   let mut results : Array Name := #[]
   for name in env.header.moduleNames, data in env.header.moduleData do
-    unless (`RatiSLT).isPrefixOf name || (`RatiSLTExamples).isPrefixOf name do continue
+    unless (`RatiSLT).isPrefixOf name || (`RatiSLTExamples).isPrefixOf name ||
+        name == `Rati.Values.DecisionSplitting do continue
     modules := modules + 1
     for info in data.constants do
       if info.isTheorem then thms := thms + 1
