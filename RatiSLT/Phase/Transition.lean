@@ -265,6 +265,43 @@ theorem inversion (h : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
   unfold center n
   ring
 
+/-- Signed distance from the deterministic transition in log-odds units. -/
+def advantage (a b β c : ℝ) (n : ℕ) :=
+  n * β * c - (a * log n + b * log (log n))
+
+/-- Inversion with a prescribed ambiguity width and any eventual
+side condition on both horizons. Useful for transferring error bounds
+on posterior decisions to error bounds on common observations. -/
+theorem bracket (hab : 0 < a ∨ a = 0 ∧ 0 < b) (hβ : 0 < β)
+    {d : ℝ} (hd : 0 < d) {p : ℕ → Prop} (hp : ∀ᶠ n in atTop, p n) :
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := index a b (-C) (β * c)⁻¹
+      let m := index a b C (β * c)⁻¹
+      0 < n ∧ n < m ∧ p n ∧ p m ∧ advantage a b β c n ≤ -d ∧ d ≤ advantage a b β c m := by
+  let C := d + 1
+  have ht : Tendsto (fun c : ℝ => (β * c)⁻¹) (𝓝[>] 0) atTop := by
+    simp only [mul_inv_rev]
+    exact tendsto_inv_nhdsGT_zero.atTop_mul_const (inv_pos.mpr hβ)
+  have hg (x : ℝ) : Tendsto (fun c : ℝ => advantage a b β c (index a b x (β * c)⁻¹))
+      (𝓝[>] 0) (𝓝 x) := by
+    refine ((inversion hab x).comp ht).congr fun c => ?_
+    simp only [Function.comp_apply, div_inv_eq_mul, advantage, mul_assoc]
+  have h₁ := (index_top hab (-C)).comp ht
+  have h₂ := (index_top hab C).comp ht
+  have hC : d < C := lt_add_one _
+  refine ⟨C, hd.trans hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, h₁.eventually_gt_atTop 0, h₁.eventually hp,
+    h₂.eventually hp, (hg (-C)).eventually (gt_mem_nhds (neg_lt_neg hC)),
+    (hg C).eventually (lt_mem_nhds hC)] with c hc hn h₁' h₂' h₃ h₄
+  have hc' : 0 < c := hc
+  refine ⟨hn, ?_, h₁', h₂', h₃.le, h₄.le⟩
+  have hm : index a b (-C) (β * c)⁻¹ ≤ index a b C (β * c)⁻¹ :=
+    Nat.floor_mono (mul_le_mul_of_nonneg_left
+      (add_le_add_right (neg_le_self (hd.trans hC).le) _) (by positivity))
+  refine hm.lt_of_ne fun hne => ?_
+  rw [hne] at h₃
+  linarith
+
 end SampleSize
 
 section Switch
@@ -475,36 +512,21 @@ theorem sample_size_bracket (hβ : 0 < β) (he : (s i).linear = (s j).linear)
     · exact .inl (sub_pos.mpr hl)
     · exact .inr ⟨sub_eq_zero.mpr hl.symm, sub_pos.mpr hm⟩
   obtain ⟨d, hd, hw⟩ := law.decision_window h hi hij hη (half_pos hε)
-  let C := d + 1
-  have ht : Tendsto (fun c : ℝ => (β * c)⁻¹) (𝓝[>] 0) atTop := by
-    simp only [mul_inv_rev]
-    exact tendsto_inv_nhdsGT_zero.atTop_mul_const (inv_pos.mpr hβ)
-  have hg (x : ℝ) : Tendsto (fun c : ℝ =>
-      let k := index a b x (β * c)⁻¹
-      k * β * c - ((s j).score k - (s i).score k)) (𝓝[>] 0) (𝓝 x) := by
-    refine ((inversion hab x).comp ht).congr fun c => ?_
-    simp only [Function.comp_apply, div_inv_eq_mul, Profile.score, he, a, b]
-    ring
-  have h₁ := (index_top hab (-C)).comp ht
-  have h₂ := (index_top hab C).comp ht
-  have hC : d < C := lt_add_one _
-  refine ⟨C, hd.trans hC, ?_⟩
-  filter_upwards [self_mem_nhdsWithin, h₁.eventually_gt_atTop 0, h₁.eventually hw,
-    h₂.eventually hw, (hg (-C)).eventually (gt_mem_nhds (neg_lt_neg hC)),
-    (hg C).eventually (lt_mem_nhds hC)] with c hc hn h₁' h₂' h₃ h₄
+  obtain ⟨C, hC, hb⟩ := bracket hab hβ hd hw
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, hb] with c hc h'
+  obtain ⟨hn, hm, h₁, h₂, h₃, h₄⟩ := h'
   have hc' : 0 < c := hc
-  refine ⟨hn, ?_, (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans
-    ((add_le_add h₁' h₂').trans_eq (add_halves ε)))⟩
-  · have hm : index a b (-C) (β * c)⁻¹ ≤ index a b C (β * c)⁻¹ :=
-      Nat.floor_mono (mul_le_mul_of_nonneg_left
-        (add_le_add_right (neg_le_self (hd.trans hC).le) _) (by positivity))
-    refine hm.lt_of_ne fun hne => ?_
-    dsimp only at h₃ h₄
-    rw [hne] at h₃
-    linarith
-  · intro ω hω
-    exact or_iff_not_imp_right.mpr fun hlate hearly =>
-      hω ⟨(hearly c hc'.le).1 h₃.le, ((not_not.mp hlate) c hc'.le).2 h₄.le⟩
+  have heq (k : ℕ) : advantage a b β c k =
+      k * β * c - ((s j).score k - (s i).score k) := by
+    simp only [advantage, Profile.score, he, a, b]
+    ring
+  rw [heq] at h₃ h₄
+  refine ⟨hn, hm, (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans
+    ((add_le_add h₁ h₂).trans_eq (add_halves ε)))⟩
+  intro ω hω
+  exact or_iff_not_imp_right.mpr fun hlate hearly =>
+    hω ⟨(hearly c hc'.le).1 h₃, ((not_not.mp hlate) c hc'.le).2 h₄⟩
 
 end OffsetLaw
 

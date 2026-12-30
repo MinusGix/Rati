@@ -29,6 +29,60 @@ open Rati.Condensation.CommonRecovery
 
 variable {Ω I Y : Type*} [MeasurableSpace Ω]
 
+section Averaging
+
+variable [Fintype I] [Nonempty I] (P : Measure Ω) [IsProbabilityMeasure P]
+  (E : Ω → I → ℝ) (hm : ∀ i, AEMeasurable (fun ω => E ω i) P)
+include hm
+
+theorem integrable_posterior (i : I) :
+    Integrable (fun ω => posterior (E ω) i) P := by
+  have hh : AEMeasurable (fun ω => posterior (E ω) i) P := by
+    simp_rw [posterior_apply]
+    exact (hm i).neg.exp.div (Finset.aemeasurable_fun_sum _ fun j _ => (hm j).neg.exp)
+  refine Integrable.of_bound hh.aestronglyMeasurable 1 (ae_of_all _ fun ω => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (posterior_pos _ _)]
+  exact (posterior _).le_one i
+
+/-- The distribution of a single posterior draw, integrating out the
+training data. No asymptotic assumption is needed. -/
+def posteriorDraw (hm : ∀ i, AEMeasurable (fun ω => E ω i) P) : ProbDist I ℝ where
+  prob i := ∫ ω, posterior (E ω) i ∂P
+  nonneg _ := integral_nonneg fun _ => (posterior_pos _ _).le
+  sum_eq_one := by
+    rw [← integral_finsetSum _ (fun i _ => integrable_posterior P E hm i)]
+    simp [(posterior _).sum_eq_one]
+
+/-- A high-probability posterior guarantee gives a finite-sample
+lower bound on the probability of reporting the same answer. -/
+theorem posteriorDraw_lower {i : I} {b δ : ℝ} (hb : 0 ≤ b)
+    (h : P.real {ω | posterior (E ω) i < b} ≤ δ) :
+    (1 - δ) * b ≤ posteriorDraw P E hm i := by
+  let bad := {ω | posterior (E ω) i < b}
+  let s := toMeasurable P bad
+  have hs : MeasurableSet s := measurableSet_toMeasurable ..
+  have he : P.real s ≤ δ := by
+    rw [measureReal_def, measure_toMeasurable]
+    exact h
+  have hbound := (integrable_const (μ := P) b).indicator hs
+  have hu : (fun _ => b) ≤ fun ω => posterior (E ω) i + s.indicator (fun _ => b) ω := by
+    intro ω
+    dsimp only
+    by_cases hω : ω ∈ s
+    · rw [Set.indicator_of_mem hω]
+      exact le_add_of_nonneg_left (posterior_pos _ _).le
+    · rw [Set.indicator_of_notMem hω, add_zero]
+      exact le_of_not_gt fun h' => hω (subset_toMeasurable P bad h')
+  have hi := integrable_posterior P E hm i
+  have ha := integral_mono (integrable_const _) (hi.add hbound) hu
+  simp only [Pi.add_apply] at ha
+  rw [integral_add hi hbound, integral_indicator_const b hs] at ha
+  simp only [integral_const, probReal_univ, one_mul, smul_eq_mul] at ha
+  change (1 - δ) * b ≤ ∫ ω, posterior (E ω) i ∂P
+  linarith [mul_le_mul_of_nonneg_right he hb]
+
+end Averaging
+
 /-- A statistical experiment in one state with a proved posterior support.
 This also includes random winners at an incoherent loss tie. -/
 structure Experiment (Ω I : Type*) [MeasurableSpace Ω] [Fintype I] [Nonempty I] where
@@ -46,22 +100,12 @@ attribute [local instance] prob
 variable [Fintype I] [Nonempty I] (E : Experiment Ω I)
 
 theorem integrable (n : ℕ) (i : I) :
-    Integrable (fun ω => posterior (E.energy (n, ω)) i) E.P := by
-  have hm : AEMeasurable (fun ω => posterior (E.energy (n, ω)) i) E.P := by
-    simp_rw [posterior_apply]
-    exact (E.measurable n i).neg.exp.div
-      (Finset.aemeasurable_fun_sum _ fun j _ => (E.measurable n j).neg.exp)
-  refine Integrable.of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun ω => ?_)
-  rw [Real.norm_eq_abs, abs_of_pos (posterior_pos _ _)]
-  exact (posterior _).le_one i
+    Integrable (fun ω => posterior (E.energy (n, ω)) i) E.P :=
+  integrable_posterior E.P (fun ω => E.energy (n, ω)) (E.measurable n) i
 
 /-- Law of an actual posterior draw with the training sample averaged out. -/
-def draw (n : ℕ) : ProbDist I ℝ where
-  prob i := ∫ ω, posterior (E.energy (n, ω)) i ∂E.P
-  nonneg _ := integral_nonneg fun _ => (posterior_pos _ _).le
-  sum_eq_one := by
-    rw [← integral_finsetSum _ (fun i _ => E.integrable n i)]
-    simp [(posterior _).sum_eq_one]
+def draw (n : ℕ) : ProbDist I ℝ :=
+  posteriorDraw E.P (fun ω => E.energy (n, ω)) (E.measurable n)
 
 /-- Each active index has strictly positive asymptotic lower mass,
 regardless of the joint distribution of the tied remainders. -/
@@ -70,28 +114,7 @@ theorem draw_lower {i : I} (hi : E.active i) :
   obtain ⟨c, hc, δ, hδ, h⟩ := E.law.persists hi
   refine ⟨(1 - δ) * c, mul_pos (sub_pos.mpr hδ) hc, ?_⟩
   filter_upwards [h] with n hn
-  let bad := {ω | posterior (E.energy (n, ω)) i < c}
-  let s := toMeasurable E.P bad
-  have hs : MeasurableSet s := measurableSet_toMeasurable ..
-  have hb : E.P.real s ≤ δ := by
-    rw [measureReal_def, measure_toMeasurable]
-    exact hn
-  have hbound := (integrable_const (μ := E.P) c).indicator hs
-  have hu : (fun _ => c) ≤ fun ω => posterior (E.energy (n, ω)) i +
-      s.indicator (fun _ => c) ω := by
-    intro ω
-    dsimp only
-    by_cases hω : ω ∈ s
-    · rw [Set.indicator_of_mem hω]
-      exact le_add_of_nonneg_left (posterior_pos _ _).le
-    · rw [Set.indicator_of_notMem hω, add_zero]
-      exact le_of_not_gt fun h' => hω (subset_toMeasurable E.P bad h')
-  have hm := integral_mono (integrable_const _) ((E.integrable n i).add hbound) hu
-  simp only [Pi.add_apply] at hm
-  rw [integral_add (E.integrable n i) hbound, integral_indicator_const c hs] at hm
-  simp only [integral_const, probReal_univ, one_mul, smul_eq_mul] at hm
-  change (1 - δ) * c ≤ ∫ ω, posterior (E.energy (n, ω)) i ∂E.P
-  linarith [mul_le_mul_of_nonneg_right hb hc.le]
+  exact posteriorDraw_lower E.P _ (E.measurable n) hc.le hn
 
 /-- Bounded posterior probabilities turn convergence in probability into
 vanishing marginal mass. -/
@@ -615,5 +638,330 @@ theorem learns_target_iff (hβ : 0 < β) (f : Θ → J)
 end Readers
 
 end Competition
+
+/-! ## Finite-sample changes of the common partition
+
+A reader can see different common parts at two sample sizes with
+all model parameters fixed. We work with `partAt` from CommonOverlap
+and bound the entire partition, including the intermediate stages.
+-/
+
+/-- A single reader facing a family of models with a common baseline
+loss and a strictly preferred singularity before any offsets. -/
+structure LossFamily (Ω I : Type*) [MeasurableSpace Ω] where
+  P : Measure Ω
+  [prob : IsProbabilityMeasure P]
+  β : ℝ
+  positive : 0 < β
+  energy : (I → ℝ) → ℕ × Ω → I → ℝ
+  measurable : ∀ δ n i, AEMeasurable (fun ω => energy δ (n, ω) i) P
+  offsets : OffsetLaw P energy β
+  profile : I → Profile
+  common : ℕ × Ω → ℝ
+  expansion : Expansion P (energy 0) profile common
+  base : I
+  level : ∀ i, (profile i).linear = (profile base).linear
+  first : ∀ i, i ≠ base → (profile base).Ahead (profile i)
+
+namespace LossFamily
+
+attribute [local instance] prob
+
+variable (D : LossFamily Ω I)
+
+/-- Deterministic log advantage of the target over the baseline. -/
+def advantage (j : I) (c : ℝ) (n : ℕ) :=
+  n * D.β * c - ((D.profile j).score n - (D.profile D.base).score n)
+
+def label (c : ℝ) (n : ℕ) (j : I) :=
+  if 0 < D.advantage j c n then j else D.base
+
+theorem late (j : I) {c : ℝ} (hc : 0 < c) :
+    Tendsto (D.advantage j c) atTop atTop := by
+  refine Profile.gap_of_linear tendsto_natCast_atTop_atTop ?_ (mul_pos D.positive hc)
+  have ht := (tendsto_const_nhds (x := D.β * c)).sub
+    ((D.profile j).score_div.sub (D.profile D.base).score_div)
+  rw [D.level j, sub_self, sub_zero] at ht
+  refine ht.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have : (0 : ℝ) < n := by exact_mod_cast hn
+  unfold advantage
+  field_simp
+
+theorem early {j : I} (hj : j ≠ D.base) (d : ℝ) :
+    ∀ᶠ n in atTop, ∀ᶠ c in 𝓝[>] (0 : ℝ), D.advantage j c n < -d := by
+  filter_upwards [(D.first j hj).gap.eventually_gt_atTop d] with n hn
+  have h : Continuous (fun c => D.advantage j c n) := by unfold advantage; fun_prop
+  exact (h.continuousWithinAt (s := Set.Ioi 0) (x := 0)).eventually
+    (gt_mem_nhds (by simp [advantage]; linarith))
+
+variable [Fintype I] [Nonempty I] [DecidableEq I]
+
+/-- At each state all basins except its target pay a fixed loss `c`.
+The output is the sampled basin itself. -/
+def draw (j : I) (c : ℝ) (n : ℕ) : ProbDist I ℝ :=
+  posteriorDraw D.P (fun ω => D.energy (charge j c) (n, ω)) (D.measurable _ n)
+
+private theorem base_window {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, D.P.real {ω | ¬ ∀ c : ℝ, 0 ≤ c →
+      1 - η < posterior (D.energy (charge D.base c) (n, ω)) D.base} ≤ ε := by
+  have ht := (D.expansion.phaseLaw.concentration_iff D.base).mpr D.first
+  have h := (tendsto_inProbability_iff
+    (f := fun x => posterior (D.energy 0 x) D.base)).mpr ht
+  refine (eventually_inProbability (P := D.P) (p := fun x => ∀ c : ℝ, 0 ≤ c →
+    1 - η < posterior (D.energy (charge D.base c) x) D.base)).mp ?_ ε hε
+  filter_upwards [D.offsets, h.eventually (lt_mem_nhds (sub_lt_self 1 hη))] with x hx hy c hc
+  apply hy.trans_le
+  rw [posterior_eq_inv_sum, posterior_eq_inv_sum, ← one_div, ← one_div]
+  refine one_div_le_one_div_of_le
+    (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty)
+    (Finset.sum_le_sum fun i _ => Real.exp_le_exp.mpr ?_)
+  have hp := D.positive
+  have hu := charge_nonneg D.base hc
+  rw [hx _ hu, hx _ hu, show charge D.base c D.base = 0 by simp [charge], mul_zero, add_zero]
+  exact sub_le_sub_left (le_add_of_nonneg_right
+    (mul_nonneg (by positivity) (hu i))) _
+
+/-- Outside a bounded log-odds window the probability of drawing
+the indicated label is close to one, uniformly in the loss gap. -/
+theorem draw_window (j : I) {η : ℝ} (hη : 0 < η) (hη' : η < 1) :
+    ∃ d : ℝ, ∀ᶠ n in atTop, ∀ c : ℝ, 0 ≤ c →
+      (j ≠ D.base → d ≤ |D.advantage j c n|) →
+      1 - η ≤ D.draw j c n (D.label c n j) := by
+  have h := half_pos hη
+  have hb : 0 ≤ 1 - η / 2 := by linarith
+  have hl : 1 - η ≤ (1 - η / 2) * (1 - η / 2) := by nlinarith [sq_nonneg η]
+  by_cases hj : j = D.base
+  · subst j
+    refine ⟨0, ?_⟩
+    filter_upwards [D.base_window h h] with n hn c hc _
+    refine hl.trans (posteriorDraw_lower D.P _ (D.measurable _ n) hb
+      ((measureReal_mono ?_).trans hn))
+    intro ω hω hok
+    simp only [label, ite_self] at hω
+    exact (hok c hc).not_gt hω
+  obtain ⟨d, hd, hwin⟩ := D.offsets.decision_window D.expansion D.first (Ne.symm hj) h h
+  refine ⟨d, ?_⟩
+  filter_upwards [hwin] with n hn c hc hc'
+  refine hl.trans (posteriorDraw_lower D.P _ (D.measurable _ n) hb
+    ((measureReal_mono ?_).trans hn))
+  intro ω hω hok
+  unfold label at hω
+  rcases le_abs.mp (hc' hj) with hp | hp
+  · rw [ite_eq_left (hd.trans_le hp)] at hω
+    exact ((hok c hc).2 hp).not_gt hω
+  · have he : D.advantage j c n ≤ -d := by linarith
+    rw [ite_eq_right (not_lt.mpr (he.trans (neg_nonpos.mpr hd.le)))] at hω
+    exact ((hok c hc).1 he).not_gt hω
+
+section Readers
+
+variable {R J Θ : Type} [Fintype J] [Nonempty J] [DecidableEq J]
+  (S : Finset R) (H : R → LossFamily Ω J) (z : R → Θ → J)
+
+/-- Readers may have different data laws, inverse temperatures,
+profiles and preferred basins. A world sets each reader's target. -/
+def reports (c : ℝ) (r : R) (n : ℕ) : Channel Θ J ℝ :=
+  ⟨fun x => (H r).draw (z r x) c n⟩
+
+/-- The same log-odds margin works for every target of every reader. -/
+theorem uniform_window {η : ℝ} (hη : 0 < η) (hη' : η < 1) :
+    ∃ d > (0 : ℝ), ∀ᶠ n in atTop, ∀ c : ℝ, 0 ≤ c → ∀ r ∈ S, ∀ i,
+      (i ≠ (H r).base → d ≤ |(H r).advantage i c n|) →
+      1 - η ≤ (H r).draw i c n ((H r).label c n i) := by
+  choose u hu using fun p : ↥S × J => (H p.1).draw_window p.2 hη hη'
+  obtain ⟨b, hb⟩ := (Set.finite_range u).bddAbove
+  refine ⟨max b 1, lt_of_lt_of_le one_pos (le_max_right _ _), ?_⟩
+  filter_upwards [eventually_all.mpr hu] with n hn c hc r hr i hi
+  exact hn (⟨r, hr⟩, i) c hc fun hj =>
+    (hb (Set.mem_range_self _)).trans ((le_max_left _ _).trans (hi hj))
+
+omit [Nonempty J] [DecidableEq J] in
+private theorem close_iff {p q : ProbDist J ℝ} {i j : J} {η t : ℝ}
+    (hp : 1 - η ≤ p i) (hq : 1 - η ≤ q j) (hl : 2 * η ≤ t) (hu : t < 1 - 2 * η) :
+    t < 1 - tvDist p q ↔ i = j := by
+  classical
+  have h₁ := Channel.tvDist_point i p
+  have h₂ := Channel.tvDist_point j q
+  constructor
+  · intro h
+    by_contra hne
+    have hd : tvDist (ProbDist.dirac i) (ProbDist.dirac j : ProbDist J ℝ) = 1 := by
+      simp [Channel.tvDist_point, ProbDist.dirac_apply, hne]
+    have ht := tvDist_triangle (ProbDist.dirac i) p (ProbDist.dirac j : ProbDist J ℝ)
+    have ht' := tvDist_triangle p q (ProbDist.dirac j : ProbDist J ℝ)
+    rw [tvDist_symm q (ProbDist.dirac j)] at ht'
+    linarith
+  · rintro rfl
+    have ht := tvDist_triangle p (ProbDist.dirac i) q
+    rw [tvDist_symm p (ProbDist.dirac i)] at ht
+    linarith
+
+private theorem tolerance {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    ∃ η > (0 : ℝ), 2 * η ≤ t ∧ t < 1 - 2 * η := by
+  let η := min t (1 - t) / 4
+  have hη : 0 < η := by unfold η; exact div_pos (lt_min ht (sub_pos.mpr ht')) (by norm_num)
+  have hl : 2 * η ≤ t := by unfold η; linarith [min_le_left t (1 - t)]
+  have hu : t < 1 - 2 * η := by unfold η; linarith [min_le_right t (1 - t)]
+  exact ⟨η, hη, hl, hu⟩
+
+/-- **Finite-sample partition formula.** At any fixed overlap
+tolerance in `(0,1)`, a bounded log-odds ambiguity interval about
+each crossing suffices. Outside these intervals the actual posterior
+channels give exactly the common part of the predicted labels. -/
+theorem partition_window {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    ∃ d > (0 : ℝ), ∀ᶠ n in atTop, ∀ c : ℝ, 0 ≤ c →
+      (∀ r ∈ S, ∀ j, j ≠ (H r).base → d ≤ |(H r).advantage j c n|) →
+      partAt S (fun r => reports H z c r n) t =
+        part (fun r x => (H r).label c n (z r x)) S := by
+  obtain ⟨η, hη, hl, hu⟩ := tolerance ht ht'
+  obtain ⟨d, hd, hb⟩ := uniform_window S H hη (by linarith)
+  refine ⟨d, hd, ?_⟩
+  filter_upwards [hb] with n hn c hc hw
+  refine of_views S _ _ fun r hr x y => ?_
+  exact close_iff (hn c hc r hr _ (hw r hr (z r x))) (hn c hc r hr _ (hw r hr (z r y))) hl hu
+
+/-- With a fixed positive gap, each reader eventually reports its
+target with arbitrarily high probability, uniformly over worlds. -/
+theorem accurate (D : LossFamily Ω J) {c η : ℝ} (hc : 0 < c)
+    (hη : 0 < η) (hη' : η < 1) :
+    ∀ᶠ n in atTop, ∀ j, 1 - η ≤ D.draw j c n j := by
+  refine eventually_all.mpr fun j => ?_
+  obtain ⟨d, hd⟩ := D.draw_window j hη hη'
+  filter_upwards [hd, (D.late j hc).eventually_gt_atTop (max d 0)] with n hn ha
+  obtain ⟨he, hp⟩ := max_lt_iff.mp ha
+  simpa only [label, ite_eq_left hp] using
+    hn c hc.le fun _ => he.le.trans (le_abs_self _)
+
+theorem learnablePart_fixed {c : ℝ} (hc : 0 < c) :
+    learnablePart S (reports H z c) = part z S := by
+  refine of_views S _ _ fun r _ x y => ?_
+  unfold persistent
+  constructor
+  · intro h
+    by_contra he
+    apply h
+    refine tendsto_order.mpr ⟨fun a ha => ?_, fun b hb =>
+      Eventually.of_forall fun _ => (tvDist_le_one _ _).trans_lt hb⟩
+    let η := min ((1 - a) / 4) (1 / 8)
+    have hη : 0 < η := lt_min (by linarith) (by norm_num)
+    have hu : η ≤ 1 / 8 := min_le_right _ _
+    filter_upwards [(H r).accurate hc hη (by linarith)] with n hn
+    have hn' := mt (close_iff (hn (z r x)) (hn (z r y)) (le_refl (2 * η))
+      (by linarith)).mp he
+    change a < tvDist ((H r).draw (z r x) c n) ((H r).draw (z r y) c n)
+    have hl : η ≤ (1 - a) / 4 := min_le_left _ _
+    linarith
+  · intro e h
+    have ht : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 1) := by
+      simpa only [reports, e, tvDist_self] using h
+    exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds ht)
+
+/-- **Emergence with the model held fixed.** Take a sufficiently
+large first sample size and then any sufficiently small positive loss
+gap. At the first horizon every pair of states is linked. At all
+sufficiently late horizons the finite-time common part equals the
+learnable part, namely the common part of the target labels. No
+finiteness of the world space or refinement of the channels is assumed. -/
+theorem sample_size_jump (hS : S.Nonempty) {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    ∀ᶠ n in atTop, ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      partAt S (fun r => reports H z c r n) t = (fun _ => Set.univ) ∧
+      learnablePart S (reports H z c) = part z S ∧
+      ∀ᶠ m in atTop, n < m ∧
+        partAt S (fun r => reports H z c r m) t = part z S := by
+  obtain ⟨d, hd, hw⟩ := partition_window S H z ht ht'
+  have hsmall : ∀ᶠ n in atTop, ∀ᶠ c in 𝓝[>] (0 : ℝ), ∀ r : ↥S, ∀ j,
+      j ≠ (H r).base → (H r).advantage j c n < -d := by
+    simp_rw [eventually_all]
+    exact fun r j hj => (H r).early hj d
+  filter_upwards [hw, hsmall] with n hn hs
+  filter_upwards [hs, self_mem_nhdsWithin] with c he hc
+  change 0 < c at hc
+  refine ⟨?_, learnablePart_fixed S H z hc, ?_⟩
+  · rw [hn c hc.le fun r hr j hj =>
+      le_abs.mpr (.inr (by linarith [he ⟨r, hr⟩ j hj]))]
+    obtain ⟨r, hr⟩ := hS
+    have hb (j : J) : (H r).label c n j = (H r).base := by
+      by_cases hj : j = (H r).base
+      · simp [label, hj]
+      exact ite_eq_right (not_lt.mpr (le_trans (he ⟨r, hr⟩ j hj).le (neg_nonpos.mpr hd.le)))
+    funext x
+    exact Set.eq_univ_of_forall fun y => Relation.ReflTransGen.single
+      ⟨r, hr, (hb _).trans (hb _).symm⟩
+  have hlarge : ∀ᶠ m in atTop, ∀ r : ↥S, ∀ j, d < (H r).advantage j c m := by
+    simp_rw [eventually_all]
+    exact fun r j => ((H r).late j hc).eventually_gt_atTop d
+  filter_upwards [eventually_gt_atTop n, hw, hlarge] with m hnm hm hu
+  refine ⟨hnm, ?_⟩
+  rw [hm c hc.le fun r hr j _ => (hu ⟨r, hr⟩ j).le.trans (le_abs_self _)]
+  have hed : Edge (fun r x => (H r).label c m (z r x)) S = Edge z S := by
+    funext x y
+    apply propext
+    exact exists_congr fun r => and_congr_right fun hr => by
+      simp only [label, ite_eq_left (hd.trans (hu ⟨r, hr⟩ (z r x))),
+        ite_eq_left (hd.trans (hu ⟨r, hr⟩ (z r y)))]
+  unfold part Linked
+  rw [hed]
+
+/-- Ask every reader the same yes/no question. Each can use a
+different target in a different landscape of competing basins. -/
+def question (j : R → J) (f : Θ → Bool) :=
+  reports H (fun r x => if f x then j r else (H r).base)
+
+/-- A single reader still below its crossover pools all worlds.
+Once all readers have crossed, the whole common part consists of the
+two fibers. No margin for the *other* readers is needed in the first
+case, even when some of them are currently at a tie. -/
+theorem question_window (j : R → J) (f : Θ → Bool) (hS : S.Nonempty)
+    (hj : ∀ r ∈ S, j r ≠ (H r).base) {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    ∃ d > (0 : ℝ), ∀ᶠ n in atTop, ∀ c : ℝ, 0 ≤ c →
+      let L := partAt S (fun r => question H j f c r n) t
+      ((∃ r ∈ S, (H r).advantage (j r) c n ≤ -d) → L = fun _ => Set.univ) ∧
+      ((∀ r ∈ S, d ≤ (H r).advantage (j r) c n) → L = fun x => {y | f x = f y}) := by
+  obtain ⟨η, hη, hl, hu⟩ := tolerance ht ht'
+  obtain ⟨d, hd, hw⟩ := uniform_window S H hη (by linarith)
+  refine ⟨d, hd, ?_⟩
+  filter_upwards [hw] with n hn c hc
+  let K (r : R) := question H j f c r n
+  have hb (r) (hr : r ∈ S) :
+      1 - η ≤ (H r).draw (H r).base c n (H r).base := by
+    simpa only [label, ite_self] using hn c hc r hr (H r).base fun h => (h rfl).elim
+  constructor
+  · rintro ⟨r, hr, hlow⟩
+    have he (x) : 1 - η ≤ K r x (H r).base := by
+      change 1 - η ≤ (H r).draw (if f x then j r else (H r).base) c n (H r).base
+      split
+      · have hp : ¬ 0 < (H r).advantage (j r) c n := by linarith
+        simpa only [label, ite_eq_right hp] using
+          hn c hc r hr (j r) fun _ => le_abs.mpr (.inr (by linarith))
+      · exact hb r hr
+    funext x
+    exact Set.eq_univ_of_forall fun y => Relation.ReflTransGen.single
+      ⟨r, hr, (view_eq _ _ x y).mpr (.rel _ _ ((close_iff (he x) (he y) hl hu).mpr rfl))⟩
+  · intro hhigh
+    have ha (r) (hr : r ∈ S) (x) :
+        1 - η ≤ K r x (if f x then j r else (H r).base) := by
+      let v := if f x then j r else (H r).base
+      change 1 - η ≤ (H r).draw v c n v
+      unfold v
+      split
+      · simpa only [label, ite_eq_left (hd.trans_le (hhigh r hr))] using
+          hn c hc r hr (j r) fun _ => (hhigh r hr).trans (le_abs_self _)
+      · exact hb r hr
+    have he : partAt S K t = part (fun _ : R => f) S := by
+      apply of_views
+      intro r hr x y
+      refine (close_iff (ha r hr x) (ha r hr y) hl hu).trans ?_
+      cases hx : f x <;> cases hy : f y <;> simp [hj r hr, Ne.symm (hj r hr)]
+    rw [show partAt S (fun r => question H j f c r n) t = _ from he]
+    obtain ⟨r, hr⟩ := hS
+    funext x
+    ext y
+    exact ⟨constant_on_paths _ _ (fun _ _ => fun _ _ h => h),
+      fun h => Relation.ReflTransGen.single ⟨r, hr, h⟩⟩
+
+end Readers
+
+end LossFamily
 
 end Rati.SLT.Phase

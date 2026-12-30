@@ -598,6 +598,25 @@ theorem profiles_ahead {i : I} (hβ : 0 < β)
   rw [profiles, profiles, Profile.basin_ahead_iff hβ]
   exact .inr ⟨rfl, hi k hk⟩
 
+/-- The fixed-gap reader for `LossFamily.sample_size_jump` and
+`LossFamily.partition_window`. All local hypotheses follow from the
+signal geometries. Profiles are evaluated at zero offset. -/
+def lossFamily [Countable I] (hβ : 0 < β) (i : I)
+    (hi : ∀ k, k ≠ i → (D i).lam < (D k).lam ∨ (D i).lam = (D k).lam ∧ (D k).m < (D i).m) :
+    LossFamily (ℕ → Bool) I where
+  P := Signal.P
+  β := β
+  positive := hβ
+  energy := energies D β
+  measurable δ := measurable D β (fun _ => δ)
+  offsets := offsetLaw D β
+  profile := profiles D β
+  common := 0
+  expansion := expansion D hβ
+  base := i
+  level _ := rfl
+  first := profiles_ahead D hβ hi
+
 /-- The two opposite decisions in the same fixed model, with all
 misspecification paid by the competitors of `j`. -/
 theorem sample_size_switch [Fintype I] [Nonempty I] [DecidableEq I]

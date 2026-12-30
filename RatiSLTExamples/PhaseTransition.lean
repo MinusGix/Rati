@@ -304,6 +304,60 @@ differ from those of every other reader. -/
 def readers (hβ : 0 < β) :=
   Competition.reports (fun r x => (twoBasins (l r) (m r)).experiment hβ (f x))
 
+/-- A fixed penalty for the non-target, independent of the horizon. -/
+def fixedReader (d e : ℕ) (hβ : 0 < β) :=
+  Model.lossFamily (models d e) hβ false (twoBasins d e).first
+
+theorem fixed_advantage (hβ : 0 < β) (c : ℝ) (n : ℕ) :
+    (fixedReader d e hβ).advantage true c n =
+      SampleSize.advantage (1 / 4) ((d : ℝ) - e) β c n := by
+  change n * β * c - ((Model.profiles (models d e) β true).score n -
+    (Model.profiles (models d e) β false).score n) = _
+  simp only [Model.profiles, Profile.basin, Profile.score, target_lam, base_lam,
+    target_m, base_m, Nat.cast_add, SampleSize.advantage]
+  ring
+
+/-- **The slowest reader controls sample-size emergence.** At every
+fixed overlap tolerance strictly between zero and one, the shared
+partition changes between two explicit horizons in the *same* model.
+The second-order term uses the largest baseline-minus-target
+multiplicity difference across the selected readers. Neither the
+world space nor the ambient set of readers need be finite. -/
+theorem partition_bracket (hS : S.Nonempty) (hβ : 0 < β)
+    {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    let b := S.sup' hS (fun r => (l r : ℝ) - m r)
+    let K := LossFamily.question (fun r => fixedReader (l r) (m r) hβ) (fun _ => true) f
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := SampleSize.index (1 / 4) b (-C) (β * c)⁻¹
+      let k := SampleSize.index (1 / 4) b C (β * c)⁻¹
+      0 < n ∧ n < k ∧
+      partAt S (fun r => K c r n) t = (fun _ => univ) ∧
+      partAt S (fun r => K c r k) t = (fun x => {y | f x = f y}) := by
+  intro b K
+  let H r := fixedReader (l r) (m r) hβ
+  obtain ⟨v, hv, hw⟩ := LossFamily.question_window S H (fun _ => true) f hS
+    (fun _ _ => Ne.symm Bool.false_ne_true) ht ht'
+  have hlog := (tendsto_log_atTop.comp Profile.log_top).eventually_ge_atTop 0
+  obtain ⟨C, hC, h⟩ := SampleSize.bracket (a := 1 / 4) (b := b)
+    (.inl (by norm_num)) hβ hv (hw.and hlog)
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [self_mem_nhdsWithin, h] with c hc hc'
+  have hc₀ : 0 < c := hc
+  obtain ⟨hn, hnk, ⟨h₁, _⟩, ⟨h₂, hl⟩, hlow, hhigh⟩ := hc'
+  refine ⟨hn, hnk, (h₁ c hc₀.le).1 ?_, (h₂ c hc₀.le).2 ?_⟩
+  · obtain ⟨r, hr, he⟩ := S.exists_mem_eq_sup' hS (fun r => (l r : ℝ) - m r)
+    change b = _ at he
+    refine ⟨r, hr, ?_⟩
+    unfold H
+    rw [fixed_advantage, ← he]
+    exact hlow
+  · intro r hr
+    unfold H
+    rw [fixed_advantage]
+    refine hhigh.trans (sub_le_sub_left (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_right ?_ hl)) _)
+    exact Finset.le_sup' (s := S) (fun r => (l r : ℝ) - m r) hr
+
 private theorem passes (hS : S.Nonempty) :
     Family.visible (fun r => twoBasins (l r) (m r)) S β true ↔
       1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r := by
