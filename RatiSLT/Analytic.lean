@@ -296,13 +296,25 @@ theorem odds_half [Fintype I] [Nonempty I] (i j : I) (hβ : 0 < β)
 
 /-- An actual experiment for the condensation theorems, with the law
 of the training data integrated into the report channel. -/
-def experiment (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
+def experiment [Fintype I] [Nonempty I] (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
     (hint : ∀ i, Integrable (D i).reference q) (he : Coherent D) : Experiment Ω I where
   P := P
   energy := energies D β Xs
   measurable n i := (D i).measurable_energy hiid β n
-  profile := profiles D β
-  law := phaseLaw D hβ hiid hint he
+  active := Optimal (profiles D β)
+  law := (phaseLaw D hβ hiid hint he).supportLaw
+
+/-- Posterior reports for arbitrary equal-loss references. The active
+set uses the joint Gaussian law from `Basin.joint`. -/
+def Joint.experiment [Fintype I] [Nonempty I] {a : I} {Ω' : Type*} [MeasurableSpace Ω']
+    {Z : Ω' → I → ℝ} {Q : Measure Ω'} [IsProbabilityMeasure Q]
+    (h : Joint D a β Xs P Z Q) (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
+    (hint : ∀ i, Integrable (D i).reference q) : Experiment Ω I where
+  P := P
+  energy := energies D β Xs
+  measurable n i := (D i).measurable_energy hiid β n
+  active := Active D Z Q
+  law := h.supportLaw hβ hiid hint (fun i => (D i).residual_tight hβ hiid)
 
 /-- [Wat09] supplies the fixed-temperature bounds needed for all
 temperatures simultaneously on compact subintervals of `(0,∞)`. -/
@@ -525,13 +537,13 @@ theorem expansion_at {u : ℕ × (ℕ → Bool) → ℝ} (hβ : 0 < β)
 /-- An experiment with a sample-size dependent loss penalty. Only
 the *offset* changes, so the local expansion needed here is for the
 single fixed zero-offset model. -/
-def experiment [Countable I] (hβ : 0 < β) (v : I → Profile)
+def experiment [Fintype I] [Nonempty I] (hβ : 0 < β) (v : I → Profile)
     (hv : ∀ᶠ n in atTop, ∀ i, 0 ≤ schedule v n i) : Experiment (ℕ → Bool) I where
   P := Signal.P
   energy x := energies D β (schedule v x.1) x
   measurable := measurable D β (schedule v)
-  profile i := (profiles D β i).shift β (v i)
-  law := ((offsetLaw D β).expansion (expansion D hβ) v hv).phaseLaw
+  active := Optimal (fun i => (profiles D β i).shift β (v i))
+  law := ((offsetLaw D β).expansion (expansion D hβ) v hv).phaseLaw.supportLaw
 
 theorem profiles_ahead {i : I} (hβ : 0 < β)
     (hi : ∀ k, k ≠ i → (D i).lam < (D k).lam ∨ (D i).lam = (D k).lam ∧ (D k).m < (D i).m)
@@ -680,15 +692,20 @@ theorem schedule_eq (hβ : 0 < β) (z : I) :
     simp [schedule, Competition.offset, he, competition, Profile.score, charges, charge]
 
 /-- The experiment for the condensation pillar. -/
-def experiment [Countable I] (hβ : 0 < β) (z : I) : Experiment (ℕ → Bool) I :=
+def experiment [Fintype I] [Nonempty I] (hβ : 0 < β) (z : I) : Experiment (ℕ → Bool) I :=
   Model.experiment F.models hβ ((F.competition hβ).offset z)
     ((F.competition hβ).schedule_nonneg z)
 
-theorem experiment_energy [Countable I] (hβ : 0 < β) (z : I) :
+theorem experiment_energy [Fintype I] [Nonempty I] (hβ : 0 < β) (z : I) :
     (F.experiment hβ z).energy = Model.curve F.models (F.charges z) β := by
   exact congrArg (fun δ => Model.curve F.models δ β) (F.schedule_eq hβ z)
 
 variable [Fintype I] [Nonempty I]
+
+theorem experiment_law (hβ : 0 < β) (z : I) :
+    PhaseLaw Signal.P (F.experiment hβ z).energy ((F.competition hβ).adjusted β z) :=
+  ((Model.offsetLaw F.models β).expansion (Model.expansion F.models hβ)
+    ((F.competition hβ).offset z) ((F.competition hβ).schedule_nonneg z)).phaseLaw
 
 /-- Exact uniform decomposition for the log odds of `z` over the
 baseline, at a general target log odds `r`. -/

@@ -16,8 +16,8 @@ laws, free energies and observation channels.
 
 We compute the learnable part exactly, without assuming that successive
 reports are refining. A persistent link means the two states share a
-possible report from their optimal strata. Positive report probabilities
-may oscillate, and the optimal strata need not be singletons.
+possible report from their active basins. Positive report probabilities
+may oscillate, and the active basins need not be singletons.
 -/
 
 noncomputable section
@@ -29,20 +29,21 @@ open Rati.Condensation.CommonRecovery
 
 variable {Ω I Y : Type*} [MeasurableSpace Ω]
 
-/-- A statistical experiment in one state with a proved phase law. -/
-structure Experiment (Ω I : Type*) [MeasurableSpace Ω] where
+/-- A statistical experiment in one state with a proved posterior support.
+This also includes random winners at an incoherent loss tie. -/
+structure Experiment (Ω I : Type*) [MeasurableSpace Ω] [Fintype I] [Nonempty I] where
   P : Measure Ω
   [prob : IsProbabilityMeasure P]
   energy : ℕ × Ω → I → ℝ
   measurable : ∀ n i, AEMeasurable (fun ω => energy (n, ω) i) P
-  profile : I → Profile
-  law : PhaseLaw P energy profile
+  active : I → Prop
+  law : SupportLaw P energy active
 
 namespace Experiment
 
 attribute [local instance] prob
 
-variable (E : Experiment Ω I) [Fintype I] [Nonempty I]
+variable [Fintype I] [Nonempty I] (E : Experiment Ω I)
 
 theorem integrable (n : ℕ) (i : I) :
     Integrable (fun ω => posterior (E.energy (n, ω)) i) E.P := by
@@ -62,17 +63,17 @@ def draw (n : ℕ) : ProbDist I ℝ where
     rw [← integral_finsetSum _ (fun i _ => E.integrable n i)]
     simp [(posterior _).sum_eq_one]
 
-/-- Each optimal index has strictly positive asymptotic lower mass,
+/-- Each active index has strictly positive asymptotic lower mass,
 regardless of the joint distribution of the tied remainders. -/
-theorem draw_lower {i : I} (hi : Optimal E.profile i) :
+theorem draw_lower {i : I} (hi : E.active i) :
     ∃ c > (0 : ℝ), ∀ᶠ n in atTop, c ≤ E.draw n i := by
-  obtain ⟨c, hc, h⟩ := E.law.survives hi (by norm_num : (0 : ℝ) < 1/2)
-  refine ⟨c / 2, half_pos hc, ?_⟩
+  obtain ⟨c, hc, δ, hδ, h⟩ := E.law.persists hi
+  refine ⟨(1 - δ) * c, mul_pos (sub_pos.mpr hδ) hc, ?_⟩
   filter_upwards [h] with n hn
   let bad := {ω | posterior (E.energy (n, ω)) i < c}
   let s := toMeasurable E.P bad
   have hs : MeasurableSet s := measurableSet_toMeasurable ..
-  have hb : E.P.real s ≤ 1 / 2 := by
+  have hb : E.P.real s ≤ δ := by
     rw [measureReal_def, measure_toMeasurable]
     exact hn
   have hbound := (integrable_const (μ := E.P) c).indicator hs
@@ -89,12 +90,12 @@ theorem draw_lower {i : I} (hi : Optimal E.profile i) :
   simp only [Pi.add_apply] at hm
   rw [integral_add (E.integrable n i) hbound, integral_indicator_const c hs] at hm
   simp only [integral_const, probReal_univ, one_mul, smul_eq_mul] at hm
-  change c / 2 ≤ ∫ ω, posterior (E.energy (n, ω)) i ∂E.P
+  change (1 - δ) * c ≤ ∫ ω, posterior (E.energy (n, ω)) i ∂E.P
   linarith [mul_le_mul_of_nonneg_right hb hc.le]
 
 /-- Bounded posterior probabilities turn convergence in probability into
 vanishing marginal mass. -/
-theorem draw_zero {i : I} (hi : ¬ Optimal E.profile i) :
+theorem draw_zero {i : I} (hi : ¬ E.active i) :
     Tendsto (fun n => E.draw n i) atTop (𝓝 0) := by
   refine tendsto_order.mpr ⟨fun _ hb => Eventually.of_forall fun n =>
     hb.trans_le ((E.draw n).nonneg i), fun ε hε => ?_⟩
@@ -128,8 +129,8 @@ variable [Fintype Y] (K : Channel I Y ℝ)
 /-- Report law after passing the draw through a possibly noisy sensor. -/
 def report (n : ℕ) : ProbDist Y ℝ := (E.draw n).bind K
 
-/-- A report has some source in the optimal stratum. -/
-def Possible (y : Y) : Prop := ∃ i, Optimal E.profile i ∧ 0 < K i y
+/-- A report has some source in the active set. -/
+def Possible (y : Y) : Prop := ∃ i, E.active i ∧ 0 < K i y
 
 theorem report_lower {y : Y} (h : E.Possible K y) :
     ∃ c > (0 : ℝ), ∀ᶠ n in atTop, c ≤ E.report K n y := by
@@ -144,7 +145,7 @@ theorem report_lower {y : Y} (h : E.Possible K y) :
 theorem report_zero {y : Y} (h : ¬ E.Possible K y) :
     Tendsto (fun n => E.report K n y) atTop (𝓝 0) := by
   have ht (i : I) : Tendsto (fun n => E.draw n i * K i y) atTop (𝓝 0) := by
-    by_cases hi : Optimal E.profile i
+    by_cases hi : E.active i
     · have hz : K i y = 0 := le_antisymm
         (not_lt.mp fun hp => h ⟨i, hi, hp⟩) ((K i).nonneg y)
       simp [hz]
@@ -211,7 +212,7 @@ variable {R Θ A : Type} {Y : R → Type} [∀ r, Fintype (Y r)]
 def reader (r : R) (n : ℕ) : Channel Θ (Y r) ℝ :=
   ⟨fun x => (E r x).report (K r) n⟩
 
-/-- A reader could get the same report from both optimal strata. -/
+/-- A reader could get the same report from both active basins. -/
 def shared (r : R) (x y : Θ) : Prop :=
   ∃ z, (E r x).Possible (K r) z ∧ (E r y).Possible (K r) z
 
@@ -223,7 +224,7 @@ theorem persistent_iff_shared (r : R) (x y : Θ) :
   rw [report_separation_iff, not_not]
 
 /-- The most informative fact shared by posterior readers is the
-component of the graph joining states through possible optimal reports.
+component of the graph joining states through possible reports.
 This applies to arbitrary state spaces. -/
 theorem learnablePart_eq_components :
     learnablePart S (reader E K) = components S (shared E K) :=
@@ -256,7 +257,7 @@ theorem posterior_stabilizes [Finite Θ] :
 answer reduces to the common part of the reported winners. -/
 theorem learnablePart_eq_part [∀ r, DecidableEq (Y r)]
     (o : ∀ r, I → Y r) (b : R → Θ → I)
-    (hb : ∀ r ∈ S, ∀ x i, Optimal (E r x).profile i ↔ i = b r x) :
+    (hb : ∀ r ∈ S, ∀ x i, (E r x).active i ↔ i = b r x) :
     learnablePart S (reader E (fun r => Channel.ofDet (o r))) =
       part (fun r x => o r (b r x)) S := by
   rw [learnablePart_eq_components]
@@ -295,10 +296,10 @@ blocks common learning. If in the new phase every reader can read the
 label from every surviving report, common learning follows. -/
 theorem emergence (D : R → Θ → Experiment Ω I) (f : Θ → A)
     {r : R} (hr : r ∈ S) {x y : Θ} (hne : f x ≠ f y) {i j : I} {z : Y r}
-    (hx : Optimal (E r x).profile i) (hy : Optimal (E r y).profile j)
+    (hx : (E r x).active i) (hy : (E r y).active j)
     (hz : 0 < K r i z) (hz' : 0 < K r j z)
     (decode : ∀ r, Y r → A)
-    (hd : ∀ r ∈ S, ∀ x i, Optimal (D r x).profile i →
+    (hd : ∀ r ∈ S, ∀ x i, (D r x).active i →
       ∀ z, 0 < K r i z → decode r z = f x) :
     (¬ Learns S (reader E K) f) ∧ Learns S (reader D K) f := by
   apply (emergence_iff S E K D f).mpr
@@ -483,17 +484,15 @@ variable {J Θ R A : Type} [Fintype J] [Nonempty J] [DecidableEq J]
 def reports (r : R) (n : ℕ) : Channel Θ J ℝ :=
   reader (Y := fun _ => J) E (fun _ => Channel.id) r n
 
-omit [Nonempty J] in
 private theorem possible_id (e : Experiment Ω J) (k : J) :
-    e.Possible Channel.id k ↔ Optimal e.profile k := by
+    e.Possible Channel.id k ↔ e.active k := by
   have he (j : J) : 0 < Channel.id (R := ℝ) j k ↔ k = j := by
     rw [Channel.id, Channel.ofDet_apply, id_eq]
     split <;> simp_all
   simp only [Experiment.Possible, he, exists_eq_right']
 
-omit [Nonempty J] in
 theorem shared_iff (hβ : 0 < β)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x))
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (z r x)))
     (r : R) (hr : r ∈ S) (x y : Θ) :
     shared (Y := fun _ => J) E (fun _ => Channel.id) r x y ↔
       (D r).observation β (z r x) = (D r).observation β (z r y) := by
@@ -504,7 +503,7 @@ theorem shared_iff (hβ : 0 < β)
 Targets can differ between readers, so paths connecting states may
 use more than one reader. -/
 theorem learnablePart_eq (hβ : 0 < β)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x)) :
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (z r x))) :
     learnablePart S (reports E) = part (fun r x => (D r).observation β (z r x)) S := by
   unfold reports
   rw [learnablePart_eq_components]
@@ -525,7 +524,7 @@ readers. The resulting components are precisely the fibers of the
 displayed common observation, even on an infinite state space. -/
 theorem common_part (hβ : 0 < β) (f : Θ → J) (hS : S.Nonempty) {b : J}
     (hb : ∀ r ∈ S, (D r).base = b) (hf : ∃ w, f w = b)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (f x)) :
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (f x))) :
     learnablePart S (reports E) = fun x =>
       {y | commonObservation S D β b (f x) = commonObservation S D β b (f y)} := by
   classical
@@ -565,7 +564,7 @@ variable [Fintype Θ] [Nonempty Θ]
 
 /-- Exact learning criterion for *any* finite question. -/
 theorem learns_label_iff [Fintype A] [Nonempty A] [DecidableEq A] (hβ : 0 < β)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x)) (f : Θ → A) :
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (z r x))) (f : Θ → A) :
     Learns S (reports E) f ↔ ∀ r ∈ S, ∀ x y,
       (D r).observation β (z r x) = (D r).observation β (z r y) → f x = f y := by
   unfold reports
@@ -578,8 +577,8 @@ keeps its default and all its previous strict switches. No comparison
 between the finite-sample channels is assumed. -/
 theorem learns_mono [Fintype A] [Nonempty A] [DecidableEq A] {γ : ℝ}
     (E' : R → Θ → Experiment Ω J) (D' : R → Competition J) (hβ : 0 < β) (hγ : 0 < γ)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x))
-    (h' : ∀ r ∈ S, ∀ x, (E' r x).profile = (D' r).adjusted γ (z r x))
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (z r x)))
+    (h' : ∀ r ∈ S, ∀ x, (E' r x).active = Optimal ((D' r).adjusted γ (z r x)))
     (hb : ∀ r ∈ S, (D r).base = (D' r).base)
     (hs : ∀ r ∈ S, ∀ i, i ≠ (D r).base → (D r).switches β i → (D' r).switches γ i)
     {f : Θ → A} (hf : Learns S (reports E) f) : Learns S (reports E') f := by
@@ -592,7 +591,7 @@ theorem learns_mono [Fintype A] [Nonempty A] [DecidableEq A] {γ : ℝ}
 attained, the label emerges exactly when every other attained target
 strictly beats the corresponding baseline. -/
 theorem learns_target_iff (hβ : 0 < β) (f : Θ → J)
-    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (f x))
+    (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (f x)))
     (hb : ∀ r ∈ S, ∃ x, f x = (D r).base) :
     Learns S (reports E) f ↔
       ∀ r ∈ S, ∀ x, f x ≠ (D r).base → (D r).switches β (f x) := by

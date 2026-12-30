@@ -243,65 +243,106 @@ theorem vanishes (h : PhaseLaw P F s) {i : I} (hi : ¬ Optimal s i) :
   obtain ⟨j, hj⟩ := not_forall.mp hi
   exact posterior_tendsto_zero (h.separate j i (not_not.mp hj))
 
-/-- Even in a complete tie every optimal basin retains a positive
-fraction of posterior mass with any prescribed confidence. The fraction
-can depend on the confidence. -/
-theorem survives (h : PhaseLaw P F s) {i : I} (hi : Optimal s i) {ε : ℝ} (hε : 0 < ε) :
-    ∃ c > (0 : ℝ), ∀ᶠ n in atTop, P.real {ω | posterior (F (n, ω)) i < c} ≤ ε := by
+end PhaseLaw
+
+section Support
+
+variable [Fintype I] [Nonempty I]
+
+/-- On the event `G`, bound a candidate's mass from below up to
+arbitrarily small failure probability. A rival can either have tight
+odds or be beaten on `G` with high probability. -/
+theorem survives_on (i : I) (G : ℕ × Ω → Prop)
+    (h : ∀ j, Tight P (fun x => F x i - F x j) ∨
+      ∀ᶠ x in inProbability P, G x → F x i ≤ F x j) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c > (0 : ℝ), ∀ᶠ n in atTop, P.real {ω | G (n, ω) ∧ posterior (F (n, ω)) i < c}
+      ≤ ε := by
   have hc : 0 < (Fintype.card I : ℝ) := by exact_mod_cast Fintype.card_pos
   let δ := ε / Fintype.card I
   have hδ : 0 < δ := div_pos hε hc
   have hup : ∀ j, ∃ B : ℝ, ∀ᶠ n in atTop,
-      P.real {ω | B < F (n, ω) i - F (n, ω) j} ≤ δ := by
+      P.real {ω | G (n, ω) ∧ B < F (n, ω) i - F (n, ω) j} ≤ δ := by
     intro j
-    rcases hi.eq_or_ahead j with he | ha
-    · obtain ⟨B, hB⟩ := h.coexist i j he _ hδ
+    rcases h j with he | ha
+    · obtain ⟨B, hB⟩ := he _ hδ
       refine ⟨B, ?_⟩
       filter_upwards [hB] with n hn
       refine (measureReal_mono ?_).trans hn
-      intro ω hω
-      exact lt_of_lt_of_le (show B < F (n, ω) i - F (n, ω) j from hω) (le_abs_self _)
+      exact fun _ hω => hω.2.trans_le (le_abs_self _)
     · refine ⟨0, ?_⟩
-      filter_upwards [eventually_inProbability.mp
-        ((h.separate i j ha).eventually_ge_atTop 0) _ hδ] with n hn
+      filter_upwards [eventually_inProbability.mp ha _ hδ] with n hn
       refine (measureReal_mono ?_).trans hn
-      exact fun ω hω h' => (sub_pos.mp hω).not_ge (sub_nonneg.mp h')
+      exact fun _ hω h' => (sub_pos.mp hω.2).not_ge (h' hω.1)
   choose B hB using hup
   have hpos : 0 < ∑ j, exp (B j) := Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty
   refine ⟨_, inv_pos.mpr hpos, ?_⟩
   filter_upwards [eventually_all.mpr hB] with n hn
-  let bad (j : I) := {ω | B j < F (n, ω) i - F (n, ω) j}
+  let bad (j : I) := {ω | G (n, ω) ∧ B j < F (n, ω) i - F (n, ω) j}
   have hb : P.real (⋃ j, bad j) ≤ ε := calc
     _ ≤ ∑ j, P.real (bad j) := measureReal_iUnion_fintype_le bad
     _ ≤ ∑ _j : I, δ := Finset.sum_le_sum fun j _ => hn j
     _ = ε := by simp [δ, mul_div_cancel₀ _ hc.ne']
   refine (measureReal_mono ?_).trans hb
-  intro ω hω
+  rintro ω ⟨hG, hω⟩
   by_contra he
-  simp only [bad, Set.mem_iUnion, Set.mem_ofPred_eq, not_exists, not_lt] at he
-  rw [Set.mem_ofPred_eq, posterior_eq_inv_sum] at hω
+  simp only [bad, Set.mem_iUnion, Set.mem_ofPred_eq, hG, true_and, not_exists, not_lt] at he
+  rw [posterior_eq_inv_sum] at hω
   apply hω.not_ge
   rw [← one_div, ← one_div]
   exact one_div_le_one_div_of_le
     (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty)
     (Finset.sum_le_sum fun j _ => exp_le_exp.mpr (he j))
 
-/-- The optimal stratum is exactly the set of indices that do not
-vanish in probability. -/
-theorem vanishes_iff (h : PhaseLaw P F s) (i : I) :
+/-- A support criterion sufficient for the observable of a posterior
+reader. An active basin need only receive appreciable mass with probability
+bounded away from zero, as happens under conflicting reference fits. -/
+structure SupportLaw (P : Measure Ω) [IsProbabilityMeasure P]
+    (F : ℕ × Ω → I → ℝ) (active : I → Prop) : Prop where
+  vanishes : ∀ {i}, ¬ active i →
+    Tendsto (fun x => posterior (F x) i) (inProbability P) (𝓝 0)
+  persists : ∀ {i}, active i → ∃ c > (0 : ℝ), ∃ δ < (1 : ℝ),
+    ∀ᶠ n in atTop, P.real {ω | posterior (F (n, ω)) i < c} ≤ δ
+
+theorem SupportLaw.vanishes_iff {active : I → Prop} (h : SupportLaw P F active) (i : I) :
     TendstoInMeasure P (fun n ω => posterior (F (n, ω)) i) atTop (fun _ => 0) ↔
-      ¬ Optimal s i := by
+      ¬ active i := by
   rw [← tendsto_inProbability_iff (f := fun x => posterior (F x) i)]
   refine ⟨fun ht hi => ?_, h.vanishes⟩
-  obtain ⟨c, hc, hlow⟩ := h.survives hi (by norm_num : (0 : ℝ) < 1/3)
+  obtain ⟨c, hc, δ, hδ, hlow⟩ := h.persists hi
   obtain ⟨n, hn, hn'⟩ := (hlow.and (eventually_inProbability.mp
-    (ht.eventually (gt_mem_nhds hc)) (1/3) (by norm_num))).exists
+    (ht.eventually (gt_mem_nhds hc)) _ (half_pos (sub_pos.mpr hδ)))).exists
   have hu := (measureReal_union_le _ _).trans (add_le_add hn hn')
   have hs : {ω | posterior (F (n, ω)) i < c} ∪ {ω | ¬ posterior (F (n, ω)) i < c} =
       Set.univ := Set.eq_univ_of_forall fun _ => em _
-  rw [hs] at hu
-  norm_num [measureReal_def] at hu
+  rw [hs, probReal_univ] at hu
+  linarith
 
-end PhaseLaw
+/-- Even in a complete tie every optimal basin retains a positive
+fraction of posterior mass with any prescribed confidence. The fraction
+can depend on the confidence. -/
+theorem PhaseLaw.survives (h : PhaseLaw P F s) {i : I} (hi : Optimal s i) {ε : ℝ} (hε : 0 < ε) :
+    ∃ c > (0 : ℝ), ∀ᶠ n in atTop, P.real {ω | posterior (F (n, ω)) i < c} ≤ ε := by
+  have hall (j : I) : Tight P (fun x => F x i - F x j) ∨
+      ∀ᶠ x in inProbability P, True → F x i ≤ F x j := by
+    rcases hi.eq_or_ahead j with he | ha
+    · exact .inl (h.coexist i j he)
+    · exact .inr (((h.separate i j ha).eventually_ge_atTop 0).mono
+        fun _ hx _ => sub_nonneg.mp hx)
+  simpa only [true_and] using survives_on i (fun _ => True) hall hε
+
+theorem PhaseLaw.supportLaw (h : PhaseLaw P F s) : SupportLaw P F (Optimal s) where
+  vanishes := h.vanishes
+  persists hi := by
+    obtain ⟨c, hc, ht⟩ := h.survives hi (by norm_num : (0 : ℝ) < 1/2)
+    exact ⟨c, hc, 1/2, by norm_num, ht⟩
+
+/-- The optimal stratum is exactly the set of indices that do not
+vanish in probability. -/
+theorem PhaseLaw.vanishes_iff (h : PhaseLaw P F s) (i : I) :
+    TendstoInMeasure P (fun n ω => posterior (F (n, ω)) i) atTop (fun _ => 0) ↔
+      ¬ Optimal s i :=
+  h.supportLaw.vanishes_iff i
+
+end Support
 
 end Rati.SLT.Phase

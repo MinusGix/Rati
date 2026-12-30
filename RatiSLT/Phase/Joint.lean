@@ -369,6 +369,91 @@ theorem Joint.win_limit (h : Joint D a β Xs P Z Q) (hβ : 0 < β) (i : I)
     ← sub_div, div_lt_div_iff_of_pos_right hpos]
   constructor <;> intro hlt <;> linarith
 
+/-- An index survives precisely when no other basin has a strictly
+better loss or a strictly better singularity with the same reference,
+and its Gaussian region has positive probability. -/
+def Active (D : I → Basin q) (Z : Ω' → I → ℝ) (Q : Measure Ω') (i : I) : Prop :=
+  (∀ j, ¬ (D j).Wins (D i)) ∧ 0 < chance D Z Q i
+
+private theorem Joint.win_constant (h : Joint D a β Xs P Z Q) (hβ : 0 < β) (i : I)
+    (t : ℝ) :
+    Tendsto (fun n => P.real {ω | ∀ j ∈ rivals D i, t <
+        (D j).energy β Xs (n, ω) - (D i).energy β Xs (n, ω)})
+      atTop (𝓝 (chance D Z Q i)) :=
+  h.win_limit hβ i (r := fun _ => t)
+    (tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop))
+
+/-- A full support criterion for posterior sampling with no coherence
+condition. Within a winning reference class only its best singularity
+types retain mass. The class itself can be selected at random. -/
+theorem Joint.supportLaw [Nonempty I] (h : Joint D a β Xs P Z Q) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (hr : ∀ i, Tight P ((D i).residual β Xs)) :
+    SupportLaw P (energies D β Xs) (Active D Z Q) where
+  vanishes := by
+    intro i hi
+    by_cases hw : ∀ j, ¬ (D j).Wins (D i)
+    · have hz : chance D Z Q i = 0 := le_antisymm (le_of_not_gt
+        fun hp => hi ⟨hw, hp⟩) measureReal_nonneg
+      refine tendsto_order.mpr ⟨fun _ ht => Eventually.of_forall fun _ =>
+        ht.trans (posterior_pos _ _), fun t ht => eventually_inProbability.mpr fun ε hε => ?_⟩
+      have hl := h.win_constant hβ i (log (t / 2))
+      rw [hz] at hl
+      filter_upwards [hl.eventually (gt_mem_nhds hε)] with n hn
+      refine (measureReal_mono ?_).trans hn.le
+      intro ω hω j _
+      exact (log_lt_iff_lt_exp (half_pos ht)).mpr
+        (((half_lt_self ht).trans_le (le_of_not_gt hω)).trans_le
+          (posterior_le_odds (energies D β Xs (n, ω)) i j))
+    · obtain ⟨j, hj⟩ := not_forall.mp hw
+      exact posterior_tendsto_zero ((D j).gap_of_wins (D i) (hint j) (hint i) hβ hiid
+        (hr j) (hr i) (not_not.mp hj))
+  persists := by
+    rintro i ⟨hw, hp⟩
+    let F := energies D β Xs
+    let G (x : ℕ × Ω) := ∀ j ∈ rivals D i, 0 < F x j - F x i
+    have hall (j : I) : Tight P (fun x => F x i - F x j) ∨
+        ∀ᶠ x in inProbability P, G x → F x i ≤ F x j := by
+      have hwin (hs : (D i).Wins (D j)) :
+          ∀ᶠ x in inProbability P, G x → F x i ≤ F x j :=
+        (((D i).gap_of_wins (D j) (hint i) (hint j) hβ hiid (hr i) (hr j)
+          hs).eventually_ge_atTop 0).mono fun _ hx _ => sub_nonneg.mp hx
+      rcases lt_trichotomy (D i).loss (D j).loss with hl | hl | hl
+      · exact .inr (hwin (.inl hl))
+      · by_cases he : (D i).reference =ᵐ[q] (D j).reference
+        · rcases Profile.trichotomy ((D i).profile β) ((D j).profile β) with hu | hu | hu
+          · have hv := (Profile.basin_ahead_iff hβ).mp hu
+            exact .inr (hwin (.inr ⟨hl, he, (hv.resolve_left hl.not_lt).2⟩))
+          · have ht := (D i).gap_tight (D j) (hr i) (hr j)
+              ((D i).noise_sub_tight (D j) hiid he β)
+            exact .inl (by simpa only [F, energies, hu, sub_self, sub_zero] using ht)
+          · have hv := (Profile.basin_ahead_iff hβ).mp hu
+            exact (hw j (.inr ⟨hl.symm, he.symm, (hv.resolve_left hl.symm.not_lt).2⟩)).elim
+        · exact .inr (Eventually.of_forall fun _ hg =>
+            (sub_pos.mp (hg j ((mem_rivals i j).mpr ⟨hl.symm, he⟩))).le)
+      · exact (hw j (.inl hl)).elim
+    obtain ⟨c, hc, ht⟩ := survives_on i G hall (show 0 < chance D Z Q i / 4 by positivity)
+    refine ⟨c, hc, 1 - chance D Z Q i / 4, sub_lt_self _ (by positivity), ?_⟩
+    filter_upwards [ht, (h.win_constant hβ i 0).eventually_const_lt (half_lt_self hp)]
+      with n hn hn'
+    let A := {ω | G (n, ω)}
+    have hm : NullMeasurableSet A P := by
+      have he : A = ⋂ j ∈ rivals D i, {ω | 0 < F (n, ω) j - F (n, ω) i} := by
+        ext
+        simp only [A, G, mem_ofPred_eq, mem_iInter]
+      rw [he]
+      exact NullMeasurableSet.biInter (to_countable _) fun j _ =>
+        nullMeasurableSet_lt aemeasurable_const (((D j).measurable_energy hiid β n).sub
+          ((D i).measurable_energy hiid β n))
+    have hu : P.real Aᶜ = 1 - P.real A := by rw [measureReal_compl₀ hm, probReal_univ]
+    change chance D Z Q i / 2 < P.real A at hn'
+    refine (measureReal_mono ?_).trans ((measureReal_union_le Aᶜ _).trans
+      ((add_le_add hu.le hn).trans (by linarith)))
+    intro ω hω
+    by_cases he : G (n, ω)
+    · exact .inr ⟨he, hω⟩
+    · exact .inl he
+
 end Basin
 
 end Rati.SLT.Phase

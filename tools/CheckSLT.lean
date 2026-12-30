@@ -35,6 +35,7 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.joint,
     ``Rati.SLT.Phase.Basin.Joint.total_limit,
     ``Rati.SLT.Phase.Basin.Joint.win_limit,
+    ``Rati.SLT.Phase.Basin.Joint.supportLaw,
     ``Rati.SLT.Phase.Basin.uniform_posterior,
     ``Rati.SLT.Phase.Basin.empirical_selection_iff,
     ``Rati.SLT.Phase.Basin.selection_iff,

@@ -259,7 +259,7 @@ theorem target_iff {β : ℝ} (hβ : 0 < β) :
       atTop (fun _ => 1) ↔ 1 / 4 < β ∨ 1 / 4 = β ∧ d < e := by
   let F := twoBasins d e
   let D := F.competition hβ
-  have he := (F.experiment hβ true).law.concentration_iff true
+  have he := (F.experiment_law hβ true).concentration_iff true
   rw [F.experiment_energy] at he
   refine he.trans ?_
   change (∀ k : Bool, k ≠ true → (D.adjusted β true true).Ahead (D.adjusted β true k)) ↔ _
@@ -286,11 +286,10 @@ theorem coexistence {ε : ℝ} (hε : 0 < ε) (i : Bool) :
       (1 / 4) ⟨0, 1, 0⟩ = Profile.basin (1 / 4) (log 2) (models d d true).lam (models d d true).m
     rw [base_lam, target_lam, base_m, target_m]
     ext <;> norm_num [Profile.shift, Profile.basin]
-  have ho : Optimal (F.experiment hb true).profile i := by
-    change Optimal (D.adjusted (1 / 4) true) i
+  have ho : Optimal (D.adjusted (1 / 4) true) i := by
     intro j
     cases i <;> cases j <;> simp only [he, Profile.not_ahead_self, not_false_eq_true]
-  have hs := (F.experiment hb true).law.survives ho hε
+  have hs := (F.experiment_law hb true).survives ho hε
   rw [F.experiment_energy] at hs
   exact hs
 
