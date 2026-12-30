@@ -156,6 +156,7 @@ import RatiSLTExamples.PosteriorMismatch
 import RatiSLTExamples.EntropySeparation
 import RatiSLTExamples.EntropyInterval
 import RatiSLTExamples.SymmetricDecisions
+import RatiSLTExamples.ShapeEntropy
 import RatiSLTExamples.PredictionMargin
 import RatiSLTExamples.MarginSharp
 import Rati.Learning.MixtureComparison
@@ -9894,7 +9895,39 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.AtOffset.deletion_boundary,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.AtOffset.symmetric_factor,
     ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.AtOffset.two_sided_factor,
-    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.AtOffset.double_symmetric,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.AtOffset.double_symmetric]
+
+run_cmd checkSLTResults #[
+    ``Rati.SLT.LawFamily.rn_lower_of_weight,
+    ``Rati.SLT.LawFamily.integrable_llr_of_upper,
+    ``Rati.SLT.LawFamily.kl_weight_bound,
+    ``Rati.SLT.LawFamily.kl_fraction_bound,
+    ``Rati.SLT.LawFamily.priorMix_value,
+    ``Rati.SLT.LawFamily.priorMix_close,
+    ``Rati.SLT.LawFamily.priorMix_integral,
+    ``Rati.SLT.LawFamily.priorMix_predictive,
+    ``Rati.SLT.LawFamily.priorMix_map,
+    ``Rati.SLT.LawFamily.priorMix_ac,
+    ``Rati.SLT.LawFamily.priorMix_deriv,
+    ``Rati.SLT.LawFamily.priorMix_kl,
+    ``Rati.SLT.LawFamily.kl_priorMix,
+    ``Rati.SLT.LawFamily.weightedPrior_map,
+    ``Rati.SLT.LawFamily.conditionalLaw_map,
+    ``Rati.SLT.LawFamily.conditionalMix_map,
+    ``Rati.SLT.LawFamily.conditionalMix_dominates,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.minorityWeight_measurable,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.minorityWeight_range,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.minorityWeight_unit,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.splitPrior_mean,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shiftedPrior_mean,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shapePrior_mass,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.splitPrior_mass,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shiftedPrior_mass,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.log_uniformWeight,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shapeLog_path,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shapeLog_mean,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.splitPrior_entropy,
+    ``Rati.SLT.DiscountProbe.FreshPanel.SignPrediction.shiftedPrior_entropy,
     ``exists_proper_analytic_monomialization,
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,

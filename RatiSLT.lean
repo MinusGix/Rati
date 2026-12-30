@@ -1107,6 +1107,10 @@ import RatiSLT.ReverseEntropyRange
 import RatiSLT.EntropyRadiusRegimes
 import RatiSLT.SymmetricEntropyBounds
 import RatiSLT.SymmetricEntropyRange
+import RatiSLT.EntropyEnvelope
+import RatiSLT.PriorSegment
+import RatiSLT.EntropyMixture
+import RatiSLT.ConditionalMixture
 import RatiSLT.PolynomialProfile
 import RatiSLT.PairedRisk
 import RatiSLT.GaussianDesign

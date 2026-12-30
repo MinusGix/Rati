@@ -143,5 +143,33 @@ maximum tends to zero. The maximum varies the spike weight while
 keeping the uniform slab. [Worst-population regret](SLT_WORST_POPULATION.md)
 also allows individual populations inside that slab.
 
+## Fixed priors with a common mean law
+
+We can also vary the [conditional distribution](../RatiSLT/ConditionalMixture.lean)
+of the population at a given mean. Keep a spike of mass $p$ at
+the pure high population. On the remaining mass draw $u$ uniformly
+on $[0,1]$. Both [shapes](../RatiSLTExamples/ConditionalShapes.lean)
+have mean $1-2u$. One puts a fraction $u$ at $-1$ and the rest at
+$+1$. The other puts everyone at the mean.
+
+The reference $\rho$ picks the first shape with probability $u$
+for $0<u<1$. The alternative $\nu$ always picks it. For fixed
+$0<h<1$ set $\sigma_h=(1-h)\rho+h\nu$. The spike and mean law
+are unchanged. The [KL bounds](../RatiSLTExamples/ShapeEntropy.lean)
+are
+
+$$
+ D(\sigma_h\Vert\rho)\le h(1-p),\qquad
+ D(\rho\Vert\sigma_h)\le -\log(1-h).
+$$
+
+The first bound uses $\int_0^1-\log u\,du=1$ and
+[convexity](../RatiSLT/EntropyMixture.lean). The second follows
+from the retained fraction $1-h$. These bounds apply at every
+sample size to the sum of predictive KL and mean posterior KL.
+The regret results above concern varying spike weights. The
+fixed-shape mixture here has only been checked for prior and
+information guarantees.
+
 Run `lake build RatiSLTExamples.EntropySeparation` to check the
 example and `bash tools/check_slt.sh` for the full proof audit.
