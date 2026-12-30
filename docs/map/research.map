@@ -142,7 +142,7 @@ title: Singular learning geometry inside logical induction
 coverage: understudied
 priority: P1
 have: Deterministic population Gibbs Z(0)/Z(n) capital duality and RLCT settled-gain phase boundary (RatiSLT/Induction*).
-gap: No stochastic empirical free energy, no competing-singularity belief phase transitions inside UniversalPrior/InfraLI, and no non-asymptotic multiplier-ideal / tropical complexity measure.
+gap: Empirical free energy and competing-singularity phases are available in RatiSLT.Phase. Their use for beliefs inside UniversalPrior and InfraLI remains open, as does a non-asymptotic multiplier-ideal or tropical complexity measure.
 
 # ----------------------------------------------------------------
 
@@ -150,17 +150,36 @@ gap: No stochastic empirical free energy, no competing-singularity belief phase 
 title: Singular Learning Theory
 status: active
 priority: P1
-core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit}
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Full, comparator-verified Watanabe [Wat09] foundation vendored in vendor/slt/ (75K lines + 421K lines of Hironaka: global resolution, zeta meromorphic continuation, Watanabe free energy, Bayes/Gibbs equations of state, and 53-file VolumeScaling library), plus clean RatiSLT bridges (KL excess loss, batching invariance, Blackwell RLCT monotonicity, cost-weighted Laplace/free-energy rates, ProductCoin, and the 25-file SLT <-> LI <-> Concept Reuse bridge).
-missing: Competing-singularity Bayesian phase transitions driving dynamical concept/belief/value shifts (Track A); non-asymptotic structural SLT via multiplier ideals / sublevel filtrations / tropicalization inside Logical Induction & InfraLI (Track B); first genuine singular witness discharging SLT.free_energy_formula; decoupling the 11 residual DiscountProbe deps of Induction*.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, vanishing-temperature regimes including WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
 claim: zetaFunction_meromorphic_continuation | broad | general | Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
 claim: Blackwell.exponents_le_of_blackwellDominates | broad | general | Blackwell garbling lowers the learning coefficient lambda or raises multiplicity m at equality.
 claim: Batching.hasLLCExponentsOn_iid_iff | broad | general | Fixed-size i.i.d. batching preserves both sublevel-volume exponents (lambda, m).
 claim: Analytic.temperedCost_rate | broad | general | Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
+claim: Basin.restricted_posterior | broad | finite | For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
+claim: Analytic.selection_iff | broad | finite | Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
+claim: Analytic.phaseLaw_iff | broad | general | With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
+claim: Analytic.uniform_posterior | broad | finite | Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
+claim: Analytic.joint | broad | finite | Joint centered log odds converge on the square-root scale to a Gaussian with the covariance of the reference log likelihood contrasts.
+claim: Joint.total_limit | broad | finite | The global empirical free energy gain over an optimal reference converges after square-root scaling to the maximum of the tied Gaussian coordinates.
+claim: Joint.confidence_limit | broad | finite | When a posterior question splits distinct optimal references, every interior confidence threshold has the same limiting probability given by two Gaussian maxima.
+claim: Joint.chance_pos_iff | broad | finite | Positive probability of beating all distinct tied references is equivalent to a log likelihood vertex modulo almost-sure equality, including singular covariance.
+claim: Analytic.vanishes_iff | broad | finite | A basin retains posterior support exactly when it has minimal loss, a vertex reference and an optimal singularity type within that reference.
+claim: Transition.sample_size_bracket | broad | finite | A fixed small loss gap gives opposite high-confidence decisions at two explicit sample sizes. The second-order inversion includes pure multiplicity gaps.
+claim: Temperature.root_spec | broad | general | Concave tight residuals localize a unique sample-dependent temperature crossing with high probability on a positive compact interval.
+claim: Analytic.root_correction | broad | finite | A log-sized loss advantage gives a multiplicity correction and a first stochastic correction to the critical inverse temperature.
+claim: Analytic.waic_limit | broad | general | At unit inverse temperature the expected reference-centered WAIC on the total sample scale converges to the local RLCT.
+claim: Shape.stochastic | model | general | Powered normal crossings with arbitrary dimension and prior order have genuinely random empirical free energy at every sample size at least two.
+claim: PhaseTransition.free_energy_formula | model | general | Complete Watanabe weak-limit formula for a singular product raised to power k+1 with prior order 2r, RLCT (r+1/2)/(k+1) and multiplicity equal to dimension.
+claim: PhaseTransition.moment_rate | model | general | The posterior 2t-th moment of the product coordinate has two-sided rate n^(-t/(k+1)) in probability.
+claim: PhaseTransition.sample_size_bracket | model | finite | Two fixed misspecified singular basins undergo a high-probability sample-size switch at the predicted two-term scale.
+claim: PhaseTransition.logistic_transition | model | finite | The posterior of a product competing with its square has a logistic limit around the random crossing near beta = 1/4.
+claim: PhaseTransition.midpoint_vanishes | model | finite | A lower-RLCT basin favored in expected log odds against both competitors still disappears from the three-basin posterior.
 claim: InductionEvidence.optimum | broad | general | Optimal surviving market capital equals partition-function ratio Z(0)/Z(n) = Theta(n^lambda (log n)^(1-m)).
 claim: InductionThreshold.threshold | broad | general | Exact RLCT phase boundary r*(lambda_g - lambda) <= 1 for unbounded settled gains at scale n^r.
 claim: InductionReuse.speedup_iff | broad | general | Exact condition for amortized concept-restricted search to achieve vanishing relative query cost.
@@ -170,22 +189,22 @@ claim: ProductCoin.batch_exponents | example | finite | Product coin with excess
 title: Vendored Watanabe [Wat09] & VolumeScaling foundations
 coverage: solid
 priority: P2
-have: 43/43 comparator theorems in vendor/slt (resolution via Hironaka, zeta poles, empirical processes, Watanabe free energy, Bayes/Gibbs equations of state, 53-file VolumeScaling calculus).
-gap: Zero singular witnesses discharging free_energy_formula (only regular 1D coin in Witnesses.lean); no WAIC/WBIC.
+have: 43/43 comparator theorems in vendor/slt. RatiSLTExamples discharges the full empirical formula, posterior cost rates and expected WAIC calibration on analytic normal crossings with arbitrary powers, dimensions and prior orders.
+gap: WBIC at inverse temperature 1/log n lies outside the compact positive temperature bounds. General joint order-one residual laws at exact ties also remain open.
 
 [area slt/gibbs-li-bridge]
 title: Blackwell, batching & deterministic Gibbs <-> LI bridge
 coverage: thin
 priority: P1
-have: KL excess loss, batching invariance, Blackwell RLCT monotonicity, cost-weighted Laplace/FreeEnergy wrappers, and Induction* capital/query/concept-search duality.
-gap: Induction* uses deterministic population Gibbs weights rather than stochastic empirical free energy; Analytic.lean has zero singular model instantiations.
+have: KL excess loss, batching invariance, Blackwell RLCT monotonicity, cost-weighted Laplace and free-energy wrappers, and Induction* capital, query and concept-search duality.
+gap: Induction* still uses deterministic population Gibbs weights. Transfer the empirical evidence comparisons to belief formation in UniversalPrior or InfraLI.
 
 [area slt/phase-transitions]
-title: Competing-singularity phase transitions (concepts & values)
-coverage: unexplored
+title: Competing singularities and empirical posterior phases
+coverage: solid
 priority: P1
-have: Nothing formalized yet beyond single-singularity asymptotics in vendor/slt.
-gap: Core Track A target: formalize competing local singularities (W_i, lambda_i, L_i) with F_n(W_i) ~ n L_i + lambda_i log n driving sharp phase transitions in n or beta — illuminating dynamical concept condensation and benign-vs-misaligned value-basin switches.
+have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and a proved jump of the common observable in Condensation.LearnablePart.
+gap: Extend finite-basin competition to growing families, obtain quantitative finite-sample bounds on the remainders, and apply the results to structured value and bias models.
 
 [area slt/structural-nonasymptotic]
 title: Non-asymptotic / structural SLT (multiplier ideals & tropicalization)
@@ -204,10 +223,14 @@ core: Rati/Condensation/*
 sprawl: Rati/Condensation/Parity*
 sprawl_cap: 0
 about: General finite information theory and concept bridges (410 files; noisy-parity and Bernoulli-factory sprawl pruned): Eisenstat finite condensation (Gacs-Korner common part, S5 common knowledge equivalence, asymptotic noisy LearnablePart, submodular lattice rank inequality, Caratheodory support bound, continuity of bestExcess), two-reader Gray-Wyner tension, multi-letter block gap, sharp sublinear k(n)/n -> 0 cutoff, universal/adaptive histogram archives with exact o(sqrt(n)) vs Omega(sqrt(n)) fitting dichotomy, plus ConceptMarket/ConceptTransfer/ContextLearning bridges.
-missing: Breaking out of finite discrete lookup tables + Classical.choose; continuous/noisy Natural Abstractions; dynamical concept formation via SLT phase transitions; connecting value-preserving abstractions to human values; consolidating the 410 small core files into cohesive modules.
+missing: Breaking out of finite discrete lookup tables + Classical.choose; continuous/noisy Natural Abstractions; extending SLT posterior readers to continuous reports; connecting value-preserving abstractions to human values; consolidating the 410 small core files into cohesive modules.
 claim: Canonical.canonical_iff | broad | finite | Finite observation family admits a perfect condensation iff its Gacs-Korner common part is perfect.
 claim: CommonKnowledge.knowledge_iff | broad | finite | Equivalence between Gacs-Korner common part and S5 Aumann common knowledge.
 claim: LearnablePart.learns_iff | broad | general | Asymptotic noisy-channel generalization of common part via persistent TV non-separation.
+claim: Condensation.learnablePart_eq_components | broad | finite | With arbitrary worlds and finite noisy sensors, the posterior readers' common observable is exactly the component partition of their possible-report overlap graph.
+claim: Analytic.learnablePart_vertices | broad | finite | The empirical SLT bridge computes that graph from loss, log likelihood vertices, RLCT, multiplicity and sensor support.
+claim: Analytic.common_part | broad | finite | Across a family of singular readers, the labels that miss a switch for any reader pool with the common baseline, even for infinite world spaces.
+claim: PhaseTransition.learnablePart_jump | model | finite | For competing normal crossings, the shared partition jumps from trivial to the target fibers at beta = 1/4 with an exact multiplicity rule at equality.
 claim: TwoReaderTension.tied_iff | broad | finite | The three two-reader storage excesses tie iff both readers share exactly I(X;Y) with the shared record.
 claim: UniformArchive.adaptive_archive | broad | finite | Single deterministic histogram archive achieves statistical reuse, O(log n) fixed-law overhead, and uniform o(sqrt(n)) overhead.
 claim: FittingCriterion.dichotomy | broad | finite | Exact iff dichotomy between uniform o(sqrt(n)) and Omega(sqrt(n)) archive fitting bias via unique supporting scores.
@@ -221,10 +244,10 @@ gap: Over-fragmented into 410 ~94-line files; restricted to finite discrete alph
 
 [area condensation/continuous-natural-abstractions]
 title: Continuous / noisy Natural Abstractions & dynamical emergence
-coverage: unexplored
+coverage: thin
 priority: P1
-have: Only discrete LearnablePart and finite Approximate/Transfer inequalities.
-gap: No continuous / Gaussian / redundant-sensor Natural Abstractions theory (Wentworth), no dynamical condensation driven by SLT phase transitions, and no link to value-preserving abstractions.
+have: For one posterior draw through a finite noisy sensor, empirical SLT determines persistent report overlap on arbitrary world spaces. In a competing-singularity family the common partition and its inverse-temperature jumps are explicit.
+gap: Continuous or redundant sensors, repeated draws with shared training data, and links to value-preserving abstractions remain open.
 
 # ----------------------------------------------------------------
 
@@ -477,11 +500,11 @@ question: How does concept formation / condensation make Logical Induction compu
 next: Push beyond finite partition tables in ConceptTransfer/ContextLearning to connect Condensation (Approximate / Transfer / LearnablePart / spectral slow modes) directly into LogicalInduction (Features / BudgetedOnline / Omniprediction / CoTrainedLIA) with provable exploitation-vs-compression bounds.
 
 [bridge slt + condensation]
-status: stub
+status: partial
 priority: P1
-anchors: RatiSLT/InductionConcept.lean RatiSLT/InductionReuse.lean
-question: Are Watanabe Bayesian phase transitions the dynamical mechanism by which shared concepts condense in learning systems?
-next: Formalize competing singular basins (W_1, lambda_1, L_1) vs (W_2, lambda_2, L_2) under SLT.FreeEnergy and characterize when posterior phase switches cause coarse-grained shared observables (Condensation.LearnablePart) to emerge or jump.
+anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Visibility.lean RatiSLT/Analytic.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
+question: When do Bayesian phase transitions create shared observables for readers of a singular posterior?
+next: The finite posterior-draw bridge and an exact change of the shared partition are proved. Extend the channel to continuous reports or repeated draws on the same training data, and quantify finite-sample decoding error.
 
 [bridge patterns-physics + bargaining]
 status: none
@@ -560,7 +583,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: General theorems directly engaging vendor/slt (SLT.FreeEnergy / SLT.VolumeScaling / SLT.BayesGibbs): (A) competing-singularity phase-transition framework applied to dynamical concept condensation or value-basin switches + first genuine singular witness discharging SLT.free_energy_formula; (B) non-asymptotic multiplier-ideal / sublevel-filtration / tropicalization complexity geometry bridged into LogicalInduction (UniversalPrior / InfraLI).
+done_when: Track A is proved for finite competition and posterior readers, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]
