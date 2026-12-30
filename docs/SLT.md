@@ -4,6 +4,8 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable.
+
 ## What is proved
 
 ### 1. Vendored Watanabe [Wat09] foundation (`vendor/slt/SLT/`)
@@ -30,18 +32,136 @@ See [LOGICAL_SLT.md](LOGICAL_SLT.md) for the full guide:
 - [InductionQuery.lean](../RatiSLT/InductionQuery.lean), [InductionConcept.lean](../RatiSLT/InductionConcept.lean), [InductionReuse.lean](../RatiSLT/InductionReuse.lean), [InductionRegion.lean](../RatiSLT/InductionRegion.lean): equates optimal acceptance-sampling query budgets with market capital and derives exact amortization criteria (`speedup_iff`, `rejection_iff`) for concept-restricted search.
 - [InductionProduct.lean](../RatiSLTExamples/InductionProduct.lean), [InductionCopies.lean](../RatiSLTExamples/InductionCopies.lean), [InductionAudit.lean](../RatiSLTExamples/InductionAudit.lean): singular product-coin instantiation and axiom audit.
 
-## Priority research directions
+### 4. Local evidence and posterior selection
 
-See [docs/STATUS.md](STATUS.md) (`p1-slt-for-theory`):
-1. **Competing-singularity Bayesian phase transitions** ($F_n(W_i) \approx n L_i + \lambda_i \log n$) driving dynamical shifts in concepts, beliefs, and value basins.
-2. **Deep SLT $\leftrightarrow$ Logical Induction & Infra-Bayesianism** (replacing discrete prefix complexity in `UniversalPrior`/`InfraLI` with singular effective dimension; non-asymptotic multiplier-ideal / tropical formulations).
-3. **First genuine singular witness discharging `SLT.free_energy_formula`** (currently only the regular 1D coin in `vendor/slt/SLT/Witnesses.lean` discharges it).
+[Phase/Basin.lean](../RatiSLT/Phase/Basin.lean) packages a region $W_i$, model, reference, prior density, explicit local exponents and proofs of the vendored hypotheses as `Phase.Basin q`. Different basins may have different dimensions and share the same observations. In a single parameter space, `restricted_posterior` proves that the weights below are the actual posterior masses of disjoint regions conditional on their union. In model selection, the densities can include prior model weights.
+
+For a fixed inverse temperature $\beta>0$, `Basin.formula` in [Analytic.lean](../RatiSLT/Analytic.lean) gives
+
+$$
+F_{ni}=n\beta\widehat L_{ni}+\lambda_i\log n-(m_i-1)\log\log n+R_{ni},
+\qquad
+\pi_{ni}=\frac{\exp(-F_{ni})}{\sum_j\exp(-F_{nj})}.
+$$
+
+Here $\widehat L_{ni}$ is the **empirical** loss at the basin's reference $w_{0i}$. Each $R_{ni}$ converges in distribution. No joint convergence or independence of the residuals is assumed. [Competition](../RatiSLT/Phase/Competition.lean) and [Probability](../RatiSLT/Phase/Probability.lean) isolate what follows from tightness. The filter `inProbability` expresses high-probability events on sample size and data, using outer probability. Its convergence to constants agrees with `TendstoInMeasure`.
+
+For a finite family, let $L_i$ be expected reference loss and $\ell_i(x)=\log p_i(x\mid w_{0i})$. Assume integrable references. `Basin.selection_iff` gives an exact test for $\pi_{ni}\to 1$ in probability, assuming square-integrable contrasts with $i$ at loss ties. **Every** other $j$ must satisfy one of the following.
+
+1. $L_i<L_j$.
+2. $L_i=L_j$, $\ell_i=\ell_j$ almost surely, and either $\lambda_i<\lambda_j$ or $\lambda_i=\lambda_j$ with $m_i>m_j$.
+
+When all equal-loss references agree almost surely, `Basin.phaseLaw` needs only integrability. Multiple optimal basins with the same profile retain mass with arbitrarily high confidence at a sufficiently small cutoff. Tight log odds alone do not specify their limiting split. With square-integrable contrasts on ties, `Basin.phaseLaw_iff` also proves the converse for the full pairwise ordering.
+
+`Basin.uniform_posterior` replaces every $F_{ni}$ by its empirical score without $R_{ni}$. With arbitrarily high probability, a single multiplicative constant bounds the ratio of expectations in both directions for **all** nonnegative observables, additive energy shifts and $\beta$ in a compact subinterval of $(0,\infty)$. `Basin.empirical_selection_iff` consequently covers data-dependent choices of temperature and reweighting. The uniform step uses concavity in $\beta$ and secant bounds from four fixed temperatures.
+
+### 5. When equal expected losses lead to random selection
+
+[Fluctuations](../RatiSLT/Phase/Fluctuations.lean) and [Joint](../RatiSLT/Phase/Joint.lean) use a common data stream. For anchor $a$ and square-integrable contrasts $\ell_i-\ell_a$, `Basin.joint` applies the vendored empirical-process theorem to a linear interpolation of those contrasts. Jointly over $i$,
+
+$$
+\frac{\log(\pi_{ni}/\pi_{na})-n\beta(L_a-L_i)}{\beta\sqrt n}
+\ \Rightarrow\ Z_i,\qquad
+\operatorname{Cov}(Z_i,Z_j)=
+\operatorname{Cov}_q(\ell_i-\ell_a,\ell_j-\ell_a).
+$$
+
+The vector is centered Gaussian and may have singular covariance. There are several consequences.
+
+- With distinct references tying in loss, `Basin.odds_half` gives limiting probability $1/2$ of beating **any** deterministic log-odds threshold $o(\sqrt n)$. Under the fourth-moment assumptions `Basin.mean_log_odds_iff` still orders expected log odds by loss, RLCT and multiplicity.
+- If $a$ minimizes loss, `Joint.total_limit` gives the limit of $(n\beta\widehat L_{na}-F_n^{\rm total})/(\beta\sqrt n)$ as the maximum of $Z_i$ over the minimizers. `Joint.group_limit` gives a **difference of maxima** for log odds of any two groups containing minimizers, even overlapping groups. If a partition into two groups does not split any optimal reference and both contain minimizers, `Joint.confidence_limit` gives the same limiting exceedance probability for every posterior confidence threshold in $(0,1)$.
+- [Visibility](../RatiSLT/Phase/Visibility.lean) eliminates the Gaussian law from the support test. Among tied distinct references, `Joint.chance_pos_iff` says a reference can win with positive probability exactly when its log likelihood is a vertex of their convex hull modulo almost-sure equality. The proof separates the support of a possibly degenerate Gaussian from the open positive orthant.
+- `Basin.vanishes_iff` and `visible_iff` identify **all** survivors. They must minimize loss, have a vertex reference, and minimize $\lambda$ then maximize $m$ within that reference. Survival means that the probability of receiving at least some fixed positive mass stays bounded away from zero. Every other basin's mass converges to zero in probability.
+
+### 6. Exact thresholds, sample sizes and inverse temperatures
+
+**Loss threshold.** In [Transition](../RatiSLT/Phase/Transition.lean), `OffsetLaw` is an exact shift $F_{ni}(\delta)=F_{ni}(0)+n\beta\delta_i$ on a common high-probability event. `OffsetLaw.threshold` compares all nonnegative offsets on this event. The odds of $j$ over $i$ exceed $e^r$ exactly when
+
+$$
+\delta_i-\delta_j > \frac{F_{nj}(0)-F_{ni}(0)+r}{n\beta}.
+$$
+
+Equality gives the requested odds. With a common extensive random term, `Expansion.criticalLoss_tight` gives an $O_p(1/(n\beta))$ error after replacing the two baseline energies by their profile scores. This keeps the multiplicity correction.
+
+**One fixed model at two sample sizes.** Suppose $i$ initially wins the profile ordering strictly and $j$ ties it in baseline loss. Charge all basins except $j$ a small fixed extra loss $c>0$. Write $t=1/(\beta c)$, $a=\lambda_j-\lambda_i$ and $b=m_i-m_j$. `OffsetLaw.sample_size_bracket` gives
+
+$$
+H(t)=a\log t+(a+b)\log\log t+a\log a,\qquad
+n_\pm=\left\lfloor t(H(t)\pm C)\right\rfloor .
+$$
+
+For any $\eta,\varepsilon>0$ some constant $C$ works for all sufficiently small $c$. With probability at least $1-\varepsilon$ on the **same stream**, $\pi_{n_-,i}>1-\eta$ and $\pi_{n_+,j}>1-\eta$. The case $a=0,b>0$ uses $0\log 0=0$. This bracket makes no assumption of monotonicity along paths and does not locate a first hitting time.
+
+**Inverse temperature.** [Temperature](../RatiSLT/Phase/Temperature.lean) studies the actual log odds minus a target $r$ in the form $\beta d_n-t_n+R_n(\beta)-S_n(\beta)$. If $d_n\to+\infty$ and $t_n/d_n\to c_*>0$ in probability, `TemperatureGap.root_spec` gives a unique sample crossing with high probability on each fixed positive compact interval containing $c_*$ in its interior. The gap is strictly increasing there. The selected root satisfies
+
+$$
+d_n\widehat\beta_n-t_n+R_n(c_*)-S_n(c_*)\to 0
+\quad\text{in probability}.
+$$
+
+`Signal.Family` realizes this regime by charging every non-target $s\log n/n$ additional loss per observation. This is a **sequence** of models shared across temperatures. A fixed positive loss gap would dominate the logarithmic penalties for every fixed $\beta>0$. Here the limiting threshold is $(\lambda_{\rm target}-\lambda_{\rm base})/s$. At equality the larger multiplicity wins. `Family.root_correction` gives the $\log\log n$ correction. At the equal-odds root plus $y/(s\log n)$, `Family.logistic` proves that the **full** target posterior, including other competitors, converges in probability to $(1+e^{-y})^{-1}$.
+
+### 7. Unconditional singular witnesses
+
+[Signal](../RatiSLT/Phase/Signal.lean) turns a nonzero analytic signal $u$ bounded by one on the parameter region, with a reference zero, into a statistical model. The data always have the first flag set and an independent fair sign. At parameter $w$, the model sets the flag with probability $e^{-c}$ and assigns the two signs probabilities $(1\pm u(w)/2)/2$. For $c\ge 0$ this is a normalized probability law. It realizes the truth for $c=0$ and is misspecified for $c>0$. The reference loss is $\log 2+c$ on every positive sample size, and the excess loss is
+
+$$
+K(w)=-\tfrac12\log(1-u(w)^2/4).
+$$
+
+The quadratic comparison to $u^2$ supplies relatively finite variance and transfers sublevel exponents. `Geometry.standing` verifies the analytic $L^s$ hypotheses for every $s\ge 2$. The prior and zero-set proofs include the germ conditions and positive mass on every positive sublevel. The sign-dependent variant `conditional` gives distinct optimal references at the same expected loss.
+
+[NormalCrossing](../RatiSLTExamples/NormalCrossing.lean) takes $v(w)=\prod_{i=1}^{d+2}w_i$ on $[-1,1]^{d+2}$, $u=v^{k+1}$ and prior density $v^{2r}$, for any natural $d,k,r$. Densities are unnormalized local weights. The minimizers form a union of coordinate hyperplanes and the observed log-likelihood derivative vanishes at the origin. `Shape.stochastic` proves the free energy is not almost surely constant for **every** $n\ge 2$ and $\beta>0$. The vendored product and power volume laws give
+
+$$
+\lambda=\frac{r+1/2}{k+1},\qquad m=d+2 .
+$$
+
+[PhaseTransition](../RatiSLTExamples/PhaseTransition.lean) specializes the analytic results to these shapes and the concrete infinite i.i.d. sample. No asymptotic assumption is left to discharge.
+
+| Lean result | What it establishes |
+| --- | --- |
+| `Shape.free_energy_formula` | The full distributional remainder theorem for these explicit exponents. |
+| `Shape.moment_rate` | The tempered posterior expectation of $v^{2t}$ has two-sided rate $n^{-t/(k+1)}$ in probability. |
+| `Shape.waic_limit` | At $\beta=1$ the expected reference-centered total training error plus expected functional variance converges to $\lambda$. `Basin.waic_calibration` gives the first-order expected generalization identity for general basins at every fixed $\beta>0$ under the sixth-moment hypotheses. |
+| `sample_size_bracket` | A squared product with RLCT $1/4$ yields to a better fitting product with RLCT $1/2$. Any positive common loss offset makes both models misspecified and leaves both decisions unchanged. |
+| `logistic_transition`, `target_iff`, `coexistence` | With a $\log n/n$ baseline charge, the crossing approaches $1/4$ with width $1/\log n$. At equality, the component with more factors wins. Equal factor counts leave both alive. |
+| `mean_vs_sample`, `midpoint_vanishes` | Opposite sign offsets give fair pairwise odds comparisons despite diverging mean log odds. A third cubic signal has the smallest RLCT ($1/6$) and wins each comparison in expectation, yet its midpoint reference makes its posterior mass vanish. |
+
+### 8. SLT and the emergence of a shared observable
+
+[Phase/Condensation](../RatiSLT/Phase/Condensation.lean) uses [Condensation.LearnablePart](../Rati/Condensation/LearnablePart.lean) directly. Given a world, a reader draws one basin from the empirical posterior and sees a finite, possibly noisy report from that basin. The channel averages over the training sample. Different readers can have different report spaces.
+
+`report_separation_iff` proves that the report laws of two worlds separate in total variation exactly when their sets of possible reports from surviving basins are disjoint. Connect two worlds whenever **some** reader can get the same report in both. `learnablePart_eq_components` identifies the common observable with the connected components, even for infinite world spaces. `Basin.learnablePart_vertices` computes this graph from the local models and sensors. For finite worlds `posterior_stabilizes` gives eventual equality with the finite-time overlap partition at every sufficiently small fixed positive tolerance.
+
+In `Family.common_part`, readers share an attained baseline label. Every target failing at least one reader's switch test is pooled with that baseline. All remaining labels retain their own fibers. In `NormalCrossing.learnablePart_jump`, a nonempty family of readers observes a Boolean label. Below $1/4$ the common partition is trivial. Above $1/4$ it consists of the label fibers. At $1/4$ the fibers are recovered exactly when **every** reader has higher target multiplicity, for a nonconstant label. This is an asymptotic statement about posterior observations with a specified loss schedule.
+
+**Finite sample size with a fixed model.** `LossFamily.partition_window` also computes `CommonRecovery.partAt` for any fixed overlap tolerance in $(0,1)$. At sufficiently large $n$ and outside bounded log-odds windows it is exactly the common part of the predicted labels. `LossFamily.sample_size_jump` uses one positive loss gap for the whole experiment. For every sufficiently large early horizon and every sufficiently small gap (chosen after that horizon), the common partition is initially trivial and ultimately equals the common part of the readers' targets. This result allows arbitrary worlds and different reader temperatures.
+
+`NormalCrossing.partition_bracket` makes both horizons explicit for a common inverse temperature and Boolean target. Reader $r$ compares a squared product in dimension $d_r+2$ against a product in dimension $e_r+2$. The non-target pays a fixed offset $c$. Use the same $n_\pm$ as in Section 6 with
+
+$$
+a=\tfrac14,\qquad b=\max_{r\in S}(d_r-e_r).
+$$
+
+For every sufficiently small fixed positive $c$, at $n_-$ the overlap partition is trivial and at $n_+$ it consists of the label fibers. The maximum appears because one reader still favoring its baseline connects every pair of worlds. Each reader must cross before the shared label emerges.
+
+## Mathematical context and open questions
+
+- Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see Nagayasu and Watanabe, *Neurocomputing* 500 (2022), 528–536.
+- [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
+- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The `Induction*` results still concern population Gibbs weights. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
 
 ## Build and audit
 
+The two umbrella modules keep full resolution optional. The analytic example has an explicit target and is included in the audit.
+
 ```sh
-lake build RatiSLT RatiSLTExamples   # Core SLT bridges, Induction* bridge, and examples
-lake build RatiSLT.Analytic          # Free-energy bridge (imports SLT.FreeEnergy)
-lake build SLT                       # Full vendored Watanabe SLT + Hironaka resolution
-bash tools/check_slt.sh              # Full build + axiom audit via tools/CheckSLT.lean
+lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
+lake build RatiSLTExamples.PhaseTransition
+bash tools/check_slt.sh
+lake test
+python3 docs/map/build.py
 ```
+
+[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and the declarations of both integration libraries, including the optional examples. It permits only `propext`, `Classical.choice` and `Quot.sound`.
