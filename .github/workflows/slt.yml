@@ -56,7 +56,7 @@ jobs:
           # imports learning modules outside the SLT bridge dependency tree.
           build-args: >-
             Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic
-            RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
+            RatiSLT.Analytic.Risk RatiSLT.Analytic.WBIC RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
             RatiSLTExamples.EmpiricalMarket SLT
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean

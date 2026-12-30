@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge.
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters.
 
 ## What is proved
 
@@ -298,12 +298,56 @@ In `DisclosurePhases` the harmful basin has $\lambda=1/2$, $m=1$, cost one and a
 
 Between the two concentration thresholds, including the first, risk has order $n^{r+1-z}(\log n)^{-(d+1)}$ in probability. `Model.riskShare_iff` tests the actual fraction of risk using the cost-weighted posterior. `DisclosurePhases.criterion` proves the restricted logical-inductor criterion exactly on the complement of the middle row, with valid prices at every date.
 
+### 14. Learning the phase diagram from tempered data
+
+**A bound at every date.** [Concentration](../RatiSLT/Phase/Concentration.lean) and [Pathwise](../RatiSLT/Phase/Pathwise.lean) give a shared confidence event for finite observation alphabets. Let $k$ be the alphabet size, $H_q=\sum_{x:q_x>0}1/q_x$ and $j=\lfloor\log_2 n\rfloor$. With outer failure probability at most $\delta\in(0,1]$, simultaneously over every basin, date and $\beta>0$ with $s=n\beta\ge 2$,
+
+$$
+\left|F_n(\beta)-s\widehat L_n-\lambda\log s+(m-1)\log\log s\right|
+\le C_B + 2\beta V H_q\log\!\frac{4k(j+1)(j+2)}{\delta}.
+$$
+
+Here $\widehat L_n$ is the empirical loss at the basin reference. $V$ is any constant with $\mathbb E_q[f_w^2]\le V K(w)$ for the log density ratio $f_w$. The deterministic Laplace bound supplies $C_B$ by existence. If all the right sides are bounded by $b$, then `Basin.anytime_posterior` compares **every** nonnegative posterior expectation with its profile approximation in both directions by a factor $\exp(2b)$. The family, query, shifts and date can depend on the observations. This bound spends the failure probability on the counts of symbols, independently of the number of basins searched.
+
+**A sharp expansion as inverse temperature vanishes.** [Tempering](../RatiSLT/Analytic/Tempering.lean) uses the two resolved empirical processes, on the charts and on their complement, to control $n(K_n-K)^2\le D_n K$ almost everywhere under the prior, with $D_n$ tight. This uses the full Watanabe hypotheses on each basin, with arbitrary observation space. For any possibly data-dependent $\beta\to0$ and $s=n\beta\to\infty$ in probability, the random kernel can be squeezed between population kernels with relative scale $1\pm o_p(1)$ and a vanishing additive error in the exponent. The leading population Laplace constant $A_B>0$ survives,
+
+$$
+F_n(\beta)=s\widehat L_n+\lambda\log s-(m-1)\log\log s-\log A_B+o_p(1).
+$$
+
+`Basin.tempered_posterior` gives multiplicative accuracy tending to one for arbitrary shifts and nonnegative queries on a fixed finite family. At $\beta\log n\to a>0$ the penalty becomes
+$\lambda\log n-(\lambda+m-1)\log\log n+\lambda\log a-\log A_B$ up to $o_p(1)$. If the shifted center of $j$ minus that of $i$ (including the empirical loss and both logarithmic terms) tends to $z$, `logCenter_odds` gives limiting odds $p_i/p_j\to e^z(A_i/A_j)a^{\lambda_j-\lambda_i}$. Keeping the empirical loss is essential at incompatible references.
+
+**WBIC.** [WBIC](../RatiSLT/Analytic/WBIC.lean) connects the derivative of log evidence to the vendored `gibbsTrainingError`. Write $W_n(\beta)$ for the posterior expectation of the total negative log likelihood, evaluated without knowing the reference. At a valid sample the solution in $(0,1)$ of $W_n(\beta_*)=F_n(1)+\log\int_W\varphi$ exists. It is unique exactly when the total loss varies modulo prior-null sets. The correction allows unnormalized basin priors. This gives Theorem 3 of [Watanabe (2013)](https://www.jmlr.org/papers/v14/watanabe13a.html) with that qualification.
+
+Ratios of partition functions at $\beta$ and $a\beta$ converge to $a^{-\lambda}$. Taking secants on both sides bounds the derivative and yields $\beta n G_t\to\lambda$ and $\beta n G_g\to\lambda$ for Gibbs training and generalization excesses throughout the vanishing-temperature regime above. In particular,
+
+- `wbic_iff` proves $(W_n(\beta)-n\widehat L_n)/\log n\to\lambda/a$ **iff** $\beta\log n\to a$ for each $a>0$.
+- `optimal_consistent` gives uniqueness with probability tending to one and $\beta_*\log n\to1$. `optimal_scale` allows error $o_p(\log n)$ in the defining equation.
+- For distinct positive $a_1,a_2$ and $\beta_i=a_i/\log n$, `estimator_consistent` proves Corollary 3, equation (22),
+  $$\frac{W_n(\beta_1)-W_n(\beta_2)}{1/\beta_1-1/\beta_2}\longrightarrow\lambda.$$
+  `Tempering.two_temperatures` allows more general schedules whose ratio has a finite limit different from one.
+
+These limits hold in probability. On a finite alphabet `wbic_strong` gives simultaneous almost-sure conclusions for all positive constants. We prove the leading orders in Theorem 4 and Corollary 2. The Gaussian fluctuation at scale $\sqrt{\log n}$ remains open here.
+
+**Three free energies suffice to recover the tie breakers.** Choose $t=n^\alpha$, $0<\alpha<1/3$, and evaluate $F_j=F_n(t^j/n)$ for $j=1,2,3$ on the same data. The differences $G_j=F_j-F_{j+1}/t$ cancel the unknown empirical reference exactly. Put $H=G_2-2G_1$. Then
+
+$$
+H=(m-1)(\log\log t-\log 2)+\log A_B+o_p(1).
+$$
+
+Round $1+H/\log\log t$ to estimate $m$. Use that integer in the last display to estimate $\log A_B$, and set $\widehat\lambda=(G_2-G_1+(\widehat m-1)\log2)/\log t$. `recovery_consistent` proves exact multiplicity recovery with probability tending to one, $(\widehat\lambda-\lambda)\log t\to0$ and $\widehat A\to A_B$. `recovery_strong` gives almost-sure recovery simultaneously over admissible powers on a finite alphabet.
+
+For a new effective sample size $u\to\infty$ with $u\le t^3$, form the estimated penalty $\widehat P(u)$ including $-\log\widehat A$. Predict the energy by
+$\widehat P(u)+(u/t^3)(F_3-\widehat P(t^3))$.
+`predict_posterior` proves multiplicative accuracy tending to one for the resulting competition even when $u$ is chosen from the data. This uses exact evidence evaluations. Errors from numerical integration or a posterior sampler would require additional bounds.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
-- [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
+- [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include joint order-one residuals at exact ties, higher-order WBIC fluctuations, and continuous or repeated posterior reports.
 
 ## Build and audit
 
@@ -312,7 +356,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
-lake build RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.WBIC RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

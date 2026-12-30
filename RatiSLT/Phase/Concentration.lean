@@ -25,7 +25,7 @@ noncomputable section
 namespace Rati.SLT.Phase
 
 open Filter MeasureTheory Real Set ProbabilityTheory Finset
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
@@ -266,6 +266,20 @@ namespace Noise
 
 variable {D : ℕ → Ω → ℝ} {a : ℝ}
 
+omit [IsProbabilityMeasure P] in
+/-- A common full-measure event for every positive log tolerance. -/
+theorem log_ratio (h : Noise P D) :
+    ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => D n ω / log n) atTop (𝓝 0) := by
+  have ht : Tendsto (fun k : ℕ => (k + 1 : ℝ)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+  filter_upwards [ae_all_iff.mpr fun k : ℕ =>
+    h.sublog (k + 1 : ℝ)⁻¹ (by positivity)] with ω hw
+  refine tendsto_order.mpr ⟨fun a ha => Eventually.of_forall fun n =>
+    ha.trans_le (div_nonneg (h.nonneg n ω) (log_natCast_nonneg _)), fun a ha => ?_⟩
+  obtain ⟨k, hk⟩ := (ht.eventually (gt_mem_nhds ha)).exists
+  filter_upwards [hw k, Profile.log_top.eventually_gt_atTop 0] with n hn hn'
+  exact ((div_le_iff₀ hn').mpr hn).trans_lt hk
+
 /-- Uniform moment bound by summing over integer thresholds. -/
 theorem moment (h : Noise P D) (ha : 0 ≤ a) (ha' : a < 1 / 2) :
     ∃ B : ℝ, ∀ n, Integrable (fun ω => exp (a * D n ω)) P ∧
@@ -372,6 +386,85 @@ theorem maxSquare_noise (Y : I → ℕ → Ω → ℝ) (hi : ∀ i, iIndepFun (Y
       PartialSums.ae_sublog (hi i) (hm i) (hg i) hε] with ω hw
     filter_upwards [eventually_all.mpr hw] with n hn
     exact Finset.sup'_le _ _ fun i _ => hn i
+
+/-- A maximal bound for an entire block of dates. Unlike a union
+bound over the dates, its cost does not grow with the horizon. -/
+theorem maxSquare_block (Y : I → ℕ → Ω → ℝ) (hi : ∀ i, iIndepFun (Y i) P)
+    (hm : ∀ i n, Measurable (Y i n)) (hg : ∀ i n, HasSubgaussianMGF (Y i n) 1 P)
+    {N : ℕ} (hN : 0 < N) {t : ℝ} (ht : 0 ≤ t) :
+    P.real {ω | ∃ n ∈ Set.Icc N (2 * N), t ≤ maxSquare Y n ω} ≤
+      4 * Fintype.card I * exp (-t / 16) := by
+  let A (i : I) := {ω | ∃ n ≤ 2 * N, t / 2 * (↑(2 * N : ℕ) : ℝ) ≤
+    PartialSums.total (Y i) n ω ^ 2}
+  refine (measureReal_mono (s₂ := ⋃ i, A i) ?_ (measure_ne_top _ _)).trans
+    ((measureReal_iUnion_fintype_le A).trans ?_)
+  · rintro ω ⟨n, ⟨hl, hu⟩, hn⟩
+    obtain ⟨i, _, he⟩ := exists_mem_eq_sup' univ_nonempty
+      (fun i => PartialSums.total (Y i) n ω ^ 2 / n)
+    have h := (le_div_iff₀ (Nat.cast_pos.mpr (hN.trans_le hl) : 0 < (n : ℝ))).mp
+      (le_trans hn he.le)
+    refine Set.mem_iUnion.mpr ⟨i, n, hu, le_trans ?_ h⟩
+    push_cast
+    linarith [mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hl : (N : ℝ) ≤ n) ht]
+  · refine (sum_le_sum fun i _ => PartialSums.maximal_sq (hi i) (hm i) (hg i)
+      (show 0 < 2 * N by omega) (show 0 ≤ t / 2 by positivity)).trans_eq ?_
+    simp only [sum_const, card_univ, nsmul_eq_mul]
+    ring_nf
+
+/-- Splitting the error probability δ into weights 1/((j+1)(j+2))
+on dyadic blocks gives only a double logarithm in the horizon. -/
+def budget (k : ℕ) (δ : ℝ) (j : ℕ) : ℝ :=
+  16 * log (4 * k * (j + 1 : ℝ) * (j + 2 : ℝ) / δ)
+
+private theorem budget_sum {δ : ℝ} (hδ : 0 < δ) :
+    HasSum (fun j : ℕ => δ / ((j + 1 : ℝ) * (j + 2 : ℝ))) δ := by
+  let f (j : ℕ) := δ / (j + 1 : ℝ)
+  have he (j : ℕ) : δ / ((j + 1 : ℝ) * (j + 2 : ℝ)) = f j - f (j + 1) := by
+    simp only [f, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two]
+    field_simp
+    ring
+  rw [hasSum_iff_tendsto_nat_of_nonneg (fun j => by positivity)]
+  simp_rw [he, sum_range_sub']
+  have hh : Tendsto f atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+  simpa [f] using hh.const_sub (f 0)
+
+/-- A single confidence statement for every coordinate and date.
+No assumption on dependence across coordinates is needed. -/
+theorem maxSquare_anytime (Y : I → ℕ → Ω → ℝ) (hi : ∀ i, iIndepFun (Y i) P)
+    (hm : ∀ i n, Measurable (Y i n)) (hg : ∀ i n, HasSubgaussianMGF (Y i n) 1 P)
+    {δ : ℝ} (hδ : δ ∈ Set.Ioc 0 1) :
+    P {ω | ∃ n : ℕ, 0 < n ∧ budget (Fintype.card I) δ (Nat.log 2 n) ≤ maxSquare Y n ω} ≤
+      ENNReal.ofReal δ := by
+  let k := Fintype.card I
+  let A (j : ℕ) := {ω | ∃ n ∈ Set.Icc (2 ^ j) (2 * 2 ^ j),
+    budget k δ j ≤ maxSquare Y n ω}
+  refine (measure_mono (t := ⋃ j, A j) ?_).trans ((measure_iUnion_le A).trans ?_)
+  · rintro ω ⟨n, hn, ht⟩
+    refine Set.mem_iUnion.mpr ⟨Nat.log 2 n, n, ⟨Nat.pow_log_le_self 2 hn.ne', ?_⟩, ht⟩
+    simpa [pow_succ', Nat.succ_eq_add_one] using
+      (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le
+  have hs := budget_sum hδ.1
+  conv_rhs => rw [← hs.tsum_eq]
+  have hp := hδ.1
+  rw [ENNReal.ofReal_tsum_of_nonneg (fun _ => by positivity) hs.summable]
+  refine tsum_le_tsum fun j => ?_
+  have hk : (1 : ℝ) ≤ k := by exact_mod_cast Fintype.card_pos (α := I)
+  have hx : 1 ≤ 4 * (k : ℝ) * (j + 1 : ℝ) * (j + 2 : ℝ) / δ := by
+    rw [one_le_div hp]
+    refine hδ.2.trans ?_
+    have hj : 1 ≤ (j : ℝ) + 1 := by simp
+    exact one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (by linarith) hj) (by linarith)
+  have ht : 0 ≤ budget k δ j := mul_nonneg (by norm_num) (log_nonneg hx)
+  rw [← ofReal_measureReal]
+  refine ENNReal.ofReal_le_ofReal ?_
+  refine (maxSquare_block Y hi hm hg (by positivity : 0 < 2 ^ j) ht).trans_eq ?_
+  change 4 * (k : ℝ) * exp (-budget k δ j / 16) = _
+  rw [budget, neg_div, mul_div_cancel_left₀ _ (by norm_num : (16:ℝ) ≠ 0),
+    exp_neg, exp_log (one_pos.trans_le hx)]
+  have hk' : (0 : ℝ) < k := one_pos.trans_le hk
+  field_simp
 
 end Coordinates
 

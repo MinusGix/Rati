@@ -31,7 +31,7 @@ fi
 
 # Keep replayed upstream warnings in the log without flooding the terminal.
 lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic \
-  RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning \
+  RatiSLT.Analytic.Risk RatiSLT.Analytic.WBIC RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning \
   RatiSLTExamples.EmpiricalMarket SLT 2>&1 |
   tee "$out/build.log" |
   awk '/ Built |^✖|^error|^Build completed/ {print; fflush()}'

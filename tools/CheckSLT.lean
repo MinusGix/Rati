@@ -8,6 +8,7 @@ import SLT
 import RatiSLT
 import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
+import RatiSLT.Analytic.WBIC
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -123,6 +124,26 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.residual_control,
     ``Rati.SLT.Phase.Expansion.market,
     ``Rati.SLT.Phase.Expansion.ratio_boundary,
+    ``Rati.SLT.Phase.maxSquare_anytime,
+    ``Rati.SLT.Phase.Basin.anytime_posterior,
+    ``Rati.SLT.Phase.Basin.residual_log,
+    ``Rati.SLT.Phase.Basin.deviation_tight,
+    ``Rati.SLT.Phase.Basin.Tempering.relative_limit,
+    ``Rati.SLT.Phase.Basin.tempered_free_energy,
+    ``Rati.SLT.Phase.Basin.tempered_posterior,
+    ``Rati.SLT.Phase.Basin.logCenter_odds,
+    ``Rati.SLT.Phase.Basin.Valid.wbic_integral,
+    ``Rati.SLT.Phase.Basin.Valid.unique_iff,
+    ``Rati.SLT.Phase.Basin.Tempering.training_limit,
+    ``Rati.SLT.Phase.Basin.Tempering.generalization_limit,
+    ``Rati.SLT.Phase.Basin.wbic_iff,
+    ``Rati.SLT.Phase.Basin.wbic_consistent,
+    ``Rati.SLT.Phase.Basin.optimal_consistent,
+    ``Rati.SLT.Phase.Basin.estimator_consistent,
+    ``Rati.SLT.Phase.Basin.wbic_strong,
+    ``Rati.SLT.Phase.Basin.recovery_consistent,
+    ``Rati.SLT.Phase.Basin.recovery_strong,
+    ``Rati.SLT.Phase.Basin.predict_posterior,
     ``Rati.SLT.Phase.Basin.energy_ae_div,
     ``Rati.SLT.Phase.Basin.pooledCost_settled,
     ``Rati.SLT.Phase.Basin.pooledCost_exploited,

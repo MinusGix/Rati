@@ -182,8 +182,8 @@ priority: P1
 core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning,EmpiricalMarket}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, value and bias confounding, KL and Blackwell results, and deterministic and empirical disclosure markets.
-missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, WBIC and joint estimation from three temperatures, value and bias confounding, KL and Blackwell results, and deterministic and empirical disclosure markets.
+missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, Gaussian fluctuations of WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
 claim: zetaFunction_meromorphic_continuation | broad | general | Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
@@ -237,6 +237,17 @@ claim: Phase/Exchangeability.failure_of_upper_rate | broad | general | For any s
 claim: Phase/Exchangeability.criterion_iff | broad | general | Current disclosure quotes satisfy the logical-inductor criterion for efficient next-claim orders with a uniform short limit iff the nonnegative discount series converges.
 claim: Phase/Concentration.ae_sublog | broad | general | Independent sub-Gaussian increments have squared standardized partial sums almost surely sublogarithmic by a maximal estimate on dyadic blocks.
 claim: Phase/Pathwise.residual_control | broad | finite | On finite data alphabets the empirical free-energy remainder is eventually bounded almost surely by a constant plus an explicit multiple of a common count error.
+claim: Phase/Pathwise.anytime_posterior | broad | finite | One finite-alphabet confidence event controls every date and temperature with n beta at least two, every finite competition and every nonnegative posterior query. The bound depends on the worst local constant and common counts.
+claim: Analytic/Tempering.tempered_free_energy | broad | general | If beta tends to zero and n beta diverges in probability, the empirical free energy has the population Laplace constant after subtracting the empirical loss and both logarithmic penalties at scale n beta.
+claim: Analytic/Tempering.logCenter_odds | broad | finite | At beta log n tending to a positive constant the effective log-log coefficient is lambda + m - 1. At a critical tie the posterior odds retain the ratio of Laplace amplitudes.
+claim: Valid.unique_iff | broad | general | The empirical Gibbs mean matches the free energy with normalized prior at exactly one inverse temperature in (0,1) iff total training loss varies modulo prior-null sets.
+claim: Tempering.generalization_limit | broad | general | Both Gibbs excesses multiplied by n beta tend to the RLCT throughout the vanishing-temperature regime with diverging effective sample size.
+claim: Analytic/WBIC.wbic_iff | broad | general | WBIC excess per log n converges to lambda/a iff beta log n converges to a for any positive a, including data-dependent choices.
+claim: Analytic/WBIC.optimal_consistent | broad | general | The optimal inverse temperature is unique with probability tending to one and beta-star log n tends to one in probability.
+claim: Analytic/WBIC.estimator_consistent | broad | general | Watanabe 2013 equation (22) recovers the RLCT in probability from two empirical Gibbs posteriors at distinct inverse-logarithmic temperatures.
+claim: Analytic/WBIC.recovery_consistent | broad | general | Three empirical free energies at effective sample sizes t, t^2 and t^3 with t = n^a and 0 < a < 1/3 recover multiplicity exactly with high probability and consistently estimate the RLCT and amplitude.
+claim: Analytic/WBIC.recovery_strong | broad | finite | The three-energy estimators converge almost surely on a finite observation alphabet, simultaneously for all admissible powers.
+claim: Analytic/WBIC.predict_posterior | broad | finite | Three temperatures per basin suffice for asymptotically sharp posterior predictions at any adaptive diverging effective sample size up to the largest calibration size, uniformly over nonnegative queries and shifts.
 claim: Analytic/Risk.pooledCost_settled | broad | finite | A single matching visible pair crossing the nonsummability threshold suffices for a one-share exploit almost surely on any iid realization, without a common risk rate.
 claim: Analytic/Risk.pooledCost_boundary | broad | finite | With finite observations and exposed minimum-loss references, a matching pair passes the series test iff settled exploitation is possible, subject to an exponential moment bound on the summable unit-gap side.
 claim: Analytic/Risk.riskShare_iff | model | finite | At moving loss offsets one component incurs asymptotically all posterior risk iff its cost-weighted profile beats every rival.
@@ -252,8 +263,8 @@ claim: ProductCoin.batch_exponents | example | finite | Product coin with excess
 title: Vendored Watanabe [Wat09] & VolumeScaling foundations
 coverage: solid
 priority: P2
-have: 43/43 comparator theorems in vendor/slt. RatiSLTExamples discharges the full empirical formula, posterior cost rates and expected WAIC calibration on analytic normal crossings with arbitrary powers, dimensions and prior orders.
-gap: WBIC at inverse temperature 1/log n lies outside the compact positive temperature bounds. General joint order-one residual laws at exact ties also remain open.
+have: 43/43 comparator theorems in vendor/slt. RatiSLTExamples discharges the full empirical formula, posterior cost rates and expected WAIC calibration on analytic normal crossings with arbitrary powers, dimensions and prior orders. Analytic/Tempering and Analytic/WBIC give adaptive vanishing-temperature asymptotics, the leading WBIC and optimal temperature terms, the two-temperature RLCT estimator and recovery of multiplicity and amplitude.
+gap: Gaussian correction and parity in Watanabe 2013 Theorem 4. Joint order-one residual laws for distinct basins at fixed positive temperature.
 
 [area slt/gibbs-li-bridge]
 title: Blackwell, batching and posterior disclosure markets
@@ -266,8 +277,8 @@ gap: Extend the sharp summability converse to non-exposed references and broader
 title: Competing singularities and empirical posterior phases
 coverage: solid
 priority: P1
-have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule.
-gap: Extend finite-basin competition to growing families, quantify finite-sample crossing errors and classify recurrent visits to basins of vanishing probability.
+have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule. One count event gives anytime posterior bounds with model-dependent constants. Three temperatures recover the competition throughout a diverging window of effective sample sizes.
+gap: Extend sharp limits to growing families, compute explicit Laplace constants for finite-sample error bounds and classify recurrent visits to basins of vanishing probability.
 
 [area slt/structural-nonasymptotic]
 title: Non-asymptotic / structural SLT (multiplier ideals & tropicalization)
@@ -652,7 +663,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, and empirical settlement thresholds under explicit tail conditions. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, empirical settlement thresholds under explicit tail conditions, anytime error bounds, WBIC calibration and posterior prediction from three free energies. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

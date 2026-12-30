@@ -54,12 +54,9 @@ omit [Nonempty X] [MeasurableSingletonClass X] [IsProbabilityMeasure q] in
 theorem weight_nonneg (q : Measure X) : 0 ≤ weight q :=
   Finset.sum_nonneg fun _ _ => inv_nonneg.mpr measureReal_nonneg
 
-omit [IsProbabilityMeasure q] in
-theorem noise (hiid : IsIIDSample q Xs P) : Noise P (countError q Xs) := by
-  refine maxSquare_noise _ (fun x => hiid.indep.comp (fun _ => centered q x)
-    (fun _ => measurable_of_countable _))
-    (fun x n => (measurable_of_countable _).comp (hiid.measurePreserving n).measurable) ?_
-  intro x n
+omit [IsProbabilityMeasure q] [Nonempty X] [Fintype X] in
+theorem subGaussian (hiid : IsIIDSample q Xs P) (x : X) (n : ℕ) :
+    HasSubgaussianMGF (centered q x ∘ Xs n) 1 P := by
   let f := ({x} : Set X).indicator (fun _ => (2:ℝ))
   have hm : Measurable f := measurable_const.indicator (measurableSet_singleton _)
   have he : ∫ ω, f (Xs n ω) ∂P = q.real {x} * 2 := by
@@ -75,6 +72,22 @@ theorem noise (hiid : IsIIDSample q Xs P) : Noise P (countError q Xs) := by
   simp only [Function.comp_apply, he] at hr
   norm_num at hr
   exact hr
+
+omit [IsProbabilityMeasure q] in
+theorem noise (hiid : IsIIDSample q Xs P) : Noise P (countError q Xs) :=
+  maxSquare_noise _ (fun x => hiid.indep.comp (fun _ => centered q x)
+    (fun _ => measurable_of_countable _))
+    (fun _ n => (measurable_of_countable _).comp (hiid.measurePreserving n).measurable)
+    (subGaussian hiid)
+
+omit [IsProbabilityMeasure q] in
+theorem anytime (hiid : IsIIDSample q Xs P) {δ : ℝ} (hδ : δ ∈ Ioc 0 1) :
+    P {ω | ∃ n : ℕ, 0 < n ∧ budget (Fintype.card X) δ (Nat.log 2 n) ≤
+      countError q Xs n ω} ≤ ENNReal.ofReal δ :=
+  maxSquare_anytime _ (fun x => hiid.indep.comp (fun _ => centered q x)
+    (fun _ => measurable_of_countable _))
+    (fun _ n => (measurable_of_countable _).comp (hiid.measurePreserving n).measurable)
+    (subGaussian hiid) hδ
 
 omit [Nonempty X] in
 private theorem centered_sum (q : Measure X) [IsProbabilityMeasure q]
@@ -142,6 +155,21 @@ theorem simultaneous (hiid : IsIIDSample q Xs P) :
   change _ ≤ _ + _ * D
   linarith
 
+/-- The common event used for every model, prior, temperature and
+sample size. Only the observed atoms need have positive probability. -/
+structure Regular (q : Measure X) (Xs : ℕ → Ω → X) (ω : Ω) : Prop where
+  support : ∀ i, q {Xs i ω} ≠ 0
+  bound : ∀ n : ℕ, 0 < n → ∀ f : X → ℝ, ∀ V : ℝ, 0 < V →
+    |(∑ i ∈ Finset.range n, f (Xs i ω)) - n * ∫ x, f x ∂q| ≤
+      n / (2 * V) * (∫ x, f x ^ 2 ∂q) + V * weight q / 8 * countError q Xs n ω
+
+omit [IsProbabilityMeasure P] in
+theorem regular (hiid : IsIIDSample q Xs P) : ∀ᵐ ω ∂P, Regular q Xs ω := by
+  have ha : ∀ᵐ x ∂q, q {x} ≠ 0 := ae_iff_of_countable.mpr fun _ h => h
+  filter_upwards [simultaneous hiid, ae_all_iff.mpr fun i =>
+    (hiid.measurePreserving i).quasiMeasurePreserving.ae ha] with ω hb hh
+  exact ⟨hh, hb⟩
+
 end Frequencies
 
 namespace Basin
@@ -162,11 +190,11 @@ theorem exists_momentBound : ∃ V, B.MomentBound V := by
   obtain ⟨c, hc, he⟩ := B.standing.rfv.exists_integral_sq_le_inv_mul
   exact ⟨_, inv_pos.mpr hc, he⟩
 
-private def kernel (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) (w : Fin B.d → ℝ) :=
+def kernel (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) (w : Fin B.d → ℝ) :=
   exp (-(β * ∑ i ∈ Finset.range n, logDensityRatio B.p B.w₀ (Xs i ω) w))
 
 omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
-private theorem kernel_measurable (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :
+theorem kernel_measurable (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :
     Measurable (B.kernel β Xs n ω) := by
     have hm (i) : Measurable (fun w => logDensityRatio B.p B.w₀ (Xs i ω) w) :=
       (measurable_uncurry_logDensityRatio B.standing.measurable B.w₀).comp
@@ -175,15 +203,13 @@ private theorem kernel_measurable (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (
       (f := fun i w => logDensityRatio B.p B.w₀ (Xs i ω) w) fun i _ => hm i
     exact measurable_exp.comp (h.const_mul β).neg
 
-omit [IsProbabilityMeasure P] [IsProbabilityMeasure q] in
-private theorem evidence_kernel (hiid : IsIIDSample q Xs P) (β : ℝ) :
-    ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n →
-      evidence B.p B.W B.φ β Xs n ω = exp (-(β * (n * B.fit Xs (n, ω)))) *
-        ∫ w in B.W, B.kernel β Xs n ω w ∂priorMeasure B.φ univ := by
+omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
+theorem evidence_kernel [Countable X] {ω : Ω} (hw' : ∀ i, q {Xs i ω} ≠ 0) (β : ℝ)
+    {n : ℕ} (hn : 0 < n) :
+    evidence B.p B.W B.φ β Xs n ω = exp (-(β * (n * B.fit Xs (n, ω)))) *
+      ∫ w in B.W, B.kernel β Xs n ω w ∂priorMeasure B.φ univ := by
   have hm := B.standing.compact.measurableSet
-  have he := ae_all_iff.mpr fun i =>
-    (hiid.measurePreserving i).quasiMeasurePreserving.ae B.standing.pos
-  filter_upwards [he] with ω hw n hn
+  have hw (i : ℕ) := ae_iff_of_countable.mp B.standing.pos (Xs i ω) (hw' i)
   rw [evidence, priorMeasure, Measure.restrict_univ, restrict_withDensity hm,
     integral_withDensity_eq_integral_toReal_smul₀
       (B.prior.continuousOn.aemeasurable hm).ennreal_ofReal
@@ -211,7 +237,7 @@ theorem penalty_log {n : ℕ} (hn : 1 < (n : ℝ)) :
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
 
 omit [Nonempty X] [Fintype X] in
-private theorem excess_measurable [Finite X] : Measurable (excessLoss q B.p B.w₀) := by
+theorem excess_measurable [Finite X] : Measurable (excessLoss q B.p B.w₀) := by
   let := Fintype.ofFinite X
   have he (w) : excessLoss q B.p B.w₀ w =
       ∑ x, q.real {x} * logDensityRatio B.p B.w₀ x w := integral_fintype Integrable.of_finite
@@ -225,23 +251,27 @@ def sensitivity (q : Measure X) (β V : ℝ) := β * V * weight q / 8
 
 variable {V : ℝ}
 
-omit [IsProbabilityMeasure P] in
-private theorem kernel_bounds (hiid : IsIIDSample q Xs P) (hβ : 0 < β) (hv : B.MomentBound V) :
-    ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n →
-      LikelihoodBounds B.W (excessLoss q B.p B.w₀) (B.kernel β Xs n ω)
-        (β / 2) (3 * β / 2) (sensitivity q β V * countError q Xs n ω) n := by
-  filter_upwards [simultaneous hiid] with ω hω n hn w hw
+omit [IsProbabilityMeasure q] [MeasurableSpace Ω] [MeasurableSingletonClass X] in
+/-- Arbitrary relative slack on the population loss. The penalty
+for reducing slack is inversely proportional to it. -/
+theorem kernel_bounds {ω : Ω} (hw : Regular q Xs ω) (hβ : 0 < β) (hv : B.MomentBound V)
+    {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) :
+    LikelihoodBounds B.W (excessLoss q B.p B.w₀) (B.kernel β Xs n ω)
+      (1 - ε) (1 + ε) (sensitivity q β V / (2 * ε) * countError q Xs n ω) (n * β) := by
+  intro w h
   have hp := hv.pos
-  have he := hω n hn (fun x => logDensityRatio B.p B.w₀ x w) V hp
-  have hi := mul_le_mul_of_nonneg_left (hv.bound w hw)
-    (show (0:ℝ) ≤ n / (2*V) by positivity)
-  rw [show (n : ℝ) / (2*V) * (V * excessLoss q B.p B.w₀ w) =
-      n * excessLoss q B.p B.w₀ w / 2 by field_simp] at hi
+  have he := hw.bound n hn (fun x => logDensityRatio B.p B.w₀ x w)
+    (V / (2 * ε)) (by positivity)
+  have hi := mul_le_mul_of_nonneg_left (hv.bound w h)
+    (show (0:ℝ) ≤ n / (2 * (V / (2 * ε))) by positivity)
+  rw [show (n : ℝ) / (2 * (V / (2 * ε))) * (V * excessLoss q B.p B.w₀ w) =
+      n * ε * excessLoss q B.p B.w₀ w by field_simp] at hi
   have hf := abs_le.mp (he.trans (add_le_add hi le_rfl))
   simp only [kernel, sensitivity, exp_le_exp]
   unfold excessLoss at *
-  constructor <;> linarith [mul_le_mul_of_nonneg_left hf.1 hβ.le,
-    mul_le_mul_of_nonneg_left hf.2 hβ.le]
+  constructor
+  · linear_combination β * hf.2
+  · linear_combination β * hf.1
 
 end Basin
 
@@ -324,40 +354,111 @@ theorem sensitivity_nonneg (hβ : 0 < β) (hv : 0 < V) :
     0 ≤ sensitivity q β V :=
   div_nonneg (mul_nonneg (mul_pos hβ hv).le (weight_nonneg _)) (by norm_num)
 
-omit [IsProbabilityMeasure P] in
-/-- Pathwise Watanabe remainder bound. The statistic depends on the
-data alone. Neither its definition nor its tail constants depend on
-the dimension, learning coefficient, multiplicity, or chosen prior. -/
-theorem residual_control (hiid : IsIIDSample q Xs P) (hβ : 0 < β) (hv : B.MomentBound V) :
-    Controlled P (countError q Xs) (sensitivity q β V) (B.residual β Xs) := by
+/-- Empirical linear term plus the singular penalty at scale t.
+Two useful choices are t = n and t = nβ. -/
+def approximation (β t : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :=
+  β * (x.1 * B.fit Xs x) - log (laplaceScale B.lam B.m t)
+
+omit [MeasurableSpace Ω] in
+/-- One deterministic constant for every sample, date and temperature,
+when nβ is a fixed multiple of the chosen scale. We can normalize at
+t = nβ even when β depends on the date or data. -/
+theorem uniform_error {b : ℝ} (hb : 0 < b) :
+    ∃ C : ℝ, ∀ (ω : Ω), Regular q Xs ω → ∀ (n : ℕ) (β t V : ℝ),
+      0 < β → 2 ≤ t → n * β = t * b → B.MomentBound V →
+      |B.energy β Xs (n, ω) - B.approximation β t Xs (n, ω)| ≤
+        C + sensitivity q β V * countError q Xs n ω := by
   have hm := B.standing.compact.measurableSet
   have hf := priorMeasure_ne_top hm (B.prior.continuousOn.integrableOn_compact
     (μ := volume) B.standing.compact)
-  obtain ⟨a, ha, b, hb, h⟩ := uniform_integral_bounds_explicit B.exponents hm hf
+  obtain ⟨a, ha, u, hu, h⟩ := uniform_integral_bounds_explicit B.exponents hm hf
     B.excess_measurable B.standing.rfv.excessLoss_nonneg
-    (show 0 < β / 2 by positivity) (show 0 < 3 * β / 2 by positivity)
-  refine ⟨max (-log a) (log b), ?_⟩
-  filter_upwards [B.evidence_kernel hiid β, B.kernel_bounds hiid hβ hv] with ω he hk
-  filter_upwards [eventually_ge_atTop 2] with n hn
-  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn₀ : 0 < n := by omega
+    (show 0 < b / 2 by positivity) (show 0 < 3 * b / 2 by positivity)
+  refine ⟨max (-log a) (log u), fun ω hw n β t V hβ ht hscale hv => ?_⟩
+  have ht' : 1 < t := by linarith
+  have hn : 0 < n := Nat.pos_of_ne_zero fun he => by
+    rw [he, Nat.cast_zero, zero_mul] at hscale
+    exact (mul_pos (one_pos.trans ht') hb).ne hscale
   let D := sensitivity q β V * countError q Xs n ω
-  have hu := h D D n hn' _ (B.kernel_measurable β Xs n ω) (hk n hn₀)
-  have h₁ : 1 < (n : ℝ) := by linarith
-  have hs := laplaceScale_pos (lam := B.lam) (theta := (B.m:ℝ)) h₁
-  have hl := log_le_log (mul_pos (mul_pos (exp_pos _) ha) hs) hu.1
-  have hp := (mul_pos (mul_pos (exp_pos _) ha) hs).trans_le hu.1
-  have hr := log_le_log hp hu.2
+  have hk := B.kernel_bounds hw hβ hv hn (by norm_num : (0 : ℝ) < 1/2)
+  have hk' : LikelihoodBounds B.W (excessLoss q B.p B.w₀) (B.kernel β Xs n ω)
+      (b / 2) (3 * b / 2) D t := by
+    intro w h'
+    have hw' := hk w h'
+    rw [hscale, show (2 : ℝ) * (1/2) = 1 by norm_num, div_one] at hw'
+    unfold D
+    ring_nf at hw' ⊢
+    exact hw'
+  have hi := h D D t ht _ (B.kernel_measurable β Xs n ω) hk'
+  have hs := laplaceScale_pos (lam := B.lam) (theta := (B.m:ℝ)) ht'
+  have hl := log_le_log (mul_pos (mul_pos (exp_pos _) ha) hs) hi.1
+  have hp := (mul_pos (mul_pos (exp_pos _) ha) hs).trans_le hi.1
+  have hr := log_le_log hp hi.2
   rw [log_mul (mul_pos (exp_pos _) ha).ne' hs.ne', log_mul (exp_pos _).ne' ha.ne',
     log_exp] at hl
-  rw [log_mul (mul_pos (exp_pos _) hb).ne' hs.ne', log_mul (exp_pos _).ne' hb.ne',
+  rw [log_mul (mul_pos (exp_pos _) hu).ne' hs.ne', log_mul (exp_pos _).ne' hu.ne',
     log_exp] at hr
-  have hid := B.energy_eq β Xs (n, ω)
-  rw [energy, freeEnergy, he n hn₀, log_mul (exp_pos _).ne' hp.ne', log_exp,
-    B.penalty_log h₁] at hid
-  change |B.residual β Xs (n, ω)| ≤ max (-log a) (log b) + D
-  rw [abs_le]
-  constructor <;> linarith [le_max_left (-log a) (log b), le_max_right (-log a) (log b)]
+  rw [energy, freeEnergy, B.evidence_kernel hw.support β hn,
+    log_mul (exp_pos _).ne' hp.ne', log_exp, approximation, abs_le]
+  constructor <;> linarith [le_max_left (-log a) (log u), le_max_right (-log a) (log u)]
+
+/-- One uniform event for every basin on a finite alphabet, every
+temperature and every date. The prefactor can depend on the basin.
+No measurability or countability of a model search is needed. -/
+theorem anytime_error (hiid : IsIIDSample q Xs P) :
+    ∃ C : Basin q → ℝ, ∀ δ ∈ Ioc (0 : ℝ) 1,
+      P {ω | ∃ (B : Basin q) (n : ℕ) (β V : ℝ), 0 < β ∧ 2 ≤ n * β ∧ B.MomentBound V ∧
+        C B + sensitivity q β V * budget (Fintype.card X) δ (Nat.log 2 n) <
+          |B.energy β Xs (n, ω) - B.approximation β (n * β) Xs (n, ω)|} ≤ ENNReal.ofReal δ := by
+  choose C hc using fun B : Basin q => B.uniform_error (Xs := Xs) one_pos
+  refine ⟨C, fun δ hδ => (measure_mono_ae ?_).trans (anytime hiid hδ)⟩
+  filter_upwards [regular hiid] with ω hω
+  rintro ⟨B, n, β, V, hβ, ht, hv, he⟩
+  refine ⟨n, Nat.pos_of_ne_zero ?_, le_of_not_gt fun h => he.not_ge ?_⟩
+  · intro hn
+    norm_num [hn] at ht
+  refine (hc B ω hω n β _ V hβ ht (mul_one _).symm hv).trans ?_
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left h.le (sensitivity_nonneg hβ hv.pos))
+
+/-- The same event controls the full posterior, including every
+additive shift and every nonnegative observable. The experiment and
+the confidence comparison can be chosen after seeing the sample.
+The numerical error is the largest certified error across components
+and has no union-bound factor for the number of basins. -/
+theorem anytime_posterior [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P) :
+    ∃ C : Basin q → ℝ, ∀ δ ∈ Ioc (0 : ℝ) 1,
+    P {ω | ∃ (n : ℕ) (β : ℝ) (D : I → Basin q) (V : I → ℝ) (b : ℝ),
+      0 < β ∧ 2 ≤ n * β ∧ (∀ i, (D i).MomentBound (V i)) ∧
+      (∀ i, C (D i) + sensitivity q β (V i) * budget (Fintype.card X) δ (Nat.log 2 n) ≤ b) ∧
+      ¬ PosteriorBounds (exp (2 * b)) (energies D β Xs (n, ω))
+        (fun i => (D i).approximation β (n * β) Xs (n, ω))} ≤ ENNReal.ofReal δ := by
+  obtain ⟨C, hc⟩ := anytime_error hiid
+  refine ⟨C, fun δ hδ => (measure_mono ?_).trans (hc δ hδ)⟩
+  rintro ω ⟨n, β, D, V, b, hβ, ht, hv, hh, hn⟩
+  by_contra h
+  apply hn
+  have he (i : I) :
+      |energies D β Xs (n, ω) i - (D i).approximation β (n * β) Xs (n, ω)| ≤ b :=
+    le_trans (le_of_not_gt fun hg => h ⟨D i, n, β, V i, hβ, ht, hv i, hg⟩) (hh i)
+  apply posterior_bounds
+  intro i j
+  rw [sub_sub_sub_comm, two_mul]
+  exact (abs_sub _ _).trans (add_le_add (he i) (he j))
+
+omit [IsProbabilityMeasure P] in
+/-- The fixed-temperature, sample-size normalization needed for the
+settlement boundary. -/
+theorem residual_control (hiid : IsIIDSample q Xs P) (hβ : 0 < β) (hv : B.MomentBound V) :
+    Controlled P (countError q Xs) (sensitivity q β V) (B.residual β Xs) := by
+  obtain ⟨C, hc⟩ := B.uniform_error (Xs := Xs) hβ
+  refine ⟨C, ?_⟩
+  filter_upwards [regular hiid] with ω hw
+  filter_upwards [eventually_ge_atTop 2] with n hn
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have he := hc ω hw n β n V hβ hn' rfl hv
+  rw [B.energy_eq, approximation, B.penalty_log (by linarith : 1 < (n:ℝ)),
+    show ∀ x y z : ℝ, x + -y + z - (x - y) = z from by intros; ring] at he
+  exact he
 
 end Basin
 
@@ -513,6 +614,24 @@ theorem visible_representative (D : I → Basin q)
 
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
   (B C : Basin q) {U V : ℝ}
+
+omit [Fintype X] in
+/-- The stochastic remainder is smaller than the log penalty on
+almost every fixed sample stream. -/
+theorem residual_log [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => B.residual β Xs (n, ω) / log n) atTop (𝓝 0) := by
+  let := Fintype.ofFinite X
+  obtain ⟨V, hv⟩ := B.exists_momentBound
+  obtain ⟨b, hb⟩ := B.residual_control hiid hβ hv
+  filter_upwards [hb, (Frequencies.noise hiid).log_ratio] with ω hw hd
+  refine squeeze_zero_norm' ?_ (show Tendsto
+    (fun n : ℕ => b / log n + sensitivity q β V * (Frequencies.countError q Xs n ω / log n))
+      atTop (𝓝 0) by
+        simpa using (tendsto_const_nhds (x := b) |>.div_atTop Profile.log_top).add
+          (hd.const_mul (sensitivity q β V)))
+  filter_upwards [hw] with n hn
+  rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (log_natCast_nonneg _), ← mul_div_assoc, ← add_div]
+  exact div_le_div_of_nonneg_right hn (log_natCast_nonneg _)
 
 omit [Fintype X] in
 /-- Strong law for the free energy per sample, including the random
