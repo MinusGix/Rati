@@ -198,7 +198,310 @@ theorem retains_comp {C : DiffBounds X R} {D : DiffBounds Y R} {F : DiffBounds Z
   rw [Function.comp_apply, add_comm ε]
   exact (abs_sub_le (u (g (e x))) (w (e x)) (v x)).trans (add_le_add (huw (e x)) (hwv x))
 
+/-- **General Ordered-Field Multi-Step `DiffBounds` Vocabulary Co-Evolution**:
+Generalizes `reflectionBounds_chain_retains_sum` from `ℚ` to ANY linearly ordered field `R`! -/
+theorem chain_retains_sum (X : ℕ → Type) (C : ∀ k, DiffBounds (X k) R)
+    (e : ∀ k, X k → X (k + 1)) (ε : ℕ → R)
+    (hstep : ∀ k, (C k).Retains (C (k + 1)) (e k) (ε k)) :
+    ∀ T : ℕ, (C 0).Retains (C T) (vocabChainComp X e T) (∑ k ∈ Finset.range T, ε k) := by
+  intro T
+  induction T with
+  | zero =>
+    intro v hv
+    refine ⟨v, hv, fun x => ?_⟩
+    simp [vocabChainComp]
+  | succ T ih =>
+    rw [Finset.sum_range_succ]
+    exact retains_comp ih (hstep T)
+
 end DiffBounds
+
+/-- Canonical embedding of `Rati.Bridge.Reflection.Bounds X` into `DiffBounds X ℚ`. -/
+def reflectionBoundsToDiffBounds {X : Type} (C : Rati.Bridge.Reflection.Bounds X) :
+    DiffBounds X ℚ where
+  cap := C.cap
+  diag := C.diag
+  triangle := C.triangle
+
+/-- Exact identification of `Reflection.Bounds.Retains` with `DiffBounds.Retains` over `ℚ`. -/
+theorem reflectionBounds_toDiffBounds_retains_iff {X Y : Type}
+    (C : Rati.Bridge.Reflection.Bounds X) (D : Rati.Bridge.Reflection.Bounds Y)
+    (e : X → Y) (ε : ℚ) :
+    C.Retains D e ε ↔ (reflectionBoundsToDiffBounds C).Retains
+      (reflectionBoundsToDiffBounds D) e ε := Iff.rfl
+
+/-! ### Bellman-Ford / Gallai-Roy Potential Theorem (`ℝ`-Free Over Any Ordered Field `R`) -/
+
+/-- A pairwise cap matrix `c : X → X → R` has **no negative directed cycles** iff every closed
+walk `xs : Fin (k + 1) → X` (`xs last = xs 0`) has nonnegative total weight
+`0 ≤ ∑ r : Fin k, c (xs r.castSucc) (xs r.succ)`. -/
+def HasNoNegCycle (c : X → X → R) : Prop :=
+  ∀ (k : ℕ) (xs : Fin (k + 1) → X),
+    xs ⟨k, Nat.lt_succ_self k⟩ = xs ⟨0, Nat.zero_lt_succ k⟩ →
+    0 ≤ ∑ r : Fin k, c (xs r.castSucc) (xs r.succ)
+
+/-- One Bellman-Ford relaxation step on finite `X`. -/
+def bfStep [Fintype X] [Nonempty X] (c : X → X → R) (d : X → R) (y : X) : R :=
+  min (d y) (finMin fun x => d x + c x y)
+
+/-- `k`-step Bellman-Ford potential initialized at `0`. -/
+def bfPot [Fintype X] [Nonempty X] (c : X → X → R) (k : ℕ) : X → R :=
+  (bfStep c)^[k] (fun _ => 0)
+
+omit [IsStrictOrderedRing R] in
+private theorem bfPot_anti [Fintype X] [Nonempty X] (c : X → X → R) (k : ℕ) (y : X) :
+    bfPot c (k + 1) y ≤ bfPot c k y := by
+  unfold bfPot
+  rw [Function.iterate_succ_apply']
+  exact min_le_left _ _
+
+omit [IsStrictOrderedRing R] in
+private theorem bfPot_anti_le [Fintype X] [Nonempty X] (c : X → X → R) {a b : ℕ}
+    (hab : a ≤ b) (y : X) : bfPot c b y ≤ bfPot c a y := by
+  induction hab with
+  | refl => exact le_rfl
+  | step _ ih => exact le_trans (bfPot_anti c _ y) ih
+
+omit [IsStrictOrderedRing R] in
+private theorem bfPot_step_le [Fintype X] [Nonempty X] (c : X → X → R) (k : ℕ) (x y : X) :
+    bfPot c (k + 1) y ≤ bfPot c k x + c x y := by
+  unfold bfPot
+  rw [Function.iterate_succ_apply']
+  exact le_trans (min_le_right _ _) (finMin_le (fun z => bfPot c k z + c z y) x)
+
+private theorem walk_weight_ge_bfPot [Fintype X] [Nonempty X] (c : X → X → R) :
+    ∀ (m : ℕ) (xs : Fin (m + 1) → X),
+      bfPot c m (xs ⟨m, Nat.lt_succ_self m⟩) ≤ ∑ r : Fin m, c (xs r.castSucc) (xs r.succ)
+  | 0, xs => by simp [bfPot]
+  | m + 1, xs => by
+    let xs' : Fin (m + 1) → X := fun r => xs r.castSucc
+    have ih := walk_weight_ge_bfPot c m xs'
+    have hstep := bfPot_step_le c m (xs' ⟨m, Nat.lt_succ_self m⟩)
+      (xs ⟨m + 1, Nat.lt_succ_self (m + 1)⟩)
+    rw [Fin.sum_univ_castSucc]
+    have hlast : xs (Fin.last m).castSucc = xs' ⟨m, Nat.lt_succ_self m⟩ := rfl
+    have hsucc : xs (Fin.last m).succ = xs ⟨m + 1, Nat.lt_succ_self (m + 1)⟩ := rfl
+    have hpre : ∑ r : Fin m, c (xs r.castSucc.castSucc) (xs r.castSucc.succ) =
+        ∑ r : Fin m, c (xs' r.castSucc) (xs' r.succ) := by
+      refine Finset.sum_congr rfl fun r _ => by
+        dsimp only [xs']
+        congr 2
+    rw [hpre, hlast, hsucc]
+    linarith [hstep, ih]
+
+omit [IsStrictOrderedRing R] in
+private theorem bfPot_eq_walk [Fintype X] [Nonempty X] (c : X → X → R) :
+    ∀ (k : ℕ) (y : X), ∃ (m : ℕ) (_ : m ≤ k) (xs : Fin (m + 1) → X),
+      xs ⟨m, Nat.lt_succ_self m⟩ = y ∧
+      bfPot c k y = ∑ r : Fin m, c (xs r.castSucc) (xs r.succ)
+  | 0, y => ⟨0, le_rfl, fun _ => y, rfl, by simp [bfPot]⟩
+  | k + 1, y => by
+    have hdef : bfPot c (k + 1) y = min (bfPot c k y) (finMin fun x => bfPot c k x + c x y) := by
+      unfold bfPot; rw [Function.iterate_succ_apply']; rfl
+    rcases le_total (bfPot c k y) (finMin fun x => bfPot c k x + c x y) with hle | hge
+    · obtain ⟨m, hmk, xs, hend, hwt⟩ := bfPot_eq_walk c k y
+      exact ⟨m, Nat.le_succ_of_le hmk, xs, hend, by rw [hdef, min_eq_left hle, hwt]⟩
+    · obtain ⟨x, hx⟩ := finMin_exists (fun z => bfPot c k z + c z y)
+      obtain ⟨m, hmk, xs, hend, hwt⟩ := bfPot_eq_walk c k x
+      let xs' : Fin (m + 2) → X := fun r =>
+        if h : r.val < m + 1 then xs ⟨r.val, h⟩ else y
+      refine ⟨m + 1, Nat.succ_le_succ hmk, xs', ?_, ?_⟩
+      · dsimp only [xs']; simp
+      · rw [hdef, min_eq_right hge, hx, hwt, Fin.sum_univ_castSucc]
+        have hpre : ∑ r : Fin m, c (xs' r.castSucc.castSucc) (xs' r.castSucc.succ) =
+            ∑ r : Fin m, c (xs r.castSucc) (xs r.succ) := by
+          refine Finset.sum_congr rfl fun r _ => ?_
+          dsimp only [xs']
+          have h1 : r.val < m + 1 := Nat.lt_succ_of_lt r.isLt
+          have h2 : r.val + 1 < m + 1 := Nat.succ_lt_succ r.isLt
+          simp only [Fin.val_castSucc, Fin.val_succ, h1, h2, ↓reduceDIte]
+          rfl
+        have hlast : c (xs' (Fin.last m).castSucc) (xs' (Fin.last m).succ) = c x y := by
+          dsimp only [xs']
+          have h1 : m < m + 1 := Nat.lt_succ_self m
+          have h2 : ¬ m + 1 < m + 1 := Nat.lt_irrefl _
+          simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_last, h1, h2, ↓reduceDIte, hend]
+        rw [hpre, hlast]
+
+private theorem shorten_walk_of_no_neg_cycle [Fintype X] (c : X → X → R)
+    (hnc : HasNoNegCycle c) :
+    ∀ (m : ℕ) (xs : Fin (m + 1) → X),
+      ∃ (m' : ℕ) (_ : m' < Fintype.card X) (ys : Fin (m' + 1) → X),
+        ys ⟨m', Nat.lt_succ_self m'⟩ = xs ⟨m, Nat.lt_succ_self m⟩ ∧
+        ∑ r : Fin m', c (ys r.castSucc) (ys r.succ) ≤
+          ∑ r : Fin m, c (xs r.castSucc) (xs r.succ) := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    intro xs
+    by_cases hlt : m < Fintype.card X
+    · exact ⟨m, hlt, xs, rfl, le_rfl⟩
+    · have hcard : Fintype.card X < Fintype.card (Fin (m + 1)) := by
+        rw [Fintype.card_fin]; omega
+      obtain ⟨p, q, hpq, hxeq⟩ := Fintype.exists_ne_map_eq_of_card_lt xs hcard
+      have hord : ∃ i j : Fin (m + 1), i.val < j.val ∧ xs i = xs j := by
+        rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hpq) with h | h
+        · exact ⟨p, q, h, hxeq⟩
+        · exact ⟨q, p, h, hxeq.symm⟩
+      obtain ⟨i, j, hij, hxsij⟩ := hord
+      let d : ℕ := j.val - i.val
+      have hd_pos : 0 < d := by omega
+      have hm_sub : m - d < m := by omega
+      -- Excise the cycle `i .. j` (length `d`) from `xs`, producing walk `zs` of length `m - d`
+      let zs : Fin (m - d + 1) → X := fun r =>
+        if h : r.val < i.val then xs ⟨r.val, by omega⟩
+        else xs ⟨r.val + d, by omega⟩
+      have hzend : zs ⟨m - d, Nat.lt_succ_self (m - d)⟩ = xs ⟨m, Nat.lt_succ_self m⟩ := by
+        dsimp only [zs]
+        have hnot : ¬ m - d < i.val := by omega
+        simp only [hnot, ↓reduceDIte]
+        congr 1; apply Fin.ext; dsimp only; omega
+      let cyc : Fin (d + 1) → X := fun r => xs ⟨i.val + r.val, by omega⟩
+      have hcyc_close : cyc ⟨d, Nat.lt_succ_self d⟩ = cyc ⟨0, Nat.zero_lt_succ d⟩ := by
+        dsimp only [cyc]
+        have h1 : (⟨i.val + d, by omega⟩ : Fin (m + 1)) = j := Fin.ext (by dsimp only; omega)
+        have h2 : (⟨i.val + 0, by omega⟩ : Fin (m + 1)) = i := Fin.ext (by dsimp only; omega)
+        rw [h1, h2, hxsij]
+      have hcyc_nn : 0 ≤ ∑ r : Fin d, c (cyc r.castSucc) (cyc r.succ) :=
+        hnc d cyc hcyc_close
+      -- Rewrite both walk sums via `Finset.range` so prefix + cycle + suffix splits cleanly
+      have hsum_range : ∀ (k : ℕ) (f : Fin (k + 1) → X),
+          ∑ r : Fin k, c (f r.castSucc) (f r.succ) =
+          ∑ r ∈ Finset.range k,
+            if h : r < k then c (f ⟨r, by omega⟩) (f ⟨r + 1, by omega⟩) else 0 := fun k f => by
+        rw [← Fin.sum_univ_eq_sum_range]
+        refine Finset.sum_congr rfl fun r _ => ?_
+        simp only [r.isLt, ↓reduceDIte]
+        rfl
+      have hsplit_orig :
+          ∑ r : Fin m, c (xs r.castSucc) (xs r.succ) =
+          (∑ r : Fin i.val, c (xs ⟨r.val, by omega⟩) (xs ⟨r.val + 1, by omega⟩)) +
+          (∑ r : Fin d, c (cyc r.castSucc) (cyc r.succ)) +
+          (∑ r : Fin (m - j.val),
+            c (xs ⟨j.val + r.val, by omega⟩) (xs ⟨j.val + r.val + 1, by omega⟩)) := by
+        rw [hsum_range m xs]
+        have h1 : m = (i.val + d) + (m - j.val) := by omega
+        have h2 : i.val + d = j.val := by omega
+        rw [congrArg Finset.range h1, Finset.sum_range_add, Finset.sum_range_add]
+        congr 1
+        · congr 1
+          · rw [← Fin.sum_univ_eq_sum_range]
+            refine Finset.sum_congr rfl fun r _ => ?_
+            have hr : r.val < m := by omega
+            simp only [hr, ↓reduceDIte]
+          · rw [← Fin.sum_univ_eq_sum_range]
+            refine Finset.sum_congr rfl fun r _ => ?_
+            have hr : i.val + r.val < m := by omega
+            simp only [hr, ↓reduceDIte, cyc, Fin.val_castSucc, Fin.val_succ]
+            congr 2
+        · rw [← Fin.sum_univ_eq_sum_range]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          have hr : i.val + d + r.val < m := by omega
+          simp only [hr, ↓reduceDIte]
+          congr 2 <;> (apply Fin.ext; dsimp only; omega)
+      have hsplit_new :
+          ∑ r : Fin (m - d), c (zs r.castSucc) (zs r.succ) =
+          (∑ r : Fin i.val, c (xs ⟨r.val, by omega⟩) (xs ⟨r.val + 1, by omega⟩)) +
+          (∑ r : Fin (m - j.val),
+            c (xs ⟨j.val + r.val, by omega⟩) (xs ⟨j.val + r.val + 1, by omega⟩)) := by
+        rw [hsum_range (m - d) zs]
+        have h1 : m - d = i.val + (m - j.val) := by omega
+        rw [congrArg Finset.range h1, Finset.sum_range_add]
+        congr 1
+        · rw [← Fin.sum_univ_eq_sum_range]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          have hr : r.val < m - d := by omega
+          simp only [hr, ↓reduceDIte, zs]
+          have hlt1 : r.val < i.val := r.isLt
+          simp only [hlt1, ↓reduceDIte]
+          by_cases hlt2 : r.val + 1 < i.val
+          · simp only [hlt2, ↓reduceDIte]
+          · simp only [hlt2, ↓reduceDIte]
+            have heq_idx : (⟨r.val + 1 + d, by omega⟩ : Fin (m + 1)) = j :=
+              Fin.ext (by dsimp only; omega)
+            have heq_i : (⟨r.val + 1, by omega⟩ : Fin (m + 1)) = i :=
+              Fin.ext (by dsimp only; omega)
+            rw [heq_idx, heq_i, hxsij]
+        · rw [← Fin.sum_univ_eq_sum_range]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          have hr : i.val + r.val < m - d := by omega
+          simp only [hr, ↓reduceDIte, zs]
+          have hn1 : ¬ i.val + r.val < i.val := by omega
+          have hn2 : ¬ i.val + r.val + 1 < i.val := by omega
+          simp only [hn1, hn2, ↓reduceDIte]
+          congr 2 <;> (apply Fin.ext; dsimp only; omega)
+      have hwt_le :
+          ∑ r : Fin (m - d), c (zs r.castSucc) (zs r.succ) ≤
+          ∑ r : Fin m, c (xs r.castSucc) (xs r.succ) := by
+        linarith [hsplit_orig, hsplit_new, hcyc_nn]
+      obtain ⟨m', hm', ys, hyend, hywt⟩ := ih (m - d) hm_sub zs
+      exact ⟨m', hm', ys, hyend.trans hzend, le_trans hywt hwt_le⟩
+
+/-- **Bellman-Ford / Gallai-Roy Potential Theorem (`ℝ`-Free Over Any Linearly Ordered Field `R`)**:
+For ANY finite nonempty outcome space `X` and ANY raw pairwise difference cap `c : X → X → R`
+(NO diagonal or triangle-inequality assumption required!), there exists a consistent scalar utility
+completion `u : X → R` satisfying `∀ x y, u y - u x ≤ c x y` **IF AND ONLY IF** `c` has no
+negative directed cycles (`HasNoNegCycle c`)! -/
+theorem exists_potential_iff_no_neg_cycle [Finite X] [Nonempty X] (c : X → X → R) :
+    (∃ u : X → R, ∀ x y, u y - u x ≤ c x y) ↔ HasNoNegCycle c := by
+  have : Fintype X := Fintype.ofFinite X
+  constructor
+  · rintro ⟨u, hu⟩ k xs hclose
+    have htel : ∀ (r : ℕ) (f : Fin (r + 1) → X),
+        ∑ t : Fin r, (u (f t.succ) - u (f t.castSucc)) =
+          u (f ⟨r, Nat.lt_succ_self r⟩) - u (f ⟨0, Nat.zero_lt_succ r⟩) := by
+      intro r
+      induction r with
+      | zero => intro f; simp
+      | succ r ih =>
+        intro f
+        rw [Fin.sum_univ_castSucc]
+        have hpre : ∑ t : Fin r, (u (f t.castSucc.succ) - u (f t.castSucc.castSucc)) =
+            ∑ t : Fin r, (u (f t.succ.castSucc) - u (f t.castSucc.castSucc)) := by
+          refine Finset.sum_congr rfl fun t _ => ?_
+          have hidx : t.castSucc.succ = t.succ.castSucc := Fin.ext rfl
+          rw [hidx]
+        rw [hpre, ih (fun t => f t.castSucc)]
+        have h1 : f (Fin.last r).castSucc = f ⟨r, Nat.lt_succ_of_lt (Nat.lt_succ_self r)⟩ := rfl
+        have h2 : f (Fin.last r).succ = f ⟨r + 1, Nat.lt_succ_self (r + 1)⟩ := rfl
+        have hc1 : (⟨r, Nat.lt_succ_self r⟩ : Fin (r + 1)).castSucc =
+            ⟨r, Nat.lt_succ_of_lt (Nat.lt_succ_self r)⟩ := Fin.ext rfl
+        have hc0 : (⟨0, Nat.zero_lt_succ r⟩ : Fin (r + 1)).castSucc =
+            ⟨0, Nat.zero_lt_succ (r + 1)⟩ := Fin.ext rfl
+        rw [h1, h2, hc1, hc0]; ring
+    have hle : ∑ t : Fin k, (u (xs t.succ) - u (xs t.castSucc)) ≤
+        ∑ t : Fin k, c (xs t.castSucc) (xs t.succ) :=
+      Finset.sum_le_sum fun t _ => hu (xs t.castSucc) (xs t.succ)
+    rw [htel k xs, hclose, sub_self] at hle
+    exact hle
+  · intro hnc
+    let N := Fintype.card X
+    refine ⟨bfPot c N, fun x y => ?_⟩
+    obtain ⟨m, _, xs, hend, hwt⟩ := bfPot_eq_walk c N x
+    let xs' : Fin (m + 2) → X := fun r =>
+      if h : r.val < m + 1 then xs ⟨r.val, h⟩ else y
+    have hxs'_end : xs' ⟨m + 1, Nat.lt_succ_self (m + 1)⟩ = y := by
+      dsimp only [xs']; simp
+    have hxs'_wt : ∑ r : Fin (m + 1), c (xs' r.castSucc) (xs' r.succ) = bfPot c N x + c x y := by
+      rw [Fin.sum_univ_castSucc, hwt]
+      have hpre : ∑ r : Fin m, c (xs' r.castSucc.castSucc) (xs' r.castSucc.succ) =
+          ∑ r : Fin m, c (xs r.castSucc) (xs r.succ) := by
+        refine Finset.sum_congr rfl fun r _ => ?_
+        dsimp only [xs']
+        have h1 : r.val < m + 1 := Nat.lt_succ_of_lt r.isLt
+        have h2 : r.val + 1 < m + 1 := Nat.succ_lt_succ r.isLt
+        simp only [Fin.val_castSucc, Fin.val_succ, h1, h2, ↓reduceDIte]; rfl
+      have hlast : c (xs' (Fin.last m).castSucc) (xs' (Fin.last m).succ) = c x y := by
+        dsimp only [xs']
+        have h1 : m < m + 1 := Nat.lt_succ_self m
+        have h2 : ¬ m + 1 < m + 1 := Nat.lt_irrefl _
+        simp only [Fin.val_castSucc, Fin.val_succ, Fin.val_last, h1, h2, ↓reduceDIte, hend]
+      rw [hpre, hlast]
+    obtain ⟨m', hm', ys, hyend, hywt⟩ := shorten_walk_of_no_neg_cycle c hnc (m + 1) xs'
+    have hge := walk_weight_ge_bfPot c m' ys
+    rw [hyend, hxs'_end] at hge
+    have hanti := bfPot_anti_le c (le_of_lt hm') y
+    linarith [hanti, hge, hywt, hxs'_wt]
 
 /-- **Polyhedral Comparative Bid-Ask Value Cone (`bidAskDiffCone`)**:
 All utilities `u : X → R` compatible with a Bid-Ask Logical Inductor pricing pairwise comparative
@@ -224,6 +527,19 @@ theorem mem_bidAskDiffCone_iff_pairCap (M : BidAskMarket Φ R) (t : ℕ) (diff :
     have h1 : u y - u x ≤ M.ask t (diff x y) := le_trans hxy (min_le_left _ _)
     have h2 : u x - u y ≤ -M.bid t (diff x y) := le_trans hyx (min_le_right _ _)
     exact ⟨by linarith, h1⟩
+
+/-- **Exact Consistency Equivalence for Raw Comparative Bid-Ask Markets (`↔`, No `diag`/`triangle`
+Assumed!)**:
+For ANY finite nonempty outcome space `X` and ANY raw Bid-Ask market `M` pricing pairwise
+comparative claims `diff : X → X → Φ` on day `t`:
+`bidAskDiffCone M t diff` is nonempty (day-`t`'s quotes are rationalizable by a scalar utility)
+**IF AND ONLY IF** `bidAskPairCap M t diff` admits no negative money-pump cycle! -/
+theorem bidAskDiffCone_nonempty_iff_no_neg_cycle [Finite X] [Nonempty X]
+    (M : BidAskMarket Φ R) (t : ℕ) (diff : X → X → Φ) :
+    (bidAskDiffCone M t diff).Nonempty ↔ HasNoNegCycle (bidAskPairCap M t diff) := by
+  rw [← exists_potential_iff_no_neg_cycle (bidAskPairCap M t diff)]
+  exact ⟨fun ⟨u, hu⟩ => ⟨u, (mem_bidAskDiffCone_iff_pairCap M t diff u).mp hu⟩,
+    fun ⟨u, hu⟩ => ⟨u, (mem_bidAskDiffCone_iff_pairCap M t diff u).mpr hu⟩⟩
 
 /-- **Nonemptiness & Exact Dominance Characterization of Comparative Bid-Ask Cones**:
 Whenever day-`t`'s tightened pairwise cap `c = bidAskPairCap M t diff` satisfies `diag` and
@@ -656,6 +972,120 @@ theorem twoPlayer_unilateral_midpoint_vs_cautious_tradeoff
   · linarith [hcft.1, hcfm.1]
   · dsimp only [G_mid]; linarith [h2lo a b, hspr a b]
 
+/-- **Heterogeneous-Compute `N`-Player Bid-Ask Incomplete-Cone ROSE Sensitivity (`ℝ`-free)**:
+Lifts `roseVal_heterogeneous_lipschitz` directly to `NPlayerConeGame n R`: when player `j`'s
+Bid-Ask spread is at most `ε j ≥ 0` and `[bid_t, ask_t]` encloses EVERY completion `κ` of `G_cone`:
+1. Day-`t` cautious ROSE tracks `cautiousRoseVal`, `coneRoseLower`, and `coneRoseUpper` within
+   `2^n * ∑ j, ε j` (eliminating the factor `n` against `(n - 1)` infinitely smart opponents!),
+2. Day-`t` midpoint ROSE sharpens the heterogeneous bound by an exact factor of `2`:
+   `2^n * (∑ j, ε j / 2)`! -/
+theorem bidAsk_heterogeneous_coneRose_lipschitz
+    (G_cone : NPlayerConeGame n R) (M : BidAskMarket Φ R)
+    (pay : (∀ j, G_cone.A j) → Fin n → Φ) (t : ℕ) (ε : Fin n → R) (hε : ∀ j, 0 ≤ ε j)
+    (henc : ∀ (κ : ∀ j, G_cone.ι j), BidAskEncloses M pay t (G_cone.atCompletion κ).U)
+    (hspr : ∀ x j, M.ask t (pay x j) - M.bid t (pay x j) ≤ ε j) (i : Fin n) :
+    |roseVal (bidAskCautiousGame G_cone.A M pay t) i - cautiousRoseVal G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j) ∧
+    |roseVal (bidAskCautiousGame G_cone.A M pay t) i - coneRoseLower G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j) ∧
+    |roseVal (bidAskCautiousGame G_cone.A M pay t) i - coneRoseUpper G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j) ∧
+    |roseVal (bidAskMidGame G_cone.A M pay t) i - cautiousRoseVal G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j / 2) ∧
+    |roseVal (bidAskMidGame G_cone.A M pay t) i - coneRoseLower G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j / 2) ∧
+    |roseVal (bidAskMidGame G_cone.A M pay t) i - coneRoseUpper G_cone i| ≤
+      (2 : R) ^ n * (∑ j : Fin n, ε j / 2) := by
+  let W_triv : Unit → Equiv.Perm (Fin n) → R := fun _ _ => (1 : R) / ((n.factorial : ℕ) : R)
+  have hW_triv : ∀ α : Unit, IsOrderDist (W_triv α) := fun _ => by
+    have hpos : (0 : R) < ((n.factorial : ℕ) : R) := by exact_mod_cast Nat.factorial_pos n
+    refine ⟨fun _ => div_nonneg zero_le_one hpos.le, ?_⟩
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hpos.ne']
+  have hcaut_enc : BidAskEncloses M pay t G_cone.cautiousGame.U := fun x j => by
+    constructor
+    · unfold NPlayerConeGame.cautiousGame
+      rw [le_finMin_iff]
+      intro r
+      let κ : ∀ l, G_cone.ι l := fun l =>
+        if h : l = j then h ▸ r else Classical.arbitrary (G_cone.ι l)
+      simpa [NPlayerConeGame.atCompletion, κ] using (henc κ x j).1
+    · unfold NPlayerConeGame.cautiousGame
+      let κ : ∀ l, G_cone.ι l := fun l => Classical.arbitrary (G_cone.ι l)
+      exact le_trans (finMin_le _ (κ j)) (henc κ x j).2
+  have hcaut_diff : ∀ U : (∀ j, G_cone.A j) → Fin n → R, BidAskEncloses M pay t U →
+      ∀ x j, |M.bid t (pay x j) - U x j| ≤ ε j := fun U hU x j => by
+    rw [abs_le]; constructor <;> linarith [(hU x j).1, (hU x j).2, hspr x j]
+  have hmid_diff : ∀ U : (∀ j, G_cone.A j) → Fin n → R, BidAskEncloses M pay t U →
+      ∀ x j, |(M.bid t (pay x j) + M.ask t (pay x j)) / 2 - U x j| ≤ ε j / 2 := fun U hU x j => by
+    rw [abs_le]; constructor <;> linarith [(hU x j).1, (hU x j).2, hspr x j]
+  have hε2 : ∀ j, 0 ≤ ε j / 2 := fun j => by linarith [hε j]
+  have hc_per : ∀ κ : ∀ j, G_cone.ι j,
+      |roseVal (bidAskCautiousGame G_cone.A M pay t) i - roseVal (G_cone.atCompletion κ) i| ≤
+        (2 : R) ^ n * (∑ j : Fin n, ε j) := fun κ =>
+    (roseVal_heterogeneous_lipschitz G_cone.A _ (G_cone.atCompletion κ).U ε hε
+      (hcaut_diff _ (henc κ)) W_triv hW_triv i).2.1
+  have hm_per : ∀ κ : ∀ j, G_cone.ι j,
+      |roseVal (bidAskMidGame G_cone.A M pay t) i - roseVal (G_cone.atCompletion κ) i| ≤
+        (2 : R) ^ n * (∑ j : Fin n, ε j / 2) := fun κ =>
+    (roseVal_heterogeneous_lipschitz G_cone.A _ (G_cone.atCompletion κ).U (fun j => ε j / 2) hε2
+      (hmid_diff _ (henc κ)) W_triv hW_triv i).2.1
+  refine ⟨(roseVal_heterogeneous_lipschitz G_cone.A _ G_cone.cautiousGame.U ε hε
+      (hcaut_diff _ hcaut_enc) W_triv hW_triv i).2.1, ?_, ?_,
+    (roseVal_heterogeneous_lipschitz G_cone.A _ G_cone.cautiousGame.U (fun j => ε j / 2) hε2
+      (hmid_diff _ hcaut_enc) W_triv hW_triv i).2.1, ?_, ?_⟩
+  · obtain ⟨κ₀, hκ₀⟩ := finMin_exists (fun κ : ∀ j, G_cone.ι j => roseVal (G_cone.atCompletion κ) i)
+    unfold coneRoseLower; rw [hκ₀]; exact hc_per κ₀
+  · obtain ⟨κ₀, hκ₀⟩ := finMax_exists (fun κ : ∀ j, G_cone.ι j => roseVal (G_cone.atCompletion κ) i)
+    unfold coneRoseUpper; rw [hκ₀]; exact hc_per κ₀
+  · obtain ⟨κ₀, hκ₀⟩ := finMin_exists (fun κ : ∀ j, G_cone.ι j => roseVal (G_cone.atCompletion κ) i)
+    unfold coneRoseLower; rw [hκ₀]; exact hm_per κ₀
+  · obtain ⟨κ₀, hκ₀⟩ := finMax_exists (fun κ : ∀ j, G_cone.ι j => roseVal (G_cone.atCompletion κ) i)
+    unfold coneRoseUpper; rw [hκ₀]; exact hm_per κ₀
+
+/-- **Simultaneous Sharpness Witness (`3/2` for Cautious AND `1` for Midpoint Are Both Exact!)**:
+On the EXACT same 2×2 game for every `ε > 0` over any ordered field `R`, with
+`G_ask.u₂ = G_bid.u₂ + ε` and midpoint `G_mid.u₂ = G_bid.u₂ + ε / 2`:
+* Cautious attains exact **`rose2₂ G_true - rose2₂ G_bid = (3 / 2) * ε`**, AND
+* Midpoint attains exact **`rose2₂ G_true - rose2₂ G_mid = 1 * ε`**! -/
+theorem twoPlayer_unilateral_cautious_and_midpoint_simultaneous_sharp {ε : R} (hε : 0 < ε) :
+    ∃ G_true G_bid : TwoPlayerGame Bool Bool R,
+      let G_mid : TwoPlayerGame Bool Bool R :=
+        { u₁ := G_bid.u₁, u₂ := fun a b => G_bid.u₂ a b + ε / 2 }
+      (∀ a b, G_bid.u₁ a b = G_true.u₁ a b) ∧
+      (∀ a b, G_bid.u₂ a b ≤ G_true.u₂ a b ∧ G_true.u₂ a b ≤ G_bid.u₂ a b + ε) ∧
+      rose2₂ G_true - rose2₂ G_bid = (3 / 2) * ε ∧
+      rose2₂ G_true - rose2₂ G_mid = ε := by
+  obtain ⟨G_true, G_bid, h1, h2, ht, hb, hdiff⟩ := twoPlayer_unilateral_three_halves_sharp hε
+  let G_mid : TwoPlayerGame Bool Bool R :=
+    { u₁ := G_bid.u₁, u₂ := fun a b => G_bid.u₂ a b + ε / 2 }
+  have hM : maxSurplus G_mid = maxSurplus G_bid + ε / 2 := by
+    unfold maxSurplus
+    have h : (fun p : Bool × Bool => G_mid.u₁ p.1 p.2 + G_mid.u₂ p.1 p.2) =
+        (fun p : Bool × Bool => (G_bid.u₁ p.1 p.2 + G_bid.u₂ p.1 p.2) + ε / 2) := by
+      funext p; dsimp only [G_mid]; ring
+    rw [h, finMax_add_const]
+  have hI2 : initROSE₂ G_mid = initROSE₂ G_bid + ε / 2 := by
+    unfold initROSE₂
+    have h : extractSurp₂ G_mid = fun b => extractSurp₂ G_bid b + ε / 2 := by
+      funext b; unfold extractSurp₂
+      have hs : (fun a => G_mid.u₁ a b + G_mid.u₂ a b) =
+          (fun a => (G_bid.u₁ a b + G_bid.u₂ a b) + ε / 2) := by
+        funext a; dsimp only [G_mid]; ring
+      rw [hs, finMax_add_const]; dsimp only [G_mid]; ring
+    rw [h, finMax_add_const]
+  have hI1 : initROSE₁ G_mid = initROSE₁ G_bid := by
+    unfold initROSE₁; congr 1; funext a; unfold extractSurp₁
+    have hs : (fun b => G_mid.u₁ a b + G_mid.u₂ a b) =
+        (fun b => (G_bid.u₁ a b + G_bid.u₂ a b) + ε / 2) := by
+      funext b; dsimp only [G_mid]; ring
+    rw [hs, finMax_add_const, finMax_add_const]; ring
+  have hmid_val : rose2₂ G_mid = rose2₂ G_bid + ε / 2 := by
+    rw [(rose2_closed_form G_mid).2, (rose2_closed_form G_bid).2, hM, hI2, hI1]; ring
+  refine ⟨G_true, G_bid, h1, h2, hdiff, ?_⟩
+  change rose2₂ G_true - rose2₂ G_mid = ε
+  linarith [ht, hb, hmid_val]
+
 end HeterogeneousComputeROSE
 
 /-! ## §3. Multi-Claim Vector Performative Extrapolation & Leontief Causal Insulation -/
@@ -729,59 +1159,82 @@ normative issue `i : I`. -/
 def IsVectorEpsPerfEquilibrium (Y : (I → R) → (I → R)) (ε pStar : I → R) : Prop :=
   ∀ i : I, |Y pStar i - pStar i| ≤ ε i
 
-/-- **Multi-Claim Leontief Performative Drift Bound (`ℝ`-free, Componentwise Exact!)**:
-Suppose an `I`-dimensional performative value-extrapolation map `Y : (I → R) → (I → R)` satisfies
-the componentwise influence-matrix anchoring condition around unsteered truth `v_true : I → R`:
-`|Y p i - v_true i| ≤ ∑ j, Λ i j * |p j - v_true j| + δ i`
-where `Λ : I → I → R` is nonnegative and strictly row-contractive (`∑ j, Λ i j < 1`).
-Then for **EVERY** vector `ε`-performative equilibrium `pStar : I → R`, EVERY issue `i : I`
-satisfies the **exact Leontief resolvent drift bound**:
-`|pStar i - v_true i| ≤ ∑ j : I, resolventCoeff Λ hΛ i j * (ε j + δ j)`! -/
-theorem multiClaim_leontief_drift_bound [DecidableEq I]
+/-- **Master Algebraic Leontief Subsolution Principle (`leontief_subsolution_le`, `ℝ`-free)**:
+For ANY finite index set `I`, ANY nonnegative strictly row-contractive matrix `Λ : I → I → R`,
+and ANY vectors `e, b : I → R` satisfying the linear inequality `∀ i, e i ≤ b i + ∑ j, Λ i j * e j`,
+every coordinate is bounded by the exact Leontief resolvent sum:
+`∀ i, e i ≤ ∑ j, resolventCoeff Λ hΛ i j * b j`! -/
+theorem leontief_subsolution_le [DecidableEq I]
     {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
-    {Y : (I → R) → (I → R)} {v_true δ ε pStar : I → R}
-    (hanch : ∀ i : I, |Y pStar i - v_true i| ≤ ∑ j : I, Λ i j * |pStar j - v_true j| + δ i)
-    (heq : IsVectorEpsPerfEquilibrium Y ε pStar) (i : I) :
-    |pStar i - v_true i| ≤
-      ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * (ε j + δ j) := by
+    {e b : I → R} (hle : ∀ i : I, e i ≤ b i + ∑ j : I, Λ i j * e j) (i : I) :
+    e i ≤ ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * b j := by
   have hΛ := isStrictRowContractive_of_nonneg hnn hsub
-  let e : I → R := fun k => |pStar k - v_true k|
-  let u : I → R := interdepSolve Λ hΛ (fun k => ε k + δ k)
-  let slack : I → R := fun k => (ε k + δ k) - (e k - ∑ j : I, Λ k j * e j)
-  have hslack_nn : ∀ k : I, 0 ≤ slack k := fun k => by
-    have htri : |pStar k - v_true k| ≤ |Y pStar k - pStar k| + |Y pStar k - v_true k| := by
-      have hrew : pStar k - v_true k = -(Y pStar k - pStar k) + (Y pStar k - v_true k) := by ring
-      rw [hrew]
-      exact (abs_add_le _ _).trans (by rw [abs_neg])
-    have hek := heq k
-    have hak := hanch k
-    dsimp only [slack, e]
-    linarith
+  let u : I → R := interdepSolve Λ hΛ b
+  let slack : I → R := fun k => b k - (e k - ∑ j : I, Λ k j * e j)
+  have hslack_nn : ∀ k : I, 0 ≤ slack k := fun k => by dsimp only [slack]; linarith [hle k]
   have hdiff_eq : ∀ k : I, (u k - e k) = slack k + ∑ j : I, Λ k j * (u j - e j) := fun k => by
-    have hu := interdepSolve_eq hΛ (fun m => ε m + δ m) k
+    have hu := interdepSolve_eq hΛ b k
     dsimp only [u, slack]
     simp only [mul_sub, Finset.sum_sub_distrib]
     linarith
   have hdiff_nn := interdep_nonneg_of_nonneg hnn hsub hslack_nn hdiff_eq i
-  have hsum : u i = ∑ j : I, resolventCoeff Λ hΛ i j * (ε j + δ j) :=
-    interdepSolve_eq_sum_resolvent hΛ (fun m => ε m + δ m) i
-  dsimp only [e] at hdiff_nn
+  have hsum : u i = ∑ j : I, resolventCoeff Λ hΛ i j * b j := interdepSolve_eq_sum_resolvent hΛ b i
   linarith
 
-/-- **Exact Causal Insulation Corollary (`multiClaim_causal_insulation_zero_drift`)**:
-If every issue `j` reachable from issue `i` along positive influence links (`CarePath Λ i j`) has
-zero bias and zero equilibrium error (`ε j = 0 ∧ δ j = 0`), then issue `i` recovers `v_true i`
-**EXACTLY** (`pStar i = v_true i`) — completely insulated from arbitrarily large bias or
-miscalibration on causally disconnected issues! -/
-theorem multiClaim_causal_insulation_zero_drift
+/-- **Dual Algebraic Leontief Supersolution Principle (`leontief_supersolution_ge`, `ℝ`-free)**:
+If `∀ i, b i + ∑ j, Λ i j * e j ≤ e i`, then `∀ i, ∑ j, resolventCoeff Λ hΛ i j * b j ≤ e i`. -/
+theorem leontief_supersolution_ge [DecidableEq I]
     {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
-    {Y : (I → R) → (I → R)} {v_true δ ε pStar : I → R}
-    (hanch : ∀ k : I, |Y pStar k - v_true k| ≤ ∑ j : I, Λ k j * |pStar j - v_true j| + δ k)
+    {e b : I → R} (hge : ∀ i : I, b i + ∑ j : I, Λ i j * e j ≤ e i) (i : I) :
+    ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * b j ≤ e i := by
+  have h := leontief_subsolution_le hnn hsub (e := fun k => -e k) (b := fun k => -b k)
+    (fun k => by
+      have hk := hge k
+      have hneg : ∑ j : I, Λ k j * -e j = -(∑ j : I, Λ k j * e j) := by
+        rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun j _ => by ring
+      linarith) i
+  have hneg_sum : ∑ j : I,
+      resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * -b j =
+      -(∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * b j) := by
+    rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun j _ => by ring
+  linarith
+
+/-- **Master `1`-Lipschitz Lyapunov Leontief Performative Drift Theorem (`ℝ`-free)**:
+Unifies sharp-target drift, interval-cone drift, and one-sided safety-floor preservation into ONE
+general theorem! For **ANY** family of `1`-Lipschitz per-issue discrepancy functionals
+`φ : I → R → R` (`∀ i x y, φ i x ≤ φ i y + |x - y|`), ANY nonnegative strictly row-contractive
+spillover matrix `Λ`, and ANY vector `ε`-performative equilibrium `pStar` satisfying
+`∀ i, φ i (Y pStar i) ≤ ∑ j, Λ i j * φ j (pStar j) + δ i`:
+`φ i (pStar i) ≤ ∑ j, resolventCoeff Λ hΛ i j * (ε j + δ j)`! -/
+theorem multiClaim_lyapunov_leontief_drift_bound [DecidableEq I]
+    {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
+    {Y : (I → R) → (I → R)} (φ : I → R → R)
+    (hφ_lip : ∀ i x y, φ i x ≤ φ i y + |x - y|)
+    {δ ε pStar : I → R}
+    (hanch : ∀ i : I, φ i (Y pStar i) ≤ ∑ j : I, Λ i j * φ j (pStar j) + δ i)
+    (heq : IsVectorEpsPerfEquilibrium Y ε pStar) (i : I) :
+    φ i (pStar i) ≤
+      ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * (ε j + δ j) :=
+  leontief_subsolution_le hnn hsub (e := fun k => φ k (pStar k)) (b := fun k => ε k + δ k)
+    (fun k => by
+      have hlip := hφ_lip k (pStar k) (Y pStar k)
+      rw [abs_sub_comm] at hlip
+      linarith [heq k, hanch k]) i
+
+/-- **Master Lyapunov Causal Insulation Theorem (`ℝ`-free)**:
+For ANY nonnegative `1`-Lipschitz discrepancy family `φ : I → R → R`, if every issue `j` reachable
+from `i` via `CarePath Λ i j` has `ε j = 0 ∧ δ j = 0`, then `φ i (pStar i) = 0` IDENTICALLY! -/
+theorem multiClaim_lyapunov_causal_insulation
+    {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
+    {Y : (I → R) → (I → R)} (φ : I → R → R)
+    (hφ_nn : ∀ i x, 0 ≤ φ i x) (hφ_lip : ∀ i x y, φ i x ≤ φ i y + |x - y|)
+    {δ ε pStar : I → R}
+    (hanch : ∀ k : I, φ k (Y pStar k) ≤ ∑ j : I, Λ k j * φ j (pStar j) + δ k)
     (heq : IsVectorEpsPerfEquilibrium Y ε pStar) (i : I)
     (hins : ∀ j : I, CarePath Λ i j → ε j = 0 ∧ δ j = 0) :
-    pStar i = v_true i := by
+    φ i (pStar i) = 0 := by
   classical
-  have hle := multiClaim_leontief_drift_bound hnn hsub hanch heq i
+  have hle := multiClaim_lyapunov_leontief_drift_bound hnn hsub φ hφ_lip hanch heq i
   have hzero :
       ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * (ε j + δ j) =
         0 := by
@@ -791,7 +1244,39 @@ theorem multiClaim_causal_insulation_zero_drift
       rw [h1, h2, add_zero, mul_zero]
     · rw [(resolventCoeff_eq_zero_iff_not_carePath hnn hsub i j).mpr hp, zero_mul]
   rw [hzero] at hle
-  have h0 : |pStar i - v_true i| = 0 := le_antisymm hle (abs_nonneg _)
+  exact le_antisymm hle (hφ_nn i (pStar i))
+
+/-- **Multi-Claim Leontief Performative Drift Bound (`ℝ`-free, Componentwise Exact!)**:
+Sharp-target specialization of `multiClaim_lyapunov_leontief_drift_bound`
+(`φ i x = |x - v_true i|`). -/
+theorem multiClaim_leontief_drift_bound [DecidableEq I]
+    {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
+    {Y : (I → R) → (I → R)} {v_true δ ε pStar : I → R}
+    (hanch : ∀ i : I, |Y pStar i - v_true i| ≤ ∑ j : I, Λ i j * |pStar j - v_true j| + δ i)
+    (heq : IsVectorEpsPerfEquilibrium Y ε pStar) (i : I) :
+    |pStar i - v_true i| ≤
+      ∑ j : I, resolventCoeff Λ (isStrictRowContractive_of_nonneg hnn hsub) i j * (ε j + δ j) :=
+  multiClaim_lyapunov_leontief_drift_bound hnn hsub (fun k x => |x - v_true k|)
+    (fun k x y => by
+      have h : x - v_true k = (x - y) + (y - v_true k) := by ring
+      rw [h]; linarith [abs_add_le (x - y) (y - v_true k)])
+    hanch heq i
+
+/-- **Exact Causal Insulation Corollary (`multiClaim_causal_insulation_zero_drift`)**:
+Sharp-target specialization of `multiClaim_lyapunov_causal_insulation`. -/
+theorem multiClaim_causal_insulation_zero_drift
+    {Λ : I → I → R} (hnn : ∀ i j, 0 ≤ Λ i j) (hsub : ∀ i, ∑ j : I, Λ i j < 1)
+    {Y : (I → R) → (I → R)} {v_true δ ε pStar : I → R}
+    (hanch : ∀ k : I, |Y pStar k - v_true k| ≤ ∑ j : I, Λ k j * |pStar j - v_true j| + δ k)
+    (heq : IsVectorEpsPerfEquilibrium Y ε pStar) (i : I)
+    (hins : ∀ j : I, CarePath Λ i j → ε j = 0 ∧ δ j = 0) :
+    pStar i = v_true i := by
+  have h0 := multiClaim_lyapunov_causal_insulation hnn hsub (fun k x => |x - v_true k|)
+    (fun _ _ => abs_nonneg _)
+    (fun k x y => by
+      have h : x - v_true k = (x - y) + (y - v_true k) := by ring
+      rw [h]; linarith [abs_add_le (x - y) (y - v_true k)])
+    hanch heq i hins
   exact sub_eq_zero.mp (abs_eq_zero.mp h0)
 
 /-- **Uniform `ℓ_∞` Multi-Claim Drift Bound**:

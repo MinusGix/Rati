@@ -1913,12 +1913,14 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   diagonalCredal_vs_productRotation_rose_gap causal_intervention_breaks_passive_rotation
   performative_sycophancy_vs_anchored_bisection diffCone_strictly_resolves_boxCone_incomparability
   online_defensive_vs_greedy_contrarian_separation
+  twoPlayer_unilateral_cautious_and_midpoint_simultaneous_sharp
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
   allot_is_market anchored_coadaptation_bounded_stability appetite_pays appetite_takes_all basin
   performative_calibration_permits_arbitrary_value_drift asymmetric_compute_obfuscation_separation
   echo_chamber_phase_transition reflective_fairbot_pd_four_regime_phase_diagram
+  reflective_fairbot_pd_empathy_cone_boundary
   belief_correction_safely_improves bestOfNDist_event_le bestOfNDist_goodSet_lower_bound
   bma_closedLoopRegret_le budget_loss capped_appetite certified_step clone_hijacks_tu_pareto
   constant_share_forces_log correlated_policy_counterfactual_selects_cooperation counting_harm deal_iff
@@ -1996,17 +1998,22 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   bidAsk_finiteTime_rose_lipschitz bidAsk_settled_game_eventually_converges
   twoPlayer_unilateral_boundedCompute_rose_bounds anchored_performative_extrapolation_bounds_drift
   anchored_extrapolation_plus_posteriorFaithful_bound reflectionBounds_chain_retains_sum
-  bidAskDiffCone_nonempty_and_valConeLe_iff bidAskDiffCone_finite_cycle_pump_bound
+  bidAskDiffCone_nonempty_and_valConeLe_iff exists_potential_iff_no_neg_cycle
+  bidAskDiffCone_nonempty_iff_no_neg_cycle bidAskDiffCone_finite_cycle_pump_bound
   normative_disagreement_threshold_dichotomy roseVal_heterogeneous_lipschitz
-  bidAskCautious_deal_zero_downside_surprise twoPlayer_unilateral_midpoint_vs_cautious_tradeoff
-  resolventCoeff_pos_iff_carePath multiClaim_leontief_drift_bound
-  multiClaim_causal_insulation_zero_drift online_defensive_l1_recovers_unsteered_values
-  online_defensive_recovers_and_omnipredicts tent_l1_cal_implies_cone_l1_recovery
-  online_det_cone_l1_recovery online_stoch_high_prob_cone_l1_recovery
+  bidAsk_heterogeneous_coneRose_lipschitz bidAskCautious_deal_zero_downside_surprise
+  twoPlayer_unilateral_midpoint_vs_cautious_tradeoff resolventCoeff_pos_iff_carePath
+  leontief_subsolution_le multiClaim_lyapunov_leontief_drift_bound
+  multiClaim_leontief_drift_bound multiClaim_causal_insulation_zero_drift
+  online_defensive_l1_recovers_unsteered_values online_defensive_recovers_and_omnipredicts
+  tent_l1_cal_implies_cone_l1_recovery online_det_cone_l1_recovery
+  online_stoch_high_prob_cone_l1_recovery online_stoch_unsteered_omniprediction_high_prob_rat
   multiClaim_cone_leontief_drift_bound multiClaim_cone_causal_insulation
-  multiClaim_performative_eq_exists_rat multiClaim_cone_exists_and_lands_near_cone_rat
+  multiClaim_safety_floor_leontief_bound multiClaim_performative_eq_exists_rat
+  multiClaim_cone_exists_and_lands_near_cone_rat
   contractive_vector_performative_uniqueness_and_picard interdep_approx_nash_exists_rat
-  cautiousCone_approx_nash_exists_rat oracleProg_multiAgent_reflective_eq_exists_rat
+  interdep_jointCone_cautious_approx_nash_exists_rat cautiousCone_approx_nash_exists_rat
+  oracleProg_multiAgent_reflective_eq_exists_rat
 
 # ================================================================ the library
 
@@ -2262,28 +2269,38 @@ result: reflectionBounds_chain_retains_sum = Open-ended T-step Reflection.Bounds
 result: performative_sycophancy_vs_anchored_bisection = Concrete Q-exact separation contrasting malleable sycophantic reflection (0 retraining gap, 1/2 unsteered 0-1 regret) against anchored perfFixedPointFor bisection.
 result: asymmetric_compute_obfuscation_separation = Unified asymmetric-compute separation contrasting unilateral cautious ROSE (<= (3/2)*eps, 0 threat sensitivity) against ConeNash k-amplified obfuscation extortion.
 result: bidAskDiffCone_nonempty_and_valConeLe_iff = General ordered-field polyhedral comparative Bid-Ask value cones: exact nonemptiness and unanimous dominance iff bidAskPairCap y x <= 0.
+result: exists_potential_iff_no_neg_cycle = Bellman-Ford / Gallai-Roy potential theorem over any ordered field and finite nonempty X: a consistent utility potential exists iff no negative directed cycles.
+result: bidAskDiffCone_nonempty_iff_no_neg_cycle = Exact <-> nonemptiness for raw comparative Bid-Ask value cones: (bidAskDiffCone M t diff).Nonempty iff HasNoNegCycle (bidAskPairCap M t diff), dropping diagonal/triangle assumptions.
 result: bidAskDiffCone_finite_cycle_pump_bound = Finite-time comparative money-pump cap across changing compute days ts: total net cycle extraction <= sum eta(ts k), vanishing for Walley envelopes.
 result: diffCone_strictly_resolves_boxCone_incomparability = Comparative Bid-Ask cones strictly resolve relative choices between outcomes whose absolute utility intervals [L, U] completely overlap under box cones.
 result: normative_disagreement_threshold_dichotomy = GapThreshold bridge for normative markets: exact unanswerable-claim fraction u separates forced consensus (e > u) from unexploitable persistent disagreement (g < u).
 result: roseVal_heterogeneous_lipschitz = Heterogeneous-compute N-player weighted, standard, and credal ROSE sensitivity: 2^n * sum_j eps_j (eliminating the n factor against (n-1) infinitely smart opponents).
+result: bidAsk_heterogeneous_coneRose_lipschitz = Lifts heterogeneous-compute 2^n * sum_j eps_j sensitivity (and 2^n * sum_j eps_j / 2 for midpoint) to incomplete-cone NPlayerConeGame cautious and credal ROSE bounds.
 result: bidAskCautious_deal_zero_downside_surprise = Any TU deal implementing day-t cautious Bid-Ask ROSE guarantees every player true payoff >= roseVal G_bid i in every consistent game while capping surplus shortfall at sum_j eps_j.
 result: twoPlayer_unilateral_midpoint_vs_cautious_tradeoff = Against an infinitely smart opponent, cell-wise midpoint cuts Bob's worst-case ROSE distortion from (3/2)*eps down to eps at the cost of up to eps/2 downside surprise vs cautious's zero-downside floor.
+result: twoPlayer_unilateral_cautious_and_midpoint_simultaneous_sharp = Single 2x2 witness simultaneously achieving exact (3/2)*eps (cautious) and exact 1*eps (midpoint) unilateral ROSE distortion for every eps > 0.
 result: resolventCoeff_pos_iff_carePath = Exact <-> support characterization of the algebraic Leontief resolvent over any ordered field: 0 < resolventCoeff Lambda i j iff CarePath Lambda i j.
+result: leontief_subsolution_le = Master R-free Leontief subsolution inequality: e i <= b i + sum_j Lambda i j * e j implies e i <= sum_j resolventCoeff Lambda i j * b j, unifying drift, cone, safety-floor, and uniqueness proofs.
+result: multiClaim_lyapunov_leontief_drift_bound = Master R-free Lyapunov Leontief drift theorem: for any 1-Lipschitz discrepancy family phi, every vector eps-performative equilibrium satisfies phi i (p* i) <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
 result: multiClaim_leontief_drift_bound = Exact componentwise vector performative drift bound: |p* i - v_true i| <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
 result: multiClaim_causal_insulation_zero_drift = Exact causal insulation: if every issue reachable along CarePath Lambda i j has zero bias and error, issue i recovers v_true i identically despite arbitrary unlinked bias.
 result: echo_chamber_phase_transition = Sharp phase transition at rowSum Lambda = 1: mutual cross-issue sycophancy admits an unbounded continuum of exact 0-error echo-chamber equilibria, while any lam < 1 collapses drift to M/(1-lam).
 result: online_defensive_l1_recovers_unsteered_values = Flagship Q-exact online non-Lipschitz L1 unsteered value recovery: perfMultiCalForecast recovers subgroup unsteered truths in finite-time L1 for every non-sycophantic alpha != 1 (suggestible and contrarian) under discontinuous shocks.
 result: online_defensive_recovers_and_omnipredicts = Simultaneous finite-time L1 unsteered value recovery and performative omniprediction across all finite action sets and [0, L]-bounded losses via one executable rational forecaster.
 result: online_defensive_vs_greedy_contrarian_separation = Concrete Q-exact contrarian separation on antiInductiveMap: greedy ERM suffers exact linear L1 error T/2 and regret T/2, while defensive multicalibration achieves sublinear finite-time L1 recovery.
-result: tent_l1_cal_implies_cone_l1_recovery = Master pathwise Q-exact tent-calibration to cone-L1 recovery bridge for any unresolved interval cone [v_lo, v_hi] and non-sycophantic alpha < 1 under discontinuous shocks.
-result: online_det_cone_l1_recovery = Deterministic multi-group online L1 convergence of perfMultiCalForecast into unresolved interval value cones [v_lo, v_hi] under arbitrary switching.
-result: online_stoch_high_prob_cone_l1_recovery = Flagship Q-exact stochastic 1 - delta high-probability online L1 cone recovery and simultaneous omniprediction from pure noisy binary Bernoulli feedback (zero union-bound blowup).
+result: tent_l1_cal_implies_cone_l1_recovery = Master pathwise Q-exact tent-calibration to cone-L1 recovery bridge for any unresolved interval cone [v_lo, v_hi] and ALL non-sycophantic alpha != 1 (suggestible, contrarian, and hyper-confirming) under discontinuous shocks.
+result: online_det_cone_l1_recovery = Deterministic multi-group online L1 convergence of perfMultiCalForecast into unresolved interval value cones [v_lo, v_hi] under arbitrary switching for all alpha != 1.
+result: online_stoch_high_prob_cone_l1_recovery = Flagship Q-exact stochastic 1 - delta high-probability online L1 cone recovery (all alpha != 1) and simultaneous performative omniprediction from pure noisy binary Bernoulli feedback (zero union-bound blowup).
+result: online_stoch_unsteered_omniprediction_high_prob_rat = Flagship Q-exact stochastic 1 - delta high-probability UNSTEERED omniprediction from pure noisy binary feedback against any time-varying v_true t in [v_lo, v_hi] across all [0, L]-bounded losses for all alpha != 1.
 result: multiClaim_cone_leontief_drift_bound = Nonlinear cone-valued Leontief vector performative drift bound over any ordered field: distToInterval (v_lo i) (v_hi i) (p* i) <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
 result: multiClaim_cone_causal_insulation = Exact cone causal insulation: causally insulated issues land identically inside their unresolved value cone [v_lo i, v_hi i] despite arbitrary spillover bias on unlinked issues.
+result: multiClaim_safety_floor_leontief_bound = One-sided safety-floor Leontief preservation and causal insulation: bounds erosion max 0 (floor i - p* i) by the Leontief resolvent sum and preserves floor i <= p* i identically on causally insulated claims.
 result: multiClaim_performative_eq_exists_rat = Constructive Q-exact existence of vector eps-performative equilibria in [0, 1]^Q for every L-Lipschitz map via Sperner (zero contraction required).
 result: multiClaim_cone_exists_and_lands_near_cone_rat = End-to-end constructive Q-exact existence of cone-anchored vector eps-performative equilibria landing within exact Leontief distance of every issue's value cone.
 result: contractive_vector_performative_uniqueness_and_picard = Global Lambda-contractive nonlinear vector performative uniqueness and Leontief stability plus exact R-free geometric lam^T Picard iteration bounds.
 result: interdep_approx_nash_exists_rat = Constructive Q-exact eps-Nash equilibrium existence for every finite I-agent game with strictly row-contractive empathy/spite interdependence matrix W.
+result: interdep_jointCone_cautious_approx_nash_exists_rat = Constructive Q-exact eps-Nash existence under joint value-and-empathy cones (V kappa, W kappa), yielding both completionwise and cautious lower-envelope eps-Nash equilibria.
 result: cautiousCone_approx_nash_exists_rat = Constructive Q-exact mixed cautious eps-Nash equilibrium existence for every NPlayerConeGame n Q.
 result: oracleProg_multiAgent_reflective_eq_exists_rat = Constructive Q-exact eps-reflective oracle existence for any finite family of mutually self-referential OracleProg source-code agents.
 result: reflective_fairbot_pd_four_regime_phase_diagram = Exact four-regime phase diagram uniting AgentRelativeCones and ReflectiveOracle on symmetric Prisoner's Dilemma across spite (-1, 0), weak empathy [0, 1/3) (FairBot unlocks cooperation), strong empathy (1/3, 1), and over-altruism resonance w > 1.
+result: reflective_fairbot_pd_empathy_cone_boundary = Empathy-cone boundary for FairBot PD: unanimous (C, C) > (D, D) across any contractive cone [w_lo, w_hi] subset (-1, 1) with cautious gap 2/(1 - w_lo), raw-play incomparability across 1/3, and full incomparability across w = 1.
