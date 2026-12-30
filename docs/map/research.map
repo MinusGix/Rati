@@ -132,6 +132,20 @@ claim: BoundedReflectiveValues.anchored_extrapolation_plus_posteriorFaithful_bou
 claim: BoundedReflectiveValues.reflectionBounds_chain_retains_sum | broad | general | Open-ended T-step Reflection.Bounds co-evolution across vocabulary translations without any fixed scalar target utility, preserving all initial judgments within cumulative tolerance sum eps_k.
 claim: BoundedReflectiveValues.performative_sycophancy_vs_anchored_bisection | example | general | Concrete Q-exact separation contrasting malleable sycophantic reflection (0 retraining gap, 1/2 unsteered 0-1 regret) against anchored perfFixedPointFor bisection (<= 2*eps drift, <= 4*L*eps regret).
 claim: BoundedReflectiveValues.asymmetric_compute_obfuscation_separation | model | general | Unified asymmetric-compute separation contrasting unilateral cautious ROSE (<= (3/2)*eps, 0 threat sensitivity) against ConeNash k-amplified obfuscation extortion (100% cake seizure once k*S > 1).
+claim: ReflectiveExtrapolation.bidAskDiffCone_nonempty_and_valConeLe_iff | broad | general | General ordered-field polyhedral comparative Bid-Ask value cones (DiffBounds X R): exact nonemptiness and unanimous dominance iff bidAskPairCap y x <= 0 over arbitrary Type*.
+claim: ReflectiveExtrapolation.bidAskDiffCone_finite_cycle_pump_bound | broad | general | Finite-time comparative money-pump cap across arbitrary changing compute days ts: total net cycle extraction <= sum eta(ts k), vanishing to <= 0 for exact Walley envelopes.
+claim: ReflectiveExtrapolation.diffCone_strictly_resolves_boxCone_incomparability | example | general | Strict separation: comparative Bid-Ask cones resolve sharp relative choices between outcomes whose absolute utility intervals [L, U] completely overlap under box cones.
+claim: ReflectiveExtrapolation.normative_disagreement_threshold_dichotomy | broad | general | GapThreshold bridge for value-reflective markets: exact unanswerable-claim fraction u separates forced consensus (e > u, honest_close) from unexploitable persistent normative disagreement (g < u, gap_survives).
+claim: ReflectiveExtrapolation.roseVal_heterogeneous_lipschitz | broad | general | Heterogeneous-compute N-player weighted, standard, and credal ROSE sensitivity: 2^n * sum_j eps_j (eliminating the factor n when (n-1) opponents have zero spread).
+claim: ReflectiveExtrapolation.bidAskCautious_deal_zero_downside_surprise | broad | general | Zero-downside cautious contract theorem: any TU deal implementing day-t cautious Bid-Ask ROSE guarantees every player true payoff >= roseVal G_bid i in every consistent game while capping surplus loss at sum_j eps_j.
+claim: ReflectiveExtrapolation.twoPlayer_unilateral_midpoint_vs_cautious_tradeoff | broad | general | Exact n = 2 tradeoff against an infinitely smart opponent: cell-wise midpoint cuts Bob's worst-case ROSE distortion from (3/2)*eps down to eps at the cost of up to eps/2 downside surprise relative to cautious's zero-downside floor.
+claim: ReflectiveExtrapolation.resolventCoeff_pos_iff_carePath | broad | general | Exact <-> support characterization of the algebraic Leontief resolvent over any ordered field R: 0 < resolventCoeff Lambda i j iff CarePath Lambda i j (equivalently = 0 iff no directed path).
+claim: ReflectiveExtrapolation.multiClaim_leontief_drift_bound | broad | general | Exact componentwise vector performative drift bound: for any finite issue set I and strictly row-contractive influence matrix Lambda, |p* i - v_true i| <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
+claim: ReflectiveExtrapolation.multiClaim_causal_insulation_zero_drift | broad | general | Exact causal insulation: if every issue reachable along CarePath Lambda i j has zero bias and calibration error, issue i recovers v_true i identically despite arbitrarily large bias on causally unlinked issues.
+claim: ReflectiveExtrapolation.echo_chamber_phase_transition | model | general | Sharp phase transition at rowSum Lambda = 1: mutual cross-issue sycophancy admits an unbounded continuum of exact 0-error echo-chamber equilibria, whereas any lam < 1 uniquely collapses drift to M / (1 - lam).
+claim: ReflectiveExtrapolation.online_defensive_l1_recovers_unsteered_values | broad | general | Flagship Q-exact online non-Lipschitz L1 unsteered value recovery: perfMultiCalForecast simultaneously recovers subgroup unsteered truths v_true i in finite-time L1 for every non-sycophantic coupling alpha != 1 (both suggestible 0 <= alpha < 1 and contrarian alpha < 0) under arbitrary discontinuous shocks <= delta.
+claim: ReflectiveExtrapolation.online_defensive_recovers_and_omnipredicts | broad | general | Simultaneous finite-time L1 unsteered value recovery and performative omniprediction across all finite action sets and [0, L]-bounded losses via one executable rational forecaster.
+claim: ReflectiveExtrapolation.online_defensive_vs_greedy_contrarian_separation | example | general | Concrete Q-exact contrarian separation on antiInductiveMap (alpha = -1, v_true = 1/2): greedy ERM suffers exact linear L1 error T/2 and linear 0-1 regret T/2, while defensive multicalibration achieves sublinear finite-time L1 recovery.
 
 [area human-values/bounded-pull-sharing]
 title: Bounded-pull & geometric sharing
@@ -165,7 +179,7 @@ gap: Needs open-ended reflective cones & ontology-co-evolving reflection without
 title: Open-ended reflection & legitimate value change
 coverage: thin
 priority: P1
-have: Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge), plus Bid-Ask Logical-Inductor bounded reflection, accelerated-axis settlement with open orthogonal axes, performative sycophancy vs anchored Q-exact bisection recovery, and open-ended T-step Reflection.Bounds vocabulary co-evolution without preset targets (Values/BoundedReflectiveValues).
+have: Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge), plus Bid-Ask Logical-Inductor bounded reflection, polyhedral comparative DiffBounds cones over arbitrary ordered fields, accelerated-axis settlement & GapThreshold persistent normative disagreement dichotomy, multi-claim Leontief vector performative drift & causal insulation, echo-chamber phase transition, online non-Lipschitz multi-group L1 unsteered recovery for both suggestible and contrarian reflection, and open-ended T-step Reflection.Bounds vocabulary co-evolution without preset targets (Values/BoundedReflectiveValues, Values/ReflectiveExtrapolation).
 gap: Needs partially shared / asymmetric ontology revision during reflection, non-adversarial multi-intelligence delegation certificates, and physical-record persistence of endorsement rules.
 
 [area human-values/value-ontology]
@@ -616,7 +630,7 @@ next: Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure 
 [bridge human-values + bargaining]
 status: partial
 priority: P1
-anchors: Rati/Values/IncompleteBargaining.lean Rati/Values/ConeROSE.lean Rati/Values/DynamicConeBargaining.lean Rati/Values/NConeROSE.lean Rati/Values/AgentRelativeCones.lean Rati/Values/MixedConeCoalitions.lean Rati/Values/BoundedReflectiveValues.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
+anchors: Rati/Values/IncompleteBargaining.lean Rati/Values/ConeROSE.lean Rati/Values/DynamicConeBargaining.lean Rati/Values/NConeROSE.lean Rati/Values/AgentRelativeCones.lean Rati/Values/MixedConeCoalitions.lean Rati/Values/BoundedReflectiveValues.lean Rati/Values/ReflectiveExtrapolation.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
 question: How do incomplete, reflective, and partially aligned human values combine across people or sub-values via bargaining — and how do extra ("foreign") values behave in a bargain?
 next: Extend the incomplete-cone, coalitional, mixed-strategy, agent-relative, and Bid-Ask Logical-Inductor bargaining suite to partially shared / asymmetric ontologies (intra-fiber extraction vs non-adversarial delegation certificates) and alternating-offer Bayesian bargaining.
 
@@ -636,7 +650,7 @@ next: Build genuine singular parameter spaces of (theta, psi) value/bias models 
 [bridge human-values + logical-induction]
 status: partial
 priority: P1
-anchors: Rati/Values/BoundedReflectiveValues.lean Rati/Bridge/EpistemicCalibration.lean Rati/Bridge/IrrationalityInfra.lean
+anchors: Rati/Values/BoundedReflectiveValues.lean Rati/Values/ReflectiveExtrapolation.lean Rati/Bridge/EpistemicCalibration.lean Rati/Bridge/IrrationalityInfra.lean
 question: How should an embedded agent reason under logical and normative uncertainty about incomplete, reflective human values and near-miss alignment?
 next: Connect ValueExtension, OriginalJudge, and partially shared ontology splitting with LogicalInduction (GapThreshold, PerformativeOmniprediction, ReflectiveOracle) for non-adversarial asymmetric-intelligence cooperation and persistent normative disagreement.
 

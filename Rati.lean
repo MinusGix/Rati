@@ -163,6 +163,7 @@ import Rati.Values.NConeROSE
 import Rati.Values.AgentRelativeCones
 import Rati.Values.MixedConeCoalitions
 import Rati.Values.BoundedReflectiveValues
+import Rati.Values.ReflectiveExtrapolation
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory

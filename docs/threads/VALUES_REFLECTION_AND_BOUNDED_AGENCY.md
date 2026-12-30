@@ -90,12 +90,16 @@ Once Track A (`BoundedReflectiveValues.lean`) and Track B are both in place, the
 
 ## Implementation Plan
 
-1. **Milestone 1 (Track A — current branch `agent/bounded-reflective-values`):**
-   Formalize `Rati/Values/BoundedReflectiveValues.lean` (`ℝ`-free over arbitrary ordered fields `R` and `ℚ`), covering:
+1. **Milestone 1 (Track A Core — merged to `master`, `Rati/Values/BoundedReflectiveValues.lean`):**
    - §1 Bid-Ask Logical-Inductor value cones, closed-form lottery lower-envelope preorder, Walley unexploitability (`Set.univ`), finite-time money-pump bounds, accelerated-axis separation (`bidAsk_maximin_selects_optimal`), and `Reflection.Bounds` bridge.
    - §2 Finite-time spread-Lipschitz Cone-ROSE (`2^n * n * ε` general, exact sharp `3/2` unilateral bounded-compute cap at `n = 2` with tight witness, midpoint halving, threat resistance, and `bidAsk_provability_straddle` convergence).
    - §3 Strategic & causal breakdown of Value-Belief Rotation (diagonal shared-world vs. product-cone separation + causal threat-point break + statewise range break).
    - §4 Performative value extrapolation (`ℚ`-exact): sycophantic self-confirmation trap (zero calibration & retraining error with full unsteered drift) vs. anchored contractive `perfFixedPointFor` recovery + `IsPosteriorFaithful` combined bound + multi-step `Reflection.Bounds.Retains` stability.
    - §5 Kernel-verified separations contrasting asymmetric-compute obfuscation under Cone-Nash vs. Bid-Ask Cone-ROSE and sycophantic vs. anchored performative bisection.
-2. **Milestone 2 (Track B — next branch):**
+2. **Milestone 1B (Track A Generalization — current branch `agent/reflective-extrapolation`, `Rati/Values/ReflectiveExtrapolation.lean`):**
+   - §1 General ordered-field `DiffBounds X R` and polyhedral comparative Bid-Ask cones `bidAskDiffCone` (strictly resolving box-cone baseline ambiguity `[L, U]`), finite-time comparative cycle pump bounds, plus direct `GapThreshold` bridge (`normative_disagreement_threshold_dichotomy`).
+   - §2 Heterogeneous-compute `N`-player ROSE sensitivity (`2^n * ∑ j, ε j`, eliminating the `n` factor against `(n - 1)` infinitely smart opponents), zero-downside cautious TU contracts (`bidAskCautious_deal_zero_downside_surprise`), and the exact `n = 2` cell-wise Midpoint (`1 * ε` distortion, up to `ε / 2` downside) vs. Cautious (`3/2 * ε` distortion, zero downside) tradeoff.
+   - §3 Multi-claim / vector performative value extrapolation bridged to `AgentRelativeCones`: exact `↔` Leontief resolvent support theorem (`0 < resolventCoeff Λ hΛ i j ↔ CarePath Λ i j`), componentwise Leontief drift bounds (`multiClaim_leontief_drift_bound`), exact causal insulation from unlinked biased issues (`multiClaim_causal_insulation_zero_drift`), and the `rowSum Λ = 1` echo-chamber phase transition.
+   - §4 Online multi-group non-Lipschitz performative `L1` unsteered value recovery (`online_defensive_l1_recovers_unsteered_values` via `performative_defensive_multicalibration_rat`, covering BOTH suggestible `0 ≤ α < 1` AND contrarian/anti-inductive `α < 0` reflection!), simultaneous omniprediction (`online_defensive_recovers_and_omnipredicts`), and concrete contrarian separation against greedy ERM.
+3. **Milestone 2 (Track B — next branch):**
    Formalize partially shared / asymmetric ontologies, intra-fiber extraction vs. benign delegation & concept-splitting certificates across intelligence levels, shared-ontology Hirshleifer effects, and non-refining `Reflection.Bounds` re-carvings.
