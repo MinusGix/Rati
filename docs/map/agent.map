@@ -1914,6 +1914,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   performative_sycophancy_vs_anchored_bisection diffCone_strictly_resolves_boxCone_incomparability
   online_defensive_vs_greedy_contrarian_separation
   twoPlayer_unilateral_cautious_and_midpoint_simultaneous_sharp
+  shared_ontology_hirshleifer_destroys_surplus
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1921,6 +1922,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   performative_calibration_permits_arbitrary_value_drift asymmetric_compute_obfuscation_separation
   echo_chamber_phase_transition reflective_fairbot_pd_four_regime_phase_diagram
   reflective_fairbot_pd_empathy_cone_boundary
+  capability_amplification_vs_goodhart_inversion_separation
+  threePlayer_coalitional_concept_gerrymandering
   belief_correction_safely_improves bestOfNDist_event_le bestOfNDist_goodSet_lower_bound
   bma_closedLoopRegret_le budget_loss capped_appetite certified_step clone_hijacks_tu_pareto
   constant_share_forces_log correlated_policy_counterfactual_selects_cooperation counting_harm deal_iff
@@ -2014,6 +2017,12 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   contractive_vector_performative_uniqueness_and_picard interdep_approx_nash_exists_rat
   interdep_jointCone_cautious_approx_nash_exists_rat cautiousCone_approx_nash_exists_rat
   oracleProg_multiAgent_reflective_eq_exists_rat
+  partiallyShared_cone_sandwich fiberBox_eq_of_refines_iff
+  shared_language_sufficient_iff_zero_diam cautious_shared_contract_regret_le_diam
+  nonRefining_recarving_compatible_iff_no_neg_cycle nonRefining_join_shrinks_both_cones
+  intraFiber_extraction_exact_cap safe_intelligence_amplification_threshold
+  certified_cone_delegation_zero_indifferent_harm conceptSplitCertificate_guarantees
+  certified_split_anti_steering_bound endogenous_split_trigger_vs_logical_compute
 
 # ================================================================ the library
 
@@ -2304,3 +2313,18 @@ result: cautiousCone_approx_nash_exists_rat = Constructive Q-exact mixed cautiou
 result: oracleProg_multiAgent_reflective_eq_exists_rat = Constructive Q-exact eps-reflective oracle existence for any finite family of mutually self-referential OracleProg source-code agents.
 result: reflective_fairbot_pd_four_regime_phase_diagram = Exact four-regime phase diagram uniting AgentRelativeCones and ReflectiveOracle on symmetric Prisoner's Dilemma across spite (-1, 0), weak empathy [0, 1/3) (FairBot unlocks cooperation), strong empathy (1/3, 1), and over-altruism resonance w > 1.
 result: reflective_fairbot_pd_empathy_cone_boundary = Empathy-cone boundary for FairBot PD: unanimous (C, C) > (D, D) across any contractive cone [w_lo, w_hi] subset (-1, 1) with cautious gap 2/(1 - w_lo), raw-play incomparability across 1/3, and full incomparability across w = 1.
+result: partiallyShared_cone_sandwich = Canonical cone, crack-diameter, and cautious-value lattice sandwich across shared contract language phi_S, private refinements psi_i, and conceptual join joinMap psi.
+result: fiberBox_eq_of_refines_iff = Exact <-> characterization of when a private conceptual distinction strictly narrows a shared fiber-box cone (iff some subfiber shifts fiberMin or fiberMax).
+result: shared_language_sufficient_iff_zero_diam = A shared contract language phi_S has zero intra-fiber leakage iff u factors cleanly through phi_S (equivalently fiberBox phi_S u = {u}).
+result: cautious_shared_contract_regret_le_diam = Cautious maximin over a shared language achieves exact regret <= Delta (half the 2*Delta bound of arbitrary coarse proxies) whenever crack diameter <= Delta.
+result: nonRefining_recarving_compatible_iff_no_neg_cycle = Bellman-Ford non-refining ontology re-carving theorem: cross-cutting DiffBounds C1, C2 admit a jointly consistent valuation on Z1 x Z2 iff HasNoNegCycle (recarveCap C1 C2).
+result: nonRefining_join_shrinks_both_cones = The common join of two incomparable ontologies simultaneously shrinks both fiber-box cones and raises cautiousBest above both individual ontologies.
+result: intraFiber_extraction_exact_cap = Exact intra-fiber extraction cap <= fiberDiam and 100% indifferent-harm realization by unconstrained fine optimization inside cracked fibers.
+result: safe_intelligence_amplification_threshold = Flagship Human-AI cooperation threshold: a smarter near-miss helper (|u_A - u_H| <= delta) achieves true human welfare >= cautiousBest phi u_H + (fiberOptGain - 2*delta), strictly beating coarse autonomy whenever 2*delta < fiberOptGain.
+result: certified_cone_delegation_zero_indifferent_harm = Zero-indifferent-harm certified cone delegation: Pareto-compatible intra-fiber delegation strictly beats cautious paralysis across every completion u in U_H simultaneously.
+result: capability_amplification_vs_goodhart_inversion_separation = Exact Fin 4 phase boundary (G > 0, F > 0): cautious autonomy and coarse AI stay at 0; refining the AI amplifies human welfare 0 -> +G for F < 2*G yet causes Goodhart capability inversion 0 -> -G for 2*G < F.
+result: conceptSplitCertificate_guarantees = Auditable ConceptSplitCertificate simultaneously shrinks fiberBox, raises cautiousBest, retains pullback DiffBounds commitments across all sections, and preserves exact bystander weight shares.
+result: certified_split_anti_steering_bound = Q-exact combined anti-steering bound uniting ConceptSplitCertificate, reader-posterior faithfulness, and anchored performative extrapolation.
+result: endogenous_split_trigger_vs_logical_compute = Unifying Track A + B synthesis: infinite deductive compute inside coarse ontology z hits the hard Dirichlet crack floor energy(mu.flow z) u / 2, and refining z -> z' beats infinite compute iff conditional expectations shift.
+result: shared_ontology_hirshleifer_destroys_surplus = Shared-ontology Hirshleifer loss (dual to concept-split unlock): refining a veil-of-ignorance state breaks IR in every fine state and collapses expected welfare from 2*S to 3*S/2.
+result: threePlayer_coalitional_concept_gerrymandering = n = 3 coalitional concept gerrymandering: coalition {1, 2} privately refining its side-trade fiber jumps cautiousAlphaMaximin 0 -> 5, blocks (2,2,2), caps Player 0's core share <= 1, drops cautiousRoseVal 2 -> 4/3, and ejects cautiousRoseVal from the alpha-core.

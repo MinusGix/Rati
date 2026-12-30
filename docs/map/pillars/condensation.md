@@ -40,7 +40,7 @@ flowchart LR
 - **↔ [`slt`](slt.md)** (`P1` · `partial`) — Anchors: [Condensation.lean](../../../RatiSLT/Phase/Condensation.lean), [Visibility.lean](../../../RatiSLT/Phase/Visibility.lean), [Analytic.lean](../../../RatiSLT/Analytic.lean), [PhaseTransition.lean](../../../RatiSLTExamples/PhaseTransition.lean), [LearnablePart.lean](../../../Rati/Condensation/LearnablePart.lean)
   - *Question:* When do Bayesian phase transitions create shared observables for readers of a singular posterior?
   - *Next:* The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
-- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean), [QuantitativeSplitting.lean](../../../Rati/Values/QuantitativeSplitting.lean)
+- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean), [QuantitativeSplitting.lean](../../../Rati/Values/QuantitativeSplitting.lean), [AsymmetricSharedOntologies.lean](../../../Rati/Values/AsymmetricSharedOntologies.lean)
   - *Question:* Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
   - *Next:* Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
 
