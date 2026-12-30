@@ -325,15 +325,21 @@ theorem moment (h : Noise P D) (ha : 0 ≤ a) (ha' : a < 1 / 2) :
 /-- A summable profile remains summable after this random inflation.
 This covers the critical power where sacrificing any positive power
 of the sample size would destroy the test. -/
-theorem ae_summable (h : Noise P D) (ha : 0 ≤ a) (ha' : a < 1 / 2) {r : ℕ → ℝ}
+theorem ae_summable_on (h : Noise P D) (t : ℕ → ℕ)
+    (ha : 0 ≤ a) (ha' : a < 1 / 2) {r : ℕ → ℝ}
     (hr : ∀ n, 0 ≤ r n) (hs : Summable r) :
-    ∀ᵐ ω ∂P, Summable (fun n => exp (a * D n ω) * r n) := by
+    ∀ᵐ ω ∂P, Summable (fun n => exp (a * D (t n) ω) * r n) := by
   obtain ⟨B, hb⟩ := h.moment ha ha'
-  refine ae_summable_of_mean (fun n => (hb n).1.mul_const (r n)) (hs.mul_left B) ?_
+  refine ae_summable_of_mean (fun n => (hb (t n)).1.mul_const (r n)) (hs.mul_left B) ?_
   filter_upwards with n
   simp only [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (exp_pos _).le (hr n)),
     integral_mul_const]
-  exact mul_le_mul_of_nonneg_right (hb n).2 (hr n)
+  exact mul_le_mul_of_nonneg_right (hb (t n)).2 (hr n)
+
+theorem ae_summable (h : Noise P D) (ha : 0 ≤ a) (ha' : a < 1 / 2) {r : ℕ → ℝ}
+    (hr : ∀ n, 0 ≤ r n) (hs : Summable r) :
+    ∀ᵐ ω ∂P, Summable (fun n => exp (a * D n ω) * r n) :=
+  h.ae_summable_on id ha ha' hr hs
 
 end Noise
 
@@ -386,6 +392,99 @@ theorem maxSquare_noise (Y : I → ℕ → Ω → ℝ) (hi : ∀ i, iIndepFun (Y
       PartialSums.ae_sublog (hi i) (hm i) (hg i) hε] with ω hw
     filter_upwards [eventually_all.mpr hw] with n hn
     exact Finset.sup'_le _ _ fun i _ => hn i
+
+/-- Largest partial sum through a horizon, normalized at that
+horizon. This gives a *single* random envelope on a whole geometric
+block, even for sample-dependent choices of dates within the block. -/
+def peak (Y : I → ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) :=
+  (range (N+1)).sup' (nonempty_range_iff.mpr (Nat.succ_ne_zero N)) fun n =>
+    maxSquare Y n ω * n / (4 * N)
+
+omit [MeasurableSpace Ω] in
+theorem peak_dominates {Y : I → ℕ → Ω → ℝ} {n N : ℕ} (hn : 0 < n) (hl : n ≤ N)
+    {C : ℝ} (hc : (N : ℝ) ≤ C * n) (ω : Ω) :
+    maxSquare Y n ω ≤ 4 * C * peak Y N ω := by
+  have ht : 0 < (N : ℝ) := Nat.cast_pos.mpr (hn.trans_le hl)
+  have hp : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  have hb : 0 < C := pos_of_mul_pos_left (ht.trans_le hc) hp.le
+  have hm : 0 ≤ maxSquare Y n ω := by
+    obtain ⟨i⟩ := ‹Nonempty I›
+    exact le_trans (by positivity : 0 ≤ PartialSums.total (Y i) n ω ^ 2 / n)
+      (le_sup' (fun j => PartialSums.total (Y j) n ω ^ 2 / n) (mem_univ i))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left
+    (le_sup' (fun k => maxSquare Y k ω * k / (4 * N))
+      (mem_range.mpr (Nat.lt_succ_of_le hl))) (by positivity : 0 ≤ 4 * C))
+  rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+  linarith [mul_le_mul_of_nonneg_left hc hm]
+
+theorem peak_noise (Y : I → ℕ → Ω → ℝ) (hi : ∀ i, iIndepFun (Y i) P)
+    (hm : ∀ i n, Measurable (Y i n)) (hg : ∀ i n, HasSubgaussianMGF (Y i n) 1 P) :
+    Noise P (peak Y) where
+  nonneg n ω := by
+    refine le_trans ?_ (le_sup' (fun k => maxSquare Y k ω * k / (4 * n))
+      (mem_range.mpr (Nat.succ_pos _)))
+    simp
+  measurable n := by
+    have he : peak Y n = (range (n+1)).sup' (nonempty_range_iff.mpr (Nat.succ_ne_zero n))
+        (fun k ω => maxSquare Y k ω * k / (4 * n)) := by
+      funext ω
+      rw [Finset.sup'_apply]
+      rfl
+    rw [he]
+    exact Finset.measurable_sup' _ fun k _ =>
+      (((maxSquare_noise Y hi hm hg).measurable k).mul_const _).div_const _
+  tail := by
+    have hc : (1:ℝ) ≤ Fintype.card I := by exact_mod_cast Fintype.card_pos (α := I)
+    refine ⟨4 * Fintype.card I, by positivity, fun N t ht => ?_⟩
+    rcases N.eq_zero_or_pos with rfl | hN
+    · rcases eq_or_lt_of_le ht with rfl | ht
+      · exact measureReal_le_one.trans (by simp; linarith)
+      · have he : {ω | t ≤ peak Y 0 ω} = ∅ := by ext ω; simp [peak, ht.not_ge]
+        rw [he, measureReal_empty]
+        positivity
+    let A (i : I) := {ω | ∃ k ≤ N, 4 * t * N ≤ PartialSums.total (Y i) k ω ^ 2}
+    refine (measureReal_mono (s₂ := ⋃ i, A i) ?_ (measure_ne_top _ _)).trans
+      ((measureReal_iUnion_fintype_le A).trans ?_)
+    · intro ω hω
+      obtain ⟨n, hn, he⟩ := exists_mem_eq_sup' (nonempty_range_iff.mpr (Nat.succ_ne_zero N))
+        (fun k => maxSquare Y k ω * k / (4 * N))
+      obtain ⟨i, _, he'⟩ := exists_mem_eq_sup' univ_nonempty
+        (fun i => PartialSums.total (Y i) n ω ^ 2 / n)
+      have h := (le_div_iff₀ (by positivity : (0:ℝ) < 4 * N)).mp (le_trans hω he.le)
+      refine Set.mem_iUnion.mpr ⟨i, n, Nat.le_of_lt_succ (mem_range.mp hn), ?_⟩
+      rw [maxSquare, he'] at h
+      rcases n.eq_zero_or_pos with rfl | hn'
+      · simp only [Nat.cast_zero, mul_zero] at h
+        linarith [sq_nonneg (PartialSums.total (Y i) 0 ω)]
+      rw [div_mul_cancel₀ _ (by positivity : (n : ℝ) ≠ 0)] at h
+      linarith
+    · refine (sum_le_sum fun i _ => PartialSums.maximal_sq (hi i) (hm i) (hg i)
+        hN (show 0 ≤ 4 * t by positivity)).trans_eq ?_
+      simp only [sum_const, card_univ, nsmul_eq_mul]
+      ring_nf
+  sublog ε hε := by
+    filter_upwards [(maxSquare_noise Y hi hm hg).sublog ε hε] with ω hw
+    obtain ⟨k, hk⟩ := eventually_atTop.mp hw
+    let M := ∑ n ∈ range k, maxSquare Y n ω
+    filter_upwards [(Profile.log_top.const_mul_atTop hε).eventually_ge_atTop M,
+      eventually_gt_atTop 0] with n hn hp
+    refine Finset.sup'_le _ _ fun m hm' => ?_
+    have hl := Nat.le_of_lt_succ (mem_range.mp hm')
+    have h₀ := (maxSquare_noise Y hi hm hg).nonneg
+    have hub : maxSquare Y m ω ≤ ε * log n := by
+      rcases lt_or_ge m k with h|h
+      · exact (single_le_sum (f := fun j => maxSquare Y j ω)
+          (fun j _ => h₀ j _) (mem_range.mpr h)).trans hn
+      rcases m.eq_zero_or_pos with rfl | hm
+      · simpa using (hk 0 h).trans (by
+          simpa using mul_nonneg hε.le (log_natCast_nonneg n) :
+            ε * log (↑(0 : ℕ) : ℝ) ≤ ε * log n)
+      exact (hk m h).trans (mul_le_mul_of_nonneg_left
+        (log_le_log (Nat.cast_pos.mpr hm) (Nat.cast_le.mpr hl)) hε.le)
+    refine le_trans ?_ hub
+    rw [div_le_iff₀ (by positivity)]
+    exact mul_le_mul_of_nonneg_left (by linarith [show (m : ℝ) ≤ n from Nat.cast_le.mpr hl])
+      (h₀ _ _)
 
 /-- A maximal bound for an entire block of dates. Unlike a union
 bound over the dates, its cost does not grow with the horizon. -/

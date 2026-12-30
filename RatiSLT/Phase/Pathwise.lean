@@ -80,6 +80,16 @@ theorem noise (hiid : IsIIDSample q Xs P) : Noise P (countError q Xs) :=
     (fun _ n => (measurable_of_countable _).comp (hiid.measurePreserving n).measurable)
     (subGaussian hiid)
 
+def peakError (q : Measure X) (Xs : ℕ → Ω → X) :=
+  peak (fun x i => centered q x ∘ Xs i)
+
+omit [IsProbabilityMeasure q] in
+theorem peak_bound (hiid : IsIIDSample q Xs P) : Noise P (peakError q Xs) :=
+  peak_noise _ (fun x => hiid.indep.comp (fun _ => centered q x)
+    (fun _ => measurable_of_countable _))
+    (fun _ n => (measurable_of_countable _).comp (hiid.measurePreserving n).measurable)
+    (subGaussian hiid)
+
 omit [IsProbabilityMeasure q] in
 theorem anytime (hiid : IsIIDSample q Xs P) {δ : ℝ} (hδ : δ ∈ Ioc 0 1) :
     P {ω | ∃ n : ℕ, 0 < n ∧ budget (Fintype.card X) δ (Nat.log 2 n) ≤

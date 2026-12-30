@@ -440,7 +440,8 @@ theorem pooledDiscounts_nonneg (hg : ∀ i, Cost (D i).base (D i).W (g i))
   exact setIntegral_nonneg (D i).standing.compact.measurableSet fun w hw =>
     mul_nonneg (exp_pos _).le ((D i).prior.nonneg hw)
 
-private def mix (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (v : I → ℝ)
+/-- Unnormalized evidence relative to one shared denominator scale. -/
+def mix (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (v : I → ℝ)
     (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :=
   ∑ i, v i * (D i).part (D j) (ν i) Xs ω u r n
 
@@ -459,29 +460,31 @@ theorem summable_test (I : Type*) [Fintype I] : PriceTest I Summable where
 
 variable {Q : Pay → Prop}
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
-private theorem mix_iff (test : PriceTest I Q)
-    (ν : ∀ i, Measure (Fin (D i).d → ℝ)) (hv : ∀ i, 0 < v i)
-    (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) :
-    Q (mix D j ν v Xs ω u r) ↔
-      ∀ i, Q ((D i).part (D j) (ν i) Xs ω u r) := by
+/-- Stability under an eventual decomposition into a finite positive
+mixture. Only the decomposition may discard initial dates. -/
+theorem PriceTest.positive_mix (test : PriceTest I Q) (hv : ∀ i, 0 < v i)
+    {d : Pay} (hd : ∀ n, 0 ≤ d n) {f : I → Pay} (hf : ∀ i n, 0 ≤ f i n)
+    (he : ∀ᶠ n in atTop, d n = ∑ i, v i * f i n) :
+    Q d ↔ ∀ i, Q (f i) := by
   constructor
   · intro h i
-    refine test.mono (fun _ => part_nonneg ..) h (inv_pos.mpr (hv i)).le ?_
-    refine Eventually.of_forall fun n => (le_inv_mul_iff₀ (hv i)).mpr ?_
-    exact Finset.single_le_sum (f := fun k => v k * (D k).part (D j) (ν k) Xs ω u r n)
-      (fun k _ => mul_nonneg (hv k).le (part_nonneg ..)) (Finset.mem_univ i)
+    refine test.mono (hf i) h (inv_pos.mpr (hv i)).le ?_
+    filter_upwards [he] with n hn
+    rw [hn, le_inv_mul_iff₀ (hv i)]
+    exact Finset.single_le_sum (f := fun k => v k * f k n)
+      (fun k _ => mul_nonneg (hv k).le (hf k n)) (Finset.mem_univ i)
   intro h
-  exact test.sum (fun i n => v i * (D i).part (D j) (ν i) Xs ω u r n)
-    fun i => test.mono (fun _ => mul_nonneg (hv i).le (part_nonneg ..)) (h i) (hv i).le
+  refine test.mono hd (test.sum (fun i n => v i * f i n) ?_) zero_le_one ?_
+  · exact fun i => test.mono (fun n => mul_nonneg (hv i).le (hf i n)) (h i) (hv i).le
       (Eventually.of_forall fun _ => le_rfl)
+  exact he.mono fun n hn => by rw [hn, one_mul]
 
 omit [Fintype X] [Nonempty X] in
 theorem normalizer_pos [Finite X] (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :
     0 < B.normalizer Xs ω u r n :=
   mul_pos (exp_pos _) (B.law.positive (by positivity))
 
-private theorem mix_eq (hw : Tame q Xs ω) (hg : ∀ i, Cost (D i).base (D i).W (g i))
+theorem mix_eq (hw : Tame q Xs ω) (hg : ∀ i, Cost (D i).base (D i).W (g i))
     (v : I → ℝ) (u : ℕ → ℝ) (r : ℝ) {n : ℕ} (hn : 0 < n) :
     pooledDiscounts D g v Xs ω u n =
       mix D j (fun i => weightedPrior (D i).base (g i)) v Xs ω u r n /
@@ -539,7 +542,8 @@ theorem pooled_test (test : PriceTest I Q) (hw : Tame q Xs ω) (hu : PowerCalend
   exact Iff.trans (b := Q f)
     ⟨fun h => test.mono hf h hM (hb.mono fun _ hn => hn.1),
       fun h => test.mono hd h (inv_pos.mpr hp).le (hb.mono fun _ hn => hn.2)⟩
-        (mix_iff D j test ν hv Xs ω u r)
+        (test.positive_mix hv hf (f := fun i => (D i).part (D j) (ν i) Xs ω u r)
+          (fun _ _ => part_nonneg ..) (Eventually.of_forall fun _ => rfl))
 
 /-- Exact summability test from the original local geometry alone.
 For arbitrary cost tilts only the finite-mass hypothesis is needed.

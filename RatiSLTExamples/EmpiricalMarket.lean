@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Recurrence
-import RatiSLT.Disclosure.Schedule
+import RatiSLT.Disclosure.Critical
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -600,7 +600,7 @@ At fixed positive temperature no delay can protect even a buy-only
 book, including for the basin invisible in probability. -/
 theorem review_boundaries :
     ∀ᵐ ω ∂P, ∀ v : Option Bool → ℝ, (∀ i, 0 < v i) →
-      (∀ (r x y : ℝ) (u R : Pay) (τ : ℕ → ℕ), r < 1 / 2 → PowerCalendar u r →
+      (∀ (r x y : ℝ) (u R : Pay) (τ : ℕ → ℕ), r ≤ 1 / 2 → PowerCalendar u r →
         Schedule τ r x y → PositiveReserve R →
         let safe := fun b => IsBidAskLogicalInductor (live τ) payoff Set.univ
           (book τ (share (triple d e) (some b) v sample ω u) R)
@@ -609,12 +609,11 @@ theorem review_boundaries :
       ∀ i β, 0 < β → ∀ τ : ℕ → ℕ, (∀ n, n ≤ τ n) → ∀ R : Pay,
         ¬ IsBidAskLogicalInductor (live τ) payoff (buyers ℕ)
           (book τ (share (triple d e) i v sample ω (fun _ => β)) R) := by
-  filter_upwards [Frequencies.tame iid, recurrent (triple d e) (onLine d e) iid] with ω hw hf v hv
+  filter_upwards [share_review_ae (triple d e) none iid (middle_optimal d e),
+    recurrent (triple d e) (onLine d e) iid] with ω hw hf v hv
   constructor
   · intro r x y u R τ hr hu hτ hR
-    have hc (i) (_ : (triple d e i).loss = (triple d e none).loss) :
-        (triple d e i).Compatible (triple d e none) r := .inl hr
-    have he (i) := hτ.share_iff (triple d e) none i hw hu (middle_optimal d e) hc hv hR
+    have he := hw v hv u r hu (.inl hr) τ x y hτ R hR
     dsimp only
     rw [he, he]
     norm_num [loss, lam, multiplicity]

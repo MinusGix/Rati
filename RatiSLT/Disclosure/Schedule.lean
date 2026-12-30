@@ -178,6 +178,12 @@ theorem sharp_iff (hd : ∀ n, 0 ≤ D n) :
     simp [quotes, BidAskMarket.ofSharp, (show n ≤ i from hi).not_gt, hd n]
   simp [quotes, BidAskMarket.ofSharp]
 
+theorem covered_daily (hd : ∀ n, 0 ≤ D n) : Covered id D ↔ Summable D := by
+  constructor
+  · rintro ⟨e, _, hs, he⟩
+    exact Basin.compare_series hd hs (by simpa [balance] using he)
+  exact fun hs => ⟨D, hd, hs, Eventually.of_forall fun _ => by simp [balance]⟩
+
 theorem covered_test (τ : ℕ → ℕ) (I : Type*) [Fintype I] :
     Basin.PriceTest I (Covered τ) where
   mono {f g A} _ h ha he := by
@@ -379,20 +385,15 @@ theorem Schedule.share_iff (h : Schedule τ r x y) (i : I)
   rw [ite_eq_right hk]
   exact Ideal.zero_mem _
 
-/-- Any reported event, including a union of singular basins.
-A single component in the report suffices to cross the boundary. -/
-theorem Schedule.report_iff (h : Schedule τ r x y) (S : Finset I)
-    (hw : Tame q Xs ω) (hu : PowerCalendar u r) (hj : Optimal (Basin.profiles H 1) j)
-    (hc : ∀ k, (H k).loss = (H j).loss → (H k).Compatible (H j) r)
-    (hv : ∀ k, 0 < v k) (hr : PositiveReserve R) :
+omit [Fintype X] [Nonempty X] [MeasurableSingletonClass X] [IsProbabilityMeasure q] in
+/-- An event passes precisely when each component passes. -/
+theorem book_report (S : Finset I) (hτ : ∀ n, n ≤ τ n)
+    (hv : ∀ k, 0 < v k) (hr : PositiveReserve R) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) :
     IsBidAskLogicalInductor (live τ) payoff Set.univ
       (book τ (fun n => ∑ i ∈ S, Basin.share H i v Xs ω u n) R) ↔
-      ∀ i ∈ S, (H i).loss = (H j).loss →
-        (H j).lam + x < (H i).lam ∨
-        (H j).lam + x = (H i).lam ∧ ((H i).m : ℝ) < (H j).m - 1 + y := by
-  have he (i : I) := h.share_iff H j i hw hu hj hc hv hr
-  simp_rw [book_iff h.late, and_iff_left hr] at he ⊢
-  simp_rw [← he]
+      ∀ i ∈ S, IsBidAskLogicalInductor (live τ) payoff Set.univ
+        (book τ (Basin.share H i v Xs ω u) R) := by
+  simp_rw [book_iff hτ, and_iff_left hr]
   constructor
   · intro hcov i hi
     refine (covered_test τ I).mono (fun n => (Basin.share_mem H hv i Xs ω u n).1)
@@ -407,6 +408,19 @@ theorem Schedule.report_iff (h : Schedule τ r x y) (S : Finset I)
     exact (Finset.sum_attach S (fun i => Basin.share H i v Xs ω u n)).symm]
   exact (covered_test τ S).sum (fun i => Basin.share H i v Xs ω u)
     fun i => hcov i i.property
+
+/-- Any reported event, including a union of singular basins.
+A single component in the report suffices to cross the boundary. -/
+theorem Schedule.report_iff (h : Schedule τ r x y) (S : Finset I)
+    (hw : Tame q Xs ω) (hu : PowerCalendar u r) (hj : Optimal (Basin.profiles H 1) j)
+    (hc : ∀ k, (H k).loss = (H j).loss → (H k).Compatible (H j) r)
+    (hv : ∀ k, 0 < v k) (hr : PositiveReserve R) :
+    IsBidAskLogicalInductor (live τ) payoff Set.univ
+      (book τ (fun n => ∑ i ∈ S, Basin.share H i v Xs ω u n) R) ↔
+      ∀ i ∈ S, (H i).loss = (H j).loss →
+        (H j).lam + x < (H i).lam ∨
+        (H j).lam + x = (H i).lam ∧ ((H i).m : ℝ) < (H j).m - 1 + y := by
+  simp_rw [book_report H S h.late hv hr, fun i => h.share_iff H j i hw hu hj hc hv hr]
 
 omit [Fintype X] in
 /-- Recurrence with any positive mass rules out *every* latency

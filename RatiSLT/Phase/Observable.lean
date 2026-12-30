@@ -68,10 +68,11 @@ variable {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
   {q : Measure X} [IsProbabilityMeasure q] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} {ω : Ω} {n : ℕ} {β V a b ε r : ℝ}
 
-theorem Noise.ae_diverges {D : ℕ → Ω → ℝ} (h : Noise P D) (ha : 0 ≤ a)
+theorem Noise.ae_diverges_on {D : ℕ → Ω → ℝ} (h : Noise P D)
+    (τ : ℕ → ℕ) (ha : 0 ≤ a)
     {y : ℕ → ℝ} (hy : ∀ n, 0 ≤ y n) (hs : ¬Summable y) :
-    ∀ᵐ ω ∂P, ¬Summable (fun n => exp (-(a * D n ω)) * y n) := by
-  have ht : HasRateInProbability P (fun n ω => exp (-(a * D n ω)) * y n) y := by
+    ∀ᵐ ω ∂P, ¬Summable (fun n => exp (-(a * D (τ n) ω)) * y n) := by
+  have ht : HasRateInProbability P (fun n ω => exp (-(a * D (τ n) ω)) * y n) y := by
     intro δ hδ
     obtain ⟨C, _, hc⟩ := h.tail
     have hl := (tendsto_exp_neg_atTop_nhds_zero.const_mul C)
@@ -79,7 +80,7 @@ theorem Noise.ae_diverges {D : ℕ → Ω → ℝ} (h : Noise P D) (ha : 0 ≤ a
     obtain ⟨t, ht, hu⟩ := ((eventually_ge_atTop (0 : ℝ)).and (hl.eventually_lt_const hδ)).exists
     refine ⟨exp (-(a * (2*t))), exp_pos _, 1, one_pos, Eventually.of_forall fun n => ?_⟩
     rw [← ofReal_measureReal, ENNReal.ofReal_le_ofReal_iff hδ.le]
-    have he := hc n (2*t) (by positivity)
+    have he := hc (τ n) (2*t) (by positivity)
     rw [show -(2*t)/2 = -t by ring] at he
     refine le_trans (measureReal_mono ?_) (he.trans hu.le)
     intro ω hw
@@ -89,6 +90,11 @@ theorem Noise.ae_diverges {D : ℕ → Ω → ℝ} (h : Noise P D) (ha : 0 ≤ a
     · exact neg_le_neg (mul_le_mul_of_nonneg_left (le_of_not_ge hω) ha)
     · exact neg_nonpos.mpr (mul_nonneg ha (h.nonneg _ _))
   exact ht.ae_diverges (Eventually.of_forall hy) hs
+
+theorem Noise.ae_diverges {D : ℕ → Ω → ℝ} (h : Noise P D) (ha : 0 ≤ a)
+    {y : ℕ → ℝ} (hy : ∀ n, 0 ≤ y n) (hs : ¬Summable y) :
+    ∀ᵐ ω ∂P, ¬Summable (fun n => exp (-(a * D n ω)) * y n) :=
+  h.ae_diverges_on id ha hy hs
 
 namespace Basin
 

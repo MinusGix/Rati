@@ -3,6 +3,7 @@ import RatiSLT.BinaryEvidence
 import RatiSLT.Blackwell
 import RatiSLT.BoundedCLT
 import RatiSLT.Decision
+import RatiSLT.Disclosure.Critical
 import RatiSLT.Disclosure.Portfolios
 import RatiSLT.Disclosure.Schedule
 import RatiSLT.Disclosure.Windows

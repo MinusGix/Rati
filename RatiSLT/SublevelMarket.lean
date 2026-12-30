@@ -308,12 +308,12 @@ private def blockCharge (ν : Measure X) (S : Set X) (K : X → ℝ) (ρ : Measu
   (∑ n ∈ block r k, w n) / laplaceIntegral ρ T L (b * exp k) *
     laplaceIntegral ν S K (a * exp k)
 
-private theorem blockCharge_iff (h : Data ν S K) (v : Volume ρ T L l m)
-    (hw : Exposure r w x y) (ha : 0 < a) (hb : 0 < b) :
-    Summable (blockCharge ν S K ρ T L r a b w) ↔ Bounded ν S K (l + x) (m - 1 + y) :=
-  ((block_weight v hw hb).mul (isTheta_refl
-    (fun k : ℕ => laplaceIntegral ν S K (a * exp k)) atTop)).summable_iff_nat.trans
-      (h.soft_iff ha _ _)
+private theorem blockCharge_iff (v : Volume ρ T L l m) (hw : Exposure r w x y)
+    (ν : Measure X) (S : Set X) (K : X → ℝ) (a : ℝ) (hb : 0 < b) (z : Pay) :
+    Summable (fun k => z k * blockCharge ν S K ρ T L r a b w k) ↔
+      Summable (fun k => z k * (weight (l+x) (m-1+y) k * laplaceIntegral ν S K (a * exp k))) :=
+  ((isTheta_refl z atTop).mul ((block_weight v hw hb).mul (isTheta_refl
+    (fun k : ℕ => laplaceIntegral ν S K (a * exp k)) atTop))).summable_iff_nat
 
 private theorem blockCharge_eq (ν : Measure X) (S : Set X) (K : X → ℝ)
     (ρ : Measure Y) (T : Set Y) (L : Y → ℝ) (r a b : ℝ) (w : Pay) (k : ℕ) :
@@ -323,42 +323,64 @@ private theorem blockCharge_eq (ν : Measure X) (S : Set X) (K : X → ℝ)
   rw [← Finset.sum_mul, blockCharge]
   ring
 
-/-- Exact test for arbitrary nonnegative weights of known block
-exposure. Neither temperature multiplier affects summability. -/
-theorem weighted_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
-    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (hw : Exposure r w x y) (hp : ∀ n, 0 ≤ w n) :
-    Summable (fun n => w n * ratio ν S K ρ T L r a b n) ↔ Bounded ν S K (l + x) (m - 1 + y) := by
-  have hn (n) := mul_nonneg (hp n) (ratio_nonneg ν S K ρ T L r a b n)
-  rw [summable_blocks hr hn]
+/-- Additional arbitrary nonnegative block multipliers. The numerator
+temperatures in the two implications differ only by a factor of e.
+In particular, this comparison can be applied *after* sampling. -/
+theorem block_comparison (h : Data ν S K) (v : Volume ρ T L l m)
+    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (hw : Exposure r w x y) (hp : ∀ n, 0 ≤ w n)
+    {g z : Pay} (hz : ∀ k, 0 ≤ z k) (hg : ∀ k, ∀ n ∈ block r k, g n = z k)
+    (hn : ∀ n, 0 ≤ g n) :
+    let Q := Summable (fun n => w n * (g n * ratio ν S K ρ T L r a b n))
+    let test := fun c => Summable (fun k => z k * (weight (l+x) (m-1+y) k *
+      laplaceIntegral ν S K (c * exp k)))
+    (Q → test (a * exp 1)) ∧ (test a → Q) := by
+  have hu (n) := mul_nonneg (hp n) (mul_nonneg (hn n) (ratio_nonneg ν S K ρ T L r a b n))
+  dsimp only
+  rw [summable_blocks hr hu]
   constructor
   · intro hs
-    refine (blockCharge_iff h v hw (mul_pos ha (exp_pos 1)) hb).mp ?_
-    refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) hs
+    refine (blockCharge_iff v hw ν S K _ hb z).mp ?_
+    refine Summable.of_nonneg_of_le (fun k => mul_nonneg (hz k) ?_) (fun k => ?_) hs
     · rw [blockCharge_eq]
       exact Finset.sum_nonneg fun n _ =>
         mul_nonneg (hp n) (div_nonneg (laplace_ge ..) (laplace_ge ..))
-    rw [blockCharge_eq]
-    refine Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left ?_ (hp n)
-    obtain ⟨hu, hw⟩ := block_range hr hn
+    rw [blockCharge_eq, Finset.mul_sum]
+    refine Finset.sum_le_sum fun n hn => ?_
+    rw [hg k n hn, mul_left_comm]
+    refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (hz _)) (hp _)
+    obtain ⟨hl, hw⟩ := block_range hr hn
     rw [mul_assoc a]
     exact div_le_div₀ (laplace_ge ..)
       (decreasing h.region h.finite h.measurable h.nonneg (by positivity)
         (mul_le_mul_of_nonneg_left hw ha.le)) (v.positive (by positivity))
       (decreasing v.region v.finite v.measurable v.nonneg (by positivity)
-        (mul_le_mul_of_nonneg_left hu hb.le))
+        (mul_le_mul_of_nonneg_left hl hb.le))
   intro hs
   refine Summable.of_nonneg_of_le
-    (fun _ => Finset.sum_nonneg fun _ _ => hn _) (fun k => ?_)
-    ((blockCharge_iff h v hw ha (mul_pos hb (exp_pos 1))).mpr hs)
-  rw [blockCharge_eq]
-  refine Finset.sum_le_sum fun n hn => mul_le_mul_of_nonneg_left ?_ (hp n)
-  obtain ⟨hu, hw⟩ := block_range hr hn
+    (fun _ => Finset.sum_nonneg fun _ _ => hu _) (fun k => ?_)
+    ((blockCharge_iff v hw ν S K _ (mul_pos hb (exp_pos 1)) z).mpr hs)
+  rw [blockCharge_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun n hn => ?_
+  rw [hg k n hn, mul_left_comm (z k)]
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (hz _)) (hp _)
+  obtain ⟨hl, hw⟩ := block_range hr hn
   rw [mul_assoc b]
   exact div_le_div₀ (laplace_ge ..)
     (decreasing h.region h.finite h.measurable h.nonneg (by positivity)
-      (mul_le_mul_of_nonneg_left hu ha.le)) (v.positive (by positivity))
+      (mul_le_mul_of_nonneg_left hl ha.le)) (v.positive (by positivity))
     (decreasing v.region v.finite v.measurable v.nonneg (by positivity)
       (mul_le_mul_of_nonneg_left hw hb.le))
+
+/-- Exact test for arbitrary nonnegative weights of known block
+exposure. Neither temperature multiplier affects summability. -/
+theorem weighted_ratio_iff (h : Data ν S K) (v : Volume ρ T L l m)
+    (hr : 0 < r) (ha : 0 < a) (hb : 0 < b) (hw : Exposure r w x y) (hp : ∀ n, 0 ≤ w n) :
+    Summable (fun n => w n * ratio ν S K ρ T L r a b n) ↔ Bounded ν S K (l + x) (m - 1 + y) := by
+  have he := block_comparison h v hr ha hb hw hp (z := fun _ => 1) (g := fun _ => 1)
+    (fun _ => zero_le_one) (fun _ _ _ => rfl) (fun _ => zero_le_one)
+  simp only [one_mul] at he
+  exact ⟨fun hs => (h.soft_iff (mul_pos ha (exp_pos 1)) _ _).mp (he.1 hs),
+    fun hs => he.2 ((h.soft_iff ha _ _).mpr hs)⟩
 
 /-- Exact calendar test with **one** volume law. The other
 experiment may have arbitrary irregular sublevel masses. -/
