@@ -55,7 +55,7 @@ theorem scale_square (μ : Law E) (l g : E → ℝ) :
 
 /-- A single allowed gap works over all positive laws, with no
 lower bound on their smallest probability. -/
-theorem uniform_alignment (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+theorem uniform_alignment_of_agreement (h : Envelope f) (a : ∀ P, Agrees f P)
     {ε : ℝ} (e : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (μ : Law E) (l g : E → ℝ), Score f μ l → Score f μ g →
       μ.p.expect g = f μ.p → f μ.p - μ.p.expect l ≤ δ →
@@ -64,20 +64,31 @@ theorem uniform_alignment (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
   choose ν s r c d o k bad using
     fun n : ℕ => no (1 / ((n:ℝ)+1)) (by positivity)
   obtain ⟨P,v,w,φ,m,t,u,z⟩ := extract_scores c d
-  obtain ⟨g,q⟩ := a P
   have b : Tendsto (fun j => f (ν (φ j)).p - (ν (φ j)).p.expect (s (φ j))) atTop (𝓝 0) :=
     squeeze_zero (fun j => sub_nonneg.mpr (c (φ j)).below) (fun j => k (φ j))
       (tendsto_one_div_add_atTop_nhds_zero_nat.comp m.tendsto_atTop)
   have y : Tendsto (fun j => f (ν (φ j)).p - (ν (φ j)).p.expect (r (φ j))) atTop (𝓝 0) := by
     simp only [o,sub_self,tendsto_const_nhds]
-  have eq : v = w := funext fun i =>
-    (unique_limit h q t (fun j => c (φ j)) b u i).trans
-      (unique_limit h q t (fun j => d (φ j)) y z i).symm
+  obtain ⟨l,c',u'⟩ := contact_limit h t (fun j => c (φ j)) b u
+  obtain ⟨g,d',z'⟩ := contact_limit h t (fun j => d (φ j)) y z
+  have eq : v = w := by
+    funext i
+    rw [u',z']
+    rcases (P.nonneg i).eq_or_lt with r|r
+    · simp [← r]
+    rw [a P c' d' i r]
   have l := tendsto_finsetSum Finset.univ (fun i _ => ((u i).sub (z i)).pow 2)
   simp only [eq,sub_self,ne_eq,OfNat.ofNat_ne_zero,not_false_eq_true,zero_pow,
     Finset.sum_const_zero] at l
   have r' := l.eventually (gt_mem_nhds e)
   obtain ⟨j,hj⟩ := r'.exists
   exact (bad (φ j)).not_ge ((scale_square _ _ _).trans_le hj.le)
+
+theorem uniform_alignment (h : Envelope f) (a : ∀ P, ∃ g, Tangent f P g)
+    {ε : ℝ} (e : 0 < ε) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (μ : Law E) (l g : E → ℝ), Score f μ l → Score f μ g →
+      μ.p.expect g = f μ.p → f μ.p - μ.p.expect l ≤ δ →
+      μ.p.expect (fun i => (l i - g i) ^ 2) ≤ ε :=
+  uniform_alignment_of_agreement h (fun P => (a P).choose_spec.agrees) e
 
 end Rati.Condensation.TwoReader.Histogram.Fitting

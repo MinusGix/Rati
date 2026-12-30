@@ -67,22 +67,42 @@ theorem tilt_test (P : ProbDist E ℝ) (d : E → ℝ) (m : P.expect d = 0)
   by_contra t
   linarith only [k,mul_lt_mul_of_pos_right l (mul_pos sp (lt_of_le_of_ne u (Ne.symm t)))]
 
-theorem Tangent.agree (t : Tangent f P g) (e : P.expect l = f P)
-    (k : ∀ Q : ProbDist E ℝ, (∀ i, Q i ≤ 3 / 2 * P i) →
-      Q.expect l ≤ f Q + 3 * chi Q.prob P.prob) (i : E) (u : 0 < P i) : l i = g i := by
+/-- A supporting score from below, normalized to have the correct
+mean. Only perturbations inside the face of P are tested. -/
+def Contact (f : ProbDist E ℝ → ℝ) (P : ProbDist E ℝ) (l : E → ℝ) : Prop :=
+  P.expect l = f P ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ Q : ProbDist E ℝ, (∀ i, Q i ≤ 3 / 2 * P i) →
+    Q.expect l ≤ f Q + C * chi Q.prob P.prob
+
+def Agrees (f : ProbDist E ℝ → ℝ) (P : ProbDist E ℝ) : Prop :=
+  ∀ ⦃l g⦄, Contact f P l → Contact f P g → ∀ i, 0 < P i → l i = g i
+
+theorem Tangent.contact (t : Tangent f P g) (k : Contact f P l)
+    (i : E) (u : 0 < P i) : l i = g i := by
+  obtain ⟨e,B,c,r⟩ := k
   obtain ⟨m,C,h,b⟩ := t
   let d := fun j => l j - g j
   have z : P.expect d = 0 := by simp only [d,expect_sub,m,e,sub_self]
   have v : P.expect (fun i => d i ^ 2) = 0 := by
-    refine tilt_test P d z (C+3) (by positivity) fun Q a => ?_
+    refine tilt_test P d z (C+B) (by positivity) fun Q a => ?_
     have w := b Q fun j => by linarith only [a j,P.nonneg j]
     simp only [d,expect_sub]
-    linarith only [k Q a,w]
+    linarith only [r Q a,w]
   have r : P i * d i ^ 2 ≤ P.expect (fun j => d j ^ 2) :=
     Finset.single_le_sum (f := fun j => P j * d j ^2)
       (fun j _ => mul_nonneg (P.nonneg j) (sq_nonneg _)) (Finset.mem_univ i)
   rw [v] at r
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp
     (le_antisymm (nonpos_of_mul_nonpos_right r u) (sq_nonneg _)))
+
+theorem Tangent.agrees (t : Tangent f P g) : Agrees f P :=
+  fun _ _ a b i u => (t.contact a i u).trans (t.contact b i u).symm
+
+theorem Score.contact (k : Score f μ l) (a : μ.p.expect l = f μ.p) : Contact f μ.p l :=
+  ⟨a,3,by norm_num,fun Q e => k.minor Q fun i => by linarith only [e i,μ.p.nonneg i]⟩
+
+theorem Tangent.agree (t : Tangent f P g) (e : P.expect l = f P)
+    (k : ∀ Q : ProbDist E ℝ, (∀ i, Q i ≤ 3 / 2 * P i) →
+      Q.expect l ≤ f Q + 3 * chi Q.prob P.prob) (i : E) (u : 0 < P i) : l i = g i :=
+  t.contact ⟨e,3,by norm_num,k⟩ i u
 
 end Rati.Condensation.TwoReader.Histogram.Fitting

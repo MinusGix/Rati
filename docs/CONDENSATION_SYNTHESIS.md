@@ -120,11 +120,15 @@ To compare two records $K,L$, let $\delta(K,L)$ be the smallest worst-state tota
 
 ### How far does this generalize?
 
+**What does it cost to promise an observation?** [Charge the information it brings beyond each lab's report](CONDENSATION_DISCLOSURE.md), and beyond both reports together. The remaining problem is ordinary condensation with the same observation attached to both reports. This works for any finite randomized instrument. If the joint charge for the instrument itself, including the remaining dependence between reports, exceeds both individual charges, a more informative forecast strictly improves the price.
+
 **What if we cannot even specify the family of sources?** Agree on a finite alphabet and a sample length. [One deterministic encoder](CONDENSATION_UNIVERSAL.md) sees just the visible pairs. It gives the labs lossless recovery with their private files, approaches the least excess uniformly over all iid laws, and lets a later scientist simulate the joint sample law exactly. This includes missing pairs. One sequence achieves [logarithmic total overhead at every fixed law](CONDENSATION_ADAPTATION.md), with a coefficient set before seeing the law. Even for changing laws the [overhead divided by $\sqrt n$ tends to zero uniformly](CONDENSATION_UNIFORM.md). The scientist can test the probabilities and correlations. The original order can be lost.
 
 **Can a reader also use an instrument on the actual observation at a random position?** Fix its conditional output laws and a tolerance. A [single table with two readers](CONDENSATION_DESIGN.md) preserves the sample experiment exactly and simulates the requested instrument with that tolerance for every source. This costs the same limiting price per draw as if we knew the law and only required the instrument. At zero tolerance the very same decoder reproduces every target row exactly.
 
 **What if the labs agree in advance how often each bill counts?** With any fixed weighting the total excess over the weighted optimum is [at most logarithmic uniformly in the source](CONDENSATION_WEIGHTS.md). The minimax price is the maximum over weights of these weighted optima. A single weighting need not realize it at every law.
+
+**What if they choose the weights after storage?** At exact simulation [the smallest worst regret](CONDENSATION_REGRET.md) is the ordinary rate after giving both labs the instrument output. A file can match all weighted optima within logarithmic overhead for every source exactly when each output's report graph is a disjoint union of stars.
 
 The trick for statistical reuse is to separate two jobs. Within a fixed histogram all arrangements are equally likely, so choose the best labeling there before seeing any probabilities. Keep the histogram too. For three possible pairs and 1,000 trials, the statistic alone needs exactly **501,501 labels**. Two specially chosen test laws already force this much. Even with one constant report and one fair bit, statistical reuse changes the price from zero to the entropy of a binomial count, within a constant of half a logarithm.
 

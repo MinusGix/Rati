@@ -51,6 +51,9 @@ it diverges. At equality the log formula allows smaller factors.
 In particular the [uniform posterior](../RatiSLTExamples/UniformAlarm.lean)
 has log false-alarm probability $-\tfrac12\log B+ut+o(t)$.
 
+[Two vanishing atoms](SLT_PRIOR_KL.md) give a diverging regret
+ratio even as the priors and posteriors merge in both KL directions.
+
 ## A finite inequality behind the floor
 
 The bound applies more generally to finite independent records

@@ -67,6 +67,10 @@ $$
 
 uniformly in positive laws on the given alphabet, and a constant bound $C_P$ at each fixed law. The absolute value is **inside** the expectation. The sum has mean $nr(P)$, and its fluctuations can be much larger than the approximation error. This comparison concerns the fitted optimum. It makes no claim that a particular encoded word has length equal to the displayed sum.
 
+## When the scores disagree
+
+For an arbitrary instrument there is a [converse for the empirical price](CONDENSATION_CRITERION.md). If the uniform improvement fails for the bias, a single fixed law forces square-root upward bias. Full disclosure illustrates why this does not imply the same lower bound for storage.
+
 ## The quantitative question
 
 A sufficient next step would be a bound on the mean squared score difference in terms of the price gap. For example, a uniform bound linear in the gap would absorb the switching term into a constant times $D_2$ by completing a square. That would give bounded total bias and a logarithmic archive uniformly over all laws. The compactness proof gives the vanishing of the difference without that rate.

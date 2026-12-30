@@ -146,6 +146,12 @@ prior displacement and gives a vanishing atom with any limiting cost factor.
 tradeoff for every randomized learner and compare two learners on a common law.
 [The protection from the uniform prior](SLT_PROTECTION_FLOOR.md) gives the
 exact log false-alarm probability, including when the atom disappears.
+[Agreement in relative entropy](SLT_PRIOR_KL.md) controls entire posterior
+distributions while the regret ratio can diverge at any prescribed log rate.
+[An interval of prior weights](SLT_INTERVAL_DECISION.md) has an exact
+finite minimax solution and a single posterior achieving the sharp limiting ratio.
+[KL uncertainty about a rare population](SLT_KL_RADIUS.md) gives different
+sharp ratios depending on which prior comes first in the divergence.
 [Grouping equally many signs by person](SLT_GROUPING_GAIN.md) can improve
 regret by one full logarithm, the sharp bound at fixed prior.
 [Where the posterior switches actions](SLT_EFFECTIVE_SWITCH.md) gives
@@ -463,6 +469,10 @@ lake build RatiSLT RatiSLTExamples
 | `lake build RatiSLTExamples.MismatchExample` | [The exact cost of false alarms and a misspecified prior](SLT_ALARM_FRONTIER.md) |
 | `lake build RatiSLTExamples.OptimalTilt` | [A price-adaptive rule for any continuous risk budget](SLT_ALARM_FRONTIER.md#hitting-the-frontier-without-knowing-the-price-limit) |
 | `lake build RatiSLTExamples.PosteriorMismatch` | [Exact log rates with vanishing and zero atoms](SLT_PROTECTION_FLOOR.md) |
+| `lake build RatiSLTExamples.EntropySeparation` | [The KL chain rule and the cost of a small prior discrepancy](SLT_PRIOR_KL.md) |
+| `lake build RatiSLT.PriorInterval` | [Minimax relative risk from the Bayes risk curve](SLT_INTERVAL_DECISION.md#a-finite-decision-problem) |
+| `lake build RatiSLTExamples.EntropyInterval` | [One posterior for every lighter spike weight](SLT_INTERVAL_DECISION.md) |
+| `lake build RatiSLTExamples.SymmetricDecisions` | [The exact cost of one-sided and two-sided KL uncertainty](SLT_KL_RADIUS.md) |
 | `lake build RatiSLTExamples.UnitRecords` | [The sharp gain from grouping signs by person](SLT_GROUPING_GAIN.md) |
 | `lake build RatiSLTExamples.UnitCurve` | [The posterior action and the limiting regret curve](SLT_EFFECTIVE_SWITCH.md) |
 | `lake build RatiSLTExamples.ActionErrorRate` | [One posterior for every contamination fraction](SLT_SEGMENT_MAXIMUM.md) |

@@ -9,6 +9,10 @@ arbitrarily much in expectation?
 **Yes, even for equivalent priors arbitrarily close in total variation.**
 The price of a mistake matters as well as its frequency.
 
+With [moving spike weights](SLT_PRIOR_KL.md), both KL divergences
+can tend to zero while the relative cost diverges. In that example
+the absolute cost vanishes under every evaluation weight.
+
 [Fixing an endpoint miss tolerance](SLT_CONFIDENCE.md) gives a
 complementary positive result. A single rule works for all
 eligible priors with power-log cost-weighted volume.

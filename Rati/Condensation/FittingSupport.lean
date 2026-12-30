@@ -25,8 +25,9 @@ theorem mass_embedding {A : Type} [Fintype A] (ν : Law A) (e : A ↪ E)
   rw [← h,← ν.push_id i]
   exact mass_congr (fun j => e.injective.eq_iff)
 
-theorem support_tangent {X : Type} (x : Bool → E → X) (P : ProbDist E ℝ) :
-    ∃ l, Tangent (rate x) P l := by
+theorem support_upper {X : Type} (x : Bool → E → X) (P : ProbDist E ℝ) :
+    ∃ l, P.expect l = rate x P ∧ ∃ C : ℝ, 0 ≤ C ∧
+      ∀ Q : ProbDist E ℝ, AbsCont Q P → rate x Q ≤ Q.expect l + C * chi Q.prob P.prob := by
   classical
   obtain ⟨A,_,ν,e,h⟩ := realize P
   have : Nonempty A := ν.nonempty
@@ -43,7 +44,7 @@ theorem support_tangent {X : Type} (x : Bool → E → X) (P : ProbDist E ℝ) :
     funext i
     have w : 0 < P (v i) := by
       have s := (mass_embedding ρ v k i).symm ▸ ρ.pos i
-      linarith only [c (v i),s]
+      exact c.pos_of_pos s
     exact invFun_eq ((ν.mass_pos_iff e _).mp (by rwa [h]))
   let q := ρ.p.map z
   have a : ρ.mass z = q.prob := by
@@ -68,5 +69,11 @@ theorem support_tangent {X : Type} (x : Bool → E → X) (P : ProbDist E ℝ) :
     rfl
   rw [← price,← avg]
   exact (b q).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left le u))
+
+theorem support_tangent {X : Type} (x : Bool → E → X) (P : ProbDist E ℝ) :
+    ∃ l, Tangent (rate x) P l := by
+  obtain ⟨l,h,C,a,b⟩ := support_upper x P
+  refine ⟨l,h,C,a,fun Q u => b Q fun i v e => v ?_⟩
+  exact (Q.nonneg i).antisymm' (by linarith only [u i,e])
 
 end Rati.Condensation.TwoReader.Histogram.Fitting

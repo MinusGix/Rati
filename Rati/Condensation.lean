@@ -203,6 +203,9 @@ import Rati.Condensation.UniformArchive
 import Rati.Condensation.RateScore
 import Rati.Condensation.WeightedArchive
 import Rati.Condensation.PriceBias
+import Rati.Condensation.DisclosureDirect
+import Rati.Condensation.FittingSeparation
+import Rati.Condensation.AllWeights
 import Rati.Condensation.ParityRefinedSplit
 import Rati.Condensation.ParityCoins
 import Rati.Condensation.ParityScan

@@ -6,6 +6,10 @@ priors](SLT_COMMON_RULE.md) in the retained sign experiment.
 Learning here means vanishing expected regret. What if the
 learner also wants to keep up with each prior's Bayes rule?
 
+For an [interval of spike weights](SLT_INTERVAL_DECISION.md)
+with a common slab, the exact ratio is available even at finite
+horizons. Here the slab itself varies across the candidate priors.
+
 ## Every finite list works in this example
 
 Let $B\to\infty$, with bounded $m_i d_i^2$. Predict a fresh

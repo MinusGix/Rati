@@ -120,6 +120,81 @@ example (a : 0 ≤ t) (n : ℕ) [NeZero n] :
         (Fintype.card E - 1 : ℝ) :=
   empirical_floor μ x K n a
 
+section Regret
+open Histogram
+
+/-- Choosing the weights after storage costs the ordinary rate of the
+two augmented reports. See CONDENSATION_REGRET. -/
+example (P : ProbDist E ℝ) :
+    (∃ r ∈ profiles x K 0 P, RegretAtMost x K 0 P r v) ↔
+      rate (augmented x Prod.fst Prod.snd) (K.joint P) ≤ v :=
+  regret_minimum x K P v
+
+/-- At exact simulation the support graphs alone decide whether one
+archive meets every weighting within the logarithmic publication fee. -/
+example [Nonempty E] :
+    (∀ (n : ℕ) [NeZero n],
+      AllWeights x K 0 n (designFee (Fintype.card E) (Fintype.card D) n)) ↔
+      OutputStars x K :=
+  all_weights_exact_iff
+
+omit [Nonempty D] in
+/-- Failure has a witness on three distinct equiprobable states. -/
+example (h : ¬ OutputStars x K) :
+    ∃ z : Fin 3 → E, Function.Injective z ∧ 0 < regretPrice x K (Law.empirical z) :=
+  regret_three h
+
+end Regret
+
+section Disclosure
+variable {G : Type} [Fintype G] {ρ : Law G} {p : G → E} {r : Option Bool → ℝ}
+
+omit [Nonempty D] in
+/-- Give the target output to both readers and solve ordinary condensation.
+All three budget coordinates shift by conditional information. -/
+example (h : ρ.Push μ p) (d : G → D) :
+    r ∈ Budgets μ x (h.observe d) 0 ↔
+      r - disclosure x h d ∈ unconstrained ρ (augmented x p d) := by
+  rw [budgets_zero,disclosure_iff]
+
+omit [Nonempty D] in
+/-- The individual lower bounds can all be met at once exactly when
+the augmented reports admit a perfect one-sample model. -/
+example (h : ρ.Push μ p) (d : G → D) :
+    (∃ b, IsLeast (Budgets μ x (h.observe d) 0) b) ↔ HasPerfect (augmented x p d) ρ :=
+  least_budgets_iff x h d
+
+omit [Nonempty D] in
+/-- A richer forecast strictly helps precisely when the joint bill
+of the target itself exceeds both individual bills. -/
+example (h : ρ.Push μ p) (d : G → D) :
+    minimumPrice μ x (h.observe d) 0 = directPrice μ x (h.observe d) ↔
+      disclosure x h d none + residualInfo ρ (fun i => x i ∘ p) d ≤ individual x h d :=
+  direct_optimal_iff x h d
+
+end Disclosure
+
+section Fitting
+open Histogram Histogram.Fitting
+
+/-- Either the upward bias divided by the square root vanishes
+uniformly or one fixed source witnesses the failure at every length
+up to a constant. This tests the fitted price. -/
+example (a : 0 ≤ t) :
+    ¬ SmallBias (designPrice x K t) ↔ ∃ P, RootGap (designPrice x K t) P :=
+  design_dichotomy x K a
+
+/-- Every nonuniform iid pair has a square-root fitting error under
+full disclosure. Sending the word attains the exact price regardless. -/
+example [Nonempty E] [DecidableEq E] (μ : Law E) (u : ¬ μ.IsUniform) :
+    RootGap (designPrice (pair E) Channel.id 0) (μ.prod μ).p ∧
+      ∀ (n : ℕ) [NeZero n] (ν : Law (E × E)),
+        worst (ν.iid n) (words n (pair E)) (raw (words n (pair E)) id) =
+          n * minimumPrice ν (pair E) Channel.id 0 :=
+  ⟨(iid_pair_gap_iff μ).mpr u,fun n _ ν => (state_archive ν (pair E) n).2.2.2⟩
+
+end Fitting
+
 end Decisions
 
 namespace Visible
