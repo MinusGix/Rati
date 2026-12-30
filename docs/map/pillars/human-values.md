@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 59 files (31,313 L, avg 531 L/file) · **Sprawl:** 0 files
+> **Priority:** `P1` · **Status:** `active` · **Core:** 61 files (33,544 L, avg 550 L/file) · **Sprawl:** 0 files
 
 **Summary:** Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
 
@@ -23,14 +23,14 @@ flowchart LR
     P --> A3
     A4["◐ thin: Open-ended reflection & legitimate value change"]
     P --> A4
-    A5["○ understudied: Value ontology & concept splitting"]
+    A5["◐ thin: Value ontology & concept splitting"]
     P --> A5
     A6["◐ thin: Multi-person aggregation & asymmetric agency"]
     P --> A6
     B0["Bargaining, Game Theory & Mechanism Design (partial)"]
     P --> B0
-    B1["Condensation & Shared Concepts (none)"]
-    P -.-> B1
+    B1["Condensation & Shared Concepts (partial)"]
+    P --> B1
     B2["Singular Learning Theory (none)"]
     P -.-> B2
     B3["Logical Induction, Online Calibration & Infra-RL (partial)"]
@@ -43,10 +43,10 @@ flowchart LR
 
 | Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |
 |---|---|---|---|---|
-| **Value ontology & concept splitting** (`value-ontology`) | `○ understudied` | **P1** | Fine-to-coarse fiber-spread regret and quantilizer protection against ontology cracks (OntologyAndDrift). | Zero connection to Condensation or SLT; completely open what happens to weights/shares when a learned concept splits in two or dissolves under refinement. |
 | **Partial alignment, near-miss tolerance & extra ("foreign") values** (`partial-alignment`) | `◐ thin` | **P1** | 1-step hybrid soft-edge loss bounds, log-product containment of multiplicative Goodhart & wrong weights, distaste ceilings, leaky-conversation bounds, ownership commutation drift, correction basins (SoftEdges, WrongValues, Distaste, TwoLayers, Ownership, Objections, CorrectionBasin). | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmodeled indifferent harm ("careless"), multi-step compounding leaks across successors, foreign-value coalitions trading behind our back, and partial alignment over incomplete preferences. |
-| **Incomplete & incommensurable preferences** (`incomplete-preferences`) | `◐ thin` | **P1** | Non-scalar choice/preorder/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations: Sen alpha+beta, acyclicity, Plott path-independence, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency, cyclic vs acyclic cone pumps, negative VOI, monotone revealed-cone commitment, foreign tie-break lock-in, history-lifting sufficiency), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder). | Needs extension from single-agent cones to agent-relative/interpersonal valuation, incomplete-preference bargaining, and value ontology / concept splitting under refinement. |
+| **Incomplete & incommensurable preferences** (`incomplete-preferences`) | `◐ thin` | **P1** | Non-scalar choice/preorder/interval-order/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations & Values/DynamicCommitment: Sen alpha+beta, acyclicity, Plott path-independence for interval/semiorders, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency & exact VOI, resolute vs sophisticated separations, arbitrary-length cycle pumps, menu-level GARP, epsilon-slack/budgeted commitment solving the pump-vs-lock-in tradeoff, future-menu disagreement diameter regret), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder). | Needs extension from single-agent cones to agent-relative/interpersonal valuation and incomplete-preference bargaining. |
 | **Open-ended reflection & legitimate value change** (`reflection-endorsement`) | `◐ thin` | **P1** | Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge). | Reflection models still assume either contraction to a fixed point or a preset anchor; lacks a clean theory of open-ended reflection, concept/ontology revision during reflection, and physical-record persistence of endorsement rules. |
+| **Value ontology & concept splitting** (`value-ontology`) | `◐ thin` | **P1** | Order-theoretic ontology cracks, fiber-section & fiberBox cone coarsening/refinement, premature scalarization vs cone splitting, Efron-style coarsening cycles vs faithful splitting, concept-cloning share collapse vs provenance-conserving weight splitting, and first formal bridge to Condensation CommonPart & noisy LearnablePart (Values/OntologySplitting), plus fiber-spread regret & quantilizer crack bounds (OntologyAndDrift). | Needs dynamic ontology splitting under Bayesian/SLT phase transitions, approximate Condensation.Transfer regret bounds for incomplete cones, and genuine (non-clone) sub-concept weight allocation rules. |
 | **Multi-person aggregation & asymmetric agency** (`multi-person`) | `◐ thin` | **P1** | Scale-invariant meta-aggregation (rangeNorm, minimax-regret, Nash/ROSE), 2-principal asymmetric-irrationality exploitation & biased majority cycles (NormativeUncertainty, NormativeBargaining, AsymmetricAgency, Objections). | Mostly 2-player scalar utilities; lacks general crowd aggregation for incomplete, changing, or partially aligned values. |
 | **Bounded-pull & geometric sharing** (`bounded-pull-sharing`) | `● solid` | **P1** | Concave elasticity pull, soft-log geometric choice, Fisher internal markets, KL weight-loss bounds (Pull, GeometricChoice, InternalMarket, WrongValues). | Still assumes scalar differentiable goods and fixed party weights; needs extension to incomplete/non-scalar values and dynamic ontology splits. |
 | **Bounded / irrational planners & mild optimization** (`irrational-planners`) | `● solid` | **P2** | 6-slot composable Bellman algebra, Chan-Critch-Dragan biases, R-free quantilization & Best-of-N caps, PBRS/STARC identifiability, (beta, delta) time inconsistency, corrigibility off-switch phase transition. | Mostly single-step or fixed-horizon MDPs; dynamic multi-step stealth-then-coup games and two-player biased-human CIRL remain unbuilt. |
@@ -56,9 +56,9 @@ flowchart LR
 - **↔ [`bargaining`](bargaining.md)** (`P1` · `partial`) — Anchors: [NormativeBargaining.lean](../../../Rati/Bridge/NormativeBargaining.lean), [AsymmetricAgency.lean](../../../Rati/Irrationality/AsymmetricAgency.lean), [Objections.lean](../../../Rati/Irrationality/Objections.lean), [SelfChange.lean](../../../Rati/Irrationality/SelfChange.lean)
   - *Question:* How do incomplete, reflective, and partially aligned human values combine across people or sub-values via bargaining — and how do extra ("foreign") values behave in a bargain?
   - *Next:* Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar utilities to incomplete preorders, foreign-value coalitions, ontology-splitting concerns, and dynamic reflective bargaining.
-- **↔ [`condensation`](condensation.md)** (`P1` · `none`) — Anchors: *(none)*
+- **↔ [`condensation`](condensation.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean)
   - *Question:* Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
-  - *Next:* Connect Irrationality/OntologyAndDrift and Bridge/WorldUtility with Condensation (Transfer / Approximate / LearnablePart) to characterize value-preserving abstractions and split-resistant value representations.
+  - *Next:* Extend OntologySplitting (CommonPart & LearnablePart value-faithfulness, refinement cone-shrinking, crack lower bounds) to quantitative Condensation.Transfer / Approximate regret bounds for incomplete cones and dynamical concept splits driven by SLT phase transitions.
 - **↔ [`slt`](slt.md)** (`P1` · `none`) — Anchors: *(none)*
   - *Question:* How do singular geometries and phase transitions affect reward identifiability, near-miss value generalization, and benign-vs-misaligned basin switches?
   - *Next:* Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), analyzing phase transitions between benign, partially aligned, and deceptive value basins.
@@ -90,6 +90,17 @@ flowchart LR
 - [`PreferenceFoundations.sophisticated_never_pumped_chain`](../../../Rati/Values/PreferenceFoundations.lean#L1123) (`reach: broad`, `scope: general`) — Sophisticated backward induction is unconditionally immune to every finite offer-chain pump even with cycles.
 - [`PreferenceFoundations.monotone_cone_never_strictly_dominated`](../../../Rati/Values/PreferenceFoundations.lean#L1252) (`reach: broad`, `scope: general`) — Path-dependent revealed-cone commitment blocks every strictly U0-dominated sequential pump without premature scalarization or Bewley paralysis.
 - [`PreferenceFoundations.foreign_tiebreak_early_lockin`](../../../Rati/Values/PreferenceFoundations.lean#L1410) (`reach: model`, `scope: finite`) — A foreign value steering a single unit-stakes incomparable tie-break under monotone commitment permanently prunes U_H and forces arbitrarily large regret M later.
+- [`DynamicCommitment.exists_completion_iff_menuRevealedCone_nonempty`](../../../Rati/Values/DynamicCommitment.lean#L106) (`reach: broad`, `scope: general`) — Exact rationalizability of a sound menu history by a completion u in U0 iff menuRevealedCone U0 h is nonempty.
+- [`DynamicCommitment.blindTree_optVal_eq_informedTree_optVal_iff`](../../../Rati/Values/DynamicCommitment.lean#L245) (`reach: broad`, `scope: general`) — Exact DecTree VOI criterion: free information has zero value iff one constant action maximizes every positive-probability branch.
+- [`DynamicCommitment.slack_cone_bounded_pump_total`](../../../Rati/Values/DynamicCommitment.lean#L835) (`reach: broad`, `scope: general`) — Epsilon-slack revealed-cone commitment caps worst-case U0-dominated sequential loss at m*eps while disarming low-stakes foreign tie-break lock-in.
+- [`DynamicCommitment.exists_myopic_money_pump_iff_not_acyclic`](../../../Rati/Values/DynamicCommitment.lean#L1151) (`reach: broad`, `scope: general`) — Pure Type* equivalence: arbitrary-length myopic strict-swap money pumps exist iff strict preference is cyclic.
+- [`OntologySplitting.valConeLe_sectionCone_iff_coarseLe`](../../../Rati/Values/OntologySplitting.lean#L191) (`reach: broad`, `scope: general`) — Coarsening a sharp scalar utility along a surjective ontology map canonically equals the unresolved fiber-section cone.
+- [`OntologySplitting.fiberBox_eq_singleton_iff_faithful`](../../../Rati/Values/OntologySplitting.lean#L253) (`reach: broad`, `scope: general`) — Coarse fiber-box uncertainty cone collapses to the singleton {u} iff u factors faithfully through the ontology (zero cracks).
+- [`OntologySplitting.premature_scalarization_vs_cone_split`](../../../Rati/Values/OntologySplitting.lean#L337) (`reach: broad`, `scope: general`) — Keeping the unresolved fiber-box cone flags ontology cracks as incomparable where premature scalarization fails, and concept splitting resolves them cleanly.
+- [`OntologySplitting.coarsening_induces_apparent_cycle`](../../../Rati/Values/OntologySplitting.lean#L402) (`reach: example`, `scope: finite`) — A 100% transitive scalar fine utility projects to a strict 3-cycle under pairwise fiber-majority comparison, eliminated once concepts split faithfully.
+- [`OntologySplitting.budget_share_clone_collapse`](../../../Rati/Values/OntologySplitting.lean#L618) (`reach: model`, `scope: general`) — Even with logarithmic pull 1, cloning a foreign concept into k equal-weight copies drives human budget share below arbitrary eps > 0 unless split weights are conserved.
+- [`OntologySplitting.commonPart_valueFaithful_iff`](../../../Rati/Values/OntologySplitting.lean#L706) (`reach: broad`, `scope: general`) — Gacs-Korner common part has zero value cracks for u iff every observer separately determines u (bridging human-values and Condensation).
+- [`OntologySplitting.learnablePart_valueFaithful_iff`](../../../Rati/Values/OntologySplitting.lean#L804) (`reach: broad`, `scope: finite`) — Every noisy time-varying observer asymptotically learns u iff Condensation.learnablePart is value-faithful for u.
 
 ## 5. Relevant Frontiers
 

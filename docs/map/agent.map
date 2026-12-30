@@ -1935,7 +1935,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   share_survives some_part_gains spend_by_weight spite_is_paid split_best splitting_buys_nothing
   spurious_proof_takes_five sum_drops_goods total_eq_zero_iff total_of_clean
   unanchored_coadaptation_spirals worst_mind_costs_its_share wrong_weights zero_best
-  foreign_tiebreak_early_lockin
+  foreign_tiebreak_early_lockin budget_share_clone_collapse
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1955,7 +1955,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   trust_in_finitistic_consistency walley_envelope_isBidAskLI
   sen_alpha_beta_fin_iff_completePreorder cone_sweetening_stays_incomp
   credal_belief_eq_value_cone_cond sophisticated_never_pumped_chain
-  monotone_cone_never_strictly_dominated
+  monotone_cone_never_strictly_dominated slack_cone_bounded_pump_total
+  valConeLe_sectionCone_iff_coarseLe premature_scalarization_vs_cone_split
+  commonPart_valueFaithful_iff learnablePart_valueFaithful_iff
 
 # ================================================================ the library
 
@@ -2124,10 +2126,16 @@ result: Adaptive.exists_market = A single market simultaneously protects against
 [topic Incomplete, cyclic and path-dependent preferences]
 joined: partly
 files: Values/*
-about: Non-scalar preference foundations (choice rules, incomplete preorders, cyclic tradeoffs, unresolved cones over mixtures, belief-value rotation boundaries, decision-tree dynamic consistency, monotone cone commitment, and foreign tie-breaker lock-in).
+about: Non-scalar preference foundations (choice rules, incomplete preorders, interval/semiorders, cyclic tradeoffs, unresolved cones over mixtures, belief-value rotation boundaries, DecTree dynamic consistency & exact VOI, slack commitment vs foreign lock-in, coarsening/concept splitting, and the first human-values <-> Condensation bridge).
 result: sen_alpha_beta_fin_iff_completePreorder = Sen alpha and beta on finite menus characterize complete-preorder choice.
 result: cone_sweetening_stays_incomp = Uncertainty over scalar consequentialist utilities automatically produces sweetening-resistant incomparability over mixtures.
 result: credal_belief_eq_value_cone_cond = Belief-value rotation survives Bayesian conditioning for unanimity cones, while breaking under interventions and conditioned maximin.
 result: sophisticated_never_pumped_chain = Sophisticated backward induction blocks every finite offer-chain money pump even with cycles.
 result: monotone_cone_never_strictly_dominated = Path-dependent revealed-cone commitment blocks every strictly U0-dominated pump without premature scalarization or Bewley paralysis.
 result: foreign_tiebreak_early_lockin = A foreign value steering one unit-stakes tie-break under monotone commitment permanently prunes U_H and forces arbitrarily large later regret.
+result: slack_cone_bounded_pump_total = Epsilon-slack commitment caps sequential pump loss at m*eps while disarming low-stakes foreign tie-break lock-in.
+result: valConeLe_sectionCone_iff_coarseLe = Coarsening a sharp scalar utility along a surjective ontology map canonically equals the unresolved fiber-section cone.
+result: premature_scalarization_vs_cone_split = Unresolved fiber-box cones flag ontology cracks as incomparable where premature scalarization fails, and splitting resolves them cleanly.
+result: budget_share_clone_collapse = Even at logarithmic pull 1, cloning a foreign concept collapses human budget share below any eps > 0 without weight conservation.
+result: commonPart_valueFaithful_iff = Gacs-Korner common part has zero value cracks for u iff every observer separately determines u.
+result: learnablePart_valueFaithful_iff = Every noisy observer asymptotically learns u iff Condensation.learnablePart is value-faithful for u.
