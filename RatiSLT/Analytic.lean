@@ -5,9 +5,10 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Empirical
 import RatiSLT.Phase.Condensation
-import RatiSLT.Phase.Fluctuations
+import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
+import SLT.EmpiricalProcess
 import SLT.FreeEnergy
 import SLT.BayesGibbs
 
@@ -211,6 +212,25 @@ def Coherent (D : I → Basin q) : Prop :=
   ∀ i j, (D i).loss = (D j).loss → (D i).reference =ᵐ[q] (D j).reference
 
 variable (D : I → Basin q)
+
+/-- The Gaussian limit for the complete vector of centered log odds
+against `a`. A single application of [Wat09, Theorem 5.9] retains all
+the correlations. Global resolution enters through the individual
+local remainders. -/
+theorem joint [Fintype I] (a : I) (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
+    (hint : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) :
+    ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (Q : Measure Ω') (_ : IsProbabilityMeasure Q)
+        (Z : Ω' → I → ℝ), Joint D a β Xs P Z Q := by
+  let f := fun i => (D i).contrast (D a)
+  have hm (i) : Measurable (f i) := (D i).measurable_reference.sub (D a).measurable_reference
+  obtain ⟨Ω', mΩ', Q, hQ, ⟨E⟩⟩ := convergence_of_empirical_process q
+    (Set.range (Coordinates.point (I := I))) (Set.finite_range _).isCompact
+    2 ⟨0, by norm_num⟩ (Coordinates.linear f) (Coordinates.measurable hm)
+    (ae_of_all _ fun x => (Coordinates.continuous f x).continuousOn) (Coordinates.analytic h₂)
+    Xs P hiid
+  exact ⟨Ω', mΩ', Q, hQ, _, joint_of_process D a hiid hβ hint
+    (fun i => (D i).residual_tight hβ hiid) h₂ E⟩
 
 /-- Arbitrary local dimensions and different, possibly misspecified
 reference distributions. Only minimizers with equal losses need agree. -/

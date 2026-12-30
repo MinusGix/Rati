@@ -137,11 +137,34 @@ private theorem contrast_clt (hb : Integrable B.reference q) (hc : Integrable C.
   rw [(hi 0).variance_eq, (hi 0).integral_eq, B.contrast_mean C hb hc] at h
   exact h
 
+omit [IsProbabilityMeasure P] in
+theorem measurable_deviation (hiid : IsIIDSample q Xs P) (β : ℝ) (r : ℕ → ℝ) (n : ℕ) :
+    AEMeasurable (B.deviation C β Xs r n) P :=
+  ((((C.measurable_energy hiid β n).sub
+    (B.measurable_energy hiid β n)).sub aemeasurable_const).sub aemeasurable_const).div_const _
 
-private theorem to_measure_zero {Y : ℕ → Ω → ℝ}
-    (h : Tendsto (fun x : ℕ × Ω => Y x.1 x.2) (inProbability P) (𝓝 0)) :
-    TendstoInMeasure P Y atTop 0 :=
-  (tendsto_inProbability_iff (f := fun x => Y x.1 x.2)).mp h
+/-- On the square-root scale, the actual centered log odds and
+the centered reference contrast sum differ by a vanishing error. -/
+theorem deviation_error (hβ : 0 < β)
+    (hB : Tight P (B.residual β Xs)) (hC : Tight P (C.residual β Xs))
+    {r : ℕ → ℝ} (hr : Tendsto (fun n => r n / √n) atTop (𝓝 0)) :
+    Tendsto (fun x : ℕ × Ω => B.deviation C β Xs r x.1 x.2 -
+      (√x.1)⁻¹ * (∑ k ∈ Finset.range x.1, B.contrast C (Xs k x.2) -
+        x.1 * (C.loss - B.loss))) (inProbability P) (𝓝 0) := by
+  have ht := (hC.sub hB).div_tendsto_zero
+    (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
+  have hp := ((C.penalty_div_sqrt.sub B.penalty_div_sqrt).sub hr).comp
+    (horizon (P := P))
+  have h := (ht.add hp).div_const β
+  simp only [sub_zero, add_zero, zero_div] at h
+  refine h.congr' ?_
+  filter_upwards [horizon.eventually_gt_atTop 0] with x hx
+  obtain ⟨n, ω⟩ := x
+  change 0 < n at hx
+  simp only [Function.comp_apply, deviation, contrast_sum]
+  rw [C.energy_eq, B.energy_eq]
+  field_simp
+  ring
 
 /-- Slutsky's theorem transfers the CLT from reference likelihoods
 to actual local free energies. Even a changing log margin is allowed
@@ -152,26 +175,12 @@ theorem gap_clt_of_tight (hb : Integrable B.reference q) (hc : Integrable C.refe
     {r : ℕ → ℝ} (hr : Tendsto (fun n => r n / √n) atTop (𝓝 0)) :
     TendstoInDistribution (B.deviation C β Xs r) atTop id (fun _ => P)
       (gaussianReal 0 Var[B.contrast C; q].toNNReal) := by
-  have hh := B.contrast_clt C hb hc h₂ hiid
-  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hh ?_ ?_
-  · have ht := (hC.sub hB).div_tendsto_zero
-      (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ)))
-    have hp := ((C.penalty_div_sqrt.sub B.penalty_div_sqrt).sub hr).comp
-      (horizon (P := P))
-    have h := (ht.add hp).div_const β
-    simp only [sub_zero, add_zero, zero_div] at h
-    apply to_measure_zero
-    refine h.congr' ?_
-    filter_upwards [horizon.eventually_gt_atTop 0] with x hx
-    obtain ⟨n, ω⟩ := x
-    change 0 < n at hx
-    simp only [Function.comp_apply, Pi.sub_apply, deviation, contrast_sum]
-    rw [C.energy_eq, B.energy_eq]
-    field_simp
-    ring
-  · intro n
-    exact ((((C.measurable_energy hiid β n).sub
-      (B.measurable_energy hiid β n)).sub aemeasurable_const).sub aemeasurable_const).div_const _
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _
+    (B.contrast_clt C hb hc h₂ hiid) ?_ (B.measurable_deviation C hiid β r)
+  exact (tendsto_inProbability_iff
+    (f := fun x : ℕ × Ω => B.deviation C β Xs r x.1 x.2 - (√x.1)⁻¹ *
+      (∑ k ∈ Finset.range x.1, B.contrast C (Xs k x.2) - x.1 * (C.loss - B.loss)))).mp
+        (B.deviation_error C hβ hB hC hr)
 
 variable [IsProbabilityMeasure q]
 
@@ -240,7 +249,7 @@ def Wins : Prop :=
     (B.lam < C.lam ∨ B.lam = C.lam ∧ C.m < B.m)
 
 omit [IsProbabilityMeasure q] in
-private theorem gap_of_loss (hb : Integrable B.reference q) (hc : Integrable C.reference q)
+theorem gap_of_loss (hb : Integrable B.reference q) (hc : Integrable C.reference q)
     (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
     (hB : Tight P (B.residual β Xs)) (hC : Tight P (C.residual β Xs))
     (h : B.loss < C.loss) :
@@ -251,7 +260,7 @@ private theorem gap_of_loss (hb : Integrable B.reference q) (hc : Integrable C.r
   exact (C.energy_div hiid hc hC).sub (B.energy_div hiid hb hB)
 
 omit [IsProbabilityMeasure q] in
-private theorem gap_of_wins (hb : Integrable B.reference q) (hc : Integrable C.reference q)
+theorem gap_of_wins (hb : Integrable B.reference q) (hc : Integrable C.reference q)
     (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
     (hB : Tight P (B.residual β Xs)) (hC : Tight P (C.residual β Xs))
     (h : B.Wins C) :
