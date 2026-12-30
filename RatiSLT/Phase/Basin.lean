@@ -160,11 +160,12 @@ theorem ae_positive_evidence (hA : StandingAssumptions 2 q p W w₀)
     ∀ᵐ ω ∂P, 0 < evidence p W φ β Xs n ω :=
   (ae_regular hA hφ hZ hiid n).mono fun _ h => (h β).2
 
-/-- Joint measurability of the likelihood suffices for a measurable
-posterior experiment. The prior need only be integrable on this region. -/
-theorem energy_measurable (hp : Measurable (Function.uncurry p))
-    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) (β : ℝ) (n : ℕ) :
-    AEMeasurable (freeEnergy p W φ β Xs n) P := by
+/-- Measurability even for a temperature estimated from the same
+data. The prior need only be integrable on this region. -/
+theorem adaptive_energy_measurable (hp : Measurable (Function.uncurry p))
+    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) {b : Ω → ℝ}
+    (hb : AEMeasurable b P) (n : ℕ) :
+    AEMeasurable (fun ω => freeEnergy p W φ (b ω) Xs n ω) P := by
   have hN : Measurable (Function.uncurry (empiricalNegativeLogLikelihood p Xs n)) := by
     change Measurable (fun v : Ω × (Fin d → ℝ) =>
       -(∑ i ∈ Finset.range n, log (p v.2 (Xs i v.1))) / (n : ℝ))
@@ -173,10 +174,16 @@ theorem energy_measurable (hp : Measurable (Function.uncurry p))
     exact measurable_log.comp
       (hp.comp (measurable_snd.prodMk ((hiid.measurePreserving i).measurable.comp measurable_fst)))
   have hprod : AEStronglyMeasurable
-      (fun v : Ω × (Fin d → ℝ) => integrand p φ β Xs n v.1 v.2) (P.prod (volume.restrict W)) :=
-    (measurable_exp.comp (measurable_const.mul hN).neg).aestronglyMeasurable.mul
+      (fun v : Ω × (Fin d → ℝ) => integrand p φ (b v.1) Xs n v.1 v.2)
+      (P.prod (volume.restrict W)) :=
+    ((aemeasurable_const.mul hb.comp_fst).mul hN.aemeasurable).neg.exp.aestronglyMeasurable.mul
       hφ.aestronglyMeasurable.comp_snd
   exact hprod.integral_prod_right'.aemeasurable.log.neg
+
+theorem energy_measurable (hp : Measurable (Function.uncurry p))
+    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) (β : ℝ) (n : ℕ) :
+    AEMeasurable (freeEnergy p W φ β Xs n) P :=
+  adaptive_energy_measurable hp hφ hiid aemeasurable_const n
 
 /-- Free energy is concave as a function of inverse temperature. Apply
 convexity of exp to the two *normalized* log likelihoods and integrate.

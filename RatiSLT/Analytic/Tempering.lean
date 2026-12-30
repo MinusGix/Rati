@@ -537,18 +537,24 @@ theorem tempered_free_energy (B : Basin q) (hiid : IsIIDSample q Xs P)
     B.approximation (b x) (x.1 * b x) Xs x)).mp (B.tempering hiid hb hs).energy_limit
 
 /-- On a finite observation space, a single probability-one event
-works for all schedules no larger than the inverse logarithmic scale
-asymptotically, even schedules chosen using the observed trajectory. -/
-theorem ae_tempering [Finite X] [Nonempty X] [MeasurableSingletonClass X]
-    (B : Basin q) (hiid : IsIIDSample q Xs P) :
-    ∀ᵐ ω ∂P, ∀ (b : ℕ × Ω → ℝ) (c : ℝ),
+works for all basins and all schedules no larger than the inverse
+logarithmic scale asymptotically, even schedules chosen using the
+observed trajectory. -/
+theorem ae_tempering_all [Finite X] [Nonempty X] [MeasurableSingletonClass X]
+    (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ (B : Basin q) (b : ℕ × Ω → ℝ) (c : ℝ),
       Tendsto (fun n => b (n, ω) * log n) atTop (𝓝 c) →
       Tendsto (fun n => n * b (n, ω)) atTop atTop →
       B.Tempering Xs (Filter.map (fun n => (n, ω)) atTop) b := by
   let := Fintype.ofFinite X
-  obtain ⟨V, hv⟩ := B.exists_momentBound
   have h := Frequencies.noise hiid
-  filter_upwards [B.ae_valid hiid, deviation_count hiid, h.log_ratio] with ω hw hd he b c hc ht
+  filter_upwards [Frequencies.regular hiid, deviation_count hiid, h.log_ratio]
+    with ω hu hd he B b c hc ht
+  obtain ⟨V, hv⟩ := B.exists_momentBound
+  have hw (n : ℕ) : B.Valid Xs (n,ω) := by
+    have hh (i : ℕ) := ae_iff_of_countable.mp
+      (B.standing.pos.and B.standing.continuousOn) _ (hu.support i)
+    exact ⟨fun i _ => (hh i).1, (continuousOn_finsetSum _ fun i _ => (hh i).2).div_const _⟩
   refine ⟨eventually_map.mpr (Eventually.of_forall hw), tendsto_map' ht,
     fun x => V * (weight q * countError q Xs x.1 x.2) / 4, eventually_map.mpr ?_, tendsto_map' ?_⟩
   · filter_upwards [eventually_gt_atTop 0] with n hn
@@ -560,6 +566,14 @@ theorem ae_tempering [Finite X] [Nonempty X] [MeasurableSingletonClass X]
   filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
   simp only [Function.comp_def]
   field_simp
+
+theorem ae_tempering [Finite X] [Nonempty X] [MeasurableSingletonClass X]
+    (B : Basin q) (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ (b : ℕ × Ω → ℝ) (c : ℝ),
+      Tendsto (fun n => b (n, ω) * log n) atTop (𝓝 c) →
+      Tendsto (fun n => n * b (n, ω)) atTop atTop →
+      B.Tempering Xs (Filter.map (fun n => (n, ω)) atTop) b :=
+  (ae_tempering_all hiid).mono fun _ h => h B
 
 /-- Inverse logarithmic schedule used in Watanabe's WBIC. -/
 def invLog (a : ℝ) (x : ℕ × Ω) := a / log x.1

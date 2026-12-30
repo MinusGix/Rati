@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters.
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling.
 
 ## What is proved
 
@@ -512,12 +512,57 @@ $$\forall x\in\mathbb R,\quad \exists y\in S,\quad |x-y|\le L\delta.$$
 
 At a finite limit of either the original or adjusted odds on the log scale, the change is $-L\alpha_n+o(1)$. The original odds visit every finite log level by the [walk crossing theorem](../RatiSLT/Phase/Passage.lean). For the converse take $X_n$ equal to the unshifted profile gap minus the observed contrast term. Set $\alpha_n=(X_n-\operatorname{nearest}_S X_n)/L$. This rule uses only the sample prefix for a given baseline schedule and works for all prior shifts. The nearest point need not be unique. `OnLine.rigidity` shows that smaller adjustments preserve every finite limit, including at equal pole data where the profile gap is identically zero. None of these statements requires a measurable selection from arbitrary sets of trajectories.
 
+### 19. What happens at the square-root scale?
+
+Fix a finite observation alphabet with true law $q$. Allow arbitrary finite families of singular basins, possibly of different dimensions. The data need only be iid. Write $\ell_i$ for the log likelihood at the reference in basin $i$, $A_i>0$ for its [Wat09, Theorem 7.1(1)] Laplace amplitude, $v_i$ for an additive free energy shift and $s_n=n\beta_n$ for effective sample size. In [Critical.lean](../RatiSLT/Analytic/Critical.lean), `PowerPath.expand` gives
+
+$$
+F_{i,n}+v_i
+ =s_n L_i+\lambda_i\log s_n-(m_i-1)\log\log s_n
+   -(\log A_i-v_i)-\langle \beta_n\sqrt n\,Z_n,\ell_i\rangle+o(1).
+$$
+
+Here $Z_{n,x}=2(N_n(x)-nq_x)/\sqrt n$ and $\langle z,f\rangle=\sum_x z_x f(x)/2$. The factor of two matches the concentration bound. The expansion holds on one event for every basin and every power calendar $s_n\asymp n^r$, $0<r<1$, including data-dependent calendars. Each choice has its own vanishing error.
+
+Let $C$ minimize $(L_i,\lambda_i,-m_i)$ lexicographically. Define $G_v(z)$ by normalizing the weights
+
+$$
+w_i(z)={\bf1}_{i\in C}\, A_i\,\exp(\langle z,\ell_i\rangle-v_i).
+$$
+
+| Effective size | Pathwise conclusion |
+| --- | --- |
+| $s_n\asymp n^r$, $0<r<1/2$ | `subcritical` gives convergence to $G_v(0)$, even at distinct reference distributions. |
+| $s_n\asymp\sqrt n$ | `tracks_critical` gives a vanishing difference from $G_v(\beta_n\sqrt n\,Z_n)$. Arbitrary bounded adaptation is allowed, with the multiplier bounded away from zero. |
+| $s_n/\sqrt n\to c>0$ | `critical_clusters` identifies all limit mixtures. `critical_recurrent` gives arbitrarily late intervals $[n,n+\lfloor\delta n\rfloor]$ inside any neighborhood of any such mixture, with $\delta>0$ depending on the neighborhood. |
+
+[Sampling.lean](../RatiSLT/Phase/Sampling.lean) obtains the joint Gaussian limit $Z$ from the vendored empirical process. Its support is $H=\{z:\sum_x z_x=0,\ z_x=0\text{ if }q_x=0\}$. The upper bound $Z_n=O(\sqrt{\log\log n})$ preserves the multiplicity tie-break at the critical endpoint. To prove long visits, first enter a small ball with positive limiting probability. A maximal inequality on independent future observations keeps the normalized counts inside a larger ball over the required interval. The exchangeability zero-one law and a countable basis give simultaneous recurrence.
+
+For a continuous rule $a$ bounded above and away from zero, if $\beta_n\sqrt n-a(Z_n)\to0$ **in probability**, `controlled_weak` gives weak convergence of the whole empirical posterior to $G_v(a(Z)Z)$. This permits estimation on the training sample. Its support is $\overline{G_v(H)}$, independent of $a$, because $z\mapsto a(z)z$ covers each ray. When the error vanishes **along the path**, `support_recurrent` equates this support with both the cluster set and the set of mixtures recurring on long intervals. Convergence in probability of the feedback error alone does not give this pathwise conclusion.
+
+[GibbsFamily.lean](../RatiSLT/Phase/GibbsFamily.lean) removes the closure operation. Select any $y,z\in H$. Keep the maximizers of $\langle y,\ell_i\rangle$ in $C$ and renormalize $w_i(z)$ on those labels. These are exactly the attainable limits. `Gibbs.closure_iff` proves this for arbitrary affine log weights on finite labels. It lifts limiting log odds on positive entries by a linear right inverse and subtracts that lift to find a direction exposing exactly the positive entries. Compare [Rauh, Kahle and Ay, Theorem 4 and Proposition 8](https://arxiv.org/abs/0906.5462) on discrete exponential families.
+
+#### Stable observables under arbitrary bounded feedback
+
+Group the champions by equality of $\ell_i$ almost everywhere under $q$. For any real payoff $g$, `stable_iff` gives the following equivalence for **every** calendar $s_n\asymp\sqrt n$.
+
+$$
+\sum_i P_{i,n}g_i\longrightarrow L
+\quad\Longleftrightarrow\quad
+\forall\text{ classes }J,\quad
+\frac{\sum_{i\in J} A_i e^{-v_i}g_i}{\sum_{i\in J} A_i e^{-v_i}}=L .
+$$
+
+A single class violating the equality forces repeated intervals of positive relative length outside a fixed neighborhood of $L$ (`departures_iff`). Even interior references matter. A controller avoiding long departures would have to attain $L$ at some bounded positive rescaling of each recurrent input. On a ray separating all distinct references this gives zeros of an exponential polynomial arbitrarily far out. The largest remaining exponent forces its coefficient to vanish. Thus every class must have the same conditional mean.
+
+The complete vector converges exactly when all champions have the same reference. Through the critical power, a posterior share admits a safe delayed disclosure schedule with positive reserve exactly when its basin is outside $C$ (`sqrt_delay_iff`). In [EmpiricalMarket.lean](../RatiSLTExamples/EmpiricalMarket.lean), `critical_conflict` gives two oppositely misspecified signal models with identical pole data. Every nonconstant basin report loses stability at the endpoint. For the different three-basin experiment, `middle_limit` gives almost sure concentration on the hidden middle basin through power $1/2$. Above that power `power_curve` gives both adjacent edges for smooth power cooling.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
 
 ## Build and audit
 
@@ -527,7 +572,8 @@ The two umbrella modules keep full resolution optional. The analytic application
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
-lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
+lake build RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

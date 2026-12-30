@@ -12,6 +12,7 @@ import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
+import RatiSLT.Analytic.Critical
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -251,6 +252,24 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.OnLine.rigidity,
     ``Rati.SLT.Phase.Basin.OnLine.delay_iff,
     ``Rati.SLT.NormalCrossing.Excursion.power_curve,
+    ``Rati.SLT.Phase.Gaussian.support_iff,
+    ``Rati.SLT.Phase.Stream.Symmetric.dense,
+    ``Rati.SLT.Phase.Frequencies.Bridge.sustained,
+    ``Rati.SLT.Phase.Gibbs.closure_iff,
+    ``Rati.SLT.Phase.Gibbs.rigidity,
+    ``Rati.SLT.Phase.Frequencies.typical,
+    ``Rati.SLT.Phase.Basin.tracks_critical,
+    ``Rati.SLT.Phase.Basin.subcritical,
+    ``Rati.SLT.Phase.Basin.critical_clusters,
+    ``Rati.SLT.Phase.Basin.critical_recurrent,
+    ``Rati.SLT.Phase.Basin.controlled_weak,
+    ``Rati.SLT.Phase.Basin.support_recurrent,
+    ``Rati.SLT.Phase.Basin.stable_iff,
+    ``Rati.SLT.Phase.Basin.departures_iff,
+    ``Rati.SLT.Phase.Basin.converges_iff,
+    ``Rati.SLT.Phase.Basin.sqrt_delay_iff,
+    ``Rati.SLT.NormalCrossing.Excursion.middle_limit,
+    ``Rati.SLT.NormalCrossing.Conflict.critical_conflict,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -117,6 +117,30 @@ theorem cylinder_independent [Countable X] [MeasurableSingletonClass X]
   rw [he S A ha, he T B hb] at hu
   simp only [measureReal_def, hu, ENNReal.toReal_mul]
 
+/-- A prefix event through index `a-1` and a following event on
+the next `b` observations. Both are expressed on unshifted data. -/
+theorem consecutive [Countable X] [MeasurableSingletonClass X]
+    (q : Measure X) [IsProbabilityMeasure q] {a b : ℕ} {A B : Set (ℕ → X)}
+    (ha : ∀ ω ω', (∀ i ∈ Finset.range a, ω i = ω' i) → ω ∈ A → ω' ∈ A)
+    (hb : ∀ ω ω', (∀ i ∈ Finset.range b, ω i = ω' i) → ω ∈ B → ω' ∈ B) :
+    (law q).real (A ∩ (fun (ω : ℕ → X) j => ω (a+j)) ⁻¹' B)ᶜ =
+      1 - (law q).real A * (law q).real B := by
+  let shift := fun (ω : ℕ → X) (j : ℕ) => ω (a + j)
+  have hiid : IsIIDSample q (fun j => obs (a+j)) (law q) :=
+    ⟨fun _ => (iid q).measurePreserving _, (iid q).indep.precomp (add_right_injective _)⟩
+  have hμ : MeasurePreserving shift (law q) (law q) := preserving hiid
+  have hs (ω ω') (hw : ∀ k ∈ Finset.Ico a (a+b), ω k = ω' k)
+      (hω : ω ∈ shift ⁻¹' B) : ω' ∈ shift ⁻¹' B :=
+    hb _ _ (fun l hl => hw (a+l) (Finset.mem_Ico.mpr
+      ⟨Nat.le_add_right .., Nat.add_lt_add_left (Finset.mem_range.mp hl) a⟩)) hω
+  have hab : Disjoint (Finset.range a) (Finset.Ico a (a+b)) :=
+    Finset.disjoint_left.mpr fun _ h₁ h₂ =>
+      (Finset.mem_range.mp h₁).not_ge (Finset.mem_Ico.mp h₂).1
+  have hm := cylinder_measurable hb
+  change (law q).real (A ∩ shift ⁻¹' B)ᶜ = _
+  rw [measureReal_compl ((cylinder_measurable ha).inter (hμ.measurable hm)), probReal_univ,
+    cylinder_independent q hab ha hs, hμ.measureReal_preimage hm.nullMeasurableSet]
+
 end Stream
 
 namespace Basin
@@ -336,29 +360,13 @@ theorem Joint.frequentBlocks (h : Joint D i β obs (law q) Z Q) (hβ : 0 < β)
     intro j hj
     refine (hω j hj).trans_eq ?_
     exact Finset.sum_congr rfl fun k hk => congrArg (f j) (hw k hk)
-  have hb (ω ω') (hw : ∀ k ∈ Finset.Ico a (a+b), ω k = ω' k)
-      (hω : ω ∈ shift ⁻¹' B) : ω' ∈ shift ⁻¹' B := by
+  have hb (ω ω') (hω : ∀ k ∈ Finset.range b, ω k = ω' k) (hw : ω ∈ B) : ω' ∈ B := by
     intro k hle j hj
-    have hh : Walk.sum (f j) obs k (shift ω') = Walk.sum (f j) obs k (shift ω) :=
-      Finset.sum_congr rfl fun l hl => congrArg (f j)
-        (hw (a+l) (Finset.mem_Ico.mpr ⟨Nat.le_add_right ..,
-          Nat.add_lt_add_left (lt_of_lt_of_le (Finset.mem_range.mp hl) hle) a⟩)).symm
-    rw [hh]
-    exact hω k hle j hj
-  have hiid : IsIIDSample q (fun j => obs (a+j)) (law q) :=
-    ⟨fun _ => (iid q).measurePreserving _, (iid q).indep.precomp (add_right_injective _)⟩
-  have hμ : MeasurePreserving shift (law q) (law q) := preserving hiid
-  have hB : MeasurableSet B := by
-    refine cylinder_measurable (S := Finset.range b) ?_
-    intro ω ω' hω hw k hle j hj
     have hh : Walk.sum (f j) obs k ω' = Walk.sum (f j) obs k ω :=
       Finset.sum_congr rfl fun l hl =>
         congrArg (f j) (hω l (Finset.range_mono hle hl)).symm
     rw [hh]
     exact hw k hle j hj
-  have hab : Disjoint (Finset.range a) (Finset.Ico a (a+b)) :=
-    Finset.disjoint_left.mpr fun _ h₁ h₂ =>
-      (Finset.mem_range.mp h₁).not_ge (Finset.mem_Ico.mp h₂).1
   refine (measureReal_mono (s₂ := (A ∩ shift ⁻¹' B)ᶜ) ?_).trans ?_
   · intro ω hw hω
     apply hw
@@ -379,8 +387,7 @@ theorem Joint.frequentBlocks (h : Joint D i β obs (law q) Z Q) (hβ : 0 < β)
     rw [hs]
     unfold M at h₂
     linarith [mul_le_mul_of_nonneg_left h₁ hk.le]
-  rw [measureReal_compl ((cylinder_measurable ha).inter (hμ.measurable hB)), probReal_univ,
-    cylinder_independent q hab ha hb, hμ.measureReal_preimage hB.nullMeasurableSet]
+  rw [consecutive q ha hb]
   refine sub_le_sub_left ?_ _
   rw [div_eq_mul_one_div]
   exact mul_le_mul hn (hu b (hp.trans_le hn'.1)) (by norm_num) measureReal_nonneg

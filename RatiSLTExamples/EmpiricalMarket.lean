@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Power
+import RatiSLT.Analytic.Critical
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -137,6 +137,52 @@ theorem mixed_market (hβ : 0 < β) (hv : ∀ b, 0 < v b)
     linarith [ha true, ha false]
   · rw [← hp]
     exact market k k t hβ hv fun hn _ _ => hc (Nat.pos_of_ne_zero (mt hp.mpr hn))
+
+/-- Two arbitrary signal models with the same exponents but opposite
+misspecification. Below the critical scale the
+posterior has a deterministic limit. At criticality every nonconstant
+basin payoff has long departures from *each* proposed limit, even
+under arbitrary bounded adaptive rescaling. -/
+theorem critical_conflict (M : Bool → Model)
+    (hlam : (M false).lam = (M true).lam) (hmul : (M false).m = (M true).m) :
+    let D := fun i => (M i).biased (bias_pos i)
+    ∀ᵐ ω ∂P, ∀ v : Bool → ℝ, ∀ b : ℕ → ℝ,
+      (∀ r < (1 / 2 : ℝ), PowerCalendar b r →
+        Tendsto (trajectory D sample ω b v) atTop (𝓝 (criticalMass D v 0))) ∧
+      (PowerCalendar b (1 / 2) → ∀ g : Bool → ℝ, g false ≠ g true → ∀ L,
+        Departures (fun n => Gibbs.mean (trajectory D sample ω b v n) g) L) := by
+  intro D
+  have hD (i : Bool) : (D i).profile 1 =
+      Profile.basin 1 (log 2 + 3 / 2) (M true).lam (M true).m := by
+    change Profile.basin 1 ((M i).biased (bias_pos i)).loss (M i).lam (M i).m = _
+    rw [Model.biased_loss]
+    cases i <;> norm_num [NormalCrossing.bias,hlam,hmul]
+  have hc (i : Bool) : i ∈ champions D := fun j => by
+    simp only [profiles,hD,Profile.not_ahead_self,not_false_eq_true]
+  have hd : ¬(D false).reference =ᵐ[q] (D true).reference :=
+    (M false).biased_distinct (bias_pos false) (M true) (bias_pos true)
+      (by intro h; have h' := congrFun h true; norm_num [NormalCrossing.bias] at h')
+  have he (i j : Bool) (h : j ∈ referenceClass D i) : j = i := by
+    cases i <;> cases j
+    · rfl
+    · exact (hd h.2.symm).elim
+    · exact (hd h.2).elim
+    · rfl
+  filter_upwards [Frequencies.typical iid] with ω hw v b
+  refine ⟨fun _ hr h => subcritical D hw h hr v,fun hb g hg L => ?_⟩
+  have hm (i : Bool) : Gibbs.mean (classMass D v i) g = g i := by
+    have hu : ∑ j, classMass D v i j = 1 :=
+      Gibbs.total ⟨i,show i ∈ referenceClass D i from ⟨hc i,EventuallyEq.rfl⟩⟩ _
+    calc
+      _ = ∑ j, classMass D v i j * g i := by
+        refine Finset.sum_congr rfl fun j _ => ?_
+        by_cases h : j ∈ referenceClass D i
+        · rw [he i j h]
+        simp only [classMass,Gibbs.zero h,zero_mul]
+      _ = g i := by rw [← Finset.sum_mul,hu,one_mul]
+  by_contra hn
+  have ht (i) := class_necessary D hw hb v g L hn i (hc i)
+  exact hg (((hm _).symm.trans (ht false)).trans ((ht true).symm.trans (hm _)))
 
 end Conflict
 
@@ -692,6 +738,25 @@ theorem power_curve :
   obtain ⟨w, hi⟩ := exposed d e i
   exact no_delay hτ (fun n => (share_mem (triple d e) hv i sample ω (power r c) n).1)
     ((hh _ _ _ _ he hf v hv i).mpr ⟨w, Line.Exposed.optimal hi⟩)
+
+/-- Same experiment as `power_curve`. Throughout the lower regime,
+including the critical endpoint and arbitrary bounded adaptation,
+the otherwise hidden middle reference receives all the mass. -/
+theorem middle_limit :
+    ∀ᵐ ω ∂P, ∀ b r, PowerCalendar b r → r ≤ 1 / 2 → ∀ v : Option Bool → ℝ,
+      Tendsto (fun n => trajectory (triple d e) sample ω b v n none) atTop (𝓝 1) := by
+  filter_upwards [Frequencies.typical iid] with ω hw b r hb hr v
+  rw [show (fun n => trajectory (triple d e) sample ω b v n none) =
+    (fun n => posterior (path (triple d e) sample ω b v n) none) from rfl,
+    posterior_tendsto_one_iff]
+  intro j hj
+  have hh : ((triple d e none).profile 1).Ahead ((triple d e j).profile 1) := by
+    rw [Basin.profile,Basin.profile,Profile.basin_ahead_iff one_pos,loss,loss,lam,lam]
+    rcases j with _ | (_|_) <;> norm_num at *
+  have ht := sqrt_gap hw hb hr hh
+  exact (ht.atTop_add (tendsto_const_nhds (x := v j - v none))).congr fun n => by
+    simp only [path,energies,Pi.add_apply]
+    ring
 
 end Excursion
 

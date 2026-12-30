@@ -100,7 +100,7 @@ theorem anytime (hiid : IsIIDSample q Xs P) {δ : ℝ} (hδ : δ ∈ Ioc 0 1) :
     (subGaussian hiid) hδ
 
 omit [Nonempty X] in
-private theorem centered_sum (q : Measure X) [IsProbabilityMeasure q]
+theorem centered_sum (q : Measure X) [IsProbabilityMeasure q]
     (f : X → ℝ) (y : X) :
     ∑ x, centered q x y * f x = 2 * (f y - ∫ x, f x ∂q) := by
   classical
@@ -112,7 +112,7 @@ private theorem centered_sum (q : Measure X) [IsProbabilityMeasure q]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 omit [MeasurableSpace Ω] [Nonempty X] in
-private theorem error_eq (q : Measure X) [IsProbabilityMeasure q] (Xs : ℕ → Ω → X)
+theorem error_eq (q : Measure X) [IsProbabilityMeasure q] (Xs : ℕ → Ω → X)
     (f : X → ℝ) (n : ℕ) (ω : Ω) :
     ∑ x, PartialSums.total (fun i => centered q x ∘ Xs i) n ω * f x =
       2 * ((∑ i ∈ Finset.range n, f (Xs i ω)) - n * ∫ x, f x ∂q) := by
