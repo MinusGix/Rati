@@ -17,7 +17,9 @@ vectors. All correlations are then fixed by the common data law.
 The reference index is a centering convention. Only the contrasts with
 that index need second moments. On the square-root scale the global
 free energy relative to an optimal basin sees a maximum of correlated
-Gaussian coordinates. Logarithmic singularity penalties have smaller order.
+Gaussian coordinates. Group log odds converge on that scale to a
+difference of maxima, even for overlapping groups. Logarithmic
+singularity penalties have smaller order.
 -/
 
 noncomputable section
@@ -79,39 +81,64 @@ theorem continuous (f : I → X → ℝ) (x : X) : Continuous (linear f x) := by
 
 end Coordinates
 
-/-- Free energy of the combined evidence. The local priors already
-include any model weights. -/
-def totalEnergy (E : I → ℝ) := -log (∑ i, exp (-E i))
+/-- Free energy of a group of basins, including their model weights. -/
+def groupEnergy (E : I → ℝ) (S : Finset I) := -log (∑ i ∈ S, exp (-E i))
 
+/-- Free energy of the combined evidence. -/
+def totalEnergy (E : I → ℝ) := groupEnergy E Finset.univ
+
+omit [Fintype I] in
+theorem group_pos (E : I → ℝ) {S : Finset I} (hs : S.Nonempty) :
+    0 < ∑ i ∈ S, exp (-E i) :=
+  Finset.sum_pos (fun _ _ => exp_pos _) hs
+
+omit [Fintype I] in
 /-- Replacing a finite log-sum-exp by its maximum costs at most
-`log |I|`. A subset containing the anchor suffices if the remaining
-energies are at least the anchor's. -/
-theorem totalEnergy_bounds (E : I → ℝ) {S : Finset I} {a : I} (ha : a ∈ S)
-    (he : ∀ j, j ∉ S → E a ≤ E j) {u : ℝ} (hu : 0 < u) :
-    let M := S.sup' ⟨a, ha⟩ (fun i => (E a - E i) / u)
-    0 ≤ (E a - totalEnergy E) / u - M ∧
-      (E a - totalEnergy E) / u - M ≤ log (Fintype.card I) / u := by
-  have : Nonempty I := ⟨a⟩
+`log |S|`. The maximum may be computed over a smaller set `T`
+whenever no excluded basin beats its best member. The comparison
+anchor `a` may even lie outside the group. -/
+theorem groupEnergy_bounds (E : I → ℝ) (a : I) {S T : Finset I}
+    (ht : T.Nonempty) (hs : T ⊆ S)
+    (he : ∀ j ∈ S, j ∉ T → ∃ i ∈ T, E i ≤ E j) {u : ℝ} (hu : 0 < u) :
+    let M := T.sup' ht (fun i => (E a - E i) / u)
+    0 ≤ (E a - groupEnergy E S) / u - M ∧
+      (E a - groupEnergy E S) / u - M ≤ log S.card / u := by
   intro M
-  obtain ⟨i, _, hi⟩ := S.exists_mem_eq_sup' ⟨a, ha⟩ (fun i => (E a - E i) / u)
-  have hmin (j) (hj : j ∈ S) : E i ≤ E j := by
-    have h := Finset.le_sup' (s := S) (fun k => (E a - E k) / u) hj
+  obtain ⟨i, hiT, hi⟩ := T.exists_mem_eq_sup' ht (fun i => (E a - E i) / u)
+  have hmin (j) (hj : j ∈ T) : E i ≤ E j := by
+    have h := Finset.le_sup' (s := T) (fun k => (E a - E k) / u) hj
     rw [hi, div_le_div_iff_of_pos_right hu] at h
     linarith
-  have hl : -E i ≤ log (∑ j, exp (-E j)) :=
-    (le_log_iff_exp_le (partition_pos E)).mpr (Finset.single_le_sum
-      (f := fun j => exp (-E j)) (fun _ _ => (exp_pos _).le) (Finset.mem_univ i))
-  have hr : log (∑ j, exp (-E j)) ≤ log (Fintype.card I) - E i := by
-    rw [log_le_iff_le_exp (partition_pos E), sub_eq_add_neg, exp_add,
-      exp_log (by exact_mod_cast Fintype.card_pos)]
-    refine (Finset.sum_le_sum (g := fun _ => exp (-E i)) fun j _ => exp_le_exp.mpr
+  have hp := group_pos E (ht.mono hs)
+  have hl : -E i ≤ log (∑ j ∈ S, exp (-E j)) :=
+    (le_log_iff_exp_le hp).mpr (Finset.single_le_sum
+      (f := fun j => exp (-E j)) (fun _ _ => (exp_pos _).le) (hs hiT))
+  have hr : log (∑ j ∈ S, exp (-E j)) ≤ log S.card - E i := by
+    rw [log_le_iff_le_exp hp, sub_eq_add_neg, exp_add,
+      exp_log (by exact_mod_cast Finset.card_pos.mpr (ht.mono hs))]
+    refine (Finset.sum_le_sum (g := fun _ => exp (-E i)) fun j hj => exp_le_exp.mpr
       (neg_le_neg ?_)).trans_eq (by simp)
-    by_cases hj : j ∈ S
-    · exact hmin j hj
-    · exact (hmin a ha).trans (he j hj)
+    by_cases hjT : j ∈ T
+    · exact hmin j hjT
+    obtain ⟨k, hk, he'⟩ := he j hj hjT
+    exact (hmin k hk).trans he'
   change M = _ at hi
-  rw [hi, ← sub_div, div_le_div_iff_of_pos_right hu, le_div_iff₀ hu, totalEnergy]
+  rw [hi, ← sub_div, div_le_div_iff_of_pos_right hu, le_div_iff₀ hu, groupEnergy]
   constructor <;> linarith
+
+/-- Posterior mass of a group. -/
+def mass [Nonempty I] (E : I → ℝ) (S : Finset I) := ∑ i ∈ S, posterior E i
+
+theorem mass_pos [Nonempty I] (E : I → ℝ) {S : Finset I} (hs : S.Nonempty) :
+    0 < mass E S := Finset.sum_pos (fun _ _ => posterior_pos _ _) hs
+
+theorem group_log_odds [Nonempty I] (E : I → ℝ) {S T : Finset I}
+    (hs : S.Nonempty) (ht : T.Nonempty) :
+    log (mass E S / mass E T) = groupEnergy E T - groupEnergy E S := by
+  simp only [mass, posterior_apply, ← Finset.sum_div, groupEnergy]
+  rw [div_div_div_cancel_right₀ (partition_pos E).ne',
+    log_div (group_pos E hs).ne' (group_pos E ht).ne']
+  ring
 
 namespace Basin
 
@@ -211,6 +238,63 @@ def improvement (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :=
 
 variable {D a} {Z : Ω' → I → ℝ}
 
+open scoped Classical in
+/-- Members of `S` tying the anchor in population loss. -/
+def onLevel (D : I → Basin q) (a : I) (S : Finset I) :=
+  S.filter fun i => (D i).loss = (D a).loss
+
+omit [Fintype I] in
+theorem mem_onLevel {i : I} {S : Finset I} :
+    i ∈ onLevel D a S ↔ i ∈ S ∧ (D i).loss = (D a).loss := Finset.mem_filter
+
+omit [Fintype I] in
+theorem onLevel_subset {S : Finset I} : onLevel D a S ⊆ S :=
+  fun _ h => (mem_onLevel.mp h).1
+
+omit [Fintype I] in
+/-- A common approximation for all groups attaining the anchor loss.
+Each error vanishes on the same sample space, so finite differences
+preserve the joint Gaussian correlations. -/
+private theorem group_error [Finite I] (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (hr : ∀ i, Tight P ((D i).residual β Xs)) (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    {S : Finset I} (hs : (onLevel D a S).Nonempty) :
+    Tendsto (fun x : ℕ × Ω =>
+      ((D a).energy β Xs x - groupEnergy (energies D β Xs x) S) / (β * √x.1) -
+      (onLevel D a S).sup' hs (field D a β Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
+  let E := energies D β Xs
+  obtain ⟨i, hi⟩ := id hs
+  have he : ∀ᶠ x in inProbability P, ∀ j ∈ S, j ∉ onLevel D a S →
+      ∃ k ∈ onLevel D a S, E x k ≤ E x j := by
+    refine eventually_all.mpr fun j => ?_
+    by_cases hj : j ∈ S ∧ j ∉ onLevel D a S
+    · have hl : (D i).loss < (D j).loss := by
+        rw [(mem_onLevel.mp hi).2]
+        exact (ha j).lt_of_ne fun h => hj.2 (mem_onLevel.mpr ⟨hj.1, h.symm⟩)
+      exact (((D i).gap_of_loss (D j) (hint i) (hint j) hβ hiid (hr i) (hr j)
+        hl).eventually_ge_atTop 0).mono fun _ hx _ _ => ⟨i, hi, sub_nonneg.mp hx⟩
+    · exact Eventually.of_forall fun _ h₁ h₂ => (hj ⟨h₁, h₂⟩).elim
+  have ht := tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hu := ((ht.const_mul_atTop hβ).const_div_atTop (log S.card)).comp (horizon (P := P))
+  have hbound := he.and ((horizon (P := P)).eventually_gt_atTop 0)
+  have hboth := hbound.mono (fun x hx => groupEnergy_bounds (E x) a hs onLevel_subset hx.1
+    (u := β * √(x.1 : ℝ)) (by have := hx.2; positivity))
+  refine (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
+    (hboth.mono fun _ h => h.1) (hboth.mono fun _ h => h.2)).congr ?_
+  intro x
+  congr 1
+  apply Finset.sup'_congr _ rfl
+  intro j hj
+  simp only [field, deviation, E, energies, (mem_onLevel.mp hj).2,
+    sub_self, mul_zero, Pi.zero_apply, sub_zero]
+
+omit [Fintype I] [IsProbabilityMeasure P] in
+private theorem measurable_group (D : I → Basin q) (hiid : IsIIDSample q Xs P)
+    (β : ℝ) (S : Finset I) (n : ℕ) :
+    AEMeasurable (fun ω => groupEnergy (energies D β Xs (n, ω)) S) P :=
+  (Finset.aemeasurable_fun_sum _ (fun i _ =>
+    ((D i).measurable_energy hiid β n).neg.exp)).log.neg
+
 /-- **Global free energy at a possibly nonunique optimum.**
 The normalized gain over the empirical optimal reference converges
 in law to the maximum of the joint Gaussian on the expected-loss ties.
@@ -226,57 +310,146 @@ theorem Joint.total_limit (h : Joint D a β Xs P Z Q) (hβ : 0 < β)
   have hm : Continuous M := Continuous.finset_sup'_apply _ fun i _ => continuous_apply i
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ _
     (h.limit.continuous_comp hm) ?_ ?_
-  · let E := energies D β Xs
-    have he : ∀ᶠ x in inProbability P, ∀ i, i ∉ S → E x a ≤ E x i := by
-      refine eventually_all.mpr fun i => ?_
-      by_cases hi : i ∈ S
-      · exact Eventually.of_forall fun _ hn => (hn hi).elim
-      have hl := (ha i).lt_of_ne fun e => hi ((mem_tied D a i).mpr e.symm)
-      exact (((D a).gap_of_loss (D i) (hint a) (hint i) hβ hiid (hr a) (hr i)
-        hl).eventually_ge_atTop 0).mono fun _ hx _ => sub_nonneg.mp hx
-    have ht := tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  · have ht := tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
     have hc := ((D a).penalty_div_sqrt.comp (horizon (P := P))).add
       ((hr a).div_tendsto_zero ht)
     have hd := (hc.div_const β).neg
     simp only [zero_add, zero_div, neg_zero] at hd
-    have hu := ((ht.const_mul_atTop hβ).const_div_atTop (log (Fintype.card I))).comp
-      (horizon (P := P))
     let diff (x : ℕ × Ω) := improvement D a β Xs x.1 x.2 - M (field D a β Xs x.1 x.2)
     refine (tendsto_inProbability_iff (f := diff) (a := 0)).mp ?_
-    let correction (x : ℕ × Ω) :=
-      -(((D a).penalty x.1 / √x.1 + (D a).residual β Xs x / √x.1) / β)
-    change Tendsto correction (inProbability P) (𝓝 0) at hd
-    suffices hw : Tendsto (fun x => diff x - correction x) (inProbability P) (𝓝 0) by
-      simpa only [sub_add_cancel, zero_add] using hw.add hd
-    have hbound : ∀ᶠ x in inProbability P, 0 ≤ diff x - correction x ∧
-        diff x - correction x ≤ log (Fintype.card I) / (β * √x.1) := by
-      filter_upwards [he, horizon.eventually_gt_atTop 0] with x hx hn
-      have hpos : 0 < β * √(x.1 : ℝ) := by positivity
-      have hM : M (field D a β Xs x.1 x.2) =
-          S.sup' ⟨a, hs⟩ (fun i => (E x a - E x i) / (β * √x.1)) := by
-        apply Finset.sup'_congr _ rfl
-        intro i hi
-        simp only [field, deviation, E, energies, (mem_tied D a i).mp hi,
-          sub_self, mul_zero, Pi.zero_apply, sub_zero]
-      have heq : diff x - correction x =
-          (E x a - totalEnergy (E x)) / (β * √x.1) -
-            S.sup' ⟨a, hs⟩ (fun i => (E x a - E x i) / (β * √x.1)) := by
-        unfold diff correction
-        rw [hM, improvement]
-        change _ - _ - _ = ((D a).energy β Xs x - _) / _ - _
-        rw [energy_eq]
-        dsimp only [E]
-        ring
-      rw [heq]
-      exact totalEnergy_bounds _ hs hx hpos
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
-      (hbound.mono fun _ h => h.1) (hbound.mono fun _ h => h.2)
+    have hg := group_error hβ hiid hint hr ha (S := Finset.univ) ⟨a, hs⟩
+    have hsum := hg.add hd
+    rw [zero_add] at hsum
+    refine hsum.congr fun x => ?_
+    change (_ - M (field D a β Xs x.1 x.2)) +
+        -(((D a).penalty x.1 / √x.1 + (D a).residual β Xs x / √x.1) / β) =
+      (_ - M (field D a β Xs x.1 x.2))
+    simp only [improvement, totalEnergy, energy_eq]
+    ring
   · intro n
-    have hh : AEMeasurable (fun ω => totalEnergy (energies D β Xs (n, ω))) P :=
-      (Finset.aemeasurable_fun_sum _ (fun i _ =>
-        ((D i).measurable_energy hiid β n).neg.exp)).log.neg
     exact ((aemeasurable_const.mul (aemeasurable_const.mul
-      ((D a).measurable_fit hiid n).aemeasurable)).sub hh).div_const _
+      ((D a).measurable_fit hiid n).aemeasurable)).sub
+        (measurable_group D hiid β Finset.univ n)).div_const _
+
+/-! ## Coarse questions about the posterior -/
+
+/-- The normalized log odds of two groups, allowing a (possibly
+data-dependent) log threshold. Without a correction use `r = 0`. -/
+def groupOdds [Nonempty I] (D : I → Basin q) (S T : Finset I)
+    (β : ℝ) (Xs : ℕ → Ω → X) (r : ℕ × Ω → ℝ) (n : ℕ) (ω : Ω) :=
+  let E := energies D β Xs (n, ω)
+  (log (mass E S / mass E T) - r (n, ω)) / (β * √n)
+
+/-- **Joint comparison of composite hypotheses.** Two groups each
+attaining the minimal loss have a difference-of-maxima law. The
+groups may overlap, and an arbitrary random shift of order `oₚ(√n)`
+is allowed. Nothing here assumes independent local fluctuations. -/
+theorem Joint.group_limit [Nonempty I] (h : Joint D a β Xs P Z Q) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (hr : ∀ i, Tight P ((D i).residual β Xs)) (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    {S T : Finset I} (hs : (onLevel D a S).Nonempty) (ht : (onLevel D a T).Nonempty)
+    {r : ℕ × Ω → ℝ} (hm : ∀ n, AEMeasurable (fun ω => r (n, ω)) P)
+    (he : Tendsto (fun x => r x / √x.1) (inProbability P) (𝓝 0)) :
+    TendstoInDistribution (groupOdds D S T β Xs r) atTop
+      (fun ω => (onLevel D a S).sup' hs (Z ω) - (onLevel D a T).sup' ht (Z ω))
+      (fun _ => P) Q := by
+  let M (y : I → ℝ) := (onLevel D a S).sup' hs y - (onLevel D a T).sup' ht y
+  have hc : Continuous M := Continuous.sub
+    (Continuous.finset_sup'_apply hs fun i _ => continuous_apply i)
+    (Continuous.finset_sup'_apply ht fun i _ => continuous_apply i)
+  have hlog (E) := group_log_odds E (hs.mono onLevel_subset) (ht.mono onLevel_subset)
+  have hlim := h.limit.continuous_comp hc
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hlim ?_ ?_
+  · have hu := ((group_error hβ hiid hint hr ha hs).sub
+      (group_error hβ hiid hint hr ha ht)).sub (he.div_const β)
+    simp only [zero_div, sub_zero] at hu
+    refine (tendsto_inProbability_iff (f := fun x : ℕ × Ω =>
+      groupOdds D S T β Xs r x.1 x.2 - M (field D a β Xs x.1 x.2))).mp (hu.congr ?_)
+    intro x
+    simp only [groupOdds, hlog, M]
+    ring
+  · intro n
+    unfold groupOdds
+    simp only [hlog]
+    exact (((measurable_group D hiid β T n).sub
+      (measurable_group D hiid β S n)).sub (hm n)).div_const _
+
+/-- A split that never cuts through a tied reference class has a
+sharp limiting exceedance probability. This remains true for any
+`oₚ(√n)` log-odds threshold, including polynomial odds margins. -/
+theorem Joint.group_win_limit [Nonempty I] (h : Joint D a β Xs P Z Q) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (hr : ∀ i, Tight P ((D i).residual β Xs)) (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    {S T : Finset I} (hs : (onLevel D a S).Nonempty) (ht : (onLevel D a T).Nonempty)
+    (hsep : ∀ i ∈ onLevel D a S, ∀ j ∈ onLevel D a T, ¬ (D i).reference =ᵐ[q] (D j).reference)
+    {r : ℕ × Ω → ℝ} (hm : ∀ n, AEMeasurable (fun ω => r (n, ω)) P)
+    (he : Tendsto (fun x => r x / √x.1) (inProbability P) (𝓝 0)) :
+    Tendsto (fun n => P.real {ω | exp (r (n, ω)) <
+        mass (energies D β Xs (n, ω)) S / mass (energies D β Xs (n, ω)) T})
+      atTop (𝓝 (Q.real {ω | (onLevel D a T).sup' ht (Z ω) < (onLevel D a S).sup' hs (Z ω)})) := by
+  let W (ω : Ω') := (onLevel D a S).sup' hs (Z ω) - (onLevel D a T).sup' ht (Z ω)
+  have hl := h.group_limit hβ hiid hint hr ha hs ht hm he
+  have hz : (Q.map W) (frontier (Ioi 0)) = 0 := by
+    rw [frontier_Ioi, Measure.map_apply_of_aemeasurable hl.aemeasurable_limit
+      (measurableSet_singleton _)]
+    apply measure_mono_null (t := ⋃ i : ↥(onLevel D a S), ⋃ j : ↥(onLevel D a T),
+      {ω | Z ω i = Z ω j})
+    · intro ω hω
+      obtain ⟨i, hi, ei⟩ := (onLevel D a S).exists_mem_eq_sup' hs (Z ω)
+      obtain ⟨j, hj, ej⟩ := (onLevel D a T).exists_mem_eq_sup' ht (Z ω)
+      refine mem_iUnion.mpr ⟨⟨i, hi⟩, mem_iUnion.mpr ⟨⟨j, hj⟩, ?_⟩⟩
+      change W ω = 0 at hω
+      exact ei.symm.trans ((sub_eq_zero.mp hω).trans ej)
+    · refine measure_iUnion_null fun i => measure_iUnion_null fun j => ?_
+      exact h.no_ties _ _ ((mem_onLevel.mp i.property).2.trans
+        (mem_onLevel.mp j.property).2.symm) (hsep _ i.property _ j.property)
+  have hu := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hl.tendsto
+    (E := Ioi 0) hz
+  change Tendsto (fun n => (P.map (groupOdds D S T β Xs r n)) (Ioi 0))
+    atTop (𝓝 ((Q.map W) (Ioi 0))) at hu
+  rw [Measure.map_apply_of_aemeasurable hl.aemeasurable_limit measurableSet_Ioi] at hu
+  have hw : W ⁻¹' Ioi 0 =
+      {ω | (onLevel D a T).sup' ht (Z ω) < (onLevel D a S).sup' hs (Z ω)} := by
+    ext
+    simp [W]
+  rw [hw] at hu
+  refine ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hu).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  rw [Function.comp_apply, Measure.map_apply_of_aemeasurable (hl.forall_aemeasurable n)
+    measurableSet_Ioi, measureReal_def]
+  congr 2
+  ext ω
+  have hp : 0 < β * √(n : ℝ) := by positivity
+  have hm' := div_pos (mass_pos (energies D β Xs (n, ω)) (hs.mono onLevel_subset))
+    (mass_pos (energies D β Xs (n, ω)) (ht.mono onLevel_subset))
+  simp only [mem_preimage, mem_Ioi, groupOdds, div_pos_iff_of_pos_right hp, sub_pos,
+    lt_log_iff_exp_lt hm', mem_ofPred_eq]
+
+/-- Posterior mass of a group approaches a binary decision when
+the group and its complement both contain minimal-loss models and
+their optimal references are distinct across the split. Every fixed
+confidence level strictly between zero and one has the same limit. -/
+theorem Joint.confidence_limit [Nonempty I] [DecidableEq I] (h : Joint D a β Xs P Z Q)
+    (hβ : 0 < β) (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (hr : ∀ i, Tight P ((D i).residual β Xs)) (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    {S : Finset I} (hs : (onLevel D a S).Nonempty) (ht : (onLevel D a Sᶜ).Nonempty)
+    (hsep : ∀ i ∈ onLevel D a S, ∀ j ∈ onLevel D a Sᶜ, ¬ (D i).reference =ᵐ[q] (D j).reference)
+    {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1) :
+    Tendsto (fun n => P.real {ω | t < mass (energies D β Xs (n, ω)) S})
+      atTop (𝓝 (Q.real {ω | (onLevel D a Sᶜ).sup' ht (Z ω) < (onLevel D a S).sup' hs (Z ω)})) := by
+  have hu := h.group_win_limit hβ hiid hint hr ha hs ht hsep (r := fun _ => log (t / (1 - t)))
+    (fun _ => aemeasurable_const) (tendsto_const_nhds.div_atTop
+      (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp horizon)))
+  refine hu.congr fun n => ?_
+  congr 1
+  ext ω
+  let E := energies D β Xs (n, ω)
+  have hadd : mass E S + mass E Sᶜ = 1 :=
+    (Finset.sum_add_sum_compl S (posterior E).prob).trans (posterior E).sum_eq_one
+  change exp (log (t / (1 - t))) < mass E S / mass E Sᶜ ↔ t < mass E S
+  rw [exp_log (div_pos ht₀ (sub_pos.mpr ht₁)), div_lt_div_iff₀ (sub_pos.mpr ht₁)
+    (mass_pos E (ht.mono onLevel_subset)), (eq_sub_of_add_eq' hadd)]
+  constructor <;> intro hlt <;> linarith
 
 /-! ## Simultaneous odds comparisons in a misspecified family -/
 
