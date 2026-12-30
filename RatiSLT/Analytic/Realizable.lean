@@ -196,7 +196,7 @@ namespace Atlas
 
 variable {B} (A : B.Atlas)
 
-private theorem cube_approach {d : ℕ} {b : ℝ} (hb : 0 < b) (v : cube d b) :
+theorem cube_approach {d : ℕ} {b : ℝ} (hb : 0 < b) (v : cube d b) :
     ∃ u : ℕ → cube d b, (∀ n j, 0 < (u n : Fin d → ℝ) j) ∧ Tendsto u atTop (𝓝 v) := by
   let S := {u : cube d b | ∀ j, 0 < (u : Fin d → ℝ) j}
   refine (mem_closure_iff_seq_limit (s := S) (a := v)).mp ?_

@@ -11,6 +11,7 @@ import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.Crossing
+import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
@@ -24,6 +25,7 @@ import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
 import RatiSLTExamples.EmpiricalMarket
+import RatiSLTExamples.SignalParity
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
@@ -363,6 +365,21 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Contest.crossing_clt,
     ``Rati.SLT.Phase.Basin.Atlas.odds_clt,
     ``Rati.SLT.Phase.Basin.Atlas.tie_half,
+    ``Rati.SLT.Phase.Basin.Atlas.population_rate,
+    ``Rati.SLT.Phase.Basin.Atlas.influence_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.population_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.cancellation_iff,
+    ``Rati.SLT.Phase.Basin.population_moment,
+    ``Rati.SLT.Phase.Basin.Orbit.cancellation,
+    ``Rati.SLT.Signal.face_square,
+    ``Rati.SLT.Signal.sharp_variance,
+    ``Rati.SLT.Signal.sign_symmetry,
+    ``Rati.SLT.NormalCrossing.Monomial.variance_formula,
+    ``Rati.SLT.NormalCrossing.Monomial.wbic_variance_zero_iff,
+    ``Rati.SLT.NormalCrossing.Monomial.same_type_separation,
+    ``Rati.SLT.NormalCrossing.Monomial.balanced_pair,
+    ``Rati.SLT.NormalCrossing.Monomial.singular_crossing,
+    ``Rati.SLT.NormalCrossing.Monomial.biased_crossing,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

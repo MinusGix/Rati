@@ -773,6 +773,41 @@ Even for data-dependent probes $t$ in the interval with high probability, $E(t)\
 
 At an **exact tie** of reference likelihoods, RLCT and multiplicity, choose prior weights proportional to $1/A_i$. The two posterior odds tend to one by §14. If the influences differ, `tie_half` gives limiting probability $1/2$ of each strict ordering for eventually positive powers. The distinction survives on the $\sqrt b$ scale even though it disappears from the limiting odds.
 
+## 27. Detecting the Gaussian correction from the original model
+
+Let $f(x,w)=\log(p^*(x)/p(x\mid w))$ and $K(w)=E_q f(X,w)$. [PopulationScore](../RatiSLT/Analytic/PopulationScore.lean) gives a formula on the original parameter space. For almost every $x$,
+
+$$
+ \frac{\sqrt t}{2}
+ \frac{\int_W (K(w)-f(x,w)) e^{-tK(w)} \varphi(w)\,dw}
+      {\int_W e^{-tK(w)} \varphi(w)\,dw}
+ = h(x) + O_x(1/\log t).
+$$
+
+The error constant may depend on the observation. The proof uses the one-observation case of the vendored empirical process Lipschitz bound and the signed radial estimates from §25. This limit makes the cancellation test applicable without constructing a resolution by hand.
+
+For example, let a finite nonempty family of maps $T_i$ preserve the prior measure and $K$. If
+$$
+ \left|\sum_i(K-f_x)(T_i w)\right|\le C_x K(w)
+$$
+for almost all observations and prior-almost every $w$, then $h=0$ almost surely. `Orbit.cancellation` uses the population Gibbs first moment $E_t[tK]\to\lambda$. The maps need neither form a group nor give exact cancellation.
+
+**A sharp separation.** In [SignalParity](../RatiSLTExamples/SignalParity.lean), the monomial signal has powers $k_i+1$ and prior exponents $2r_i$. Write $g(\lambda)=\Gamma(\lambda+1/2)/(2\Gamma(\lambda))$. For every dimension in §10,
+
+$$
+ \operatorname{Var}_q h =
+ \begin{cases}
+  0 & \text{if any } k_i+1 \text{ is odd},\\
+  2g(\lambda)^2 & \text{otherwise}.
+ \end{cases}
+$$
+
+An odd power gives a sign-reversing reflection. For **any nonnegative analytic signal** in this family the two supported observations have opposite quotients of magnitude $\sqrt2$ on every zero face. The sign follows from nonnegativity of the signal. The exact magnitude follows by expanding the two likelihood ratios, whose sum is two. This attains the first variance inequality in §25, even in the presence of an additional positive loss offset.
+
+[Watanabe (2013), equation (20) and Corollary 1](https://www.jmlr.org/papers/v14/watanabe13a.html) give a sufficient parity condition using a critical coordinate and a support condition in each essential chart. The reflection proof here also works at a **noncritical** coordinate. It gives an iff for this family and makes no assertion that the existential parity invariant of a general resolution is necessary for cancellation.
+
+Starting with even powers, linearize one noncritical factor. The contributing coordinates, multiplicity, RLCT and prior stay fixed. The variance goes from $2g(\lambda)^2$ to zero. At equal loss the balanced pair exhibits the half-probability strict ordering in §26. With a positive constant gap $d$ the first shift is identically zero and $nd(b_*-b)/(2\sqrt b)$ has a nondegenerate limiting normal law. With sign-dependent positive offsets $\delta$ and $\gamma$, the two shifts have a joint Gaussian limit on a line. If $a=h_B(+)-h_C(+)$ and $y=[(\gamma_+-\delta_+)-(\gamma_- -\delta_-)]/2$, the limiting variance in direction $(u,v)$ is $(uy+va)^2$.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -792,6 +827,7 @@ lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic
 lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
 lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
 lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
+lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
