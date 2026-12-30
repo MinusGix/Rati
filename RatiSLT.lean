@@ -40,8 +40,10 @@ import RatiSLT.Phase.Decisions
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.Joint
+import RatiSLT.Phase.Observable
 import RatiSLT.Phase.Passage
 import RatiSLT.Phase.Pathwise
+import RatiSLT.Phase.PooledMarket
 import RatiSLT.Phase.Probability
 import RatiSLT.Phase.Recurrence
 import RatiSLT.Phase.Risk
@@ -57,6 +59,8 @@ import RatiSLT.ProbeInformation
 import RatiSLT.ProbeRisk
 import RatiSLT.RescaledVolumes
 import RatiSLT.Stability
+import RatiSLT.Sublevel
+import RatiSLT.SublevelMarket
 import RatiSLT.Uniform
 import RatiSLT.VolumeConstant
 import RatiSLT.VolumeMoment

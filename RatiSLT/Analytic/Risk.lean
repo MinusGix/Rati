@@ -33,44 +33,6 @@ variable {X Ω I : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [Fintype I] [
   {q : Measure X} [IsProbabilityMeasure q] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} {β : ℝ} {v : I → ℝ}
 
-/-- Power of the sample size times power of its logarithm. The
-exponents here are signed, so a negative power describes decay. -/
-def powerLog (a b : ℝ) (n : ℕ) := (n : ℝ) ^ a * log n ^ b
-
-theorem powerLog_eq (a b : ℝ) :
-    ∀ᶠ n in atTop, powerLog a b n = exp ((Profile.mk 0 a (-b)).score n) := by
-  filter_upwards [eventually_gt_atTop (1 : ℕ)] with n hn
-  have hn' : 1 < (n : ℝ) := by exact_mod_cast hn
-  rw [powerLog, Real.rpow_def_of_pos (one_pos.trans hn'), Real.rpow_def_of_pos (log_pos hn'),
-    ← exp_add, Profile.score]
-  ring_nf
-
-theorem powerLog_zero_iff (a b : ℝ) :
-    Tendsto (powerLog a b) atTop (𝓝 0) ↔ a < 0 ∨ a = 0 ∧ b < 0 := by
-  let d := Profile.mk 0 a (-b)
-  let o := Profile.mk 0 0 0
-  have hs : (fun n => o.score n - d.score n) = fun n => -d.score n := by
-    funext n
-    simp [o, Profile.score]
-  have hd : d.Ahead o ↔ a < 0 ∨ a = 0 ∧ b < 0 := by simp [d, o, Profile.Ahead]
-  rw [tendsto_congr' (powerLog_eq a b), ← hd, ← Profile.gap_iff, hs]
-  constructor
-  · intro ht
-    have hu := tendsto_log_nhdsGT_zero.comp
-      (tendsto_nhdsWithin_iff.mpr ⟨ht, Eventually.of_forall fun _ => exp_pos _⟩)
-    simpa only [Function.comp_def, log_exp] using tendsto_neg_atBot_atTop.comp hu
-  · intro ht
-    simpa only [Function.comp_def, neg_neg] using
-      tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp ht)
-
-omit [IsProbabilityMeasure P] in
-theorem rate_powerLog_iff {Y : ℕ → Ω → ℝ} {a b : ℝ} :
-    HasRateInProbability P Y (powerLog a b) ↔
-      HasRateInProbability P Y (fun n => exp ((Profile.mk 0 a (-b)).score n)) := by
-  constructor <;> intro h
-  · exact h.of_comparable one_pos one_pos ((powerLog_eq a b).mono fun n hn => by simp [hn])
-  · exact h.of_comparable one_pos one_pos ((powerLog_eq a b).mono fun n hn => by simp [hn])
-
 namespace Basin
 
 variable (D : I → Basin q)
@@ -88,10 +50,6 @@ theorem paired (H : I → Basin q) (a : I) (hβ : 0 < β) (hiid : IsIIDSample q 
     (visible_support D a hβ hiid hint h₂) (visible_support H a hβ hiid
       (fun i => (hint i).congr (he i)) (fun i => (h₂ i).ae_eq ((he i).sub (he a))))
     (fun i _ => ⟨i, he i⟩) (fun j _ => ⟨j, (he j).symm⟩)
-
-/-- Evidence pooled over a finite mixture, allowing varying dimensions. -/
-def pooledEvidence (v : I → ℝ) (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :=
-  ∑ i, v i * evidence (D i).p (D i).W (D i).φ β Xs n ω
 
 /-- The correction for local prior masses is additive in free energy. -/
 def priorCorrection (v : I → ℝ) (i : I) := -log (v i)

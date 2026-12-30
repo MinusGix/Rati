@@ -383,12 +383,54 @@ The condition is necessary and sufficient. For sufficiency choose dates at which
 
 Charge unit cost throughout the middle. For integer $k>1$, take the $4k$-th power of the coordinate product at the left end and the $2k$-th power at the right. Each end's tilted learning coefficient increases by $k$ with unchanged multiplicity. Every visible pair predicts the same summable rate $n^{-k}$. `Excursion.hidden_market` proves that the posterior cost indeed has this two-sided order in probability and vanishes in probability. Yet it returns arbitrarily close to one for arbitrarily long blocks almost surely. The fixed one-share order earns unbounded settled profit, and the short-limited disclosure criterion fails. This is why the vertex hypothesis in Section 13 matters for actual empirical evidence.
 
+### 16. Which observables admit a finite budget?
+
+Given a prior $\mu$ finite on $S$ and nonnegative measurable loss $K$, write $V_\mu(x)=\mu(S\cap\{K\le x\})$. [Sublevel](../RatiSLT/Sublevel.lean) charges the first $N$ inspections of the nested sublevels by
+
+$$
+B_\mu(s,t;N)=\sum_{0\le k<N} e^{sk} k^{-t} V_\mu(e^{-k}).
+$$
+
+The $k=0$ weight is one for $t=0$ and zero otherwise. `Bounded` means a single finite budget works for every $N$. There are two ways to read these bills.
+
+* **At finite resolution.** Clip $K$ to $[e^{-N},1]$ and let $T_N$ be the integral of its inverse $s$-th power. For $s\ge0$, `finite_bounds` gives $T_N\le\mu(S)+(e^s-1)B_\mu(s,0;N)\le e^s T_N$. This holds even if the optimum has positive prior mass. For $s>0$ the budget is finite iff $K>0$ almost everywhere on $S$ and $K^{-s}$ is integrable there.
+* **At a singularity.** Under `HasLLCExponentsOn` with parameters $(\lambda,m)$, `threshold` identifies the entire finite-budget region as $s<\lambda$ or $s=\lambda$ and $t>m$. In particular a logarithmic test at the boundary separates multiplicities.
+
+On a compact region use the prior $f^2\mu$ for a continuous real observable $f$. Those $f$ with bounded bills form a Lean `Ideal` $J_K(s,t)$ in the ring of continuous functions. The ideals decrease as $s$ increases and increase with $t$ at fixed $s$. At $s>0,t=0$ membership is integrability of $f^2K^{-s}$ on $S$ with the additional requirement that $f$ vanish almost everywhere on the zero set. This handles Lean's convention for negative powers of zero. For continuous $K$ and positive $\lambda$, the test on $f=K^k$ shifts the first threshold to $\lambda+2k$ and retains the same sharp logarithmic endpoint. Thus `Region.jump` witnesses strict inclusions. These are weighted ideals of global continuous observables. Coherence of analytic multiplier ideal sheaves and a classification of every jump remain open.
+
+**Strict information loss.** With the absolute continuity assumptions in [Blackwell](../RatiSLT/Blackwell.lean), garbling lowers the KL loss from $F$ to $G$. This increases every finite bill and gives $J_G\subseteq J_F$ at every pair of exponents. Blackwell equivalence gives equality. Under both volume laws, there is a test where $J_F$ is the whole ring and $J_G$ is proper iff $\lambda_G<\lambda_F$ or $\lambda_G=\lambda_F$ and $m_F<m_G$. The strict power drop alone is equivalent to two separating positive inverse moments, with the larger finite for $F$ and the smaller failing for $G$.
+
+There is also an operational distinction. At date $n$ take the discount $V_F(n^{-r})/V_G(n^{-r})$, using zero for a zero denominator. It measures retention of the finer fit among the coarser fits and belongs to $[0,1]$. `blackwell_refinement` proves that some $r>0$ makes the disclosure market pass its logical-inductor test iff the learning coefficient strictly drops. A pure multiplicity change is equivalent to vanishing discounts at $r=1$ but unbounded settled profit from one share per day for **every** $r>0$.
+
+**One volume law suffices.** Let $Z_{\nu,K}(x)=\int_S e^{-xK}\,d\nu$. [SublevelMarket](../RatiSLT/SublevelMarket.lean) proves for all $a,b,r>0$
+
+$$
+\sum_{n\ge1}\frac{Z_{\nu,K}(a n^r)}{Z_{\mu,L}(b n^r)}<\infty
+\iff
+\sup_N B_{\nu,K}(\lambda+1/r,m-1;N)<\infty.
+$$
+
+Only the denominator has a volume law $(\lambda,m)$. The numerator can use a different space, prior and loss. To see why the test is exact, split a Gibbs integral at $K=e^{-k}$. Outside that set the kernel at scale $ae^{k+d+1}$ is at most $e^{-a(e-1)e^d}$ times the preceding kernel. A fixed large $d$ lets the previous term absorb the tail in the weighted series. Group dates by $e^k\le n^r<e^{k+1}$ to obtain the extra $1/r$. In particular the result applies to the Gibbs posterior mean of every integrable nonnegative cost. It recovers the earlier two-exponent criterion when the cost tilt also has a volume law.
+
+**Actual empirical evidence.** [Observable](../RatiSLT/Phase/Observable.lean) applies this test to `temperedCost` on a finite observation alphabet. For a fixed cost and every schedule eventually in $[a,b]\subset(0,\infty)$, use $r=1$. Divergence of the budget implies almost sure exploitation. For the converse `adaptive_boundary` requires $\operatorname{sensitivity}(q,b,V)<1/2$ with the second-moment bound from Section 13. This is sufficient. Necessity of that numerical bound is unknown.
+
+For $n\beta_n$ between positive constant multiples of $n^r$ with $0<r<1$, a single probability-one event works for **all** such calendars and all observables. [PooledMarket](../RatiSLT/Phase/PooledMarket.lean) treats mixtures with arbitrary positive prior masses. Choose any champion $j$ by minimizing loss, minimizing $\lambda$ and maximizing $m$ in order. For $r<1/2$ no agreement of references is needed. For $1/2\le r<1$, require equal reference log likelihoods almost everywhere across minimum-loss basins. The exact criterion for squared costs is
+
+$$
+\text{the pooled disclosure market passes}
+\quad\Longleftrightarrow\quad
+\forall i\text{ with }L_i=L_j,\quad
+f_i\in J_{K_i}(\lambda_j+1/r,m_j-1).
+$$
+
+`pooled_boundary` allows arbitrary measurable nonnegative costs of finite prior mass by testing their weighted bills directly. A higher-loss basin is exempt. Even a vanishing-mass minimum-loss basin must pass the test at the **champion's** exponents. For example a unit cost there pays indefinitely at $r(\lambda_i-\lambda_j)=1$ precisely when $m_i-m_j\ge-1$. The trading statements use the disclosure and trader class in Section 13. Only costs in $[0,1]$ automatically give probability-valued quotes. If the schedule uses future data the conclusion is a pathwise comparison, with no claim that such prices are available in real time.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
 
 ## Build and audit
 

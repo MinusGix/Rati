@@ -204,26 +204,33 @@ theorem kernel_measurable (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω)
     exact measurable_exp.comp (h.const_mul β).neg
 
 omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
+/-- Remove the empirical reference factor pointwise, before
+choosing a prior or weighting the evidence by a cost. -/
+theorem likelihood_kernel [Countable X] {ω : Ω} (hw' : ∀ i, q {Xs i ω} ≠ 0) (β : ℝ)
+    {n : ℕ} (hn : 0 < n) {w : Fin B.d → ℝ} (h : w ∈ B.W) :
+    exp (-(n * β * empiricalNegativeLogLikelihood B.p Xs n ω w)) =
+      exp (-(β * (n * B.fit Xs (n, ω)))) * B.kernel β Xs n ω w := by
+  have hw (i : ℕ) := ae_iff_of_countable.mp B.standing.pos (Xs i ω) (hw' i)
+  have hl (i : ℕ) : logDensityRatio B.p B.w₀ (Xs i ω) w =
+      log (B.p B.w₀ (Xs i ω)) - log (B.p w (Xs i ω)) :=
+    log_div (hw i _ B.standing.mem).ne' (hw i _ h).ne'
+  simp only [kernel, hl, Finset.sum_sub_distrib, ← exp_add, fit, empiricalNegativeLogLikelihood]
+  congr 1
+  field_simp
+  ring
+
+omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
 theorem evidence_kernel [Countable X] {ω : Ω} (hw' : ∀ i, q {Xs i ω} ≠ 0) (β : ℝ)
     {n : ℕ} (hn : 0 < n) :
     evidence B.p B.W B.φ β Xs n ω = exp (-(β * (n * B.fit Xs (n, ω)))) *
       ∫ w in B.W, B.kernel β Xs n ω w ∂priorMeasure B.φ univ := by
   have hm := B.standing.compact.measurableSet
-  have hw (i : ℕ) := ae_iff_of_countable.mp B.standing.pos (Xs i ω) (hw' i)
   rw [evidence, priorMeasure, Measure.restrict_univ, restrict_withDensity hm,
     integral_withDensity_eq_integral_toReal_smul₀
       (B.prior.continuousOn.aemeasurable hm).ennreal_ofReal
         (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top), ← integral_const_mul]
   refine setIntegral_congr_fun hm fun w h => ?_
-  have hl (i : ℕ) : logDensityRatio B.p B.w₀ (Xs i ω) w =
-      log (B.p B.w₀ (Xs i ω)) - log (B.p w (Xs i ω)) :=
-    log_div (hw i _ B.standing.mem).ne' (hw i _ h).ne'
-  simp only [kernel, hl, Finset.sum_sub_distrib, smul_eq_mul,
-    ENNReal.toReal_ofReal (B.prior.nonneg h)]
-  rw [mul_comm (B.φ w), ← mul_assoc, ← exp_add]
-  congr 2
-  simp only [fit, empiricalNegativeLogLikelihood]
-  field_simp
+  rw [B.likelihood_kernel hw' β hn h, smul_eq_mul, ENNReal.toReal_ofReal (B.prior.nonneg h)]
   ring
 
 omit [IsProbabilityMeasure q] in

@@ -24,6 +24,8 @@ For each nonnegative discount path, `Disclosure.criterion_iff` proves that `IsLo
 
 The [normal-crossing experiments](../RatiSLTExamples/EmpiricalMarket.lean) separate three questions. Which basin makes the prediction? Can a trader keep accumulating gains? Where is the remaining expected cost incurred? Each can change at a different inverse temperature.
 
+[Sublevel budgets](SLT.md#16-which-observables-admit-a-finite-budget) give a test even when a cost has no learning coefficient. At effective sample size comparable to $n^r$, $0<r<1$, choose a minimum-loss basin by smallest learning coefficient and then largest multiplicity. Inspect each tied-loss basin at precisions $e^{-k}$. Charge its cost-weighted sublevel mass at $e^{(\lambda+1/r)k} k^{1-m}$ using the winner's exponents. All these bills must stay bounded, and together they suffice. Below $r=1/2$ the references may disagree. At larger sublinear powers this test assumes the tied references agree almost surely. For continuous squared costs the accepted observables form ideals.
+
 ## When the price predicts an actual observation
 
 Suppose the data always show success and a candidate $w$ assigns success probability $e^{-K(w)}$. The Bayesian price at date $n$ is $p_n=Z(n+1)/Z(n)$. Set $d_n=1-p_n$. This is exactly the [posterior mean failure probability](../RatiSLT/InductionPosterior.lean).

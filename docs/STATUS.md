@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **858 core** (262,073 L) · **255 sprawl** (22.9%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/67`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
-- **Coverage across 29 sub-areas:** `◌ unexplored`: **4** · `○ understudied`: **3** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 192
+- **Lean:** **862 core** (264,098 L) · **255 sprawl** (22.8%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/71`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 206
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -18,9 +18,9 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `◌ unexplored` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Bargaining between logical inductors & incomplete-value agents** | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no bargaining over incomplete... |
 | `◌ unexplored` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Requisite Variety, Good Regulator & feedback homeostasis** | Zero formalization of Ashby's Law of Requisite Variety (exact & noisy/MI), Conant-Ashby Good Regulator (+ sharp failure modes u... |
 | `◌ unexplored` | **P1** | [`patterns-physics`](map/pillars/patterns-physics.md) / **Noise-tolerant approximate boundaries & continuous physics** | Zero probabilistic/noisy operational factorization |
-| `◌ unexplored` | **P1** | [`slt`](map/pillars/slt.md) / **Non-asymptotic / structural SLT (multiplier ideals & tropicalization)** | Core Track B target: formulate RLCT / jumping numbers via multiplier ideals, sublevel filtrations U_eps = {K < eps} as pro-obje... |
 | `○ understudied` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Endogenous player boundaries & validity limits of game theory** | Players/lineages (Fin n) are still stipulated rather than derived from Patterns/Physics dynamics |
 | `○ understudied` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Physical self-modification & hardware vulnerability** | Embedded.code_fixed keeps agent code immutable |
+| `○ understudied` | **P1** | [`slt`](map/pillars/slt.md) / **Non-asymptotic / structural SLT (multiplier ideals & tropicalization)** | Determine the analytic jumping loci beyond the explicit powers. Relate filtrations to analytic multiplier ideal sheaves and tro... |
 | `○ understudied` | **P2** | [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) / **Wire-graph counterfactuals <-> Modal / LI / NullSites** | Zero formal connection to Modal provability, LogicalInduction/ChoiceSite, or Math/NullSites wobble-site limits despite studying... |
 | `◐ thin` | **P1** | [`condensation`](map/pillars/condensation.md) / **Continuous / noisy Natural Abstractions & dynamical emergence** | Continuous or redundant sensors, repeated draws with shared training data, and links to value-preserving abstractions remain open. |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Incomplete & incommensurable preferences** | Needs extension from single-agent cones to agent-relative/interpersonal valuation and incomplete-preference bargaining. |
@@ -28,7 +28,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Partial alignment, near-miss tolerance & extra ("foreign") values** | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmod... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Open-ended reflection & legitimate value change** | Reflection models still assume either contraction to a fixed point or a preset anchor |
 | `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Concept formation & feature discovery for LI efficiency** | Still operates on pre-fixed finite partitions/tables rather than discovering compressed ExpressibleFeatures dynamically |
-| `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Singular learning geometry inside logical induction** | Move beyond efficient next-claim desks to portfolios, UniversalPrior and InfraLI. A non-asymptotic multiplier-ideal or tropical... |
+| `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Singular learning geometry inside logical induction** | Move beyond efficient next-claim desks to portfolios, UniversalPrior and InfraLI. Link finite sublevel budgets to interval pric... |
 | `◐ thin` | **P1** | [`patterns-physics`](map/pillars/patterns-physics.md) / **Spatial local worlds & exact operational factorization** | The two halves are completely disconnected |
 | `◐ thin` | **P2** | [`math-shared`](map/pillars/math-shared.md) / **Probability-zero conditioning & pointfree / localic probability** | No localic/sublocale valuation bridge (LocaleLean) uniting Simpson randomness sublocales with Walley/Infra-Bayesian lower previ... |
 
@@ -38,7 +38,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 63 / 0 | ● 3 · ◐ 4 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 2 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
-| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 66 / 11/11 | ● 3 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
+| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 70 / 11/11 | ● 3 · ○ 1 | Analytic jumping loci and tropical complexity in InfraLI (Track B), empirical belief and val... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ○ 1 · ◌ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |
 | [**Pattern Physics, Spatial Worlds & Embodied Control**](map/pillars/patterns-physics.md) (`patterns-physics`) | **P1** | 71 / 146/146 | ◐ 1 · ◌ 1 | Unifying Rati/Patterns with Physics/Control and Cartesian/Structure |
@@ -52,7 +52,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 
 | Bridge | Pri | Status | Anchors | Next Generalizing Step |
 |---|---|---|---:|---|
-| [`slt`](map/pillars/slt.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 8 | Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. A re... |
+| [`slt`](map/pillars/slt.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 12 | Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. A re... |
 | [`condensation`](map/pillars/condensation.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 6 | Push beyond finite partition tables in ConceptTransfer/ContextLearning to connect Condensation (Approximate / Transfer / L... |
 | [`slt`](map/pillars/slt.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 6 | The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. Extend these... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `none` | 0 | Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / Hierarch... |
