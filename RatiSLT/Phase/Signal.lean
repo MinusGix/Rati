@@ -8,9 +8,7 @@ import RatiSLT.Phase.Basin
 import RatiSLT.Phase.Transition
 import SLT.VolumeScaling.PowerComp
 import SLT.StandardForm.Defs
-import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Analytic models with prescribed singular geometry and a loss offset
@@ -423,7 +421,6 @@ theorem zeroSet {l m : ℝ}
   sublevel_mass _ hε := sublevel_mass_of_exponents (G.exponents h hl c r) hε
 
 end Geometry
-
 
 open Phase
 

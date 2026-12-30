@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Phase.Joint
-import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.MeasureTheory.Measure.Support
-import Mathlib.Probability.Distributions.Gaussian.Basic
 
 /-!
 # Which tied references can appear in posterior reports?

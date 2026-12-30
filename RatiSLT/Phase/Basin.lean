@@ -204,7 +204,6 @@ theorem restricted_posterior {U : I → Set (Fin d → ℝ)} {v : I → Fin d �
 
 end Evidence
 
-
 /-- A local learning problem of known singularity type. The dimension,
 minimizer, prior and local exponents can all depend on the basin index.
 The data distribution is shared. -/
@@ -244,6 +243,15 @@ def noise (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :=
 /-- This is the term controlled in law by the analytic theorem. -/
 def residual (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :=
   B.energy β Xs x - B.noise β Xs x - (B.profile β).score x.1
+
+/-- The temperature-independent part of the local profile. -/
+def penalty (n : ℕ) := B.lam * log n - ((B.m : ℝ) - 1) * log (log n)
+
+omit [MeasurableSpace Ω] in
+theorem energy_eq (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :
+    B.energy β Xs x = β * (x.1 * B.fit Xs x) + B.penalty x.1 + B.residual β Xs x := by
+  unfold residual noise profile Profile.basin Profile.score penalty
+  ring
 
 /-- Subtracting the extensive term and both log penalties leaves a
 concave remainder as a function of β. -/
@@ -324,8 +332,6 @@ theorem energy_div (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q)
   simp only [Function.comp_apply, residual, noise]
   field_simp
   ring
-
-
 
 /-- An exact comparison on a common data stream. The two extensive
 fluctuations may be large, provided their *difference* stays tight. -/

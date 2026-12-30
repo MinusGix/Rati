@@ -220,7 +220,6 @@ private theorem exp_midpoint (x y z : ℝ) (he : z = 1 / 2 * x + 1 / 2 * y) (a :
     (strictConvexOn_exp.2 (mem_univ x) (mem_univ y) hne.1 hh hh hs)
     (lt_of_le_of_ne ha (Ne.symm hne.2))).ne h
 
-
 private theorem signal_zero_of_constant (M : Model) (c : ℝ) {β : ℝ} (hβ : 0 < β)
     (n : ℕ) {a : ℝ}
     (ha : ∀ᵐ ω ∂P, freeEnergy (p M.u c) M.W M.φ β sample (n + 2) ω = a) :

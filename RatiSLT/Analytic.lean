@@ -414,8 +414,8 @@ theorem positive_type : 0 < B.lam ∧ 1 ≤ B.m := by
   exact ⟨hl, hm⟩
 
 /-- [Wat09, Corollary 6.1(2)]. The constant in the *mean* expansion
-has a limit. This uses the fourth-moment theorem, not an exchange of
-expectation and weak limit. -/
+has a limit by the fourth-moment theorem. No exchange of expectation
+and weak limit is needed. -/
 theorem mean_expansion (h₄ : StandingAssumptions 4 q B.p B.W B.w₀)
     (hint : Integrable B.reference q) (hβ : 0 < β) (hiid : IsIIDSample q Xs P) :
     ∃ c : ℝ, Tendsto (fun n => (∫ ω, B.energy β Xs (n, ω) ∂P) - (B.profile β).score n)
@@ -429,8 +429,8 @@ theorem mean_expansion (h₄ : StandingAssumptions 4 q B.p B.W B.w₀)
   simp only [energy, profile, Profile.basin, Profile.score, loss, hn]
   ring
 
-/-- The expectation expansion forces eventual integrability: the
-leading score has nonzero log coefficient, hence its magnitude diverges. -/
+/-- The mean expansion forces eventual integrability because the score
+has nonzero log coefficient and its magnitude diverges. -/
 theorem eventually_integrable (h₄ : StandingAssumptions 4 q B.p B.W B.w₀)
     (hint : Integrable B.reference q) (hβ : 0 < β) (hiid : IsIIDSample q Xs P) :
     ∀ᶠ n in atTop, Integrable (fun ω => B.energy β Xs (n, ω)) P := by
@@ -866,8 +866,8 @@ theorem logistic {z : I} (hz : z ≠ F.base) {a b : ℝ} (ha : 0 < a)
   refine posterior_logistic (Ne.symm hz) ?_ (F.other_gap hz (ha.trans hc.1) hu)
   simpa only [oddsGap, log_odds, sub_zero] using h.local_limit hd ht ha hc y
 
-/-- First random correction to the root: the multiplicity
-contribution is explicit and, on the remaining `1 / log n` scale, only
+/-- The first random correction to the root separates out the multiplicity
+contribution. On the remaining `1 / log n` scale, only
 the residuals at the *fixed* critical temperature are needed. -/
 theorem root_correction {z : I} (hz : z ≠ F.base) (r : ℝ)
     {a b : ℝ} (ha : 0 < a) (hc : F.threshold z ∈ Set.Ioo a b) :

@@ -399,7 +399,7 @@ theorem learnablePart_jump (hS : S.Nonempty) (hf : ∃ x, f x = false) (hβ : 0 
     have hn (k : Bool) : o k = false := by cases k <;> simp [o, ht]
     simp [hn]
 
-/-- The operational form: a nonconstant label is recoverable with
+/-- A nonconstant label is recoverable with
 vanishing worst-state error by all readers at exactly these temperatures. -/
 theorem learns_iff [Fintype Θ] [Nonempty Θ] (hS : S.Nonempty)
     (h₀ : ∃ x, f x = false) (h₁ : ∃ x, f x = true) (hβ : 0 < β) :
@@ -447,8 +447,8 @@ theorem conflicting_not_coherent :
 
 /-- A strict separation between selection in expectation and selection
 in probability for two normalized, misspecified, genuinely singular
-models. `a` is arbitrary: even a polynomial change in target odds has
-no effect on the limiting exceedance probability. -/
+models. A polynomial change in target odds, with arbitrary exponent
+`a`, has no effect on the limiting exceedance probability. -/
 theorem mean_vs_sample {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     let F := Basin.energies (conflicting d e) β sample
     let O := fun n ω => posterior (F (n, ω)) false / posterior (F (n, ω)) true

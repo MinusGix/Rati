@@ -486,15 +486,6 @@ open SingularLearningTheory
 
 variable {X : Type*} [MeasurableSpace X] {q : Measure X} (B : Basin q)
 
-/-- The temperature-independent part of the local profile. -/
-def penalty (n : ℕ) := B.lam * log n - ((B.m : ℝ) - 1) * log (log n)
-
-omit [MeasurableSpace Ω] in
-theorem energy_eq (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :
-    B.energy β Xs x = β * (x.1 * B.fit Xs x) + B.penalty x.1 + B.residual β Xs x := by
-  unfold residual noise profile Profile.basin Profile.score penalty
-  ring
-
 /-- Concavity on a common event and tightness at each fixed
 temperature suffice to control sample-dependent temperatures. -/
 theorem concaveRemainder_of_tight {Xs : ℕ → Ω → X} (hiid : IsIIDSample q Xs P)
