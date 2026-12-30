@@ -352,4 +352,63 @@ theorem learns_iff [Fintype Θ] [Nonempty Θ] (hS : S.Nonempty)
 
 end Observables
 
+/-! ## A counterexample to selection from expected loss alone
+
+The two basins charge opposite penalties on the observed signs.
+Both reference losses are `log 2 + 3/2` and the RLCTs are unchanged.
+The log odds favor the smaller RLCT in expectation but have fluctuations
+of order `√n`, which dominate any fixed power of `n` in the odds.
+-/
+
+def bias (i b : Bool) : ℝ := if i = b then 1 else 2
+
+theorem bias_pos (i b : Bool) : 0 < bias i b := by unfold bias; split <;> norm_num
+
+def conflicting (i : Bool) : Basin q := (models d e i).biased (bias_pos i)
+
+theorem conflicting_loss (i : Bool) :
+    (conflicting d e i).loss = log 2 + 3 / 2 := by
+  rw [conflicting, Model.biased_loss]
+  cases i <;> norm_num [bias]
+
+theorem conflicting_not_coherent :
+    ¬ (conflicting d e false).reference =ᵐ[q] (conflicting d e true).reference := by
+  exact (models d e false).biased_distinct (bias_pos false) (models d e true) (bias_pos true)
+    (by intro h; have he := congrFun h true; norm_num [bias] at he)
+
+/-- A strict separation between selection in expectation and selection
+in probability for two normalized, misspecified, genuinely singular
+models. `a` is arbitrary: even a polynomial change in target odds has
+no effect on the limiting exceedance probability. -/
+theorem mean_vs_sample {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+    let F := Basin.energies (conflicting d e) β sample
+    let O := fun n ω => posterior (F (n, ω)) false / posterior (F (n, ω)) true
+    Tendsto (fun n => ∫ ω, log (O n ω) ∂P) atTop atTop ∧
+    Tendsto (fun n : ℕ => P.real {ω | (n : ℝ) ^ a < O n ω}) atTop (𝓝 (1 / 2)) ∧
+    ¬ TendstoInMeasure P (fun n ω => posterior (F (n, ω)) false) atTop (fun _ => 1) := by
+  let D := conflicting d e
+  have hi (i) : Integrable (D i).reference q := Integrable.of_finite
+  have h₄ (i) : StandingAssumptions 4 q (D i).p (D i).W (D i).w₀ :=
+    (models d e i).geometry.conditional_standing (bias_pos i) 4 (by norm_num)
+  have hl : (D false).loss = (D true).loss := (conflicting_loss d e false).trans
+    (conflicting_loss d e true).symm
+  have hn := conflicting_not_coherent d e
+  refine ⟨(Basin.mean_log_odds_iff D h₄ hi hβ iid false true).mpr ?_, ?_, ?_⟩
+  · rw [Basin.profile, Basin.profile, Profile.basin_ahead_iff hβ]
+    refine .inr ⟨hl, .inl ?_⟩
+    change (models d e false).lam < (models d e true).lam
+    rw [base_lam, target_lam]
+    norm_num
+  · have hr : Tendsto (fun n : ℕ => log n * a / √n) atTop (𝓝 0) := by
+      simpa only [div_mul_eq_mul_div, zero_mul] using log_div_sqrt.mul_const a
+    have ht := Basin.odds_half D false true hβ iid (hi false) (hi true) (Signal.memLp _ _)
+      hl hn (r := fun n => log n * a) hr
+    refine ht.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn'
+    rw [Real.rpow_def_of_pos (by positivity : (0 : ℝ) < n)]
+  · intro h
+    have hw := (Basin.selection_iff D false hβ iid hi (fun _ _ => Signal.memLp _ _)).mp h
+      true (Ne.symm Bool.false_ne_true)
+    exact hn ((hw.resolve_left hl.not_lt).2.1)
+
 end Rati.SLT.NormalCrossing

@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Empirical
 import RatiSLT.Phase.Condensation
+import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
 import SLT.FreeEnergy
@@ -229,6 +230,49 @@ theorem concentration_iff [Fintype I] [Nonempty I] (hβ : 0 < β)
         ((D i).lam < (D j).lam ∨ (D i).lam = (D j).lam ∧ (D j).m < (D i).m) := by
   rw [(phaseLaw D hβ hiid hint he).concentration_iff]
   simp only [profiles, profile, Profile.basin_ahead_iff hβ]
+
+/-- **Selection without a coherence hypothesis.** The CLT supplies
+necessity of equality of the reference log likelihoods, assuming
+finite variance of their contrast only for ties with this candidate. -/
+theorem selection_iff [Fintype I] [Nonempty I] (i : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ j, Integrable (D j).reference q)
+    (h₂ : ∀ j, (D i).loss = (D j).loss → MemLp ((D i).contrast (D j)) 2 q) :
+    TendstoInMeasure P (fun n ω => posterior (energies D β Xs (n, ω)) i)
+      atTop (fun _ => 1) ↔ ∀ j, j ≠ i → (D i).Wins (D j) :=
+  concentration_iff_of_tight D i hβ hiid hint h₂ fun j => (D j).residual_tight hβ hiid
+
+/-- **Scope of the deterministic ordering.** It describes every pair
+(including tied profiles) exactly when equal-loss references agree. -/
+theorem phaseLaw_iff (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
+    (hint : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i j, (D i).loss = (D j).loss → MemLp ((D i).contrast (D j)) 2 q) :
+    PhaseLaw P (energies D β Xs) (profiles D β) ↔ Coherent D := by
+  refine ⟨fun h i j he => ?_, phaseLaw D hβ hiid hint⟩
+  by_contra hne
+  have hn := (D i).conflict_of_tight (D j) (hint i) (hint j) (h₂ i j he)
+    hβ hiid ((D i).residual_tight hβ hiid) ((D j).residual_tight hβ hiid) he hne
+  rcases Profile.trichotomy (profiles D β i) (profiles D β j) with hs | hs | hs
+  · exact hn.1 (h.separate i j hs)
+  · exact hn.2 (h.coexist j i hs.symm)
+  · have hn' := (D j).conflict_of_tight (D i) (hint j) (hint i) (h₂ j i he.symm)
+      hβ hiid ((D j).residual_tight hβ hiid) ((D i).residual_tight hβ hiid) he.symm
+      (fun h => hne h.symm)
+    exact hn'.1 (h.separate j i hs)
+
+/-- Even with different singularities, a tied expected loss and a
+nonconstant reference contrast yield a fair limiting odds comparison.
+All sub-square-root log margins are allowed. -/
+theorem odds_half [Fintype I] [Nonempty I] (i j : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hi : Integrable (D i).reference q)
+    (hj : Integrable (D j).reference q) (h₂ : MemLp ((D i).contrast (D j)) 2 q)
+    (he : (D i).loss = (D j).loss) (hne : ¬ (D i).reference =ᵐ[q] (D j).reference)
+    {r : ℕ → ℝ} (hr : Tendsto (fun n => r n / Real.sqrt n) atTop (𝓝 0)) :
+    Tendsto (fun n => P.real {ω | Real.exp (r n) <
+      posterior (energies D β Xs (n, ω)) i / posterior (energies D β Xs (n, ω)) j})
+        atTop (𝓝 (1 / 2)) := by
+  simp only [odds, Real.exp_lt_exp]
+  exact (D i).half_of_tight (D j) hi hj h₂ hβ hiid
+    ((D i).residual_tight hβ hiid) ((D j).residual_tight hβ hiid) he hne hr
 
 /-- An actual experiment for the condensation theorems, with the law
 of the training data integrated into the report channel. -/

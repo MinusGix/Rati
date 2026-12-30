@@ -203,19 +203,21 @@ private theorem log_bound {x : ℝ} (hl : -(1 / 2) ≤ x) :
   rw [abs_le]
   constructor <;> linarith [le_abs_self x, abs_nonneg x]
 
+theorem memLp (f : Observation → ℝ) (s : ℝ≥0∞) : MemLp f s q := by
+  refine MemLp.of_bound (measurable_of_countable _).aestronglyMeasurable
+    (max ‖f (true, true)‖ ‖f (true, false)‖) ?_
+  filter_upwards [ae_first] with x hx
+  obtain ⟨a, b⟩ := x
+  change a = true at hx
+  subst a
+  cases b
+  · exact le_max_right _ _
+  · exact le_max_left _ _
+
 theorem variance (hw₀ : u w₀ = 0) (hb : ∀ w ∈ W, |u w| ≤ 1) (c : ℝ) :
     RelativelyFiniteVariance q (p u c) w₀ W := by
   refine ⟨1 / 8, by norm_num, fun w hw => ⟨?_, ?_⟩⟩
-  · refine MemLp.of_bound (measurable_of_countable _).aestronglyMeasurable
-      (max ‖logDensityRatio (p u c) w₀ (true, true) w‖
-        ‖logDensityRatio (p u c) w₀ (true, false) w‖) ?_
-    filter_upwards [ae_first] with x hx
-    obtain ⟨a, b⟩ := x
-    change a = true at hx
-    subst a
-    cases b
-    · exact le_max_right _ _
-    · exact le_max_left _ _
+  · exact memLp _ _
   · have hd := mem_domain (hb w hw)
     obtain ⟨hl, hu⟩ := abs_le.mp (hb w hw)
     have hs (b : Bool) : (logDensityRatio (p u c) w₀ (true, b) w) ^ 2 ≤ (u w) ^ 2 := by
@@ -562,6 +564,127 @@ theorem posterior_translation [Fintype I] [Nonempty I] {n : ℕ} (hn : 0 < n) :
 theorem measurable (β : ℝ) (δ : ℕ → I → ℝ) (n : ℕ) (i : I) :
     AEMeasurable (fun ω => energies D β (δ n) (n, ω) i) P :=
   ((D i).basin (δ n i)).measurable_energy iid β n
+
+end Model
+
+/-! ## Misspecification depending on the observed sign
+
+The mass of the unobserved outcome may depend on the sign. Changing
+it independently for each sign preserves *all* local singular geometry,
+while introducing nonconstant contrasts between competing references.
+-/
+
+/-- A different positive offset on the two signs. -/
+def conditional (u : (Fin d → ℝ) → ℝ) (δ : Bool → ℝ) (w : Fin d → ℝ) (x : Observation) :=
+  p u (δ x.2) w x
+
+theorem conditional_normalized (δ : Bool → ℝ) (u : (Fin d → ℝ) → ℝ) (v : Fin d → ℝ) :
+    ∑ x, conditional u δ v x = 1 := by
+  simp [Fintype.sum_prod_type, conditional, p]
+  ring
+
+variable {δ : Bool → ℝ}
+
+theorem conditional_nonneg (hδ : ∀ b, 0 < δ b) (hw : |u w| ≤ 1) (x : Observation) :
+    0 ≤ conditional u δ w x :=
+  nonneg (hδ x.2).le hw x
+
+theorem conditional_misspecified (hδ : ∀ b, 0 < δ b) (hw : |u w| ≤ 1) :
+    ¬ ∀ x, ENNReal.ofReal (conditional u δ w x) = q {x} := by
+  intro h
+  have he := h (false, true)
+  rw [q, Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _)] at he
+  have hp : 0 < conditional u δ w (false, true) := by
+    simp only [conditional, p, Bool.false_eq_true, ite_false, ite_true]
+    exact mul_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (hδ true))))
+      (by linarith [(abs_le.mp hw).1])
+  exact (ENNReal.ofReal_pos.mpr hp).ne' (by simpa [fair] using he)
+
+theorem conditional_ratio (hδ : ∀ b, 0 < δ b) :
+    logDensityRatio (conditional u δ) w₀ = logDensityRatio (p u 1) w₀ := by
+  funext x v
+  have hp {a : ℝ} (ha : 0 < a) :
+      (if x.1 then Real.exp (-a) else 1 - Real.exp (-a)) ≠ 0 := by
+    split
+    · exact Real.exp_ne_zero _
+    · exact (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr ha))).ne'
+  simp only [logDensityRatio, conditional, p, mul_div_mul_left _ _ (hp (hδ x.2)),
+    mul_div_mul_left _ _ (hp one_pos)]
+
+theorem conditional_excess (hδ : ∀ b, 0 < δ b) :
+    excessLoss q (conditional u δ) w₀ = excessLoss q (p u 1) w₀ := by
+  funext v
+  simp only [excessLoss, conditional_ratio hδ]
+
+theorem Geometry.conditional_standing (G : Geometry u W w₀) (hδ : ∀ b, 0 < δ b)
+    (s : ℝ≥0∞) [Fact (1 ≤ s)] (hs : 2 ≤ s) :
+    StandingAssumptions s q (conditional u δ) W w₀ where
+  measurable := by
+    have hm := G.continuous.measurable
+    refine measurable_from_prod_countable_left ?_
+    rintro ⟨a, b⟩
+    cases a <;> cases b <;>
+      simp only [Function.uncurry_apply_pair, conditional, p,
+        Bool.false_eq_true, ite_true, ite_false] <;> fun_prop
+  compact := G.compact
+  pos := by
+    filter_upwards [ae_first] with x hx v hv
+    obtain ⟨i, b⟩ := x
+    change i = true at hx
+    subst i
+    exact pos (G.subset hv) (δ b) b
+  mem := G.mem
+  rfv := by
+    rw [RelativelyFiniteVariance, conditional_ratio hδ, conditional_excess hδ]
+    exact (G.standing 1 s hs).rfv
+  conditionI := by
+    rw [conditional_ratio hδ, conditional_excess hδ]
+    exact G.conditionI 1 s hs
+  continuousOn := by
+    rw [conditional_ratio hδ]
+    exact (G.standing 1 s hs).continuousOn
+
+namespace Model
+
+variable (M : Model) (hδ : ∀ b, 0 < δ b)
+
+/-- Identical local asymptotics for every sign-dependent offset. -/
+def biased (hδ : ∀ b, 0 < δ b) : Basin q where
+  d := M.d
+  p := conditional M.u δ
+  W := M.W
+  φ := M.φ
+  w₀ := M.w₀
+  lam := M.lam
+  m := M.m
+  standing := M.geometry.conditional_standing hδ 2 le_rfl
+  prior := M.prior
+  zeroSet := by rw [conditional_excess hδ]; exact (M.basin 1).zeroSet
+  exponents := by rw [conditional_excess hδ]; exact (M.basin 1).exponents
+
+theorem biased_reference (b : Bool) :
+    (M.biased hδ).reference (true, b) = -δ b - Real.log 2 := by
+  change Real.log (p M.u (δ b) M.w₀ (true, b)) = _
+  rw [reference M.geometry.zero, Real.log_div (Real.exp_ne_zero _) two_ne_zero, Real.log_exp]
+
+theorem biased_loss :
+    (M.biased hδ).loss = Real.log 2 + (δ true + δ false) / 2 := by
+  change -(∫ x, (M.biased hδ).reference x ∂q) = _
+  rw [integral_q, M.biased_reference, M.biased_reference]
+  ring
+
+theorem biased_distinct (N : Model) {γ : Bool → ℝ} (hγ : ∀ b, 0 < γ b) (he : δ ≠ γ) :
+    ¬ (M.biased hδ).reference =ᵐ[q] (N.biased hγ).reference := by
+  intro h
+  apply he
+  funext b
+  have hp : q {(true, b)} ≠ 0 := by
+    rw [q, Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _)]
+    cases b <;> norm_num [fair]
+  obtain ⟨x, hx, h'⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hp (ae_restrict_of_ae h)
+  obtain rfl := mem_singleton_iff.mp hx
+  rw [M.biased_reference, N.biased_reference] at h'
+  exact neg_injective (sub_left_inj.mp h')
 
 end Model
 

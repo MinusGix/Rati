@@ -35,6 +35,7 @@ import RatiSLT.MeanLoss
 import RatiSLT.Phase.Basin
 import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Condensation
+import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.Probability
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
