@@ -31,8 +31,8 @@ flowchart LR
     P --> B0
     B1["Condensation & Shared Concepts (partial)"]
     P --> B1
-    B2["Singular Learning Theory (none)"]
-    P -.-> B2
+    B2["Singular Learning Theory (partial)"]
+    P --> B2
     B3["Logical Induction, Online Calibration & Infra-RL (partial)"]
     P --> B3
     B4["Pattern Physics, Spatial Worlds & Embodied Control (stub)"]
@@ -59,9 +59,9 @@ flowchart LR
 - **↔ [`condensation`](condensation.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean), [QuantitativeSplitting.lean](../../../Rati/Values/QuantitativeSplitting.lean)
   - *Question:* Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
   - *Next:* Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
-- **↔ [`slt`](slt.md)** (`P1` · `none`) — Anchors: *(none)*
+- **↔ [`slt`](slt.md)** (`P1` · `partial`) — Anchors: [ValueBias.lean](../../../RatiSLTExamples/ValueBias.lean), [ValueLearning.lean](../../../RatiSLTExamples/ValueLearning.lean), [Risk.lean](../../../RatiSLT/Phase/Risk.lean), [Risk.lean](../../../RatiSLT/Analytic/Risk.lean), [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean)
   - *Question:* How do singular geometries and phase transitions affect reward identifiability, near-miss value generalization, and benign-vs-misaligned basin switches?
-  - *Next:* Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), analyzing phase transitions between benign, partially aligned, and deceptive value basins.
+  - *Next:* Extend the continuous value/bias model, full predictive fiber test and rare-harm transition to sequential decisions across benign, partially aligned and adverse basins. Determine when shared posterior concepts suffice for decisions under incomplete values.
 - **↔ [`logical-induction`](logical-induction.md)** (`P1` · `partial`) — Anchors: [EpistemicCalibration.lean](../../../Rati/Bridge/EpistemicCalibration.lean), [IrrationalityInfra.lean](../../../Rati/Bridge/IrrationalityInfra.lean)
   - *Question:* How should an embedded agent reason under logical and normative uncertainty about incomplete, reflective human values and near-miss alignment?
   - *Next:* Connect ValueExtension, Reflection, OriginalJudge, and SoftEdges with LogicalInduction (InfraLI, PerformativeOmniprediction, GapThreshold) to analyze persistent normative disagreement and value-reflective markets.
@@ -113,7 +113,7 @@ flowchart LR
   - *Done when:* General polymorphic Lean theorems (scope: general/finite, reach: broad/model) across three tracks: (1) partial-alignment robustness against near misses, indifferent harm, multi-step leaks, and extra foreign values beyond log-scalar utilities; (2) incomplete/partial-preorder decision & bargaining theory without forced scalarization; (3) open-ended reflection & ontology-splitting value stability bridged into at least two other pillars.
   - *Anti-goals:* Do not reduce human values to 2-state numerical toys or assume fixed scalar utilities everywhere without studying where scalarization fails.
 - **`p1-slt-for-theory`** (`P1` · `open` · owner: unassigned) — Dramatic SLT for theory: phase transitions & structural/non-asymptotic SLT
-  - *Done when:* Track A is proved for finite competition, posterior readers and agreement of cost rates across visible references, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+  - *Done when:* Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, and singular value/bias confounding. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
   - *Anti-goals:* Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 - **`p1-when-game-theory-applies`** (`P1` · `open` · owner: unassigned) — Endogenous boundaries & the validity limits of game theory
   - *Done when:* General theorems deriving player boundaries/lineages from Patterns/Physics dynamics into Bargaining (Splitting / CarvingInvariance / HierarchicalROSE / NTUContact), unifying the validity/failure regimes, and extending bargaining to bounded logical-inductor and incomplete-value agents.

@@ -78,6 +78,13 @@ theorem evidenceRatio_expect (F G : I → ℝ) :
   rw [posterior_apply, div_mul_eq_mul_div, ← exp_add]
   ring_nf
 
+/-- A component's share of total cost is its posterior under the
+cost tilt. The two competitions can have different winners. -/
+theorem evidenceRatio_contribution (F G : I → ℝ) (i : I) :
+    posterior F i * exp (F i - G i) / evidenceRatio F G = posterior G i := by
+  rw [posterior_apply, posterior_apply, evidenceRatio_eq, div_mul_eq_mul_div, ← exp_add,
+    show -F i + (F i - G i) = -G i by ring, div_div_div_cancel_right₀ (partition_pos F).ne']
+
 variable {F : ℕ × Ω → I → ℝ} {G : ℕ × Ω → J → ℝ}
   {U : I → Prop} {V : J → Prop} {R : I → J → Prop} {s : I → Profile} {t : J → Profile}
 

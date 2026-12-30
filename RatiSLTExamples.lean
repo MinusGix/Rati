@@ -4,9 +4,11 @@ import RatiSLTExamples.InductionProduct
 import RatiSLTExamples.NormalCrossing
 import RatiSLTExamples.ProbeRates
 import RatiSLTExamples.ProductCoin
+import RatiSLTExamples.ValueBias
 
 /-!
 The examples above include the geometry and stochasticity proofs for
-singular normal crossings. Build `RatiSLTExamples.PhaseTransition` for
-the applications importing full resolution via `RatiSLT.Analytic`.
+singular normal crossings and the value-bias symmetry. Build
+`RatiSLTExamples.PhaseTransition` and `RatiSLTExamples.ValueLearning`
+for applications importing full resolution via `RatiSLT.Analytic`.
 -/

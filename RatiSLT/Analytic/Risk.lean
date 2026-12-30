@@ -42,6 +42,24 @@ theorem powerLog_eq (a b : ℝ) :
     ← exp_add, Profile.score]
   ring_nf
 
+theorem powerLog_zero_iff (a b : ℝ) :
+    Tendsto (powerLog a b) atTop (𝓝 0) ↔ a < 0 ∨ a = 0 ∧ b < 0 := by
+  let d := Profile.mk 0 a (-b)
+  let o := Profile.mk 0 0 0
+  have hs : (fun n => o.score n - d.score n) = fun n => -d.score n := by
+    funext n
+    simp [o, Profile.score]
+  have hd : d.Ahead o ↔ a < 0 ∨ a = 0 ∧ b < 0 := by simp [d, o, Profile.Ahead]
+  rw [tendsto_congr' (powerLog_eq a b), ← hd, ← Profile.gap_iff, hs]
+  constructor
+  · intro ht
+    have hu := tendsto_log_nhdsGT_zero.comp
+      (tendsto_nhdsWithin_iff.mpr ⟨ht, Eventually.of_forall fun _ => exp_pos _⟩)
+    simpa only [Function.comp_def, log_exp] using tendsto_neg_atBot_atTop.comp hu
+  · intro ht
+    simpa only [Function.comp_def, neg_neg] using
+      tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp ht)
+
 omit [IsProbabilityMeasure P] in
 theorem rate_powerLog_iff {Y : ℕ → Ω → ℝ} {a b : ℝ} :
     HasRateInProbability P Y (powerLog a b) ↔

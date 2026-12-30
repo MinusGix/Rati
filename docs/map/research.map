@@ -173,10 +173,10 @@ gap: Empirical free energy and competing-singularity phases are available in Rat
 title: Singular Learning Theory
 status: active
 priority: P1
-core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition}
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, value and bias confounding, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
 missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
@@ -191,6 +191,11 @@ claim: Analytic/Risk.exists_pooledCost_rate_iff | broad | finite | With square-i
 claim: Analytic/Risk.pooledCost_zero_iff | broad | finite | Risk vanishes in probability iff every visible reference has strictly higher tilted RLCT or a lower multiplicity at equality, even without a common rate.
 claim: Analytic/Risk.temperedCost_rate_iff | broad | finite | In one parameter space, local SLT hypotheses on overlapping regions decide the global posterior decision rate.
 claim: Analytic/Risk.risk_powerLog | model | finite | A sample-size-dependent loss schedule shifts the singular profiles of the numerator and denominator, potentially giving different leading components.
+claim: ValueBias.fiberBox_full_iff | model | general | Predictive-law fibers admit every signed value assignment in the unit cube exactly when a signal-preserving sign symmetry reverses the selected coordinate.
+claim: ValueLearning.moment_zero_iff | model | general | For anisotropic crossing likelihoods a posterior monomial moment contracts iff it touches a coordinate attaining the minimum pole.
+claim: ValueLearning.sign_vs_magnitude | model | general | Under uniform crossing powers all randomized sign predictions have posterior error one half on every sample, yet optimal squared loss decays like the inverse logarithm.
+claim: ValueLearning.no_common_rate | model | general | Distinct equal-loss misspecified references can yield vanishing posterior squared value error without any common deterministic two-sided rate.
+claim: ValueLearning.rare_harm_iff | model | general | Under the specified loss schedule a basin of vanishing mass supplies asymptotically all posterior harm exactly for inverse temperatures strictly between one quarter and five quarters.
 claim: Analytic.selection_iff | broad | finite | Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
 claim: Analytic.phaseLaw_iff | broad | general | With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
 claim: Analytic.uniform_posterior | broad | finite | Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
@@ -566,10 +571,11 @@ question: Which learned concepts preserve what humans actually value, and how do
 next: Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
 
 [bridge human-values + slt]
-status: none
+status: partial
 priority: P1
+anchors: RatiSLTExamples/ValueBias.lean RatiSLTExamples/ValueLearning.lean RatiSLT/Phase/Risk.lean RatiSLT/Analytic/Risk.lean Rati/Values/OntologySplitting.lean
 question: How do singular geometries and phase transitions affect reward identifiability, near-miss value generalization, and benign-vs-misaligned basin switches?
-next: Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), analyzing phase transitions between benign, partially aligned, and deceptive value basins.
+next: Extend the continuous value/bias model, full predictive fiber test and rare-harm transition to sequential decisions across benign, partially aligned and adverse basins. Determine when shared posterior concepts suffice for decisions under incomplete values.
 
 [bridge human-values + logical-induction]
 status: partial
@@ -616,7 +622,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers and agreement of cost rates across visible references, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, and singular value/bias confounding. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

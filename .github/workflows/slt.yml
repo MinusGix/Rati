@@ -11,6 +11,8 @@ on:
       - 'RatiSLT/Phase/**'
       - 'RatiSLTExamples/NormalCrossing.lean'
       - 'RatiSLTExamples/PhaseTransition.lean'
+      - 'RatiSLTExamples/ValueBias.lean'
+      - 'RatiSLTExamples/ValueLearning.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -25,6 +27,8 @@ on:
       - 'RatiSLT/Phase/**'
       - 'RatiSLTExamples/NormalCrossing.lean'
       - 'RatiSLTExamples/PhaseTransition.lean'
+      - 'RatiSLTExamples/ValueBias.lean'
+      - 'RatiSLTExamples/ValueLearning.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -48,6 +52,6 @@ jobs:
           # imports learning modules outside the SLT bridge dependency tree.
           build-args: >-
             Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic
-            RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition SLT
+            RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning SLT
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean

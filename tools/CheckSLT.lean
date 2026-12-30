@@ -10,6 +10,7 @@ import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
+import RatiSLTExamples.ValueLearning
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
@@ -62,6 +63,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.LossFamily.sample_size_jump,
     ``Rati.SLT.Signal.Family.root_correction,
     ``Rati.SLT.Signal.Family.common_part,
+    ``Rati.SLT.NormalCrossing.Monomial.volume_exponents,
+    ``Rati.SLT.NormalCrossing.Monomial.fiberBox_full_iff,
+    ``Rati.SLT.NormalCrossing.Monomial.sign_error_half,
+    ``Rati.SLT.NormalCrossing.Monomial.moment_zero_iff,
+    ``Rati.SLT.NormalCrossing.Monomial.variance_rates,
+    ``Rati.SLT.NormalCrossing.Monomial.sign_vs_magnitude,
+    ``Rati.SLT.NormalCrossing.Conflict.no_common_rate,
+    ``Rati.SLT.NormalCrossing.Harm.rare_harm_iff,
+    ``Rati.SLT.NormalCrossing.Harm.risk_regions,
     ``Rati.SLT.NormalCrossing.Shape.stochastic,
     ``Rati.SLT.NormalCrossing.Shape.free_energy_formula,
     ``Rati.SLT.NormalCrossing.Shape.moment_rate,

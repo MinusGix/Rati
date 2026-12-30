@@ -304,6 +304,7 @@ about: The same behavior fits different values with different mistakes.
 rests: record chance
 takes: There are true values behind the behavior, waiting to be found.
 unasked: What if acting on a guess about our values helps to make the guess true?
+open: In the singular value and bias model of SLT §10, every prediction can leave the sign of a preference unknown. Which extra observations resolve that sign?
 result: nfl_posterior_eq_prior = With no assumption about how people plan, behavior teaches nothing about their values.
 result: dual_channel_breaks_double_bias = In an example, watching and asking together reveal more than either alone, and still not everything.
 result: adaptive_strictly_beats_all_static_pairs = In an example, choosing the second question from the first answer beats every fixed pair.
@@ -315,6 +316,7 @@ about: Every model of us that it considers is wrong.
 rests: chance concept
 takes: Some picture is closest, and predicting well means understanding what matters.
 unasked: What should it do when it suspects that every picture it has is wrong?
+open: In SLT §10 a model with vanishing posterior weight can account for almost all expected harm. How should that affect the next question the agent asks?
 result: bma_nonrealizable_oracle_projection = Averaging over models does nearly as well as the closest one, plus how wrong that one is.
 result: myopic_vs_boltz_worse_than_prior = A wrong model of planning can leave it worse off than ignoring the data.
 doc: NORTH_STAR_ALIGNMENT

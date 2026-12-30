@@ -2,9 +2,9 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 52 files (12,101 L, avg 233 L/file) · **Sprawl:** 11 files (cap 11)
+> **Priority:** `P1` · **Status:** `active` · **Core:** 54 files (13,228 L, avg 245 L/file) · **Sprawl:** 11 files (cap 11)
 
-**Summary:** Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+**Summary:** Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, value and bias confounding, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
 
 **Main gaps:** Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 
@@ -25,8 +25,8 @@ flowchart LR
     P --> B0
     B1["Condensation & Shared Concepts (partial)"]
     P --> B1
-    B2["Human Values, Representation & Alignment (none)"]
-    P -.-> B2
+    B2["Human Values, Representation & Alignment (partial)"]
+    P --> B2
     B3["ml-models (none)"]
     P -.-> B3
 ```
@@ -48,9 +48,9 @@ flowchart LR
 - **↔ [`condensation`](condensation.md)** (`P1` · `partial`) — Anchors: [Condensation.lean](../../../RatiSLT/Phase/Condensation.lean), [Visibility.lean](../../../RatiSLT/Phase/Visibility.lean), [Analytic.lean](../../../RatiSLT/Analytic.lean), [PhaseTransition.lean](../../../RatiSLTExamples/PhaseTransition.lean), [LearnablePart.lean](../../../Rati/Condensation/LearnablePart.lean)
   - *Question:* When do Bayesian phase transitions create shared observables for readers of a singular posterior?
   - *Next:* The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
-- **↔ [`human-values`](human-values.md)** (`P1` · `none`) — Anchors: *(none)*
+- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [ValueBias.lean](../../../RatiSLTExamples/ValueBias.lean), [ValueLearning.lean](../../../RatiSLTExamples/ValueLearning.lean), [Risk.lean](../../../RatiSLT/Phase/Risk.lean), [Risk.lean](../../../RatiSLT/Analytic/Risk.lean), [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean)
   - *Question:* How do singular geometries and phase transitions affect reward identifiability, near-miss value generalization, and benign-vs-misaligned basin switches?
-  - *Next:* Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), analyzing phase transitions between benign, partially aligned, and deceptive value basins.
+  - *Next:* Extend the continuous value/bias model, full predictive fiber test and rare-harm transition to sequential decisions across benign, partially aligned and adverse basins. Determine when shared posterior concepts suffice for decisions under incomplete values.
 - **↔ `ml-models`** (`P2` · `none`) — Anchors: *(none)*
   - *Question:* Which theoretical theorems from SLT, Condensation, and Logical Induction yield sharp, falsifiable empirical targets on real neural networks?
   - *Next:* Parked until P1 theoretical bridges produce crisp empirical predictions.
@@ -62,27 +62,32 @@ flowchart LR
 - [`zetaFunction_meromorphic_continuation`](../../../vendor/slt/SLT/SingularIntegrals/Zeta.lean#L42) (`reach: broad`, `scope: general`) — Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
 - [`Blackwell.exponents_le_of_blackwellDominates`](../../../RatiSLT/Blackwell.lean#L46) (`reach: broad`, `scope: general`) — Blackwell garbling lowers the learning coefficient lambda or raises multiplicity m at equality.
 - [`Batching.hasLLCExponentsOn_iid_iff`](../../../RatiSLT/Batching.lean#L34) (`reach: broad`, `scope: general`) — Fixed-size i.i.d. batching preserves both sublevel-volume exponents (lambda, m).
-- [`Analytic.temperedCost_rate`](../../../RatiSLT/Analytic.lean#L101) (`reach: broad`, `scope: general`) — Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
-- [`Basin.restricted_posterior`](../../../RatiSLT/Phase/Basin.lean#L195) (`reach: broad`, `scope: finite`) — For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
-- [`Phase/Risk.posterior_formula`](../../../RatiSLT/Phase/Risk.lean#L768) (`reach: broad`, `scope: finite`) — An almost-everywhere prior decomposition on overlapping regions yields exact total free energy and posterior weights with all local normalizations.
-- [`Phase/Risk.exists_rate_iff`](../../../RatiSLT/Phase/Risk.lean#L406) (`reach: broad`, `scope: finite`) — For paired competitions a deterministic two-sided evidence-ratio rate exists exactly when all matched gaps have identical coefficient triples.
-- [`Analytic/Risk.exists_pooledCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L177) (`reach: broad`, `scope: finite`) — With square-integrable contrasts, empirical posterior risk has a deterministic order exactly when the original and cost-weighted visible pairs agree on the RLCT and multiplicity shifts.
-- [`Analytic/Risk.pooledCost_zero_iff`](../../../RatiSLT/Analytic/Risk.lean#L196) (`reach: broad`, `scope: finite`) — Risk vanishes in probability iff every visible reference has strictly higher tilted RLCT or a lower multiplicity at equality, even without a common rate.
-- [`Analytic/Risk.temperedCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L268) (`reach: broad`, `scope: finite`) — In one parameter space, local SLT hypotheses on overlapping regions decide the global posterior decision rate.
-- [`Analytic/Risk.risk_powerLog`](../../../RatiSLT/Analytic/Risk.lean#L379) (`reach: model`, `scope: finite`) — A sample-size-dependent loss schedule shifts the singular profiles of the numerator and denominator, potentially giving different leading components.
-- [`Analytic.selection_iff`](../../../RatiSLT/Analytic.lean#L304) (`reach: broad`, `scope: finite`) — Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
-- [`Analytic.phaseLaw_iff`](../../../RatiSLT/Analytic.lean#L313) (`reach: broad`, `scope: general`) — With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
-- [`Analytic.uniform_posterior`](../../../RatiSLT/Analytic.lean#L375) (`reach: broad`, `scope: finite`) — Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
-- [`Analytic.joint`](../../../RatiSLT/Analytic.lean#L220) (`reach: broad`, `scope: finite`) — Joint centered log odds converge on the square-root scale to a Gaussian with the covariance of the reference log likelihood contrasts.
+- [`Analytic.temperedCost_rate`](../../../RatiSLT/Analytic.lean#L95) (`reach: broad`, `scope: general`) — Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
+- [`Basin.restricted_posterior`](../../../RatiSLT/Phase/Basin.lean#L261) (`reach: broad`, `scope: finite`) — For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
+- [`Phase/Risk.posterior_formula`](../../../RatiSLT/Phase/Risk.lean#L775) (`reach: broad`, `scope: finite`) — An almost-everywhere prior decomposition on overlapping regions yields exact total free energy and posterior weights with all local normalizations.
+- [`Phase/Risk.exists_rate_iff`](../../../RatiSLT/Phase/Risk.lean#L413) (`reach: broad`, `scope: finite`) — For paired competitions a deterministic two-sided evidence-ratio rate exists exactly when all matched gaps have identical coefficient triples.
+- [`Analytic/Risk.exists_pooledCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L195) (`reach: broad`, `scope: finite`) — With square-integrable contrasts, empirical posterior risk has a deterministic order exactly when the original and cost-weighted visible pairs agree on the RLCT and multiplicity shifts.
+- [`Analytic/Risk.pooledCost_zero_iff`](../../../RatiSLT/Analytic/Risk.lean#L214) (`reach: broad`, `scope: finite`) — Risk vanishes in probability iff every visible reference has strictly higher tilted RLCT or a lower multiplicity at equality, even without a common rate.
+- [`Analytic/Risk.temperedCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L286) (`reach: broad`, `scope: finite`) — In one parameter space, local SLT hypotheses on overlapping regions decide the global posterior decision rate.
+- [`Analytic/Risk.risk_powerLog`](../../../RatiSLT/Analytic/Risk.lean#L397) (`reach: model`, `scope: finite`) — A sample-size-dependent loss schedule shifts the singular profiles of the numerator and denominator, potentially giving different leading components.
+- [`ValueBias.fiberBox_full_iff`](../../../RatiSLTExamples/ValueBias.lean#L423) (`reach: model`, `scope: general`) — Predictive-law fibers admit every signed value assignment in the unit cube exactly when a signal-preserving sign symmetry reverses the selected coordinate.
+- [`ValueLearning.moment_zero_iff`](../../../RatiSLTExamples/ValueLearning.lean#L43) (`reach: model`, `scope: general`) — For anisotropic crossing likelihoods a posterior monomial moment contracts iff it touches a coordinate attaining the minimum pole.
+- [`ValueLearning.sign_vs_magnitude`](../../../RatiSLTExamples/ValueLearning.lean#L123) (`reach: model`, `scope: general`) — Under uniform crossing powers all randomized sign predictions have posterior error one half on every sample, yet optimal squared loss decays like the inverse logarithm.
+- [`ValueLearning.no_common_rate`](../../../RatiSLTExamples/ValueLearning.lean#L251) (`reach: model`, `scope: general`) — Distinct equal-loss misspecified references can yield vanishing posterior squared value error without any common deterministic two-sided rate.
+- [`ValueLearning.rare_harm_iff`](../../../RatiSLTExamples/ValueLearning.lean#L376) (`reach: model`, `scope: general`) — Under the specified loss schedule a basin of vanishing mass supplies asymptotically all posterior harm exactly for inverse temperatures strictly between one quarter and five quarters.
+- [`Analytic.selection_iff`](../../../RatiSLT/Analytic.lean#L298) (`reach: broad`, `scope: finite`) — Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
+- [`Analytic.phaseLaw_iff`](../../../RatiSLT/Analytic.lean#L307) (`reach: broad`, `scope: general`) — With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
+- [`Analytic.uniform_posterior`](../../../RatiSLT/Analytic.lean#L369) (`reach: broad`, `scope: finite`) — Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
+- [`Analytic.joint`](../../../RatiSLT/Analytic.lean#L214) (`reach: broad`, `scope: finite`) — Joint centered log odds converge on the square-root scale to a Gaussian with the covariance of the reference log likelihood contrasts.
 - [`Joint.total_limit`](../../../RatiSLT/Phase/Joint.lean#L302) (`reach: broad`, `scope: finite`) — The global empirical free energy gain over an optimal reference converges after square-root scaling to the maximum of the tied Gaussian coordinates.
 - [`Joint.confidence_limit`](../../../RatiSLT/Phase/Joint.lean#L432) (`reach: broad`, `scope: finite`) — When a posterior question splits distinct optimal references, every interior confidence threshold has the same limiting probability given by two Gaussian maxima.
 - [`Joint.chance_pos_iff`](../../../RatiSLT/Phase/Visibility.lean#L366) (`reach: broad`, `scope: finite`) — Positive probability of beating all distinct tied references is equivalent to a log likelihood vertex modulo almost-sure equality, including singular covariance.
-- [`Analytic.vanishes_iff`](../../../RatiSLT/Analytic.lean#L247) (`reach: broad`, `scope: finite`) — A basin retains posterior support exactly when it has minimal loss, a vertex reference and an optimal singularity type within that reference.
+- [`Analytic.vanishes_iff`](../../../RatiSLT/Analytic.lean#L241) (`reach: broad`, `scope: finite`) — A basin retains posterior support exactly when it has minimal loss, a vertex reference and an optimal singularity type within that reference.
 - [`Transition.sample_size_bracket`](../../../RatiSLT/Phase/Transition.lean#L498) (`reach: broad`, `scope: finite`) — A fixed small loss gap gives opposite high-confidence decisions at two explicit sample sizes. The second-order inversion includes pure multiplicity gaps.
 - [`Temperature.root_spec`](../../../RatiSLT/Phase/Temperature.lean#L335) (`reach: broad`, `scope: general`) — Concave tight residuals localize a unique sample-dependent temperature crossing with high probability on a positive compact interval.
-- [`Analytic.root_correction`](../../../RatiSLT/Analytic.lean#L872) (`reach: broad`, `scope: finite`) — A log-sized loss advantage gives a multiplicity correction and a first stochastic correction to the critical inverse temperature.
-- [`Analytic.waic_limit`](../../../RatiSLT/Analytic.lean#L503) (`reach: broad`, `scope: general`) — At unit inverse temperature the expected reference-centered WAIC on the total sample scale converges to the local RLCT.
-- [`Shape.stochastic`](../../../RatiSLTExamples/NormalCrossing.lean#L266) (`reach: model`, `scope: general`) — Powered normal crossings with arbitrary dimension and prior order have genuinely random empirical free energy at every sample size at least two.
+- [`Analytic.root_correction`](../../../RatiSLT/Analytic.lean#L866) (`reach: broad`, `scope: finite`) — A log-sized loss advantage gives a multiplicity correction and a first stochastic correction to the critical inverse temperature.
+- [`Analytic.waic_limit`](../../../RatiSLT/Analytic.lean#L497) (`reach: broad`, `scope: general`) — At unit inverse temperature the expected reference-centered WAIC on the total sample scale converges to the local RLCT.
+- [`Shape.stochastic`](../../../RatiSLTExamples/NormalCrossing.lean#L268) (`reach: model`, `scope: general`) — Powered normal crossings with arbitrary dimension and prior order have genuinely random empirical free energy at every sample size at least two.
 - [`PhaseTransition.free_energy_formula`](../../../RatiSLTExamples/PhaseTransition.lean#L44) (`reach: model`, `scope: general`) — Complete Watanabe weak-limit formula for a singular product raised to power k+1 with prior order 2r, RLCT (r+1/2)/(k+1) and multiplicity equal to dimension.
 - [`PhaseTransition.moment_rate`](../../../RatiSLTExamples/PhaseTransition.lean#L64) (`reach: model`, `scope: general`) — The posterior 2t-th moment of the product coordinate has two-sided rate n^(-t/(k+1)) in probability.
 - [`PhaseTransition.sample_size_bracket`](../../../RatiSLTExamples/PhaseTransition.lean#L207) (`reach: model`, `scope: finite`) — Two fixed misspecified singular basins undergo a high-probability sample-size switch at the predicted two-term scale.
@@ -96,7 +101,7 @@ flowchart LR
 ## 5. Relevant Frontiers
 
 - **`p1-slt-for-theory`** (`P1` · `open` · owner: unassigned) — Dramatic SLT for theory: phase transitions & structural/non-asymptotic SLT
-  - *Done when:* Track A is proved for finite competition, posterior readers and agreement of cost rates across visible references, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+  - *Done when:* Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, and singular value/bias confounding. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
   - *Anti-goals:* Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 - **`p2-empirical-ml`** (`P2` · `parked` · owner: unassigned) — Empirical ML & neural-network targets
   - *Done when:* Unparked only after P1 fronts identify specific, falsifiable empirical targets where experiments resolve genuine theoretical uncertainty.

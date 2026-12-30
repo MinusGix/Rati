@@ -26,7 +26,17 @@ tight local remainders from [Wat09], lives in `RatiSLT.Analytic`.
 
 noncomputable section
 
-namespace Rati.SLT.Phase
+namespace Rati.SLT
+
+open SingularLearningTheory
+
+/-- Posterior mean cost at inverse temperature β using SLT's actual sample
+likelihood. The two evidence integrals differ only by the factor g. -/
+def temperedCost {d : ℕ} {X Ω : Type*} (p : (Fin d → ℝ) → X → ℝ) (W : Set (Fin d → ℝ))
+    (φ g : (Fin d → ℝ) → ℝ) (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) : ℝ :=
+  evidence p W (g * φ) β Xs n ω / evidence p W φ β Xs n ω
+
+namespace Phase
 
 open Filter MeasureTheory Topology Real ProbabilityTheory SingularLearningTheory
 open scoped ENNReal
@@ -43,6 +53,62 @@ variable {d : ℕ} {p : (Fin d → ℝ) → X → ℝ} {W : Set (Fin d → ℝ)}
 def integrand (p : (Fin d → ℝ) → X → ℝ) (φ : (Fin d → ℝ) → ℝ)
     (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) (w : Fin d → ℝ) :=
   exp (-(n * β * empiricalNegativeLogLikelihood p Xs n ω w)) * φ w
+
+section Symmetry
+
+variable {g u : (Fin d → ℝ) → ℝ} {n : ℕ} {ω : Ω}
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+theorem temperedCost_integral :
+    temperedCost p W φ g β Xs n ω =
+      (∫ w in W, g w * integrand p φ β Xs n ω w) / evidence p W φ β Xs n ω := by
+  unfold temperedCost
+  congr 1
+  exact integral_congr_ae (Eventually.of_forall fun _ => by
+    simp only [Pi.mul_apply, integrand]
+    ring)
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+/-- A measure-preserving symmetry of a posterior allows a cost to be
+replaced by its average over each pair. Only the sum of the two costs
+is needed almost everywhere. This includes discontinuous decisions. -/
+theorem temperedCost_symmetry {f : (Fin d → ℝ) → Fin d → ℝ}
+    (hW : MeasurableSet W) (hp : MeasurePreserving f) (he : MeasurableEmbedding f)
+    (hw : f ⁻¹' W = W)
+    (hf : ∀ w, integrand p φ β Xs n ω (f w) = integrand p φ β Xs n ω w)
+    (hg : IntegrableOn (fun w => g w * integrand p φ β Xs n ω w) W)
+    (hu : ∀ᵐ w ∂volume.restrict W, g w + g (f w) = 2 * u w) :
+    temperedCost p W φ g β Xs n ω = temperedCost p W φ u β Xs n ω := by
+  let L := integrand p φ β Xs n ω
+  let G := fun w => g w * L w
+  have hπ := hp.restrict_preimage hW
+  rw [hw] at hπ
+  change Integrable G (volume.restrict W) at hg
+  have hi : Integrable (fun w => G (f w)) (volume.restrict W) :=
+    (hπ.integrable_comp_emb he (g := G)).mpr hg
+  have ha : 2 * (∫ w in W, G w) = 2 * (∫ w in W, u w * L w) := by
+    rw [two_mul]
+    conv_lhs => rhs; rw [← hπ.integral_comp he G]
+    rw [← integral_add hg hi, ← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [hu] with w h
+    change g w * L w + g (f w) * L (f w) = 2 * (u w * L w)
+    rw [show L (f w) = L w from hf _, ← add_mul, h, mul_assoc]
+  rw [temperedCost_integral, temperedCost_integral, mul_left_cancel₀ two_ne_zero ha]
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+theorem temperedCost_add_const (a : ℝ)
+    (hz : 0 < evidence p W φ β Xs n ω)
+    (hi : IntegrableOn (integrand p φ β Xs n ω) W)
+    (hg : IntegrableOn (fun w => g w * integrand p φ β Xs n ω w) W) :
+    temperedCost p W φ (fun w => g w + a) β Xs n ω =
+      temperedCost p W φ g β Xs n ω + a := by
+  rw [temperedCost_integral, temperedCost_integral]
+  simp only [add_mul]
+  rw [integral_add hg (hi.const_mul a), integral_const_mul, add_div]
+  exact congrArg (_ + ·) (mul_div_cancel_right₀ a hz.ne')
+
+end Symmetry
 
 private theorem ae_continuous_integrand (hA : StandingAssumptions 2 q p W w₀)
     (hφ : FundamentalConditionII φ W) (hiid : IsIIDSample q Xs P) (n : ℕ) :
@@ -403,4 +469,6 @@ theorem phaseLaw_of_tight (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
 
 end Basin
 
-end Rati.SLT.Phase
+end Phase
+
+end Rati.SLT

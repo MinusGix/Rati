@@ -158,7 +158,9 @@ private theorem all_prefixes (n : ℕ) (ω : ℕ → Bool) {p : (ℕ → Bool) �
   obtain ⟨v, hv, h⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hs (ae_restrict_of_ae hp)
   exact ⟨v, fun i hi => hv i hi, h⟩
 
-private theorem regular_prefix (M : Model) (c β : ℝ) (n : ℕ) (ω : ℕ → Bool) :
+/-- Regularity and positivity on every bit stream for any of the
+analytic signal models. Every finite prefix has positive probability. -/
+theorem regular_prefix (M : Model) (c β : ℝ) (n : ℕ) (ω : ℕ → Bool) :
     IntegrableOn (integrand (p M.u c) M.φ β sample n ω) M.W ∧
     0 < evidence (p M.u c) M.W M.φ β sample n ω ∧
     ∀ a : ℝ, (∀ᵐ v ∂P, freeEnergy (p M.u c) M.W M.φ β sample n v = a) →

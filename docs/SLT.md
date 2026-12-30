@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable.
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned).
 
 ## What is proved
 
@@ -170,10 +170,46 @@ $$
 - `pooledCost_zero_iff` only requires every match to predict decay. The cost-weighted RLCT must increase, or stay fixed while multiplicity drops.
 - `Localization.temperedCost_rate_iff` gives the rate test on a single space using local hypotheses alone. `Signal.Model.risk_powerLog` handles loss offsets on the critical scale from Section 6. It allows the leading cost-weighted basin to differ from the leading posterior basin.
 
+### 10. Which aspects of a value are learned?
+
+[ValueBias](../RatiSLTExamples/ValueBias.lean) and [ValueLearning](../RatiSLTExamples/ValueLearning.lean) use a cube of dimension $d+2$. The signal and prior density are
+
+$$
+u(w)=\prod_i w_i^{k_i+1},\qquad
+\varphi(w)=\prod_i w_i^{2r_i}.
+$$
+
+All powers can vary by coordinate. Designate $\theta=w_i$ as a preference and write the remaining product as a bias $\psi$, giving the observed signal $\theta^{k_i+1}\psi$. For this likelihood the true value is modeled by a signed coordinate, with the monetary or psychological interpretation left open.
+
+**Identification.** `Monomial.fiberBox_full_iff` computes the [human-value uncertainty set](../Rati/Values/OntologySplitting.lean) for the observation of the **entire predictive law**. It contains every pointwise valuation in $[-1,1]$ exactly when a coordinate sign symmetry reverses $\theta$ while preserving the signal. For example, with equal powers, simultaneously reversing a value and a bias coordinate works. The proof also moves the entire signal magnitude into a nuisance coordinate, reaching both endpoints in every predictive fiber.
+
+**Decisions.** Whenever this symmetry holds, any randomized prediction of the sign has posterior error $1/2$ on every sample. Squared loss instead has the unique Bayes action zero and minimum posterior risk $\mathbb E[\theta^2\mid X_{1:n}]$. These are conditional Bayesian statements. They do not imply that the latent parameter of an arbitrary data-generating person is zero.
+
+**Rates.** The vendored monomial read-off gives $\lambda=\min_i (r_i+1/2)/(k_i+1)$ with multiplicity the number of minimizers. Call their set $C$. A cost $\prod_i w_i^{2t_i}$ replaces $r$ by $r+t$. Its posterior mean tends to zero in probability exactly when some $i\in C$ has $t_i>0$. If the cost touches only a proper subset of $C$, it removes one factor of $\log n$ for each touched critical coordinate. Thus the second moment of a value coordinate has three possible regimes.
+
+| Position of the coordinate | Two-sided order in probability |
+|---|---|
+| Outside $C$ | $1$ |
+| In $C$ with other minimizers | $1/\log n$ |
+| Unique minimizer | $n^{-a}(\log n)^b$ for explicit $a>0,b$ |
+
+**Two sharp separations.** `Conflict.no_common_rate` uses two distinct equal-loss references and the same squared value cost. One prior has all coordinates critical and the other has only the value coordinate critical. Risk vanishes, but no deterministic two-sided rate works.
+
+In `Harm.rare_harm_iff`, one basin always incurs unit harm. The other incurs squared value error. Both have prior orders zero on the value and one elsewhere. Their signals are the squared product and the product respectively. The former pays an additional loss $\log n/n$ on top of a common offset $a\ge 0$ (both are misspecified for $a>0$). Under equal component multipliers the former's posterior mass vanishes while its share of total harm tends to one **iff** $1/4<\beta<5/4$. With any fixed positive multipliers the risk orders are
+
+| Inverse temperature | Risk |
+|---|---|
+| $0<\beta\le 1/4$ | $\Theta_p(1)$ |
+| $1/4<\beta<5/4$ | $\Theta_p(n^{1/4-\beta})$ |
+| $\beta\ge 5/4$ | $\Theta_p(n^{-1}(\log n)^{d+1})$ |
+
+The second threshold belongs to the cost-weighted competition. At equality all $d+2$ coordinates of the second basin become critical under its cost tilt.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
+- [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
 - [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The `Induction*` results still concern population Gibbs weights. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
 
 ## Build and audit
@@ -182,7 +218,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
-lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition
+lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

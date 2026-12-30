@@ -73,12 +73,6 @@ private theorem log_expansion {l : ℝ} {m : ℕ} (hA : StandingAssumptions 2 q 
   filter_upwards [eventually_ge_atTop N, eventually_ge_atTop 2] with n hn hn'
   exact ⟨hb n hn, he n hn'⟩
 
-/-- Posterior mean cost at inverse temperature β using SLT's actual sample
-likelihood. The two evidence integrals differ only by the factor g. -/
-noncomputable def temperedCost (p : (Fin d → ℝ) → X → ℝ) (W : Set (Fin d → ℝ))
-    (φ g : (Fin d → ℝ) → ℝ) (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) : ℝ :=
-  evidence p W (g * φ) β Xs n ω / evidence p W φ β Xs n ω
-
 private theorem ratio_identity {x y s A l m l' m' R R' : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hs : 1 < s)
     (h : -Real.log x = A + l * Real.log s - (m - 1) * Real.log (Real.log s) + R)

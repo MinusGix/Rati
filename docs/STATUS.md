@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **843 core** (252,114 L) · **255 sprawl** (23.2%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/56`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **845 core** (253,241 L) · **255 sprawl** (23.2%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/56`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **4** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **12**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 133
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 138
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -39,7 +39,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 62 / 0 | ● 3 · ◐ 4 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 1 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
-| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 52 / 11/11 | ● 2 · ◐ 1 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
+| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 54 / 11/11 | ● 2 · ◐ 1 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ○ 1 · ◌ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |
 | [**Pattern Physics, Spatial Worlds & Embodied Control**](map/pillars/patterns-physics.md) (`patterns-physics`) | **P1** | 71 / 146/146 | ◐ 1 · ◌ 1 | Unifying Rati/Patterns with Physics/Control and Cartesian/Structure |
@@ -60,7 +60,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`cybernetics`](map/pillars/cybernetics.md) | **P1** | `stub` | 1 | Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (rectangular Chu frames), replace "one brain eve... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 4 | Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar utilities to incomplete preorders, foreign-valu... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 2 | Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet e... |
-| [`human-values`](map/pillars/human-values.md) ↔ [`slt`](map/pillars/slt.md) | **P1** | `none` | 0 | Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), anal... |
+| [`human-values`](map/pillars/human-values.md) ↔ [`slt`](map/pillars/slt.md) | **P1** | `partial` | 5 | Extend the continuous value/bias model, full predictive fiber test and rare-harm transition to sequential decisions across... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 2 | Connect ValueExtension, Reflection, OriginalJudge, and SoftEdges with LogicalInduction (InfraLI, PerformativeOmnipredictio... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`patterns-physics`](map/pillars/patterns-physics.md) | **P1** | `stub` | 2 | Connect Patterns (World / Tickets / Record / Hidden) and Ownership.Settles with PastValues, OriginalJudge, and ValueExtens... |
 | [`modal`](map/pillars/modal.md) ↔ [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) | **P2** | `none` | 0 | Translate Modal/Decision, LogicalInduction/ChoiceSite, and Cartesian/Dilemmas into RelCloth and characterize where wire-cu... |
