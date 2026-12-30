@@ -193,25 +193,6 @@ theorem tight_iff_exp_rate {L : ℕ × Ω → ℝ} {u : ℕ → ℝ} :
   rw [abs_le]
   constructor <;> linarith [le_max_left (-log a) (log b), le_max_right (-log a) (log b)]
 
-private theorem tight_finite {K : Type*} [Finite K] [Nonempty K]
-    {L : K → ℕ × Ω → ℝ} (h : ∀ k, Tight P (L k)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ b : ℝ, ∀ᶠ n in atTop, P.real {ω | ¬ ∀ k, |L k (n, ω)| ≤ b} ≤ ε := by
-  let := Fintype.ofFinite K
-  have hc : 0 < (Fintype.card K : ℝ) := by exact_mod_cast Fintype.card_pos
-  let δ := ε / Fintype.card K
-  choose b hb using fun k => h k δ (div_pos hε hc)
-  obtain ⟨k, _, hk⟩ := Finset.exists_max_image Finset.univ b Finset.univ_nonempty
-  refine ⟨b k, ?_⟩
-  filter_upwards [eventually_all.mpr hb] with n hn
-  let bad (j) := {ω | b j < |L j (n, ω)|}
-  refine (measureReal_mono (μ := P) (s₂ := ⋃ j, bad j) ?_).trans
-    ((measureReal_iUnion_fintype_le bad).trans
-      ((Finset.sum_le_sum (g := fun _ => δ) fun j _ => hn j).trans_eq
-        (by simp [δ, mul_div_cancel₀ _ hc.ne'])))
-  intro ω hω
-  obtain ⟨i, hi⟩ := not_forall.mp hω
-  exact mem_iUnion.mpr ⟨i, (hk i (Finset.mem_univ i)).trans_lt (lt_of_not_ge hi)⟩
-
 /-- Equality off a negligible exceptional set preserves two-sided rates. -/
 theorem rate_congr {Y Z : ℕ → Ω → ℝ} {r : ℕ → ℝ}
     (h : ∀ᶠ x in inProbability P, Y x.1 x.2 = Z x.1 x.2) :
@@ -296,7 +277,7 @@ theorem envelope {ε : ℝ} (hε : 0 < ε) :
   let L (k : K) (x : ℕ × Ω) := F x k.val.1 - G x k.val.2 -
     ((s k.val.1).score x.1 - (t k.val.2).score x.1)
   have hl (k : K) : Tight P (L k) := h.gap _ _ k.property.1 k.property.2.1 k.property.2.2
-  obtain ⟨b, hb⟩ := tight_finite hl (half_pos hε)
+  obtain ⟨b, hb⟩ := Tight.uniform hl (half_pos hε)
   refine ⟨b + max (log (Fintype.card I)) (log (Fintype.card J)), ?_⟩
   filter_upwards [hb, eventually_inProbability.mp h.leaders _ (half_pos hε)] with n hn hn'
   refine (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans

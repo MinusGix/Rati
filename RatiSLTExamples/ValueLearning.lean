@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Risk
+import RatiSLT.Phase.Stages
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueBias
 
@@ -14,6 +15,9 @@ The same value coordinate can have a polynomial, inverse-logarithmic
 or constant second-moment scale. Every monomial moment has an exact
 contraction test. A mixture of two misspecified references can have
 vanishing squared risk and no common deterministic two-sided rate.
+For any finite list of target values a family of fixed misspecified
+models traces the list along a single stream, with risk spikes at the
+crossings of unequal values.
 -/
 
 noncomputable section
@@ -458,5 +462,303 @@ theorem risk_regions (ha : 0 ≤ a) (hβ : 0 < β) (v : Bool → ℝ) :
     ring
 
 end Harm
+
+
+/-! ## A prescribed finite succession of value decisions -/
+
+namespace Series
+
+open Monomial SampleSize Rati.Learning
+
+variable {m : ℕ}
+
+/-- Increasing learning coefficients, with a fixed number of crossing
+coordinate hyperplanes. Even the final basin is singular. -/
+def order (j : Fin (m + 1)) := m - j.val
+
+def components (d : ℕ) (j : Fin (m + 1)) : Model :=
+  model (d := d) (fun _ => order j) (fun _ => 0)
+
+def profile (d m : ℕ) (β : ℝ) (j : Fin (m + 1)) : Profile :=
+  Profile.basin β (log 2) ((1/2) / (order j + 1 : ℝ)) (d + 2)
+
+variable (d : ℕ) {β c : ℝ}
+
+theorem exponents (m : ℕ) (β : ℝ) :
+    Model.profiles (components d) β = profile d m β := by
+  funext j
+  obtain ⟨hl, hm⟩ := const_exponents (d := d) (order j) 0
+  simp [profile, Model.profiles, components, model, hl, hm]
+
+theorem expansion (m : ℕ) (hβ : 0 < β) :
+    Expansion P (Model.energies (components d) β 0) (profile d m β) 0 := by
+  rw [← exponents]
+  exact Model.expansion _ hβ
+
+theorem monotone (m : ℕ) (β : ℝ) :
+    StrictMono (fun j => (profile d m β j).logCoeff) := by
+  intro i j hij
+  have he : (order j : ℝ) < order i := by
+    exact_mod_cast (show order j < order i by unfold order; omega)
+  simp only [profile, Profile.basin]
+  exact div_lt_div_of_pos_left (by norm_num) (by positivity) (by linarith)
+
+theorem bound (m : ℕ) (β : ℝ) (j : Fin (m + 1)) : (profile d m β j).logCoeff < 1 := by
+  change (1 / 2 : ℝ) / (order j + 1 : ℝ) < 1
+  rw [div_lt_iff₀ (by positivity)]
+  linarith [(Nat.cast_nonneg (order j) : (0 : ℝ) ≤ _)]
+
+/-- In each experiment the offsets stay fixed across the entire stream.
+They can all be strictly positive. -/
+def gap (m : ℕ) (β c t : ℝ) : Fin (m + 1) → ℝ :=
+  SampleSize.offsets (fun _ => c) (SampleSize.slope (profile d m β) 1) t
+
+theorem gap_pos (β : ℝ) (hc : 0 ≤ c) {t : ℝ} (ht : 0 < t) (j : Fin (m + 1)) :
+    0 < gap d m β c t j :=
+  add_pos_of_nonneg_of_pos hc (div_pos (sq_pos_of_pos (sub_pos.mpr (bound d m β j))) ht)
+
+theorem misspecified (β : ℝ) (hc : 0 ≤ c) {t : ℝ} (ht : 0 < t) (j : Fin (m + 1))
+    (w : Fin (d + 2) → ℝ) :
+    ¬ ∀ x, ENNReal.ofReal (p (signal (fun _ => order j)) (gap d m β c t j) w x) = q {x} :=
+  Signal.misspecified (gap_pos d β hc ht j) _ w
+
+/-- Negative log prior masses `w` are arbitrary finite numbers. Each
+component has the same uniform parameter prior up to that factor. -/
+def scores (β c : ℝ) (w : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ) (ω : ℕ → Bool) :=
+  Model.energies (components d) β (gap d m β c t) (n, ω) + w
+
+/-- A scalar decision with an arbitrary basin center. -/
+def act (β c : ℝ) (w z : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ) (ω : ℕ → Bool) :=
+  (posterior (scores d β c w t n ω)).expect z
+
+def horizonAt (β t : ℝ) (j : Fin (m + 1)) :=
+  SampleSize.index (SampleSize.scale (profile d m β) β 1 j) 0 0 t
+
+theorem ordered (m : ℕ) (hβ : 0 < β) :
+    ∀ᶠ t in atTop, StrictMono (horizonAt d (m := m) β t) := by
+  have hp := SampleSize.scale_pos (s := profile d m β) (H := 1) hβ (bound d m β)
+  have he (i j : Fin (m + 1)) :
+      ∀ᶠ t in atTop, i < j → horizonAt d β t i < horizonAt d β t j := by
+    by_cases hij : i < j
+    · exact (SampleSize.index_lt (a := SampleSize.scale (profile d m β) β 1 i)
+        (a' := SampleSize.scale (profile d m β) β 1 j)
+        (b := 0) (b' := 0) (x := 0) (x' := 0) (.inl (hp i)) (.inl (hp j))
+        (.inl (SampleSize.scale_lt (s := profile d m β) (H := 1) (i := i) (j := j)
+          hβ (bound d m β) (monotone d m β hij)))).mono fun _ h _ => h
+    · exact Eventually.of_forall fun _ h => (hij h).elim
+  filter_upwards [eventually_all.mpr fun i => eventually_all.mpr (he i)] with t ht i j hij
+  exact ht i j hij
+
+theorem winner (hβ : 0 < β) (c b : ℝ) (i j : Fin (m + 1)) :
+    Optimal (stage (profile d m β) β (fun _ => c) (SampleSize.slope (profile d m β) 1)
+      (SampleSize.scale (profile d m β) β 1 i) b) j → j = i := by
+  intro hj
+  by_contra hn
+  exact hj i (design (s := profile d m β) (H := 1) hβ (bound d m β)
+    (fun _ _ => by simp only [profile, Profile.basin]) (monotone d m β).injective c b i j hn)
+
+/-- Any finite real sequence can be traced by a single Bayesian
+decision, with high probability on a single stream. The model and
+the horizons are independent of the values and of the prior odds. -/
+theorem trajectory (hβ : 0 < β) (hc : 0 ≤ c) (w z : Fin (m + 1) → ℝ)
+    {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
+    ∀ᶠ t in atTop, StrictMono (horizonAt d (m := m) β t) ∧
+      P.real {ω | ∃ j, η ≤ |act d β c w z t (horizonAt d β t j) ω - z j|} ≤ ε := by
+  let D : Fin (m + 1) → Model := components d
+  exact (ordered d m hβ).and (stages ((Model.offsetLaw D β).prior w)
+    ((expansion d m hβ).prior w) (c := fun _ => c) (fun _ => hc)
+    (u := SampleSize.slope (profile d m β) 1) (fun _ => sq_nonneg _)
+    (a := SampleSize.scale (profile d m β) β 1) (b := fun _ => 0)
+    (fun j => Or.inl (SampleSize.scale_pos hβ (bound d m β) j))
+    (fun _ => 0) (g := fun _ => z) (y := z)
+    (fun i j hj => congrArg z (winner d hβ c 0 i j hj)) hη hε)
+
+variable {d : ℕ} (i : Fin (d + 2))
+
+/-- Within each basin the latent value is `z j + θ` and the other
+coordinates supply the bias. Every observation and decision uses
+the same value coordinate. -/
+def risk (β c : ℝ) (w z : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ) (ω : ℕ → Bool) (x : ℝ) :=
+  (posterior (scores d β c w t n ω)).expect fun j =>
+    temperedCost (p (signal (fun _ => order j)) (gap d m β c t j)) (cube d)
+      (density (fun _ => 0)) (fun v => (z j + v i - x) ^ 2) β sample n ω
+
+def residual (β : ℝ) (j : Fin (m + 1)) :=
+  variance (fun _ => order j) (fun _ => 0) 0 i β
+
+theorem residual_nonneg (β : ℝ) (j : Fin (m + 1)) (n : ℕ) (ω : ℕ → Bool) :
+    0 ≤ residual i β j n ω := by
+  have h := (regular_prefix (components d j) 0 β n ω).2.1
+  refine div_nonneg (integral_nonneg fun v => ?_) h.le
+  exact mul_nonneg (exp_pos _).le (mul_nonneg (sq_nonneg _) (density_nonneg _ _))
+
+theorem residual_zero (hβ : 0 < β) (j : Fin (m + 1)) :
+    TendstoInMeasure P (residual i β j) atTop (fun _ => 0) := by
+  apply (variance_zero_iff _ _ _ _ hβ).mpr
+  rw [(const_exponents (order j) 0).2]
+  exact Finset.mem_univ _
+
+theorem risk_eq (β c : ℝ) (w z : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ)
+    (ω : ℕ → Bool) (x : ℝ) :
+    risk i β c w z t n ω x =
+      (posterior (scores d β c w t n ω)).expect
+        (fun j => (x - z j) ^ 2 + residual i β j n ω) := by
+  refine ProbDist.expect_congr _ fun j => ?_
+  have he : (fun v : Fin (d + 2) → ℝ => (z j + v i - x) ^ 2) =
+      (fun v => (v i - (x - z j)) ^ 2) := by funext v; ring
+  rw [he, squared_risk _ _ _ _ _ _ (confounded_const (order j) i), add_comm]
+  cases n with
+  | zero => simp [residual, Monomial.variance, temperedCost, evidence]
+  | succ n =>
+    exact congrArg ((x - z j) ^ 2 + ·) (Model.cost_offset (components d j)
+      (fun v => v i ^ 2) β (gap d m β c t j) (Nat.succ_pos n) ω)
+
+/-- The decision tracked in `trajectory` is the unique exact minimizer
+of the actual posterior squared error, on every stream and prefix. -/
+theorem regret (β c : ℝ) (w z : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ) (ω : ℕ → Bool) (x : ℝ) :
+    risk i β c w z t n ω x = risk i β c w z t n ω (act d β c w z t n ω) +
+      (x - act d β c w z t n ω) ^ 2 := by
+  rw [risk_eq, risk_eq]
+  exact ProfileBounds.square_regret _ z (fun j => residual i β j n ω) x
+
+def bayesRisk (β c : ℝ) (w z : Fin (m + 1) → ℝ) (t : ℝ) (n : ℕ) (ω : ℕ → Bool) :=
+  risk i β c w z t n ω (act d β c w z t n ω)
+
+private theorem stage_bounds (d : ℕ) (hβ : 0 < β) (hc : 0 ≤ c) (w : Fin (m + 1) → ℝ)
+    {a b : ℝ} (ha : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
+    ProfileBounds P atTop (fun t => scores d β c w t (SampleSize.index a b x t))
+      (stage (profile d m β) β (fun _ => c) (SampleSize.slope (profile d m β) 1) a b)
+      (SampleSize.index a b x) :=
+  SampleSize.bounds ((Model.offsetLaw (components d (m := m)) β).prior w)
+    ((expansion d m hβ).prior w) (fun _ => hc) (fun _ => sq_nonneg _) ha x
+
+private theorem minimum (β c : ℝ) (w z : Fin (m + 1) → ℝ) (n : ℝ → ℕ) :
+    (fun t => bayesRisk i β c w z t (n t)) =
+      ProfileBounds.risk (fun t => scores d β c w t (n t))
+        (fun j y => (y - z j) ^ 2) (fun j t => residual i β j (n t)) := by
+  funext t ω
+  rw [ProfileBounds.square_risk]
+  exact risk_eq i _ _ _ _ _ _ _ _
+
+/-- An exact risk test at every asymptotic stage, including stages
+with no unique posterior winner. -/
+theorem risk_zero_iff (hβ : 0 < β) (hc : 0 ≤ c) (w z : Fin (m + 1) → ℝ)
+    {a b : ℝ} (ha : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
+    let S := stage (profile d m β) β (fun _ => c) (SampleSize.slope (profile d m β) 1) a b
+    TendstoInMeasure P (fun t => bayesRisk i β c w z t (SampleSize.index a b x t)) atTop
+        (fun _ => 0) ↔ ∀ j k, Optimal S j → Optimal S k → z j = z k := by
+  rw [minimum i β c w z (SampleSize.index a b x)]
+  exact (stage_bounds d hβ hc w ha x).square_zero_iff z
+    (R := fun j t => residual i β j (SampleSize.index a b x t))
+    (fun j t => residual_nonneg i β j _) (fun j => (residual_zero i hβ j).comp (index_top ha x))
+
+/-- At every prescribed visit the Bayes action has vanishing risk. -/
+theorem risk_at_visit (hβ : 0 < β) (hc : 0 ≤ c) (w z : Fin (m + 1) → ℝ)
+    (j : Fin (m + 1)) :
+    TendstoInMeasure P (fun t => bayesRisk i β c w z t (horizonAt d β t j)) atTop
+      (fun _ => 0) := by
+  refine (risk_zero_iff i hβ hc w z (a := SampleSize.scale (profile d m β) β 1 j)
+    (b := 0) (.inl (SampleSize.scale_pos hβ (bound d m β) j)) 0).mpr ?_
+  intro k l hk hl
+  rw [winner d hβ c 0 j k hk, winner d hβ c 0 j l hl]
+
+/-- Between each pair of visits lies a stage where the optimal risk
+fails to vanish exactly when the two adjacent target values differ.
+Even for an arbitrary bounded displacement `x`, moving to either
+side on the log-log scale restores consistency. -/
+theorem risk_at_crossing (hβ : 0 < β) (hc : 0 ≤ c) (w z : Fin (m + 1) → ℝ)
+    (k : Fin m) (b x : ℝ) :
+    let a := crossing (profile d m β) β 1 k.castSucc k.succ
+    TendstoInMeasure P (fun t => bayesRisk i β c w z t (SampleSize.index a b x t)) atTop
+        (fun _ => 0) ↔ b ≠ 0 ∨ z k.castSucc = z k.succ := by
+  let s := profile d m β
+  let a := crossing s β 1 k.castSucc k.succ
+  have hlt : (s k.castSucc).logCoeff < (s k.succ).logCoeff :=
+    monotone d m β (show k.castSucc < k.succ from Nat.lt_succ_self _)
+  have adj (j : Fin (m + 1)) :
+      (s j).logCoeff ≤ (s k.castSucc).logCoeff ∨ (s k.succ).logCoeff ≤ (s j).logCoeff := by
+    rcases show j.val ≤ k.val ∨ k.val + 1 ≤ j.val by omega with h | h
+    · exact .inl ((monotone d m β).monotone h)
+    · exact .inr ((monotone d m β).monotone h)
+  have ha : 0 < a := (scale_pos hβ (bound d m β) k.castSucc).trans
+    (scale_crossing (s := s) hβ (bound d m β) (i := k.castSucc) (j := k.succ) hlt).1
+  have he (j : Fin (m + 1)) :
+      Optimal (stage s β (fun _ => c) (SampleSize.slope s 1) a b) j ↔
+      j = k.castSucc ∧ b ≤ 0 ∨ j = k.succ ∧ 0 ≤ b := by
+    have hh := SampleSize.edge (s := s) hβ (bound d m β)
+      (fun _ _ => by simp only [s, profile, Profile.basin]) (monotone d m β).injective
+      (i := k.castSucc) (j := k.succ) hlt adj c b j
+    have hm : (s k.castSucc).logLogCoeff = (s k.succ).logLogCoeff := by
+      simp only [s, profile, Profile.basin]
+    simpa only [a, hm, sub_self, zero_div] using hh
+  refine (risk_zero_iff i hβ hc w z (a := a) (b := b) (.inl ha) x).trans ?_
+  constructor
+  · intro h
+    refine or_iff_not_imp_left.mpr fun hb => ?_
+    have hz := not_not.mp hb
+    exact h _ _ ((he _).mpr (.inl ⟨rfl, hz.le⟩)) ((he _).mpr (.inr ⟨rfl, hz.ge⟩))
+  · intro h j l hj hl
+    rcases (he j).mp hj with ⟨rfl, hj'⟩ | ⟨rfl, hj'⟩ <;>
+      rcases (he l).mp hl with ⟨rfl, hl'⟩ | ⟨rfl, hl'⟩ <;> try rfl
+    · exact h.resolve_left (not_not.mpr (hj'.antisymm hl'))
+    · exact (h.resolve_left (not_not.mpr (hl'.antisymm hj'))).symm
+
+def between (d : ℕ) (β t : ℝ) (k : Fin m) :=
+  SampleSize.index (crossing (profile d m β) β 1 k.castSucc k.succ) 0 0 t
+
+private theorem edge_location (d : ℕ) (hβ : 0 < β) (k : Fin m) :
+    let s := profile d m β
+    let a := crossing s β 1 k.castSucc k.succ
+    0 < a ∧ ∀ᶠ t in atTop,
+      horizonAt d β t k.castSucc < between d β t k ∧ between d β t k < horizonAt d β t k.succ := by
+  have hp := scale_pos (s := profile d m β) hβ (bound d m β)
+  have he := scale_crossing (s := profile d m β) hβ (bound d m β)
+    (i := k.castSucc) (j := k.succ) (monotone d m β (show k.castSucc < k.succ
+      from Nat.lt_succ_self _))
+  have hm := (hp _).trans he.1
+  exact ⟨hm, (index_lt (b := 0) (b' := 0) (x := 0) (x' := 0) (.inl (hp _)) (.inl hm)
+    (.inl he.1)).and (index_lt (.inl hm) (.inl (hp _)) (.inl he.2))⟩
+
+/-- All adjacent changes produce risk spikes on the *same* stream.
+The lower bound `r` is independent of the requested accuracy `η` at
+the visits. Repeated values require no spike between them. -/
+theorem spikes (hβ : 0 < β) (hc : 0 ≤ c) (w z : Fin (m + 1) → ℝ)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ r > (0 : ℝ), ∀ η > (0 : ℝ), ∀ᶠ t in atTop,
+      (∀ k : Fin m, horizonAt d β t k.castSucc < between d β t k ∧
+        between d β t k < horizonAt d β t k.succ) ∧
+      P.real {ω | (∃ j : Fin (m + 1), η ≤ bayesRisk i β c w z t (horizonAt d β t j) ω) ∨
+        ∃ k : Fin m, z k.castSucc ≠ z k.succ ∧ bayesRisk i β c w z t (between d β t k) ω < r}
+        ≤ ε := by
+  let J := {k : Fin m // z k.castSucc ≠ z k.succ}
+  let f (k : J) (t : ℝ) := bayesRisk i β c w z t (between d β t k.val)
+  have hf (k : J) (δ : ℝ) (hd : 0 < δ) :
+      ∃ r > (0 : ℝ), ∀ᶠ t in atTop, P.real {ω | f k t ω < r} ≤ δ := by
+    let a := crossing (profile d m β) β 1 k.val.castSucc k.val.succ
+    let n := SampleSize.index a 0 0
+    have ha : 0 < a ∨ a = 0 ∧ (0 : ℝ) < 0 := .inl (edge_location d hβ k.val).1
+    have hn : ¬ TendstoInMeasure P (f k) atTop (fun _ => 0) :=
+      fun h => ((risk_at_crossing i hβ hc w z k.val 0 0).mp h).elim
+        (fun hne => hne rfl) k.property
+    have he : f k = _ := minimum i β c w z n
+    rw [he] at hn ⊢
+    exact (stage_bounds d hβ hc w ha 0).floor_of_not_zero
+      (L := fun j y => (y - z j) ^ 2) (R := fun j t => residual i β j (n t))
+      (fun _ _ => sq_nonneg _) (fun j t => residual_nonneg i β j _)
+      (fun j => (residual_zero i hβ j).comp (index_top ha 0)) hn hd
+  obtain ⟨r, hr, he⟩ := simultaneous_floor f hf (half_pos hε)
+  refine ⟨r, hr, fun η hη => ?_⟩
+  have hv := (simultaneous_iff (P := P) (l := atTop)
+    (fun (j : Fin (m + 1)) t => bayesRisk i β c w z t (horizonAt d β t j)) (fun _ => 0)).mpr
+      (risk_at_visit i hβ hc w z) _ hη _ (half_pos hε)
+  filter_upwards [eventually_all.mpr fun k : Fin m => (edge_location d hβ k).2,
+    hv, he] with t ht ht' ht''
+  refine ⟨ht, (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans
+    ((add_le_add ht' ht'').trans_eq (add_halves ε)))⟩
+  rintro ω (⟨j, hj⟩ | ⟨k, hk, hl⟩)
+  · exact .inl ⟨j, by rw [sub_zero]; exact hj.trans (le_abs_self _)⟩
+  · exact .inr ⟨⟨k, hk⟩, hl⟩
+
+end Series
 
 end Rati.SLT.NormalCrossing

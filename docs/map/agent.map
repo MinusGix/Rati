@@ -304,7 +304,7 @@ about: The same behavior fits different values with different mistakes.
 rests: record chance
 takes: There are true values behind the behavior, waiting to be found.
 unasked: What if acting on a guess about our values helps to make the guess true?
-open: In the singular value and bias model of SLT §10, every prediction can leave the sign of a preference unknown. Which extra observations resolve that sign?
+open: In SLT §§10–11 every prediction can leave the sign of a preference unknown, and one sample stream can lead to successive confident but opposing decisions. Which extra observations resolve the sign or rule out the reversals?
 result: nfl_posterior_eq_prior = With no assumption about how people plan, behavior teaches nothing about their values.
 result: dual_channel_breaks_double_bias = In an example, watching and asking together reveal more than either alone, and still not everything.
 result: adaptive_strictly_beats_all_static_pairs = In an example, choosing the second question from the first answer beats every fixed pair.

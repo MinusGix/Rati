@@ -205,6 +205,33 @@ In `Harm.rare_harm_iff`, one basin always incurs unit harm. The other incurs squ
 
 The second threshold belongs to the cost-weighted competition. At equality all $d+2$ coordinates of the second basin become critical under its cost tilt.
 
+### 11. Can one posterior pass through several decisions?
+
+[Stages](../RatiSLT/Phase/Stages.lean) keeps the loss offsets $c_i+u_i/t$ fixed across observations of the same data stream. Increase $t$ to make the gaps between equal-$c$ basins smaller. At a sample size with $n/t=a\log n+b\log\log n+O(1)$ the two effective penalty coefficients are
+
+$$
+\lambda_i+\beta a u_i,\qquad m_i-1-\beta b u_i .
+$$
+
+The first is minimized, the second maximized. The extensive coefficient includes $\beta c_i$. The integer horizon in §6 implements this relation with an arbitrary fixed displacement $x$ in the bounded term. Only a common empirical reference term up to tight remainders and the exact offset law are needed. The local resolution theorem is always used with fixed $\beta>0$.
+
+**A simultaneous test.** `SampleSize.stages_iff` characterizes when the posterior mean absolute errors of a finite family of observables vanish together, measured at their respective horizons. At each stage all surviving basins must agree on the requested value. The data at distinct horizons can overlap. With an arbitrary action space, nonnegative losses $L_i(d)$ and vanishing nonnegative within-basin residuals, `ProfileBounds.risk_zero_iff` gives the corresponding criterion for the infimum expected loss. For each $\delta>0$ a single action must incur less than $\delta$ loss on every surviving basin. If this fails the optimal risk stays above a positive floor with arbitrarily high confidence.
+
+**Designing the crossings.** Suppose all extensive terms agree and the learning coefficients are distinct. Choose $H>\max_i\lambda_i$ and $u_i=(H-\lambda_i)^2$. At $a_i=1/(2\beta(H-\lambda_i))$ every rival $j$ pays an extra $(\lambda_j-\lambda_i)^2/(2(H-\lambda_i))$ in log coefficient. For adjacent $\lambda_i<\lambda_j$ the transition lies strictly between these visits, at
+
+$$
+a_{ij}=\frac{1}{\beta(2H-\lambda_i-\lambda_j)},\qquad
+b_{ij}=\frac{m_i-m_j}{\beta(u_i-u_j)} .
+$$
+
+At $a=a_{ij}$, values of $b$ below, equal to and above $b_{ij}$ select $i$, both, and $j$ respectively. The pairwise formula alone need not describe an actual transition for nonadjacent basins. `SampleSize.crossing_gap` shows that every intermediate coefficient beats both at their pairwise tie.
+
+**An unconditional realization.** `Series.trajectory` in [ValueLearning](../RatiSLTExamples/ValueLearning.lean) takes any list $z_0,\ldots,z_M$, any $d\ge 0$ and arbitrary fixed positive prior masses. Basin $j$ on the same $(d+2)$-cube uses the product raised to $M+1-j$, flat density, $H=1$, and common $c\ge0$. All are misspecified for every $t>0$. In each basin the latent scalar is $z_j+w_i$. Symmetry gives the exact squared-loss Bayes action $\hat z=\sum_j\pi_j z_j$ on every prefix, with excess loss $(x-\hat z)^2$ for action $x$.
+
+For any tolerances and confidence, every sufficiently large $t$ gives **one fixed model** whose actions successively approximate the list at strictly increasing sample sizes, with one failure probability for the whole list. For example $1,1/2,-1$ can encode agreement, partial agreement and opposition relative to a specified benchmark. The construction prescribes the basin values. It makes no inference about intentional deception.
+
+`Series.spikes` gives an interleaved sequence on that same stream. At the visits the optimal risk is arbitrarily small. Between every adjacent *unequal* pair it is at least a positive confidence-dependent constant independent of the visit tolerance. Equal values need no spike. These are finite observations of a close-gap family. There is no claim of infinitely many switches for a single model, or of monotonicity between visits.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
