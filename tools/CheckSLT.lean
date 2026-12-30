@@ -16,6 +16,7 @@ import RatiSLT.Analytic.Critical
 import RatiSLT.Analytic.Readers
 import RatiSLT.Analytic.Panels
 import RatiSLT.Analytic.Margins
+import RatiSLT.Analytic.Pooling
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -307,6 +308,17 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.detect_iff,
     ``Rati.SLT.Phase.Basin.detect_above_log,
     ``Rati.SLT.NormalCrossing.Excursion.hidden_above_log,
+    ``Rati.SLT.Phase.Pool.wins_iff,
+    ``Rati.SLT.Phase.Pool.ratio_iff,
+    ``Rati.SLT.Phase.Pool.cancels_iff,
+    ``Rati.SLT.Phase.Pool.covers_iff_cancel_or_clear,
+    ``Rati.SLT.Phase.Pool.empirical_iff,
+    ``Rati.SLT.Phase.Basin.pool_comparison,
+    ``Rati.SLT.Phase.Basin.moving_comparison,
+    ``Rati.SLT.Phase.Basin.poolGate_event,
+    ``Rati.SLT.Phase.Basin.pool_detection,
+    ``Rati.SLT.Phase.Basin.AboveLog.cover_cases,
+    ``Rati.SLT.NormalCrossing.Excursion.endpoint_pool,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

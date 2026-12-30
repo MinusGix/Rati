@@ -160,7 +160,7 @@ theorem convex_orthant : Convex ℝ (orthant J) := by
     simpa [he] using hy j
   exact add_pos_of_pos_of_nonneg (mul_pos h (hx j)) (mul_nonneg hb (hy j).le)
 
-private theorem dual_sum [DecidableEq J] (f : StrongDual ℝ (J → ℝ)) (x : J → ℝ) :
+theorem dual_sum [DecidableEq J] (f : StrongDual ℝ (J → ℝ)) (x : J → ℝ) :
     f x = ∑ j, x j * f (Pi.single j 1) := by
   have he : (∑ j : J, x j • (Pi.single j 1 : J → ℝ)) = x := by
     ext i

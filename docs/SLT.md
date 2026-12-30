@@ -645,6 +645,36 @@ The proof takes a fixed slope slack of $1/2$ in the normalized evidence sandwich
 
 If $i$ minimizes population loss and at least one tied competitor has a different reference, both observation thresholds coincide when $b_n\sqrt n\gg\log t_n$. For either kind of nontrivial signal the exact requirement becomes $\log N_n/(b_n\sqrt n)\to+\infty$. This applies to every component of the triple in §15 (`Excursion.hidden_above_log`). For fixed positive temperature even $\exp(C\sqrt n)$ reports for a fixed $C>0$ are insufficient. The distinction from the polynomial widths in §21 comes entirely from the training likelihood fluctuations.
 
+## 23. Why a pool can win when none of its members wins
+
+[Analytic/Pooling.lean](../RatiSLT/Analytic/Pooling.lean) compares arbitrary finite pools $D,E$ of local models on the same observations. Write $Z_D,Z_E$ for the sums of their empirical evidences, including positive prior weights. Fix one opponent $i\in D$. For $j\in E$ let
+
+$$
+f_j=\ell_j-\ell_i-\mathbb E_q(\ell_j-\ell_i),\qquad
+a_{nj}=d_n+S_i(t_n)-S_j(t_n),\qquad
+s_{nj}=b_n\sqrt n\,\mathbf 1_{\{f_j\ne 0\text{ in }L^2(q)\}}.
+$$
+
+Use the integrability and clock hypotheses of §22 for these cross-pool contrasts. Call $z\in\mathbb R^E$ feasible when every linear relation $\sum_j w_j f_j=0$ almost surely implies $\sum_j w_j z_j=0$. There is no independence assumption between the local log likelihoods.
+
+**Exact comparison.** The ratio $e^{d_n}Z_E/Z_D$ tends to infinity in probability iff, for every $i\in D$, every feasible $z$, and every $\delta>0$,
+
+$$
+\max_{j\in E}\{a_{nj}+s_{nj}(z_j+\delta)\}\longrightarrow+\infty.
+$$
+
+This is `pool_comparison`. With time-varying weights $u_{nj}$ in $E$ and $v_{ni}$ in $D$, add $\log u_{nj}-\log v_{ni}$ to $a_{nj}$ (`moving_comparison`). The weights need only be eventually positive. At $d=0$ the theorem tests concentration on one side of a disjoint union. Swapping the two pools tests the opposite phase. When $E$ is a subfamily of $D$ with inherited weights, $Z_E/Z_D$ equals the posterior probability of that event. Using $d_n=(\log N_n)/k$ gives the exact hidden-panel test against background (`pool_detection`).
+
+[Phase/Pooling.lean](../RatiSLT/Phase/Pooling.lean) proves the support test for any joint weak limit with atomless active marginals. Normalize a moving inequality $a+sy<M$ to $v+(1-|v|)y<0$ with $v\in[-1,1]$. Zero slopes use the two endpoints. Subsequential limits of these normalized coefficients exist even for oscillating priors. The boundary ties have probability zero. The positive slack $\delta$ allows singular supports on which opposite coordinates meet at a tie. The vendored empirical process and `Gaussian.support_iff` turn feasible directions into precisely the Gaussian support.
+
+**Tied losses above the logarithmic crossover.** Suppose every $j\in E$ ties $i$ in population loss, $d_n\ge0$ eventually, and $b_n\sqrt n\gg\log t_n$. The test for this opponent reduces to three alternatives (`AboveLog.cover_cases`). At least one must hold.
+
+1. A convex combination of the nonzero centered contrasts vanishes almost surely. Equivalently the opponent's reference log likelihood lies in the convex hull of the other, distinct references modulo almost sure equality.
+2. A fixed matching reference has $a_{nj}\to+\infty$.
+3. $d_n/(b_n\sqrt n)\to+\infty$.
+
+The first alternative follows from convex separation. In its absence there is a feasible direction strictly adverse to every noisy component. Scaling this direction makes the single-component margin test necessary. In the normal-crossing triple, the two endpoints cancel about the middle. Thus **every diverging panel size** detects a nontrivial signal gated by their union. Each individual component still requires the larger width in §22 (`Excursion.endpoint_pool`).
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -662,7 +692,7 @@ lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
 lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
-lake build RatiSLT.Analytic.Margins RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

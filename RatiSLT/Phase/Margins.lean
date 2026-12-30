@@ -191,22 +191,28 @@ theorem amplified_iff (F : α → I → ℝ) (r : α → ℝ) (i : I) :
     ring_nf
   simp only [Function.comp_apply,he,← Finset.mul_sum,mul_inv,inv_inv,posterior_eq_inv_sum]
 
-theorem amplified_pow_iff (F : α → I → ℝ) (N : α → ℕ)
-    (hN : ∀ᶠ x in l, 0 < N x) {k : ℕ} (hk : 0 < k) (i : I) :
-    Tendsto (fun x => N x * (posterior (F x) i) ^ k) l atTop ↔
-      ∀ j, Tendsto (fun x => log (N x) / k + F x j - F x i) l atTop := by
-  rw [← amplified_iff F (fun x => log (N x) / k)]
-  let W x := exp (log (N x) / k) * posterior (F x) i
-  have he : ∀ᶠ x in l, N x * (posterior (F x) i) ^ k = W x ^ k := by
+theorem budget_pow_iff (U : α → ℝ) (hu : ∀ x, 0 ≤ U x) (N : α → ℕ)
+    (hN : ∀ᶠ x in l, 0 < N x) {k : ℕ} (hk : 0 < k) :
+    Tendsto (fun x => N x * (U x) ^ k) l atTop ↔
+      Tendsto (fun x => exp (log (N x) / k) * U x) l atTop := by
+  let W x := exp (log (N x) / k) * U x
+  have he : ∀ᶠ x in l, N x * (U x) ^ k = W x ^ k := by
     filter_upwards [hN] with x hx
     unfold W
     rw [mul_pow,← exp_nat_mul,mul_div_cancel₀ _ (by positivity),exp_log (by positivity)]
   rw [tendsto_congr' he]
   refine ⟨fun h => tendsto_atTop.mpr fun c => ?_,fun h => (tendsto_pow_atTop hk.ne').comp h⟩
   filter_upwards [h.eventually_ge_atTop (c ^ k)] with x hx
-  by_contra! hu
-  have hw : 0 < W x := mul_pos (exp_pos _) (posterior_pos _ _)
-  exact hx.not_gt (pow_lt_pow_left₀ hu hw.le hk.ne')
+  by_contra! hu'
+  have hw : 0 ≤ W x := mul_nonneg (exp_pos _).le (hu x)
+  exact hx.not_gt (pow_lt_pow_left₀ hu' hw hk.ne')
+
+theorem amplified_pow_iff (F : α → I → ℝ) (N : α → ℕ)
+    (hN : ∀ᶠ x in l, 0 < N x) {k : ℕ} (hk : 0 < k) (i : I) :
+    Tendsto (fun x => N x * (posterior (F x) i) ^ k) l atTop ↔
+      ∀ j, Tendsto (fun x => log (N x) / k + F x j - F x i) l atTop :=
+  (budget_pow_iff (fun x => posterior (F x) i) (fun _ => (posterior_pos _ _).le)
+    N hN hk).trans (amplified_iff _ _ _)
 
 end Multiplication
 
@@ -225,7 +231,7 @@ def margin (b d : ℕ → ℝ) (n : ℕ) : ℝ :=
   (d n + (B.profile 1).realScore (n * b n) - (C.profile 1).realScore (n * b n)) /
     B.uncertainty C (b n) n
 
-private theorem log_scale {t : ℝ} (ht : 1 < t) :
+theorem log_scale {t : ℝ} (ht : 1 < t) :
     log (laplaceScale B.lam B.m t) = B.loss * t - (B.profile 1).realScore t := by
   have hp := zero_lt_one.trans ht
   have hl := log_pos ht

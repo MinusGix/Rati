@@ -321,5 +321,35 @@ theorem background_iff (G : Gate P) (hN : Tendsto N atTop atTop) :
   unfold order
   split <;> simp_all
 
+/-- Clipping a raw evidence ratio has no effect on the amplified
+test for panels whose size tends to infinity. -/
+theorem enough_clip {R : ℕ × Ω → ℝ}
+    (he : ∀ x, G.prob x = max 0 (min 1 (R x))) (hN : Tendsto N atTop atTop) (hk : 0 < k) :
+    G.Enough N k ↔
+      Tendsto (fun x => exp (log (N x.1) / k) * R x) (inProbability P) atTop := by
+  have hN' := (horizon (P := P)).eventually (hN.eventually_gt_atTop 0)
+  rw [Enough,budget_pow_iff G.prob (fun x => (G.mem x).1) (fun x => N x.1) hN' hk]
+  have hl := tendsto_log_atTop.comp ((tendsto_natCast_atTop_iff (R := ℝ)).mpr hN)
+  have hu := tendsto_exp_atTop.comp (hl.atTop_div_const (Nat.cast_pos.mpr hk))
+  constructor
+  · intro h
+    refine tendsto_atTop_mono' _ ?_ h
+    filter_upwards [h.eventually_gt_atTop 0] with x hx
+    have hp := pos_of_mul_pos_right hx (exp_pos _).le
+    rw [he x] at hp ⊢
+    have hm := lt_of_not_ge (fun h => hp.not_ge (max_le le_rfl h))
+    rw [max_eq_right hm.le]
+    exact mul_le_mul_of_nonneg_left (min_le_right _ _) (exp_pos _).le
+  intro h
+  refine tendsto_atTop.mpr fun M => ?_
+  filter_upwards [h.eventually_ge_atTop M,(hu.comp horizon).eventually_ge_atTop M] with x hx hb
+  rw [he x]
+  apply le_trans _ (mul_le_mul_of_nonneg_left (le_max_right _ _) (exp_pos _).le)
+  rcases le_total 1 (R x) with h|h
+  · rw [min_eq_left h,mul_one]
+    exact hb
+  rw [min_eq_right h]
+  exact hx
+
 end Gate
 end Rati.SLT.Phase.Panel

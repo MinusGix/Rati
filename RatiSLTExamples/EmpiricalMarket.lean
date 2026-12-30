@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Readers
-import RatiSLT.Analytic.Margins
+import RatiSLT.Analytic.Pooling
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -907,6 +907,49 @@ theorem hidden_above_log (i : Option Bool) {b : ℕ → ℝ}
   have he := (loss d e j).trans (loss d e i).symm
   exact ⟨j,he,(contrast_variance _ _ Integrable.of_finite Integrable.of_finite
     (Signal.memLp _ _) he hj).ne'⟩
+
+private theorem midpoint_cancels :
+    Pool.Cancels q (Basin.centered (triple d e none) (triple d e ∘ some)) := by
+  refine ⟨ProbDist.uniform,fun j h => ?_,?_⟩
+  · apply False.elim
+    apply ((Basin.mem_rivals _ _).mp (middle_rival d e j)).2
+    filter_upwards [h] with x hx
+    symm
+    simpa only [Basin.centered,Function.comp_apply,loss,sub_self,sub_zero,contrast,Pi.sub_apply,
+      Pi.zero_apply,sub_eq_zero] using hx
+  have hh (j : Bool) := (onLine d e).parallel none (some j)
+    (fun _ => by rw [loss,loss]) (by rw [loss,loss])
+  filter_upwards [hh false,hh true] with x h₀ h₁
+  simp only [Fintype.sum_bool,ProbDist.uniform_apply,Basin.centered,Function.comp_apply,loss,
+    sub_self,sub_zero,h₀,h₁,slope]
+  ring
+
+/-- Pooling the endpoints reveals the signal at *every* growing
+width, while either endpoint alone may be undetectable even with
+exponentially many reports on the fluctuation scale. Both queries
+refer to the same three competing posterior components. -/
+theorem endpoint_pool {b : ℕ → ℝ} (hb : IsBoundedUnder (· ≤ ·) atTop b) (ht : AboveLog b)
+    {v : Option Bool → ℝ} (hv : ∀ j, 0 < v j) {N : ℕ → ℕ}
+    (hN : Tendsto N atTop atTop) {Y : Type*} [Fintype Y] (ν p : ProbDist Y ℝ) (hp : p ≠ ν) :
+    let D := triple d e
+    let G := poolGate (D ∘ some) D v (v ∘ some) iid b
+    (∀ x, G.prob x = ∑ j, share D (some j) v sample x.2 b x.1) ∧
+    Separates (G.report ν p) (G.report ν ν) N ∧
+    (∀ i, let H := shareGate D i iid hv b
+      Separates (H.report ν p) (H.report ν ν) N ↔
+        Tendsto (fun n : ℕ => log (N n) / (b n * √n)) atTop atTop) := by
+  refine ⟨poolGate_event _ hv iid (Option.some_injective Bool) b,?_,fun i =>
+    (hidden_above_log d e i hb ht hv hN ν p).trans (and_iff_right hp)⟩
+  apply (pool_detection _ _ iid (fun _ => Integrable.of_finite)
+    (fun _ => Integrable.of_finite) (fun _ _ => Signal.memLp _ _) hb ht.scale
+    (fun j => hv (some j)) hv hN ν p).mpr
+  have hd := (tendsto_log_atTop.comp (tendsto_natCast_atTop_iff (R := ℝ) |>.mpr hN))
+    |>.atTop_div_const (Nat.cast_pos.mpr (Gate.order_pos ν p ν))
+  refine ⟨hp,?_⟩
+  rintro (_|j)
+  · exact (ht.cover_iff _ _ (fun j => by simp only [Function.comp_apply,loss])
+      (hd.eventually_ge_atTop 0)).mpr (.inl (midpoint_cancels d e))
+  exact Covers.member _ _ (j := j) rfl b hd
 
 end Excursion
 

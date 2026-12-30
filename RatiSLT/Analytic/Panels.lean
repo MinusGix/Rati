@@ -312,17 +312,22 @@ theorem measurable_pool (D : I → Basin q) (v : I → ℝ) (hiid : IsIIDSample 
 /-- A ratio of empirical evidence sums, clipped to [0,1] for arbitrary
 families. For bounded cost tilts and posterior subsets the clipping is
 inactive almost surely, at every date. -/
-def gate (D : I → Basin q) (E : J → Basin q) (v : I → ℝ) (u : J → ℝ)
-    (hiid : IsIIDSample q Xs P) (ht : PanelClock P b t) : Gate P where
+def evidenceGate (D : I → Basin q) (E : J → Basin q) (v : I → ℝ) (u : J → ℝ)
+    (hiid : IsIIDSample q Xs P) (hb : ∀ n, AEMeasurable (fun ω => b (n, ω)) P) : Gate P where
   prob x := max 0 (min 1 (pooledEvidence E u (b x) Xs x.1 x.2 /
     pooledEvidence D v (b x) Xs x.1 x.2))
   mem _ := ⟨le_max_left _ _,max_le zero_le_one (min_le_left _ _)⟩
   measurable n := by
-    have he := (measurable_pool E u hiid ht.measurable n).div
-      (measurable_pool D v hiid ht.measurable n)
+    have he := (measurable_pool E u hiid hb n).div
+      (measurable_pool D v hiid hb n)
     have h0 : AEMeasurable (fun _ : Ω => (0:ℝ)) P := aemeasurable_const
     have h1 : AEMeasurable (fun _ : Ω => (1:ℝ)) P := aemeasurable_const
     exact h0.sup (h1.inf he)
+
+/-- A calibrated clock supplies the required measurability. -/
+def gate (D : I → Basin q) (E : J → Basin q) (v : I → ℝ) (u : J → ℝ)
+    (hiid : IsIIDSample q Xs P) (ht : PanelClock P b t) : Gate P :=
+  evidenceGate D E v u hiid ht.measurable
 
 /-- If one active component is strictly ahead of the best numerator
 component, the ratio decays with all three coefficients of the gap. -/
@@ -341,7 +346,7 @@ theorem Anchor.tracks (hD : Anchor D v i P Xs b t) (hE : Anchor E u j P Xs b t)
   refine hh.congr' ?_
   filter_upwards [hh.eventually_const_lt hp,hu.eventually_le_const one_pos] with x hl he
   have hv := (div_pos_iff_of_pos_right (exp_pos _)).mp hl
-  simp only [gate, min_eq_right he, max_eq_right hv.le]
+  simp only [gate,evidenceGate, min_eq_right he, max_eq_right hv.le]
 
 /-- An exact panel-width rule including the boundary itself. -/
 theorem Anchor.separates_iff (hD : Anchor D v i P Xs b t) (hE : Anchor E u j P Xs b t)
@@ -398,7 +403,7 @@ theorem gate_component (D : I → Basin q) (k : I) (hv : ∀ i, 0 < v i)
       share D k v Xs x.2 (fun n => b (n, x.2)) x.1 := by
   have hm := share_mem D hv k Xs x.2 (fun n => b (n, x.2)) x.1
   obtain ⟨n,ω⟩ := x
-  simp only [gate,pooledEvidence,Fintype.sum_unique,share] at hm ⊢
+  simp only [gate,evidenceGate,pooledEvidence,Fintype.sum_unique,share] at hm ⊢
   exact (congrArg (max 0) (min_eq_right hm.2)).trans (max_eq_right hm.1)
 
 omit [IsProbabilityMeasure q] in
