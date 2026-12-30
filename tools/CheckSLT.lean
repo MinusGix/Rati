@@ -9,6 +9,7 @@ import RatiSLT
 import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
+import RatiSLT.Analytic.Recurrence
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -144,6 +145,28 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.recovery_consistent,
     ``Rati.SLT.Phase.Basin.recovery_strong,
     ``Rati.SLT.Phase.Basin.predict_posterior,
+    ``Rati.SLT.Phase.Basin.Tempering.energy_scale,
+    ``Rati.SLT.Phase.Stream.recurrent,
+    ``Rati.SLT.Phase.Walk.crossings,
+    ``Rati.SLT.Phase.Walk.Crossings.passage,
+    ``Rati.SLT.Phase.Line.Repeated.supports,
+    ``Rati.SLT.Phase.Line.Repeated.wins_iff,
+    ``Rati.SLT.Phase.Line.Repeated.itinerary,
+    ``Rati.SLT.Phase.Line.Sharp.limits_iff,
+    ``Rati.SLT.Phase.Line.mixture_iff_adjacent,
+    ``Rati.SLT.Phase.Line.ClusterLaw.itinerary,
+    ``Rati.SLT.Phase.Basin.OnLine.repeated,
+    ``Rati.SLT.Phase.Basin.OnLine.spikes,
+    ``Rati.SLT.Phase.Basin.OnLine.sharp,
+    ``Rati.SLT.Phase.Basin.OnLine.clusters,
+    ``Rati.SLT.Phase.Basin.OnLine.invLog_clusters,
+    ``Rati.SLT.Phase.Basin.OnLine.stable_supports,
+    ``Rati.SLT.Phase.Basin.OnLine.reversals,
+    ``Rati.SLT.Phase.Basin.binary,
+    ``Rati.SLT.NormalCrossing.Excursion.itinerary,
+    ``Rati.SLT.NormalCrossing.Excursion.hidden_market,
+    ``Rati.SLT.NormalCrossing.Excursion.curve,
+    ``Rati.SLT.NormalCrossing.Excursion.adaptive,
     ``Rati.SLT.Phase.Basin.energy_ae_div,
     ``Rati.SLT.Phase.Basin.pooledCost_settled,
     ``Rati.SLT.Phase.Basin.pooledCost_exploited,

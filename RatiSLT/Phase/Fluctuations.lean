@@ -75,6 +75,25 @@ theorem log_div_sqrt :
   exact (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero.comp
     tendsto_natCast_atTop_atTop
 
+/-- Scalar iid CLT on the original probability space. -/
+theorem centered_clt {f : X → ℝ} (hm : Measurable f) (h₂ : MemLp f 2 q)
+    (hiid : IsIIDSample q Xs P) :
+    TendstoInDistribution
+      (fun n : ℕ => fun ω => (√n)⁻¹ * (∑ k ∈ Finset.range n, f (Xs k ω) -
+        n * ∫ x, f x ∂q)) atTop id (fun _ => P)
+      (gaussianReal 0 Var[f; q].toNNReal) := by
+  have hi (k) : IdentDistrib (f ∘ Xs k) f P q := by
+    have h : IdentDistrib (Xs k) id P q :=
+      ⟨(hiid.measurePreserving k).measurable.aemeasurable, measurable_id.aemeasurable,
+        (hiid.measurePreserving k).map_eq.trans Measure.map_id.symm⟩
+    exact h.comp hm
+  have hd (k) : IdentDistrib (f ∘ Xs k) (f ∘ Xs 0) P P := (hi k).trans (hi 0).symm
+  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub
+    (X := fun k => f ∘ Xs k) HasLaw.id (h₂.comp_measurePreserving (hiid.measurePreserving 0))
+    (hiid.indep.comp (fun _ => f) (fun _ => hm)) hd
+  rw [(hi 0).variance_eq, (hi 0).integral_eq] at h
+  exact h
+
 namespace Basin
 
 variable (B C : Basin q)
@@ -123,19 +142,8 @@ private theorem contrast_clt (hb : Integrable B.reference q) (hc : Integrable C.
       (fun n : ℕ => fun ω => (√n)⁻¹ * (∑ k ∈ Finset.range n, B.contrast C (Xs k ω) -
         n * (C.loss - B.loss))) atTop id (fun _ => P)
       (gaussianReal 0 Var[B.contrast C; q].toNNReal) := by
-  let f := B.contrast C
-  have hm : Measurable f := B.measurable_reference.sub C.measurable_reference
-  have hi (k) : IdentDistrib (f ∘ Xs k) f P q := by
-    have h : IdentDistrib (Xs k) id P q :=
-      ⟨(hiid.measurePreserving k).measurable.aemeasurable, measurable_id.aemeasurable,
-        (hiid.measurePreserving k).map_eq.trans Measure.map_id.symm⟩
-    exact h.comp hm
-  have hd (k) : IdentDistrib (f ∘ Xs k) (f ∘ Xs 0) P P := (hi k).trans (hi 0).symm
-  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub
-    (X := fun k => f ∘ Xs k) HasLaw.id (h₂.comp_measurePreserving (hiid.measurePreserving 0))
-    (hiid.indep.comp (fun _ => f) (fun _ => hm)) hd
-  rw [(hi 0).variance_eq, (hi 0).integral_eq, B.contrast_mean C hb hc] at h
-  exact h
+  rw [← B.contrast_mean C hb hc]
+  exact centered_clt (B.measurable_reference.sub C.measurable_reference) h₂ hiid
 
 omit [IsProbabilityMeasure P] in
 theorem measurable_deviation (hiid : IsIIDSample q Xs P) (β : ℝ) (r : ℕ → ℝ) (n : ℕ) :

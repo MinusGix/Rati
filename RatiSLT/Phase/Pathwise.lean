@@ -445,20 +445,27 @@ theorem anytime_posterior [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P) :
   rw [sub_sub_sub_comm, two_mul]
   exact (abs_sub _ _).trans (add_le_add (he i) (he j))
 
-omit [IsProbabilityMeasure P] in
-/-- The fixed-temperature, sample-size normalization needed for the
-settlement boundary. -/
-theorem residual_control (hiid : IsIIDSample q Xs P) (hβ : 0 < β) (hv : B.MomentBound V) :
-    Controlled P (countError q Xs) (sensitivity q β V) (B.residual β Xs) := by
+omit [MeasurableSpace Ω] in
+/-- A single path can be used at all fixed temperature values. -/
+theorem residual_envelope (Xs : ℕ → Ω → X) (hβ : 0 < β) (hv : B.MomentBound V) :
+    ∃ C : ℝ, ∀ ω, Regular q Xs ω → ∀ᶠ n in atTop,
+      |B.residual β Xs (n, ω)| ≤ C + sensitivity q β V * countError q Xs n ω := by
   obtain ⟨C, hc⟩ := B.uniform_error (Xs := Xs) hβ
-  refine ⟨C, ?_⟩
-  filter_upwards [regular hiid] with ω hw
+  refine ⟨C, fun ω hw => ?_⟩
   filter_upwards [eventually_ge_atTop 2] with n hn
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have he := hc ω hw n β n V hβ hn' rfl hv
   rw [B.energy_eq, approximation, B.penalty_log (by linarith : 1 < (n:ℝ)),
     show ∀ x y z : ℝ, x + -y + z - (x - y) = z from by intros; ring] at he
   exact he
+
+omit [IsProbabilityMeasure P] in
+/-- The fixed-temperature, sample-size normalization needed for the
+settlement boundary. -/
+theorem residual_control (hiid : IsIIDSample q Xs P) (hβ : 0 < β) (hv : B.MomentBound V) :
+    Controlled P (countError q Xs) (sensitivity q β V) (B.residual β Xs) := by
+  obtain ⟨C, hc⟩ := B.residual_envelope Xs hβ hv
+  exact ⟨C, (regular hiid).mono hc⟩
 
 end Basin
 
@@ -615,15 +622,13 @@ theorem visible_representative (D : I → Basin q)
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
   (B C : Basin q) {U V : ℝ}
 
-omit [Fintype X] in
-/-- The stochastic remainder is smaller than the log penalty on
-almost every fixed sample stream. -/
-theorem residual_log [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => B.residual β Xs (n, ω) / log n) atTop (𝓝 0) := by
-  let := Fintype.ofFinite X
+omit [MeasurableSpace Ω] in
+theorem residual_path {ω : Ω} (hr : Frequencies.Regular q Xs ω)
+    (hd : Tendsto (fun n => Frequencies.countError q Xs n ω / log n) atTop (𝓝 0))
+    (hβ : 0 < β) : Tendsto (fun n => B.residual β Xs (n, ω) / log n) atTop (𝓝 0) := by
   obtain ⟨V, hv⟩ := B.exists_momentBound
-  obtain ⟨b, hb⟩ := B.residual_control hiid hβ hv
-  filter_upwards [hb, (Frequencies.noise hiid).log_ratio] with ω hw hd
+  obtain ⟨b, hb⟩ := B.residual_envelope Xs hβ hv
+  have hw := hb ω hr
   refine squeeze_zero_norm' ?_ (show Tendsto
     (fun n : ℕ => b / log n + sensitivity q β V * (Frequencies.countError q Xs n ω / log n))
       atTop (𝓝 0) by
@@ -634,29 +639,31 @@ theorem residual_log [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
   exact div_le_div_of_nonneg_right hn (log_natCast_nonneg _)
 
 omit [Fintype X] in
-/-- Strong law for the free energy per sample, including the random
-term at the optimal reference. -/
-theorem energy_ae_div [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => B.energy β Xs (n, ω) / (n : ℝ)) atTop (𝓝 (β * B.loss)) := by
+/-- The stochastic remainder is smaller than the log penalty on
+almost every fixed sample stream. -/
+theorem residual_log [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => B.residual β Xs (n, ω) / log n) atTop (𝓝 0) := by
   let := Fintype.ofFinite X
-  obtain ⟨V, hv⟩ := B.exists_momentBound
-  obtain ⟨b, hb⟩ := B.residual_control hiid hβ hv
+  filter_upwards [Frequencies.regular hiid, (Frequencies.noise hiid).log_ratio] with ω hw hd
+  exact B.residual_path hw hd hβ
+
+omit [Fintype X] in
+/-- The event in the strong law works simultaneously for every
+fixed positive inverse temperature, including uncountably many choices. -/
+theorem energy_all [Finite X] (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ β : ℝ, 0 < β →
+      Tendsto (fun n => B.energy β Xs (n, ω) / (n : ℝ)) atTop (𝓝 (β * B.loss)) := by
+  let := Fintype.ofFinite X
   have ht : Tendsto (fun n : ℕ => log n / n) atTop (𝓝 0) :=
     Profile.log_div.comp tendsto_natCast_atTop_atTop
-  let a := sensitivity q β V
-  have ha : 0 ≤ a := sensitivity_nonneg hβ hv.pos
-  filter_upwards [B.fit_ae_tendsto hiid Integrable.of_finite,
-    hb, (Frequencies.noise hiid).sublog _ one_pos] with ω hf hw hd
+  filter_upwards [B.fit_ae_tendsto hiid Integrable.of_finite, Frequencies.regular hiid,
+    (Frequencies.noise hiid).log_ratio] with ω hf hw hd β hβ
   have he : Tendsto (fun n => B.residual β Xs (n, ω) / (n : ℝ)) atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ (show Tendsto
-      (fun n : ℕ => b / n + a * (log n / n)) atTop (𝓝 0) by
-        simpa using (tendsto_const_nhds (x := b) |>.div_atTop
-          tendsto_natCast_atTop_atTop).add (ht.const_mul a))
-    filter_upwards [hw, hd] with n hn hn'
-    rw [Real.norm_eq_abs, abs_div, Nat.abs_cast, ← mul_div_assoc, ← add_div]
-    rw [one_mul] at hn'
-    exact div_le_div_of_nonneg_right (hn.trans
-      (add_le_add le_rfl (mul_le_mul_of_nonneg_left hn' ha))) (Nat.cast_nonneg _)
+    have h := (B.residual_path hw hd hβ).mul ht
+    rw [mul_zero] at h
+    refine h.congr' ?_
+    filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
+    exact div_mul_div_cancel₀ hn.ne'
   have hpen : Tendsto (fun n => B.penalty n / (n : ℝ)) atTop (𝓝 0) :=
     Profile.penalty_div ..
   have h := ((hf.const_mul β).add hpen).add he
@@ -666,6 +673,11 @@ theorem energy_ae_div [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
   rw [B.energy_eq, add_div, add_div]
   dsimp only
   field_simp
+
+omit [Fintype X] in
+theorem energy_ae_div [Finite X] (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => B.energy β Xs (n, ω) / (n : ℝ)) atTop (𝓝 (β * B.loss)) :=
+  (B.energy_all hiid).mono fun _ hw => hw β hβ
 
 omit [Fintype X] in
 /-- Loss separation alone makes empirical odds almost surely summable. -/

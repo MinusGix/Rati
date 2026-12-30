@@ -199,20 +199,26 @@ private theorem FixesTail.mem {e : Equiv.Perm ℕ} {n : ℕ} (he : FixesTail e n
   exact hi.not_ge (hid ▸ h)
 
 omit [MeasurableSpace X] in
+theorem sum_symmetric (f : X → ℝ) :
+    Symmetric (fun x => ∑ i ∈ Finset.range x.1, f (x.2 i)) := by
+  intro n e he ω ω' h
+  have hs : FixesTail e.symm n := fun i hi => e.injective (by rw [e.apply_symm_apply, he i hi])
+  exact Finset.sum_nbij' e e.symm (fun _ => he.mem) (fun _ => hs.mem)
+    (fun _ _ => e.symm_apply_apply _) (fun _ _ => e.apply_symm_apply _)
+    (fun i hi => congrArg f (h i (Finset.mem_range.mp hi)))
+
+omit [MeasurableSpace X] in
 /-- Evidence only reads the prefix, symmetrically, for arbitrary
 likelihoods, dimensions, regions and priors. -/
 theorem evidence_eq {d : ℕ} (p : (Fin d → ℝ) → X → ℝ)
     (W : Set (Fin d → ℝ)) (φ : (Fin d → ℝ) → ℝ) (β : ℝ) :
     Symmetric (fun x => evidence p W φ β obs x.1 x.2) := by
   intro n e he ω ω' h
-  have hs : FixesTail e.symm n := fun i hi => e.injective (by rw [e.apply_symm_apply, he i hi])
   have hl (w : Fin d → ℝ) : empiricalNegativeLogLikelihood p obs n ω w =
       empiricalNegativeLogLikelihood p obs n ω' w := by
     unfold empiricalNegativeLogLikelihood
     congr 2
-    exact Finset.sum_nbij' e e.symm (fun _ => he.mem) (fun _ => hs.mem)
-      (fun _ _ => e.symm_apply_apply _) (fun _ _ => e.apply_symm_apply _)
-      (fun i hi => by rw [obs, obs, h i (Finset.mem_range.mp hi)])
+    exact sum_symmetric (fun x => log (p w x)) n e he ω ω' h
   simp only [evidence, hl]
 
 omit [IsProbabilityMeasure q] in

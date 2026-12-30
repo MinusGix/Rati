@@ -421,13 +421,6 @@ section Schedules
 variable (hn : Tendsto Prod.fst l atTop)
   (ht : ∀ a : ℝ, 0 < a → B.Tempering Xs l (invLog a))
 
-omit [IsProbabilityMeasure q] in
-theorem invLog_mul (a : ℝ) (hn : Tendsto Prod.fst l atTop) :
-    Tendsto (fun x => invLog a x * log x.1) l (𝓝 a) := by
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [(Profile.log_top.comp hn).eventually_gt_atTop 0] with x hx
-  exact (div_mul_cancel₀ _ (ne_of_gt hx)).symm
-
 include hn ht
 
 /-- Inverse temperature calibration. Achieving a specified positive

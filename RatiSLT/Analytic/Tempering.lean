@@ -501,6 +501,27 @@ theorem energy_limit (h : B.Tempering Xs l b) :
       B.standing.mem _ _ hp, approximation, relative, fit]
   ring
 
+/-- Free energy per effective observation tracks any limiting
+reference fit. This also orders unequal losses under adaptive cooling. -/
+theorem energy_scale (h : B.Tempering Xs l b) {r : ℝ}
+    (hr : Tendsto (B.fit Xs) l (𝓝 r)) :
+    Tendsto (fun x => B.energy (b x) Xs x / (x.1 * b x)) l (𝓝 r) := by
+  have hl := Profile.log_div.comp h.scale
+  have hh := (Profile.log_div.comp (tendsto_log_atTop.comp h.scale)).mul hl
+  have hp := (hl.const_mul (-B.lam)).add (hh.const_mul ((B.m : ℝ) - 1))
+  have ht := ((h.energy_limit.div_atTop h.scale).add hr).sub hp
+  simp only [mul_zero, add_zero, zero_add, sub_zero] at ht
+  refine ht.congr' ?_
+  filter_upwards [h.scale.eventually_gt_atTop 1] with x hx
+  have hs := one_pos.trans hx
+  simp only [Function.comp_def, approximation, laplaceScale,
+    log_mul (rpow_pos_of_pos hs _).ne' (rpow_pos_of_pos (log_pos hx) _).ne',
+    log_rpow hs, log_rpow (log_pos hx), div_mul_div_cancel₀ (log_pos hx).ne']
+  have he : b x * (x.1 * B.fit Xs x) / (x.1 * b x) = B.fit Xs x := by
+    rw [← mul_assoc, mul_comm (b x), mul_div_cancel_left₀ _ hs.ne']
+  rw [sub_div, sub_div, he]
+  ring
+
 end Tempering
 
 /-- Sharp free-energy expansion on arbitrary observation spaces
@@ -549,6 +570,12 @@ omit [MeasurableSpace Ω]
 theorem invLog_zero (a : ℝ) (hn : Tendsto Prod.fst l atTop) :
     Tendsto (invLog a) l (𝓝 0) :=
   tendsto_const_nhds.div_atTop (Profile.log_top.comp hn)
+
+theorem invLog_mul (a : ℝ) (hn : Tendsto Prod.fst l atTop) :
+    Tendsto (fun x => invLog a x * log x.1) l (𝓝 a) := by
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [(Profile.log_top.comp hn).eventually_gt_atTop 0] with x hx
+  exact (div_mul_cancel₀ _ (ne_of_gt hx)).symm
 
 theorem invLog_scale {a : ℝ} (ha : 0 < a) (hn : Tendsto Prod.fst l atTop) :
     Tendsto (fun x => x.1 * invLog a x) l atTop := by

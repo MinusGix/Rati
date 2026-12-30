@@ -182,7 +182,7 @@ priority: P1
 core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning,EmpiricalMarket}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, WBIC and joint estimation from three temperatures, value and bias confounding, KL and Blackwell results, and deterministic and empirical disclosure markets.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, almost sure recurrence and one-day reversals, WBIC and joint estimation from three temperatures, value and bias confounding, KL and Blackwell results, and deterministic and empirical disclosure markets.
 missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, Gaussian fluctuations of WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
@@ -248,6 +248,19 @@ claim: Analytic/WBIC.estimator_consistent | broad | general | Watanabe 2013 equa
 claim: Analytic/WBIC.recovery_consistent | broad | general | Three empirical free energies at effective sample sizes t, t^2 and t^3 with t = n^a and 0 < a < 1/3 recover multiplicity exactly with high probability and consistently estimate the RLCT and amplitude.
 claim: Analytic/WBIC.recovery_strong | broad | finite | The three-energy estimators converge almost surely on a finite observation alphabet, simultaneously for all admissible powers.
 claim: Analytic/WBIC.predict_posterior | broad | finite | Three temperatures per basin suffice for asymptotically sharp posterior predictions at any adaptive diverging effective sample size up to the largest calibration size, uniformly over nonnegative queries and shifts.
+claim: Phase/Passage.recurrent | broad | general | On an iid stream, events eventually invariant under finite permutations with positive inner probability bounded away from zero along a subsequence recur almost surely.
+claim: Phase/Passage.crossings | broad | finite | A centered nonconstant iid contrast on a finite alphabet crosses the square-root window infinitely often while every standardized symbol count stays bounded on the crossing blocks.
+claim: OnLine.repeated | broad | finite | When minimum-loss log references lie on a line, logarithmic tilts give exactly the recurrent posterior supports along bounded count-error subsequences, simultaneously at all fixed positive inverse temperatures.
+claim: Phase/Recurrence.itinerary | broad | finite | Every infinite word of strictly exposed phases recurs in order with arbitrary finite holding times and positive tolerances on a path with repeated crossings.
+claim: Phase/Recurrence.mixture_iff_adjacent | broad | finite | If every candidate wins strictly somewhere on the line, the feasible mixtures are precisely the closed edges between consecutive slopes.
+claim: OnLine.spikes | broad | finite | A recurrent strict winner with unit cost gives long near-unit posterior risk episodes and an almost sure one-share exploit for bounded costs.
+claim: OnLine.invLog_clusters | broad | finite | At inverse-log temperatures the entire posterior cluster set is given by tilted optimal sets and common-displacement odds, with the local Laplace amplitudes in the weights.
+claim: OnLine.stable_supports | broad | finite | All recurrent supports persist under an arbitrary bounded second-order correction to the inverse-log temperature, even when chosen from the data.
+claim: OnLine.reversals | broad | finite | For unequal RLCTs at incompatible optimal references on a line a vanishing adaptive relative change larger than inverse log n can force divergent absolute log odds with one-day sign reversals infinitely often.
+claim: Analytic/Recurrence.binary | broad | finite | For two competing optimal references with unequal learning coefficients the ordinary inverse-log posterior visits every split, while an asymptotically equivalent adaptive schedule can force abrupt jumps.
+claim: EmpiricalMarket.hidden_market | model | general | On genuine competing normal crossings every polynomial rate n^(-k) for integer k greater than one can coexist with repeated near-unit risk and a one-share exploit almost surely.
+claim: EmpiricalMarket.curve | model | general | On the three singular basins all mixtures on the two edges through the middle recur at inverse-log temperature, and the two ends can never both have positive limiting mass.
+claim: EmpiricalMarket.adaptive | model | general | A prefix-dependent log-log over log perturbation of the inverse-log temperature switches two opposing normal crossings from recurrent interior mixtures to near-complete one-day reversals.
 claim: Analytic/Risk.pooledCost_settled | broad | finite | A single matching visible pair crossing the nonsummability threshold suffices for a one-share exploit almost surely on any iid realization, without a common risk rate.
 claim: Analytic/Risk.pooledCost_boundary | broad | finite | With finite observations and exposed minimum-loss references, a matching pair passes the series test iff settled exploitation is possible, subject to an exponential moment bound on the summable unit-gap side.
 claim: Analytic/Risk.riskShare_iff | model | finite | At moving loss offsets one component incurs asymptotically all posterior risk iff its cost-weighted profile beats every rival.
@@ -271,14 +284,14 @@ title: Blackwell, batching and posterior disclosure markets
 coverage: solid
 priority: P1
 have: KL excess loss, batching invariance, Blackwell RLCT monotonicity, population capital and query duality, empirical risk and almost sure exploitation tests even when different references predict incompatible rates.
-gap: Extend the sharp summability converse to non-exposed references and broader critical temperatures. Integrate posterior odds into UniversalPrior or InfraLI.
+gap: A nonvertex can cause an exploit even with arbitrarily fast polynomial decay in probability. Find a converse accounting for recurrent nonvertices and broader critical temperatures. Integrate posterior odds into UniversalPrior or InfraLI.
 
 [area slt/phase-transitions]
 title: Competing singularities and empirical posterior phases
 coverage: solid
 priority: P1
-have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule. One count event gives anytime posterior bounds with model-dependent constants. Three temperatures recover the competition throughout a diverging window of effective sample sizes.
-gap: Extend sharp limits to growing families, compute explicit Laplace constants for finite-sample error bounds and classify recurrent visits to basins of vanishing probability.
+have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule. One count event gives anytime posterior bounds with model-dependent constants. Three temperatures recover the competition throughout a diverging window of effective sample sizes. For collinear optimal references the pathwise theory gives recurrent supports on controlled subsequences, all limiting weights at inverse-log temperatures and abrupt reversals under adaptive temperature changes.
+gap: Extend recurrence beyond a line of log references and classify all fixed-temperature limits without bounding count errors. Compute explicit Laplace constants for finite-sample error bounds and extend sharp limits to growing families.
 
 [area slt/structural-nonasymptotic]
 title: Non-asymptotic / structural SLT (multiplier ideals & tropicalization)
@@ -566,9 +579,9 @@ about: Past values, bargaining memory marks, and original judges are only as rel
 [bridge slt + logical-induction]
 status: partial
 priority: P1
-anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/Phase/Settlement.lean RatiSLT/Phase/Exchangeability.lean RatiSLT/Phase/Pathwise.lean RatiSLT/Analytic/Risk.lean RatiSLTExamples/EmpiricalMarket.lean
+anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/Phase/Settlement.lean RatiSLT/Phase/Exchangeability.lean RatiSLT/Phase/Pathwise.lean RatiSLT/Analytic/Risk.lean RatiSLT/Analytic/Recurrence.lean RatiSLTExamples/EmpiricalMarket.lean
 question: How do singular learning geometry (RLCT, Watanabe free energy, phase transitions, multiplier ideals / tropicalization) reshape Logical Induction, universal priors, and belief formation?
-next: Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. Extend to portfolios, UniversalPrior and InfraLI, and develop non-asymptotic geometric complexity.
+next: Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. A recurrent nonvertex shows that even a summable polynomial order in probability can be exploitable. Extend the criterion to portfolios, UniversalPrior and InfraLI, and develop non-asymptotic geometric complexity.
 
 [bridge condensation + logical-induction]
 status: partial
@@ -663,7 +676,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, empirical settlement thresholds under explicit tail conditions, anytime error bounds, WBIC calibration and posterior prediction from three free energies. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, empirical settlement thresholds under explicit tail conditions, anytime error bounds, WBIC calibration, posterior prediction from three free energies, recurrent mixture laws for collinear references and abrupt adaptive reversals. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

@@ -20,6 +20,8 @@ For each nonnegative discount path, `Disclosure.criterion_iff` proves that `IsLo
 
 [Empirical settlement](SLT.md#13-from-empirical-posterior-risk-to-a-market-test) proves when this happens almost surely on the same growing data stream. A nonsummable lower order in probability already suffices for divergence. A summable upper order in probability can fail even for symmetric prices converging on every path. The finite-alphabet theorem controls the whole empirical process to obtain the converse under explicit conditions on the references and critical moments.
 
+[Recurrence on one stream](SLT.md#15-which-phases-return-on-a-single-stream) shows why even a genuine empirical Bayes discount can violate the converse without the vertex hypothesis. In `Excursion.hidden_market` the discount has order $n^{-k}$ in probability for any chosen integer $k>1$. A third singular basin, invisible in probability at fixed dates, repeatedly regains almost all the posterior mass. On almost every path the discount returns near one for arbitrarily long intervals, and the same efficient one-share order earns unbounded settled profit.
+
 The [normal-crossing experiments](../RatiSLTExamples/EmpiricalMarket.lean) separate three questions. Which basin makes the prediction? Can a trader keep accumulating gains? Where is the remaining expected cost incurred? Each can change at a different inverse temperature.
 
 ## When the price predicts an actual observation

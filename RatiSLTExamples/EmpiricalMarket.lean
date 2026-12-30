@@ -3,16 +3,20 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
+import RatiSLT.Analytic.Recurrence
 import RatiSLTExamples.ValueLearning
 
 /-!
 # Market boundaries for empirical singular posteriors
 
-Two stress tests for the pathwise theory. Distinct misspecified
+Three stress tests for the pathwise theory. Distinct misspecified
 references can give *no* common rate for vanishing risk. Just one
 of them can suffice for almost sure exploitation. With a moving
 loss gap and a common reference, posterior selection, settlement
 and attribution of risk can switch at three different temperatures.
+With a hidden middle reference, risk can decay in probability at
+an arbitrarily fast polynomial rate yet return close to one on
+arbitrarily long blocks almost surely.
 
 The data are iid signs. The disclosure claims are separate from the
 data and each settles true the next day. Only discounts are inferred
@@ -339,5 +343,243 @@ theorem criterion (ha : 0 ≤ a) (hγ : 16 * ((r : ℝ) + 2) < γ) (hβ : 0 < β
   exact ⟨fun n => ⟨hn n ω, hu n⟩, hw.criterion fun n => hn n ω⟩
 
 end DisclosurePhases
+
+/-- Multiply a normal-crossing prior by a squared product moment.
+This preserves its multiplicity and increases its RLCT by r/(k+1). -/
+def Shape.biasedTilt (s : Shape) (r : ℕ) {δ : Bool → ℝ} (hδ : ∀ b, 0 < δ b) :
+    (s.model.biased hδ).Tilt where
+  cost := weight (product s.d) r
+  nonneg _ _ := pow_nonneg (sq_nonneg _) _
+  lam := (Shape.mk s.d s.k (r + s.r)).lam
+  m := s.d + 2
+  prior := by
+    change FundamentalConditionII (weight (product s.d) r * weight (product s.d) s.r) _
+    rw [weight_mul]
+    exact ((Shape.mk s.d s.k (r + s.r)).model.biased hδ).prior
+  zeroSet := by
+    change ZeroSetConditions _ (weight (product s.d) r * weight (product s.d) s.r) _
+    rw [weight_mul]
+    exact ((Shape.mk s.d s.k (r + s.r)).model.biased hδ).zeroSet
+  exponents := by
+    change HasLLCExponentsOn
+      (priorMeasure (weight (product s.d) r * weight (product s.d) s.r) univ) _ _ _ _
+    rw [weight_mul]
+    exact ((Shape.mk s.d s.k (r + s.r)).model.biased hδ).exponents
+
+namespace Excursion
+
+open Basin
+
+variable (d e : ℕ)
+
+def slope : Option Bool → ℝ
+  | none => 0
+  | some false => -(1 / 2)
+  | some true => 1 / 2
+
+def direction := (conflicting d e true).contrast (conflicting d e false)
+
+theorem onLine : OnLine (triple d e) slope (direction d e) where
+  centered := by
+    rw [direction, contrast_mean _ _ Integrable.of_finite Integrable.of_finite,
+      conflicting_loss, conflicting_loss, sub_self]
+  variance := contrast_variance _ _ Integrable.of_finite Integrable.of_finite
+    (Signal.memLp _ _) ((conflicting_loss _ _ _).trans (conflicting_loss _ _ _).symm)
+    fun h => conflicting_not_coherent d e h.symm
+  parallel i j _ _ := by
+    filter_upwards [ae_first] with x hx
+    obtain ⟨a, b⟩ := x
+    change a = true at hx
+    subst a
+    rcases i with _ | (_ | _) <;> rcases j with _ | (_ | _) <;>
+      simp only [direction, contrast, Pi.sub_apply, slope, triple, middle, conflicting,
+        Model.biased_reference] <;> cases b <;> norm_num [bias]
+
+theorem loss (i : Option Bool) : (triple d e i).loss = log 2 + 3 / 2 := by
+  cases i
+  · exact middle_loss d
+  · exact conflicting_loss _ _ _
+
+theorem lam (i : Option Bool) :
+    (triple d e i).lam = (match i with
+      | none => 1 / 6
+      | some false => 1 / 4
+      | some true => 1 / 2) := by
+  rcases i with _ | (_|_)
+  · change (Shape.mk d 2 0).lam = 1 / 6
+    norm_num [Shape.lam]
+  · exact base_lam d e
+  · exact target_lam d e
+
+/-- The middle signal has the lightest penalty. Each of the others
+can overcome the penalty gap on its own side of the walk. -/
+theorem exposed_with (m : Option Bool → ℝ) (i : Option Bool) :
+    Line.Exposed (fun j => ⟨(triple d e j).loss, (triple d e j).lam, m j⟩) slope i := by
+  refine ⟨toLex (4 * slope i, 0), fun j hj => .inr ⟨?_, .inl ?_⟩⟩
+  · simp only [Line.adjust, loss]
+  simp only [Line.adjust, lam, ofLex_toLex]
+  rcases i with _ | (_|_) <;> rcases j with _ | (_|_) <;>
+    first | exact (hj rfl).elim | norm_num [slope]
+
+theorem exposed (i : Option Bool) : Line.Exposed (fixedProfile (triple d e)) slope i :=
+  exposed_with d e (fun j => (fixedProfile (triple d e) j).logLogCoeff) i
+
+/-- The middle basin vanishes in probability at every fixed β
+by `midpoint_vanishes`. On one probability-one event all three
+basins can be visited in any order and held for any finite durations. -/
+theorem itinerary :
+    ∀ᵐ ω ∂P, ∀ β : ℝ, 0 < β → ∀ v : Option Bool → ℝ, ∀ z : ℕ → Option Bool,
+    ∀ m : ℕ → ℕ, ∀ ε : ℕ → ℝ, (∀ k, 0 < ε k) →
+    ∃ t : ℕ → ℕ, (∀ k, t k + m k < t (k + 1)) ∧ ∀ k r, r ≤ m k →
+      1 - ε k < posterior (energies (triple d e) β sample (t k + r, ω) + v) (z k) := by
+  filter_upwards [(onLine d e).repeated iid] with ω hw β hβ v z m ε hε
+  exact (hw β hβ v).itinerary z (fun _ => exposed _ _ _) m ε hε
+
+
+variable (k : ℕ)
+
+/-- The middle always incurs the full cost. On both ends the
+power is adjusted to shift the RLCT by the same k. -/
+def costs : ∀ i, (triple d e i).Tilt
+  | none => (middle d).unitTilt
+  | some false => (Shape.mk d 1 0).biasedTilt (2 * k) (bias_pos false)
+  | some true => (Shape.mk e 0 0).biasedTilt k (bias_pos true)
+
+theorem bounded (i : Option Bool) (w) (hw : w ∈ (triple d e i).W) :
+    (costs d e k i).cost w ≤ 1 := by
+  have hu (a r : ℕ) (v) (hv : v ∈ cube a) : weight (product a) r v ≤ 1 := by
+    apply pow_le_one₀ (sq_nonneg _)
+    simpa using pow_le_one₀ (abs_nonneg _) ((geometry a).bounded _ hv) (n := 2)
+  rcases i with _ | (_|_)
+  · exact le_rfl
+  · exact hu d (2*k) w hw
+  · exact hu e k w hw
+
+/-- The recurrence of the middle is invisible in the fixed-date
+classification. No matched pair involves it. -/
+theorem shift {i j : Option Bool} (h : Matched (triple d e) (costs d e k) i j) :
+    (costs d e k j).lam - (triple d e i).lam = k ∧
+      (costs d e k j).m = (triple d e i).m := by
+  obtain ⟨hi, _, hij⟩ := h
+  obtain ⟨b, rfl⟩ : ∃ b, i = some b := by
+    cases i with
+    | none => exact (middle_not_vertex _ _ hi.2).elim
+    | some b => exact ⟨b, rfl⟩
+  have hj : j = some b := by
+    cases j with
+    | none => exact (((mem_rivals _ _).mp (middle_rival d e b)).2 hij.symm).elim
+    | some c =>
+      cases b <;> cases c
+      · rfl
+      · exact (conflicting_not_coherent d e hij).elim
+      · exact (conflicting_not_coherent d e hij.symm).elim
+      · rfl
+  subst j
+  rw [lam]
+  cases b
+  · refine ⟨?_, rfl⟩
+    change (Shape.mk d 1 (2*k + 0)).lam - 1 / 4 = k
+    norm_num [Shape.lam]
+    ring
+  · refine ⟨?_, rfl⟩
+    change (Shape.mk e 0 (k + 0)).lam - 1 / 2 = k
+    norm_num [Shape.lam]
+
+variable {k} {β : ℝ} {v : Option Bool → ℝ}
+
+/-- An actual cost tilt with a summable, arbitrarily fast polynomial
+rate in probability. No visible pair meets the settlement threshold.
+Yet the risk returns to one on longer and longer stretches almost surely
+and the corresponding disclosure market fails the inductor criterion.
+The vertex condition on `pooledCost_boundary` cannot just be dropped. -/
+theorem hidden_market (hk : 1 < k) (hβ : 0 < β) (hv : ∀ i, 0 < v i) :
+    let Y := pooledCost (triple d e) (costs d e k) v β sample
+    Summable (powerLog (-(k : ℝ)) 0) ∧
+    HasRateInProbability P Y (powerLog (-(k : ℝ)) 0) ∧
+    TendstoInMeasure P Y atTop (fun _ => 0) ∧
+    ¬ Pays (triple d e) (costs d e k) ∧
+    ∀ᵐ ω ∂P, (∀ n, Y n ω ∈ Ioc (0 : ℝ) 1) ∧
+      (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ r : ℕ, Tendsto (fun l => Y (φ l + r) ω) atTop (𝓝 1)) ∧
+      Disclosure.Settled (fun n => Y n ω) (fun _ => 1) ∧
+      ¬ LogicalInduction.IsLogicalInductorStream Disclosure.worlds Disclosure.reward
+        Disclosure.desks (Disclosure.quotes (fun n => Y n ω)) := by
+  have hk' : (1 : ℝ) < k := by exact_mod_cast hk
+  refine ⟨?_, (pooledCost_rate_iff _ _ none hβ hv iid (fun _ => Integrable.of_finite)
+    (fun _ => Signal.memLp _ _) _ _).mpr ?_, (pooledCost_zero_iff _ _ none hβ hv iid
+    (fun _ => Integrable.of_finite) (fun _ => Signal.memLp _ _)).mpr ?_, ?_, ?_⟩
+  · unfold powerLog
+    simp only [Real.rpow_zero, mul_one]
+    exact Real.summable_nat_rpow.mpr (neg_lt_neg hk')
+  · intro i j h
+    obtain ⟨hl, hm⟩ := shift d e k h
+    exact ⟨by linarith, by rw [hm, sub_self]⟩
+  · intro i j h
+    exact .inl (by linarith [(shift d e k h).1])
+  · rintro ⟨i, j, h, hp⟩
+    rw [Disclosure.Pays, (shift d e k h).1, one_mul] at hp
+    exact hp.elim hk'.asymm (fun he => hk'.ne' he.1)
+  filter_upwards [(onLine d e).spikes iid (costs d e k) (exposed d e none) rfl
+    (bounded d e k) hv hβ] with ω hw
+  have hn := fun n => (hw.1 n).1.le
+  exact ⟨hw.1, hw.2.1, hw.2.2, fun h => (Disclosure.settled_iff hn).mp
+    ⟨_, hw.2.2⟩ ((Disclosure.criterion_iff hn).mp h)⟩
+
+/-- The closed two-edge path through the middle phase. Every
+mixture on either edge is recurrent, while any positive simultaneous
+mass on both end phases is impossible as a limit. -/
+theorem curve :
+    ∀ᵐ ω ∂P, ∀ c : ℝ, 0 < c → ∀ v : Option Bool → ℝ,
+      Line.ClusterLaw (path (triple d e) sample ω (fun n => c / log n) v)
+        (fun p => (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧
+          (p (some false) = 0 ∨ p (some true) = 0)) := by
+  have he (i) : Line.Exposed (logProfile (triple d e)) slope i :=
+    exposed_with d e (fun j => (logProfile (triple d e) j).logLogCoeff) i
+  have hs (p : Option Bool → ℝ) : Line.Adjacent slope p ↔
+      (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ (p (some false) = 0 ∨ p (some true) = 0) := by
+    constructor
+    · rintro ⟨hn, ht, ha⟩
+      refine ⟨hn, ht, or_iff_not_imp_left.mpr fun h => ?_⟩
+      exact le_antisymm (le_of_not_gt fun hh => ha (some false) _
+        ((hn _).lt_of_ne (Ne.symm h))
+        hh none (by norm_num [slope]) (by norm_num [slope])) (hn _)
+    rintro ⟨hn, ht, hz⟩
+    refine ⟨hn, ht, fun i j hi hj l => ?_⟩
+    rcases i with _|(_|_) <;> rcases j with _|(_|_) <;> rcases l with _|(_|_) <;>
+      norm_num [slope]
+    exact hz.elim (fun h => hi.ne' h) (fun h => hj.ne' h)
+  filter_upwards [(onLine d e).invLog_clusters iid] with ω hw c hc v
+  have hh := hw c hc v
+  simp_rw [funext (fun p => propext ((Line.mixture_iff_adjacent he
+    (logOffset (triple d e) c v) p).trans (hs p)))] at hh
+  exact hh
+
+/-- On the two end phases alone the ordinary inverse-log posterior
+visits the full interval. A log-log over log relative perturbation,
+with sign selected from the empirical contrast, skips its interior
+eventually and keeps alternating between the extremes. -/
+theorem adaptive :
+    ∀ᵐ ω ∂P, ∀ c : ℝ, 0 < c →
+      let D := conflicting d e
+      let H := fun n => (logProfile D true).score n - (logProfile D false).score n
+      let W := fun n => Walk.sum (direction d e) sample n ω
+      let b := deflect c (fun n => log (log n) / log n) H W
+      Cooling b c ∧ ∀ v : Bool → ℝ,
+        Line.ClusterLaw (path D sample ω (fun n => c / log n) v)
+          (fun p => (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) ∧ Abrupt (path D sample ω b v) := by
+  have ht : Tendsto (fun n : ℕ => log (log n) / log n * log n) atTop atTop := by
+    refine (tendsto_log_atTop.comp Profile.log_top).congr' ?_
+    filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
+    exact (div_mul_cancel₀ _ hn.ne').symm
+  have hl := (conflicting_loss d e true).trans (conflicting_loss d e false).symm
+  have hp : (conflicting d e false).lam < (conflicting d e true).lam := by
+    change (models d e false).lam < (models d e true).lam
+    rw [base_lam, target_lam]
+    norm_num
+  filter_upwards [Basin.binary (conflicting d e) iid hl
+    (conflicting_not_coherent d e) hp] with ω hw c hc
+  have hu := (hw c hc).2 _ Profile.logLog_div_log ht
+  exact ⟨hu.1, fun v => ⟨(hw c hc).1 v, hu.2 v⟩⟩
+
+end Excursion
 
 end Rati.SLT.NormalCrossing

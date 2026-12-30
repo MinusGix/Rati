@@ -342,12 +342,53 @@ For a new effective sample size $u\to\infty$ with $u\le t^3$, form the estimated
 $\widehat P(u)+(u/t^3)(F_3-\widehat P(t^3))$.
 `predict_posterior` proves multiplicative accuracy tending to one for the resulting competition even when $u$ is chosen from the data. This uses exact evidence evaluations. Errors from numerical integration or a posterior sampler would require additional bounds.
 
+### 15. Which phases return on a single stream?
+
+The probability of seeing a basin on a specified date can tend to zero even when the basin wins for arbitrarily long intervals on almost every data stream. [Passage](../RatiSLT/Phase/Passage.lean), [Recurrence](../RatiSLT/Phase/Recurrence.lean) and [Analytic/Recurrence](../RatiSLT/Analytic/Recurrence.lean) distinguish these two questions.
+
+Take a finite family with finite observation alphabet. The family can contain higher-loss basins with arbitrary references. On the minimum-loss set assume that the reference log likelihoods satisfy
+
+$$
+\ell_j(x)-\ell_i(x)=(a_j-a_i) f(x)\quad q\text{-a.e.},
+\qquad \mathbb E_q f=0,\qquad \operatorname{Var}_q f>0.
+$$
+
+This is `Basin.OnLine`. It holds automatically for two distinct optimal references. Write $S_n=\sum_{k<n}f(X_k)$, and include any fixed energy shifts $v_i$, such as minus log prior weights. An increase in $\beta_n S_n$ favors larger slopes $a_i$. To find recurrent supports, choose a pair of real numbers $(z,u)$ and compare the following columns in order, retaining all ties.
+
+| Schedule | Minimize | Then minimize | Finally maximize | Dates covered |
+|---|---|---|---|---|
+| Fixed $\beta>0$ | $L_i$ | $\lambda_i-a_i z$ | $m_i-1+a_i u$ | Subsequences where $D_n$ from Section 13 stays bounded |
+| $\beta_n=c/\log n$, $c>0$ | $L_i$ | $\lambda_i-a_i z$ | $\lambda_i+m_i-1+a_i u$ | All subsequences |
+
+A set occurs as the positive support of a subsequential posterior limit **iff** it is the entire surviving set for some $(z,u)$. In particular a strict winner for one pair is recurrent as a point mass. The fixed-temperature result (`OnLine.repeated`, `Line.Repeated.supports`, `wins_iff`) holds on a common probability-one event for every fixed temperature and every shift. A recurrent strict winner can be held near probability one for any prescribed finite duration. `itinerary` realizes every infinite word of such winners on disjoint intervals with individually specified durations and tolerances. Start times are chosen on the realized path. This makes no stopping-time or waiting-time claim.
+
+The proof uses two independent blocks. With probability bounded away from zero the walk is below $-\sqrt n$ at $n$ and above $\sqrt{2n}$ at $2n$. A maximal inequality keeps all the symbol counts under control throughout the block. Invariance under finite permutations and the zero-one argument of Section 13 give infinitely many such blocks. Bounded steps then bring the walk within bounded distance of any slowly moving threshold of size $o(\sqrt n)$. For the converse, two surviving slopes pin the walk to the bounded neighborhood of a crossing. With just one surviving slope the lower and upper crossing constraints leave a common interval of admissible tilts.
+
+**Exact mixing weights.** At inverse-log temperature, a bounded overshoot of $S_n$ becomes a vanishing overshoot in energy units. Put $h_i=\lambda_i\log c-\log A_i+v_i$, where $A_i$ is the Laplace amplitude in Section 14. For a probability vector $p$ supported exactly as in the table, `OnLine.invLog_clusters` requires one more condition. A *single* real $r$ must satisfy
+
+$$
+\log(p_i/p_j)=h_j-h_i-(a_j-a_i)r
+\quad\text{for every } p_i,p_j>0.
+$$
+
+The condition is necessary and sufficient. For sufficiency choose dates at which $\beta_n S_n-z\log n-u\log\log n\to r$. Such dates exist almost surely for all the requested displacements. Even the same starting dates shifted by any fixed number of observations have the same limiting posterior. `Line.ClusterLaw.itinerary` allows arbitrary words of the resulting mixtures. If every basin can win strictly somewhere, `Line.mixture_iff_adjacent` reduces the entire set to the closed edges between consecutive slopes. Every split on an edge occurs. The amplitudes and prior weights determine the displacement needed to see it.
+
+**Temperature sensitivity.** Suppose $\beta_n\log n\to c>0$ and set $d_n=(\beta_n\log n-c)\log n$. On one almost-sure event, even choices made from the data satisfy the following results.
+
+* Convergence of $d_n$ preserves the whole mixture law (`Cooling.tracks` and `OnLine.clusters`). Bounded $d_n$ preserves all the supports (`OnLine.stable_supports`).
+* Suppose two optimal references have distinct slopes and $\lambda_j>\lambda_i$. Let $W_n=(a_j-a_i)S_n$ and $H_n=(\lambda_j-\lambda_i)\log n-(\lambda_j+m_j-\lambda_i-m_i)\log\log n$. Change $c/\log n$ by a relative factor $1-\eta_n$ when $(c/\log n)W_n<H_n$, and $1+\eta_n$ otherwise. If $\eta_n\to0$ and $\eta_n\log n\to\infty$, this still has the same first-order scale. Yet $|H_n-\beta_n W_n|\ge\eta_n H_n\to\infty$. The remaining terms in the log odds are bounded. The absolute posterior log odds therefore diverge, while the sign reverses in both directions on consecutive dates infinitely often (`OnLine.reversals`). The construction uses only the current prefix for fixed deterministic $\eta$. All schedule conclusions concern sufficiently late dates where the temperatures are positive.
+* For two basins alone, `Basin.binary` gives a direct contrast. Every split recurs under the ordinary schedule. The modified posterior eventually assigns arbitrarily high confidence to one basin each day and still makes near-complete overnight reversals. This is a Bayesian posterior recomputed from the full prefix at each temperature.
+
+**A singular counterexample to inferring safety from a summable rate.** [EmpiricalMarket](../RatiSLTExamples/EmpiricalMarket.lean) reuses the three misspecified normal crossings from `midpoint_vanishes`. In slope order $-1/2,0,1/2$ their learning coefficients are $1/4,1/6,1/2$. The middle is invisible in probability at every fixed positive temperature. All three nevertheless recur as strict winners almost surely. At inverse-log temperatures `Excursion.curve` gives precisely the two edges through the middle. On the end phases alone `Excursion.adaptive` instantiates the reversals with $\eta_n=\log\log n/\log n$.
+
+Charge unit cost throughout the middle. For integer $k>1$, take the $4k$-th power of the coordinate product at the left end and the $2k$-th power at the right. Each end's tilted learning coefficient increases by $k$ with unchanged multiplicity. Every visible pair predicts the same summable rate $n^{-k}$. `Excursion.hidden_market` proves that the posterior cost indeed has this two-sided order in probability and vanishes in probability. Yet it returns arbitrarily close to one for arbitrarily long blocks almost surely. The fixed one-share order earns unbounded settled profit, and the short-limited disclosure criterion fails. This is why the vertex hypothesis in Section 13 matters for actual empirical evidence.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include joint order-one residuals at exact ties, higher-order WBIC fluctuations, and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
 
 ## Build and audit
 
@@ -356,7 +397,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
-lake build RatiSLT.Analytic.WBIC RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
