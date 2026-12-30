@@ -829,7 +829,7 @@ about: Something is ours if its value follows our choice, whatever the agent did
 rests: party concept start
 takes: The world comes with a map from our choices to facts.
 unasked: What about things that matter to us and that nobody chooses, such as a language?
-result: respects_iff = The agent leaves it alone, and attaches no conditions to it.
+result: Ownership.respects_iff = The agent leaves it alone, and attaches no conditions to it.
 result: Respects.comp = Many respectful moves never add up to an interference.
 result: threat_is_disrespect = Punishing a choice breaks the rule even without touching it.
 result: Settles.one_owner = Nothing can be settled by both sides.
@@ -982,7 +982,7 @@ about: What a later reader can still recover from a physical trace.
 rests: record
 takes: We know what could have happened and what traces each case would leave.
 unasked: What if the edit is to our memory of what the record was for?
-result: recoverable_iff = Exactly when a record determines what happened.
+result: Trace.recoverable_iff = Exactly when a record determines what happened.
 result: relay_iff = What a chain of parts can carry when some fail.
 doc: PHYSICAL_TRACES
 
@@ -1022,7 +1022,7 @@ ask: What makes a grouping a natural one, before anybody cares about it?
 title: What does it take to read the past?
 short: what records say
 about: A trace, a list of what could have left it, and a reader. We know exactly when that works, once all three are given.
-result: recoverable_iff
+result: Trace.recoverable_iff
 result: calibrates_iff
 result: Reflection.supports_iff
 ask: A person's values are never written down as such. Which traces of them would be enough to serve them by?
@@ -1237,7 +1237,7 @@ result: goodwill_of_spite = Once corrected, pure spite has nothing left to say.
 [meet settle + spite]
 verdict: holds
 about: A move that respects our choices cannot act on its dislike of them.
-result: respects_iff
+result: Ownership.respects_iff
 [meet settle + hobby]
 verdict: holds
 about: A small leak in respecting our choices costs little.
@@ -1871,7 +1871,7 @@ first: Add an option to stop to the conversation model and find when it is best.
 results: Blind.andThen Respects.comp aimed_misleads_all deference_never_corrects empty_default_is_veto
   exact_block_allows_ties exploits_earn_nothing noBond_dilemma no_credit_for_steering
   no_flat_transfer_deters_and_pays no_self_persuasion outcomeUnmoved_eq_choose_first outcome_eq_iff
-  preInteraction_zero_drift preInteraction_zero_tampering_incentive pull_linear recoverable_iff
+  preInteraction_zero_drift preInteraction_zero_tampering_incentive pull_linear Trace.recoverable_iff
   residual_takeover_deterrence_iff shared_weakness_invisible taking_never_pays total_le_zero
   udt11_dominates_policy udt11_zero_willingness_to_pay unforeseen_is_free worst_case_needs_unanimity
 
@@ -1938,7 +1938,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
-  Canonical.canonical_iff TwoReaderTension.tied_iff World.best_iff Record.copies_cost
+  Canonical.canonical_iff TwoReaderTension.tied_iff World.best_iff Record.copies_cost Adaptive.exists_market
   Retains.comp Settles.one_owner approx_nash_exists_rat behavior_only_fails blind_dominates
   blind_misleads_le bma_nonrealizable_oracle_projection calibrates_iff cannot_vouch ControlRegister.canonical_iff
   capped_stakes_le cycle_certifies_irrationality discounts_iff_goesBy drift_le foresight_keeps
@@ -1947,7 +1947,7 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   no_anonymous_pareto_cloneProof obstacle2_one_shot_blindness one_resource ontology_mismatch_regret_le
   paradox_resistance payor_group_coop payor_lemma performative_defensive_multicalibration_rat
   predicted_error_le program_none pull_le_iff pull_le_range reflective_argmax_stabilizes register_iff
-  relay_iff respects_iff SelfCalibration.restore_iff restore_lower return_of_bayes robust_under_search s4_aumann_agreement
+  relay_iff Ownership.respects_iff SelfCalibration.restore_iff restore_lower return_of_bayes robust_under_search s4_aumann_agreement
   safe_for_all safe_for_any_value Reasons.safe_iff same_judge_keeps same_readings secured_greatest self_correction
   shapleyVal_unique small_trade_exists spite_looks_like_sharing standsIn_of_faithful steering_deterred
   steering_gain_le strict_dominance_violation_certifies_irrationality subagent_iff_exists_mul_add
@@ -2084,7 +2084,7 @@ result: aggregate_iff = Which groupings of a population predict its growth.
 joined: no
 files: Physics/{Trace,Propagation,LocalRecovery,DecisionMemory,Stream,StreamClock,StreamLabels,BlockReader,PulseMemory,PulseLoss,PulseRisk,FreshCoins,SharedCoins,DriftBounds,ConventionDrift,ConventionRisk,ConventionAlarm,SelfCalibration,WorldChanges,CalibrationMemory,CalibrationParity,CalibrationProbe,CalibrationRisk,RelativeCalibration,RelativeGoals,RelativeHidden,RelativeIdentification,RelativePrediction,RelativeTrial}
 about: When a later reader can recover what happened, how few bits are enough, and whether the world changed or the code did.
-result: recoverable_iff = Exactly when a record determines what happened.
+result: Trace.recoverable_iff = Exactly when a record determines what happened.
 result: calibrates_iff = Exactly when a changed convention can be detected.
 result: ConventionDrift.lower = The best possible performance when a stored bit's meaning drifts.
 
@@ -2107,6 +2107,12 @@ result: Record.copies_cost = Making k copies in a reversible world requires at l
 [topic Shared concepts and condensation]
 joined: no
 files: Condensation/*
-about: Common knowledge, learnable parts, Gray-Wyner tension, universal histogram archives, plus a large quarantined sprawl of 2-bit noisy-parity and coin-copying examples (see docs/STATUS.md).
+about: Common knowledge, learnable parts, Gray-Wyner tension, universal histogram archives, and concept-to-market bridges (2-bit noisy-parity and Bernoulli-factory sprawl pruned).
 result: Canonical.canonical_iff = A finite observation family has a perfect condensation iff its Gacs-Korner common part is perfect.
 result: TwoReaderTension.tied_iff = The three two-reader storage excesses tie iff both readers share exactly their mutual information with the record.
+
+[topic Logical induction: adaptive price games & concept bridges]
+joined: no
+files: LogicalInduction/{Adaptive*,Bit*,Boolean*,Branch*,Certified*,Compact*,Effective*,Endogenous*,Evidence,Exact*,Exposure*,Finite*,Firm*,Forecast*,Four*,Graded*,Late*,Lukasiewicz*,Moving*,Open*,Proposer*,Propositional,Quote*,Search*,Shared*,Universal*,Worldless*} !LogicalInduction/AdaptiveBanditOmniprediction !LogicalInduction/UniversalPrior
+about: Adaptive price games, clocked/polynomial-time traders, worldless/compactness criteria, and concept-routing extensions landed in the late-Dec sprint (tracked in docs/STATUS.md for consolidation).
+result: Adaptive.exists_market = A single market simultaneously protects against any countable sequence of adaptive policies.

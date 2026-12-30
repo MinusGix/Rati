@@ -302,8 +302,14 @@ def validate_and_build_agent_map(rati_names: dict, rati_counts: dict, write_outp
             })
         elif kind == "topic":
             matched = []
-            for pattern in (q for p in one_field(d, "files", line, "agent.map", errors).split() for q in expand_braces(p)):
-                hits = fnmatch.filter(rati_counts, pattern)
+            raw_toks = one_field(d, "files", line, "agent.map", errors).split()
+            inc_toks = [t for t in raw_toks if not t.startswith("!")]
+            exc_toks = [t[1:] for t in raw_toks if t.startswith("!")]
+            excluded = set()
+            for pattern in (q for p in exc_toks for q in expand_braces(p)):
+                excluded.update(fnmatch.filter(rati_counts, pattern))
+            for pattern in (q for p in inc_toks for q in expand_braces(p)):
+                hits = [h for h in fnmatch.filter(rati_counts, pattern) if h not in excluded]
                 if not hits:
                     errors.append(f"agent.map:{line}: no file matches {pattern}")
                 matched += hits
@@ -600,6 +606,8 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
             doc_counts["CONDENSATION_*"] += 1
         elif n.startswith("LEARNING_"):
             doc_counts["LEARNING_*"] += 1
+        elif n.startswith("LOGICAL_"):
+            doc_counts["LOGICAL_*"] += 1
         else:
             doc_counts["Core/Thematic"] += 1
 
@@ -661,13 +669,14 @@ def render_status_md(
     out.append(f"| Core general-theory shelves | **{total_core_files:,}** files ({total_core_lines:,} lines) |")
     out.append(f"| Quarantined toy / micro-file sprawl shelves | **{total_sprawl_files:,}** files ({total_sprawl_lines:,} lines; **{sprawl_pct:.1f}%** of files) |")
     out.append(f"| `sorry` count across managed libraries | **{total_sorries}** |")
-    out.append(f"| `Rati/*` modules not reachable from `Rati.lean` | **{len(rati_missing_from_root)}** (Learning/Math files used only by `RatiSLT`) |")
+    out.append(f"| `Rati/*` modules not reachable from `Rati.lean` | **{len(rati_missing_from_root)}** |")
     out.append(f"| Direct `vendor/slt` (`SLT.*`) importers in `RatiSLT/` | **{len(ratislt_direct_vendor)} / {len(ratislt_keys)}** ({100.0*len(ratislt_direct_vendor)/max(1,len(ratislt_keys)):.2f}%) |")
     out.append(f"| Vendored Watanabe SLT (`vendor/slt/SLT/`) | **{len(vendor_slt_keys)}** files ({vendor_lines:,} lines) |")
     out.append(
         f"| Top-level `docs/*.md` files | Core/Thematic: **{doc_counts['Core/Thematic']}** · "
-        f"`SLT_*`: **{doc_counts['SLT_*']}** · `PARITY_*`: **{doc_counts['PARITY_*']}** · "
-        f"`CONDENSATION_*`: **{doc_counts['CONDENSATION_*']}** · `LEARNING_*`: **{doc_counts['LEARNING_*']}** |"
+        f"`LOGICAL_*`: **{doc_counts['LOGICAL_*']}** · `SLT_*`: **{doc_counts['SLT_*']}** · "
+        f"`PARITY_*`: **{doc_counts['PARITY_*']}** · `CONDENSATION_*`: **{doc_counts['CONDENSATION_*']}** · "
+        f"`LEARNING_*`: **{doc_counts['LEARNING_*']}** |"
     )
     out.append(
         f"| Headline claims verified in `research.map` (**{len(all_claims)}**) | "
