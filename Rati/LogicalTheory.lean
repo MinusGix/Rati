@@ -64,6 +64,9 @@ import Rati.LogicalInduction.EffectiveTraderPastDates
 import Rati.LogicalInduction.EffectiveTraderRates
 import Rati.LogicalInduction.EffectiveTraderSeparations
 import Rati.LogicalInduction.EffectiveTraderSpikes
+import Rati.LogicalInduction.ForecastLocalization
+import Rati.LogicalInduction.ForecastContrarian
+import Rati.LogicalInduction.ForecastBernoulli
 import Rati.LogicalInduction.ForecastHierarchy
 import Rati.LogicalInduction.ForecastCalendar
 import Rati.LogicalInduction.Endogenous
@@ -167,4 +170,10 @@ polynomial-time safety with rational martingale randomness.
 `Forecast.growth_iff` preserves growth envelopes. `Forecast.tape_separation`
 separates each fixed polynomial tape clock from the full metered class.
 See `examples.LogicalClock` for the role of unresolved gains.
+
+In `Forecast.Routing`, `schedule_iff` characterizes when tests on each
+dated submarket suffice. `isolation_gap` separates shared and private
+observations. `Forecast.learn_partitions` gives one polynomial-time
+learner for any jointly fast library of adaptive partitions.
+`Forecast.tape_champion` handles every trader on a fixed tape clock.
 -/

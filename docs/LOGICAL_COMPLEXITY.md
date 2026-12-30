@@ -1,6 +1,6 @@
 # What can a fast trader discover?
 
-[Research tree](LOGICAL_INDUCTION_TREE.md) · [SLT and sample complexity](LOGICAL_SLT.md) · [Computable traders](LOGICAL_TRADERS.md) · [Timing a sale](LOGICAL_SPEED.md) · [Lean criterion](../Rati/LogicalInduction/ForecastCriterion.lean)
+[Research tree](LOGICAL_INDUCTION_TREE.md) · [SLT and sample complexity](LOGICAL_SLT.md) · [Computable traders](LOGICAL_TRADERS.md) · [Timing a sale](LOGICAL_SPEED.md) · [Lean criterion](../Rati/LogicalInduction/ForecastCriterion.lean) · [Learning partitions](LOGICAL_ROUTING.md)
 
 Consider a market that opens a new envelope every evening. Claim $i$ pays the bit in envelope $i$. At the start of day $n$ the first $n$ bits are public and every continuation is still possible. Revealed claims trade at their payouts. Every unrevealed bit trades at one half. A trader may already hold thousands of claims due long after today.
 

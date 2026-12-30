@@ -36,6 +36,8 @@ In a market revealing one bit a day at fair odds, [polynomial-time safety](LOGIC
 
 In [singular Bayesian models](LOGICAL_SLT.md), the optimal surviving capital on repeated successes equals the query budget for a fresh prior draw accepted by its likelihood. A single share per date tracks the logarithm of that capital to bounded error. The [settlement threshold](LOGICAL_SLT.md#a-phase-boundary-for-other-questions) depends on two pairs of volume exponents. A concept changes expected search work by exactly its prior share divided by its posterior share if conditional draws cost one. Filtering global draws by rejection eliminates the saving.
 
+[Shared submarkets](LOGICAL_ROUTING.md) test global safety exactly for finite-range date schedules. Isolating their histories can hide a signal even with two labels. A common polynomial evaluator lets one learner compete with all the proposed partitions. Separate Bernoulli estimates gain the improvement in hindsight fit and pay an additional half-log sample size per occupied label, with an explicit error bound.
+
 ### What a trader can observe and remember
 
 For rational prices and adaptive expression policies, [joint protection](LOGICAL_ANNOUNCEMENTS.md) is equivalent to nonempty price menus, the local floor-to-ceiling condition, and some date and positive stake from which the market can block gains above one for every finite horizon. The market may choose a different response for each horizon. At an [exact threshold](LOGICAL_ANNOUNCEMENTS.md#why-the-extra-cash-matters), defending every finite horizon can differ from defending forever.

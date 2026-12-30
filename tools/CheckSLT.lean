@@ -12,6 +12,7 @@ import RatiSLT.SpikeFinite
 import RatiSLT.FiniteLeading
 import RatiSLTExamples.InductionProduct
 import RatiSLT.InductionScore
+import RatiSLTExamples.InductionCopies
 import RatiSLTExamples.AtomicSchedules
 import RatiSLTExamples.NullPrice
 import RatiSLTExamples.MeanProfile
@@ -267,6 +268,18 @@ private def checkSLTResults (results : Array Name) : Elab.Command.CommandElabM U
     logInfo m!"{decl} uses {axioms}"
 
 run_cmd checkSLTResults #[
+    ``Rati.SLT.Disclosure.Coding.kt_error,
+    ``Rati.SLT.Disclosure.Coding.partition_error,
+    ``Rati.SLT.Disclosure.Coding.minimax,
+    ``Rati.SLT.Disclosure.Coding.adaptive,
+    ``Rati.SLT.Disclosure.Coding.split_error,
+    ``Rati.SLT.Disclosure.Coding.fit_improves,
+    ``Rati.SLT.Disclosure.Coding.cost_increases,
+    ``Rati.SLT.Disclosure.Coding.test_exact,
+    ``Rati.SLT.Disclosure.Coding.safe_bound,
+    ``Rati.SLT.Disclosure.Coding.learn_table,
+    ``Rati.SLT.Disclosure.Coding.trained_copy,
+    ``Rati.SLT.Disclosure.Coding.learning_gap,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
     ``Rati.SLT.Disclosure.Volume.threshold,

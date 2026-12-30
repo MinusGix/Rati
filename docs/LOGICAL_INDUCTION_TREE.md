@@ -6,7 +6,7 @@
 
 Imagine a prover with time for one more search. It can attack the current goal, establish a reusable lemma, or stop. It quotes its chance of success, another program can challenge that quote, and the quote itself may redirect the search. The four branches below come from changing **what has to stay true when we vary one part of that experiment**.
 
-**Current result** — [Polynomial-time logical induction on binary evidence](LOGICAL_COMPLEXITY.md) has the same growth bounds as efficient likelihood-ratio prediction. Every fixed polynomial tape clock misses some paths an efficient predictor learns perfectly. The [theory path](#the-theory-path) is active. The [empirical branch](#the-empirical-branch) is parked.
+**Current result** — [Polynomial-time logical induction on binary evidence](LOGICAL_COMPLEXITY.md) has the same growth bounds as efficient likelihood-ratio prediction. Every fixed polynomial tape clock misses some paths an efficient predictor learns perfectly. [Learning a partition](LOGICAL_ROUTING.md) has a sharp cost per occupied concept. The [theory path](#the-theory-path) is active. The [empirical branch](#the-empirical-branch) is parked.
 
 ## The theory path
 
@@ -23,6 +23,7 @@ Unless a trader class is specified, safety below means protection against **all 
 9. **What must be stored?** Start from [an interval](LOGICAL_INTERVAL.md), then vary [which prices can grow](LOGICAL_LAWS.md), [which purchases are affordable](LOGICAL_CHAINS.md) and [which bits may be kept](LOGICAL_PORTFOLIO_TREES.md).
 10. **What does extra computation buy?** [A binary disclosure market](LOGICAL_COMPLEXITY.md) relates the full open book to forecast loss. Compare [one fixed polynomial clock](LOGICAL_COMPLEXITY.md#why-a-single-fast-evaluator-misses-opportunities) with a separate clock for each strategy. Then vary the information available to submarkets and the price precision of a self-referential claim.
 11. **Where does the learning coefficient enter?** [Singular learning and search](LOGICAL_SLT.md) relates the capital of a trader to the cost of a successful sample. [Pricing a concept](LOGICAL_SLT.md#which-concepts-pay-for-themselves) separates a native sampler, rejection filtering and a changing library. The [SLT audit](../RatiSLTExamples/InductionAudit.lean) is separate.
+12. **When does a concept pay?** [Shared and isolated submarkets](LOGICAL_ROUTING.md) separate the information carried by a label from the gain of fitting a separate parameter. [Learning the partition](LOGICAL_ROUTING.md#paying-for-the-choice-of-partition) adds an explicit charge for its index. The next question is how an agent proposes a new partition and pays to evaluate it.
 
 Import [`Rati.LogicalTheory`](../Rati/LogicalTheory.lean) for the theory. Run `lake build examples.LogicalLearningAudit` to check the declaration dependencies. The [frontier notes](LOGICAL_INDUCTION_FRONTIERS.md) connect the branches below to the earlier decision experiments.
 

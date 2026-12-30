@@ -83,6 +83,7 @@ import RatiSLT.ProbeRisk
 import RatiSLT.BinaryRegression
 import RatiSLT.BinaryEvidence
 import RatiSLT.InductionScore
+import RatiSLT.InductionComparator
 import RatiSLT.InductionRegion
 import RatiSLT.InductionThreshold
 import RatiSLT.BinaryMixture

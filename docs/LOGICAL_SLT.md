@@ -1,6 +1,6 @@
 # Singular learning, search work and logical induction
 
-[Research tree](LOGICAL_INDUCTION_TREE.md) · [Computational criterion](LOGICAL_COMPLEXITY.md) · [Decision-relevant SLT](SLT_DECISIONS.md) · [Product example](../RatiSLTExamples/InductionProduct.lean)
+[Research tree](LOGICAL_INDUCTION_TREE.md) · [Computational criterion](LOGICAL_COMPLEXITY.md) · [Decision-relevant SLT](SLT_DECISIONS.md) · [Product example](../RatiSLTExamples/InductionProduct.lean) · [Learning partitions](LOGICAL_ROUTING.md)
 
 How can the same learning problem be easy to exploit, hard to sample and worth splitting into concepts? Start with a succession of claims that turn out true. Both outcomes are live on the day of each trade. All previous outcomes have already been disclosed. In this chapter the trader can buy or sell the **next** claim.
 

@@ -92,6 +92,8 @@ A [discontinuous response to today's price](../Rati/LogicalInduction/Online.lean
 
 [Clocked traders](LOGICAL_COMPLEXITY.md) now cover a binary disclosure market with exact rational arithmetic. They account for the whole order list, replaying evidence and printing quantities. One uniform polynomial interpreter cannot test all the exploitable paths.
 
+[Learning a partition](LOGICAL_ROUTING.md) now connects this question to concept formation. A single polynomial learner can exploit every path exploited by a member of a given jointly polynomial library. Sharing only local histories can lose signals. Each occupied label pays a half-log charge for a Bernoulli parameter, up to one nat of error. The remaining computational question is how to charge for constructing and ordering the candidate partitions.
+
 **Next fork.** Distinguish the precision of a price read from the number of reads. Extend those clocks to precision requests on arbitrary quote menus. Measure the cost of replacing branch choices by static expressions. Track the market maker's cost separately. B1 proves protection for a given enumeration. It puts no polynomial bound on producing orders or on finding a passing quote.
 
 ## B2. Delay and open positions
