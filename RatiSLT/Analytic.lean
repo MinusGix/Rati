@@ -5,7 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Empirical
 import RatiSLT.Phase.Condensation
-import RatiSLT.Phase.Joint
+import RatiSLT.Phase.Visibility
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
 import SLT.EmpiricalProcess
@@ -231,6 +231,53 @@ theorem joint [Fintype I] (a : I) (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
     Xs P hiid
   exact ⟨Ω', mΩ', Q, hQ, _, joint_of_process D a hiid hβ hint
     (fun i => (D i).residual_tight hβ hiid) h₂ E⟩
+
+/-- Exact survival support from the local models themselves. Equal
+losses can conceal distinct references, even with singular contrast
+covariance. No unknown limiting law occurs in the criterion. -/
+theorem visible_support [Fintype I] [Nonempty I] (a : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) :
+    SupportLaw P (energies D β Xs) (Visible D) := by
+  obtain ⟨_, _, _, _, _, h⟩ := joint D a hβ hiid hint h₂
+  exact h.visible_support hβ hiid hint h₂ (fun i => (D i).residual_tight hβ hiid)
+
+/-- The posterior mass vanishes in probability exactly off the visible
+set. See `visible_iff` for its three model-level conditions. -/
+theorem vanishes_iff [Fintype I] [Nonempty I] (a : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (i : I) :
+    TendstoInMeasure P (fun n ω => posterior (energies D β Xs (n, ω)) i)
+      atTop (fun _ => 0) ↔ ¬ Visible D i :=
+  (visible_support D a hβ hiid hint h₂).vanishes_iff i
+
+/-- An empirical experiment allowing distinct equal-loss references. -/
+def vertexExperiment [Fintype I] [Nonempty I] (a : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) : Experiment Ω I where
+  P := P
+  energy := energies D β Xs
+  measurable n i := (D i).measurable_energy hiid β n
+  active := Visible D
+  law := visible_support D a hβ hiid hint h₂
+
+open Rati.Condensation Rati.Condensation.CommonRecovery Rati.Learning in
+/-- **From singular learning to the common observable.** A pair of
+states contributes an edge if one reader can get a common report
+from two visible basins. Connected components are exact even for
+infinite state spaces and noisy, heterogeneous finite sensors. -/
+theorem learnablePart_vertices {R Θ : Type} {Y : R → Type} [∀ r, Fintype (Y r)]
+    [Fintype I] [Nonempty I] (S : Finset R) (H : R → Θ → I → Basin q)
+    (K : ∀ r, Channel I (Y r) ℝ) (a : I) (hβ : 0 < β)
+    (hiid : IsIIDSample q Xs P) (hint : ∀ r x i, Integrable (H r x i).reference q)
+    (h₂ : ∀ r x i, MemLp ((H r x i).contrast (H r x a)) 2 q) :
+    learnablePart S (reader
+      (fun r x => vertexExperiment (H r x) a hβ hiid (hint r x) (h₂ r x)) K) =
+    components S (fun r x y =>
+      ∃ z, (∃ i, Visible (H r x) i ∧ 0 < K r i z) ∧
+        (∃ j, Visible (H r y) j ∧ 0 < K r j z)) :=
+  Phase.learnablePart_eq_components S
+    (fun r x => vertexExperiment (H r x) a hβ hiid (hint r x) (h₂ r x)) K
 
 /-- Arbitrary local dimensions and different, possibly misspecified
 reference distributions. Only minimizers with equal losses need agree. -/

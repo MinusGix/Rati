@@ -41,6 +41,7 @@ import RatiSLT.Phase.Probability
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
 import RatiSLT.Phase.Transition
+import RatiSLT.Phase.Visibility
 import RatiSLT.ProbeDesign
 import RatiSLT.ProbeExpectation
 import RatiSLT.ProbeInformation
