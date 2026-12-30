@@ -32,6 +32,12 @@ import RatiSLT.InductionThreshold
 import RatiSLT.InductionTypical
 import RatiSLT.LossWeight
 import RatiSLT.MeanLoss
+import RatiSLT.Phase.Basin
+import RatiSLT.Phase.Competition
+import RatiSLT.Phase.Condensation
+import RatiSLT.Phase.Probability
+import RatiSLT.Phase.Signal
+import RatiSLT.Phase.Transition
 import RatiSLT.ProbeDesign
 import RatiSLT.ProbeExpectation
 import RatiSLT.ProbeInformation
