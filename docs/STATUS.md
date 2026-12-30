@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **846 core** (257,121 L) · **255 sprawl** (23.2%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **847 core** (258,879 L) · **255 sprawl** (23.1%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 165
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 179
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -22,7 +22,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `○ understudied` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Physical self-modification & hardware vulnerability** | Embedded.code_fixed keeps agent code immutable |
 | `○ understudied` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Singular learning geometry inside logical induction** | Empirical free energy and competing-singularity phases are available in RatiSLT.Phase. Their use for beliefs inside UniversalPr... |
 | `○ understudied` | **P2** | [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) / **Wire-graph counterfactuals <-> Modal / LI / NullSites** | Zero formal connection to Modal provability, LogicalInduction/ChoiceSite, or Math/NullSites wobble-site limits despite studying... |
-| `◐ thin` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Bargaining between logical inductors & incomplete-value agents** | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond), no incomplete-cone alpha-core /... |
+| `◐ thin` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Bargaining between logical inductors & incomplete-value agents** | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no alternating-offer incomple... |
 | `◐ thin` | **P1** | [`condensation`](map/pillars/condensation.md) / **Continuous / noisy Natural Abstractions & dynamical emergence** | Continuous or redundant sensors, repeated draws with shared training data, and links to value-preserving abstractions remain open. |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Multi-person aggregation & asymmetric agency** | Mostly 2-player scalar utilities |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Partial alignment, near-miss tolerance & extra ("foreign") values** | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmod... |
@@ -36,7 +36,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
-| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 67 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
+| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 68 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 1 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 50 / 11/11 | ● 2 · ◐ 1 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
@@ -57,7 +57,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | [`slt`](map/pillars/slt.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 5 | The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous repo... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `none` | 0 | Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / Hierarch... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`cybernetics`](map/pillars/cybernetics.md) | **P1** | `stub` | 1 | Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (rectangular Chu frames), replace "one brain eve... |
-| [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 9 | Extend the 2-player & N-player incomplete-cone & agent-relative bargaining suite (Cone-Nash / Cone-ROSE / NTU pre-contact... |
+| [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 10 | Extend the 2-player & N-player incomplete-cone, coalitional, mixed-strategy, and agent-relative bargaining suite to open-e... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 2 | Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet e... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`slt`](map/pillars/slt.md) | **P1** | `none` | 0 | Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), anal... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 2 | Connect ValueExtension, Reflection, OriginalJudge, and SoftEdges with LogicalInduction (InfraLI, PerformativeOmnipredictio... |

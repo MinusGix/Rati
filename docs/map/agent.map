@@ -1906,6 +1906,10 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   wiring_required mixing_unlocks_cautious_ir concept_split_unlocks_bargaining_surplus
   nConeROSE_three_player_boundary_degeneracy cautiousRose_lt_completionRoseLower
   completionRoseLower_lt_cautiousRose deReCare_incomparable_with_cautiousCare
+  universalAlphaCore_empty_three_constant_surplus cautiousAlphaCore_blocked_in_every_completion
+  foreign_coalition_blocks_cautious_rose_and_separates_suffix cone_timing_preference_flip
+  threePlayer_cone_timing_universal_breakdown mixed_cautious_three_way_hedging_hierarchy
+  mixedConeRoseLower_lt_mixedCautiousRose
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1978,7 +1982,10 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   interdep_exists_unique resolventCoeff_pos_of_carePath interdep_two_exact_classification
   over_care_or_spite_inverts_intrinsic odd_spite_cycle_no_strict_sign_fixedPoint
   interdepCone_preserves_joint_pareto reciprocity_least_greatest_fixedPoint
-  agentRelative_breaks_agentNeutral_utility
+  agentRelative_breaks_agentNeutral_utility cautiousAlphaMaximin_le_coneAlphaMaximinLower
+  universalAlphaCore_nonempty_of_two_constant_surplus coneSuffixRose_cone_threat_resistant
+  coneBlock2_both_blocks_ge_alphaMaximin twoPlayer_cone_timing_fixedPoint
+  mixedCautiousRoseVal_threat_resistant mixedConeRose_cone_threat_resistant
 
 # ================================================================ the library
 
@@ -2203,3 +2210,17 @@ result: empathy_spite_coneROSE_uniquely_immune = Across any incomplete empathy/s
 result: empathy_spite_coneNash_exploits_altruism_and_rewards_spite = On the same game, Cone-Nash exploits altruism (100% surrender once w_min >= 1/2) and rewards spite (Bob -> 0 as w_min -> -infty).
 result: reciprocity_least_greatest_fixedPoint = Any monotone reciprocity rule on a finite tier lattice converges in <= card(I)*L steps to its least (defensive) and greatest (trusting) care equilibria.
 result: agentRelative_breaks_agentNeutral_utility = Strictly agent-relative preferences cannot be represented by any agent-neutral utility or cone, while context-indexed cones keep mixture independence.
+result: cautiousAlphaMaximin_le_coneAlphaMaximinLower = Ex-ante cautious coalitional alpha-maximin is universally <= ex-post guaranteed completionwise alpha-maximin across all games and coalitions.
+result: universalAlphaCore_nonempty_of_two_constant_surplus = Every 2-player incomplete-cone game with constant grand-coalition surplus M has a nonempty universal alpha-core.
+result: universalAlphaCore_empty_three_constant_surplus = Even at constant surplus 10 with only ONE incomplete player, shifting Kingmaker across completions empties the 3-player universal alpha-core while every completion has a nonempty alpha-core.
+result: cautiousAlphaCore_blocked_in_every_completion = An allocation inside the ex-ante cautious alpha-core can be strictly blocked by a coalition in every single completion (0 < 10).
+result: coneSuffixRose_cone_threat_resistant = Ex-post Suffix-Protected N-player incomplete-cone ROSE resists arbitrary completion-specific destructive threats.
+result: coneBlock2_both_blocks_ge_alphaMaximin = For every 3-player incomplete-cone game and proper 2-block partition, both blocks clear their alpha-maximin (ex-ante cautious and ex-post).
+result: foreign_coalition_blocks_cautious_rose_and_separates_suffix = With an incomplete passive human cone, foreign coalition {1, 2} blocks cautious Chain-ROSE (28/3 < 10) despite a nonempty cautious alpha-core, and cautious Suffix-ROSE strictly separates from Chain-ROSE.
+result: twoPlayer_cone_timing_fixedPoint = For every 2-player incomplete-cone game, both ex-ante cautious and ex-post completionwise ROSE are exact reflective timing fixed points.
+result: cone_timing_preference_flip = Even at n = 2, uncertainty between Battle-of-the-Sexes and Matching-Pennies completions flips the strictly dominant timing choice across a player's own cone.
+result: threePlayer_cone_timing_universal_breakdown = At n = 3 on a genuinely incomplete cone lift of bosMpGame, both ex-ante and ex-post ROSE break reflective timing stability under Chain-ROSE and Suffix-ROSE with TU timing collusion.
+result: mixedCautiousRoseVal_threat_resistant = Mixed-strategy ex-ante cautious N-player Cone-ROSE resists uniform destructive buttons even with correlated mixtures.
+result: mixedConeRose_cone_threat_resistant = Mixed-strategy ex-post completionwise Cone-ROSE resists arbitrary completion-specific threats and side-payments with correlated mixtures.
+result: mixed_cautious_three_way_hedging_hierarchy = Exact 0 < 5 < 10 hierarchy: randomization halves the pure-action ex-ante hedging tax (0 -> 5) while leaving an irreducible ex-ante vs ex-post gap (5 < 10) under incompatible completions.
+result: mixedConeRoseLower_lt_mixedCautiousRose = Reverse 0 < 10 separation proving ex-ante mixed cautious ROSE and ex-post mixed completionwise ROSE remain two-way incomparable even with full randomization.
