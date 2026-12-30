@@ -201,6 +201,22 @@ theorem sample_size_switch {β ρ η ε : ℝ} (hβ : 0 < β) (hρ : 0 < ρ) (h�
   rw [hi, hj]
   exact hok
 
+/-- In units of `t = 1 / (β c)` samples the center is
+`log t / 4 + (1/4 + d - e) log log t + log (1/4) / 4`.
+The two horizons lie a fixed distance either side in those units. -/
+theorem sample_size_bracket {β η ε : ℝ} (hβ : 0 < β) (hη : 0 < η) (hε : 0 < ε) :
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := SampleSize.index (1 / 4) ((d : ℝ) - e) (-C) (β * c)⁻¹
+      let m := SampleSize.index (1 / 4) ((d : ℝ) - e) C (β * c)⁻¹
+      0 < n ∧ n < m ∧ P.real {ω | ¬ (∀ t ≥ 0,
+        1 - η < posterior (Model.energies (models d e) β (offsets c t) (n, ω)) false ∧
+        1 - η < posterior (Model.energies (models d e) β (offsets c t) (m, ω)) true)} ≤ ε := by
+  have h := Model.sample_size_bracket (models d e) (i := false) (j := true) hβ
+    (twoBasins d e).first Bool.false_ne_true hη hε
+  simp only [base_lam, target_lam, base_m, target_m, Nat.cast_add,
+    add_sub_add_right_eq_sub, show (1 : ℝ) / 2 - 1 / 4 = 1 / 4 by norm_num] at h
+  exact h
+
 /-! ## Inverse temperature and the shared observable -/
 
 /-- Penalize only the baseline, by `log n / n`. This is a sequence

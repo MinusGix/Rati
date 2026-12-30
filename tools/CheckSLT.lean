@@ -42,6 +42,7 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.Shape.free_energy_formula,
     ``Rati.SLT.NormalCrossing.Shape.moment_rate,
     ``Rati.SLT.NormalCrossing.sample_size_switch,
+    ``Rati.SLT.NormalCrossing.sample_size_bracket,
     ``Rati.SLT.NormalCrossing.logistic_transition,
     ``Rati.SLT.NormalCrossing.mean_vs_sample,
     ``Rati.SLT.NormalCrossing.learnablePart_jump,

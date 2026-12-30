@@ -492,6 +492,12 @@ def experiment [Countable I] (hβ : 0 < β) (v : I → Profile)
   profile i := (profiles D β i).shift β (v i)
   law := ((offsetLaw D β).expansion (expansion D hβ) v hv).phaseLaw
 
+theorem profiles_ahead {i : I} (hβ : 0 < β)
+    (hi : ∀ k, k ≠ i → (D i).lam < (D k).lam ∨ (D i).lam = (D k).lam ∧ (D k).m < (D i).m)
+    (k : I) (hk : k ≠ i) : (profiles D β i).Ahead (profiles D β k) := by
+  rw [profiles, profiles, Profile.basin_ahead_iff hβ]
+  exact .inr ⟨rfl, hi k hk⟩
+
 /-- The two opposite decisions in the same fixed model, with all
 misspecification paid by the competitors of `j`. -/
 theorem sample_size_switch [Fintype I] [Nonempty I] [DecidableEq I]
@@ -502,12 +508,42 @@ theorem sample_size_switch [Fintype I] [Nonempty I] [DecidableEq I]
       ∀ c ∈ Set.Ioc 0 (window (profiles D β) β ρ i j n), ∀ᶠ m in atTop, n < m ∧
         Signal.P.real {ω | ¬ (1 - η < posterior (energies D β (charge j c) (n, ω)) i ∧
           1 - η < posterior (energies D β (charge j c) (m, ω)) j)} ≤ ε := by
-  have hh (k : I) (hk : k ≠ i) : (profiles D β i).Ahead (profiles D β k) := by
-    rw [profiles, profiles, Profile.basin_ahead_iff hβ]
-    exact .inr ⟨rfl, hi k hk⟩
   exact OffsetLaw.sample_size_switch (i := i) (j := j) (ρ := ρ) (η := η)
     (s := profiles D β) (F := energies D β) (offsetLaw D β) (expansion D hβ)
-    hβ rfl hh hij hρ hρ' hη hε
+    hβ rfl (profiles_ahead D hβ hi) hij hρ hρ' hη hε
+
+/-- Joint high-confidence decisions at explicit horizons. A common
+offset `t > 0` makes every model misspecified. It can be chosen after
+seeing the data, without any uniform-in-model invocation of SLT. -/
+theorem sample_size_bracket [Fintype I] [Nonempty I] [DecidableEq I]
+    {i j : I} {η ε : ℝ} (hβ : 0 < β)
+    (hi : ∀ k, k ≠ i → (D i).lam < (D k).lam ∨ (D i).lam = (D k).lam ∧ (D k).m < (D i).m)
+    (hij : i ≠ j) (hη : 0 < η) (hε : 0 < ε) :
+    let a := (D j).lam - (D i).lam
+    let b := ((D i).m : ℝ) - (D j).m
+    ∃ C > (0 : ℝ), ∀ᶠ c in 𝓝[>] (0 : ℝ),
+      let n := SampleSize.index a b (-C) (β * c)⁻¹
+      let m := SampleSize.index a b C (β * c)⁻¹
+      0 < n ∧ n < m ∧ Signal.P.real {ω | ¬ (∀ t ≥ 0,
+        1 - η < posterior (energies D β (fun k => charge j c k + t) (n, ω)) i ∧
+        1 - η < posterior (energies D β (fun k => charge j c k + t) (m, ω)) j)} ≤ ε := by
+  have h := (offsetLaw D β).sample_size_bracket (expansion D hβ) hβ
+    (i := i) (j := j) rfl (profiles_ahead D hβ hi) hij hη hε
+  simp only [profiles, Profile.basin, sub_sub_sub_cancel_right] at h
+  obtain ⟨C, hC, hw⟩ := h
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hw] with c hc
+  obtain ⟨hn, hm, hp⟩ := hc
+  refine ⟨hn, hm, le_trans ?_ hp⟩
+  apply ENNReal.toReal_mono (measure_ne_top Signal.P _)
+  apply measure_mono_ae
+  filter_upwards [posterior_translation D hn,
+    posterior_translation D (hn.trans hm)] with ω h₁ h₂
+  intro hbad hok
+  apply hbad
+  intro t _
+  rw [h₁, h₂]
+  exact hok
 
 /-- Whole free-energy curves with offsets chosen separately at each
 horizon. Nonnegative offsets give normalized probability models. -/
