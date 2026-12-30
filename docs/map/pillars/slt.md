@@ -2,9 +2,9 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 50 files (10,904 L, avg 218 L/file) · **Sprawl:** 11 files (cap 11)
+> **Priority:** `P1` · **Status:** `active` · **Core:** 52 files (12,101 L, avg 233 L/file) · **Sprawl:** 11 files (cap 11)
 
-**Summary:** Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+**Summary:** Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
 
 **Main gaps:** Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 
@@ -63,7 +63,13 @@ flowchart LR
 - [`Blackwell.exponents_le_of_blackwellDominates`](../../../RatiSLT/Blackwell.lean#L46) (`reach: broad`, `scope: general`) — Blackwell garbling lowers the learning coefficient lambda or raises multiplicity m at equality.
 - [`Batching.hasLLCExponentsOn_iid_iff`](../../../RatiSLT/Batching.lean#L34) (`reach: broad`, `scope: general`) — Fixed-size i.i.d. batching preserves both sublevel-volume exponents (lambda, m).
 - [`Analytic.temperedCost_rate`](../../../RatiSLT/Analytic.lean#L101) (`reach: broad`, `scope: general`) — Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
-- [`Basin.restricted_posterior`](../../../RatiSLT/Phase/Basin.lean#L187) (`reach: broad`, `scope: finite`) — For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
+- [`Basin.restricted_posterior`](../../../RatiSLT/Phase/Basin.lean#L195) (`reach: broad`, `scope: finite`) — For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
+- [`Phase/Risk.posterior_formula`](../../../RatiSLT/Phase/Risk.lean#L768) (`reach: broad`, `scope: finite`) — An almost-everywhere prior decomposition on overlapping regions yields exact total free energy and posterior weights with all local normalizations.
+- [`Phase/Risk.exists_rate_iff`](../../../RatiSLT/Phase/Risk.lean#L406) (`reach: broad`, `scope: finite`) — For paired competitions a deterministic two-sided evidence-ratio rate exists exactly when all matched gaps have identical coefficient triples.
+- [`Analytic/Risk.exists_pooledCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L177) (`reach: broad`, `scope: finite`) — With square-integrable contrasts, empirical posterior risk has a deterministic order exactly when the original and cost-weighted visible pairs agree on the RLCT and multiplicity shifts.
+- [`Analytic/Risk.pooledCost_zero_iff`](../../../RatiSLT/Analytic/Risk.lean#L196) (`reach: broad`, `scope: finite`) — Risk vanishes in probability iff every visible reference has strictly higher tilted RLCT or a lower multiplicity at equality, even without a common rate.
+- [`Analytic/Risk.temperedCost_rate_iff`](../../../RatiSLT/Analytic/Risk.lean#L268) (`reach: broad`, `scope: finite`) — In one parameter space, local SLT hypotheses on overlapping regions decide the global posterior decision rate.
+- [`Analytic/Risk.risk_powerLog`](../../../RatiSLT/Analytic/Risk.lean#L379) (`reach: model`, `scope: finite`) — A sample-size-dependent loss schedule shifts the singular profiles of the numerator and denominator, potentially giving different leading components.
 - [`Analytic.selection_iff`](../../../RatiSLT/Analytic.lean#L304) (`reach: broad`, `scope: finite`) — Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
 - [`Analytic.phaseLaw_iff`](../../../RatiSLT/Analytic.lean#L313) (`reach: broad`, `scope: general`) — With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
 - [`Analytic.uniform_posterior`](../../../RatiSLT/Analytic.lean#L375) (`reach: broad`, `scope: finite`) — Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
@@ -90,7 +96,7 @@ flowchart LR
 ## 5. Relevant Frontiers
 
 - **`p1-slt-for-theory`** (`P1` · `open` · owner: unassigned) — Dramatic SLT for theory: phase transitions & structural/non-asymptotic SLT
-  - *Done when:* Track A is proved for finite competition and posterior readers, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+  - *Done when:* Track A is proved for finite competition, posterior readers and agreement of cost rates across visible references, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
   - *Anti-goals:* Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 - **`p2-empirical-ml`** (`P2` · `parked` · owner: unassigned) — Empirical ML & neural-network targets
   - *Done when:* Unparked only after P1 fronts identify specific, falsifiable empirical targets where experiments resolve genuine theoretical uncertainty.

@@ -512,12 +512,9 @@ theorem noise (β c : ℝ) : (M.basin c).noise β sample = 0 := by
       sample_loss M.geometry.zero c (Nat.succ_pos _) _
     simp only [Basin.noise, hf, loss, sub_self, mul_zero, Pi.zero_apply]
 
-theorem shift (n : ℕ) (hn : 0 < n) :
-    ∀ᵐ ω ∂P, ∀ β c, (M.basin c).energy β sample (n, ω) =
-      (M.basin 0).energy β sample (n, ω) + n * β * c := by
-  have hr := ae_regular (M.basin 0).standing (M.basin 0).prior (M.basin 0).zeroSet iid n
-  filter_upwards [hr] with ω hω β c
-  refine energy_shift (p' := p M.u c) M.geometry.compact.measurableSet hn (hω β).2 ?_
+theorem log_shift (n : ℕ) (ω : ℕ → Bool) (c : ℝ) :
+    ∀ v ∈ M.W, ∀ i ∈ Finset.range n, Real.log (p M.u c v (sample i ω)) =
+      Real.log (p M.u 0 v (sample i ω)) - c := by
   intro v hv i _
   have he : p M.u c v (sample i ω) =
       Real.exp (-c) * p M.u 0 v (sample i ω) := by simp [p, sample]
@@ -525,6 +522,14 @@ theorem shift (n : ℕ) (hn : 0 < n) :
   have hp : 0 < p M.u 0 v (sample i ω) := pos (M.geometry.subset hv) 0 _
   rw [he, Real.log_mul (Real.exp_ne_zero _) hp.ne', Real.log_exp]
   ring
+
+theorem shift (n : ℕ) (hn : 0 < n) :
+    ∀ᵐ ω ∂P, ∀ β c, (M.basin c).energy β sample (n, ω) =
+      (M.basin 0).energy β sample (n, ω) + n * β * c := by
+  have hr := ae_regular (M.basin 0).standing (M.basin 0).prior (M.basin 0).zeroSet iid n
+  filter_upwards [hr] with ω hω β c
+  exact energy_shift (p' := p M.u c) M.geometry.compact.measurableSet hn (hω β).2
+    (M.log_shift n ω c)
 
 variable {I : Type*} (D : I → Model)
 

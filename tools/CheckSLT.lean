@@ -7,6 +7,7 @@ import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT
 import RatiSLT.Analytic
+import RatiSLT.Analytic.Risk
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 
@@ -32,6 +33,14 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.gibbsCost_rate,
     ``Rati.SLT.temperedCost_rate,
     ``Rati.SLT.Phase.restricted_posterior,
+    ``Rati.SLT.Phase.Localization.posterior_formula,
+    ``Rati.SLT.Phase.Localization.temperedCost_rate_iff,
+    ``Rati.SLT.Phase.Paired.exists_rate_iff,
+    ``Rati.SLT.Phase.Basin.paired,
+    ``Rati.SLT.Phase.Basin.pooledCost_rate_iff,
+    ``Rati.SLT.Phase.Basin.exists_pooledCost_rate_iff,
+    ``Rati.SLT.Phase.Basin.pooledCost_zero_iff,
+    ``Rati.SLT.Signal.Model.risk_powerLog,
     ``Rati.SLT.Phase.Basin.joint,
     ``Rati.SLT.Phase.Basin.Joint.total_limit,
     ``Rati.SLT.Phase.Basin.Joint.group_limit,

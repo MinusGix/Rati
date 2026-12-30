@@ -152,27 +152,35 @@ theorem ae_concave_energy (hA : StandingAssumptions 2 q p W w₀)
   exact h
 
 omit [MeasurableSpace X] [MeasurableSpace Ω] in
+/-- Factoring out a constant log loss works also for a cost-weighted
+integral, without a positivity or integrability hypothesis on the cost. -/
+theorem evidence_shift {p' : (Fin d → ℝ) → X → ℝ} {n : ℕ} {ω : Ω} {c : ℝ}
+    (hW : MeasurableSet W) (hn : 0 < n)
+    (he : ∀ w ∈ W, ∀ i ∈ Finset.range n, log (p' w (Xs i ω)) = log (p w (Xs i ω)) - c) :
+    evidence p' W φ β Xs n ω = exp (-(n * β * c)) * evidence p W φ β Xs n ω := by
+  unfold evidence
+  rw [← integral_const_mul]
+  refine setIntegral_congr_fun hW fun w hw => ?_
+  have hfit : empiricalNegativeLogLikelihood p' Xs n ω w =
+      empiricalNegativeLogLikelihood p Xs n ω w + c := by
+    have : (n : ℝ) ≠ 0 := by positivity
+    rw [empiricalNegativeLogLikelihood, empiricalNegativeLogLikelihood,
+      Finset.sum_congr rfl (he w hw), Finset.sum_sub_distrib,
+      Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp
+    ring
+  rw [hfit, ← mul_assoc, ← exp_add]
+  congr 2
+  ring
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
 /-- An exact change of free energy when the likelihood has a constant
 log penalty on the observed support. No asymptotic expansion is used. -/
 theorem energy_shift {p' : (Fin d → ℝ) → X → ℝ} {n : ℕ} {ω : Ω} {c : ℝ}
     (hW : MeasurableSet W) (hn : 0 < n) (hz : 0 < evidence p W φ β Xs n ω)
     (he : ∀ w ∈ W, ∀ i ∈ Finset.range n, log (p' w (Xs i ω)) = log (p w (Xs i ω)) - c) :
     freeEnergy p' W φ β Xs n ω = freeEnergy p W φ β Xs n ω + n * β * c := by
-  have h : evidence p' W φ β Xs n ω = exp (-(n * β * c)) * evidence p W φ β Xs n ω := by
-    unfold evidence
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun hW fun w hw => ?_
-    have hfit : empiricalNegativeLogLikelihood p' Xs n ω w =
-        empiricalNegativeLogLikelihood p Xs n ω w + c := by
-      have : (n : ℝ) ≠ 0 := by positivity
-      rw [empiricalNegativeLogLikelihood, empiricalNegativeLogLikelihood,
-        Finset.sum_congr rfl (he w hw), Finset.sum_sub_distrib,
-        Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      field_simp
-      ring
-    rw [hfit, ← mul_assoc, ← exp_add]
-    congr 2
-    ring
+  have h := evidence_shift (β := β) (φ := φ) hW hn he
   rw [freeEnergy, freeEnergy, h, log_mul (exp_ne_zero _) hz.ne', log_exp]
   ring
 

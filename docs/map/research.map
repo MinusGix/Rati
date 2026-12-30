@@ -173,10 +173,10 @@ gap: Empirical free energy and competing-singularity phases are available in Rat
 title: Singular Learning Theory
 status: active
 priority: P1
-core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition}
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
 missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
@@ -185,6 +185,12 @@ claim: Blackwell.exponents_le_of_blackwellDominates | broad | general | Blackwel
 claim: Batching.hasLLCExponentsOn_iid_iff | broad | general | Fixed-size i.i.d. batching preserves both sublevel-volume exponents (lambda, m).
 claim: Analytic.temperedCost_rate | broad | general | Canceling extensive free-energy terms yields exact in-probability posterior cost rates n^(lambda - lambda').
 claim: Basin.restricted_posterior | broad | finite | For disjoint measurable parameter basins the softmax of local free energies equals the posterior conditioned on their union.
+claim: Phase/Risk.posterior_formula | broad | finite | An almost-everywhere prior decomposition on overlapping regions yields exact total free energy and posterior weights with all local normalizations.
+claim: Phase/Risk.exists_rate_iff | broad | finite | For paired competitions a deterministic two-sided evidence-ratio rate exists exactly when all matched gaps have identical coefficient triples.
+claim: Analytic/Risk.exists_pooledCost_rate_iff | broad | finite | With square-integrable contrasts, empirical posterior risk has a deterministic order exactly when the original and cost-weighted visible pairs agree on the RLCT and multiplicity shifts.
+claim: Analytic/Risk.pooledCost_zero_iff | broad | finite | Risk vanishes in probability iff every visible reference has strictly higher tilted RLCT or a lower multiplicity at equality, even without a common rate.
+claim: Analytic/Risk.temperedCost_rate_iff | broad | finite | In one parameter space, local SLT hypotheses on overlapping regions decide the global posterior decision rate.
+claim: Analytic/Risk.risk_powerLog | model | finite | A sample-size-dependent loss schedule shifts the singular profiles of the numerator and denominator, potentially giving different leading components.
 claim: Analytic.selection_iff | broad | finite | Almost-total posterior mass in probability requires beating every competitor by loss or, within a shared reference, by smaller RLCT then larger multiplicity. Necessity uses L² tied contrasts.
 claim: Analytic.phaseLaw_iff | broad | general | With square-integrable tied contrasts the full pairwise loss, RLCT and multiplicity ordering holds exactly when equal-loss references agree almost surely.
 claim: Analytic.uniform_posterior | broad | finite | Empirical scores give simultaneous two-sided bounds for all nonnegative posterior expectations, all additive energy shifts and all temperatures on a compact positive interval.
@@ -610,7 +616,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition and posterior readers, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers and agreement of cost rates across visible references, with unconditional singular witnesses in NormalCrossing and PhaseTransition. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

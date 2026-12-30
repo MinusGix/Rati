@@ -36,6 +36,8 @@ See [LOGICAL_SLT.md](LOGICAL_SLT.md) for the full guide:
 
 [Phase/Basin.lean](../RatiSLT/Phase/Basin.lean) packages a region $W_i$, model, reference, prior density, explicit local exponents and proofs of the vendored hypotheses as `Phase.Basin q`. Different basins may have different dimensions and share the same observations. In a single parameter space, `restricted_posterior` proves that the weights below are the actual posterior masses of disjoint regions conditional on their union. In model selection, the densities can include prior model weights.
 
+**Overlapping regions.** [Phase/Risk](../RatiSLT/Phase/Risk.lean) also treats the partition of unity in [Chen et al., §4](https://arxiv.org/abs/2310.06301). Suppose $\sum_i 1_{W_i}\rho_i=1$ almost everywhere on $W$. Use $V_i=\int_{W_i}\rho_i\varphi>0$ and normalized local densities $\varphi_i=\rho_i\varphi/V_i$. Given local SLT hypotheses, `Localization.posterior_formula` gives the exact global free energy $-\log\sum_i V_i e^{-F_{ni}}$ and component probabilities proportional to $V_i e^{-F_{ni}}$. Each probability averages the membership $1_{W_i}\rho_i$ over the posterior. Raw region masses can double-count overlap. The construction takes the partition as input.
+
 For a fixed inverse temperature $\beta>0$, `Basin.formula` in [Analytic.lean](../RatiSLT/Analytic.lean) gives
 
 $$
@@ -146,19 +148,41 @@ $$
 
 For every sufficiently small fixed positive $c$, at $n_-$ the overlap partition is trivial and at $n_+$ it consists of the label fibers. The maximum appears because one reader still favoring its baseline connects every pair of worlds. Each reader must cross before the shared label emerges.
 
+### 9. Which basins determine posterior risk?
+
+A basin with small posterior probability can account for most of the expected cost. [Analytic/Risk](../RatiSLT/Analytic/Risk.lean) compares two competitions on the **same sample**. For nonnegative local costs $g_i$ and fixed positive prior multipliers $V_i$, the pooled posterior cost is
+
+$$
+R_n=\frac{\sum_i V_i Z_{ni}(g_i\varphi_i)}
+          {\sum_i V_i Z_{ni}(\varphi_i)}
+=\sum_i \pi_{ni}\,\mathbb E[g_i\mid i,X_{1:n}].
+$$
+
+A `Basin.Tilt` certifies the local prior, zero-set and volume conditions for $g_i\varphi_i$. Use the visibility test from Section 5 twice. Match an original survivor $i$ to a cost-weighted survivor $j$ when their reference log likelihoods agree almost surely. Distinct references at equal loss have a gap larger in absolute value than any prescribed $o(\sqrt n)$ margin with probability tending to one. Within a reference, cost weighting changes only the logarithmic penalties and a tight remainder. Consequently the two leading basins have matching references with high probability.
+
+For integrable references and square-integrable contrasts against one anchor, each match predicts the order
+
+$$
+n^{\lambda_i-\lambda'_j}(\log n)^{m'_j-m_i}.
+$$
+
+- `pooledCost_rate_iff` tests a prescribed power and log power. `exists_pooledCost_rate_iff` proves that **any** deterministic two-sided order in probability requires all matches to agree on both powers. Agreement suffices.
+- `pooledCost_zero_iff` only requires every match to predict decay. The cost-weighted RLCT must increase, or stay fixed while multiplicity drops.
+- `Localization.temperedCost_rate_iff` gives the rate test on a single space using local hypotheses alone. `Signal.Model.risk_powerLog` handles loss offsets on the critical scale from Section 6. It allows the leading cost-weighted basin to differ from the leading posterior basin.
+
 ## Mathematical context and open questions
 
-- Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see Nagayasu and Watanabe, *Neurocomputing* 500 (2022), 528–536.
-- [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
+- Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
+- [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
 - [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The `Induction*` results still concern population Gibbs weights. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
 
 ## Build and audit
 
-The two umbrella modules keep full resolution optional. The analytic example has an explicit target and is included in the audit.
+The two umbrella modules keep full resolution optional. The analytic applications have explicit targets and are included in the audit.
 
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
-lake build RatiSLTExamples.PhaseTransition
+lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

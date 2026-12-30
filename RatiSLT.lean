@@ -38,6 +38,7 @@ import RatiSLT.Phase.Condensation
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Probability
+import RatiSLT.Phase.Risk
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Temperature
 import RatiSLT.Phase.Transition

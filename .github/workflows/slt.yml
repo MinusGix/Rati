@@ -7,6 +7,7 @@ on:
       - 'tools/CheckSLT.lean'
       - 'tools/check_slt.sh'
       - 'RatiSLT/Analytic.lean'
+      - 'RatiSLT/Analytic/**'
       - 'RatiSLT/Phase/**'
       - 'RatiSLTExamples/NormalCrossing.lean'
       - 'RatiSLTExamples/PhaseTransition.lean'
@@ -20,6 +21,7 @@ on:
       - 'tools/CheckSLT.lean'
       - 'tools/check_slt.sh'
       - 'RatiSLT/Analytic.lean'
+      - 'RatiSLT/Analytic/**'
       - 'RatiSLT/Phase/**'
       - 'RatiSLTExamples/NormalCrossing.lean'
       - 'RatiSLTExamples/PhaseTransition.lean'
@@ -46,6 +48,6 @@ jobs:
           # imports learning modules outside the SLT bridge dependency tree.
           build-args: >-
             Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic
-            RatiSLTExamples.PhaseTransition SLT
+            RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition SLT
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean
