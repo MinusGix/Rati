@@ -423,7 +423,7 @@ end Frequency
 variable (ν p q : ProbDist Y ℝ)
 
 omit [IsProbabilityMeasure P] in
-private theorem common (G : Gate P) (x : ℕ × Ω) (hx : G.prob x < 1) :
+theorem common (G : Gate P) (x : ℕ × Ω) (hx : G.prob x < 1) :
     1 - G.prob x ≤ bhattacharyya ((G.report ν p x.1).row x.2)
       ((G.report ν q x.1).row x.2) := by
   refine ProbDist.affinity_lower (r := ν) (fun i => ?_) (fun i => ?_) (sub_pos.mpr hx)

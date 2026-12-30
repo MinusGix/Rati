@@ -41,11 +41,13 @@ import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Concentration
 import RatiSLT.Phase.Condensation
 import RatiSLT.Phase.Decisions
+import RatiSLT.Phase.Detection
 import RatiSLT.Phase.Dominance
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.GibbsFamily
 import RatiSLT.Phase.Joint
+import RatiSLT.Phase.Margins
 import RatiSLT.Phase.Observable
 import RatiSLT.Phase.Panels
 import RatiSLT.Phase.Passage

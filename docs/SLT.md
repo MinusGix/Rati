@@ -610,12 +610,47 @@ Here $\sim$ means agreement in all three profile coefficients within that sum. `
 
 In `Excursion.hidden_panel` the right endpoint in §15 competes with the middle. At subcritical effective size its rate is $t^{-1/3}(\log t)^{e-d}$. The two widths must grow faster than $t^{1/3}(\log t)^{d-e}$ and $t^{2/3}(\log t)^{2(d-e)}$ respectively.
 
+## 22. Selection and observation under reference noise
+
+For any deterministic inverse temperatures $b_n$ bounded above with $t_n=n b_n\to\infty$, write
+
+$$
+S_j(t)=t L_j + \lambda_j\log t-(m_j-1)\log\log t,\qquad
+s_{ji,n}=
+\begin{cases}
+1 & \operatorname{Var}_q(\ell_j-\ell_i)=0,\\
+1+b_n\sqrt n & \text{otherwise}.
+\end{cases}
+$$
+
+Here $\ell_i$ is the reference log likelihood and each contrast with $i$ has finite variance. A constant contrast may have nonzero mean. Each reference must be integrable. Define the margin
+
+$$
+M_{ji,n}(d)=\frac{d_n+S_j(t_n)-S_i(t_n)}{s_{ji,n}}.
+$$
+
+[Analytic/Margins.lean](../RatiSLT/Analytic/Margins.lean) gives a single bound on the error after retaining the empirical reference fit. For each local model, almost surely at every $n>0$ and every $\beta>0$ with $t=n\beta\ge T$,
+
+$$
+|F_{j,n}(\beta)-t\widehat L_{j,n}-S_j(t)+tL_j|\le C+\beta D_n/2,
+\qquad D_n=O_p(1).
+$$
+
+The proof takes a fixed slope slack of $1/2$ in the normalized evidence sandwich and keeps the random additive slack separately. The tight expansion therefore extends to data-dependent $O_p(1)$ temperatures with $t\to\infty$ in probability. The next two equivalences use deterministic temperatures, including oscillating schedules.
+
+- **Selection.** With energy offsets $v_{j,n}$, posterior mass on $i$ tends to one in probability iff $M_{ji,n}(v_j-v_i)\to+\infty$ for every $j\ne i$ (`schedule_selection`). Arbitrary extra tight adjustments are allowed in `select_iff`. The offsets can encode time-dependent priors or deterministic misspecification penalties.
+- **Observation.** Let $G_n$ be the actual pooled posterior share of $i$ with fixed positive prior weights. For $N_n\to\infty$ reports, testing $(1-G_n)\nu+G_np$ against $\nu$, using one hidden sample for the panel as in §21, succeeds iff $p\ne\nu$ and $M_{ji,n}((\log N)/k)\to+\infty$ for every $j$ (`detect_iff`). Here $k=1$ for a novel letter and $k=2$ otherwise.
+
+[Phase/Margins.lean](../RatiSLT/Phase/Margins.lean) uses a nondegenerate scalar CLT only for the contrasts of positive variance. Every fixed Gaussian upper tail has positive probability. A bounded advantage in units of reference noise therefore cannot give reliable selection. In [Phase/Detection.lean](../RatiSLT/Phase/Detection.lean), `background_iff` needs no concentration or convergence assumption on $G_n$. Divergence of $N_nG_n^k$ in probability is necessary by conditional affinity and sufficient by a deterministic lower quantile test. More general pairs with a separating linear statistic through the background have the same criterion under the stated second moment conditions (`direction_iff`).
+
+If $i$ minimizes population loss and at least one tied competitor has a different reference, both observation thresholds coincide when $b_n\sqrt n\gg\log t_n$. For either kind of nontrivial signal the exact requirement becomes $\log N_n/(b_n\sqrt n)\to+\infty$. This applies to every component of the triple in §15 (`Excursion.hidden_above_log`). For fixed positive temperature even $\exp(C\sqrt n)$ reports for a fixed $C>0$ are insufficient. The distinction from the polynomial widths in §21 comes entirely from the training likelihood fluctuations.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous reports and strongly fluctuating hidden gates.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and tests between arbitrary signals sharing an unobserved random amplitude.
 
 ## Build and audit
 
@@ -626,7 +661,8 @@ lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
-lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
+lake build RatiSLT.Analytic.Margins RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

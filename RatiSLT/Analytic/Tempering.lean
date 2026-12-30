@@ -345,45 +345,62 @@ theorem integral_exp {f : (Fin B.d → ℝ) → ℝ} (hf : ContinuousOn f B.W) (
     B.prior.continuousOn).integrableOn_compact B.standing.compact
 
 omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
+theorem Deviation.with_slack {x : ℕ × Ω} {D β ε z : ℝ} (hd : B.Deviation Xs x D)
+    (hp : 0 ≤ D) (hβ : 0 < β) (hε : 0 < ε) (hu : D / (4 * ε) * β ≤ z) :
+    ∀ᵐ w ∂volume.restrict B.W, B.φ w ≠ 0 →
+      |x.1 * β * (empiricalExcessLoss B.p B.w₀ Xs x.1 x.2 w - excessLoss q B.p B.w₀ w)| ≤
+        ε * (x.1 * β) * excessLoss q B.p B.w₀ w + z := by
+  filter_upwards [hd.envelope _ hp hε] with w hw hφ
+  rw [mul_comm _ β, mul_assoc, abs_mul, abs_of_pos hβ]
+  linarith [mul_le_mul_of_nonneg_left (hw hφ) hβ.le]
+
+omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
 theorem Deviation.tempered {x : ℕ × Ω} {D β ε : ℝ} (hd : B.Deviation Xs x D)
     (hp : 0 ≤ D) (hβ : 0 < β) (hε : 0 < ε) (h : D * β ≤ ε ^ 2) :
     ∀ᵐ w ∂volume.restrict B.W, B.φ w ≠ 0 →
       |x.1 * β * (empiricalExcessLoss B.p B.w₀ Xs x.1 x.2 w - excessLoss q B.p B.w₀ w)| ≤
         ε * (x.1 * β) * excessLoss q B.p B.w₀ w + ε := by
-  filter_upwards [hd.envelope _ hp hε] with w hw hφ
-  have hu : D / (4 * ε) * β ≤ ε := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith
-  rw [mul_comm _ β, mul_assoc, abs_mul, abs_of_pos hβ]
-  linarith [mul_le_mul_of_nonneg_left (hw hφ) hβ.le]
+  apply hd.with_slack B hp hβ hε
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  nlinarith
 
 omit [MeasurableSpace Ω] in
 /-- Sandwich at one date. No regularity in the choice of temperature
 is required. Both bounding partition functions are deterministic
 functions of the chosen scale and slack. -/
-theorem partition_bounds {x : ℕ × Ω} {D β ε : ℝ} (hv : B.Valid Xs x)
-    (hd : B.Deviation Xs x D) (hp : 0 ≤ D) (hβ : 0 < β) (hε : 0 < ε) (h : D * β ≤ ε ^ 2) :
-    exp (-ε) * B.population (x.1 * β * (1 + ε)) ≤ B.relative β Xs x ∧
-    B.relative β Xs x ≤ exp ε * B.population (x.1 * β * (1 - ε)) := by
+theorem partition_bounds_with_slack {x : ℕ × Ω} {D β ε z : ℝ} (hv : B.Valid Xs x)
+    (hd : B.Deviation Xs x D) (hp : 0 ≤ D) (hβ : 0 < β) (hε : 0 < ε)
+    (h : D / (4 * ε) * β ≤ z) :
+    exp (-z) * B.population (x.1 * β * (1 + ε)) ≤ B.relative β Xs x ∧
+    B.relative β Xs x ≤ exp z * B.population (x.1 * β * (1 - ε)) := by
   let K := excessLoss q B.p B.w₀
   let f := empiricalExcessLoss B.p B.w₀ Xs x.1 x.2
   let t := x.1 * β
   have hf := B.integral_exp hv.cont t
   have hk (s : ℝ) := B.integral_exp B.standing.conditionI.continuousOn_K s
   have hb : ∀ᵐ w ∂volume.restrict B.W,
-      exp (-ε) * (exp (-(t * (1 + ε) * K w)) * B.φ w) ≤ exp (-(t * f w)) * B.φ w ∧
-      exp (-(t * f w)) * B.φ w ≤ exp ε * (exp (-(t * (1 - ε) * K w)) * B.φ w) := by
-    filter_upwards [hd.tempered _ hp hβ hε h,
+      exp (-z) * (exp (-(t * (1 + ε) * K w)) * B.φ w) ≤ exp (-(t * f w)) * B.φ w ∧
+      exp (-(t * f w)) * B.φ w ≤ exp z * (exp (-(t * (1 - ε) * K w)) * B.φ w) := by
+    filter_upwards [hd.with_slack _ hp hβ hε h,
       ae_restrict_mem B.standing.compact.measurableSet] with w hw hw'
     by_cases hz : B.φ w = 0
     · simp [hz]
-    have he : |t * (f w - K w)| ≤ ε * t * K w + ε := hw hz
+    have he : |t * (f w - K w)| ≤ ε * t * K w + z := hw hz
     rw [← mul_assoc, ← exp_add, ← mul_assoc, ← exp_add]
     constructor <;> apply mul_le_mul_of_nonneg_right _ (B.prior.nonneg hw') <;>
       rw [exp_le_exp] <;> linarith [(abs_le.mp he).1, (abs_le.mp he).2]
   simp only [population, SingularLearningTheory.laplaceIntegral, mul_one, ← integral_const_mul]
   exact ⟨integral_mono_ae ((hk _).const_mul _) hf (hb.mono fun _ h => h.1),
     integral_mono_ae hf ((hk _).const_mul _) (hb.mono fun _ h => h.2)⟩
+
+omit [MeasurableSpace Ω] in
+theorem partition_bounds {x : ℕ × Ω} {D β ε : ℝ} (hv : B.Valid Xs x)
+    (hd : B.Deviation Xs x D) (hp : 0 ≤ D) (hβ : 0 < β) (hε : 0 < ε) (h : D * β ≤ ε ^ 2) :
+    exp (-ε) * B.population (x.1 * β * (1 + ε)) ≤ B.relative β Xs x ∧
+    B.relative β Xs x ≤ exp ε * B.population (x.1 * β * (1 - ε)) := by
+  apply B.partition_bounds_with_slack hv hd hp hβ hε
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  nlinarith
 
 /-- Control along a filter of dates and observations. It includes both
 convergence in probability and pathwise statements. When D is tight,

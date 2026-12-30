@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Readers
-import RatiSLT.Analytic.Panels
+import RatiSLT.Analytic.Margins
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -887,6 +887,26 @@ theorem hidden_panel {b : ℕ × (ℕ → Bool) → ℝ} {t : ℕ → ℝ} (ht :
   have hy : (d:ℝ) < y + e ↔ (d:ℝ)-e < y := sub_lt_iff_lt_add.symm
   have hy' : -y < 2*((e:ℝ)-d) ↔ 2*((d:ℝ)-e) < y := by constructor <;> intro h <;> linarith
   simp only [hx,hx',hy,hy']
+
+/-- Above the logarithmic crossover, the same experiment needs
+log panel width growing faster than the noise scale for *each*
+component. In particular, at fixed positive temperature every
+polynomial panel fails, even with a perfectly novel signal. -/
+theorem hidden_above_log (i : Option Bool) {b : ℕ → ℝ}
+    (hb : IsBoundedUnder (· ≤ ·) atTop b) (ht : AboveLog b)
+    {v : Option Bool → ℝ} (hv : ∀ j, 0 < v j) {N : ℕ → ℕ}
+    (hN : Tendsto N atTop atTop) {Y : Type*} [Fintype Y] (ν p : ProbDist Y ℝ) :
+    let G := shareGate (triple d e) i iid hv b
+    Separates (G.report ν p) (G.report ν ν) N ↔
+      p ≠ ν ∧ Tendsto (fun n : ℕ => log (N n) / (b n * √n)) atTop atTop := by
+  refine detect_above_log (triple d e) iid i (fun _ => Integrable.of_finite)
+    (fun _ => Signal.memLp _ _) hb ht (fun j => by rw [loss,loss]) ?_ hv hN ν p
+  obtain ⟨j,hj⟩ : ∃ j, ¬ (triple d e j).reference =ᵐ[q] (triple d e i).reference := by
+    by_contra! he
+    exact conflicting_not_coherent d e ((he (some false)).trans (he (some true)).symm)
+  have he := (loss d e j).trans (loss d e i).symm
+  exact ⟨j,he,(contrast_variance _ _ Integrable.of_finite Integrable.of_finite
+    (Signal.memLp _ _) he hj).ne'⟩
 
 end Excursion
 

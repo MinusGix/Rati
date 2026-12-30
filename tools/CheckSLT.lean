@@ -15,6 +15,7 @@ import RatiSLT.Analytic.Power
 import RatiSLT.Analytic.Critical
 import RatiSLT.Analytic.Readers
 import RatiSLT.Analytic.Panels
+import RatiSLT.Analytic.Margins
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -294,6 +295,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.gate_tilt,
     ``Rati.SLT.Phase.Basin.Tilt.cost_limit,
     ``Rati.SLT.NormalCrossing.Excursion.hidden_panel,
+    ``Rati.SLT.Phase.gaussian_margin_iff,
+    ``Rati.SLT.Phase.Basin.gap_iff,
+    ``Rati.SLT.Phase.Basin.select_iff,
+    ``Rati.SLT.Phase.Basin.joint_error,
+    ``Rati.SLT.Phase.Basin.adaptive_error,
+    ``Rati.SLT.Phase.Basin.schedule_selection,
+    ``Rati.SLT.Phase.Basin.share_amplification,
+    ``Rati.SLT.Phase.Panel.Gate.direction_iff,
+    ``Rati.SLT.Phase.Panel.Gate.background_iff,
+    ``Rati.SLT.Phase.Basin.detect_iff,
+    ``Rati.SLT.Phase.Basin.detect_above_log,
+    ``Rati.SLT.NormalCrossing.Excursion.hidden_above_log,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
