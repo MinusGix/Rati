@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
+import RatiSLT.Phase.Synchrony
 
 /-!
 # Posterior phase diagrams at effective sizes n^r (log n)^d
@@ -185,34 +186,55 @@ theorem scale_center (hb : Effective b r d c) (ω : Ω) (v : I → ℝ) (i : I)
     log_rpow hp, log_rpow (log_pos hn)]
   ring
 
-variable [Finite X] [Nonempty X] [MeasurableSingletonClass X] [IsProbabilityMeasure P]
+section
+variable [Fintype X] [Nonempty X] {ω : Ω}
+omit [MeasurableSpace Ω]
 
-theorem OnLine.scale_sharp [Finite I] (h : OnLine D a f) (hiid : IsIIDSample q Xs P) :
-    ∀ᵐ ω ∂P, ∀ b r d c, Effective b r d c → ∀ v : I → ℝ,
-      Line.Sharp (path D Xs ω b v) (scaleProfile D r d) a
-        (fun n => b n * Walk.sum f Xs n ω) (scaleOffset D r c v) := by
-  filter_upwards [h.fit hiid, ae_all_iff.mpr fun i => (D i).ae_tempering hiid,
-    ae_all_iff.mpr fun i => (D i).fit_ae_tendsto hiid Integrable.of_finite]
-    with ω hf ht hl b r d c hb v
-  obtain ⟨L, hs⟩ := hb.small
-  have ht' (i) : (D i).Tempering Xs (Filter.map (fun n => (n, ω)) atTop) (fun x => b x.1) :=
-    ht i _ L hs hb.diverges
+/-- Normalize the entire path by the effective sample size, on a
+single realization of the count bounds and tempering conditions. -/
+theorem path_scale (hb : Effective b r d c) (hw : Frequencies.Tame q Xs ω)
+    (ht : ∀ i, (D i).Tempering Xs (Filter.map (fun n => (n, ω)) atTop) (fun x => b x.1))
+    (v : I → ℝ) (i : I) :
+    Tendsto (fun n => path D Xs ω b v n i / (n * b n)) atTop (𝓝 (D i).loss) := by
+  have hu := tendsto_map'_iff.mp ((ht i).energy_scale (tendsto_map' ((D i).fit_limit hw)))
+  simpa only [add_div, add_zero, path, energies, Pi.add_apply] using!
+    hu.add ((tendsto_const_nhds (x := v i)).div_atTop hb.diverges)
+
+theorem OnLine.sharp_of_tame (h : OnLine D a f) (hb : Effective b r d c)
+    (hw : Frequencies.Tame q Xs ω)
+    (ht : ∀ i, (D i).Tempering Xs (Filter.map (fun n => (n, ω)) atTop) (fun x => b x.1))
+    (v : I → ℝ) :
+    Line.Sharp (path D Xs ω b v) (scaleProfile D r d) a
+      (fun n => b n * Walk.sum f Xs n ω) (scaleOffset D r c v) := by
   constructor
   · intro i j hij
-    have hscale (k) : Tendsto (fun n => path D Xs ω b v n k / (n * b n))
-        atTop (𝓝 (D k).loss) := by
-      have hu := tendsto_map'_iff.mp ((ht' k).energy_scale (tendsto_map' (hl k)))
-      simpa only [add_div, add_zero, path, energies, Pi.add_apply] using!
-        hu.add ((tendsto_const_nhds (x := v k)).div_atTop hb.diverges)
     refine Profile.gap_of_linear hb.diverges ?_ (sub_pos.mpr hij)
-    simpa only [sub_div, scaleProfile] using (hscale j).sub (hscale i)
+    simpa only [sub_div, scaleProfile] using
+      (path_scale hb hw ht v j).sub (path_scale hb hw ht v i)
   intro i j hi he
-  have hc (k) := scale_center (D := D) hb ω v k (ht' k)
+  have hc (k) := scale_center (D := D) hb ω v k (ht k)
   refine ((hc j).sub (hc i)).congr fun n => ?_
-  have hh := hf i j hi he n
+  have hh : n * (D i).fit Xs (n, ω) - n * (D j).fit Xs (n, ω) =
+      (a j - a i) * Walk.sum f Xs n ω := by
+    rw [← contrast_sum, Walk.sum, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ =>
+      ae_iff_of_countable.mp (h.parallel i j hi he) _ (hw.support k)
   change (D j).loss = (D i).loss at he
   simp only [Line.difference, scaleProfile, Profile.score, he]
   linear_combination b n * hh
+
+end
+
+variable [Finite X] [Nonempty X] [MeasurableSingletonClass X] [IsProbabilityMeasure P]
+
+theorem OnLine.scale_sharp (h : OnLine D a f) (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ b r d c, Effective b r d c → ∀ v : I → ℝ,
+      Line.Sharp (path D Xs ω b v) (scaleProfile D r d) a
+        (fun n => b n * Walk.sum f Xs n ω) (scaleOffset D r c v) := by
+  let := Fintype.ofFinite X
+  filter_upwards [Frequencies.tame hiid, ae_tempering_all hiid] with ω hw ht b r d c hb
+  obtain ⟨L, hs⟩ := hb.small
+  exact h.sharp_of_tame hb hw (fun i => ht (D i) _ L hs hb.diverges)
 
 end Basin
 
@@ -259,6 +281,18 @@ theorem scale_ahead (hr : 0 < r) (d : ℝ) (w : Line.Window) (i j : I) :
   refine or_congr Iff.rfl (and_congr_right fun _ => or_congr Iff.rfl
     (and_congr_right fun hh => ?_))
   constructor <;> intro h <;> linarith [congrArg (d * ·) hh]
+
+theorem scaleWindow_surjective (hr : 0 < r) (d : ℝ) :
+    Function.Surjective (scaleWindow r d) := by
+  intro w
+  refine ⟨toLex ((ofLex w).1 / r, (ofLex w).2 - d * ((ofLex w).1 / r)), ?_⟩
+  simp only [scaleWindow, ofLex_toLex, mul_div_cancel₀ _ hr.ne', sub_add_cancel]
+  rfl
+
+theorem optimal_scaleWindow (hr : 0 < r) (d : ℝ) (w : Line.Window) (i : I) :
+    Optimal (Line.adjust (scaleProfile D r d) a (scaleWindow r d w)) i ↔
+      Optimal (Line.adjust (fixedProfile D) a w) i :=
+  forall_congr' fun j => not_congr (scale_ahead hr d w j i)
 
 /-- Every exposed fixed-temperature profile remains exposed
 throughout this range, including pure multiplicity tie breaks. -/
@@ -682,35 +716,12 @@ theorem OnLine.survival_iff (h : OnLine D a f) (hiid : IsIIDSample q Xs P) :
     funext fun n => hp v hv b n i
   rw [he]
   have hF := ht b r d c hb (fun j => -log (v j))
-  have ho (w : Line.Window) :
-      Optimal (Line.adjust (scaleProfile D r d) a (scaleWindow r d w)) i ↔
-        Optimal (Line.adjust (fixedProfile D) a w) i :=
-    forall_congr' fun j => not_congr (scale_ahead hb.power d w j i)
-  constructor
-  · contrapose!
-    intro hno
-    refine tendsto_order.mpr ⟨fun x hx => Eventually.of_forall fun n =>
-      hx.trans_le ((posterior _).nonneg i), fun x hx => ?_⟩
-    by_contra! hlarge
-    obtain ⟨φ, hφ, hge⟩ := extraction_of_frequently_atTop hlarge
-    obtain ⟨p, ψ, hψ, hp⟩ := Line.extract F hφ
-    have hi : 0 < p i := hx.trans_le (ge_of_tendsto (hp.tendsto i)
-      (Eventually.of_forall fun n => hge (ψ n)))
-    obtain ⟨_, _, w, _, hopt, _⟩ := hF.necessary hp
-    let w' := toLex ((ofLex w).1 / r, (ofLex w).2 - d * ((ofLex w).1 / r))
-    have hw' : scaleWindow r d w' = w := by
-      simp only [w', scaleWindow, ofLex_toLex, mul_div_cancel₀ _ hb.power.ne',
-        sub_add_cancel]
-      rfl
-    exact hno w' ((ho w').mp (hw' ▸ (hopt i).mp hi))
-  rintro ⟨w, hi⟩ hz
-  obtain ⟨φ, hφ, hz'⟩ := hs.windows hw (Walk.bounded_steps f Xs ω) (scaleWindow r d w) 0
-  obtain ⟨p, ⟨ψ, hp, _⟩, he⟩ :=
-    hF.competition.recurrent_support (w := scaleWindow r d w) hφ
-      ⟨0, Eventually.of_forall fun _ => le_rfl⟩
-      (hz' 0).abs.isBoundedUnder_le.eventually_le
-  exact ((he i).mpr ((ho w).mpr hi)).ne'
-    (tendsto_nhds_unique (hp.tendsto i) (hz.comp hp.strict.tendsto_atTop))
+  have hv : Line.Visits (fun n => b n * Walk.sum f Xs n ω) := by
+    intro w
+    obtain ⟨φ, hφ, hz⟩ := hs.windows hw (Walk.bounded_steps f Xs ω) w 0
+    exact ⟨φ, hφ, (hz 0).abs.isBoundedUnder_le.eventually_le⟩
+  rw [hF.competition.survival_iff hv, (scaleWindow_surjective hb.power d).exists]
+  exact exists_congr fun w => optimal_scaleWindow hb.power d w i
 
 open Disclosure Disclosure.Dated LogicalInduction LogicalInduction.Imprecise
 

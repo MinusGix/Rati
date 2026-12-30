@@ -313,6 +313,13 @@ claim: Analytic/Critical.support_recurrent | broad | finite | When the scaled te
 claim: Analytic/Critical.stable_iff | broad | finite | Even with arbitrary bounded critical feedback, a scalar posterior report converges to L exactly when its prior and amplitude weighted mean at every optimal reference equals L.
 claim: Analytic/Critical.departures_iff | broad | finite | A single class violating the report criterion forces repeated departures from L for positive fractions of the sample size.
 claim: Analytic/Critical.sqrt_delay_iff | broad | finite | A share admits some safe delayed disclosure through the critical power exactly when it lies off the optimal stratum, for arbitrary bounded adaptation.
+claim: Phase/Synchrony.common | broad | finite | For arbitrary states and finite noisy report spaces the common learnable part of a bounded positive panel uses simultaneous recurrence of sources behind shared reports.
+claim: Phase/Synchrony.concurrent_iff | broad | finite | Two finite Gibbs competitions with one fluctuating direction admit simultaneous positive subsequential masses iff the sources are optimal at a common tilt.
+claim: Analytic/Readers.projected | broad | finite | On one probability-one event every nonconstant centered projection of the standardized counts recurrently approximates every real level on positive-fraction blocks.
+claim: Analytic/Readers.concurrent_sqrt | broad | finite | Up to square-root effective size every pair of champions recurs together, even under different adaptive clocks for the two hypotheses.
+claim: Analytic/Readers.large | broad | finite | Above the square-root times log scale a public shared training stream yields exactly the graph of noisy reports possible under a common tilt for collinear references.
+claim: Analytic/Readers.emergence_iff | broad | finite | A finite label becomes recoverable on cooling exactly when some tilted edge crosses labels and no leading edge does.
+claim: EmpiricalMarket.erasure_transition | model | general | For three normal crossings, using opposite endpoints for two latent erasures permits recovery with a bounded panel even though each erasure phase recurs. Using the same endpoint needs cooling.
 claim: EmpiricalMarket.critical_conflict | model | general | Matched signal models with opposite misspecification lose stability of every nonconstant basin report at the critical power.
 claim: EmpiricalMarket.middle_limit | model | general | In the hidden-middle family the middle share converges to one through the square-root endpoint under every bounded power rescaling.
 claim: EmpiricalMarket.power_curve | model | general | At every power above one half and below one all mixtures on either of two adjacent edges recur and no delay protects even buyers of the hidden middle share.
@@ -397,8 +404,8 @@ gap: Over-fragmented into 410 ~94-line files; restricted to finite discrete alph
 title: Continuous / noisy Natural Abstractions & dynamical emergence
 coverage: thin
 priority: P1
-have: For one posterior draw through a finite noisy sensor, empirical SLT determines persistent report overlap on arbitrary world spaces. In a competing-singularity family the common partition has explicit sample-size and inverse-temperature transitions.
-gap: Continuous or redundant sensors, repeated draws with shared training data, and links to value-preserving abstractions remain open.
+have: Empirical SLT determines persistent overlap of a single averaged draw and bounded noisy panels conditional on one public training stream. For arbitrary world spaces the simultaneous recurrence graph controls emergence at the square-root transition.
+gap: Unobserved shared training data, growing panels, continuous or redundant sensors, and links to value-preserving abstractions remain open.
 
 # ----------------------------------------------------------------
 
@@ -653,9 +660,9 @@ next: Push beyond finite partition tables in ConceptTransfer/ContextLearning to 
 [bridge slt + condensation]
 status: partial
 priority: P1
-anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Visibility.lean RatiSLT/Phase/GibbsFamily.lean RatiSLT/Analytic.lean RatiSLT/Analytic/Critical.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
+anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Visibility.lean RatiSLT/Phase/GibbsFamily.lean RatiSLT/Analytic.lean RatiSLT/Analytic/Critical.lean RatiSLT/Phase/Synchrony.lean RatiSLT/Analytic/Readers.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
 question: When do Bayesian phase transitions create shared observables for readers of a singular posterior?
-next: The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. At critical cooling it classifies stable reports on individual paths through conditional means at the optimal references. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
+next: The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. At critical cooling it classifies stable reports on individual paths through conditional means at the optimal references. Bounded panels conditional on the same training stream have an exact simultaneous recurrence test. Find the thresholds for growing panels when the training sample is hidden.
 
 [bridge patterns-physics + bargaining]
 status: none

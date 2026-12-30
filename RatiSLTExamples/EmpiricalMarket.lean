@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Critical
+import RatiSLT.Analytic.Readers
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -757,6 +757,93 @@ theorem middle_limit :
   exact (ht.atTop_add (tendsto_const_nhds (x := v j - v none))).congr fun n => by
     simp only [path,energies,Pi.add_apply]
     ring
+
+/-! ## Erasures from a shared training stream -/
+
+open Rati.Learning Rati.Condensation.CommonRecovery
+
+/-- A report is the unknown bit unless its designated endpoint
+is drawn. With opposed endpoints the erasure phase depends on the
+bit. Both erasure phases recur individually in the upper regime. -/
+def erase (opposed x : Bool) (i : Option Bool) :=
+  if i = some (opposed && x) then none else some x
+
+def sensor (opposed : Bool) (_ : Unit) (x : Bool) : Channel (Option Bool) (Option Bool) ℝ :=
+  Channel.ofDet (erase opposed x)
+
+private theorem source (o x : Bool) (i z : Option Bool) :
+    0 < sensor o () x i z ↔ erase o x i = z := by
+  simp [sensor, Channel.ofDet, ProbDist.dirac_apply]
+  split <;> simp_all [eq_comm]
+
+private theorem common_erase {o x y : Bool} {i j z : Option Bool}
+    (h : x ≠ y) (hi : 0 < sensor o () x i z) (hj : 0 < sensor o () y j z) :
+    i = some (o && x) ∧ j = some (o && y) := by
+  have hh := ((source ..).mp hi).trans ((source ..).mp hj).symm
+  unfold erase at hh
+  split at hh <;> split at hh <;> simp_all
+
+/-- Both states fit the same family. Only the latent readout changes. -/
+def models (_ : Unit) (_ : Bool) := triple d e
+
+def observed (o : Bool) (N : ℕ → ℕ) (ω : ℕ → Bool) (b : ℕ → ℝ) (v : Option Bool → ℝ) :=
+  Readers.experiment (models d e) (sensor o) (fun _ _ => v) (fun _ => N)
+    sample ω (fun _ => b)
+
+/-- At most square-root effective size the reader recovers either
+encoding. Above it, separate erasures recur in both states. The bit
+is recoverable exactly when the erasures use *opposite* endpoints,
+because no window can make both endpoints plausible at once. -/
+theorem erasure_transition :
+    ∀ᵐ ω ∂P, ∀ N : ℕ → ℕ, (∃ M, ∀ᶠ n in atTop, 0 < N n ∧ N n ≤ M) →
+      ∀ (o : Bool) (v : Option Bool → ℝ) (b : ℕ → ℝ),
+      (∀ r, PowerCalendar b r → r ≤ 1 / 2 →
+        Learns Finset.univ (observed d e o N ω b v) id) ∧
+      (∀ r d' c, Effective b r d' c → Walk.FineScale b →
+        (Learns Finset.univ (observed d e o N ω b v) id ↔ o = true)) := by
+  filter_upwards [Frequencies.typical iid] with ω hw N hN o v b
+  have hn : ∀ k ∈ (Finset.univ : Finset Unit), ∃ M, ∀ᶠ n in atTop, 0 < N n ∧ N n ≤ M :=
+    fun _ _ => hN
+  unfold observed
+  constructor
+  · intro r hb hr
+    rw [Rati.Condensation.CommonRecovery.learns_iff,
+      Readers.small _ _ _ hw hn (fun _ _ => ⟨r,hb,hr⟩), factors]
+    rintro _ _ x y ⟨i,j,z,hi,hj,hx,_⟩
+    change x = y
+    by_contra h
+    obtain ⟨rfl',_⟩ := common_erase h hi hj
+    have he := (Optimal.eq_of_optimal (s := profiles (triple d e) 1) hx (middle_optimal d e))
+    have hl := congrArg Profile.logCoeff he
+    change (triple d e i).lam = (triple d e none).lam at hl
+    rw [rfl', lam, lam] at hl
+    cases o <;> cases x <;> norm_num at hl
+  intro r d' c hb hs
+  have hl : ∀ k ∈ (Finset.univ : Finset Unit), ∀ x,
+      OnLine (models d e k x) slope (direction d e) := fun _ _ _ => onLine d e
+  rw [Rati.Condensation.CommonRecovery.learns_iff,
+    Readers.large _ _ _ (fun _ _ => slope) hw hn
+    (f := fun _ => direction d e) hl (fun _ _ => ⟨⟨r,d',c,hb⟩,hs⟩), factors]
+  constructor
+  · intro h
+    cases o
+    · obtain ⟨w,hw'⟩ := exposed d e (some false)
+      have ht := Line.Exposed.optimal hw'
+      exact (Bool.false_ne_true (h () (Finset.mem_univ _) false true
+        ⟨some false, some false, none, (source ..).mpr (by simp [erase]),
+          (source ..).mpr (by simp [erase]),w,ht,ht⟩)).elim
+    rfl
+  rintro rfl _ _ x y ⟨i,j,z,hi,hj,w,hx,hy⟩
+  change x = y
+  by_contra h
+  obtain ⟨rfl,rfl⟩ := common_erase h hi hj
+  have h₁ : slope (some false) < slope none := by norm_num [slope]
+  have h₂ : slope none < slope (some true) := by norm_num [slope]
+  cases x <;> cases y
+  · exact h rfl
+  · exact (exposed d e none).between hx hy h₁ h₂
+  · exact (exposed d e none).between hy hx h₁ h₂
+  · exact h rfl
 
 end Excursion
 

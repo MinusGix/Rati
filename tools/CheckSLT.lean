@@ -13,6 +13,7 @@ import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
 import RatiSLT.Analytic.Critical
+import RatiSLT.Analytic.Readers
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -270,6 +271,16 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.sqrt_delay_iff,
     ``Rati.SLT.NormalCrossing.Excursion.middle_limit,
     ``Rati.SLT.NormalCrossing.Conflict.critical_conflict,
+    ``Rati.SLT.Phase.Synchrony.common,
+    ``Rati.SLT.Phase.Line.concurrent_iff,
+    ``Rati.SLT.Phase.Frequencies.Typical.projected,
+    ``Rati.SLT.Phase.Basin.concurrent_sqrt,
+    ``Rati.SLT.Phase.Basin.concurrent_line,
+    ``Rati.SLT.Phase.Basin.Readers.small,
+    ``Rati.SLT.Phase.Basin.Readers.large,
+    ``Rati.SLT.Phase.Basin.Readers.unchanged_iff,
+    ``Rati.SLT.Phase.Basin.Readers.emergence_iff,
+    ``Rati.SLT.NormalCrossing.Excursion.erasure_transition,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

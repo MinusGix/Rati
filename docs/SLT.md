@@ -557,12 +557,25 @@ A single class violating the equality forces repeated intervals of positive rela
 
 The complete vector converges exactly when all champions have the same reference. Through the critical power, a posterior share admits a safe delayed disclosure schedule with positive reserve exactly when its basin is outside $C$ (`sqrt_delay_iff`). In [EmpiricalMarket.lean](../RatiSLTExamples/EmpiricalMarket.lean), `critical_conflict` gives two oppositely misspecified signal models with identical pole data. Every nonconstant basin report loses stability at the endpoint. For the different three-basin experiment, `middle_limit` gives almost sure concentration on the hidden middle basin through power $1/2$. Above that power `power_curve` gives both adjacent edges for smooth power cooling.
 
+## 20. Readers of a public training stream
+
+[Phase/Synchrony.lean](../RatiSLT/Phase/Synchrony.lean) and [Analytic/Readers.lean](../RatiSLT/Analytic/Readers.lean) fix one public iid stream. The hidden state selects a fitted family and a readout. At date $n$ each reader gets a fresh panel of conditionally independent noisy posterior draws. A decoder can depend on the public stream, the reader and the date. No reports from earlier dates need to be retained. Panel sizes may vary between one and any fixed finite bound.
+
+Two states have persistent overlap for a reader iff there are sources $i,j$ capable of the same report for which $p_{x,n}(i)p_{y,n}(j)$ fails to tend to zero. This follows from the finite affinity inequalities and tensorization. The product is itself a Gibbs law with additive energies. This gives the following graph on an arbitrary state space, on one event of probability one.
+
+- For $nβ$ comparable to $n^r$ with $0<r≤1/2$, connect the two states if the report can come from a champion in each state. Standardized counts return near zero along the same sequence for every reader. This works even for different adaptive clocks and arbitrary reference geometry.
+- For a smooth large clock as in §18 and minimum-loss references on a common line per reader, connect them if the two sources can both be optimal at **one and the same** window $(z,u)$. Within each state the tilted comparison minimizes loss, then $λ_i-a_i z$, then maximizes $m_i-1+a_i u$. Here $a_i$ is the slope of the log reference density. All nondegenerate centered directions enjoy the required recurrence simultaneously.
+
+Take connected components across the readers. This is exactly `CommonRecovery.learnablePart`. The zero window gives every edge in the first graph. For finite labels on finite states, cooling creates a learnable label precisely if it separates some edge in the second graph and none in the first. The partition itself changes only when an extra edge joins two different components (`Readers.unchanged_iff`).
+
+In `Excursion.erasure_transition` a bit is erased by one endpoint of the three-basin family of §15. Above the transition each endpoint can dominate. If the two bits use opposite endpoints for erasure, the exposed middle prevents simultaneous erasures of positive limiting probability, so the bit is learnable. If they use the same endpoint, repeated erasure precludes learning. Through the square-root scale the bit is recoverable in both encodings.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or growing panels of posterior reports with an unobserved shared sample.
 
 ## Build and audit
 
@@ -573,7 +586,7 @@ lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
-lake build RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.Readers RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

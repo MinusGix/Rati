@@ -550,8 +550,9 @@ theorem FineScale.ratio {b : ℕ → ℝ} (h : FineScale b) :
 /-- In energy units every moving log/log-log target can be hit
 with vanishing error. The result allows multipliers chosen after
 the entire walk has been seen. -/
-theorem FineScale.visit {b S D : ℕ → ℝ} {C : ℝ} (h : FineScale b)
-    (hc : Crossings S D C) (hs : ∃ K : ℝ, ∀ᶠ n in atTop, |S (n + 1) - S n| ≤ K)
+theorem FineScale.visit_of_swings {b S : ℕ → ℝ} (h : FineScale b)
+    (hlow : ∃ᶠ n in atTop, S n < -√n) (hhigh : ∃ᶠ n : ℕ in atTop, √n < S n)
+    (hs : ∃ K : ℝ, ∀ᶠ n in atTop, |S (n + 1) - S n| ≤ K)
     {g : ℕ → ℝ} {z : ℝ} (hg : Tendsto (fun n => g n / log n) atTop (𝓝 z))
     (hd : Tendsto (fun n => g (n + 1) - g n) atTop (𝓝 0)) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k : ℕ,
@@ -579,19 +580,25 @@ theorem FineScale.visit {b S D : ℕ → ℝ} {C : ℝ} (h : FineScale b)
       with n hn hn' hp
     rw [abs_div, abs_of_pos hp] at hn
     exact (div_lt_div_iff_of_pos_right hp).mp (hn.trans hn')
-  have hh : ∃ᶠ n : ℕ in atTop, H n < 0 ∧ 0 < H (2*n) := by
-    have h₂ : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
-      tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n (by decide : 0 < 2)) tendsto_id
-    refine (hc.and_eventually ((hl.and h.pos).and (h₂.eventually (hl.and h.pos)))).mono ?_
-    rintro n ⟨⟨⟨hn, hn'⟩, _⟩, ⟨hl, hb⟩, hu, hb'⟩
-    unfold H
+  refine returns_zero h.ratio hm ?_ ?_
+  · refine (hlow.and_eventually (hl.and h.pos)).mono ?_
+    rintro n ⟨hn, hg, hb⟩
     have hh := mul_lt_mul_of_pos_left hn hb
     rw [mul_neg] at hh
-    exact ⟨sub_neg.mpr (hh.trans (abs_lt.mp hl).1),
-      sub_pos.mpr ((abs_lt.mp hu).2.trans (mul_lt_mul_of_pos_left hn' hb'))⟩
-  refine returns_zero h.ratio hm (hh.mono fun _ hn => hn.1) (frequently_atTop.mpr fun n => ?_)
-  obtain ⟨k, hk, hk'⟩ := frequently_atTop.mp hh n
-  exact ⟨2*k, by omega, hk'.2⟩
+    exact sub_neg.mpr (hh.trans (abs_lt.mp hg).1)
+  · exact (hhigh.and_eventually (hl.and h.pos)).mono fun _ hh =>
+      sub_pos.mpr ((abs_lt.mp hh.2.1).2.trans (mul_lt_mul_of_pos_left hh.1 hh.2.2))
+
+theorem FineScale.visit {b S D : ℕ → ℝ} {C : ℝ} (h : FineScale b)
+    (hc : Crossings S D C) (hs : ∃ K : ℝ, ∀ᶠ n in atTop, |S (n + 1) - S n| ≤ K)
+    {g : ℕ → ℝ} {z : ℝ} (hg : Tendsto (fun n => g n / log n) atTop (𝓝 z))
+    (hd : Tendsto (fun n => g (n + 1) - g n) atTop (𝓝 0)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k : ℕ,
+      Tendsto (fun n => b (φ n + k) * S (φ n + k) - g (φ n + k)) atTop (𝓝 0) := by
+  apply h.visit_of_swings (hc.mono fun _ hn => hn.1.1) _ hs hg hd
+  refine frequently_atTop.mpr fun n => ?_
+  obtain ⟨k, hk, hk'⟩ := frequently_atTop.mp hc n
+  exact ⟨2*k, by omega, hk'.1.2⟩
 
 end Walk
 

@@ -57,14 +57,16 @@ structure Typical (q : Measure X) [IsProbabilityMeasure q] (Xs : ℕ → Ω → 
   small : Tendsto (fun n : ℕ => (log (log n))⁻¹ • fluctuation q Xs n ω) atTop (𝓝 0)
   visits : ∀ z ∈ tangent q, Sustained (fun n => fluctuation q Xs n ω) z
   power : ∀ B : Basin q, B.PowerPath Xs ω
+  temper : ∀ (B : Basin q) {b r d c}, Basin.Effective b r d c →
+    B.Tempering Xs (Filter.map (fun n => (n, ω)) atTop) (fun x => b x.1)
 
 theorem typical (hiid : IsIIDSample q Xs P) : ∀ᵐ ω ∂P, Typical q Xs ω := by
   obtain ⟨_,_,_,_,_,h⟩ := bridge (Stream.iid q)
   filter_upwards [tame hiid, iterated_bound hiid, h.sustained hiid,
     Basin.ae_tempering_all hiid, Stream.all_prefix Xs P] with ω hw hb hs ht hu
   refine ⟨hw,sublog hb,hs,fun B => ⟨fun u _ h => ht B (fun x => u x.1) 0
-    h.log_limit h.diverges, fun n => ?_⟩⟩
-  exact hu n {ω' | ∀ β, 0 < evidence B.p B.W B.φ β Xs n ω'} (by
+    h.log_limit h.diverges, fun n => ?_⟩, fun B b r d c h => ?_⟩
+  · exact hu n {ω' | ∀ β, 0 < evidence B.p B.W B.φ β Xs n ω'} (by
     intro ω₁ ω₂ he h₁ β
     have hf : empiricalNegativeLogLikelihood B.p Xs n ω₁ =
         empiricalNegativeLogLikelihood B.p Xs n ω₂ := by
@@ -74,7 +76,9 @@ theorem typical (hiid : IsIIDSample q Xs P) : ∀ᵐ ω ∂P, Typical q Xs ω :=
     unfold evidence
     rw [← hf]
     exact h₁ β)
-    ((ae_regular B.standing B.prior B.zeroSet hiid n).mono fun _ hw β => (hw β).2)
+      ((ae_regular B.standing B.prior B.zeroSet hiid n).mono fun _ hw β => (hw β).2)
+  · obtain ⟨L, hs⟩ := h.small
+    exact ht B _ L hs h.diverges
 
 /-- The perturbation multiplying the reference log likelihood. -/
 def shift (q : Measure X) (Xs : ℕ → Ω → X) (ω : Ω) (b : ℕ → ℝ) (n : ℕ) :=
