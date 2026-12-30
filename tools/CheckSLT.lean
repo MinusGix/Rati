@@ -7,25 +7,23 @@ import Hironaka.Resolution.Standard.Analytic
 import SLT
 import RatiSLT
 import RatiSLT.Analytic
-import RatiSLTExamples.ProductCoin
-import RatiSLTExamples.ProbeRates
-import RatiSLTExamples.InductionProduct
-import RatiSLTExamples.InductionCopies
-import RatiSLTExamples.InductionAudit
+import RatiSLTExamples
+import RatiSLTExamples.PhaseTransition
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
 -/
 
 open Lean in
-private def checkSLTResults (results : Array Name) : Elab.Command.CommandElabM Unit := do
+private def checkSLTResults (results : Array Name) (verbose := true) :
+    Elab.Command.CommandElabM Unit := do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for decl in results do
     let axioms ← collectAxioms decl
     let extra := axioms.filter fun ax => !allowed.contains ax
     unless extra.isEmpty do
       throwError m!"{decl} depends on unexpected axioms {extra}"
-    logInfo m!"{decl} uses {axioms}"
+    if verbose then logInfo m!"{decl} uses {axioms}"
 
 run_cmd checkSLTResults #[
     ``Rati.SLT.excessLoss_eq_klDiv_sub,
@@ -33,6 +31,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.exponents_le_of_blackwellDominates,
     ``Rati.SLT.gibbsCost_rate,
     ``Rati.SLT.temperedCost_rate,
+    ``Rati.SLT.Phase.restricted_posterior,
+    ``Rati.SLT.Phase.Basin.selection_iff,
+    ``Rati.SLT.Phase.Basin.phaseLaw_iff,
+    ``Rati.SLT.Phase.Basin.waic_limit,
+    ``Rati.SLT.Phase.report_separation_iff,
+    ``Rati.SLT.Signal.Family.root_correction,
+    ``Rati.SLT.Signal.Family.common_part,
+    ``Rati.SLT.NormalCrossing.Shape.stochastic,
+    ``Rati.SLT.NormalCrossing.Shape.free_energy_formula,
+    ``Rati.SLT.NormalCrossing.Shape.moment_rate,
+    ``Rati.SLT.NormalCrossing.sample_size_switch,
+    ``Rati.SLT.NormalCrossing.logistic_transition,
+    ``Rati.SLT.NormalCrossing.mean_vs_sample,
+    ``Rati.SLT.NormalCrossing.learnablePart_jump,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
@@ -40,3 +52,20 @@ run_cmd checkSLTResults #[
     ``SingularLearningTheory.exists_resolution_of_isConnected,
     ``SingularLearningTheory.free_energy_formula,
     ``SingularLearningTheory.free_energy_formula_expectation]
+
+/- Check the full integration too, including helpers and model definitions.
+The named checks above also ensure that the optional targets stay imported. -/
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut modules : Nat := 0
+  let mut thms : Nat := 0
+  let mut results : Array Name := #[]
+  for name in env.header.moduleNames, data in env.header.moduleData do
+    unless (`RatiSLT).isPrefixOf name || (`RatiSLTExamples).isPrefixOf name do continue
+    modules := modules + 1
+    for info in data.constants do
+      if info.isTheorem then thms := thms + 1
+      results := results.push info.name
+  checkSLTResults results false
+  logInfo m!"Checked {results.size} declarations including {thms} theorems in {modules} modules"
