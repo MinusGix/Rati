@@ -32,6 +32,8 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.gibbsCost_rate,
     ``Rati.SLT.temperedCost_rate,
     ``Rati.SLT.Phase.restricted_posterior,
+    ``Rati.SLT.Phase.Basin.uniform_posterior,
+    ``Rati.SLT.Phase.Basin.empirical_selection_iff,
     ``Rati.SLT.Phase.Basin.selection_iff,
     ``Rati.SLT.Phase.Basin.phaseLaw_iff,
     ``Rati.SLT.Phase.Basin.waic_limit,

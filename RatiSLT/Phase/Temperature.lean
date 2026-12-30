@@ -139,6 +139,51 @@ theorem ConcaveRemainder.lipschitz (h : ConcaveRemainder P R)
   filter_upwards [h.concave] with x hx u hu v hv
   exact secant_bound hx ha hb hu hv
 
+/-- Pointwise tight concave families are locally uniformly tight.
+The exceptional probability is outer probability, so no measurable
+choice of the temperature is needed. -/
+theorem ConcaveRemainder.uniform (h : ConcaveRemainder P R)
+    (ha : 0 < a) (hab : a ≤ b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ M : ℝ, ∀ᶠ n in atTop,
+      P.real {ω | ¬ ∀ u ∈ Icc a b, |R u (n, ω)| ≤ M} ≤ ε := by
+  have hb := ha.trans_le hab
+  obtain ⟨K, hk, he⟩ := h.lipschitz ha hb
+  have hd := hk.abs.div_const (inv_pos.mpr hb)
+  simp only [div_inv_eq_mul] at hd
+  obtain ⟨M, hm⟩ := (hd.add (h.tight a ha).abs) _ (half_pos hε)
+  refine ⟨M, ?_⟩
+  filter_upwards [hm, eventually_inProbability.mp he _ (half_pos hε)] with n hn hn'
+  refine (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans
+    ((add_le_add hn hn').trans_eq (add_halves ε)))
+  intro ω hω
+  by_contra hbad
+  simp only [mem_union, mem_ofPred_eq, not_or, not_lt, not_not] at hbad
+  apply hω
+  intro u hu
+  have hle := hbad.2 a (left_mem_Icc.mpr hab) u hu
+  have hd' : |u - a| ≤ b := by rw [abs_of_nonneg (sub_nonneg.mpr hu.1)]; linarith [hu.2]
+  refine le_trans ?_ ((le_abs_self _).trans hbad.1)
+  calc
+    _ ≤ |R u (n, ω) - R a (n, ω)| + |R a (n, ω)| := by
+      simpa only [sub_add_cancel] using abs_add_le (R u (n, ω) - R a (n, ω)) (R a (n, ω))
+    _ ≤ _ := add_le_add_left (hle.trans
+      (mul_le_mul (le_abs_self _) hd' (abs_nonneg _) (abs_nonneg _))) _
+
+/-- The temperatures may depend arbitrarily on the sample within a
+fixed compact subinterval of positive inverse temperatures. -/
+theorem ConcaveRemainder.eval_tight_of_mem (h : ConcaveRemainder P R)
+    (ha : 0 < a) (hab : a ≤ b) {u : ℕ × Ω → ℝ}
+    (hu : ∀ᶠ x in inProbability P, u x ∈ Icc a b) :
+    Tight P (fun x => R (u x) x) := by
+  intro ε hε
+  obtain ⟨M, hm⟩ := h.uniform ha hab (half_pos hε)
+  refine ⟨M, ?_⟩
+  filter_upwards [hm, eventually_inProbability.mp hu _ (half_pos hε)] with n hn hn'
+  refine (measureReal_mono ?_).trans ((measureReal_union_le _ _).trans
+    ((add_le_add hn hn').trans_eq (add_halves ε)))
+  intro ω hω
+  exact or_iff_not_imp_right.mpr fun hx he => not_le.mpr hω (he _ (not_not.mp hx))
+
 /-- Evaluating the correction at any consistent random temperature
 changes it by a term tending to zero in probability. -/
 theorem ConcaveRemainder.eval_sub (h : ConcaveRemainder P R) {u : ℕ × Ω → ℝ}
@@ -456,6 +501,75 @@ theorem concaveRemainder_of_tight {Xs : ℕ → Ω → X} (hiid : IsIIDSample q 
     (h : ∀ β > 0, Tight P (B.residual β Xs)) :
     ConcaveRemainder P (fun β => B.residual β Xs) :=
   ⟨h, eventually_of_ae (Eventually.of_forall (B.ae_concave_residual hiid))⟩
+
+variable {I : Type*} [Fintype I] [Nonempty I] (D : I → Basin q)
+  {Xs : ℕ → Ω → X}
+
+/-- The empirical reference fit and the exact singularity penalty.
+This can fluctuate on a much larger scale than a deterministic profile. -/
+def empiricalScores (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) (i : I) :=
+  β * (x.1 * (D i).fit Xs x) + (D i).penalty x.1
+
+/-- A simultaneous two-sided estimate for the full normalized posterior.
+The multiplicative factor works for all positive prior reweightings,
+observables and inverse temperatures in the given compact interval. -/
+theorem uniform_posterior_of_tight
+    (h : ∀ i, ConcaveRemainder P (fun β => (D i).residual β Xs))
+    (ha : 0 < a) (hab : a ≤ b) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C > (0 : ℝ), ∀ᶠ n in atTop, P.real {ω | ¬ ∀ β ∈ Icc a b,
+      PosteriorBounds C (energies D β Xs (n, ω)) (empiricalScores D β Xs (n, ω))} ≤ ε := by
+  have hc : 0 < (Fintype.card I : ℝ) := by exact_mod_cast Fintype.card_pos
+  let δ := ε / Fintype.card I
+  have hδ : 0 < δ := div_pos hε hc
+  choose M hM using fun i => (h i).uniform ha hab hδ
+  let K := ∑ i, |M i|
+  refine ⟨exp (K + K), exp_pos _, ?_⟩
+  filter_upwards [eventually_all.mpr hM] with n hn
+  let bad (i : I) := {ω | ¬ ∀ β ∈ Icc a b, |(D i).residual β Xs (n, ω)| ≤ M i}
+  have hb : P.real (⋃ i, bad i) ≤ ε := calc
+    _ ≤ ∑ i, P.real (bad i) := measureReal_iUnion_fintype_le bad
+    _ ≤ ∑ _i : I, δ := Finset.sum_le_sum fun i _ => hn i
+    _ = ε := by simp [δ, mul_div_cancel₀ _ hc.ne']
+  refine (measureReal_mono ?_).trans hb
+  intro ω hω
+  by_contra hbad
+  simp only [bad, mem_iUnion, mem_ofPred_eq, not_exists, not_not] at hbad
+  apply hω
+  intro β hβ
+  have hu (i : I) : |(D i).residual β Xs (n, ω)| ≤ K :=
+    (hbad i β hβ).trans ((le_abs_self _).trans
+      (Finset.single_le_sum (f := fun k => |M k|) (fun k _ => abs_nonneg _) (Finset.mem_univ i)))
+  apply posterior_bounds
+  intro i j
+  rw [energies, energies, energy_eq, energy_eq, empiricalScores, empiricalScores,
+    add_sub_add_comm, add_sub_cancel_left]
+  exact (abs_sub _ _).trans (add_le_add (hu i) (hu j))
+
+/-- An arbitrary data-dependent temperature in a fixed compact interval
+and arbitrary additive charges on the basins. The posterior concentrates
+iff the *empirical* score gaps diverge, with no loss integrability
+assumption and no restriction on cross-basin ties. -/
+theorem empirical_selection_iff_of_tight
+    (h : ∀ i, ConcaveRemainder P (fun β => (D i).residual β Xs))
+    (ha : 0 < a) (hab : a ≤ b) {u : ℕ × Ω → ℝ}
+    (hu : ∀ᶠ x in inProbability P, u x ∈ Icc a b) (w : ℕ × Ω → I → ℝ) (i : I) :
+    TendstoInMeasure P (fun n ω => posterior
+      (energies D (u (n, ω)) Xs (n, ω) + w (n, ω)) i) atTop (fun _ => 1) ↔
+      ∀ j, j ≠ i → Tendsto (fun x => (empiricalScores D (u x) Xs x + w x) j -
+        (empiricalScores D (u x) Xs x + w x) i) (inProbability P) atTop := by
+  rw [← tendsto_inProbability_iff
+    (f := fun x => posterior (energies D (u x) Xs x + w x) i), posterior_tendsto_one_iff]
+  refine forall_congr' fun j => imp_congr_right fun _ => ?_
+  have hr := ((h j).eval_tight_of_mem ha hab hu).sub ((h i).eval_tight_of_mem ha hab hu)
+  constructor
+  · intro hh
+    refine (hr.neg.add_atTop hh).congr fun x => ?_
+    simp only [Pi.add_apply, energies, energy_eq, empiricalScores]
+    ring
+  · intro hh
+    refine (hr.add_atTop hh).congr fun x => ?_
+    simp only [Pi.add_apply, energies, energy_eq, empiricalScores]
+    ring
 
 end Basin
 

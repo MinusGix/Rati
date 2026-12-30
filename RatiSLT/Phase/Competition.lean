@@ -69,6 +69,35 @@ theorem posterior_le_odds (F : I → ℝ) (i j : I) :
   rw [← odds]
   exact le_div_self ((posterior F).nonneg i) (posterior_pos F j) ((posterior F).le_one j)
 
+/-- One comparison constant for all additive energy shifts `w` and
+all nonnegative observables `g`. Indicators give arbitrary basin unions.
+The shifts can encode any positive prior odds. -/
+def PosteriorBounds (C : ℝ) (F G : I → ℝ) : Prop :=
+  ∀ w g : I → ℝ, (∀ i, 0 ≤ g i) →
+    (posterior (F + w)).expect g ≤ C * (posterior (G + w)).expect g ∧
+    (posterior (G + w)).expect g ≤ C * (posterior (F + w)).expect g
+
+/-- Bounded errors in energy differences suffice for multiplicative
+control of expectations. The bound is independent of the number of basins. -/
+theorem posterior_bounds {F G : I → ℝ} {d : ℝ}
+    (h : ∀ i j, |F i - F j - (G i - G j)| ≤ d) : PosteriorBounds (exp d) F G := by
+  intro w g hg
+  have H (U V : I → ℝ) (he : ∀ i j, V i - V j - (U i - U j) ≤ d) :
+      (posterior (U + w)).expect g ≤ exp d * (posterior (V + w)).expect g := by
+    rw [ProbDist.expect, ProbDist.expect, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (hg i)
+    rw [posterior_eq_inv_sum, posterior_eq_inv_sum, ← div_eq_mul_inv, ← one_div,
+      div_le_div_iff₀ (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty)
+        (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty),
+      one_mul, Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [← exp_add, exp_le_exp, Pi.add_apply, Pi.add_apply, Pi.add_apply, Pi.add_apply]
+    linarith [he i j]
+  exact ⟨H F G fun i j => by linarith [(abs_le.mp (h i j)).1],
+    H G F fun i j => (abs_le.mp (h i j)).2⟩
+
 /-- A log margin against every rival bounds the entire escaping mass.
 The factor is the number of rivals. -/
 theorem escape_le [DecidableEq I] (F : I → ℝ) (i : I) {b : ℝ}

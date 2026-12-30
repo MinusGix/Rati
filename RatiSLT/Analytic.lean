@@ -290,6 +290,27 @@ theorem concaveRemainder (hiid : IsIIDSample q Xs P) :
     ConcaveRemainder P (fun β => B.residual β Xs) :=
   B.concaveRemainder_of_tight hiid fun _ hβ => B.residual_tight hβ hiid
 
+/-- Uniform comparison to the empirical singular scores. This includes
+every reweighting of the finite list of basins by positive prior masses
+and every nonnegative observable of the basin, simultaneously. -/
+theorem uniform_posterior [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P)
+    {a b ε : ℝ} (ha : 0 < a) (hab : a ≤ b) (hε : 0 < ε) :
+    ∃ C > (0 : ℝ), ∀ᶠ n in atTop, P.real {ω | ¬ ∀ β ∈ Set.Icc a b,
+      PosteriorBounds C (energies D β Xs (n, ω)) (empiricalScores D β Xs (n, ω))} ≤ ε :=
+  uniform_posterior_of_tight D (fun i => (D i).concaveRemainder hiid) ha hab hε
+
+/-- Empirical selection under arbitrary charges and data-dependent
+inverse temperature. Only compact containment with high probability
+is needed. The empirical comparison retains all reference noise. -/
+theorem empirical_selection_iff [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) {u : ℕ × Ω → ℝ}
+    (hu : ∀ᶠ x in inProbability P, u x ∈ Set.Icc a b) (w : ℕ × Ω → I → ℝ) (i : I) :
+    TendstoInMeasure P (fun n ω => posterior
+      (energies D (u (n, ω)) Xs (n, ω) + w (n, ω)) i) atTop (fun _ => 1) ↔
+      ∀ j, j ≠ i → Tendsto (fun x => (empiricalScores D (u x) Xs x + w x) j -
+        (empiricalScores D (u x) Xs x + w x) i) (inProbability P) atTop :=
+  empirical_selection_iff_of_tight D (fun k => (D k).concaveRemainder hiid) ha hab hu w i
+
 /-- The temperature comparison for arbitrary empirical basins uses
 the *observed* reference fit difference as the slope. -/
 theorem temperatureGap [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P)
