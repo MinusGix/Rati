@@ -1904,6 +1904,8 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   same_values_different_rule sparing_needs_sight steering_pays taste_pays threat_is_disrespect
   truthful_info_harms_present_biased twinStagHunt_udt11_strictly_beats_udt10 values_cannot_locate_boundary
   wiring_required mixing_unlocks_cautious_ir concept_split_unlocks_bargaining_surplus
+  nConeROSE_three_player_boundary_degeneracy cautiousRose_lt_completionRoseLower
+  completionRoseLower_lt_cautiousRose
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1941,6 +1943,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   coneKS_hijacked_by_cone_proliferation coneROSE_immune_to_sharks_and_proliferation
   coneNash_amplified_shark_extortion coneNash_punishes_clarification_vs_coneROSE
   round1_elicitation_trap_coneNash_vs_coneROSE foreign_tiebreak_bargaining_catastrophe_vs_slack
+  nConeROSE_immune_to_sharks_and_proliferation nConeROSE_vs_nConeNash_compatible_cloning
+  coneRoseLower_conserved_unanimity_cloneProof
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1968,7 +1972,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   jointConeLe_carving_invariant coneNash_iff_nashSolution_of_singletons
   cautious_random_dictator_bound coneROSE_iff_roseMeta_of_singletons
   coneROSE_dominates_cautious_randomDictator conePreContact_supports_iff
-  fiberBoxCone_cautiousIR_preserved_under_split
+  fiberBoxCone_cautiousIR_preserved_under_split nConeROSE_two_iff_coneROSE
+  impreciseConeRose_cone_threat_resistant impreciseConeRose_pareto_sandwich
 
 # ================================================================ the library
 
@@ -2172,3 +2177,12 @@ result: fiberBoxCone_cautiousIR_preserved_under_split = Concept splitting and re
 result: concept_split_unlocks_bargaining_surplus = An ontology crack paralyzes Cautious-IR bargaining at disagreement (while premature scalarization takes a -1 trap), and splitting unlocks the unique optimal deal.
 result: round1_elicitation_trap_coneNash_vs_coneROSE = A low-stakes Round-1 bait prunes Bob's hardliner completion under rigid commitment and exploits him in Round-2 Cone-Nash; both Cone-ROSE and epsilon-slack disarm it.
 result: foreign_tiebreak_bargaining_catastrophe_vs_slack = A foreign-steered Round-1 tie-break pruning Bob's true completion drops even Round-2 Cone-ROSE to 0, while epsilon-slack preserves 1/4.
+result: nConeROSE_two_iff_coneROSE = Axiomatic N-player Robust Cone-ROSE coincides identically with 2-player Cone-ROSE at n = 2 while preserving per-completion affine/clone invariance, symmetry, weak Pareto, and disagreement invariance.
+result: nConeROSE_immune_to_sharks_and_proliferation = For arbitrary n >= 1, per-player cone sizes k_i >= 1, and shark penalties S_i >= 0, N-player Cone-ROSE uniquely awards each player's r-th completion prize probability 1/(n*k_i).
+result: nConeROSE_three_player_boundary_degeneracy = Unlike n = 2, virtual-price N-player Cone-ROSE on the 3-simplex admits the boundary exclusion lottery (1/2, 1/2, 0) giving player 2 zero.
+result: nConeROSE_vs_nConeNash_compatible_cloning = Against k >= 2 compatible Bob clones, N-player Cone-ROSE uniquely gives Alice k/(k+1) and Bob clones 1/(k+1) (cloning backfires and breaks n >= 3 Random-Dictator Dominance), while N-player Cone-Nash uniquely hijacks Alice down to 1/(k+1).
+result: impreciseConeRose_cone_threat_resistant = Joint credal-order x incomplete-cone recursive N-player ROSE is 100% invariant to arbitrary completion-specific destructive threats.
+result: impreciseConeRose_pareto_sandwich = Joint credal-order x incomplete-cone recursive N-player ROSE satisfies exact Pareto sum sandwiching, Walley parallel-game super/subadditivity, and cone-clarification interval tightening.
+result: cautiousRose_lt_completionRoseLower = Ex-ante cautious recursive Cone-ROSE can be strictly lower than ex-post completionwise Cone-ROSE (0 < 10) due to the ex-ante hedging tax across incompatible completions.
+result: completionRoseLower_lt_cautiousRose = Conversely, ex-post completionwise Cone-ROSE can be strictly lower than ex-ante cautious Cone-ROSE for a bystander (0 < 10) due to adversarial-completion externalities.
+result: coneRoseLower_conserved_unanimity_cloneProof = Under conservative utility splitting across incomplete cones, both ex-ante cautiousRoseVal and ex-post [coneRoseLower, coneRoseUpper] are 100% clone-proof for all k >= 1.

@@ -159,6 +159,7 @@ import Rati.Values.QuantitativeSplitting
 import Rati.Values.IncompleteBargaining
 import Rati.Values.ConeROSE
 import Rati.Values.DynamicConeBargaining
+import Rati.Values.NConeROSE
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory
