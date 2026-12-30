@@ -180,6 +180,25 @@ private theorem centered [Finite J] (hc : ∀ j, ∫ x, x j ∂μ = 0)
   · intro i _
     exact (IsGaussian.integrable_dual μ (ContinuousLinearMap.proj i)).mul_const _
 
+omit [Fintype J] in
+/-- If a centered Gaussian hits a cone with positive probability,
+it also hits any open convex set reached by scaling every vector of
+that cone far enough. No nonsingularity of the covariance is needed. -/
+theorem positive_of_scaling [Finite J] (hc : ∀ j, ∫ x, x j ∂μ = 0)
+    {A B : Set (J → ℝ)} (hp : μ A ≠ 0) (ho : IsOpen B) (hv : Convex ℝ B)
+    (hs : ∀ x ∈ A, ∃ c : ℝ, c • x ∈ B) : μ B ≠ 0 := by
+  intro hz
+  let := Fintype.ofFinite J
+  obtain ⟨f, hf, he⟩ := separate (centered hc) ho hv hz
+  apply hp
+  refine measure_mono_null ?_ (ae_iff.mp he)
+  intro x hx h
+  obtain ⟨c, ht⟩ := hs x hx
+  have hn := hf _ ht
+  change f x = 0 at h
+  rw [map_smul, h, smul_zero] at hn
+  exact lt_irrefl _ hn
+
 /-- **A Gaussian alternative.** A strictly positive vector occurs with
 positive probability unless some nonnegative nonzero combination of
 coordinates vanishes almost surely. No full-rank hypothesis. -/

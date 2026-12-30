@@ -54,7 +54,9 @@ private theorem simultaneous (A : ℝ → Prop) (Q : ℝ → Ω → Prop)
   obtain ⟨q, hq, hq'⟩ := exists_rat_btwn ht
   exact hw q ⟨t, hq', ha⟩ s hq
 
-private theorem simultaneous_lex (A : ℝ → ℝ → Prop) (Q : ℝ → ℝ → Ω → Prop)
+/-- Simultaneous transfer over power and log orders, including
+a possibly attained endpoint in both coordinates. -/
+theorem Sublevel.simultaneous_lex (A : ℝ → ℝ → Prop) (Q : ℝ → ℝ → Ω → Prop)
     (h : ∀ s t, A s t → ∀ᵐ ω ∂P, Q s t ω)
     (hm : ∀ {a b s t ω}, a < s ∨ a = s ∧ t ≤ b → Q s t ω → Q a b ω) :
     ∀ᵐ ω ∂P, ∀ s t, A s t → Q s t ω := by
@@ -83,16 +85,47 @@ def Preserves (ν : Measure X) (S : Set X) (K : X → ℝ) (z : Pay) :=
     (Summable (fun k => exp (-z k) * (weight s t k * laplaceIntegral ν S K (a * exp k))) →
       Bounded ν S K s t)
 
-private theorem term_mono (h : Data ν S K) (z : Pay)
+private theorem term_mono (h : Data ν S K) {z : Pay} (hz : ∀ k, 0 ≤ z k)
     {c d : ℝ} (hcd : c < s ∨ c = s ∧ t ≤ d) (ha : 0 < a) (hb : a ≤ b)
-    (hs : Summable (fun k => exp (z k) * (weight s t k * laplaceIntegral ν S K (a * exp k)))) :
-    Summable (fun k => exp (z k) * (weight c d k * laplaceIntegral ν S K (b * exp k))) := by
+    (hs : Summable (fun k => z k * (weight s t k * laplaceIntegral ν S K (a * exp k)))) :
+    Summable (fun k => z k * (weight c d k * laplaceIntegral ν S K (b * exp k))) := by
   refine Basin.compare_series
-    (fun _ => mul_nonneg (exp_pos _).le (mul_nonneg (weight_nonneg ..) (laplace_ge ..))) hs ?_
+    (fun k => mul_nonneg (hz k) (mul_nonneg (weight_nonneg ..) (laplace_ge ..))) hs ?_
   filter_upwards [weight_le hcd] with k hk
   exact mul_le_mul_of_nonneg_left (mul_le_mul hk (decreasing h.region h.finite h.measurable
     h.nonneg (by positivity) (mul_le_mul_of_nonneg_right hb (exp_pos _).le)) (laplace_ge ..)
-      (weight_nonneg ..)) (exp_pos _).le
+      (weight_nonneg ..)) (hz k)
+
+/-- Even if some blocks are missed entirely, observing a finite total
+can certify finiteness of the underlying sublevel budget. -/
+def Recovers (ν : Measure X) (S : Set X) (K : X → ℝ) (z : Pay) :=
+  ∀ s t, ∀ a > (0 : ℝ),
+    Summable (fun k => z k * (weight s t k * laplaceIntegral ν S K (a * exp k))) →
+      Bounded ν S K s t
+
+/-- Pass from deterministic weights, one sequence at a time, to one
+event for every choice of exponents and dilation on a fixed geometry. -/
+theorem recovers_ae (h : Data ν S K) {z : Ω → Pay} (hz : ∀ ω k, 0 ≤ z ω k)
+    (hd : ∀ w : Pay, (∀ k, 0 ≤ w k) → ¬Summable w →
+      ∀ᵐ ω ∂P, ¬Summable (fun k => z ω k * w k)) :
+    ∀ᵐ ω ∂P, Recovers ν S K (z ω) := by
+  let R (a s t : ℝ) (ω : Ω) := Summable (fun k => z ω k *
+    (weight s t k * laplaceIntegral ν S K (a * exp k)))
+  have hlo (a : ℝ) (ha : 0 < a) : ∀ᵐ ω ∂P, ∀ s t, R a s t ω → Bounded ν S K s t := by
+    have he : ∀ᵐ ω ∂P, ∀ s t, ¬Bounded ν S K (-s) (-t) → ¬ R a (-s) (-t) ω := by
+      refine simultaneous_lex _ _ (fun s t hs => ?_) ?_
+      · exact hd _ (fun _ => mul_nonneg (weight_nonneg ..) (laplace_ge ..))
+          (mt (h.soft_iff ha (-s) (-t)).mp hs)
+      intro u v s t ω hu hn ht
+      apply hn
+      exact h.term_mono (hz ω)
+        (hu.imp neg_lt_neg fun e => ⟨congrArg Neg.neg e.1.symm, neg_le_neg e.2⟩) ha le_rfl ht
+    filter_upwards [he] with ω hw s t
+    exact not_imp_not.mp (by simpa using hw (-s) (-t))
+  filter_upwards [ae_all_iff.mpr fun n : ℕ => hlo (n+1) (by positivity)] with ω hl s t a ha hs
+  obtain ⟨m, hm⟩ := exists_nat_gt a
+  apply hl m s t
+  exact h.term_mono (hz ω) (.inr ⟨rfl, le_rfl⟩) ha (by linarith) hs
 
 variable [IsProbabilityMeasure P]
 
@@ -103,36 +136,20 @@ theorem preserves_ae (h : Data ν S K) (hd : Noise P D) (τ : ℕ → ℕ) :
     ∀ᵐ ω ∂P, Preserves ν S K (fun k => 1 / 4 * D (τ k) ω) := by
   let Q (a s t : ℝ) (ω : Ω) := Summable (fun k => exp (1 / 4 * D (τ k) ω) *
     (weight s t k * laplaceIntegral ν S K (a * exp k)))
-  let R (a s t : ℝ) (ω : Ω) := Summable (fun k => exp (-(1 / 4 * D (τ k) ω)) *
-    (weight s t k * laplaceIntegral ν S K (a * exp k)))
   have hup (a : ℝ) (ha : 0 < a) : ∀ᵐ ω ∂P, ∀ s t, Bounded ν S K s t → Q a s t ω := by
     refine simultaneous_lex _ _ (fun s t hs => ?_) fun {_ _ _ _ ω} hl =>
-      h.term_mono (fun k => 1 / 4 * D (τ k) ω) hl ha le_rfl
+      h.term_mono (z := fun k => exp (1 / 4 * D (τ k) ω)) (fun _ => (exp_pos _).le) hl ha le_rfl
     exact hd.ae_summable_on τ (by norm_num) (by norm_num)
       (fun _ => mul_nonneg (weight_nonneg ..) (laplace_ge ..)) ((h.soft_iff ha s t).mpr hs)
-  have hlo (a : ℝ) (ha : 0 < a) : ∀ᵐ ω ∂P, ∀ s t, R a s t ω → Bounded ν S K s t := by
-    have he : ∀ᵐ ω ∂P, ∀ s t, ¬Bounded ν S K (-s) (-t) → ¬ R a (-s) (-t) ω := by
-      refine simultaneous_lex _ _ (fun s t hs => ?_) ?_
-      · exact hd.ae_diverges_on τ (by norm_num)
-          (fun _ => mul_nonneg (weight_nonneg ..) (laplace_ge ..))
-          (mt (h.soft_iff ha (-s) (-t)).mp hs)
-      intro u v s t ω hu hn ht
-      apply hn
-      exact h.term_mono (fun k => -(1 / 4 * D (τ k) ω))
-        (hu.imp neg_lt_neg fun e => ⟨congrArg Neg.neg e.1.symm, neg_le_neg e.2⟩) ha le_rfl ht
-    filter_upwards [he] with ω hw s t
-    exact not_imp_not.mp (by simpa using hw (-s) (-t))
+  have hlo := h.recovers_ae (P := P) (z := fun ω k => exp (-(1 / 4 * D (τ k) ω)))
+    (fun _ _ => (exp_pos _).le) (fun _ => hd.ae_diverges_on τ (by norm_num))
   filter_upwards [ae_all_iff.mpr fun n : ℕ => hup ((n+1:ℝ)⁻¹) (by positivity),
-    ae_all_iff.mpr fun n : ℕ => hlo (n+1) (by positivity)] with ω hu hl s t a ha
+    hlo] with ω hu hl s t a ha
   obtain ⟨n, hn⟩ := exists_nat_gt a⁻¹
-  obtain ⟨m, hm⟩ := exists_nat_gt a
-  constructor
-  · intro hs
-    exact h.term_mono _ (.inr ⟨rfl, le_rfl⟩) (by positivity)
-      (inv_le_comm₀ (by positivity) ha |>.mpr (by linarith)) (hu n s t hs)
-  intro hs
-  apply hl m s t
-  exact h.term_mono _ (.inr ⟨rfl, le_rfl⟩) ha (by linarith) hs
+  refine ⟨fun hs => ?_, hl s t a ha⟩
+  exact h.term_mono (z := fun k => exp (1 / 4 * D (τ k) ω)) (fun _ => (exp_pos _).le)
+    (.inr ⟨rfl, le_rfl⟩) (by positivity)
+    (inv_le_comm₀ (by positivity) ha |>.mpr (by linarith)) (hu n s t hs)
 
 end Sublevel.Data
 

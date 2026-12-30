@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Recurrence
-import RatiSLT.Disclosure.Critical
+import RatiSLT.Analytic.VertexMarket
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -622,6 +622,51 @@ theorem review_boundaries :
   intro i
   obtain ⟨w, he⟩ := exposed d e i
   exact hf i ⟨w, Line.Exposed.optimal he⟩ v hv
+
+/-- The two extreme references are visible even at the larger poles
+in this misspecified family. -/
+theorem end_visible (b : Bool) : Visible (triple d e) (some b) := by
+  have hl (k) : (triple d e (some b)).loss ≤ (triple d e k).loss := by rw [loss, loss]
+  refine (visible_iff _ _).mpr ⟨hl, ((onLine d e).vertex_iff_extreme hl).mpr ?_, ?_⟩
+  · cases b
+    · left
+      rintro (_|(_|_)) _ <;> norm_num [slope]
+    right
+    rintro (_|(_|_)) _ <;> norm_num [slope]
+  intro j he href
+  have hx := ((onLine d e).reference_iff hl he.symm).mp href
+  have hj : j = some b := by
+    rcases j with _|(_|_) <;> cases b <;> first | rfl | norm_num [slope] at hx
+  subst j
+  exact .inr ⟨rfl, le_rfl⟩
+
+/-- One fixed family and one data stream. At r = 1/2 even a
+positive review density exponent can be safe for both end phases.
+Above it no delay works for either phase, even for long-only desks. -/
+theorem review_transition :
+    ∀ᵐ ω ∂P, ∀ v : Option Bool → ℝ, (∀ i, 0 < v i) →
+      ∀ (r : ℝ) (u : Pay), PowerCalendar u r →
+      (∀ (τ : ℕ → ℕ) (x y : ℝ), Schedule τ r x y → ∀ R : Pay, PositiveReserve R →
+        let safe := fun b => IsBidAskLogicalInductor (live τ) payoff Set.univ
+          (book τ (share (triple d e) (some b) v sample ω u) R)
+        (safe false ↔ r ≤ 1 / 2 ∧ (x < 1/12 ∨ x = 1/12 ∧ 1 < y)) ∧
+        (safe true ↔ r ≤ 1 / 2 ∧ (x < 1/3 ∨ x = 1/3 ∧ 1 + (e : ℝ) - d < y))) ∧
+      (1 / 2 < r → ∀ b, ∀ τ : ℕ → ℕ, (∀ n, n ≤ τ n) → ∀ R : Pay,
+        ¬ IsBidAskLogicalInductor (live τ) payoff (buyers ℕ)
+          (book τ (share (triple d e) (some b) v sample ω u) R)) := by
+  filter_upwards [review_boundaries d e, vertex_no_delay (triple d e) iid]
+    with ω hw he v hv r u hu
+  have hbad (hr : 1 / 2 < r) (b : Bool) := he _ (end_visible d e b) v hv u r hu hr
+  refine ⟨fun τ x y ht R hR => ?_, hbad⟩
+  rcases le_or_gt r (1 / 2) with hr|hr
+  · simpa only [and_iff_right hr] using (hw v hv).1 r x y u R τ hr hu ht hR
+  have hn (b : Bool) :
+      ¬ IsBidAskLogicalInductor (live τ) payoff Set.univ
+        (book τ (share (triple d e) (some b) v sample ω u) R) := by
+    intro h
+    exact hbad hr b τ ht.late R ((buyers_iff (book_closed ..)).mpr (all_iff.mp h).2.1)
+  exact ⟨iff_of_false (hn _) (fun h => hr.not_ge h.1),
+    iff_of_false (hn _) (fun h => hr.not_ge h.1)⟩
 
 end Excursion
 

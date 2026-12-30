@@ -346,21 +346,70 @@ theorem PowerCalendar.positive (h : PowerCalendar u r) :
   exact pos_of_mul_pos_right ((mul_pos ha (rpow_pos_of_pos (Nat.cast_pos.mpr hn) r)).trans_le
     he.1) (Nat.cast_nonneg _)
 
-theorem PowerCalendar.log_bound (h : PowerCalendar u r) :
-    ∀ᶠ n in atTop, u n * log n ≤ 1 := by
-  obtain ⟨_, _, b, hb, h'⟩ := h.scale
+theorem PowerCalendar.diverges (h : PowerCalendar u r) :
+    Tendsto (fun n => n * u n) atTop atTop := by
+  obtain ⟨a, ha, _, _, hs⟩ := h.scale
+  exact tendsto_atTop_mono' _ (hs.mono fun _ hn => hn.1)
+    (((tendsto_rpow_atTop h.pos).comp tendsto_natCast_atTop_atTop).const_mul_atTop ha)
+
+theorem PowerCalendar.log_limit (h : PowerCalendar u r) :
+    Tendsto (fun n => u n * log n) atTop (𝓝 0) := by
+  obtain ⟨_, _, b, _, h'⟩ := h.scale
   have ht := ((isLittleO_log_rpow_atTop (sub_pos.mpr h.sublinear)).tendsto_div_nhds_zero.comp
     tendsto_natCast_atTop_atTop).const_mul b
   rw [mul_zero] at ht
-  filter_upwards [h', ht.eventually_le_const one_pos, eventually_gt_atTop 0] with n he hn hpos
+  refine squeeze_zero' (h.positive.mono fun n hn => mul_nonneg hn.le (log_natCast_nonneg _))
+    ?_ ht
+  filter_upwards [h', eventually_gt_atTop 0] with n he hpos
   have hp : 0 < (n : ℝ) := by positivity
-  simp only [Function.comp_def, rpow_sub hp, rpow_one] at hn
+  simp only [Function.comp_def, rpow_sub hp, rpow_one]
   calc
     _ = ((n : ℝ) * u n) * log n / n := by field_simp
     _ ≤ (b * (n : ℝ) ^ r) * log n / n := div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right he.2 (log_natCast_nonneg _)) hp.le
     _ = b * (log n / (n / (n : ℝ) ^ r)) := by rw [div_div_eq_mul_div]; ring
-    _ ≤ 1 := hn
+
+theorem PowerCalendar.log_bound (h : PowerCalendar u r) :
+    ∀ᶠ n in atTop, u n * log n ≤ 1 :=
+  h.log_limit.eventually_le_const one_pos
+
+/-- The exponent is identifiable from an adaptive schedule with
+arbitrary bounded positive prefactors. -/
+theorem PowerCalendar.log_scale (h : PowerCalendar u r) :
+    Tendsto (fun n => log (n * u n) / log n) atTop (𝓝 r) := by
+  obtain ⟨a, ha, b, hb, he⟩ := h.scale
+  have hl (c : ℝ) (hc : 0 < c) :
+      Tendsto (fun n : ℕ => log (c * (n : ℝ) ^ r) / log n) atTop (𝓝 r) := by
+    have hh := (tendsto_const_nhds (x := log c) |>.div_atTop Profile.log_top).add_const r
+    rw [zero_add] at hh
+    refine hh.congr' ?_
+    filter_upwards [Profile.log_top.eventually_gt_atTop 0, eventually_gt_atTop 0] with n hn hn'
+    have hp : 0 < (n : ℝ) := by positivity
+    rw [log_mul hc.ne' (by positivity), log_rpow hp, add_div, mul_div_cancel_right₀ _ hn.ne']
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (hl a ha) (hl b hb) ?_ ?_
+  · filter_upwards [he, eventually_gt_atTop 0] with n hn hn'
+    exact div_le_div_of_nonneg_right (log_le_log (by positivity) hn.1) (log_natCast_nonneg _)
+  filter_upwards [he, h.diverges.eventually_gt_atTop 0] with n hn hn'
+  exact div_le_div_of_nonneg_right (log_le_log hn' hn.2) (log_natCast_nonneg _)
+
+/-- Above the square-root scale a one-standard-deviation lead
+outgrows every fixed multiple of the geometric penalty. -/
+theorem PowerCalendar.sqrt_top (h : PowerCalendar u r) (hr : 1 / 2 < r) :
+    Tendsto (fun n => u n * √(n : ℝ) / log n) atTop atTop := by
+  obtain ⟨a, ha, _, _, he⟩ := h.scale
+  have hl := (isLittleO_log_rpow_atTop (sub_pos.mpr hr)).tendsto_div_nhds_zero.comp
+    tendsto_natCast_atTop_atTop
+  have hp : ∀ᶠ n : ℕ in atTop, 0 < log n / (n : ℝ) ^ (r - 1/2) := by
+    filter_upwards [Profile.log_top.eventually_gt_atTop 0, eventually_gt_atTop 0] with n hn hn'
+    exact div_pos hn (by positivity)
+  have ht := tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.mpr ⟨hl, hp⟩)
+  refine tendsto_atTop_mono' _ ?_ (ht.const_mul_atTop ha)
+  filter_upwards [he, eventually_gt_atTop 0] with n hn hn'
+  have hn₀ : 0 < (n : ℝ) := by positivity
+  simp only [Function.comp_def, inv_div, ← mul_div_assoc, rpow_sub hn₀, ← sqrt_eq_rpow]
+  apply div_le_div_of_nonneg_right _ (log_natCast_nonneg _)
+  rw [div_le_iff₀ (sqrt_pos.mpr hn₀), mul_assoc, mul_self_sqrt hn₀.le, mul_comm (u n)]
+  exact hn.1
 
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
 

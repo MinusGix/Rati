@@ -41,6 +41,7 @@ import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Concentration
 import RatiSLT.Phase.Condensation
 import RatiSLT.Phase.Decisions
+import RatiSLT.Phase.Dominance
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.Joint

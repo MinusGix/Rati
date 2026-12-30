@@ -10,6 +10,7 @@ import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Recurrence
+import RatiSLT.Analytic.VertexMarket
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -231,6 +232,16 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.review_ae,
     ``Rati.SLT.Phase.Basin.report_review_ae,
     ``Rati.SLT.Phase.Basin.daily_ae,
+    ``Rati.SLT.Phase.Stream.FrequentBlocks.infinite,
+    ``Rati.SLT.Phase.Basin.Joint.vertex_iff_blocks,
+    ``Rati.SLT.Phase.Basin.OnLine.vertex_iff_extreme,
+    ``Rati.SLT.Phase.Basin.vertex_review_ae,
+    ``Rati.SLT.Phase.Basin.vertex_daily_ae,
+    ``Rati.SLT.Phase.Basin.vertex_report_ae,
+    ``Rati.SLT.Phase.Basin.vertex_itinerary,
+    ``Rati.SLT.Phase.Basin.vertex_no_delay,
+    ``Rati.SLT.Phase.Basin.vertex_delay_iff,
+    ``Rati.SLT.NormalCrossing.Excursion.review_transition,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

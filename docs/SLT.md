@@ -468,12 +468,27 @@ At $n\beta_n\asymp\sqrt n$, the empirical contrast of distinct tied references i
 
 The mechanism is a comparison with random factors $\exp(\pm\epsilon D_n)$, valid for **every** $\epsilon>0$ with a different deterministic or path-dependent prefactor. Here $D_n$ is the squared standardized count error in Section 14. Over the block ending at $N$, use the largest squared partial sum up to $N$ divided by $4N$. The [maximal inequality](../RatiSLT/Phase/Concentration.lean) gives this quantity a uniform exponential tail. It controls $D_n$ at both issue and review with one constant depending on the allowed stretch. Take $\epsilon$ small enough that the amplified upper bill has finite expectation whenever the deterministic bill is finite. Conversely a nonsummable bill still diverges almost surely after the random suppression, by the lower test of Section 13. Rational cuts in the two ordered exponents, together with any attained endpoints, make these conclusions simultaneous. This argument tolerates irregular cost-weighted sublevel volumes.
 
+#### Above the square-root scale
+
+For $1/2<r<1$ the loss term again wins off ties. **There can be several different relevant penalty scales at the minimum loss.** Group components by equality of their reference log likelihoods $q$-almost everywhere. Within each group the champion has the smallest $\lambda$, then largest $m$. Across groups use vertices of the convex hull of these log likelihoods modulo almost-sure equality. On a line these are exactly the two extreme slopes, including every component at a repeated extreme.
+
+[Dominance](../RatiSLT/Phase/Dominance.lean) characterizes vertices by a property of the empirical walk. On any prescribed sequence of late intervals $[s_k,t_k]$ with bounded $t_k/s_k$, a vertex beats every distinct tied reference by at least $\sqrt n$ in cumulative log likelihood throughout infinitely many intervals, almost surely. The joint Gaussian gives a large enough simultaneous lead at the start, even at singular covariance. A maximal inequality protects it until the end. Conversely even one such lead on supported data precludes a convex representation by the other references.
+
+[VertexMarket](../RatiSLT/Analytic/VertexMarket.lean) gives two consequences.
+
+- `vertex_itinerary` realizes every infinite sequence of visible phases. Given arbitrary positive integer factors $b_k$, it finds disjoint intervals $[n_k,b_kn_k]$. Throughout each interval the posterior approaches the distribution of the chosen phase, uniformly in the date as $k\to\infty$. This distribution is supported on the winning reference's champions, with masses proportional to $v_i A_i$ for prior multiplier $v_i$ and leading Laplace amplitude $A_i$. The same dates work for all positive multipliers and adaptive power calendars above the boundary. The convergence rate can depend on those choices.
+- `vertex_review_ae` gives an exact market criterion when all minimum-loss references are vertices. Keep the positive reserve condition. Test the cost in component $i$ at $(\lambda_j+x,m_j-1+y)$ with $j$ a champion of **its own** reference. A strictly higher-loss component is exempt. For a fixed family, costs and power, this holds simultaneously over priors, schedules, exposure orders and reserves. Only the denominators need volume laws.
+
+For the converse, take the blocks won by one vertex. Every deterministic divergent nonnegative series still diverges on these blocks almost surely, by finite-permutation invariance and a uniform positive lower probability. The simultaneous cut argument handles all bill exponents. The reference-specific test remains necessary even when there are interior references. Passing at their own scales is sufficient for interior contributions. Necessity there remains open in general.
+
+`Excursion.review_transition` places both regimes on the same stream. For each endpoint in the three-basin experiment the Section 17 thresholds above hold precisely up to and including $r=1/2$. For $1/2<r<1$ **no** settlement policy protects even a buy-only book priced by either endpoint's share. In general, at a vertex, a safe delay with positive reserve exists exactly when a rival has lower loss or better pole data at the same reference.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include recurrent limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or repeated posterior reports.
 
 ## Build and audit
 
@@ -482,7 +497,8 @@ The two umbrella modules keep full resolution optional. The analytic application
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
-lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
+lake build RatiSLT.Analytic.VertexMarket RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
