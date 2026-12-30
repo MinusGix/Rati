@@ -570,12 +570,52 @@ Take connected components across the readers. This is exactly `CommonRecovery.le
 
 In `Excursion.erasure_transition` a bit is erased by one endpoint of the three-basin family of §15. Above the transition each endpoint can dominate. If the two bits use opposite endpoints for erasure, the exposed middle prevents simultaneous erasures of positive limiting probability, so the bit is learnable. If they use the same endpoint, repeated erasure precludes learning. Through the square-root scale the bit is recoverable in both encodings.
 
+## 21. Repeated posterior reports with the training sample hidden
+
+[Phase/Panels.lean](../RatiSLT/Phase/Panels.lean) draws the sample once. The report law for state $x$ is
+
+$$
+\int \big[(1-G_n(\omega))\nu+G_n(\omega)Q_x\big]^{\otimes N_n}\,dP(\omega).
+$$
+
+The reader sees this panel only. Conditional on the sample, each report uses a fresh posterior draw. The gate probability $G_n$ is the posterior mean of the chance of reporting from the signal law $Q_x$ instead of the background $\nu$. Integrating separately inside each factor would remove the dependence caused by the shared sample.
+
+Suppose $G_n/s_n\to c>0$ in probability and $s_n\to0$ deterministically. No uniform integrability of these ratios is needed. For distinct signal laws, `Tracks.separates_iff` classifies separation in total variation.
+
+| Where two signal laws differ | Necessary and sufficient for separation |
+| --- | --- |
+| On some letter $y$ with $\nu(y)=0$ | $N_ns_n\to\infty$ |
+| Only on letters with $\nu(y)>0$ | $N_ns_n^2\to\infty$ |
+
+There is no separation for identical laws. These tests include shared nonzero signal probabilities on background zeros. The proof bounds the conditional Hellinger affinity under a common training draw for necessity. For sufficiency the decoder uses one centered frequency. Its conditional variance has the smaller order on a background zero. Each reader may have its own gate, panel size and output alphabet. If one reader fails the first test, only constant labels are shared. If all pass only the first, the common learnable part is precisely the common part of the restrictions $Q_x|_{\{\nu=0\}}$. If all pass the second, it is the common part of the full signal laws.
+
+[Analytic/Panels.lean](../RatiSLT/Analytic/Panels.lean) derives the scale from the empirical evidence. Let $i,j$ lead the denominator and numerator among components of positive weight. Put $t_n\sim nβ_n\to\infty$ with $β_n\to0$, allowing adaptive temperature with these limits in probability. For the relevant pairs, require
+
+$$
+nβ_n(\widehat L_{n,j}-\widehat L_{n,i})-t_n(L_j-L_i)\to0
+\quad\text{in probability}.
+$$
+
+It holds for equal references at all such schedules. The iid CLT also gives it when $β_n\sqrt n\to0$ and the log contrast has a second moment, with either equal losses or $nβ_n-t_n\to0$. Strictly higher-loss alternatives within a sum need only a law of large numbers. With $A$ from §14 and $\Delta$ denoting numerator minus denominator,
+
+$$
+s_n=e^{-t_n\Delta L}t_n^{-\Delta\lambda}(\log t_n)^{\Delta m},
+\qquad
+\frac{Z_{\rm num}/Z_{\rm den}}{s_n}\ \longrightarrow\
+\frac{\sum_{k\sim j}u_k A_k}{\sum_{\ell\sim i}v_\ell A_\ell}
+\quad\text{in probability}.
+$$
+
+Here $\sim$ means agreement in all three profile coefficients within that sum. `Anchor.ratio` allows arbitrary finite families and nonnegative weights. `gate_tilt` and `gate_component` identify the query with a bounded tilted cost or an actual posterior share. `Tilt.cost_limit` gives the leading constant for the single-basin tempered posterior mean. When the denominator has the better profile, the table applies. In particular, for $\log N_n=a t_n+b\log t_n+d\log\log t_n+O(1)$ compare $(a,b,d)$ lexicographically against $(\Delta L,\Delta\lambda,-\Delta m)$ or twice that vector. Strict excess is required.
+
+In `Excursion.hidden_panel` the right endpoint in §15 competes with the middle. At subcritical effective size its rate is $t^{-1/3}(\log t)^{e-d}$. The two widths must grow faster than $t^{1/3}(\log t)^{d-e}$ and $t^{2/3}(\log t)^{2(d-e)}$ respectively.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous or growing panels of posterior reports with an unobserved shared sample.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and continuous reports and strongly fluctuating hidden gates.
 
 ## Build and audit
 
@@ -586,7 +626,7 @@ lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
 lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
-lake build RatiSLT.Analytic.Readers RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

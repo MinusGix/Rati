@@ -229,27 +229,38 @@ theorem logLog_div_log :
     Tendsto (fun n : ℕ => log (log n) / log n) atTop (𝓝 0) :=
   log_div.comp log_top
 
+/-- Continuous effective sample size, for instance n times an adaptive
+inverse temperature. On natural arguments this is definitionally score. -/
+def realScore (a : Profile) (s : ℝ) : ℝ :=
+  a.linear * s + a.logCoeff * log s - a.logLogCoeff * log (log s)
+
+theorem realPenalty_div (b c : ℝ) :
+    Tendsto (fun s : ℝ => (b * log s - c * log (log s)) / s) atTop (𝓝 0) := by
+  have h := (log_div.const_mul b).sub
+    (((log_div.comp tendsto_log_atTop).mul log_div).const_mul c)
+  simp only [mul_zero, sub_zero, Function.comp_def] at h
+  refine h.congr' ?_
+  filter_upwards [tendsto_log_atTop.eventually_gt_atTop 0] with s hs
+  rw [div_mul_div_cancel₀ hs.ne']
+  ring
+
 theorem penalty_div (b c : ℝ) :
-    Tendsto (fun n : ℕ => (b * log n - c * log (log n)) / (n : ℝ)) atTop (𝓝 0) := by
-  have h : Tendsto (fun n : ℕ => log n / (n : ℝ)) atTop (𝓝 0) :=
-    log_div.comp tendsto_natCast_atTop_atTop
-  have h' := (h.const_mul b).sub ((logLog_div_log.mul h).const_mul c)
-  simp only [mul_zero, sub_zero] at h'
-  refine h'.congr' ?_
-  filter_upwards [log_top.eventually_gt_atTop 0] with n hn
-  rw [div_mul_div_cancel₀ hn.ne']
+    Tendsto (fun n : ℕ => (b * log n - c * log (log n)) / (n : ℝ)) atTop (𝓝 0) :=
+  (realPenalty_div b c).comp tendsto_natCast_atTop_atTop
+
+theorem realScore_div (a : Profile) :
+    Tendsto (fun s => a.realScore s / s) atTop (𝓝 a.linear) := by
+  have h := (tendsto_const_nhds (x := a.linear)).add (realPenalty_div a.logCoeff a.logLogCoeff)
+  rw [add_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with s hs
+  unfold realScore
+  field_simp
   ring
 
 theorem score_div (a : Profile) :
-    Tendsto (fun n : ℕ => a.score n / (n : ℝ)) atTop (𝓝 a.linear) := by
-  have h := (tendsto_const_nhds (x := a.linear)).add (penalty_div a.logCoeff a.logLogCoeff)
-  rw [add_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have : (0 : ℝ) < n := by exact_mod_cast hn
-  unfold score
-  field_simp
-  ring
+    Tendsto (fun n : ℕ => a.score n / (n : ℝ)) atTop (𝓝 a.linear) :=
+  a.realScore_div.comp tendsto_natCast_atTop_atTop
 
 theorem gap_of_linear {α : Type*} {l : Filter α} {f g : α → ℝ} {a : ℝ}
     (hf : Tendsto f l atTop) (hg : Tendsto (fun x => g x / f x) l (𝓝 a))
@@ -258,24 +269,28 @@ theorem gap_of_linear {α : Type*} {l : Filter α} {f g : α → ℝ} {a : ℝ}
   filter_upwards [hf.eventually_gt_atTop 0] with x hx
   exact mul_div_cancel₀ _ hx.ne'
 
-theorem Ahead.gap {a b : Profile} (h : a.Ahead b) :
-    Tendsto (fun n : ℕ => b.score n - a.score n) atTop atTop := by
+theorem Ahead.realGap {a b : Profile} (h : a.Ahead b) :
+    Tendsto (fun s => b.realScore s - a.realScore s) atTop atTop := by
   rcases h with h | ⟨he, h | ⟨hl, h⟩⟩
-  · apply gap_of_linear tendsto_natCast_atTop_atTop _ (sub_pos.mpr h)
-    simpa only [sub_div] using b.score_div.sub a.score_div
-  · apply gap_of_linear log_top _ (sub_pos.mpr h)
+  · apply gap_of_linear (tendsto_id (α := ℝ)) _ (sub_pos.mpr h)
+    simpa only [sub_div, id_eq] using b.realScore_div.sub a.realScore_div
+  · apply gap_of_linear tendsto_log_atTop _ (sub_pos.mpr h)
     have ht := (tendsto_const_nhds (x := b.logCoeff - a.logCoeff)).add
-      (logLog_div_log.const_mul (a.logLogCoeff - b.logLogCoeff))
+      ((log_div.comp tendsto_log_atTop).const_mul (a.logLogCoeff - b.logLogCoeff))
     rw [mul_zero, add_zero] at ht
     refine ht.congr' ?_
-    filter_upwards [log_top.eventually_gt_atTop 0] with n hn
-    rw [score, score, he]
+    filter_upwards [tendsto_log_atTop.eventually_gt_atTop 0] with n hn
+    simp only [realScore, he, Function.comp_apply]
     field_simp
     ring
-  · refine ((tendsto_log_atTop.comp log_top).const_mul_atTop
+  · refine ((tendsto_log_atTop.comp tendsto_log_atTop).const_mul_atTop
       (sub_pos.mpr h)).congr fun n => ?_
-    simp only [score, he, hl, Function.comp_apply]
+    simp only [realScore, he, hl, Function.comp_apply]
     ring
+
+theorem Ahead.gap {a b : Profile} (h : a.Ahead b) :
+    Tendsto (fun n : ℕ => b.score n - a.score n) atTop atTop :=
+  h.realGap.comp tendsto_natCast_atTop_atTop
 
 theorem gap_iff (a b : Profile) :
     Tendsto (fun n => b.score n - a.score n) atTop atTop ↔ a.Ahead b := by

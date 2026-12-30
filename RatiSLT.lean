@@ -47,6 +47,7 @@ import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.GibbsFamily
 import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Observable
+import RatiSLT.Phase.Panels
 import RatiSLT.Phase.Passage
 import RatiSLT.Phase.Pathwise
 import RatiSLT.Phase.PooledMarket

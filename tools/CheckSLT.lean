@@ -14,6 +14,7 @@ import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
 import RatiSLT.Analytic.Critical
 import RatiSLT.Analytic.Readers
+import RatiSLT.Analytic.Panels
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -281,6 +282,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Readers.unchanged_iff,
     ``Rati.SLT.Phase.Basin.Readers.emergence_iff,
     ``Rati.SLT.NormalCrossing.Excursion.erasure_transition,
+    ``Rati.SLT.Phase.Panel.information_necessary,
+    ``Rati.SLT.Phase.Panel.separates_of_estimates,
+    ``Rati.SLT.Phase.Panel.Gate.Tracks.separates_iff,
+    ``Rati.SLT.Phase.Panel.Readers.intermediate,
+    ``Rati.SLT.Phase.Panel.Readers.learns_iff,
+    ``Rati.SLT.Phase.Panel.Width.resolves_iff,
+    ``Rati.SLT.Phase.Basin.Calibrated.of_small,
+    ``Rati.SLT.Phase.Basin.Anchor.ratio,
+    ``Rati.SLT.Phase.Basin.Anchor.separates_iff,
+    ``Rati.SLT.Phase.Basin.gate_tilt,
+    ``Rati.SLT.Phase.Basin.Tilt.cost_limit,
+    ``Rati.SLT.NormalCrossing.Excursion.hidden_panel,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

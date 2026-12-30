@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Readers
+import RatiSLT.Analytic.Panels
 import RatiSLTExamples.ValueLearning
 
 /-!
@@ -844,6 +845,48 @@ theorem erasure_transition :
   · exact (exposed d e none).between hx hy h₁ h₂
   · exact (exposed d e none).between hy hx h₁ h₂
   · exact h rfl
+
+/-! ## An unobserved sample and a growing panel -/
+
+open Panel
+
+/-- A fresh draw from the right endpoint reveals a noisy signal,
+otherwise the draw reports background noise. One empirical posterior
+is used for the entire panel. Its right share has order
+t^(-1/3) (log t)^(e-d) at subcritical effective size t. -/
+theorem hidden_panel {b : ℕ × (ℕ → Bool) → ℝ} {t : ℕ → ℝ} (ht : PanelClock P b t)
+    (hb : Tendsto (fun x => b x * √x.1) (inProbability P) (𝓝 0))
+    {v : Option Bool → ℝ} (hv : ∀ i, 0 < v i) {x y : ℝ} {N : ℕ → ℕ}
+    (hN : Width t N ⟨0, x, -y⟩) {Y : Type*} [Fintype Y] (ν p p' : ProbDist Y ℝ) :
+    let G := gate (triple d e) (fun _ : Unit => triple d e (some true))
+      v (fun _ => v (some true)) iid ht
+    (∀ z, G.prob z = Basin.share (triple d e) (some true) v sample z.2
+      (fun n => b (n, z.2)) z.1) ∧
+    (Separates (G.report ν p) (G.report ν p') N ↔
+      (Novel ν p p' ∧ (1/3 < x ∨ x = 1/3 ∧ (d:ℝ)-e < y)) ∨
+      (p ≠ p' ∧ (2/3 < x ∨ x = 2/3 ∧ 2*((d:ℝ)-e) < y))) := by
+  refine ⟨gate_component _ _ hv iid ht,?_⟩
+  have hD : Anchor (triple d e) v none P sample b t :=
+    .of_small iid hb (fun i => (hv i).le) (hv _) (fun j _ => middle_optimal d e j)
+      (fun _ _ => Integrable.of_finite) (fun _ _ _ => Signal.memLp _ _)
+  have hc : Calibrated (triple d e none) (triple d e (some true)) P sample b t :=
+    .of_small iid Integrable.of_finite Integrable.of_finite (Signal.memLp _ _) hb
+      (.inl ((loss d e none).trans (loss d e (some true)).symm))
+  have ha : ((triple d e none).profile 1).Ahead ((triple d e (some true)).profile 1) := by
+    rw [Basin.profile,Basin.profile,Profile.basin_ahead_iff one_pos,loss,loss,lam,lam]
+    norm_num
+  have he := hD.separates_iff (Anchor.singleton _ (hv (some true))) hc ht iid ha hN ν p p'
+  refine he.trans ?_
+  have hd : difficulty (triple d e none) (triple d e (some true)) =
+      ⟨0,1/3,(e:ℝ)-d⟩ := by
+    ext <;> norm_num [difficulty,loss,lam,multiplicity]
+  simp only [hd,Profile.Ahead,multiple]
+  norm_num
+  have hx : (1:ℝ)/3 = x ↔ x = 1/3 := eq_comm
+  have hx' : (2:ℝ)/3 = x ↔ x = 2/3 := eq_comm
+  have hy : (d:ℝ) < y + e ↔ (d:ℝ)-e < y := sub_lt_iff_lt_add.symm
+  have hy' : -y < 2*((e:ℝ)-d) ↔ 2*((d:ℝ)-e) < y := by constructor <;> intro h <;> linarith
+  simp only [hx,hx',hy,hy']
 
 end Excursion
 

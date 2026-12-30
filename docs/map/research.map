@@ -320,6 +320,16 @@ claim: Analytic/Readers.concurrent_sqrt | broad | finite | Up to square-root eff
 claim: Analytic/Readers.large | broad | finite | Above the square-root times log scale a public shared training stream yields exactly the graph of noisy reports possible under a common tilt for collinear references.
 claim: Analytic/Readers.emergence_iff | broad | finite | A finite label becomes recoverable on cooling exactly when some tilted edge crosses labels and no leading edge does.
 claim: EmpiricalMarket.erasure_transition | model | general | For three normal crossings, using opposite endpoints for two latent erasures permits recovery with a bounded panel even though each erasure phase recurs. Using the same endpoint needs cooling.
+claim: Phase/Panels.information_necessary | broad | general | Testing averaged panels of random finite laws requires divergence in probability of panel width times conditional squared Hellinger distance under every coupling with single-record affinity bounded away from zero in probability.
+claim: Phase/Panels.separates_of_estimates | broad | general | A sample average with separated limiting conditional means and vanishing conditional sampling error identifies a pair of states even after the sample selecting the law is hidden.
+claim: Tracks.separates_iff | broad | finite | With a relatively concentrated rare gate of size s, resolution needs N s diverging for differences on background zeros and N s² diverging for other distinct laws.
+claim: Phase/Panels.intermediate | broad | finite | With linear but no quadratic amplification, the common learnable part consists exactly of the common part of signal probabilities on structural zeros.
+claim: Phase/Panels.resolves_iff | broad | finite | An exact three-coefficient threshold for log panel width, including arbitrary bounded log errors and equality at every order.
+claim: Calibrated.of_small | broad | general | The iid likelihood-ratio CLT calibrates empirical contrasts below square-root effective size even at distinct optimal distributions.
+claim: Anchor.ratio | broad | general | The calibrated ratio of any two weighted evidence sums retains all leading amplitudes and all three differences in profile coefficients, allowing different best losses and zero weights.
+claim: Anchor.separates_iff | broad | finite | A hidden panel from competing singularities succeeds exactly above the cost gap or double gap according to the sensor, under reference calibration.
+claim: Tilt.cost_limit | broad | general | A full relative empirical cost limit at vanishing temperature under the two local analytic hypotheses, including adaptive schedules and the positive leading constant.
+claim: EmpiricalMarket.hidden_panel | model | general | The right endpoint of the three normal crossings requires panel power one third for novel information or two thirds for background changes, with sharp multiplicity tests at both equalities.
 claim: EmpiricalMarket.critical_conflict | model | general | Matched signal models with opposite misspecification lose stability of every nonconstant basin report at the critical power.
 claim: EmpiricalMarket.middle_limit | model | general | In the hidden-middle family the middle share converges to one through the square-root endpoint under every bounded power rescaling.
 claim: EmpiricalMarket.power_curve | model | general | At every power above one half and below one all mixtures on either of two adjacent edges recur and no delay protects even buyers of the hidden middle share.
@@ -404,8 +414,8 @@ gap: Over-fragmented into 410 ~94-line files; restricted to finite discrete alph
 title: Continuous / noisy Natural Abstractions & dynamical emergence
 coverage: thin
 priority: P1
-have: Empirical SLT determines persistent overlap of a single averaged draw and bounded noisy panels conditional on one public training stream. For arbitrary world spaces the simultaneous recurrence graph controls emergence at the square-root transition.
-gap: Unobserved shared training data, growing panels, continuous or redundant sensors, and links to value-preserving abstractions remain open.
+have: Empirical SLT determines persistent overlap of a single averaged draw and bounded noisy panels conditional on one public training stream. For arbitrary world spaces the simultaneous recurrence graph controls emergence at the square-root transition. For growing panels with the common sample hidden, empirical posterior gates of calibrated size give two exact sample thresholds and an intermediate common part.
+gap: Strongly fluctuating hidden gates, continuous or redundant sensors, and links to value-preserving abstractions remain open.
 
 # ----------------------------------------------------------------
 
@@ -660,9 +670,9 @@ next: Push beyond finite partition tables in ConceptTransfer/ContextLearning to 
 [bridge slt + condensation]
 status: partial
 priority: P1
-anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Visibility.lean RatiSLT/Phase/GibbsFamily.lean RatiSLT/Analytic.lean RatiSLT/Analytic/Critical.lean RatiSLT/Phase/Synchrony.lean RatiSLT/Analytic/Readers.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
+anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Decisions.lean RatiSLT/Phase/Visibility.lean RatiSLT/Phase/GibbsFamily.lean RatiSLT/Analytic.lean RatiSLT/Analytic/Critical.lean RatiSLT/Phase/Synchrony.lean RatiSLT/Analytic/Readers.lean RatiSLT/Phase/Panels.lean RatiSLT/Analytic/Panels.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
 question: When do Bayesian phase transitions create shared observables for readers of a singular posterior?
-next: The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. At critical cooling it classifies stable reports on individual paths through conditional means at the optimal references. Bounded panels conditional on the same training stream have an exact simultaneous recurrence test. Find the thresholds for growing panels when the training sample is hidden.
+next: The bridge computes the learnable part, fixed-tolerance sample-size jumps and actual posterior report values. At critical cooling it classifies stable reports on individual paths through conditional means at the optimal references. Bounded panels conditional on the same training stream have an exact simultaneous recurrence test. With the training sample hidden, calibrated posterior gates yield separate thresholds for new symbols and frequency changes. Extend to random leading amplitudes and general sensors.
 
 [bridge patterns-physics + bargaining]
 status: none
