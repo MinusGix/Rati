@@ -12,6 +12,7 @@ import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
+import RatiSLT.Analytic.Diagram
 import RatiSLT.Analytic.LevelTrace
 import RatiSLT.Analytic.Sublevels
 import RatiSLT.Analytic.Recurrence
@@ -400,6 +401,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.level_iff,
     ``Rati.SLT.Phase.Basin.Atlas.level_cancellation_iff,
     ``Rati.SLT.Signal.absolute_signal,
+    ``Rati.SLT.Phase.Diagram.ProfileLimit.matching,
+    ``Rati.SLT.Phase.Diagram.ProfileLimit.high,
+    ``Rati.SLT.Phase.Diagram.ProfileLimit.high_iff,
+    ``Rati.SLT.Phase.Diagram.ProfileLimit.displacement,
+    ``Rati.SLT.Phase.Diagram.ProfileLimit.signs,
+    ``Rati.SLT.Phase.Diagram.Global.posterior_switch,
+    ``Rati.SLT.Phase.Basin.diagram_matching,
+    ``Rati.SLT.Phase.Basin.diagrams_ae,
+    ``Rati.SLT.Phase.Basin.population_crossing,
+    ``Rati.SLT.Phase.Basin.global_switch,
+    ``Rati.SLT.Phase.Basin.empirical_crossing,
+    ``Rati.SLT.Phase.Basin.global_odds_iff,
+    ``Rati.SLT.Phase.Basin.measurable_empiricalRoot,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

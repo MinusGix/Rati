@@ -856,6 +856,33 @@ $$
 
 The shift by one converts the hard cutoff law into the exponential law. Equality of these limits with their respective factors is the cancellation criterion between two competitors. The [analytic signal family](../RatiSLTExamples/SignalParity.lean) has absolute mean at the positive outcome asymptotic to $\sqrt{2\varepsilon}\,\lambda/(\lambda+1/2)$ regardless of sign symmetry. An odd power can cancel the signed limit entirely.
 
+## 30. The whole temperature diagram for fixed models and priors
+
+Take two fixed basins with $d=L_B-L_C>0$, integrable reference log likelihoods and any fixed log prior advantage $r$ on $B$. Put $t=n\beta$ and let $Z_i(t)=\int \exp(-tK_i)\,d\mu_i$. The deterministic and measured log odds for $C$ over $B$ are respectively $G(t)-r$ and $G_n(t)-r$, with
+
+$$
+G(t)=td-\log Z_B(t)+\log Z_C(t),\qquad
+G_n(t)=F_{n,B}(t/n)-F_{n,C}(t/n).
+$$
+
+Other competitors leave this pairwise comparison unchanged. [Diagram](../RatiSLT/Analytic/Diagram.lean) proves the following under the standing basin hypotheses.
+
+* For **each** $r$ the set of population ties on $[0,\infty)$ is finite. Only finitely many $r$ give even one stationary tie. They are the critical values of $G$ on the ray.
+* For every other fixed $r$, with probability tending to one the *entire* empirical list of ties has the same length, order and crossing directions. The corresponding $n\widehat\beta$ converge to the population locations. A simple tie at zero stays exactly at zero. The search uses countably many probes.
+* Even at exceptional odds, the rankings agree with high probability **everywhere** outside prescribed neighborhoods of the population ties. The theorem makes no simple-root claim inside a window containing a tangency.
+* On finite alphabets the pathwise version holds on one event for all basin pairs and all fixed shifts. The eventual horizon may depend on the pair, the shift and the tolerance.
+
+[The proof](../RatiSLT/Phase/Diagram.lean) uses the resolved deviation bound to control the difference of each sample energy from its population curve by $o_p(1)|t|$, uniformly in $t$. Concavity controls derivatives by secants, including those to $t/2$ and $2t$ in the tail. Analyticity and $G'(t)\to d>0$ make the critical set finite. There is no global monotonicity assumption.
+
+**Large prior advantage.** For all sufficiently large $r$ there is exactly one population switch $\tau(r)$ on the entire ray. There is also a deterministic $R$ such that with probability tending to one this is true of $G_n$ for *all* $r\ge R$ at once. Write $\widehat\tau=n\widehat\beta$ for the measured switch. Define
+
+$$
+C_i(t)=\lambda_i\log t-(m_i-1)\log\log t-\log A_i,\qquad
+D(r)=r-C_B(r/d)+C_C(r/d).
+$$
+
+As $r\to\infty$, $d\tau(r)=D(r)+o(1)$. For any possibly data-dependent $r\to\infty$ in probability with $r/n\to0$, the sample formula is $(\widehat L_B-\widehat L_C)\widehat\tau=D(r)+o_p(1)$, using the empirical reference losses. The observed slope matters for absolute accuracy. For **any** diverging shift, including a superlinear one, $\widehat\tau/r\to1/d$. For all nonnegative powers, $G_n(n\beta)-r\to a$ in probability iff $n\beta-\widehat\tau\to a/d$. This gives the transition width even for powers that diverge.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -877,6 +904,7 @@ lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.Emp
 lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
 lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
 lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
+lake build RatiSLT.Analytic.Diagram
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
