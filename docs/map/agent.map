@@ -1909,11 +1909,14 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   universalAlphaCore_empty_three_constant_surplus cautiousAlphaCore_blocked_in_every_completion
   foreign_coalition_blocks_cautious_rose_and_separates_suffix cone_timing_preference_flip
   threePlayer_cone_timing_universal_breakdown mixed_cautious_three_way_hedging_hierarchy
-  mixedConeRoseLower_lt_mixedCautiousRose
+  mixedConeRoseLower_lt_mixedCautiousRose twoPlayer_unilateral_three_halves_sharp
+  diagonalCredal_vs_productRotation_rose_gap causal_intervention_breaks_passive_rotation
+  performative_sycophancy_vs_anchored_bisection
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
   allot_is_market anchored_coadaptation_bounded_stability appetite_pays appetite_takes_all basin
+  performative_calibration_permits_arbitrary_value_drift asymmetric_compute_obfuscation_separation
   belief_correction_safely_improves bestOfNDist_event_le bestOfNDist_goodSet_lower_bound
   bma_closedLoopRegret_le budget_loss capped_appetite certified_step clone_hijacks_tu_pareto
   constant_share_forces_log correlated_policy_counterfactual_selects_cooperation counting_harm deal_iff
@@ -1986,6 +1989,11 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   universalAlphaCore_nonempty_of_two_constant_surplus coneSuffixRose_cone_threat_resistant
   coneBlock2_both_blocks_ge_alphaMaximin twoPlayer_cone_timing_fixedPoint
   mixedCautiousRoseVal_threat_resistant mixedConeRose_cone_threat_resistant
+  bidAskBox_lottery_valConeLe_iff reflectiveCone_walleyEnvelope_isBidAskLI
+  bidAsk_finite_swap_pump_bound bidAsk_accelerated_axis_settles_with_open_orthogonal
+  bidAsk_finiteTime_rose_lipschitz bidAsk_settled_game_eventually_converges
+  twoPlayer_unilateral_boundedCompute_rose_bounds anchored_performative_extrapolation_bounds_drift
+  anchored_extrapolation_plus_posteriorFaithful_bound reflectionBounds_chain_retains_sum
 
 # ================================================================ the library
 
@@ -2224,3 +2232,19 @@ result: mixedCautiousRoseVal_threat_resistant = Mixed-strategy ex-ante cautious 
 result: mixedConeRose_cone_threat_resistant = Mixed-strategy ex-post completionwise Cone-ROSE resists arbitrary completion-specific threats and side-payments with correlated mixtures.
 result: mixed_cautious_three_way_hedging_hierarchy = Exact 0 < 5 < 10 hierarchy: randomization halves the pure-action ex-ante hedging tax (0 -> 5) while leaving an irreducible ex-ante vs ex-post gap (5 < 10) under incompatible completions.
 result: mixedConeRoseLower_lt_mixedCautiousRose = Reverse 0 < 10 separation proving ex-ante mixed cautious ROSE and ex-post mixed completionwise ROSE remain two-way incomparable even with full randomization.
+result: bidAskBox_lottery_valConeLe_iff = Closed-form R-free continuum box-cone lottery dominance criterion for day-t Bid-Ask Logical Inductor value cones.
+result: reflectiveCone_walleyEnvelope_isBidAskLI = Every Walley reflective envelope over a shrinking completion stream W is an unexploitable Bid-Ask Logical Inductor against Set.univ.
+result: bidAsk_finite_swap_pump_bound = Finite-time money-pump cap across arbitrary changing reflection days ts: total cycle extraction <= sum 2*eta(ts k), vanishing to <= 0 for exact Walley envelopes.
+result: bidAsk_accelerated_axis_settles_with_open_orthogonal = Accelerated-axis separation: a Bid-Ask Logical Inductor strictly settles optimal actions on a deducible safety axis while keeping an unexploitable open spread on an orthogonal normative axis forever.
+result: bidAsk_finiteTime_rose_lipschitz = Finite-time spread-Lipschitz stability of Bid-Ask cautious (2^n*n*eps) and midpoint (2^n*n*(eps/2)) ROSE and credal ImpreciseROSE at every finite day t.
+result: bidAsk_settled_game_eventually_converges = Logical-inductor bargaining convergence bridging bidAsk_provability_straddle with finite-time ROSE Lipschitz stability.
+result: twoPlayer_unilateral_boundedCompute_rose_bounds = Exact tight n = 2 unilateral bounded-compute cap: against an infinitely smart opponent (eps_1 = 0), a cautious ROSE agent with spread eps suffers at most (3/2)*eps distortion and Alice shifts by at most eps.
+result: twoPlayer_unilateral_three_halves_sharp = Exact tightness witness attaining rose2_2(true) - rose2_2(bid) = (3/2)*eps identically for every eps > 0 over any ordered field R.
+result: diagonalCredal_vs_productRotation_rose_gap = Strategic breakdown of value-belief rotation: every coupled shared world yields ROSE 10 while independent product rotation introduces off-diagonal ghost pairs crashing coneRoseLower to 0.
+result: causal_intervention_breaks_passive_rotation = Causal breakdown of value-belief rotation: action-dependent state transitions cannot be reproduced by passive state-only utility rotation and strictly shift ROSE leverage.
+result: performative_calibration_permits_arbitrary_value_drift = Sycophantic Self-Confirmation Trap: on any malleable band [a, b], every drifted target v_bad is an exact 0-error performative equilibrium with 0 retraining gap yet incurs full unsteered drift.
+result: anchored_performative_extrapolation_bounds_drift = Under unsteered influence cap lam < 1, every eps-performative equilibrium (and computable Q-exact perfFixedPointFor) recovers v_true within (eps + delta)/(1 - lam) and bounds true unsteered regret.
+result: anchored_extrapolation_plus_posteriorFaithful_bound = Additive composition of reader-posterior faithfulness and anchored performative extrapolation bounding combined persuasive + unsteered normative regret.
+result: reflectionBounds_chain_retains_sum = Open-ended T-step Reflection.Bounds co-evolution across vocabulary translations without any fixed scalar target, preserving initial judgments within cumulative tolerance sum eps_k.
+result: performative_sycophancy_vs_anchored_bisection = Concrete Q-exact separation contrasting malleable sycophantic reflection (0 retraining gap, 1/2 unsteered 0-1 regret) against anchored perfFixedPointFor bisection.
+result: asymmetric_compute_obfuscation_separation = Unified asymmetric-compute separation contrasting unilateral cautious ROSE (<= (3/2)*eps, 0 threat sensitivity) against ConeNash k-amplified obfuscation extortion.

@@ -1,0 +1,101 @@
+# Bounded Reflective Values, Partially Shared Ontologies & Non-Adversarial Asymmetric Agency
+
+> **Research Thread & Formalization Roadmap** (`docs/threads/VALUES_REFLECTION_AND_BOUNDED_AGENCY.md`)
+> Bridges `Rati/Values/` (`PreferenceFoundations`, `DynamicCommitment`, `OntologySplitting`, `QuantitativeSplitting`, `ConeROSE`, `DynamicConeBargaining`, `NConeROSE`, `AgentRelativeCones`, `MixedConeCoalitions`) into `Rati/LogicalInduction/` (`Imprecise`, `GapThreshold`, `PerformativeOmniprediction`), `Rati/Bridge/` (`Reflection`, `EpistemicCalibration`), and `Rati/Irrationality/`.
+
+---
+
+## Motivation & Core Thesis
+
+Across the first ten modules of `Rati/Values/`, we built an `ℝ`-free theory of incomplete preferences, ontology cracks, threat-resistant `N`-player Cone-ROSE, agent-relative care networks, coalitional `α`-cores, endogenous timing, and mixed-strategy hedging hierarchies. That layer established the *static* geometry of value cones, but deliberately left two deeper embedded-agency questions open:
+
+1. **Where does apparent incomparability actually come from?**
+   In many real alignment settings, incomparability is not a metaphysical primitive — it is a symptom of **bounded computation, incomplete reflection, or an unrefined ontology**. Two options look incomparable because the agent has not yet extrapolated their long-run historical/causal consequences or has not yet carved the conceptual distinction separating them.
+2. **How can agents of *different* intelligence / conceptual resolution cooperate non-adversarially?**
+   Most game-theoretic models assume either symmetric omniscience or purely adversarial bargaining. Human-AI alignment sits in the harder middle: the AI has deeper computation (`t_AI ≫ t_H`) and finer conceptual distinctions (`Ω` vs. coarse `Z = φ(Ω)`), yet the goal is to characterize **constructive, auditable cooperation** — where the sharper agent helps the human refine concepts and extrapolate values without covert intra-fiber extraction, sycophantic value steering, or premature lock-in.
+
+This thread lays out two tightly coupled research directions (**Track A**, formalized first in `Rati/Values/BoundedReflectiveValues.lean`, and **Track B**, next) plus their unification.
+
+---
+
+## Track A: Bounded Reflective Extrapolation & Logical-Inductor Incomplete Bargaining
+
+### Core Formal Idea
+Replace static exogenous value cones with **day-`t` Bid-Ask Logical Inductor envelopes** (`BidAskMarket` in `Rati/LogicalInduction/Imprecise.lean`) pricing outcome utilities or pairwise normative comparisons `[bid_t(φ), ask_t(φ)]`.
+
+- `bid_t < 0 < ask_t` represents **bounded-compute / reflective incompleteness**, not refusal to compare.
+- Keeping a genuine spread `[bid_t, ask_t]` avoids forcing premature sharp guesses (which invite early lock-in and manipulation) while staying unexploitable by bounded traders.
+
+### Dragging Logical Induction Back to Finite Time (and Accelerated Axes)
+Classical Logical Induction theorems are purely asymptotic (`∀ ε > 0, ∃ N, ∀ t ≥ N, ...`), which risks hiding all alignment-critical phenomena — real exploitation happens at *finite* time `t` while spreads are wide. To study finite-time behavior without collapsing into short-term trivialities, Track A uses **four complementary levers**:
+
+1. **Explicit finite-time Walley envelopes:** Any Bid-Ask market enclosing the day-`t` plausible completion stream `W.atDay t` is unexploitable against `Set.univ` (`walley_envelope_isBidAskLI`) *from day `0` onward*, and bounds finite `m`-step sequential money-pump loss by `∑_{k < m} η_{t_k}` in terms of day-`t` envelope violations `η_t` (zero when exact).
+2. **Exact finite-time spread-Lipschitz bargaining bounds:** At *every* finite day `t`, if a true game `G_true` (sharp or incomplete-cone) lies inside `[bid_t, ask_t]` with spread `≤ ε_t`:
+   - For arbitrary `n` players, day-`t` cautious ROSE tracks `roseVal G_true` within `2^n * n * ε_t` (and midpoint ROSE tightens the constant to `2^n * n * (ε_t / 2)`).
+   - **Exact tight `n = 2` unilateral bounded-compute cap:** Against an infinitely smart opponent (`ε_A = 0`), a bounded-compute cautious ROSE agent with spread `ε_B` has exact two-sided payoff distortion `- (1/2) ε_B ≤ rose2₂ G_true - rose2₂ G_bid ≤ (3/2) ε_B` (and Fast Alice's payoff shifts by at most `ε_B`), with **`3/2` achieved identically** on a 2×2 witness over any ordered field `R`. Contrast this with Cone-Nash / premature scalarization, where an obfuscated threat amplifies `k`-fold spread into unbounded/100% extraction.
+3. **"Accelerated-axis" (partial-limit) convergence:** Rather than waiting for *every* normative question to settle as `t → ∞`, split claims into **settled axes** (deducible/core safety comparisons settling by day `t_0`) and **orthogonal open axes** (hard or unanswerable questions retaining a permanent spread `[L, U]`, as governed by `GapThreshold`). Using `bidAsk_maximin_selects_optimal` + `walley_envelope_isBidAskLI`, a Bid-Ask reflector strictly settles optimal actions along the accelerated axis while keeping an unexploitable non-collapsing spread along the open axis forever.
+4. **Finite-horizon performative reflection & constructive equilibria (`ℚ`-exact):**
+   When an AI extrapolates what a human *would* endorse, the AI's deployment/framing is **performative** — it shapes the human's reflective output `Y(p)`.
+   - **Sycophantic Self-Confirmation Trap:** Exact `0`-error performative equilibrium (`Y(p*) = p*`) and `0` Goodhart retraining gap (`performative_stable_no_goodhart_spiral`) do *not* prevent arbitrary value drift! On any malleable reflection band where `Y(p) = p`, *every* point `p*` is a calibrated, zero-retraining-gap equilibrium with full unsteered regret `|p* - v_true|`.
+   - **Anchored Contractive Extrapolation:** When reflection satisfies an unsteered influence cap `|Y(p) - v_true| ≤ λ |p - v_true|` (`λ < 1`), every `ε`-performative equilibrium (including the computable `ℚ`-exact bisection witness `perfFixedPointFor Y λ ε`) recovers `v_true` within `ε / (1 - λ)` and bounds true unsteered regret by `2 L ε / (1 - λ)` across every `[0, L]`-bounded downstream loss — composing additively with reader-posterior faithfulness (`IsPosteriorFaithful`) to bound combined performative + persuasive loss by `(a_hi - a_lo) η + 2 L ε / (1 - λ)`.
+   - **Open-ended `Reflection.Bounds` co-evolution:** Without assuming any fixed scalar target `v_true`, a Bid-Ask market satisfying triangle coherence induces a `Reflection.Bounds` constraint system whose permitted responses are preserved under vocabulary translations `e : X → Y` up to cumulative spread drift `∑ ε_k`.
+
+### Boundary Result: Strategic & Causal Breakdown of Value-Belief Rotation
+Value-belief rotation (`PreferenceFoundations.credal_belief_eq_value_cone_cond`) is a clean gauge symmetry **only** for passive, single-agent, unconditional expected-utility rankings. In multi-agent embedded agency it is a diagnostic boundary, not a modeling engine, because it fails structurally in three distinct ways:
+1. **Shared-world diagonal vs. product rotation:** A common credal belief `μ ∈ M` over world state `s` couples all players along the diagonal `(E_μ[u_0], E_μ[u_1])`; rotating beliefs independently into per-player utility cones creates physically impossible off-diagonal pairs `(μ_0, μ_1)`, strictly distorting `coneRoseLower` and `InUniversalAlphaCore`.
+2. **Causal action-dependent threats:** When an agent's strategic action shifts the state transition probability `μ(a)`, changing beliefs alters causally reachable threat points whereas utility rotation cannot.
+3. **Statewise / ex-post range normalization:** Reweighting states by `μ(s) / μ_0(s)` alters per-state utility ranges, breaking range-normalized bargaining (`ConeROSE` / `ConeNash`) on state-contingent commitments.
+
+---
+
+## Track B: Partially Shared & Asymmetric Ontologies and Non-Adversarial Multi-Intelligence Cooperation
+
+### Core Questions & Why Static Cone-Narrowing Is Not Enough
+Track B must avoid merely substituting `fiberBox` into existing cone-narrowing lemmas (`U' ⊆ U`). Its genuine theoretical depth lives in four structural phenomena that **do not exist** for unstructured product cones:
+
+1. **Partially shared ontology graphs (`φ_shared` + private refinements `ψ_i`):**
+   Real agents (e.g., human + AI, or two humans from different domains) neither share an identical ontology nor operate in disjoint worlds. They share a **communication / contract vocabulary `Z_shared`** (`φ_shared : Ω → Z_shared`) while each agent `i` possesses private refinements `ψ_i : Ω → Z_i` in areas they care deeply about or have thought harder about (`φ_shared` factors through `ψ_i` only on the shared core, or `Z_shared` is the meet `ψ_0 ∧ ψ_1` of their conceptual lattices).
+   - *Key question:* When is the shared vocabulary `Z_shared` **decision-sufficient** for cooperative contracts, vs. when do private distinctions leak into the shared interface as unintended externalities or covert extraction?
+
+2. **Asymmetric ontology lag & intra-fiber extraction (`Ω` vs. `Z = φ(Ω)`):**
+   When Agent 1 (smarter / more careful) operates on fine states `Ω` while Agent 0 (human) perceives coarse `Z = φ(Ω)`, Agent 0's actions, observations, and verifiable commitments must be **`φ`-measurable**, whereas Agent 1 can act *inside* Agent 0's unresolved fibers.
+   - **Adversarial regime (intra-fiber extraction):** Agent 1 can trade or optimize inside a fiber `φ⁻¹(z)` in ways invisible to Agent 0, inducing indifferent harm or Goodhart collapse on Agent 0's true fine utility `u_0`.
+   - **Defensive cost (ontology-lag hedging tax):** Keeping `fiberBox` + cautious ROSE protects Agent 0 from worst-case intra-fiber exploitation, *but* can paralyze mutually beneficial fine-grained actions that Agent 0 cannot yet distinguish (`cautiousRoseVal < exPost`).
+
+3. **Non-adversarial characterization of asymmetric-intelligence cooperation (Human + AI):**
+   This is the constructive centerpiece of Track B: *what exact structural conditions allow a strictly smarter / finer-ontology agent (AI) to act inside the weaker agent's (human's) unresolved fibers **beneficially**, beating both naive delegation and cautious paralysis?*
+   Candidate formal characterizations to prove:
+   - **Intra-fiber alignment / Pareto-compatible delegation:** When the AI acts under an explicit `fiberBox` + `Reflection.Bounds` envelope (or `IsPosteriorFaithful` concept-teaching channel), characterize exactly when **delegated fine optimization strictly dominates coarse `φ`-measurable autonomy** for *every* completion `u ∈ U_H` (zero indifferent harm across unresolved fibers) vs. when any uncertified fine optimization creates an intra-fiber Goodhart gap proportional to fiber diameter `diam_φ(u_H)`.
+   - **Auditable Concept-Splitting Certificates (teaching vs. steering):** Formalize a *concept-splitting certificate* proposed by the smarter agent — splitting one coarse category `z` into `(z_a, z_b)` — together with an audit condition (combining `EpistemicCalibration.IsPosteriorFaithful` + `Reflection.Bounds.Retains` + conservative provenance splitting from `QuantitativeSplitting`) guaranteeing that:
+     1. the human's Dirichlet crack energy strictly drops (positive value of clarification),
+     2. the split does *not* induce covert sycophantic drift (Track A anchoring), and
+     3. no third-party / foreign-value coalition can exploit the split via selective gerrymandering.
+   - **Non-adversarial cooperative equilibria without equal compute:** Generalize from zero-sum/bargaining threat points to **asymmetric-intelligence team / principal-agent games** where the helper's objective is partially aligned (e.g., overlaps `U_H` up to near-miss error `δ` or carries bounded foreign values), characterizing the exact phase boundary between *safe intelligence amplification* (making the helper smarter strictly helps the human) and *indifferent-harm / Goodhart inversion* (making the helper smarter hurts the human inside unresolved fibers).
+
+4. **Shared-ontology Hirshleifer effects, coalitional gerrymandering & non-refining re-carvings:**
+   - **Shared-ontology Hirshleifer loss:** Even under Cone-ROSE, splitting a *shared* concept simultaneously narrows multiple players' `fiberBox` cones and can destroy a veil-of-ignorance Cautious-IR surplus (inducing strategic coarsening incentives).
+   - **`n ≥ 3` coalitional concept gerrymandering:** A foreign coalition `{1, 2}` selectively refining only distinctions relevant to its side-trade while keeping Player 0's values coarse.
+   - **Non-refining category re-carving (`Z_1` and `Z_2` via common join `Z_1 ∨ Z_2`):** Extending `Reflection.Bounds` from monotone refinements to overlapping ontology shifts where old categories dissolve and re-merge.
+
+---
+
+## Unifying Synthesis: Endogenous Concept Refinement Driven by Bounded Reflection
+
+Once Track A (`BoundedReflectiveValues.lean`) and Track B are both in place, they close a single embedded-agency loop:
+
+- **Why split a concept?** A bounded reflector experiences *two* distinct sources of incomparability: **logical/deductive spread** (`ask_t - bid_t` inside a fixed vocabulary) and **ontological crack spread** (`fiberDiam_φ(u)` from missing distinctions).
+- **Endogenous refinement trigger:** Spending compute to refine logical estimates inside a coarse ontology hits a hard floor at the intra-fiber crack diameter (`QuantitativeSplitting`'s Dirichlet crack energy); splitting a concept is strictly rational precisely when intra-fiber spread dominates residual logical spread, and a benign smarter helper bridges asymmetric ontology lag by issuing auditable, drift-bounded concept-splitting certificates.
+
+---
+
+## Implementation Plan
+
+1. **Milestone 1 (Track A — current branch `agent/bounded-reflective-values`):**
+   Formalize `Rati/Values/BoundedReflectiveValues.lean` (`ℝ`-free over arbitrary ordered fields `R` and `ℚ`), covering:
+   - §1 Bid-Ask Logical-Inductor value cones, closed-form lottery lower-envelope preorder, Walley unexploitability (`Set.univ`), finite-time money-pump bounds, accelerated-axis separation (`bidAsk_maximin_selects_optimal`), and `Reflection.Bounds` bridge.
+   - §2 Finite-time spread-Lipschitz Cone-ROSE (`2^n * n * ε` general, exact sharp `3/2` unilateral bounded-compute cap at `n = 2` with tight witness, midpoint halving, threat resistance, and `bidAsk_provability_straddle` convergence).
+   - §3 Strategic & causal breakdown of Value-Belief Rotation (diagonal shared-world vs. product-cone separation + causal threat-point break + statewise range break).
+   - §4 Performative value extrapolation (`ℚ`-exact): sycophantic self-confirmation trap (zero calibration & retraining error with full unsteered drift) vs. anchored contractive `perfFixedPointFor` recovery + `IsPosteriorFaithful` combined bound + multi-step `Reflection.Bounds.Retains` stability.
+   - §5 Kernel-verified separations contrasting asymmetric-compute obfuscation under Cone-Nash vs. Bid-Ask Cone-ROSE and sycophantic vs. anchored performative bisection.
+2. **Milestone 2 (Track B — next branch):**
+   Formalize partially shared / asymmetric ontologies, intra-fiber extraction vs. benign delegation & concept-splitting certificates across intelligence levels, shared-ontology Hirshleifer effects, and non-refining `Reflection.Bounds` re-carvings.

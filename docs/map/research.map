@@ -116,6 +116,22 @@ claim: MixedConeCoalitions.mixedCautiousRoseVal_threat_resistant | broad | gener
 claim: MixedConeCoalitions.mixedConeRose_cone_threat_resistant | broad | general | Mixed-strategy ex-post completionwise Cone-ROSE resists arbitrary completion-specific destructive threats and side-payment buttons and satisfies Walley parallel-game super/subadditivity even with correlated mixtures.
 claim: MixedConeCoalitions.mixed_cautious_three_way_hedging_hierarchy | example | general | Exact three-way hedging-tax hierarchy (0 = pure cautious < 5 = mixed cautious < 10 = ex-post mixed): randomization halves the pure-action ex-ante hedging tax while leaving an irreducible ex-ante vs ex-post gap under incompatible completions.
 claim: MixedConeCoalitions.mixedConeRoseLower_lt_mixedCautiousRose | example | general | Reverse strict separation (0 < 10) proving ex-ante mixed cautious ROSE and ex-post mixed completionwise ROSE remain two-way incomparable even with full randomization.
+claim: BoundedReflectiveValues.bidAskBox_lottery_valConeLe_iff | broad | general | Closed-form R-free continuum box-cone lottery dominance criterion for day-t Bid-Ask Logical Inductor value cones.
+claim: BoundedReflectiveValues.reflectiveCone_walleyEnvelope_isBidAskLI | broad | general | Every Walley reflective envelope over a shrinking completion stream W is an unexploitable Bid-Ask Logical Inductor against Set.univ enclosing all plausible utilities.
+claim: BoundedReflectiveValues.bidAsk_finite_swap_pump_bound | broad | general | Finite-time bounded-compute money-pump cap across arbitrary changing reflection days ts: total net cycle extraction is <= sum 2*eta(ts k), vanishing to <= 0 for exact Walley envelopes.
+claim: BoundedReflectiveValues.bidAsk_accelerated_axis_settles_with_open_orthogonal | broad | general | Accelerated-axis separation: a Bid-Ask Logical Inductor strictly settles optimal actions on a deducible safety axis while keeping an unexploitable non-collapsing spread on an orthogonal open normative axis forever.
+claim: BoundedReflectiveValues.bidAsk_finiteTime_rose_lipschitz | broad | general | Finite-time spread-Lipschitz stability of Bid-Ask cautious (2^n*n*eps) and midpoint (2^n*n*(eps/2)) ROSE and credal ImpreciseROSE at every finite day t.
+claim: BoundedReflectiveValues.bidAsk_settled_game_eventually_converges | broad | general | Logical-inductor bargaining convergence composing bidAsk_provability_straddle with finite-time ROSE Lipschitz stability.
+claim: BoundedReflectiveValues.twoPlayer_unilateral_boundedCompute_rose_bounds | broad | general | Exact tight n = 2 unilateral bounded-compute cap: against an infinitely smart opponent (eps_1 = 0), a cautious ROSE agent with spread eps suffers -eps/2 <= rose2_2(true) - rose2_2(bid) <= (3/2)*eps and |rose2_1(true) - rose2_1(bid)| <= eps.
+claim: BoundedReflectiveValues.twoPlayer_unilateral_three_halves_sharp | example | general | Exact sharpness witness attaining rose2_2(true) - rose2_2(bid) = (3/2)*eps identically for every eps > 0 over any ordered field R.
+claim: BoundedReflectiveValues.diagonalCredal_vs_productRotation_rose_gap | example | general | Strategic breakdown of value-belief rotation: on a 2-player shared-world game every coupled world yields exact ROSE 10, while independent product rotation introduces off-diagonal ghost pairs crashing coneRoseLower to 0.
+claim: BoundedReflectiveValues.causal_intervention_breaks_passive_rotation | example | general | Causal breakdown of value-belief rotation: when Player 1's action causally shifts state distributions, no passive state-only utility rotation reproduces Player 1's causal payoffs or ROSE leverage.
+claim: BoundedReflectiveValues.performative_calibration_permits_arbitrary_value_drift | model | general | Sycophantic Self-Confirmation Trap: on any malleable reflection band [a, b], every target v_bad in [a, b] is an exact 0-error performative equilibrium with 0 Goodhart retraining gap yet incurs full unsteered drift |v_bad - v_true|.
+claim: BoundedReflectiveValues.anchored_performative_extrapolation_bounds_drift | broad | general | Under an unsteered influence cap |Y p - v_true| <= lam*|p - v_true| + delta (lam < 1), every eps-performative equilibrium (and computable Q-exact perfFixedPointFor) recovers v_true within (eps + delta)/(1 - lam) and bounds true unsteered regret.
+claim: BoundedReflectiveValues.anchored_extrapolation_plus_posteriorFaithful_bound | broad | general | Additive composition of reader-posterior faithfulness (IsPosteriorFaithful) and anchored performative extrapolation bounding combined persuasive + unsteered normative regret.
+claim: BoundedReflectiveValues.reflectionBounds_chain_retains_sum | broad | general | Open-ended T-step Reflection.Bounds co-evolution across vocabulary translations without any fixed scalar target utility, preserving all initial judgments within cumulative tolerance sum eps_k.
+claim: BoundedReflectiveValues.performative_sycophancy_vs_anchored_bisection | example | general | Concrete Q-exact separation contrasting malleable sycophantic reflection (0 retraining gap, 1/2 unsteered 0-1 regret) against anchored perfFixedPointFor bisection (<= 2*eps drift, <= 4*L*eps regret).
+claim: BoundedReflectiveValues.asymmetric_compute_obfuscation_separation | model | general | Unified asymmetric-compute separation contrasting unilateral cautious ROSE (<= (3/2)*eps, 0 threat sensitivity) against ConeNash k-amplified obfuscation extortion (100% cake seizure once k*S > 1).
 
 [area human-values/bounded-pull-sharing]
 title: Bounded-pull & geometric sharing
@@ -149,8 +165,8 @@ gap: Needs open-ended reflective cones & ontology-co-evolving reflection without
 title: Open-ended reflection & legitimate value change
 coverage: thin
 priority: P1
-have: Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge).
-gap: Reflection models still assume either contraction to a fixed point or a preset anchor; lacks a clean theory of open-ended reflection, concept/ontology revision during reflection, and physical-record persistence of endorsement rules.
+have: Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge), plus Bid-Ask Logical-Inductor bounded reflection, accelerated-axis settlement with open orthogonal axes, performative sycophancy vs anchored Q-exact bisection recovery, and open-ended T-step Reflection.Bounds vocabulary co-evolution without preset targets (Values/BoundedReflectiveValues).
+gap: Needs partially shared / asymmetric ontology revision during reflection, non-adversarial multi-intelligence delegation certificates, and physical-record persistence of endorsement rules.
 
 [area human-values/value-ontology]
 title: Value ontology & concept splitting
@@ -366,8 +382,8 @@ gap: Players/lineages (Fin n) are still stipulated rather than derived from Patt
 title: Bargaining between logical inductors & incomplete-value agents
 coverage: thin
 priority: P1
-have: InfraLIDT -> CoCo, 2-player scalar NormativeBargaining, and comprehensive 2-player & N-player incomplete-cone & agent-relative bargaining (Values/IncompleteBargaining, Values/ConeROSE, Values/DynamicConeBargaining, Values/NConeROSE, Values/AgentRelativeCones, Values/MixedConeCoalitions: carving-invariant joint cone Pareto, Cautious vs Undominated IR, Cone-KS vs Cone-Nash vs Cone-ROSE separation under cone proliferation & k-amplified shark extortion, Cone NTU pre-contact supportability & weapon resistance, foreign-value pollution & coalition floors, Schelling clarification-punishment separation, concept-split bargaining unlock, Round-1 elicitation traps vs epsilon-slack, N-player multi-shark/proliferation immunity, n >= 3 boundary degeneracy & compatible-cloning polarity flip vs Cone-Nash, unified (-infty, 1) empathy/spite separation, N-player recursive ex-ante vs ex-post credal & Suffix-Protected Cone-ROSE, n = 2 vs n = 3 universal alpha-core dichotomy & foreign-coalition blocking, n = 2 vs n = 3 incomplete-cone timing, and mixed-strategy NPlayerConeGame with correlated-mixture threat-resistance & 0 < 5 < 10 hedging hierarchy).
-gap: No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no alternating-offer incomplete Bayesian bargaining.
+have: InfraLIDT -> CoCo, 2-player scalar NormativeBargaining, and comprehensive 2-player & N-player incomplete-cone, agent-relative, and Bid-Ask Logical-Inductor bargaining (Values/IncompleteBargaining, Values/ConeROSE, Values/DynamicConeBargaining, Values/NConeROSE, Values/AgentRelativeCones, Values/MixedConeCoalitions, Values/BoundedReflectiveValues: carving-invariant joint cone Pareto, Cautious vs Undominated IR, Cone-KS vs Cone-Nash vs Cone-ROSE separation under cone proliferation & k-amplified shark extortion, Cone NTU pre-contact supportability & weapon resistance, foreign-value pollution & coalition floors, Schelling clarification-punishment separation, concept-split bargaining unlock, Round-1 elicitation traps vs epsilon-slack, N-player multi-shark/proliferation immunity, n >= 3 boundary degeneracy & compatible-cloning polarity flip vs Cone-Nash, unified (-infty, 1) empathy/spite separation, N-player recursive ex-ante vs ex-post credal & Suffix-Protected Cone-ROSE, n = 2 vs n = 3 universal alpha-core dichotomy & foreign-coalition blocking, n = 2 vs n = 3 incomplete-cone timing, mixed-strategy NPlayerConeGame with correlated-mixture threat-resistance & 0 < 5 < 10 hedging hierarchy, finite-time spread-Lipschitz Bid-Ask ROSE & exact sharp 3/2 unilateral bounded-compute cap, bidAsk_provability_straddle convergence, and strategic/causal breakdown of value-belief rotation).
+gap: No alternating-offer incomplete Bayesian bargaining and no bargaining under partially shared / asymmetric ontologies with intra-fiber extraction or ProvenanceBond logical inductors.
 
 # ----------------------------------------------------------------
 
@@ -600,9 +616,9 @@ next: Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure 
 [bridge human-values + bargaining]
 status: partial
 priority: P1
-anchors: Rati/Values/IncompleteBargaining.lean Rati/Values/ConeROSE.lean Rati/Values/DynamicConeBargaining.lean Rati/Values/NConeROSE.lean Rati/Values/AgentRelativeCones.lean Rati/Values/MixedConeCoalitions.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
+anchors: Rati/Values/IncompleteBargaining.lean Rati/Values/ConeROSE.lean Rati/Values/DynamicConeBargaining.lean Rati/Values/NConeROSE.lean Rati/Values/AgentRelativeCones.lean Rati/Values/MixedConeCoalitions.lean Rati/Values/BoundedReflectiveValues.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
 question: How do incomplete, reflective, and partially aligned human values combine across people or sub-values via bargaining — and how do extra ("foreign") values behave in a bargain?
-next: Extend the 2-player & N-player incomplete-cone, coalitional, mixed-strategy, and agent-relative bargaining suite to open-ended reflective bargaining without fixed outcome spaces and bargaining between bounded logical-inductor agents.
+next: Extend the incomplete-cone, coalitional, mixed-strategy, agent-relative, and Bid-Ask Logical-Inductor bargaining suite to partially shared / asymmetric ontologies (intra-fiber extraction vs non-adversarial delegation certificates) and alternating-offer Bayesian bargaining.
 
 [bridge human-values + condensation]
 status: partial
@@ -620,9 +636,9 @@ next: Build genuine singular parameter spaces of (theta, psi) value/bias models 
 [bridge human-values + logical-induction]
 status: partial
 priority: P1
-anchors: Rati/Bridge/EpistemicCalibration.lean Rati/Bridge/IrrationalityInfra.lean
+anchors: Rati/Values/BoundedReflectiveValues.lean Rati/Bridge/EpistemicCalibration.lean Rati/Bridge/IrrationalityInfra.lean
 question: How should an embedded agent reason under logical and normative uncertainty about incomplete, reflective human values and near-miss alignment?
-next: Connect ValueExtension, Reflection, OriginalJudge, and SoftEdges with LogicalInduction (InfraLI, PerformativeOmniprediction, GapThreshold) to analyze persistent normative disagreement and value-reflective markets.
+next: Connect ValueExtension, OriginalJudge, and partially shared ontology splitting with LogicalInduction (GapThreshold, PerformativeOmniprediction, ReflectiveOracle) for non-adversarial asymmetric-intelligence cooperation and persistent normative disagreement.
 
 [bridge human-values + patterns-physics]
 status: stub
