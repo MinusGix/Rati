@@ -1905,7 +1905,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   truthful_info_harms_present_biased twinStagHunt_udt11_strictly_beats_udt10 values_cannot_locate_boundary
   wiring_required mixing_unlocks_cautious_ir concept_split_unlocks_bargaining_surplus
   nConeROSE_three_player_boundary_degeneracy cautiousRose_lt_completionRoseLower
-  completionRoseLower_lt_cautiousRose
+  completionRoseLower_lt_cautiousRose deReCare_incomparable_with_cautiousCare
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1944,7 +1944,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   coneNash_amplified_shark_extortion coneNash_punishes_clarification_vs_coneROSE
   round1_elicitation_trap_coneNash_vs_coneROSE foreign_tiebreak_bargaining_catastrophe_vs_slack
   nConeROSE_immune_to_sharks_and_proliferation nConeROSE_vs_nConeNash_compatible_cloning
-  coneRoseLower_conserved_unanimity_cloneProof
+  coneRoseLower_conserved_unanimity_cloneProof foreign_value_trojan_horse_propagation
+  empathy_spite_coneROSE_uniquely_immune empathy_spite_coneNash_exploits_altruism_and_rewards_spite
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1974,6 +1975,10 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   coneROSE_dominates_cautious_randomDictator conePreContact_supports_iff
   fiberBoxCone_cautiousIR_preserved_under_split nConeROSE_two_iff_coneROSE
   impreciseConeRose_cone_threat_resistant impreciseConeRose_pareto_sandwich
+  interdep_exists_unique resolventCoeff_pos_of_carePath interdep_two_exact_classification
+  over_care_or_spite_inverts_intrinsic odd_spite_cycle_no_strict_sign_fixedPoint
+  interdepCone_preserves_joint_pareto reciprocity_least_greatest_fixedPoint
+  agentRelative_breaks_agentNeutral_utility
 
 # ================================================================ the library
 
@@ -2186,3 +2191,15 @@ result: impreciseConeRose_pareto_sandwich = Joint credal-order x incomplete-cone
 result: cautiousRose_lt_completionRoseLower = Ex-ante cautious recursive Cone-ROSE can be strictly lower than ex-post completionwise Cone-ROSE (0 < 10) due to the ex-ante hedging tax across incompatible completions.
 result: completionRoseLower_lt_cautiousRose = Conversely, ex-post completionwise Cone-ROSE can be strictly lower than ex-ante cautious Cone-ROSE for a bystander (0 < 10) due to adversarial-completion externalities.
 result: coneRoseLower_conserved_unanimity_cloneProof = Under conservative utility splitting across incomplete cones, both ex-ante cautiousRoseVal and ex-post [coneRoseLower, coneRoseUpper] are 100% clone-proof for all k >= 1.
+result: interdep_exists_unique = Strictly row-contractive I-agent interdependent value systems (I - W) U = V have a unique fixed point over any ordered field without real numbers.
+result: resolventCoeff_pos_of_carePath = Nonnegative contractive care networks have an algebraic positive resolvent with strictly positive weight along every directed care path.
+result: interdep_two_exact_classification = Exact 2-agent interdependence trichotomy: unique solution off resonance and total echo indeterminacy at wA*wB = 1.
+result: over_care_or_spite_inverts_intrinsic = Past wA*wB > 1 (over-altruism or over-spite), equilibrium utility strictly inverts intrinsic values, while asymmetric care-vs-spite stays unconditionally stable.
+result: odd_spite_cycle_no_strict_sign_fixedPoint = Odd anti-reciprocity cycles (including self-anti-endorsement) admit no strict preference fixed point.
+result: interdepCone_preserves_joint_pareto = Nonnegative contractive care-network cones preserve joint intrinsic cone Pareto dominance in De Re equilibrium.
+result: deReCare_incomparable_with_cautiousCare = De Re completionwise care and De Dicto cautious-floor care are two-way incomparable for any w > 0, and spite flips cautious care to polarization.
+result: foreign_value_trojan_horse_propagation = Along any positive care path, one scale-amplified foreign completion downstream overrides arbitrarily large intrinsic stakes under linear De Re care.
+result: empathy_spite_coneROSE_uniquely_immune = Across any incomplete empathy/spite cone w_r < 1, Cone-ROSE uniquely picks (1/2, 1/2), resisting both altruism exploitation and spite extortion.
+result: empathy_spite_coneNash_exploits_altruism_and_rewards_spite = On the same game, Cone-Nash exploits altruism (100% surrender once w_min >= 1/2) and rewards spite (Bob -> 0 as w_min -> -infty).
+result: reciprocity_least_greatest_fixedPoint = Any monotone reciprocity rule on a finite tier lattice converges in <= card(I)*L steps to its least (defensive) and greatest (trusting) care equilibria.
+result: agentRelative_breaks_agentNeutral_utility = Strictly agent-relative preferences cannot be represented by any agent-neutral utility or cone, while context-indexed cones keep mixture independence.
