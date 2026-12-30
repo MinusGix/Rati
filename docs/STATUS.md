@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **825 core** (239,664 L) · **255 sprawl** (23.6%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`7/44`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
-- **Coverage across 29 sub-areas:** `◌ unexplored`: **6** · `○ understudied`: **6** · `◐ thin`: **7** · `● solid`: **10**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 78
+- **Lean:** **826 core** (241,167 L) · **255 sprawl** (23.6%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`7/44`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Coverage across 29 sub-areas:** `◌ unexplored`: **6** · `○ understudied`: **5** · `◐ thin`: **8** · `● solid`: **10**
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 85
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -23,10 +23,10 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `◌ unexplored` | **P1** | [`slt`](map/pillars/slt.md) / **Non-asymptotic / structural SLT (multiplier ideals & tropicalization)** | Core Track B target: formulate RLCT / jumping numbers via multiplier ideals, sublevel filtrations U_eps = {K < eps} as pro-obje... |
 | `○ understudied` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Endogenous player boundaries & validity limits of game theory** | Players/lineages (Fin n) are still stipulated rather than derived from Patterns/Physics dynamics |
 | `○ understudied` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Physical self-modification & hardware vulnerability** | Embedded.code_fixed keeps agent code immutable |
-| `○ understudied` | **P1** | [`human-values`](map/pillars/human-values.md) / **Incomplete & incommensurable preferences** | No general partial-preorder / multi-criteria decision theory without forced scalarization |
 | `○ understudied` | **P1** | [`human-values`](map/pillars/human-values.md) / **Value ontology & concept splitting** | Zero connection to Condensation or SLT |
 | `○ understudied` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Singular learning geometry inside logical induction** | No stochastic empirical free energy, no competing-singularity belief phase transitions inside UniversalPrior/InfraLI, and no no... |
 | `○ understudied` | **P2** | [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) / **Wire-graph counterfactuals <-> Modal / LI / NullSites** | Zero formal connection to Modal provability, LogicalInduction/ChoiceSite, or Math/NullSites wobble-site limits despite studying... |
+| `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Incomplete & incommensurable preferences** | Needs extension from single-agent cones to agent-relative/interpersonal valuation, incomplete-preference bargaining, and value... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Multi-person aggregation & asymmetric agency** | Mostly 2-player scalar utilities |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Partial alignment, near-miss tolerance & extra ("foreign") values** | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmod... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Open-ended reflection & legitimate value change** | Reflection models still assume either contraction to a fixed point or a preset anchor |
@@ -39,7 +39,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
-| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 58 / 0 | ● 2 · ◐ 3 · ○ 2 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
+| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 59 / 0 | ● 2 · ◐ 4 · ○ 1 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 1 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 38 / 11/11 | ● 1 · ◐ 1 · ◌ 2 | Competing-singularity Bayesian phase transitions driving dynamical concept/belief/value shif... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◌ 1 | Breaking out of finite discrete lookup tables + Classical.choose |

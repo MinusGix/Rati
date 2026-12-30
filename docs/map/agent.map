@@ -1935,6 +1935,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   share_survives some_part_gains spend_by_weight spite_is_paid split_best splitting_buys_nothing
   spurious_proof_takes_five sum_drops_goods total_eq_zero_iff total_of_clean
   unanchored_coadaptation_spirals worst_mind_costs_its_share wrong_weights zero_best
+  foreign_tiebreak_early_lockin
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1952,6 +1953,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   shapleyVal_unique small_trade_exists spite_looks_like_sharing standsIn_of_faithful steering_deterred
   steering_gain_le strict_dominance_violation_certifies_irrationality subagent_iff_exists_mul_add
   trust_in_finitistic_consistency walley_envelope_isBidAskLI
+  sen_alpha_beta_fin_iff_completePreorder cone_sweetening_stays_incomp
+  credal_belief_eq_value_cone_cond sophisticated_never_pumped_chain
+  monotone_cone_never_strictly_dominated
 
 # ================================================================ the library
 
@@ -2116,3 +2120,14 @@ joined: no
 files: LogicalInduction/{Adaptive,AdaptiveGraded,AdaptiveGrid,AdaptivePolicy,AdaptiveReplay,AdaptiveSeparation,Bit*,CertifiedTraining,Compact*,EffectiveTrader,Evidence,ExactInfra,FinitePosterior,FirmCheck,Forecast*,GradedClaims,GradedProposer,MovingClaims,OpenFrontier,Proposer,SharedFeatures,Universal,UniversalAffine,UniversalBounds,UniversalDepth,UniversalGroupRational,UniversalGroupRationalCode,UniversalVariation}
 about: Adaptive policy existence and separation, polymorphic compactness, exact universal schedule characterization, clocked poly-time traders, and exact rational Infra-Bayesian minimax.
 result: Adaptive.exists_market = A single market simultaneously protects against any countable sequence of adaptive policies.
+
+[topic Incomplete, cyclic and path-dependent preferences]
+joined: partly
+files: Values/*
+about: Non-scalar preference foundations (choice rules, incomplete preorders, cyclic tradeoffs, unresolved cones over mixtures, belief-value rotation boundaries, decision-tree dynamic consistency, monotone cone commitment, and foreign tie-breaker lock-in).
+result: sen_alpha_beta_fin_iff_completePreorder = Sen alpha and beta on finite menus characterize complete-preorder choice.
+result: cone_sweetening_stays_incomp = Uncertainty over scalar consequentialist utilities automatically produces sweetening-resistant incomparability over mixtures.
+result: credal_belief_eq_value_cone_cond = Belief-value rotation survives Bayesian conditioning for unanimity cones, while breaking under interventions and conditioned maximin.
+result: sophisticated_never_pumped_chain = Sophisticated backward induction blocks every finite offer-chain money pump even with cycles.
+result: monotone_cone_never_strictly_dominated = Path-dependent revealed-cone commitment blocks every strictly U0-dominated pump without premature scalarization or Bewley paralysis.
+result: foreign_tiebreak_early_lockin = A foreign value steering one unit-stakes tie-break under monotone commitment permanently prunes U_H and forces arbitrarily large later regret.

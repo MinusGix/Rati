@@ -26,7 +26,7 @@
 title: Human Values, Representation & Alignment
 status: active
 priority: P1
-core: Rati/Irrationality/* Rati/Bridge/{IrrationalityInfra,EpistemicCalibration,NormativeBargaining,WorldUtility,ValueExtension,CorrectionBasin,Reflection,HumanCare,InfiniteEthics,HistoryOrder,TimeGranularity,TemporalCompression,PreferenceMemory,ApproximateMemory,FadingMemory,LifetimeRegret,Consumption,FixedPrice}
+core: Rati/Irrationality/* Rati/Values/* Rati/Bridge/{IrrationalityInfra,EpistemicCalibration,NormativeBargaining,WorldUtility,ValueExtension,CorrectionBasin,Reflection,HumanCare,InfiniteEthics,HistoryOrder,TimeGranularity,TemporalCompression,PreferenceMemory,ApproximateMemory,FadingMemory,LifetimeRegret,Consumption,FixedPrice}
 about: Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
 missing: General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-step drift, non-scalar/incomplete preferences); general incomplete-preference decision & bargaining theory; open-ended reflective processes without fixed target utilities; value-concept splitting under condensation/SLT.
 claim: share_guaranteed_iff | model | general | Concave sharing guarantees a positive share at every scale iff its elasticity pull is bounded.
@@ -41,6 +41,13 @@ claim: bma_closedLoopRegret_le | model | finite | Uncertainty over human plannin
 claim: offSwitch_boltz_phase_transition | model | finite | Unique sharp Boltzmann rationality threshold for deferring to a human off-switch.
 claim: CorrectionBasin.basin | model | general | Local disputed-error and incentive bounds yield a geometric correction basin across successors.
 claim: HumanCare.commitment_gap | example | finite | Caring about a person's outcomes does not automatically make leaving them authority optimal.
+claim: PreferenceFoundations.sen_alpha_beta_fin_iff_completePreorder | broad | general | Exact Sen alpha + beta characterization of complete-preorder choice on finite menus (arbitrary Type*).
+claim: PreferenceFoundations.undominatedChoice_nonempty_iff_acyclic | broad | general | Sen acyclicity theorem: undominated choice is nonempty on all finite menus iff strict preference is acyclic.
+claim: PreferenceFoundations.cone_sweetening_stays_incomp | broad | general | Epistemic/reflective uncertainty over scalar consequentialist utilities automatically produces sweetening-resistant incomparability over mixtures.
+claim: PreferenceFoundations.credal_belief_eq_value_cone_cond | broad | general | Exact belief-value rotation duality survives Bayesian conditioning for unanimity cones (contrasting with intervention and conditioned-maximin breaks).
+claim: PreferenceFoundations.sophisticated_never_pumped_chain | broad | general | Sophisticated backward induction is unconditionally immune to every finite offer-chain pump even with cycles.
+claim: PreferenceFoundations.monotone_cone_never_strictly_dominated | broad | general | Path-dependent revealed-cone commitment blocks every strictly U0-dominated sequential pump without premature scalarization or Bewley paralysis.
+claim: PreferenceFoundations.foreign_tiebreak_early_lockin | model | finite | A foreign value steering a single unit-stakes incomparable tie-break under monotone commitment permanently prunes U_H and forces arbitrarily large regret M later.
 
 [area human-values/bounded-pull-sharing]
 title: Bounded-pull & geometric sharing
@@ -65,10 +72,10 @@ gap: Lacks general conditions making near misses and extra/unshared values safe 
 
 [area human-values/incomplete-preferences]
 title: Incomplete & incommensurable preferences
-coverage: understudied
+coverage: thin
 priority: P1
-have: Finite lower-bound preference extension, world-utility record sufficiency, care-vs-deference separation (ValueExtension, WorldUtility, HumanCare, HistoryOrder).
-gap: No general partial-preorder / multi-criteria decision theory without forced scalarization; unknown how partial alignment, bounded pull, or bargaining behave when values are genuinely incomparable.
+have: Non-scalar choice/preorder/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations: Sen alpha+beta, acyclicity, Plott path-independence, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency, cyclic vs acyclic cone pumps, negative VOI, monotone revealed-cone commitment, foreign tie-break lock-in, history-lifting sufficiency), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder).
+gap: Needs extension from single-agent cones to agent-relative/interpersonal valuation, incomplete-preference bargaining, and value ontology / concept splitting under refinement.
 
 [area human-values/reflection-endorsement]
 title: Open-ended reflection & legitimate value change

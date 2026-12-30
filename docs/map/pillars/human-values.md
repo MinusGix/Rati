@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 58 files (29,810 L, avg 514 L/file) · **Sprawl:** 0 files
+> **Priority:** `P1` · **Status:** `active` · **Core:** 59 files (31,313 L, avg 531 L/file) · **Sprawl:** 0 files
 
 **Summary:** Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
 
@@ -19,7 +19,7 @@ flowchart LR
     P --> A1
     A2["◐ thin: Partial alignment, near-miss tolerance & extra ('foreign') values"]
     P --> A2
-    A3["○ understudied: Incomplete & incommensurable preferences"]
+    A3["◐ thin: Incomplete & incommensurable preferences"]
     P --> A3
     A4["◐ thin: Open-ended reflection & legitimate value change"]
     P --> A4
@@ -43,9 +43,9 @@ flowchart LR
 
 | Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |
 |---|---|---|---|---|
-| **Incomplete & incommensurable preferences** (`incomplete-preferences`) | `○ understudied` | **P1** | Finite lower-bound preference extension, world-utility record sufficiency, care-vs-deference separation (ValueExtension, WorldUtility, HumanCare, HistoryOrder). | No general partial-preorder / multi-criteria decision theory without forced scalarization; unknown how partial alignment, bounded pull, or bargaining behave when values are genuinely incomparable. |
 | **Value ontology & concept splitting** (`value-ontology`) | `○ understudied` | **P1** | Fine-to-coarse fiber-spread regret and quantilizer protection against ontology cracks (OntologyAndDrift). | Zero connection to Condensation or SLT; completely open what happens to weights/shares when a learned concept splits in two or dissolves under refinement. |
 | **Partial alignment, near-miss tolerance & extra ("foreign") values** (`partial-alignment`) | `◐ thin` | **P1** | 1-step hybrid soft-edge loss bounds, log-product containment of multiplicative Goodhart & wrong weights, distaste ceilings, leaky-conversation bounds, ownership commutation drift, correction basins (SoftEdges, WrongValues, Distaste, TwoLayers, Ownership, Objections, CorrectionBasin). | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmodeled indifferent harm ("careless"), multi-step compounding leaks across successors, foreign-value coalitions trading behind our back, and partial alignment over incomplete preferences. |
+| **Incomplete & incommensurable preferences** (`incomplete-preferences`) | `◐ thin` | **P1** | Non-scalar choice/preorder/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations: Sen alpha+beta, acyclicity, Plott path-independence, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency, cyclic vs acyclic cone pumps, negative VOI, monotone revealed-cone commitment, foreign tie-break lock-in, history-lifting sufficiency), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder). | Needs extension from single-agent cones to agent-relative/interpersonal valuation, incomplete-preference bargaining, and value ontology / concept splitting under refinement. |
 | **Open-ended reflection & legitimate value change** (`reflection-endorsement`) | `◐ thin` | **P1** | Contractive reflective hierarchies, Kosoy pre-interaction anchoring, natural-grounding restoring drift, reason-respecting setoids, original-judge coinduction (Reflection, ReflectiveHierarchy, EndorsedChange, Reasons, RestoringDrift, OriginalJudge). | Reflection models still assume either contraction to a fixed point or a preset anchor; lacks a clean theory of open-ended reflection, concept/ontology revision during reflection, and physical-record persistence of endorsement rules. |
 | **Multi-person aggregation & asymmetric agency** (`multi-person`) | `◐ thin` | **P1** | Scale-invariant meta-aggregation (rangeNorm, minimax-regret, Nash/ROSE), 2-principal asymmetric-irrationality exploitation & biased majority cycles (NormativeUncertainty, NormativeBargaining, AsymmetricAgency, Objections). | Mostly 2-player scalar utilities; lacks general crowd aggregation for incomplete, changing, or partially aligned values. |
 | **Bounded-pull & geometric sharing** (`bounded-pull-sharing`) | `● solid` | **P1** | Concave elasticity pull, soft-log geometric choice, Fisher internal markets, KL weight-loss bounds (Pull, GeometricChoice, InternalMarket, WrongValues). | Still assumes scalar differentiable goods and fixed party weights; needs extension to incomplete/non-scalar values and dynamic ontology splits. |
@@ -83,6 +83,13 @@ flowchart LR
 - [`offSwitch_boltz_phase_transition`](../../../Rati/Irrationality/Corrigibility.lean#L399) (`reach: model`, `scope: finite`) — Unique sharp Boltzmann rationality threshold for deferring to a human off-switch.
 - [`CorrectionBasin.basin`](../../../Rati/Bridge/CorrectionBasin.lean#L198) (`reach: model`, `scope: general`) — Local disputed-error and incentive bounds yield a geometric correction basin across successors.
 - [`HumanCare.commitment_gap`](../../../Rati/Bridge/HumanCare.lean#L367) (`reach: example`, `scope: finite`) — Caring about a person's outcomes does not automatically make leaving them authority optimal.
+- [`PreferenceFoundations.sen_alpha_beta_fin_iff_completePreorder`](../../../Rati/Values/PreferenceFoundations.lean#L223) (`reach: broad`, `scope: general`) — Exact Sen alpha + beta characterization of complete-preorder choice on finite menus (arbitrary Type*).
+- [`PreferenceFoundations.undominatedChoice_nonempty_iff_acyclic`](../../../Rati/Values/PreferenceFoundations.lean#L379) (`reach: broad`, `scope: general`) — Sen acyclicity theorem: undominated choice is nonempty on all finite menus iff strict preference is acyclic.
+- [`PreferenceFoundations.cone_sweetening_stays_incomp`](../../../Rati/Values/PreferenceFoundations.lean#L623) (`reach: broad`, `scope: general`) — Epistemic/reflective uncertainty over scalar consequentialist utilities automatically produces sweetening-resistant incomparability over mixtures.
+- [`PreferenceFoundations.credal_belief_eq_value_cone_cond`](../../../Rati/Values/PreferenceFoundations.lean#L759) (`reach: broad`, `scope: general`) — Exact belief-value rotation duality survives Bayesian conditioning for unanimity cones (contrasting with intervention and conditioned-maximin breaks).
+- [`PreferenceFoundations.sophisticated_never_pumped_chain`](../../../Rati/Values/PreferenceFoundations.lean#L1123) (`reach: broad`, `scope: general`) — Sophisticated backward induction is unconditionally immune to every finite offer-chain pump even with cycles.
+- [`PreferenceFoundations.monotone_cone_never_strictly_dominated`](../../../Rati/Values/PreferenceFoundations.lean#L1252) (`reach: broad`, `scope: general`) — Path-dependent revealed-cone commitment blocks every strictly U0-dominated sequential pump without premature scalarization or Bewley paralysis.
+- [`PreferenceFoundations.foreign_tiebreak_early_lockin`](../../../Rati/Values/PreferenceFoundations.lean#L1410) (`reach: model`, `scope: finite`) — A foreign value steering a single unit-stakes incomparable tie-break under monotone commitment permanently prunes U_H and forces arbitrarily large regret M later.
 
 ## 5. Relevant Frontiers
 

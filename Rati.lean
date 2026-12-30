@@ -152,6 +152,7 @@ import Rati.Patterns
 import Rati.Condensation
 import Rati.Learning
 import Rati.Irrationality
+import Rati.Values.PreferenceFoundations
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory
