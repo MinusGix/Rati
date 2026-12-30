@@ -212,18 +212,21 @@ theorem memLp (f : Observation → ℝ) (s : ℝ≥0∞) : MemLp f s q := by
   · exact le_max_right _ _
   · exact le_max_left _ _
 
+theorem second_moment (hw₀ : u w₀ = 0) (hb : |u w| ≤ 1) (c : ℝ) :
+    ∫ x, logDensityRatio (p u c) w₀ x w ^ 2 ∂q ≤ 8 * excessLoss q (p u c) w₀ w := by
+  have hd := mem_domain hb
+  obtain ⟨hl, hu⟩ := abs_le.mp hb
+  have hs (b : Bool) : (logDensityRatio (p u c) w₀ (true, b) w) ^ 2 ≤ (u w) ^ 2 := by
+    rw [ratio hw₀, sq_le_sq, abs_neg]
+    apply le_trans (log_bound (by split <;> linarith))
+    cases b <;> simp [abs_div] <;> linarith
+  rw [integral_q]
+  linarith [hs true, hs false, lower hw₀ hd c]
+
 theorem variance (hw₀ : u w₀ = 0) (hb : ∀ w ∈ W, |u w| ≤ 1) (c : ℝ) :
     RelativelyFiniteVariance q (p u c) w₀ W := by
-  refine ⟨1 / 8, by norm_num, fun w hw => ⟨?_, ?_⟩⟩
-  · exact memLp _ _
-  · have hd := mem_domain (hb w hw)
-    obtain ⟨hl, hu⟩ := abs_le.mp (hb w hw)
-    have hs (b : Bool) : (logDensityRatio (p u c) w₀ (true, b) w) ^ 2 ≤ (u w) ^ 2 := by
-      rw [ratio hw₀, sq_le_sq, abs_neg]
-      apply le_trans (log_bound (by split <;> linarith))
-      cases b <;> simp [abs_div] <;> linarith
-    rw [integral_q]
-    linarith [hs true, hs false, lower hw₀ hd c]
+  refine ⟨1 / 8, by norm_num, fun w hw => ⟨memLp _ _, ?_⟩⟩
+  linarith [second_moment hw₀ (hb w hw) c]
 
 /-- Sufficient geometric inputs. There is no condition on the rank of
 the signal derivative or on the dimension of its zero locus. -/

@@ -11,6 +11,7 @@ import RatiSLT.Analytic.Risk
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
+import RatiSLTExamples.EmpiricalMarket
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
@@ -109,6 +110,33 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.mean_vs_sample,
     ``Rati.SLT.NormalCrossing.midpoint_vanishes,
     ``Rati.SLT.NormalCrossing.learnablePart_jump,
+    ``Rati.SLT.summable_prob_le,
+    ``Rati.SLT.HasRateInProbability.ae_diverges,
+    ``Rati.SLT.Phase.Stream.zero_one,
+    ``Rati.SLT.Phase.Stream.failure_of_upper_rate,
+    ``Rati.SLT.Phase.Paired.iid_buy,
+    ``Rati.SLT.Phase.PartialSums.maximal_sq,
+    ``Rati.SLT.Phase.PartialSums.ae_sublog,
+    ``Rati.SLT.Phase.Noise.moment,
+    ``Rati.SLT.Phase.Noise.ae_summable,
+    ``Rati.SLT.Phase.Frequencies.simultaneous,
+    ``Rati.SLT.Phase.Basin.residual_control,
+    ``Rati.SLT.Phase.Expansion.market,
+    ``Rati.SLT.Phase.Expansion.ratio_boundary,
+    ``Rati.SLT.Phase.Basin.energy_ae_div,
+    ``Rati.SLT.Phase.Basin.pooledCost_settled,
+    ``Rati.SLT.Phase.Basin.pooledCost_exploited,
+    ``Rati.SLT.Phase.Basin.pooledCost_boundary,
+    ``Rati.SLT.Signal.Model.riskShare_iff,
+    ``Rati.SLT.Signal.Model.risk_boundary,
+    ``Rati.SLT.Signal.Model.market,
+    ``Rati.SLT.Disclosure.criterion_iff,
+    ``Rati.SLT.NormalCrossing.Conflict.mixed_market,
+    ``Rati.SLT.NormalCrossing.DisclosurePhases.switches,
+    ``Rati.SLT.NormalCrossing.DisclosurePhases.risk_regions,
+    ``Rati.SLT.NormalCrossing.DisclosurePhases.market,
+    ``Rati.SLT.NormalCrossing.DisclosurePhases.adapted,
+    ``Rati.SLT.NormalCrossing.DisclosurePhases.criterion,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

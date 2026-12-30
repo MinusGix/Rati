@@ -168,10 +168,10 @@ gap: Still operates on pre-fixed finite partitions/tables rather than discoverin
 
 [area logical-induction/slt-complexity]
 title: Singular learning geometry inside logical induction
-coverage: understudied
+coverage: thin
 priority: P1
-have: Deterministic population Gibbs Z(0)/Z(n) capital duality and RLCT settled-gain phase boundary (RatiSLT/Induction*).
-gap: Empirical free energy and competing-singularity phases are available in RatiSLT.Phase. Their use for beliefs inside UniversalPrior and InfraLI remains open, as does a non-asymptotic multiplier-ideal or tropical complexity measure.
+have: Population Gibbs capital duality and almost sure settlement and restricted logical-inductor criteria for empirical posterior risks from competing singularities.
+gap: Move beyond efficient next-claim desks to portfolios, UniversalPrior and InfraLI. A non-asymptotic multiplier-ideal or tropical complexity measure remains open.
 
 # ----------------------------------------------------------------
 
@@ -179,10 +179,10 @@ gap: Empirical free energy and competing-singularity phases are available in Rat
 title: Singular Learning Theory
 status: active
 priority: P1
-core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning}
+core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstant,Empirical,LossWeight,VolumeMoment} RatiSLT/Induction* RatiSLT/Phase/* RatiSLT/Analytic/* RatiSLTExamples/{ProductCoin,ProbeRates,InductionProduct,InductionCopies,InductionAudit,NormalCrossing,PhaseTransition,ValueBias,ValueLearning,EmpiricalMarket}
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
-about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, value and bias confounding, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
+about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, value and bias confounding, KL and Blackwell results, and deterministic and empirical disclosure markets.
 missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
@@ -231,8 +231,20 @@ claim: PhaseTransition.moment_rate | model | general | The posterior 2t-th momen
 claim: PhaseTransition.sample_size_bracket | model | finite | Two fixed misspecified singular basins undergo a high-probability sample-size switch at the predicted two-term scale.
 claim: PhaseTransition.logistic_transition | model | finite | The posterior of a product competing with its square has a logistic limit around the random crossing near beta = 1/4.
 claim: PhaseTransition.midpoint_vanishes | model | finite | A lower-RLCT basin favored in expected log odds against both competitors still disappears from the three-basin posterior.
+claim: Phase/Settlement.summable_prob_le | broad | general | A marginal lower bound by a nonsummable sequence outside probability δ bounds the outer probability of pathwise summability by δ for arbitrarily dependent dates.
+claim: Phase/Exchangeability.zero_one | broad | general | Events invariant under finite permutations of iid observations have outer probability zero or one, without measurability of the event.
+claim: Phase/Exchangeability.failure_of_upper_rate | broad | general | For any summable discount in the unit interval, a bounded measurable symmetric process of that order converges to zero on every path yet permits unbounded settled gains almost surely.
+claim: Phase/Exchangeability.criterion_iff | broad | general | Current disclosure quotes satisfy the logical-inductor criterion for efficient next-claim orders with a uniform short limit iff the nonnegative discount series converges.
+claim: Phase/Concentration.ae_sublog | broad | general | Independent sub-Gaussian increments have squared standardized partial sums almost surely sublogarithmic by a maximal estimate on dyadic blocks.
+claim: Phase/Pathwise.residual_control | broad | finite | On finite data alphabets the empirical free-energy remainder is eventually bounded almost surely by a constant plus an explicit multiple of a common count error.
+claim: Analytic/Risk.pooledCost_settled | broad | finite | A single matching visible pair crossing the nonsummability threshold suffices for a one-share exploit almost surely on any iid realization, without a common risk rate.
+claim: Analytic/Risk.pooledCost_boundary | broad | finite | With finite observations and exposed minimum-loss references, a matching pair passes the series test iff settled exploitation is possible, subject to an exponential moment bound on the summable unit-gap side.
+claim: Analytic/Risk.riskShare_iff | model | finite | At moving loss offsets one component incurs asymptotically all posterior risk iff its cost-weighted profile beats every rival.
+claim: Analytic/Risk.risk_boundary | model | finite | For empirical signal models the separately optimized numerator and denominator determine a sharp disclosure boundary with a temperature condition only at a potentially summable unit gap.
+claim: EmpiricalMarket.mixed_market | model | general | In conflicting dimensions d+2 the risk can vanish without a common order, yet one reference suffices for almost sure exploitation exactly at d=0 under the stated temperature condition.
+claim: EmpiricalMarket.criterion | model | general | Weighted normal crossings give distinct thresholds in inverse temperature for posterior concentration, the short-limited disclosure criterion and attribution of posterior risk.
 claim: InductionEvidence.optimum | broad | general | Optimal surviving market capital equals partition-function ratio Z(0)/Z(n) = Theta(n^lambda (log n)^(1-m)).
-claim: InductionThreshold.threshold | broad | general | Exact RLCT phase boundary r*(lambda_g - lambda) <= 1 for unbounded settled gains at scale n^r.
+claim: InductionThreshold.threshold | broad | general | Unbounded settled gains at scale n^r occur for r*(lambda_g - lambda) < 1 or equality with multiplicity change at least -1.
 claim: InductionReuse.speedup_iff | broad | general | Exact condition for amortized concept-restricted search to achieve vanishing relative query cost.
 claim: ProductCoin.batch_exponents | example | finite | Product coin with excess loss (prod w_i)^2 has RLCT 1/2 and multiplicity d+1.
 
@@ -244,18 +256,18 @@ have: 43/43 comparator theorems in vendor/slt. RatiSLTExamples discharges the fu
 gap: WBIC at inverse temperature 1/log n lies outside the compact positive temperature bounds. General joint order-one residual laws at exact ties also remain open.
 
 [area slt/gibbs-li-bridge]
-title: Blackwell, batching & deterministic Gibbs <-> LI bridge
-coverage: thin
+title: Blackwell, batching and posterior disclosure markets
+coverage: solid
 priority: P1
-have: KL excess loss, batching invariance, Blackwell RLCT monotonicity, cost-weighted Laplace and free-energy wrappers, and Induction* capital, query and concept-search duality.
-gap: Induction* still uses deterministic population Gibbs weights. Transfer the empirical evidence comparisons to belief formation in UniversalPrior or InfraLI.
+have: KL excess loss, batching invariance, Blackwell RLCT monotonicity, population capital and query duality, empirical risk and almost sure exploitation tests even when different references predict incompatible rates.
+gap: Extend the sharp summability converse to non-exposed references and broader critical temperatures. Integrate posterior odds into UniversalPrior or InfraLI.
 
 [area slt/phase-transitions]
 title: Competing singularities and empirical posterior phases
 coverage: solid
 priority: P1
 have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule.
-gap: Extend finite-basin competition to growing families, obtain quantitative finite-sample bounds on the remainders, and apply the results to structured value and bias models.
+gap: Extend finite-basin competition to growing families, quantify finite-sample crossing errors and classify recurrent visits to basins of vanishing probability.
 
 [area slt/structural-nonasymptotic]
 title: Non-asymptotic / structural SLT (multiplier ideals & tropicalization)
@@ -543,9 +555,9 @@ about: Past values, bargaining memory marks, and original judges are only as rel
 [bridge slt + logical-induction]
 status: partial
 priority: P1
-anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/InductionQuery.lean RatiSLTExamples/InductionProduct.lean
+anchors: RatiSLT/InductionEvidence.lean RatiSLT/InductionThreshold.lean RatiSLT/Phase/Settlement.lean RatiSLT/Phase/Exchangeability.lean RatiSLT/Phase/Pathwise.lean RatiSLT/Analytic/Risk.lean RatiSLTExamples/EmpiricalMarket.lean
 question: How do singular learning geometry (RLCT, Watanabe free energy, phase transitions, multiplier ideals / tropicalization) reshape Logical Induction, universal priors, and belief formation?
-next: Extend deterministic Gibbs Induction* in two directions: (A) stochastic empirical SLT.FreeEnergy & competing-singularity belief phase transitions inside UniversalPrior/InfraLI; (B) non-asymptotic multiplier-ideal / sublevel-filtration / tropical complexity measures replacing discrete prefix length.
+next: Empirical free energies now drive an almost sure disclosure criterion for efficient short-limited next-claim traders. Extend to portfolios, UniversalPrior and InfraLI, and develop non-asymptotic geometric complexity.
 
 [bridge condensation + logical-induction]
 status: partial
@@ -640,7 +652,7 @@ status: open
 owner: unassigned
 pillars: slt logical-induction condensation human-values
 question: How do both (A) competing-singularity Watanabe phase transitions and (B) non-asymptotic structural SLT (multiplier ideals, sublevel filtrations, tropicalization) reshape Logical Induction, dynamical concept condensation, and value-basin learning?
-done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, and incomplete-preference decisions from shared reports. NormalCrossing, PhaseTransition, ValueBias and ValueLearning give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
+done_when: Track A is proved for finite competition, posterior readers, agreement of cost rates across visible references, singular value/bias confounding with successive decision switches, incomplete-preference decisions from shared reports, and empirical settlement thresholds under explicit tail conditions. NormalCrossing, PhaseTransition, ValueBias, ValueLearning and EmpiricalMarket give unconditional witnesses. Track B remains open. Construct non-asymptotic complexity from multiplier ideals, sublevel filtrations or tropical geometry and use it in LogicalInduction (UniversalPrior or InfraLI).
 anti_goals: Zero 1D binary tanh/DiscountProbe micro-files; do not model contemporary neural architectures purely for their own sake unless required to unlock a theoretical bridge.
 
 [frontier p1-concepts-for-li]

@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned).
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge.
 
 ## What is proved
 
@@ -253,12 +253,57 @@ Uniformly hiding then revealing the correct action attains equality for every $k
 2. A jointly learnable robust choice needs a common action on each connected component of report overlaps. Each reader may learn a correct answer to its own question while no pair of readers can learn the same correct answer. In `NormalCrossing.robust_choice_iff`, either a global action already works, or the label must pass the threshold of §8 and each label fiber must admit a common action across states and utility completions.
 3. For a fixed-gap family, the actual posterior report goes from nearly blind value to nearly the target's value. The approximation is simultaneous over full-support priors and all payoff tables in $[0,1]$ for the given action space. In `NormalCrossing.decision_bracket` the minimum over readers of their **individual** Bayes values tracks both partitions at the explicit horizons of §8. These policies can differ. The gain can be bounded away from zero iff no action is optimal conditional on every realized label. Even inside the ambiguous window, `LossFamily.question_energy` bounds the change between any two such values by the energy inequality above, since every reader's channel is a garbling of the question.
 
+### 13. From empirical posterior risk to a market test
+
+Use a posterior mass or the pooled risk $R_n$ from Section 9 as a discount $d_n$. The next claim costs $1-d_n$ and settles true on the next date. Both outcomes remain live when the order is placed. The iid observations used for pricing are distinct from these claims. The [market convention](LOGICAL_SLT.md#empirical-prices-on-a-single-stream) specifies which traders and quotes the test covers.
+
+**Why marginal bounds can give a pathwise conclusion.** For $r_n\ge0$ with divergent sum, [Settlement](../RatiSLT/Phase/Settlement.lean) proves
+
+$$
+\Pr^*(Y_n<r_n)\le\delta\ \text{eventually}
+\quad\Longrightarrow\quad
+\Pr^*\!\left(\sum_n |Y_n|<\infty\right)\le\delta .
+$$
+
+On paths of probability $p$ with total budget $B$, the proposed lower bounds on a finite block must satisfy $(p-\delta)\sum r_n\le Bp$. The proof covers bad events by measurable hulls. It needs neither independent dates nor measurable statistics. Letting the confidence approach one proves almost sure divergence from a nonsummable lower order in probability.
+
+One visible pair from Section 9 can supply its predicted lower order with probability bounded away from zero. [Exchangeability](../RatiSLT/Phase/Exchangeability.lean) proves an outer-probability Hewitt–Savage law by approximating a hull by a cylinder and swapping it with an independent copy. A finite permutation preserves every sufficiently late empirical integral. Thus a summability probability strictly below one drops to zero. [Basin.pooledCost_settled](../RatiSLT/Analytic/Risk.lean) applies to any iid realization with the same integrability and contrast conditions as in Section 9. It suffices that **one** matched pair passes
+
+$$
+\Delta=\lambda'_j-\lambda_i<1
+\quad\text{or}\quad
+\Delta=1\ \text{and}\ m'_j-m_i\ge -1 .
+$$
+
+**Why the converse takes more.** For any summable baseline $r_n\in[0,1]$, `Stream.failure_of_upper_rate` constructs symmetric, prefix-measurable discounts of order $\Theta_p(r_n)$ converging to zero on every path. Nevertheless one share per date earns unbounded settled profit almost surely. A uniform observation below $1/(n\log n)$ anywhere in the prefix raises the discount to at least $1/n$. Each date has small exceptional probability. Infinitely many observations trigger a whole block of harmonic discounts by the second Borel–Cantelli lemma.
+
+For finite observation alphabets let $N_n(x)$ count occurrences of $x$, and take $V$ bounding the second moment of each local log density ratio by $V$ times its excess loss. Relative finite variance supplies a finite choice. [Pathwise](../RatiSLT/Phase/Pathwise.lean) bounds the remainder in Section 4 by $C_i+a D_n$ eventually almost surely, where
+
+$$
+D_n=\max_x\frac{4(N_n(x)-nq_x)^2}{n},
+\qquad a=\frac{\beta V}{8}\sum_{x:q_x>0}\frac1{q_x}.
+$$
+
+[Concentration](../RatiSLT/Phase/Concentration.lean) gives $D_n=o(\log n)$ almost surely and uniformly bounded moments of $\exp(uD_n)$ for $0\le u<1/2$. Strict power gaps absorb the first bound. At a summable unit gap the second preserves the full log correction. `Basin.pooledCost_boundary` proves the iff when every minimum-loss reference is a vertex. Only when no pair passes and a matched pair has unit gap do we require $2a<1/2$. This is a sufficient tail condition. Fixed positive prior weights are arbitrary.
+
+**Three different crossings.** [EmpiricalMarket](../RatiSLTExamples/EmpiricalMarket.lean) works in dimension $d+2$. In `Conflict.mixed_market` two misspecified references give vanishing risk without a common order. Their predicted rates are $n^{-2}$ and $1/(n(\log n)^{d+1})$. The second alone forces unbounded profit for every $\beta>0$ at $d=0$. For $d>0$ the theorem rules it out for $\beta<1/16$.
+
+In `DisclosurePhases` the harmful basin has $\lambda=1/2$, $m=1$, cost one and additional loss $\gamma\log n/n$. The competing basin has $\lambda=r+3/2$, $m=d+2$ and cost equal to the product raised to power $2(t+2)$, for arbitrary natural $r,t$. Both may be misspecified. Put $z=\beta\gamma$. For $\gamma>16(r+2)$, the following tests hold for every fixed $\beta>0$.
+
+| Event | Exact region |
+| --- | --- |
+| The lower-loss basin takes all posterior mass in probability | $z\ge r+1$ |
+| One share per day earns unbounded settled profit almost surely | $z<r+2$ or $z=r+2$ and $d=0$ |
+| The lower-loss basin supplies asymptotically all posterior risk in probability | $z\ge r+t+3$ |
+
+Between the two concentration thresholds, including the first, risk has order $n^{r+1-z}(\log n)^{-(d+1)}$ in probability. `Model.riskShare_iff` tests the actual fraction of risk using the cost-weighted posterior. `DisclosurePhases.criterion` proves the restricted logical-inductor criterion exactly on the complement of the middle row, with valid prices at every date.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above make no claim about SGD trajectories or empirical LLC estimators.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The `Induction*` results still concern population Gibbs weights. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
+- [`p1-slt-for-theory`](STATUS.md) remains open for structural, non-asymptotic SLT in logical induction. The empirical disclosure test leaves unrestricted portfolios and integration with UniversalPrior and InfraLI open. Further questions include joint order-one residuals at exact ties, WBIC at $\beta=1/\log n$, and continuous or repeated posterior reports.
 
 ## Build and audit
 
@@ -267,6 +312,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
+lake build RatiSLTExamples.EmpiricalMarket
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

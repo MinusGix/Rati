@@ -10,7 +10,17 @@ $$
 Z(s)=\int_S e^{-sK(w)}\,d\mu(w).
 $$
 
-The SLT volume law says the prior mass with $K\le\varepsilon$ has order $\varepsilon^\lambda |\log\varepsilon|^{m-1}$. It allows singular sets of optimal parameters. The statements below use deterministic population Gibbs weights. A bound in probability at each sample size alone would not justify a pathwise trading claim.
+The SLT volume law says the prior mass with $K\le\varepsilon$ has order $\varepsilon^\lambda |\log\varepsilon|^{m-1}$. It allows singular sets of optimal parameters. The population calculations below use deterministic Gibbs weights. Empirical free energies give a separate pathwise criterion.
+
+## Empirical prices on a single stream
+
+Observe the first $n$ iid draws and set $d_n$ to a posterior basin probability or posterior mean cost. A cost in $[0,1]$ gives a probability price. [Disclosure.quotes](../RatiSLT/Phase/Exchangeability.lean) prices every outstanding claim at $1-d_n$ and every disclosed claim at one. All entries use just the observed prefix. Only the next claim is traded. The iid data set prices, while the disclosure process determines payouts.
+
+For each nonnegative discount path, `Disclosure.criterion_iff` proves that `IsLogicalInductorStream` holds for the efficient next-claim traders with a uniform bound on short positions exactly when $\sum_n d_n<\infty$. The same series test decides whether any funded trader, even with advance knowledge, can earn unbounded **settled** profit. One share each day witnesses divergence. Unrestricted live short positions and portfolios across multiple claims are outside this criterion.
+
+[Empirical settlement](SLT.md#13-from-empirical-posterior-risk-to-a-market-test) proves when this happens almost surely on the same growing data stream. A nonsummable lower order in probability already suffices for divergence. A summable upper order in probability can fail even for symmetric prices converging on every path. The finite-alphabet theorem controls the whole empirical process to obtain the converse under explicit conditions on the references and critical moments.
+
+The [normal-crossing experiments](../RatiSLTExamples/EmpiricalMarket.lean) separate three questions. Which basin makes the prediction? Can a trader keep accumulating gains? Where is the remaining expected cost incurred? Each can change at a different inverse temperature.
 
 ## When the price predicts an actual observation
 

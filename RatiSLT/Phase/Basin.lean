@@ -371,8 +371,9 @@ theorem noise_eq (hiid : IsIIDSample q Xs P) (he : B.reference =ᵐ[q] C.referen
 
 variable [IsProbabilityMeasure P]
 
-theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
-    Tendsto (B.fit Xs) (inProbability P) (𝓝 B.loss) := by
+omit [IsProbabilityMeasure P] in
+theorem fit_ae_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => B.fit Xs (n, ω)) atTop (𝓝 B.loss) := by
   have h₀ := hiid.measurePreserving 0
   have hm := B.measurable_reference
   have hd : ∀ i, IdentDistrib (B.reference ∘ Xs i) (B.reference ∘ Xs 0) P P :=
@@ -385,12 +386,15 @@ theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q
   have he : (∫ ω, B.reference (Xs 0 ω) ∂P) = ∫ x, B.reference x ∂q := by
     exact (integral_map h₀.measurable.aemeasurable hm.aestronglyMeasurable).symm.trans
       (congrArg (fun μ => ∫ x, B.reference x ∂μ) h₀.map_eq)
-  refine tendsto_inProbability_iff.mpr
-    (tendstoInMeasure_of_tendsto_ae (fun n => (B.measurable_fit hiid n).aestronglyMeasurable) ?_)
   filter_upwards [hs] with ω hω
   dsimp only [Function.comp_def] at hω
   rw [he] at hω
   exact hω.neg.congr fun _ => (neg_div _ _).symm
+
+theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
+    Tendsto (B.fit Xs) (inProbability P) (𝓝 B.loss) :=
+  tendsto_inProbability_iff.mpr (tendstoInMeasure_of_tendsto_ae
+    (fun n => (B.measurable_fit hiid n).aestronglyMeasurable) (B.fit_ae_tendsto hiid hint))
 
 theorem energy_div (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q)
     (hr : Tight P (B.residual β Xs)) :

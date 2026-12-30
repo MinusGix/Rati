@@ -1,0 +1,343 @@
+/-
+Copyright (c) 2026 Rati Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
+-/
+import RatiSLTExamples.ValueLearning
+
+/-!
+# Market boundaries for empirical singular posteriors
+
+Two stress tests for the pathwise theory. Distinct misspecified
+references can give *no* common rate for vanishing risk. Just one
+of them can suffice for almost sure exploitation. With a moving
+loss gap and a common reference, posterior selection, settlement
+and attribution of risk can switch at three different temperatures.
+
+The data are iid signs. The disclosure claims are separate from the
+data and each settles true the next day. Only discounts are inferred
+from the data.
+-/
+
+noncomputable section
+
+namespace Rati.SLT.NormalCrossing
+
+open Phase Signal Filter MeasureTheory Real Set SingularLearningTheory Topology Monomial
+
+theorem Monomial.density_le_one {d : ℕ} (t : Fin (d + 2) → ℕ)
+    (w : Fin (d + 2) → ℝ) (hw : w ∈ cube d) : density t w ≤ 1 := by
+  refine Finset.prod_le_one₀ (fun _ _ => pow_nonneg (sq_nonneg _) _) fun j _ => ?_
+  apply pow_le_one₀ (sq_nonneg _)
+  simpa using pow_le_one₀ (abs_nonneg (w j)) (abs_le.mpr (hw j trivial)) (n := 2)
+
+namespace Conflict
+
+open Basin
+
+variable {d : ℕ} (k r t : Bool → Fin (d + 2) → ℕ)
+  {β : ℝ} {v : Bool → ℝ}
+
+/-- The entire class of conflicting weighted monomial experiments
+has valid discounts, even on the initial date. -/
+theorem discounts (hv : ∀ b, 0 < v b) (β : ℝ) :
+    ∀ᵐ ω ∂P, ∀ n, pooledCost (family k r) (costs k r t) v β sample n ω ∈ Ioc (0 : ℝ) 1 :=
+  pooledCost_bounds _ _ hv iid β fun b => density_le_one (t b)
+
+/-- Test each exposed reference separately. At least one must pass.
+Only a potentially summable unit gap needs a temperature condition. -/
+theorem market (hβ : 0 < β) (hv : ∀ b, 0 < v b)
+    (hc : ¬ Pays (family k r) (costs k r t) → ∀ b,
+      lam (k b) (t b + r b) - lam (k b) (r b) = 1 → β < 1 / 16) :
+    ∀ᵐ ω ∂P, Disclosure.Boundary
+      (fun n => pooledCost (family k r) (costs k r t) v β sample n ω)
+      (Pays (family k r) (costs k r t)) := by
+  refine pooledCost_boundary _ _ iid hβ hv (fun j _ =>
+    ((matched_iff k r t j j).mpr rfl).1.2)
+    (fun b => (model (k b) (r b)).biased_momentBound (bias_pos b)) ?_
+  intro hn i j hij h
+  obtain rfl := (matched_iff _ _ _ _ _).mp hij
+  rw [Model.sensitivity]
+  linarith [hc hn i h]
+
+variable (i : Fin (d + 2))
+
+/-- A fourth moment of the product on one side. On the other side
+one of the coordinates enters quadratically. -/
+def mixed (b : Bool) (j : Fin (d + 2)) : ℕ := if b then 2 else if j = i then 1 else 2
+
+private theorem spectra :
+    lam (flat d false) (flat d false) = 1 / 2 ∧
+    critical (flat d false) (flat d false) = Finset.univ ∧
+    lam (flat d true) (mixed i true + flat d true) = 5 / 2 ∧
+    critical (flat d true) (mixed i true + flat d true) = Finset.univ ∧
+    lam (flat d false) (mixed i false + flat d false) = 3 / 2 ∧
+    critical (flat d false) (mixed i false + flat d false) = {i} := by
+  obtain ⟨h, hm⟩ := const_exponents (d := d) 0 0
+  obtain ⟨g, gm⟩ := const_exponents (d := d) 0 2
+  norm_num at h g
+  refine ⟨h, hm, g, gm, ?_⟩
+  have he : lam (flat d false) (mixed i false + flat d false) = 3 / 2 := by
+    refine le_antisymm ((lam_le _ _ i).trans ?_) ?_
+    · norm_num [exponent, mixed, flat]
+    obtain ⟨j, hj⟩ := critical_nonempty (flat d false) (mixed i false + flat d false)
+    rw [← (mem_critical _ _).mp hj]
+    by_cases hj' : j = i <;> norm_num [exponent, mixed, flat, hj']
+  refine ⟨he, ?_⟩
+  ext j
+  rw [mem_critical, he]
+  by_cases hj : j = i <;> norm_num [exponent, mixed, flat, hj]
+
+/-- The fourth-moment reference never pays. The other contributes
+the critical series with exponent `-(d+1)` on log n. -/
+theorem mixed_pays (b : Bool) :
+    Disclosure.Pays 1 (family (flat d) (flat d) b).lam (family (flat d) (flat d) b).m
+      (costs (flat d) (flat d) (mixed i) b).lam (costs (flat d) (flat d) (mixed i) b).m ↔
+        b = false ∧ d = 0 := by
+  change Disclosure.Pays 1 (lam (flat d b) (flat d b)) ((critical (flat d b) (flat d b)).card)
+    (lam (flat d b) (mixed i b + flat d b)) ((critical (flat d b) (mixed i b + flat d b)).card) ↔ _
+  obtain ⟨h, hm, g, gm, f, fm⟩ := spectra i
+  have h' : lam (flat d true) (flat d true) = 1 / 2 := h
+  cases b <;> norm_num [Disclosure.Pays, h, h', hm, g, gm, f, fm]
+
+/-- Consistency does not supply a deterministic scale. Despite this,
+the almost sure settlement criterion has a sharp dimension boundary.
+In dimension two it is driven by just one of the two winners. -/
+theorem mixed_market (hβ : 0 < β) (hv : ∀ b, 0 < v b)
+    (hc : 0 < d → β < 1 / 16) :
+    let R := pooledCost (family (flat d) (flat d))
+      (costs (flat d) (flat d) (mixed i)) v β sample
+    TendstoInMeasure P R atTop (fun _ => 0) ∧ (¬ ∃ u, HasRateInProbability P R u) ∧
+      ∀ᵐ ω ∂P, Disclosure.Boundary (fun n => R n ω) (d = 0) := by
+  intro R
+  let k := flat d
+  let t := mixed i
+  have hp : Pays (family k k) (costs k k t) ↔ d = 0 := by
+    unfold Pays
+    simp only [matched_iff, exists_eq_left', t, k, mixed_pays]
+    simp
+  refine ⟨(contracts_iff k k t hβ hv).mpr ?_, ?_, ?_⟩
+  · intro b
+    have h : critical (k b) (k b) = Finset.univ := (const_exponents 0 0).2
+    exact ⟨i, by simp [h], by cases b <;> simp [t, mixed]⟩
+  · rintro ⟨u, hu⟩
+    obtain ⟨a, _, he⟩ := (exists_pooledCost_rate_iff (family k k) (costs k k t)
+      false hβ hv iid (fun _ => Integrable.of_finite) (fun _ => Signal.memLp _ _)).mp ⟨u, hu⟩
+    have ha (b : Bool) : lam (k b) (k b) - lam (k b) (t b + k b) = a :=
+      (he b b ((matched_iff k k t _ _).mpr rfl)).1
+    obtain ⟨h, _, g, _, f, _⟩ := spectra i
+    have h' : lam (k true) (k true) = 1 / 2 := h
+    change lam (k true) (t true + k true) = _ at g
+    change lam (k false) (t false + k false) = _ at f
+    change lam (k false) (k false) = _ at h
+    linarith [ha true, ha false]
+  · rw [← hp]
+    exact market k k t hβ hv fun hn _ _ => hc (Nat.pos_of_ne_zero (mt hp.mpr hn))
+
+end Conflict
+
+
+/-! ## The leading hypothesis, cumulative gains and the source of risk -/
+
+namespace DisclosurePhases
+
+variable {d : ℕ} (i : Fin (d + 2)) (r t : ℕ)
+
+/-- Both models have the same product likelihood at zero offset.
+The prior kills all but one critical direction on the false side
+and raises *all* exponents on the true side. -/
+def components : Bool → Model
+  | false => model (fun _ => 0) (Conflict.orders i true)
+  | true => model (d := d) (fun _ => 0) (fun _ => r + 1)
+
+/-- Unit harm on one side versus any even moment of order at least
+four on the other. -/
+def harm : ∀ b, ((components i r b).basin 0).Tilt
+  | false => ((components i r false).basin 0).unitTilt
+  | true => tilt (d := d) (fun _ => 0) (fun _ => r + 1) (fun _ => t + 2) 0
+
+theorem bounded (b : Bool) (w : Fin (components i r b).d → ℝ) (hw : w ∈ (components i r b).W) :
+    (harm i r t b).cost w ≤ 1 := by
+  cases b
+  · exact le_rfl
+  · exact density_le_one (d := d) (fun _ => t + 2) w hw
+
+/-- The gap between the minima is γ log n / n. The shared offset a
+can make the whole experiment misspecified. -/
+def offset (a γ : ℝ) (b : Bool) : Profile := ⟨a, if b then 0 else γ, 0⟩
+
+variable {a γ β : ℝ}
+
+theorem admissible (ha : 0 ≤ a) (hγ : 0 ≤ γ) (n : ℕ) (b : Bool) :
+    0 ≤ schedule (offset a γ) n b := by
+  have hl := Real.log_natCast_nonneg n
+  cases b <;> simp only [schedule, Profile.score, offset, ite_true, Bool.false_eq_true,
+    ite_false, zero_mul, sub_zero] <;> positivity
+
+def fit (a γ β : ℝ) (b : Bool) :=
+  (Model.profiles (components i r) β b).shift β (offset a γ b)
+
+def weighted (a γ β : ℝ) (b : Bool) :=
+  (Model.costProfiles (components i r) (harm i r t) β b).shift β (offset a γ b)
+
+private theorem profiles (a γ β : ℝ) :
+    let x := β * log 2 + β * a
+    fit i r a γ β false = ⟨x, 1 / 2 + β * γ, 0⟩ ∧
+    weighted i r t a γ β false = ⟨x, 1 / 2 + β * γ, 0⟩ ∧
+    fit i r a γ β true = ⟨x, 3 / 2 + r, d + 1⟩ ∧
+    weighted i r t a γ β true = ⟨x, 7 / 2 + r + t, d + 1⟩ := by
+  obtain ⟨hf, mf⟩ := Conflict.unique_critical i 0
+  obtain ⟨hu, mu⟩ := const_exponents (d := d) 0 (r + 1)
+  obtain ⟨hv, mv⟩ := const_exponents (d := d) 0 (t + 2 + (r + 1))
+  have he : (fun _ : Fin (d + 2) => t + 2) + (fun _ => r + 1) =
+      fun _ => t + 2 + (r + 1) := rfl
+  norm_num [fit, weighted, Model.profiles, Model.costProfiles, Profile.shift,
+    Profile.basin, offset, components, harm, Basin.unitTilt, Model.basin, model, tilt,
+    he, hf, mf, hu, mu, hv, mv]
+  ring_nf
+  simp
+
+private theorem gaps (a γ β : ℝ) :
+    ((fit i r a γ β true).Ahead (fit i r a γ β false) ↔ r + 1 ≤ β * γ) ∧
+    ((fit i r a γ β false).Ahead (fit i r a γ β true) ↔ β * γ < r + 1) ∧
+    ((weighted i r t a γ β true).Ahead (weighted i r t a γ β false) ↔
+      (r : ℝ) + t + 3 ≤ β * γ) ∧
+    ((weighted i r t a γ β false).Ahead (weighted i r t a γ β true) ↔
+      β * γ < (r : ℝ) + t + 3) := by
+  obtain ⟨hf, hw, hg, hv⟩ := profiles i r t a γ β
+  have hd : 0 ≤ (d : ℝ) := by positivity
+  simp only [hf, hw, hg, hv, Profile.Ahead]
+  grind
+
+/-- Exact concentration tests in the actual posterior and the
+normalized cost-weighted posterior, including arbitrary fixed
+prior masses. Both equalities go to the larger multiplicity. -/
+theorem switches (ha : 0 ≤ a) (hγ : 0 ≤ γ) (hβ : 0 < β) (v : Bool → ℝ) :
+    let F := fun x : ℕ × (ℕ → Bool) =>
+      Model.energies (components i r) β (schedule (offset a γ) x.1) x + Basin.priorCorrection v
+    (TendstoInMeasure P (fun n ω => posterior (F (n, ω)) true) atTop (fun _ => 1) ↔
+      r + 1 ≤ β * γ) ∧
+    (TendstoInMeasure P (Model.riskShare (components i r) (harm i r t) v β
+      (schedule (offset a γ)) true) atTop (fun _ => 1) ↔
+      (r : ℝ) + t + 3 ≤ β * γ) := by
+  intro F
+  have hs := Eventually.of_forall (f := atTop) (admissible ha hγ)
+  have hf := (((Model.offsetLaw (components i r) β).expansion
+    (Model.expansion (components i r) hβ) (offset a γ) hs).prior
+      (Basin.priorCorrection v)).phaseLaw.concentration_iff true
+  have hg := Model.riskShare_iff (components i r) (harm i r t) hβ (offset a γ) v hs true
+  rw [hf, hg]
+  simpa [fit, weighted] using And.intro (gaps i r t a γ β).1 (gaps i r t a γ β).2.2.1
+
+
+
+private theorem leaders (a γ β : ℝ) :
+    (Optimal (fit i r a γ β) false ↔ β * γ < r + 1) ∧
+    (Optimal (fit i r a γ β) true ↔ r + 1 ≤ β * γ) ∧
+    (Optimal (weighted i r t a γ β) false ↔ β * γ < (r : ℝ) + t + 3) ∧
+    (Optimal (weighted i r t a γ β) true ↔ (r : ℝ) + t + 3 ≤ β * γ) := by
+  obtain ⟨h, h', g, g'⟩ := gaps i r t a γ β
+  simp [Optimal, Bool.forall_bool, Profile.not_ahead_self, h, h', g, g']
+
+/-- Before the first crossing risk is of constant order. In the middle
+it is governed by the decreasing probability of the harmful basin and
+finally by the local moment within the selected basin. -/
+theorem risk_regions (ha : 0 ≤ a) (hγ : 0 ≤ γ) (hβ : 0 < β) (v : Bool → ℝ) :
+    let R := Model.risk (components i r) (harm i r t) v β (schedule (offset a γ))
+    (β * γ < r + 1 → HasRateInProbability P R (fun _ => 1)) ∧
+    (r + 1 ≤ β * γ → β * γ < (r : ℝ) + t + 3 →
+      HasRateInProbability P R (powerLog (r + 1 - β * γ) (-(d + 1 : ℝ)))) ∧
+    ((r : ℝ) + t + 3 ≤ β * γ → HasRateInProbability P R (powerLog (-(t + 2 : ℝ)) 0)) := by
+  intro R
+  obtain ⟨hf, hw, hg, hv⟩ := profiles i r t a γ β
+  obtain ⟨h, h', g, g'⟩ := leaders i r t a γ β
+  have hr {b c : Bool} (hb : Optimal (fit i r a γ β) b)
+      (hc : Optimal (weighted i r t a γ β) c) :
+      HasRateInProbability P R (fun n =>
+        exp ((fit i r a γ β b).score n - (weighted i r t a γ β c).score n)) :=
+    Model.risk_rate _ _ hβ (offset a γ) v (Eventually.of_forall (admissible ha hγ)) hb hc
+  have ht : 0 ≤ (t : ℝ) := by positivity
+  refine ⟨fun hl => ?_, fun hl hu => ?_, fun hl => ?_⟩
+  · simpa only [hf, hw, sub_self, exp_zero] using hr (h.mpr hl) (g.mpr (by linarith))
+  · rw [rate_powerLog_iff]
+    convert hr (h'.mpr hl) (g.mpr hu) using 2
+    simp only [hg, hw, Profile.score]
+    ring_nf
+  · rw [rate_powerLog_iff]
+    convert hr (h'.mpr (by linarith)) (g'.mpr hl) using 2
+    simp only [hg, hv, Profile.score]
+    ring_nf
+
+/-- The middle crossing is included in the profitable regime exactly
+in dimension two. -/
+def pays (d r : ℕ) (z : ℝ) : Prop :=
+  z < r + 2 ∨ z = r + 2 ∧ d = 0
+
+private theorem settlement {b c : Bool} (hb : Optimal (fit i r a γ β) b)
+    (hc : Optimal (weighted i r t a γ β) c) :
+    ((fit i r a γ β b).Pays (weighted i r t a γ β c) ↔ pays d r (β * γ)) ∧
+    ((fit i r a γ β b).Critical (weighted i r t a γ β c) → β * γ = r + 2) := by
+  obtain ⟨hf, hw, hg, hv⟩ := profiles i r t a γ β
+  obtain ⟨h, h', g, g'⟩ := leaders i r t a γ β
+  have ht : 0 ≤ (t : ℝ) := by positivity
+  have hd : 0 ≤ (d : ℝ) := by positivity
+  have he : d = 0 ↔ (d : ℝ) = 0 := by simp
+  cases b <;> cases c <;> simp only [h, h', g, g'] at hb hc <;>
+    simp only [hf, hw, hg, hv, Profile.Critical, Profile.Pays, Disclosure.Pays,
+      one_mul, pays, he] <;>
+    grind
+
+/-- A pathwise settlement test. It applies at every temperature away
+from the middle crossing, and there too when the loss scale is large
+enough or the logarithmic correction leaves the series divergent. -/
+theorem market (ha : 0 ≤ a) (hγ : 0 ≤ γ) (hβ : 0 < β) (v : Bool → ℝ)
+    (hc : β * γ = r + 2 → 0 < d → β < 1 / 16) :
+    ∀ᵐ ω ∂P, Disclosure.Boundary
+      (fun n => Model.risk (components i r) (harm i r t) v β (schedule (offset a γ)) n ω)
+      (pays d r (β * γ)) := by
+  obtain ⟨h, h', g, g'⟩ := leaders i r t a γ β
+  obtain ⟨b, hb⟩ : ∃ b, Optimal (fit i r a γ β) b := by
+    rcases lt_or_ge (β * γ) (r + 1) with hl | hl
+    · exact ⟨false, h.mpr hl⟩
+    · exact ⟨true, h'.mpr hl⟩
+  obtain ⟨c, hc'⟩ : ∃ c, Optimal (weighted i r t a γ β) c := by
+    rcases lt_or_ge (β * γ) ((r : ℝ) + t + 3) with hl | hl
+    · exact ⟨false, g.mpr hl⟩
+    · exact ⟨true, g'.mpr hl⟩
+  obtain ⟨hp, he⟩ := settlement i r t hb hc'
+  rw [← hp]
+  refine Model.risk_boundary _ _ hβ _ _ (Eventually.of_forall (admissible ha hγ)) hb hc' ?_
+  intro hn hu
+  exact hc (he hu) (Nat.pos_of_ne_zero fun hd => hn (hp.mpr (.inr ⟨he hu, hd⟩)))
+
+open Disclosure LogicalInduction
+
+/-- Data adaptation holds path by path, including the quotes of
+outstanding claims. -/
+theorem adapted (a γ β : ℝ) (v : Bool → ℝ) {n : ℕ} {ω ω' : ℕ → Bool}
+    (he : ∀ j < n, ω j = ω' j) :
+    let R := Model.risk (components i r) (harm i r t) v β (schedule (offset a γ))
+    quotes (fun k => R k ω) n = quotes (fun k => R k ω') n :=
+  quotes_prefix (Model.risk_symmetric _ _ _ _ _) he
+
+/-- For sufficiently large γ the criterion holds for **all** fixed
+positive temperatures. The order of the local safe moment controls
+the last crossing, but has no effect on this middle crossing. -/
+theorem criterion (ha : 0 ≤ a) (hγ : 16 * ((r : ℝ) + 2) < γ) (hβ : 0 < β) (v : Bool → ℝ) :
+    let R := Model.risk (components i r) (harm i r t) v β (schedule (offset a γ))
+    ∀ᵐ ω ∂P, (∀ n, R n ω ∈ Icc (0 : ℝ) 1) ∧
+      (IsLogicalInductorStream worlds reward desks (quotes (fun n => R n ω)) ↔
+        ¬pays d r (β * γ)) := by
+  intro R
+  have hγ' : 0 < γ := lt_trans (by positivity) hγ
+  have hc : β * γ = r + 2 → 0 < d → β < 1 / 16 := by
+    intro he _
+    exact (mul_lt_mul_iff_left₀ hγ').mp (by linarith)
+  have hn (n ω) : 0 ≤ R n ω := Model.risk_nonneg _ _ _ _ _ _ _
+  filter_upwards [market i r t ha hγ'.le hβ v hc, Model.risk_le (components i r) (harm i r t)
+    v β (schedule (offset a γ)) (bounded i r t)] with ω hw hu
+  exact ⟨fun n => ⟨hn n ω, hu n⟩, hw.criterion fun n => hn n ω⟩
+
+end DisclosurePhases
+
+end Rati.SLT.NormalCrossing

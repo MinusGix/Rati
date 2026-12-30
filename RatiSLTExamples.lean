@@ -9,6 +9,6 @@ import RatiSLTExamples.ValueBias
 /-!
 The examples above include the geometry and stochasticity proofs for
 singular normal crossings and the value-bias symmetry. Build
-`RatiSLTExamples.PhaseTransition` and `RatiSLTExamples.ValueLearning`
-for applications importing full resolution via `RatiSLT.Analytic`.
+`RatiSLTExamples.PhaseTransition`, `RatiSLTExamples.ValueLearning` and
+`RatiSLTExamples.EmpiricalMarket` for applications importing full resolution via `RatiSLT.Analytic`.
 -/
