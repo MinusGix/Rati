@@ -253,15 +253,10 @@ theorem penalty_log {n : ℕ} (hn : 1 < (n : ℝ)) :
 
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
 
-omit [Nonempty X] [Fintype X] in
-theorem excess_measurable [Finite X] : Measurable (excessLoss q B.p B.w₀) := by
-  let := Fintype.ofFinite X
-  have he (w) : excessLoss q B.p B.w₀ w =
-      ∑ x, q.real {x} * logDensityRatio B.p B.w₀ x w := integral_fintype Integrable.of_finite
-  simp_rw [funext he]
-  refine Finset.measurable_fun_sum _ fun i _ => Measurable.const_mul ?_ _
-  exact (measurable_uncurry_logDensityRatio B.standing.measurable B.w₀).comp
-    (measurable_const.prodMk measurable_id)
+omit [Nonempty X] [Fintype X] [MeasurableSingletonClass X] in
+theorem excess_measurable : Measurable (excessLoss q B.p B.w₀) :=
+  (measurable_uncurry_logDensityRatio B.standing.measurable B.w₀).stronglyMeasurable
+    |>.integral_prod_left |>.measurable
 
 /-- Numerical coefficient of the common fluctuation. -/
 def sensitivity (q : Measure X) (β V : ℝ) := β * V * weight q / 8
@@ -376,7 +371,7 @@ Two useful choices are t = n and t = nβ. -/
 def approximation (β t : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :=
   β * (x.1 * B.fit Xs x) - log (laplaceScale B.lam B.m t)
 
-omit [MeasurableSpace Ω] in
+omit [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 /-- One deterministic constant for every sample, date and temperature,
 when nβ is a fixed multiple of the chosen scale. We can normalize at
 t = nβ even when β depends on the date or data. -/
@@ -462,7 +457,7 @@ theorem anytime_posterior [Fintype I] [Nonempty I] (hiid : IsIIDSample q Xs P) :
   rw [sub_sub_sub_comm, two_mul]
   exact (abs_sub _ _).trans (add_le_add (he i) (he j))
 
-omit [MeasurableSpace Ω] in
+omit [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 /-- A single path can be used at all fixed temperature values. -/
 theorem residual_envelope (Xs : ℕ → Ω → X) (hβ : 0 < β) (hv : B.MomentBound V) :
     ∃ C : ℝ, ∀ ω, Regular q Xs ω → ∀ᶠ n in atTop,
@@ -639,7 +634,7 @@ theorem visible_representative (D : I → Basin q)
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
   (B C : Basin q) {U V : ℝ}
 
-omit [MeasurableSpace Ω] in
+omit [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 theorem residual_path {ω : Ω} (hr : Frequencies.Regular q Xs ω)
     (hd : Tendsto (fun n => Frequencies.countError q Xs n ω / log n) atTop (𝓝 0))
     (hβ : 0 < β) : Tendsto (fun n => B.residual β Xs (n, ω) / log n) atTop (𝓝 0) := by

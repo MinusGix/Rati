@@ -141,23 +141,21 @@ theorem charged_kernel [Countable X] (hg : Cost B.base B.W g)
     ENNReal.toReal_ofReal (B.prior.nonneg h), ENNReal.toReal_ofReal (hg.nonneg w h)]
   ring
 
-variable [MeasurableSingletonClass X]
-
-theorem law [Finite X] : Volume B.base B.W B.excess B.lam B.m :=
+theorem law : Volume B.base B.W B.excess B.lam B.m :=
   ⟨B.exponents, B.standing.compact.measurableSet,
     priorMeasure_ne_top B.standing.compact.measurableSet
       (B.prior.continuousOn.integrableOn_compact (μ := volume) B.standing.compact),
     B.excess_measurable, B.standing.rfv.excessLoss_nonneg⟩
 
-theorem sublevelRegion [Finite X] : Sublevel.Region B.base B.W B.excess :=
+theorem sublevelRegion : Sublevel.Region B.base B.W B.excess :=
   ⟨B.standing.compact, B.law.finite, B.law.measurable⟩
 
-theorem weighted_data [Finite X] (hg : Cost B.base B.W g) :
+theorem weighted_data (hg : Cost B.base B.W g) :
     Sublevel.Data (weightedPrior B.base g) B.W B.excess :=
   ⟨B.law.region, hg.finite, B.law.measurable, B.law.nonneg⟩
 
 
-variable [Fintype X] [Nonempty X] {z t : ℝ}
+variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X] {z t : ℝ}
 
 omit [IsProbabilityMeasure q] [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 /-- Upper and lower bounds on the coefficient nβ suffice. The
@@ -175,8 +173,8 @@ theorem kernel_window (hw : Regular q Xs ω) (hv : B.MomentBound V) (hn : 0 < n)
   unfold excess
   exact ⟨(exp_le_exp.mpr (by linarith)).trans hl, hu.trans (exp_le_exp.mpr (by linarith))⟩
 
-omit [MeasurableSpace Ω] [Nonempty X] [Fintype X] in
-theorem ratio_bounds [Finite X] (hg : Cost B.base B.W g) (hs : ∀ i, q {Xs i ω} ≠ 0)
+omit [MeasurableSpace Ω] [Nonempty X] [Fintype X] [MeasurableSingletonClass X] in
+theorem ratio_bounds [Countable X] (hg : Cost B.base B.W g) (hs : ∀ i, q {Xs i ω} ≠ 0)
     (hn : 0 < n) (ha : 0 < a) (hb : 0 < b) (r : ℝ)
     (hk : LikelihoodBounds B.W B.excess (B.kernel β Xs n ω) a b z ((n : ℝ) ^ r)) :
     exp (-(2*z)) * Sublevel.ratio (weightedPrior B.base g) B.W B.excess
@@ -216,8 +214,8 @@ theorem compare_series {f y : ℕ → ℝ} (hy : ∀ n, 0 ≤ y n)
   filter_upwards [he] with n hn
   rwa [norm_of_nonneg (hy n)]
 
-omit [MeasurableSpace Ω] [Fintype X] [Nonempty X] in
-theorem test [Finite X] (hg : Cost B.base B.W g) (hs : ∀ i, q {Xs i ω} ≠ 0)
+omit [MeasurableSpace Ω] [Fintype X] [Nonempty X] [MeasurableSingletonClass X] in
+theorem test [Countable X] (hg : Cost B.base B.W g) (hs : ∀ i, q {Xs i ω} ≠ 0)
     (ha : 0 < a) (hb : 0 < b) {u z : ℕ → ℝ} (r : ℝ)
     (hk : ∀ᶠ n in atTop, LikelihoodBounds B.W B.excess (B.kernel (u n) Xs n ω)
       a b (z n) ((n : ℝ) ^ r)) :
@@ -240,8 +238,8 @@ theorem boundary_iff (hg : Cost B.base B.W g) (u : ℕ → ℝ) (Xs : ℕ → Ω
   rw [Disclosure.boundary_iff (d := B.discounts g Xs ω u)
     (fun _ => B.tempered_nonneg hg ..), not_iff_not]
 
-omit [Fintype X] [Nonempty X] [MeasurableSpace Ω] in
-theorem inductor_iff [Finite X] {u : ℕ → ℝ}
+omit [Fintype X] [Nonempty X] [MeasurableSpace Ω] [MeasurableSingletonClass X] in
+theorem inductor_iff {u : ℕ → ℝ}
     {f : C(Fin B.d → ℝ, ℝ)}
     (h : Boundary (B.discounts (Sublevel.Region.square f) Xs ω u)
       (¬B.affordable (Sublevel.Region.square f) r)) :
@@ -446,7 +444,7 @@ theorem annealed_window (hw : Tame q Xs ω) (hu : PowerCalendar u r) :
   exact mul_le_of_le_one_left (sensitivity_nonneg one_pos hv.pos) hz
 
 
-omit [MeasurableSpace Ω] in
+omit [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 /-- The original population budget for every sublinear adaptive
 power calendar, without a small-temperature constant or assumptions
 on the cost-weighted singularity. -/

@@ -328,7 +328,7 @@ Ratios of partition functions at $\beta$ and $a\beta$ converge to $a^{-\lambda}$
   $$\frac{W_n(\beta_1)-W_n(\beta_2)}{1/\beta_1-1/\beta_2}\longrightarrow\lambda.$$
   `Tempering.two_temperatures` allows more general schedules whose ratio has a finite limit different from one.
 
-These limits hold in probability. On a finite alphabet `wbic_strong` gives simultaneous almost-sure conclusions for all positive constants. We prove the leading orders in Theorem 4 and Corollary 2. The Gaussian fluctuation at scale $\sqrt{\log n}$ remains open here.
+These limits hold in probability. On a finite alphabet `wbic_strong` gives simultaneous almost-sure conclusions for all positive constants. [Section 25](#25-which-singularities-have-a-gaussian-wbic-correction) gives the Gaussian correction and the reciprocal optimal temperature through multiplicity.
 
 **Three free energies suffice to recover the tie breakers.** Choose $t=n^\alpha$, $0<\alpha<1/3$, and evaluate $F_j=F_n(t^j/n)$ for $j=1,2,3$ on the same data. The differences $G_j=F_j-F_{j+1}/t$ cancel the unknown empirical reference exactly. Put $H=G_2-2G_1$. Then
 
@@ -707,12 +707,58 @@ $$
 
 The [finite hierarchy theorem](../RatiSLT/Phase/Selection.lean) works for any finite list of separated diverging scales. It needs limiting coefficient ties to be exact sample ties almost surely. A vanishing difference in a leading coefficient could otherwise dominate the next scale. For the Gaussian layer `exact_reference_ties` verifies this from the scalar iid CLT and the zero-variance identity, even when two misspecified log references differ by a constant.
 
+## 25. Which singularities have a Gaussian WBIC correction?
+
+[Correction](../RatiSLT/Analytic/Correction.lean) proves the fluctuation in [Watanabe (2013), Theorem 4](https://www.jmlr.org/papers/v14/watanabe13a.html) and sharpens Corollary 2. Fix a basin, let $t=n\beta$, and use the same iid data at every temperature. Assume $\beta\to0$ in probability and $\Pr(\beta\log n\ge c)\to1$ for some $c>0$. The power may be chosen after seeing the data. These conditions include $a/\log n$ for every $a>0$ and the fitted optimal power.
+
+Write $\widehat L_n$ for the empirical loss at the reference, $A$ for the population Laplace amplitude and $S(t)=t^{-\lambda}(\log t)^{m-1}$. There is one centered, square-integrable function $h$ of an observation. With $H_n=n^{-1/2}\sum_{i=1}^n h(X_i)$,
+
+$$
+\begin{aligned}
+W_n(\beta)-n\widehat L_n &= \lambda/\beta-H_n/\sqrt\beta+O_p(1),\\
+nG_g(\beta)&=\lambda/\beta+H_n/\sqrt\beta+O_p(1),\\
+F_n(\beta)&=t\widehat L_n-\log S(t)-\log A-2\sqrt\beta\,H_n+O_p(\beta).
+\end{aligned}
+$$
+
+The first line is the extensive Gibbs training excess. The second uses the population excess under the **empirical posterior**. The signs imply cancellation when the two are averaged. For every positive date $H_n$ has variance $\operatorname{Var}_q h$, and it converges in law to the centered Gaussian of that variance. For measurable adaptive schedules `wbic_clt` also gives the Gaussian limit of the centered, $\sqrt\beta$-scaled observed training excess. The paper's normalization is $U_n=-H_n/\sqrt{\lambda/2}$.
+
+**What determines the variance?** [Radial](../RatiSLT/Analytic/Radial.lean) integrates over the essential primary faces with the weights from the resolution. Write $T$ for this positive linear functional. On a chart with half-monomial $z=u^k$ the log density ratio factors as $z\,a(x,u)$, with $E_q a=z$. [Moments](../RatiSLT/Analytic/Moments.lean) and [Influence](../RatiSLT/Analytic/Influence.lean) give
+
+$$
+A=\Gamma(\lambda)T(1),\qquad
+h(x)=\frac{\Gamma(\lambda+1/2)}{2\Gamma(\lambda)}
+\frac{T(z-a(x,\cdot))}{T(1)}.
+$$
+
+`bounded_iff` characterizes a bounded-in-probability remainder after subtracting just $\lambda/\beta$ by $h=0$ almost surely. For two basins the corresponding difference stays bounded exactly when $h_1=h_2$ almost surely. In particular two choices of resolution give the same $h$ up to null sets. Equal marginal variances by themselves say nothing about this cancellation.
+
+[Realizable](../RatiSLT/Analytic/Realizable.lean) proves the strict bound
+
+$$
+\operatorname{Var}_q h\ \le\ \frac{\Gamma(\lambda+1/2)^2}{2\Gamma(\lambda)^2}<\frac{\lambda}{2}.
+$$
+
+It suffices that each likelihood ratio $e^{-f(X,w)}$ be integrable with expectation at most one. This follows from realizability at the reference for densities with a common dominating measure. Fatou's lemma applied to $(e^{-za}-1+za)/z^2$ gives $E_q a^2\le2$ at **every** zero of the monomial. Positivity of $T$ then gives the first inequality. The strict second inequality follows by integrating $(\sqrt x-\sqrt\lambda)^2$ against the unnormalized Gamma density. We require no exponential envelope for the chart quotient.
+
+**Why the remainder is bounded.** The quantitative radial estimate handles signed insertions with pullback $K^p a$. Their normalized moments have leading coefficient $\Gamma(\lambda+p)T(a)$ with uniform $O(1/\log t)$ error under the chart bounds. [Perturbation](../RatiSLT/Analytic/Perturbation.lean) uses $p=0,1/2,1,3/2$ and the relative deviation bound from §14. The Taylor error is bounded by a constant times $\beta e^{-tK/2}$ under the prior. This controls both Gibbs numerators and the random denominator with a common scaled error $O(\beta+1/\log t)$. The sample event is independent of the proposed temperature. The stochastic conclusions are in probability and do not assert convergence of expectations of the remainders.
+
+**Calibration through multiplicity.** Put $L=\log n$ and $\Phi=\int_W\varphi$. For **any** proposed power $b$, `calibration_iff` proves
+
+$$
+ W_n(b)-F_n(1)-\log\Phi=O_p(1)
+ \quad\Longleftrightarrow\quad
+ b^{-1}=L+\frac{H_n}{\lambda}\sqrt L-\frac{m-1}{\lambda}\log L+O_p(1).
+$$
+
+The left side already forces $bL\to1$ by §14. This applies to the exact root $\beta_*$, yielding $\sqrt L(\beta_*L-1)+H_n/\lambda\to0$ in probability. Even when the Gaussian term vanishes, multiplicity can still force a diverging $\log L$ correction.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, higher-order WBIC fluctuations and tests between arbitrary signals sharing an unobserved random amplitude.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the order-one WBIC remainder and tests between arbitrary signals sharing an unobserved random amplitude.
 
 ## Build and audit
 
@@ -721,7 +767,7 @@ The two umbrella modules keep full resolution optional. The analytic application
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
 lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
-lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
+lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Correction RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
 lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
 lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket

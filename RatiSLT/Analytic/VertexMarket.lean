@@ -159,7 +159,7 @@ theorem pieces (hg : ∀ i, Cost (H i).base (H i).W (g i)) (hv : ∀ i, 0 < v i)
     (fun i => piece_nonneg H g hg hv i Xs ω u) (Eventually.of_forall fun n => ?_)
   simp only [piece, pooledDiscounts, ← mul_div_assoc, ← Finset.sum_div]
 
-variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
+variable [Fintype X] [Nonempty X]
 
 theorem piece_eq (i j : I) (hw : Tame q Xs ω) (hg : ∀ i, Cost (H i).base (H i).W (g i))
     (v : I → ℝ) (u : Pay) (r : ℝ) {n : ℕ} (hn : 0 < n) :

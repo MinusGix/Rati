@@ -819,7 +819,7 @@ def fixedProfile (D : I → Basin q) (i : I) : Profile :=
 
 variable [Fintype X] [Nonempty X] [MeasurableSingletonClass X]
 
-omit [MeasurableSpace Ω] in
+omit [MeasurableSpace Ω] [MeasurableSingletonClass X] in
 theorem bounded_residual [IsProbabilityMeasure q] (B : Basin q) {ω : Ω}
     (hw : Frequencies.Regular q Xs ω) (hβ : 0 < β) (C : ℝ) :
     ∃ K : ℝ, ∀ᶠ n in atTop, Frequencies.countError q Xs n ω ≤ C →

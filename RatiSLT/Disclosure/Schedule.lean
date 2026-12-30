@@ -292,7 +292,7 @@ end Experiments
 section Pooled
 
 variable {I X Ω : Type*} [MeasurableSpace X] [Fintype X] [Nonempty X]
-  [MeasurableSingletonClass X] {q : Measure X} [IsProbabilityMeasure q]
+  {q : Measure X} [IsProbabilityMeasure q]
   {Xs : ℕ → Ω → X} {ω : Ω} {u : Pay} (B C : Basin q)
 
 theorem Schedule.part_iff (h : Schedule τ r x y) (hw : Tame q Xs ω) (hu : PowerCalendar u r)
@@ -385,7 +385,7 @@ theorem Schedule.share_iff (h : Schedule τ r x y) (i : I)
   rw [ite_eq_right hk]
   exact Ideal.zero_mem _
 
-omit [Fintype X] [Nonempty X] [MeasurableSingletonClass X] [IsProbabilityMeasure q] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 /-- An event passes precisely when each component passes. -/
 theorem book_report (S : Finset I) (hτ : ∀ n, n ≤ τ n)
     (hv : ∀ k, 0 < v k) (hr : PositiveReserve R) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) :
@@ -426,7 +426,7 @@ omit [Fintype X] in
 /-- Recurrence with any positive mass rules out *every* latency
 policy. There is no bound on the delay or restriction on how it is
 chosen. A weak optimum in just one window is sufficient. -/
-theorem recurrent [Finite X] [MeasurableSpace Ω] [Nonempty I]
+theorem recurrent [MeasurableSingletonClass X] [Finite X] [MeasurableSpace Ω] [Nonempty I]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {a : I → ℝ} {f : X → ℝ} (ho : Basin.OnLine H a f) (hiid : IsIIDSample q Xs P) :
     ∀ᵐ ω ∂P, ∀ i, (∃ w, Optimal (Line.adjust (Basin.fixedProfile H) a w) i) →

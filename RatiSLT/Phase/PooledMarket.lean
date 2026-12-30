@@ -211,10 +211,10 @@ theorem part_charged (hw : Tame q Xs ω) (hg : Cost B.base B.W g)
       B.charged g (u n) Xs n ω / C.normalizer Xs ω u r n := by
   rw [part_mul, B.charged_kernel hg hw.support _ hn]
 
-variable [IsProbabilityMeasure q] [MeasurableSingletonClass X]
+variable [IsProbabilityMeasure q]
 
 omit [Fintype X] [Nonempty X] in
-theorem relative_data [Finite X] (hl : C.loss ≤ B.loss) (hf : ν B.W ≠ ⊤) :
+theorem relative_data (hl : C.loss ≤ B.loss) (hf : ν B.W ≠ ⊤) :
     Sublevel.Data ν B.W (B.relativeLoss C) :=
   ⟨B.law.region, hf, B.law.measurable.add_const _, fun w hw =>
     add_nonneg (B.law.nonneg w hw) (sub_nonneg.mpr hl)⟩
@@ -234,7 +234,7 @@ theorem part_bounds (hw : Tame q Xs ω) (hu : PowerCalendar u r)
     div_le_div_of_nonneg_right h.2 (laplace_ge ..)⟩
 
 omit [Fintype X] [Nonempty X] in
-theorem relative_budget [Finite X] (hl : C.loss ≤ B.loss) (ν : Measure (Fin B.d → ℝ))
+theorem relative_budget (hl : C.loss ≤ B.loss) (ν : Measure (Fin B.d → ℝ))
     (s t : ℝ) : Sublevel.Bounded ν B.W (B.relativeLoss C) s t ↔
       (B.loss = C.loss → Sublevel.Bounded ν B.W B.excess s t) := by
   rcases hl.eq_or_lt with h|h
@@ -276,11 +276,11 @@ theorem part_iff (hw : Tame q Xs ω) (hu : PowerCalendar u r)
 def Trailing := C.loss < B.loss ∨ C.loss = B.loss ∧
     (C.lam < B.lam ∨ C.lam = B.lam ∧ B.m ≤ C.m)
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem Trailing.loss_le {B C : Basin q} (h : B.Trailing C) : C.loss ≤ B.loss :=
   h.elim LT.lt.le fun he => he.1.le
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem penalty_order (h : C.lam < B.lam ∨ C.lam = B.lam ∧ B.m ≤ C.m) :
     ∀ᶠ t in atTop, laplaceScale B.lam B.m t ≤ laplaceScale C.lam C.m t := by
   by_cases t : C.lam = B.lam ∧ B.m = C.m
@@ -298,7 +298,7 @@ theorem penalty_order (h : C.lam < B.lam ∨ C.lam = B.lam ∧ B.m ≤ C.m) :
   exact (one_le_div (llcScale_pos hm)).mp he
 
 omit [Fintype X] [Nonempty X] in
-theorem partition_order [Finite X] (h : C.lam < B.lam ∨ C.lam = B.lam ∧ B.m ≤ C.m)
+theorem partition_order (h : C.lam < B.lam ∨ C.lam = B.lam ∧ B.m ≤ C.m)
     {a : ℝ} (ha : 0 < a) :
     ∃ M > (0 : ℝ), ∀ᶠ t in atTop,
       laplaceIntegral B.base B.W B.excess (a * t) ≤ M * laplaceIntegral C.base C.W C.excess t := by
@@ -354,7 +354,7 @@ theorem positive_part (hw : Tame q Xs ω) (hu : PowerCalendar u r) :
 
 variable (D : I → Basin q) (j : I)
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem trailing_of_optimal (hj : Optimal (profiles D 1) j) (i : I) :
     (D i).Trailing (D j) := by
   rcases hj.eq_or_ahead i with h|h
@@ -381,7 +381,7 @@ def share (i : I) (v : I → ℝ) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) : 
   fun n => v i * evidence (D i).p (D i).W (D i).φ (u n) Xs n ω /
     pooledEvidence D v (u n) Xs n ω
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem share_mem (hv : ∀ i, 0 < v i) (i : I) (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) (n : ℕ) :
     share D i v Xs ω u n ∈ Icc (0 : ℝ) 1 := by
   let Z (j : I) := v j * evidence (D j).p (D j).W (D j).φ (u n) Xs n ω
@@ -392,7 +392,7 @@ theorem share_mem (hv : ∀ i, 0 < v i) (i : I) (Xs : ℕ → Ω → X) (ω : Ω
   exact ⟨div_nonneg (hp i) hs, div_le_one_of_le₀
     (Finset.single_le_sum (f := Z) (fun j _ => hp j) (Finset.mem_univ i)) hs⟩
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 /-- The same probability-one event works for all prior weights,
 temperatures, components and sample sizes. -/
 theorem ae_share [MeasurableSpace Ω] [Nonempty I] {P : Measure Ω}
@@ -409,7 +409,7 @@ theorem ae_share [MeasurableSpace Ω] [Nonempty I] {P : Measure Ω}
       exp_log (hw j n (u n)).2, exp_log (hv j), mul_comm]
   simp only [share, pooledEvidence, posterior_apply, Pi.add_apply, he]
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem share_indicator [DecidableEq I] (i : I) (v : I → ℝ)
     (Xs : ℕ → Ω → X) (ω : Ω) (u : Pay) :
     share D i v Xs ω u = pooledDiscounts D (fun k =>
@@ -430,7 +430,7 @@ def localBudgets (r : ℝ) := ∀ i, (D i).loss = (D j).loss →
   Sublevel.Bounded (weightedPrior (D i).base (g i)) (D i).W (D i).excess
     ((D j).lam + r⁻¹) ((D j).m - 1)
 
-omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] [MeasurableSingletonClass X] in
+omit [Fintype X] [Nonempty X] [IsProbabilityMeasure q] in
 theorem pooledDiscounts_nonneg (hg : ∀ i, Cost (D i).base (D i).W (g i))
     (hv : ∀ i, 0 < v i) (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (n : ℕ) :
     0 ≤ pooledDiscounts D g v Xs ω u n := by
@@ -480,7 +480,7 @@ theorem PriceTest.positive_mix (test : PriceTest I Q) (hv : ∀ i, 0 < v i)
   exact he.mono fun n hn => by rw [hn, one_mul]
 
 omit [Fintype X] [Nonempty X] in
-theorem normalizer_pos [Finite X] (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :
+theorem normalizer_pos (Xs : ℕ → Ω → X) (ω : Ω) (u : ℕ → ℝ) (r : ℝ) (n : ℕ) :
     0 < B.normalizer Xs ω u r n :=
   mul_pos (exp_pos _) (B.law.positive (by positivity))
 
@@ -578,6 +578,8 @@ theorem pooled_ideals (f : ∀ i, C(Fin (D i).d → ℝ, ℝ))
   have hg := fun i => (D i).sublevelRegion.cost (f i)
   exact (criterion_iff (pooledDiscounts_nonneg D _ hg hv Xs ω u)).trans
     (pooled_iff D j _ hw hu hj hc hg hv)
+
+variable [MeasurableSingletonClass X]
 
 omit [Fintype X] in
 /-- Below the square-root calendar no match of references is needed.
