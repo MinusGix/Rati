@@ -164,6 +164,37 @@ theorem joint [Finite I] [IsProbabilityMeasure q] (hiid : IsIIDSample q Xs P) :
   filter_upwards [E.Ψ_ae_eq n] with ω h u
   exact h ⟨i,u⟩
 
+/-- Multivariate CLT on arbitrary observation spaces in a form with
+a canonical target space and explicit covariance, including singular
+laws. The finite family need not be independent. -/
+theorem vector [Finite I] [IsProbabilityMeasure q] (hiid : IsIIDSample q Xs P)
+    {g : I → X → ℝ} (hm : ∀ i, Measurable (g i)) (h₂ : ∀ i, MemLp (g i) 2 q) :
+    ∃ (μ : Measure (I → ℝ)) (_ : IsProbabilityMeasure μ), IsGaussian μ ∧
+      (∀ i, ∫ z, z i ∂μ = 0) ∧
+      (∀ i j, cov[fun z => z i, fun z => z j; μ] = cov[g i, g j; q]) ∧
+      TendstoInDistribution (fun n ω i => statistic q Xs (g i) n ω) atTop id (fun _ => P) μ := by
+  let := Fintype.ofFinite I
+  let S i := scalar hiid (g i) (hm i) (h₂ i)
+  obtain ⟨Q, hQ, E, ht⟩ := joint S hiid
+  let atIndex (i : I) : Domain (fun i => (S i).block) := ⟨i, ()⟩
+  let Z := evaluate S ∘ E.Ψlim
+  have hz : AEMeasurable Z Q := ht.aemeasurable_limit
+  have hp : IsProbabilityMeasure (Q.map Z) := (Measure.isProbabilityMeasure_map_iff hz).mpr hQ
+  refine ⟨Q.map Z, hp, ?_, ?_, ?_, ht.forall_aemeasurable, aemeasurable_id, ?_⟩
+  · let e := Fintype.equivFin I
+    let L := (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ => ℝ) e.symm).symm
+    apply (isGaussian_map_equiv_iff L).mp
+    rw [AEMeasurable.map_map_of_aemeasurable L.continuous.measurable.aemeasurable hz]
+    exact E.gaussian _ (atIndex ∘ e.symm)
+  · intro i
+    rw [integral_map hz (measurable_pi_apply i).aestronglyMeasurable]
+    exact E.mean_zero (atIndex i)
+  · intro i j
+    rw [covariance_map_fun (measurable_pi_apply i).aestronglyMeasurable
+      (measurable_pi_apply j).aestronglyMeasurable hz]
+    exact E.cov (atIndex i) (atIndex j)
+  · simpa only [Measure.map_id] using ht.tendsto
+
 end Response
 
 /-- Tightness is preserved by exponentiation. -/

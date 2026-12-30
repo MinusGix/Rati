@@ -296,6 +296,26 @@ theorem bounded_iff (hiid : IsIIDSample q Xs P) (hb : WBICWindow (inProbability 
     filter_upwards [A.score_zero hiid (A.zero_iff.mpr hz)] with ω he
     rw [he, zero_div, add_zero]
 
+/-- A vanishing difference on the original data stream is equivalent
+to equality of the one-observation influences. -/
+theorem score_difference_iff {C : Basin q} (F : C.Atlas)
+    (hiid : IsIIDSample q Xs P) :
+    Tendsto (fun x => A.score Xs x - F.score Xs x) (inProbability P) (𝓝 0) ↔
+      A.influence =ᵐ[q] F.influence := by
+  constructor
+  · intro he
+    have hz := zero_variance (Y := fun x => A.score Xs x - F.score Xs x)
+      (variance_nonneg _ _) (A.contrast_clt F hiid) he
+    have hg := ae_eq_integral_of_variance_eq_zero (A.memLp_influence.sub F.memLp_influence) hz
+    rw [integral_sub' (A.memLp_influence.integrable (by norm_num))
+      (F.memLp_influence.integrable (by norm_num)), mean_influence, mean_influence, sub_zero] at hg
+    exact hg.mono fun x hx => sub_eq_zero.mp hx
+  intro hz
+  refine tendsto_const_nhds.congr' (eventually_of_ae (Eventually.of_forall fun n => ?_))
+  filter_upwards [ae_all_iff.mpr fun i =>
+    (hiid.measurePreserving i).quasiMeasurePreserving.ae hz] with ω he
+  simp only [score_eq, show ∀ i, A.influence (Xs i ω) = F.influence (Xs i ω) from he, sub_self]
+
 /-- Cross-basin cancellation depends on equality as functions of
 the common observation. Marginal Gaussian laws alone cannot decide it. -/
 theorem difference_iff {C : Basin q} (F : C.Atlas)
@@ -308,12 +328,7 @@ theorem difference_iff {C : Basin q} (F : C.Atlas)
     rw [sqrt_zero] at h₀
     have he := ((A.scaled hiid hb).sub (F.scaled hiid hb)).sub (h.mul_vanishing h₀)
     rw [sub_self, sub_self] at he
-    have hz := zero_variance (Y := fun x => A.score Xs x - F.score Xs x)
-      (variance_nonneg _ _) (A.contrast_clt F hiid) (he.congr fun x => by ring)
-    have hg := ae_eq_integral_of_variance_eq_zero (A.memLp_influence.sub F.memLp_influence) hz
-    rw [integral_sub' (A.memLp_influence.integrable (by norm_num))
-      (F.memLp_influence.integrable (by norm_num)), mean_influence, mean_influence, sub_zero] at hg
-    exact hg.mono fun x hx => sub_eq_zero.mp hx
+    exact (A.score_difference_iff F hiid).mp (he.congr fun x => by ring)
   · intro hz
     refine ((A.centered hiid hb).sub (F.centered hiid hb)).congr
       (eventually_of_ae (Eventually.of_forall fun n => ?_))

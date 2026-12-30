@@ -883,6 +883,44 @@ $$
 
 As $r\to\infty$, $d\tau(r)=D(r)+o(1)$. For any possibly data-dependent $r\to\infty$ in probability with $r/n\to0$, the sample formula is $(\widehat L_B-\widehat L_C)\widehat\tau=D(r)+o_p(1)$, using the empirical reference losses. The observed slope matters for absolute accuracy. For **any** diverging shift, including a superlinear one, $\widehat\tau/r\to1/d$. For all nonnegative powers, $G_n(n\beta)-r\to a$ in probability iff $n\beta-\widehat\tau\to a/d$. This gives the transition width even for powers that diverge.
 
+## 31. Fluctuations of the global threshold
+
+Continue with §30 and suppose the reference log-likelihood contrast $g=\log p_{B,0}-\log p_{C,0}$ lies in $L^2(q)$. Write $S_n f=n^{-1/2}\sum_{k\le n}(f(X_k)-E_q f)$. Exact population centering matters because the deterministic remainder in §30 can exceed the sampling noise.
+
+[Displacement](../RatiSLT/Analytic/Displacement.lean) gives, for **any** diverging measurable log prior advantage $r$ (possibly adaptive),
+
+$$
+U_n=d\,\frac{\sqrt n}{\tau}(\widehat\tau-\tau)= S_n g+o_p(1).
+$$
+
+To expose the smaller effect of singularity, replace $d$ in $G$ by the observed reference gap and keep both population Laplace transforms. Call its high crossing $\tau_{\rm fit}$. If additionally $r/n\to0$ in probability, then
+
+$$
+V_n=d\,\frac{\widehat\tau-\tau_{\rm fit}}{2\sqrt{\widehat\tau/n}}
+=S_n(h_B-h_C)+o_p(1).
+$$
+
+Here $h_i$ is the influence from §25. Every linear combination $aU_n+cV_n$ converges in law to a centered Gaussian of variance $\operatorname{Var}_q(ag+c(h_B-h_C))$. The fine displacement $V_n$ vanishes in probability **iff** the influences agree almost everywhere. This includes arbitrarily slowly growing $r$. The argument uses exact population integrals and needs no lower bound on $\beta\log n$.
+
+## 32. How several fixed crossings fluctuate together
+
+Let $t>0$ be any transverse crossing at log prior odds $G(t)$, with either sign of $G'(t)$. The losses may be equal. Write $\nu_{i,t}(dw)\propto e^{-tK_i(w)}\mu_i(dw)$ and
+
+$$
+R_{i,t}(x)=\int [K_i(w)-\log(p_{i,0}(x)/p_i(x\mid w))]\,d\nu_{i,t}(w),
+\qquad g_t=g+R_{B,t}-R_{C,t}.
+$$
+
+[LocalSwitch](../RatiSLT/Analytic/LocalSwitch.lean) proves that the measurable local root $\widehat t$ from §30 satisfies
+
+$$
+G'(t)\frac{\sqrt n}{t}(\widehat t-t)= S_n g_t + o_p(1).
+$$
+
+The result assumes integrable reference log likelihoods and $g\in L^2(q)$. The relative variance bound gives the remaining square integrability by Fubini. An explicit Taylor bound at fixed $t$ controls the empirical exponential under the prior before taking logs.
+
+The **whole vector** of normalized displacements at any finite list of such crossings, even across different pairs, converges weakly to a centered Gaussian with entries $\operatorname{Cov}_q(g_{t_i},g_{t_j})$ using each pair's own contrast. The same law works for every sufficiently small search radius. It can be singular. The proof uses the joint empirical process on the common observation space. Here the whole population Gibbs distributions matter, including parameters far from the minimum.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -905,6 +943,7 @@ lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
 lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
 lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
 lake build RatiSLT.Analytic.Diagram
+lake build RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

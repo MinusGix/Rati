@@ -13,6 +13,8 @@ import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
+import RatiSLT.Analytic.Displacement
+import RatiSLT.Analytic.LocalSwitch
 import RatiSLT.Analytic.LevelTrace
 import RatiSLT.Analytic.Sublevels
 import RatiSLT.Analytic.Recurrence
@@ -414,6 +416,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.empirical_crossing,
     ``Rati.SLT.Phase.Basin.global_odds_iff,
     ``Rati.SLT.Phase.Basin.measurable_empiricalRoot,
+    ``Rati.SLT.Phase.Response.vector,
+    ``Rati.SLT.Phase.Basin.Atlas.score_difference_iff,
+    ``Rati.SLT.Phase.Basin.reference_scale,
+    ``Rati.SLT.Phase.Basin.Contest.reference_clt,
+    ``Rati.SLT.Phase.Basin.Atlas.fitted_response,
+    ``Rati.SLT.Phase.Basin.Contest.singular_iff,
+    ``Rati.SLT.Phase.Basin.Contest.global_clt,
+    ``Rati.SLT.Phase.Basin.joint_centeredLog,
+    ``Rati.SLT.Phase.Basin.partition_response,
+    ``Rati.SLT.Phase.Basin.local_response,
+    ``Rati.SLT.Phase.Basin.fixed_noise,
+    ``Rati.SLT.Phase.Basin.fixed_crossing_clt,
+    ``Rati.SLT.Phase.Basin.local_joint,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
