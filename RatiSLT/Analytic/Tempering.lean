@@ -115,15 +115,14 @@ def Deviation (Xs : ℕ → Ω → X) (x : ℕ × Ω) (D : ℝ) : Prop :=
     (x.1 : ℝ) * (empiricalExcessLoss B.p B.w₀ Xs x.1 x.2 w - excessLoss q B.p B.w₀ w)^2 ≤
       D * excessLoss q B.p B.w₀ w
 
+/-- A nondegenerate resolution and its analytic likelihood quotients.
+One choice works for all temperatures, observations and sample sizes. -/
+structure Atlas where
+  R : NondegenerateResolutionAtlas (excessLoss q B.p B.w₀) B.φ B.W
+  L : R.toResolutionAtlas.AnalyticResolvedLikelihood 2 q (logDensityRatio B.p B.w₀)
 
-
-/-- Self-normalized empirical loss on a singular model with arbitrary
-observation space. The statistic is the sum of squared sup norms on
-the resolved charts and on the tail. No exponent higher than two or
-extra hypothesis on uniform fluctuations is needed. -/
-theorem deviation_tight (hiid : IsIIDSample q Xs P) :
-    ∃ D : ℕ × Ω → ℝ, Tight P D ∧ (∀ x, 0 ≤ D x) ∧
-      ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n → B.Deviation Xs (n, ω) (D (n, ω)) := by
+/-- Resolution of a basin from its standing and zero-set hypotheses. -/
+theorem has_atlas : Nonempty B.Atlas := by
   have h := B.standing
   have hI := h.conditionI
   obtain ⟨U, hU, hWU, hK⟩ := h.analyticOnNhd_excessLoss
@@ -139,6 +138,19 @@ theorem deviation_tight (hiid : IsIIDSample q Xs P) :
       continuous_subtype_val fun u => u.2) fun u => R.g_mapsTo α u.2
   obtain ⟨L⟩ := R.exists_analyticResolvedLikelihood hI.two_le (fun _ => rfl)
     hI.ls_analytic hC hsq hcont
+  exact ⟨⟨R₀,L⟩⟩
+
+/-- Self-normalized empirical loss on a singular model with arbitrary
+observation space. The statistic is the sum of squared sup norms on
+the resolved charts and on the tail. No exponent higher than two or
+extra hypothesis on uniform fluctuations is needed. -/
+theorem deviation_tight (hiid : IsIIDSample q Xs P) :
+    ∃ D : ℕ × Ω → ℝ, Tight P D ∧ (∀ x, 0 ≤ D x) ∧
+      ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n → B.Deviation Xs (n, ω) (D (n, ω)) := by
+  have h := B.standing
+  have hI := h.conditionI
+  obtain ⟨⟨R₀,L⟩⟩ := B.has_atlas
+  let R := R₀.toResolutionAtlas
   have hm (i : ℕ) := (hiid.measurePreserving i).measurable
   have hl (i : ℕ) := (hiid.measurePreserving i).map_eq
   obtain ⟨P₁, hP₁, ⟨E⟩⟩ := L.exists_empiricalProcessLimit_chart hm hl hiid.indep

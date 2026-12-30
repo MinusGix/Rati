@@ -17,6 +17,7 @@ import RatiSLT.Analytic.Readers
 import RatiSLT.Analytic.Panels
 import RatiSLT.Analytic.Margins
 import RatiSLT.Analytic.Pooling
+import RatiSLT.Analytic.Selection
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -319,6 +320,16 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.pool_detection,
     ``Rati.SLT.Phase.Basin.AboveLog.cover_cases,
     ``Rati.SLT.NormalCrossing.Excursion.endpoint_pool,
+    ``Rati.SLT.Phase.moving_map,
+    ``Rati.SLT.Phase.Gibbs.Layer.selection,
+    ``Rati.SLT.Phase.Response.joint,
+    ``Rati.SLT.Phase.Basin.Atlas.evidence_error,
+    ``Rati.SLT.Phase.Basin.coupled,
+    ``Rati.SLT.Phase.Basin.exact_reference_ties,
+    ``Rati.SLT.Phase.Basin.full_limit,
+    ``Rati.SLT.Phase.Basin.TiltProfile.crossing,
+    ``Rati.SLT.Phase.Basin.fixed_posterior,
+    ``Rati.SLT.Phase.Basin.fixed_recurrent,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

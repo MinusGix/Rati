@@ -675,12 +675,44 @@ This is `pool_comparison`. With time-varying weights $u_{nj}$ in $E$ and $v_{ni}
 
 The first alternative follows from convex separation. In its absence there is a feasible direction strictly adverse to every noisy component. Scaling this direction makes the single-component margin test necessary. In the normal-crossing triple, the two endpoints cancel about the middle. Thus **every diverging panel size** detects a nontrivial signal gated by their union. Each individual component still requires the larger width in §22 (`Excursion.endpoint_pool`).
 
+## 24. What decides a complete tie at positive temperature?
+
+A separate weak limit for each local remainder leaves a real ambiguity. For instance two copies of the same basin always split in their prior ratio. Giving the copies independent random remainders could predict a fluctuating split. [Field](../RatiSLT/Analytic/Field.lean) resolves this by putting all the resolved cubes and all reference statistics on one disjoint union. The empirical process CLT on that union fixes every mixed covariance from the common observation law. The individual stochastic integral estimates hold for any continuous version of the corresponding chart process.
+
+Write $G$ for the resulting centered Gaussian field. For each basin $i$ choose its resolved likelihood quotients $a_i$ and let $\mathcal I_i$ be the vendored positive limiting chart integral. With a reference basin $o$ set
+$$
+Z_i=G(\log p_i^*-\log p_o^*),\qquad
+R_i=-\log \mathcal I_i(\beta,-G(a_i)).
+$$
+The first coordinate is the limit of the centered log likelihood ratio sum divided by $\sqrt n$. The second is the limit after subtracting $n\beta_n\widehat L_{ni}+\lambda_i\log n-(m_i-1)\log\log n$ from the actual free energy. The joint theorem `coupled` allows a distinct adaptive inverse temperature in each basin, converging in probability to its own positive constant. It also allows arbitrary square-integrable scalar statistics.
+
+[Selection](../RatiSLT/Analytic/Selection.lean) uses a common $\beta_n\to\beta>0$ in probability, integrable log references and square-integrable contrasts against one anchor. Each basin needs the ordinary analytic assumptions. There is no restriction to a finite observation alphabet. For fixed prior masses $e^{-v_i}$, `full_limit` and `fixed_posterior` give the following weak law.
+
+1. Keep the smallest population losses.
+2. Among those keep the largest $Z_i$. A tie here between distinct optimal log references has probability zero.
+3. On the remaining face minimize $\lambda_i$, then maximize $m_i$. Call the final set $S$.
+4. Give $i\in S$ mass proportional to $\exp(-v_i-R_i)$ and zero elsewhere. In the same limit the total free energy minus the best empirical score $\min_i\{n\beta_n\widehat L_{ni}+\lambda_i\log n-(m_i-1)\log\log n\}$ is $-\log\sum_{i\in S}\exp(-v_i-R_i)$.
+
+The benchmark excludes the fixed prior adjustment so that the order-one term includes its normalization. The field selecting $S$ also supplies the integrals on $S$. No conditional independence is assumed. For deterministic schedules `fixed_recurrent` makes every point of the posterior's weak support a subsequential limit almost surely on one iid stream. The recurrent excursions of §15 show why the reverse inclusion needs more information.
+
+**Nested temperature windows.** The same theorem admits prior log masses
+$$
+n\beta_n d_i+\sqrt n\,u_i+\log n\,p_i+\log\log n\,q_i+w_i.
+$$
+In descending order of scale, maximize $\beta(d_i-L_i)$, $\beta Z_i+u_i$, $p_i-\lambda_i$ and $q_i+m_i-1$. Use $w_i-R_i$ as the terminal log weight. To hold the prior schedule fixed at a design value $\beta$, replace $\beta_n$ in the prior by $\beta$. If
+$$
+n(\beta_n-\beta)=s\sqrt n+t\log n+r\log\log n+c+o_P(1),
+$$
+`TiltProfile.crossing` gives the resulting posterior law by subtracting $(s,t,r,c)d_i$ from $(u_i,p_i,q_i,w_i)$. This includes misspecified equalities of adjusted population losses. Shifts of size $1/n$ can still change the split after all four faces are fixed.
+
+The [finite hierarchy theorem](../RatiSLT/Phase/Selection.lean) works for any finite list of separated diverging scales. It needs limiting coefficient ties to be exact sample ties almost surely. A vanishing difference in a leading coefficient could otherwise dominate the next scale. For the Gaussian layer `exact_reference_ties` verifies this from the scalar iid CLT and the zero-variance identity, even when two misspecified log references differ by a constant.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, joint order-one residuals at fixed-temperature ties, higher-order WBIC fluctuations and tests between arbitrary signals sharing an unobserved random amplitude.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, higher-order WBIC fluctuations and tests between arbitrary signals sharing an unobserved random amplitude.
 
 ## Build and audit
 
@@ -693,6 +725,7 @@ lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Recurrence
 lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
 lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
 lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
+lake build RatiSLT.Analytic.Selection
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
