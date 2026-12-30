@@ -1,0 +1,355 @@
+/-
+Copyright (c) 2026 Rati Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
+-/
+import RatiSLT.Analytic
+import RatiSLTExamples.NormalCrossing
+
+/-!
+# From a singular analytic model to a posterior phase transition
+
+The number of factors, power and prior vanishing order can all vary.
+This optional target imports resolution. The model, its data stream,
+and the proofs of the SLT hypotheses are in `NormalCrossing`.
+-/
+
+noncomputable section
+
+namespace Rati.SLT.NormalCrossing
+
+open Phase Signal Filter MeasureTheory Real Set SingularLearningTheory Topology
+open scoped ENNReal
+
+namespace Shape
+
+variable (s : Shape) {β c : ℝ}
+
+/-- Each component with nonnegative loss offset is a normalized
+statistical model. The zero-offset model realizes the data. All positive
+offsets give genuinely misspecified models. -/
+theorem statistical_model (hc : 0 ≤ c) :
+    (∀ w ∈ s.model.W, (∀ x, 0 ≤ p s.model.u c w x) ∧ ∑ x, p s.model.u c w x = 1) ∧
+    ((∃ w ∈ s.model.W, ∀ x, ENNReal.ofReal (p s.model.u c w x) = q {x}) ↔ c = 0) := by
+  refine ⟨fun w hw => ⟨Signal.nonneg hc (s.model.geometry.bounded w hw), normalized _ _ _⟩,
+    fun ⟨w, _, h⟩ => ?_, ?_⟩
+  · exact le_antisymm (le_of_not_gt fun h' => misspecified h' _ _ h) hc
+  · rintro rfl
+    exact ⟨_, s.model.geometry.mem, realizes s.model.geometry.zero⟩
+
+/-- **Singular free energy with explicit coefficients.** All statistical,
+analytic, prior, volume and zero-set hypotheses have been discharged.
+The empirical reference fit is exactly `log 2 + c`. Randomness resides
+in the remainder (see `Shape.stochastic`). -/
+theorem free_energy_formula (c : ℝ) (hβ : 0 < β) :
+    ∃ R : ℕ → (ℕ → Bool) → ℝ, (∀ n ≥ 2, ∀ᵐ ω ∂P,
+      freeEnergy (p s.model.u c) (cube s.d) s.model.φ β sample n ω =
+        n * β * (log 2 + c) + s.lam * log n -
+          ((s.d : ℝ) + 1) * log (log n) + R n ω) ∧
+      ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (P' : Measure Ω')
+        (_ : IsProbabilityMeasure P') (Y : Ω' → ℝ),
+        TendstoInDistribution R atTop Y (fun _ => P) P' := by
+  obtain ⟨R, he, hY⟩ := free_energy_formula_of_exponents
+    (s.model.geometry.standing c 2 le_rfl) s.model.prior (s.model.basin c).zeroSet
+    (s.exponents c) hβ iid
+  refine ⟨R, fun n hn => ?_, hY⟩
+  filter_upwards [he n hn] with ω hω
+  have hf := sample_loss s.model.geometry.zero c (show 0 < n by omega) ω
+  rw [hf, Nat.cast_add, Nat.cast_ofNat,
+    show (s.d : ℝ) + 2 - 1 = s.d + 1 by ring] at hω
+  exact hω
+
+/-- The posterior mean of the `2t`th power of the product coordinate
+has a fractional rate for a powered signal. -/
+theorem moment_rate (c : ℝ) (t : ℕ) (hβ : 0 < β) :
+    HasRateInProbability P
+      (temperedCost (p s.model.u c) (cube s.d) s.model.φ
+        (weight (product s.d) t) β sample)
+      (fun n => (n : ℝ) ^ (-(t : ℝ) / (s.k + 1 : ℝ))) :=
+  (geometry s.d).tempered_moment_rate (m := s.d + 2) (volume_law s.d)
+    (by norm_num) s.k s.r t c hβ
+
+theorem waic_limit (c : ℝ) :
+    Tendsto ((s.model.basin c).correctedTraining P 1 sample) atTop (𝓝 s.lam) :=
+  s.model.waic c
+
+end Shape
+
+/-- One component per shape, with independently adjustable offsets. -/
+def components {I : Type*} (s : I → Shape) (i : I) := (s i).model
+
+section Competition
+
+variable {I : Type*} [Fintype I] [Nonempty I] (s : I → Shape) {β : ℝ}
+
+/-- Exact selection test for fixed offsets. Either the best fit wins,
+or the learning coefficient and finally the number of crossing factors
+break the tie. -/
+theorem concentration_iff (hβ : 0 < β) (δ : I → ℝ) (i : I) :
+    TendstoInMeasure P
+      (fun n ω => posterior (Model.energies (components s) β δ (n, ω)) i) atTop (fun _ => 1) ↔
+    ∀ j, j ≠ i → δ i < δ j ∨ δ i = δ j ∧
+      ((s i).lam < (s j).lam ∨ (s i).lam = (s j).lam ∧ (s j).d < (s i).d) := by
+  let D (k : I) := ((s k).model.basin (δ k))
+  have he : Basin.Coherent D := by
+    intro j k h
+    have hl : δ j = δ k := by
+      unfold D at h
+      rwa [Model.loss, Model.loss, add_right_inj] at h
+    filter_upwards [ae_first] with x hx
+    obtain ⟨b, b'⟩ := x
+    change b = true at hx
+    subst b
+    change log (p (s j).model.u (δ j) (s j).model.w₀ (true, b')) =
+      log (p (s k).model.u (δ k) (s k).model.w₀ (true, b'))
+    rw [Signal.reference (s j).model.geometry.zero, Signal.reference (s k).model.geometry.zero, hl]
+  have hh := Basin.concentration_iff D hβ iid (fun _ => Integrable.of_finite) he i
+  have hl (k) : (D k).loss = log 2 + δ k := Model.loss _ _
+  have hm (k) : (D k).m = (s k).d + 2 := rfl
+  simp only [hl, hm, add_lt_add_iff_left, add_right_inj, Nat.add_lt_add_iff_right] at hh
+  exact hh
+
+end Competition
+
+/-! ## A strict, entirely singular separation
+
+The default (false) component has a squared product as its signal. The
+target (true) component has the product itself. Their learning coefficients
+are 1/4 and 1/2. Their dimensions vary independently, so either side of
+the multiplicity boundary and full coexistence can be witnessed.
+-/
+
+def models (d e : ℕ) (b : Bool) : Model :=
+  if b then (Shape.mk e 0 0).model else (Shape.mk d 1 0).model
+
+variable (d e : ℕ)
+
+theorem base_lam : (models d e false).lam = 1 / 4 := by
+  change (1 / 2 + ((0 : ℕ) : ℝ)) / (((1 : ℕ) : ℝ) + 1) = 1 / 4
+  norm_num
+
+theorem target_lam : (models d e true).lam = 1 / 2 := by
+  change (1 / 2 + ((0 : ℕ) : ℝ)) / (((0 : ℕ) : ℝ) + 1) = 1 / 2
+  norm_num
+
+theorem base_m : (models d e false).m = d + 2 := rfl
+
+theorem target_m : (models d e true).m = e + 2 := rfl
+
+def twoBasins : Family Bool where
+  models := models d e
+  base := false
+  scale _ := 1
+  positive _ := one_pos
+  first k hk := by
+    cases k
+    · exact (hk rfl).elim
+    exact .inl (by rw [base_lam, target_lam]; norm_num)
+
+theorem threshold : (twoBasins d e).threshold true = 1 / 4 := by
+  change ((models d e true).lam - (models d e false).lam) / 1 = 1 / 4
+  rw [base_lam, target_lam]
+  norm_num
+
+/-- The loss gap at the deterministic score crossing. The first
+correction to the `log n` term has either sign. -/
+def gap (β ρ : ℝ) (n : ℕ) :=
+  ρ * (1 / 4 * log n + ((d : ℝ) - e) * log (log n)) / (n * β)
+
+theorem window_eq (β ρ : ℝ) :
+    window (Model.profiles (models d e) β) β ρ false true = gap d e β ρ := by
+  funext n
+  simp only [window, Model.profiles, Profile.score, Profile.basin, base_lam, target_lam,
+    base_m, target_m, gap, Nat.cast_add, Nat.cast_ofNat]
+  ring
+
+/-- The baseline has offset `c + t` and the target has offset `t`.
+For `t > 0` neither of the two models can realize the data law. -/
+def offsets (c t : ℝ) (b : Bool) := charge true c b + t
+
+theorem both_misspecified {c t : ℝ} (hc : 0 ≤ c) (ht : 0 < t)
+    (b : Bool) (w : Fin (models d e b).d → ℝ) :
+    ¬ ∀ x, ENNReal.ofReal (p (models d e b).u (offsets c t b) w x) = q {x} :=
+  misspecified (add_pos_of_nonneg_of_pos (charge_nonneg _ hc b) ht) _ _
+
+/-- **Fixed-model sample-size switch.** The posterior first favors
+the worse fit, then the better fit, on the same sequence of data.
+All common nonnegative offsets work on the same high-probability event.
+Choosing any strictly positive one gives a non-realizable transition. -/
+theorem sample_size_switch {β ρ η ε : ℝ} (hβ : 0 < β) (hρ : 0 < ρ) (hρ' : ρ < 1)
+    (hη : 0 < η) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, 0 < gap d e β ρ n ∧
+      ∀ c ∈ Ioc 0 (gap d e β ρ n), ∀ᶠ m in atTop, n < m ∧
+        P.real {ω | ¬ (∀ t ≥ 0,
+          1 - η < posterior (Model.energies (models d e) β (offsets c t) (n, ω)) false ∧
+          1 - η < posterior (Model.energies (models d e) β (offsets c t) (m, ω)) true)} ≤ ε := by
+  have h := Model.sample_size_switch (models d e) (i := false) (j := true) hβ
+    (twoBasins d e).first Bool.false_ne_true hρ hρ' hη hε
+  rw [window_eq] at h
+  filter_upwards [h, eventually_gt_atTop 0] with n hn hn'
+  refine ⟨hn.1, fun c hc => ?_⟩
+  filter_upwards [hn.2 c hc] with m hm
+  refine ⟨hm.1, le_trans ?_ hm.2⟩
+  apply ENNReal.toReal_mono (measure_ne_top P _)
+  apply measure_mono_ae
+  filter_upwards [Model.posterior_translation (models d e) hn',
+    Model.posterior_translation (models d e) (hn'.trans hm.1)] with ω hi hj
+  intro hbad hok
+  apply hbad
+  intro t _
+  unfold offsets
+  rw [hi, hj]
+  exact hok
+
+/-! ## Inverse temperature and the shared observable -/
+
+/-- Penalize only the baseline, by `log n / n`. This is a sequence
+of normalized models with changing misspecification. The same sequence
+is used at every inverse temperature. -/
+def curve := Model.curve (models d e) ((twoBasins d e).charges true)
+
+theorem temperature_crossing (r : ℝ) {a b : ℝ} (ha : 0 < a) (hl : a < 1 / 4)
+    (hr : 1 / 4 < b) :
+    ∀ᶠ x in inProbability P, ∃ t, Crossing a b
+      (fun β => log (posterior (curve d e β x) true / posterior (curve d e β x) false) - r) t :=
+  (twoBasins d e).crossing (z := true) (Ne.symm Bool.false_ne_true) r ha
+    (by rw [threshold]; exact ⟨hl, hr⟩)
+
+/-- The finite-sample location converges to `1/4`. Centering on the
+actual balance point reveals a width of `1 / log n`. -/
+theorem logistic_transition {a b : ℝ} (ha : 0 < a) (hl : a < 1 / 4)
+    (hr : 1 / 4 < b) (y : ℝ) :
+    let t := TemperatureGap.root a b (oddsGap (curve d e) false true 0)
+    Tendsto t (inProbability P) (𝓝 (1 / 4)) ∧
+    Tendsto (fun x => posterior (curve d e (t x + y / log x.1) x) true)
+      (inProbability P) (𝓝 (1 + exp (-y))⁻¹) := by
+  have hc : (twoBasins d e).threshold true ∈ Ioo a b := by
+    rw [threshold]
+    exact ⟨hl, hr⟩
+  have ht := ((twoBasins d e).temperatureGap (z := true)
+    (Ne.symm Bool.false_ne_true) 0).root_tendsto
+    ((twoBasins d e).advantage true) ((twoBasins d e).barrier_ratio true 0) ha hc
+  rw [threshold] at ht
+  have h := (twoBasins d e).logistic (z := true) (Ne.symm Bool.false_ne_true) ha hc y
+  simp only [show (twoBasins d e).scale true = 1 from rfl, one_mul] at h
+  exact ⟨ht, h⟩
+
+attribute [local instance] Experiment.prob
+
+/-- Selection at the limiting temperature itself depends on the
+multiplicity. A tie of both coefficients leaves both basins alive. -/
+theorem target_iff {β : ℝ} (hβ : 0 < β) :
+    TendstoInMeasure P (fun n ω => posterior (curve d e β (n, ω)) true)
+      atTop (fun _ => 1) ↔ 1 / 4 < β ∨ 1 / 4 = β ∧ d < e := by
+  let F := twoBasins d e
+  let D := F.competition hβ
+  have he := (F.experiment hβ true).law.concentration_iff true
+  rw [F.experiment_energy] at he
+  refine he.trans ?_
+  change (∀ k : Bool, k ≠ true → (D.adjusted β true true).Ahead (D.adjusted β true k)) ↔ _
+  have h (g : Bool → Prop) : (∀ k : Bool, k ≠ true → g k) ↔ g false :=
+    ⟨fun h => h false Bool.false_ne_true, fun h k hk => by
+      cases k
+      · exact h
+      · exact (hk rfl).elim⟩
+  rw [h, D.target, D.other β Bool.false_ne_true]
+  change (F.competition hβ).switches β true ↔ _
+  rw [Family.switches_iff, threshold]
+  change (_ ∨ _ ∧ d + 2 < e + 2) ↔ _
+  rw [Nat.add_lt_add_iff_right]
+
+theorem coexistence {ε : ℝ} (hε : 0 < ε) (i : Bool) :
+    ∃ c > (0 : ℝ), ∀ᶠ n in atTop, P.real
+      {ω | posterior (curve d d (1 / 4) (n, ω)) i < c} ≤ ε := by
+  have hb : (0 : ℝ) < 1 / 4 := by norm_num
+  let F := twoBasins d d
+  let D := F.competition hb
+  have he : D.adjusted (1 / 4) true false = D.adjusted (1 / 4) true true := by
+    rw [D.other _ Bool.false_ne_true, D.target]
+    change (Profile.basin (1 / 4) (log 2) (models d d false).lam (models d d false).m).shift
+      (1 / 4) ⟨0, 1, 0⟩ = Profile.basin (1 / 4) (log 2) (models d d true).lam (models d d true).m
+    rw [base_lam, target_lam, base_m, target_m]
+    ext <;> norm_num [Profile.shift, Profile.basin]
+  have ho : Optimal (F.experiment hb true).profile i := by
+    change Optimal (D.adjusted (1 / 4) true) i
+    intro j
+    cases i <;> cases j <;> simp only [he, Profile.not_ahead_self, not_false_eq_true]
+  have hs := (F.experiment hb true).law.survives ho hε
+  rw [F.experiment_energy] at hs
+  exact hs
+
+section Observables
+
+open Rati.Condensation.CommonRecovery
+
+variable {R Θ : Type} (S : Finset R) (l m : R → ℕ) (f : Θ → Bool) {β : ℝ}
+
+/-- Each reader sees one posterior basin draw. Its dimensions may
+differ from those of every other reader. -/
+def readers (hβ : 0 < β) :=
+  Competition.reports (fun r x => (twoBasins (l r) (m r)).experiment hβ (f x))
+
+private theorem passes (hS : S.Nonempty) :
+    Family.visible (fun r => twoBasins (l r) (m r)) S β true ↔
+      1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r := by
+  have he (r : R) :
+      ((twoBasins (l r) (m r)).models (twoBasins (l r) (m r)).base).m <
+        ((twoBasins (l r) (m r)).models true).m ↔ l r < m r := by
+    change l r + 2 < m r + 2 ↔ _
+    exact Nat.add_lt_add_iff_right
+  simp only [Family.visible, threshold, he]
+  obtain ⟨r, hr⟩ := hS
+  by_cases h : 1 / 4 < β
+  · exact iff_of_true (fun _ _ => .inl h) (.inl h)
+  simp only [h, false_or]
+  exact ⟨fun ht => ⟨(ht r hr).1, fun i hi => (ht i hi).2⟩,
+    fun ht i hi => ⟨ht.1, ht.2 i hi⟩⟩
+
+open scoped Classical in
+/-- **An observable jumps.** Below the transition every state is
+linked to every other. Above it the common part consists of the two
+label fibers. At the boundary every reader must have greater target
+multiplicity. This computes the partition on arbitrary state spaces. -/
+theorem learnablePart_jump (hS : S.Nonempty) (hf : ∃ x, f x = false) (hβ : 0 < β) :
+    learnablePart S (readers l m f hβ) = fun x =>
+      if 1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r then {y | f x = f y} else univ := by
+  let D (r : R) := twoBasins (l r) (m r)
+  have he := Family.common_part S D hβ f hS (b := false) (fun _ _ => rfl) hf
+  unfold readers
+  rw [he]
+  let o (k : Bool) := if Family.visible D S β k then k else false
+  funext x
+  change {y | o (f x) = o (f y)} = _
+  split
+  next h =>
+    have ht : Family.visible D S β true := (passes S l m hS).mpr h
+    have hn (k : Bool) : o k = k := by cases k <;> simp [o, ht]
+    simp only [hn]
+  next h =>
+    have ht : ¬ Family.visible D S β true := mt (passes S l m hS).mp h
+    have hn (k : Bool) : o k = false := by cases k <;> simp [o, ht]
+    simp [hn]
+
+/-- The operational form: a nonconstant label is recoverable with
+vanishing worst-state error by all readers at exactly these temperatures. -/
+theorem learns_iff [Fintype Θ] [Nonempty Θ] (hS : S.Nonempty)
+    (h₀ : ∃ x, f x = false) (h₁ : ∃ x, f x = true) (hβ : 0 < β) :
+    Learns S (readers l m f hβ) f ↔
+      1 / 4 < β ∨ 1 / 4 = β ∧ ∀ r ∈ S, l r < m r := by
+  let D (r : R) := twoBasins (l r) (m r)
+  refine (Family.learns_iff S D hβ f (fun _ _ => h₀)).trans ?_
+  rw [← passes S l m hS]
+  constructor
+  · intro h r hr
+    obtain ⟨x, hx⟩ := h₁
+    have he := h r hr x (show f x ≠ false by rw [hx]; decide)
+    rw [hx] at he
+    exact he
+  · intro h r hr x hx
+    have he : f x = true := Bool.eq_true_of_not_eq_false hx
+    rw [he]
+    exact h r hr
+
+end Observables
+
+end Rati.SLT.NormalCrossing
