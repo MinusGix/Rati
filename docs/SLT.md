@@ -136,6 +136,16 @@ $$
 
 In `Family.common_part`, readers share an attained baseline label. Every target failing at least one reader's switch test is pooled with that baseline. All remaining labels retain their own fibers. In `NormalCrossing.learnablePart_jump`, a nonempty family of readers observes a Boolean label. Below $1/4$ the common partition is trivial. Above $1/4$ it consists of the label fibers. At $1/4$ the fibers are recovered exactly when **every** reader has higher target multiplicity, for a nonconstant label. This is an asymptotic statement about posterior observations with a specified loss schedule.
 
+**Finite sample size with a fixed model.** `LossFamily.partition_window` also computes `CommonRecovery.partAt` for any fixed overlap tolerance in $(0,1)$. At sufficiently large $n$ and outside bounded log-odds windows it is exactly the common part of the predicted labels. `LossFamily.sample_size_jump` uses one positive loss gap for the whole experiment. For every sufficiently large early horizon and every sufficiently small gap (chosen after that horizon), the common partition is initially trivial and ultimately equals the common part of the readers' targets. This result allows arbitrary worlds and different reader temperatures.
+
+`NormalCrossing.partition_bracket` makes both horizons explicit for a common inverse temperature and Boolean target. Reader $r$ compares a squared product in dimension $d_r+2$ against a product in dimension $e_r+2$. The non-target pays a fixed offset $c$. Use the same $n_\pm$ as in Section 6 with
+
+$$
+a=\tfrac14,\qquad b=\max_{r\in S}(d_r-e_r).
+$$
+
+For every sufficiently small fixed positive $c$, at $n_-$ the overlap partition is trivial and at $n_+$ it consists of the label fibers. The maximum appears because one reader still favoring its baseline connects every pair of worlds. Each reader must cross before the shared label emerges.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see Nagayasu and Watanabe, *Neurocomputing* 500 (2022), 528–536.

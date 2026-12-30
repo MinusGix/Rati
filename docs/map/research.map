@@ -154,7 +154,7 @@ core: RatiSLT/{Finite,Batching,Blackwell,Decision,Uniform,Analytic,VolumeConstan
 sprawl: RatiSLT/* RatiSLTExamples/*
 sprawl_cap: 11
 about: Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, sample-size and temperature thresholds, posterior concept formation, KL and Blackwell results, and a separate deterministic Gibbs bridge to logical induction.
-missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, vanishing-temperature regimes including WBIC, and the remaining DiscountProbe dependencies in Induction*.
+missing: Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical belief and value-basin switches there, inverse temperatures tending to zero as in WBIC, and the remaining DiscountProbe dependencies in Induction*.
 claim: FreeEnergy.free_energy_formula | broad | general | Watanabe Main Theorem 6.2 in vendor/slt: asymptotic free energy expansion governed by RLCT lambda and multiplicity m.
 claim: equations_of_state | broad | general | Watanabe Main Theorem 6.3 in vendor/slt: Bayes/Gibbs generalization and training error equations of state.
 claim: zetaFunction_meromorphic_continuation | broad | general | Meromorphic continuation of Watanabe's zeta function with largest pole -lambda of order m.
@@ -203,7 +203,7 @@ gap: Induction* still uses deterministic population Gibbs weights. Transfer the 
 title: Competing singularities and empirical posterior phases
 coverage: solid
 priority: P1
-have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and a proved jump of the common observable in Condensation.LearnablePart.
+have: Track A gives exact loss and empirical odds thresholds, a two-term sample-size bracket, a random inverse-temperature crossing with logistic profile, a Gaussian vertex criterion for posterior survival, and shared observables that change with sample size at fixed loss gap or with inverse temperature at a critical loss schedule.
 gap: Extend finite-basin competition to growing families, obtain quantitative finite-sample bounds on the remainders, and apply the results to structured value and bias models.
 
 [area slt/structural-nonasymptotic]
@@ -230,6 +230,9 @@ claim: LearnablePart.learns_iff | broad | general | Asymptotic noisy-channel gen
 claim: Condensation.learnablePart_eq_components | broad | finite | With arbitrary worlds and finite noisy sensors, the posterior readers' common observable is exactly the component partition of their possible-report overlap graph.
 claim: Analytic.learnablePart_vertices | broad | finite | The empirical SLT bridge computes that graph from loss, log likelihood vertices, RLCT, multiplicity and sensor support.
 claim: Analytic.common_part | broad | finite | Across a family of singular readers, the labels that miss a switch for any reader pool with the common baseline, even for infinite world spaces.
+claim: Condensation.partition_window | broad | finite | For any interior overlap tolerance the finite-sample partition of posterior reports equals the common part of predicted labels outside bounded log-odds windows.
+claim: Condensation.sample_size_jump | broad | finite | With a fixed sufficiently small loss gap, the early partition is trivial and the late partition equals the learnable part of the target reports.
+claim: PhaseTransition.partition_bracket | model | finite | The largest multiplicity disadvantage among readers controls the second-order sample size for a shared Boolean label in competing normal crossings.
 claim: PhaseTransition.learnablePart_jump | model | finite | For competing normal crossings, the shared partition jumps from trivial to the target fibers at beta = 1/4 with an exact multiplicity rule at equality.
 claim: TwoReaderTension.tied_iff | broad | finite | The three two-reader storage excesses tie iff both readers share exactly I(X;Y) with the shared record.
 claim: UniformArchive.adaptive_archive | broad | finite | Single deterministic histogram archive achieves statistical reuse, O(log n) fixed-law overhead, and uniform o(sqrt(n)) overhead.
@@ -246,7 +249,7 @@ gap: Over-fragmented into 410 ~94-line files; restricted to finite discrete alph
 title: Continuous / noisy Natural Abstractions & dynamical emergence
 coverage: thin
 priority: P1
-have: For one posterior draw through a finite noisy sensor, empirical SLT determines persistent report overlap on arbitrary world spaces. In a competing-singularity family the common partition and its inverse-temperature jumps are explicit.
+have: For one posterior draw through a finite noisy sensor, empirical SLT determines persistent report overlap on arbitrary world spaces. In a competing-singularity family the common partition has explicit sample-size and inverse-temperature transitions.
 gap: Continuous or redundant sensors, repeated draws with shared training data, and links to value-preserving abstractions remain open.
 
 # ----------------------------------------------------------------
@@ -504,7 +507,7 @@ status: partial
 priority: P1
 anchors: RatiSLT/Phase/Condensation.lean RatiSLT/Phase/Visibility.lean RatiSLT/Analytic.lean RatiSLTExamples/PhaseTransition.lean Rati/Condensation/LearnablePart.lean
 question: When do Bayesian phase transitions create shared observables for readers of a singular posterior?
-next: The finite posterior-draw bridge and an exact change of the shared partition are proved. Extend the channel to continuous reports or repeated draws on the same training data, and quantify finite-sample decoding error.
+next: The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous reports or repeated draws on the same training data, with explicit error constants.
 
 [bridge patterns-physics + bargaining]
 status: none

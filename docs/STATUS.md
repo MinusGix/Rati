@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **837 core** (246,127 L) · **255 sprawl** (23.4%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **837 core** (246,561 L) · **255 sprawl** (23.4%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **4** · `○ understudied`: **6** · `◐ thin`: **8** · `● solid`: **11**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 101
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 104
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -56,7 +56,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 |---|---|---|---:|---|
 | [`slt`](map/pillars/slt.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 4 | Extend deterministic Gibbs Induction* in two directions: (A) stochastic empirical SLT.FreeEnergy & competing-singularity b... |
 | [`condensation`](map/pillars/condensation.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 6 | Push beyond finite partition tables in ConceptTransfer/ContextLearning to connect Condensation (Approximate / Transfer / L... |
-| [`slt`](map/pillars/slt.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 5 | The finite posterior-draw bridge and an exact change of the shared partition are proved. Extend the channel to continuous... |
+| [`slt`](map/pillars/slt.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 5 | The bridge computes both the learnable part and fixed-tolerance sample-size jumps. Extend these results to continuous repo... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `none` | 0 | Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / Hierarch... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`cybernetics`](map/pillars/cybernetics.md) | **P1** | `stub` | 1 | Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (rectangular Chu frames), replace "one brain eve... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 4 | Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar utilities to incomplete preorders, foreign-valu... |
