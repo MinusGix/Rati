@@ -1903,7 +1903,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   roseVal_not_in_alphaCore_even_when_nonempty roseVal_passive_split_breaks_carving sabotage_breaks_rose2
   same_values_different_rule sparing_needs_sight steering_pays taste_pays threat_is_disrespect
   truthful_info_harms_present_biased twinStagHunt_udt11_strictly_beats_udt10 values_cannot_locate_boundary
-  wiring_required mixing_unlocks_cautious_ir
+  wiring_required mixing_unlocks_cautious_ir concept_split_unlocks_bargaining_surplus
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -1938,7 +1938,9 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   foreign_tiebreak_early_lockin budget_share_clone_collapse
   geometric_split_bounded_loss_on_substitutes
   weak_ir_exploitation_by_sharp_agent coneNash_immune_to_cone_proliferation
-  coneKS_hijacked_by_cone_proliferation
+  coneKS_hijacked_by_cone_proliferation coneROSE_immune_to_sharks_and_proliferation
+  coneNash_amplified_shark_extortion coneNash_punishes_clarification_vs_coneROSE
+  round1_elicitation_trap_coneNash_vs_coneROSE foreign_tiebreak_bargaining_catastrophe_vs_slack
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1964,7 +1966,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   energy_sub_energy_of_refines transfers_uniform_cone_regret
   uniform_split_minimax_kl_optimal splitTree_leafSum_eq_rootWeight
   jointConeLe_carving_invariant coneNash_iff_nashSolution_of_singletons
-  cautious_random_dictator_bound
+  cautious_random_dictator_bound coneROSE_iff_roseMeta_of_singletons
+  coneROSE_dominates_cautious_randomDictator conePreContact_supports_iff
+  fiberBoxCone_cautiousIR_preserved_under_split
 
 # ================================================================ the library
 
@@ -2158,3 +2162,13 @@ result: coneNash_iff_nashSolution_of_singletons = Per-completion scale-invariant
 result: coneNash_immune_to_cone_proliferation = Cone-Nash uniquely awards Alice 1/2 regardless of how many incompatible completions k Bob adds, making Bob absorb his hedging cost 1/(2k).
 result: coneKS_hijacked_by_cone_proliferation = On the same game, Cone-KS lets Bob capture k/(k+1) by proliferating k incompatible completions, collapsing Alice to 1/(k+1).
 result: cautious_random_dictator_bound = Mixing two players' cautious-dictator lotteries 50/50 guarantees each half their cautious surplus and floors the Cone-Nash product at 1/4 of the dictator product.
+result: coneROSE_iff_roseMeta_of_singletons = Disagreement-invariant Robust Cone-ROSE reduces identically to ROSE meta-aggregation on singletons while staying per-completion affine- and clone-invariant.
+result: coneROSE_dominates_cautious_randomDictator = Every Cone-ROSE deal weakly Pareto-dominates the 50/50 cautious random-dictator attainment midpoint and floors a human cone against arbitrary foreign coalitions.
+result: coneROSE_immune_to_sharks_and_proliferation = Cone-ROSE uniquely awards Alice 1/2 and Bob 1/(2k) for every k >= 1 and every shark penalty S >= 0.
+result: coneNash_amplified_shark_extortion = Under Cone-Nash, Bob's k-way incompleteness amplifies shark extortion by factor k: once k*S >= 1, Alice captures 100% of the cake.
+result: conePreContact_supports_iff = Exact NTU supportability for incomplete-cone pre-contact stages via derived go-it-alone floors (with costly weapons earning zero).
+result: coneNash_punishes_clarification_vs_coneROSE = For any conciliatory 0 < alpha < 1, Cone-Nash strictly punishes Bob for clarifying away a hardliner completion, whereas Cone-ROSE stays uniquely invariant.
+result: fiberBoxCone_cautiousIR_preserved_under_split = Concept splitting and reflective narrowing monotonically preserve all previously Cautious-IR bargains.
+result: concept_split_unlocks_bargaining_surplus = An ontology crack paralyzes Cautious-IR bargaining at disagreement (while premature scalarization takes a -1 trap), and splitting unlocks the unique optimal deal.
+result: round1_elicitation_trap_coneNash_vs_coneROSE = A low-stakes Round-1 bait prunes Bob's hardliner completion under rigid commitment and exploits him in Round-2 Cone-Nash; both Cone-ROSE and epsilon-slack disarm it.
+result: foreign_tiebreak_bargaining_catastrophe_vs_slack = A foreign-steered Round-1 tie-break pruning Bob's true completion drops even Round-2 Cone-ROSE to 0, while epsilon-slack preserves 1/4.

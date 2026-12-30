@@ -157,6 +157,8 @@ import Rati.Values.DynamicCommitment
 import Rati.Values.OntologySplitting
 import Rati.Values.QuantitativeSplitting
 import Rati.Values.IncompleteBargaining
+import Rati.Values.ConeROSE
+import Rati.Values.DynamicConeBargaining
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory

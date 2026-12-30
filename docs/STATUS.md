@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **830 core** (245,092 L) · **255 sprawl** (23.5%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`7/44`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
-- **Coverage across 29 sub-areas:** `◌ unexplored`: **5** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **11**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 108
+- **Lean:** **832 core** (247,098 L) · **255 sprawl** (23.5%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`7/44`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Coverage across 29 sub-areas:** `◌ unexplored`: **5** · `○ understudied`: **4** · `◐ thin`: **8** · `● solid`: **12**
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 118
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -24,8 +24,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `○ understudied` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Physical self-modification & hardware vulnerability** | Embedded.code_fixed keeps agent code immutable |
 | `○ understudied` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Singular learning geometry inside logical induction** | No stochastic empirical free energy, no competing-singularity belief phase transitions inside UniversalPrior/InfraLI, and no no... |
 | `○ understudied` | **P2** | [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) / **Wire-graph counterfactuals <-> Modal / LI / NullSites** | Zero formal connection to Modal provability, LogicalInduction/ChoiceSite, or Math/NullSites wobble-site limits despite studying... |
-| `◐ thin` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Bargaining between logical inductors & incomplete-value agents** | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond), no N-player/extensive-form incom... |
-| `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Incomplete & incommensurable preferences** | Needs extension to N-player & threat/extensive-form incomplete bargaining, agent-relative/self-referential valuation, and open-... |
+| `◐ thin` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Bargaining between logical inductors & incomplete-value agents** | No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no N-player recursive incompl... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Multi-person aggregation & asymmetric agency** | Mostly 2-player scalar utilities |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Partial alignment, near-miss tolerance & extra ("foreign") values** | Lacks general conditions making near misses and extra/unshared values safe beyond log-product scalar utility — especially unmod... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Open-ended reflection & legitimate value change** | Reflection models still assume either contraction to a fixed point or a preset anchor |
@@ -38,7 +37,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
-| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 63 / 0 | ● 3 · ◐ 4 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
+| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 65 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 1 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 38 / 11/11 | ● 1 · ◐ 1 · ◌ 2 | Competing-singularity Bayesian phase transitions driving dynamical concept/belief/value shif... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◌ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
@@ -59,7 +58,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | [`slt`](map/pillars/slt.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `stub` | 2 | Formalize competing singular basins (W_1, lambda_1, L_1) vs (W_2, lambda_2, L_2) under SLT.FreeEnergy and characterize whe... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `none` | 0 | Connect Patterns/World + Physics/ControlDecomposition (interchange_of_erasing) to Bargaining (CarvingInvariance / Hierarch... |
 | [`patterns-physics`](map/pillars/patterns-physics.md) ↔ [`cybernetics`](map/pillars/cybernetics.md) | **P1** | `stub` | 1 | Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure (rectangular Chu frames), replace "one brain eve... |
-| [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 5 | Extend IncompleteBargaining (Cone-Nash / Cone-KS / cone-proliferation immunity) beyond 2-player fixed-disagreement games t... |
+| [`human-values`](map/pillars/human-values.md) ↔ [`bargaining`](map/pillars/bargaining.md) | **P1** | `partial` | 7 | Extend the 2-player incomplete-cone bargaining suite (Cone-Nash / Cone-ROSE / NTU pre-contact / dynamic clarification & co... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`condensation`](map/pillars/condensation.md) | **P1** | `partial` | 2 | Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet e... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`slt`](map/pillars/slt.md) | **P1** | `none` | 0 | Build genuine singular parameter spaces of (theta, psi) value/bias models using vendor/slt (FreeEnergy & BayesGibbs), anal... |
 | [`human-values`](map/pillars/human-values.md) ↔ [`logical-induction`](map/pillars/logical-induction.md) | **P1** | `partial` | 2 | Connect ValueExtension, Reflection, OriginalJudge, and SoftEdges with LogicalInduction (InfraLI, PerformativeOmnipredictio... |

@@ -71,6 +71,16 @@ claim: IncompleteBargaining.coneNash_iff_nashSolution_of_singletons | broad | ge
 claim: IncompleteBargaining.coneNash_immune_to_cone_proliferation | model | general | On the (k+1)-outcome cake game, Cone-Nash uniquely awards Alice 1/2 for every k >= 1 while Bob absorbs his hedging cost 1/(2k), strictly rewarding value clarification.
 claim: IncompleteBargaining.coneKS_hijacked_by_cone_proliferation | model | general | On the exact same (k+1)-outcome game, Cone-KS uniquely awards Alice 1/(k+1) and Bob k/(k+1), exposing an incompleteness-extortion exploit.
 claim: IncompleteBargaining.cautious_random_dictator_bound | broad | general | Mixing two players' cautious-dictator lotteries 50/50 guarantees each half their cautious surplus and floors any Cone-Nash product at one-quarter of the dictator product.
+claim: ConeROSE.coneROSE_iff_roseMeta_of_singletons | broad | general | Disagreement-invariant Robust Cone-ROSE reduces identically to NormativeBargaining.IsROSEMetaPoint on singletons while staying per-completion affine- and clone-invariant.
+claim: ConeROSE.coneROSE_dominates_cautious_randomDictator | broad | general | Every Cone-ROSE solution weakly Pareto-dominates the 50/50 cautious random-dictator attainment midpoint and floors any human cone against arbitrary foreign coalitions.
+claim: ConeROSE.coneROSE_immune_to_sharks_and_proliferation | model | general | On the shark-threatened (k+1)-outcome game, Cone-ROSE uniquely awards Alice 1/2 and Bob 1/(2k) for every k >= 1 and every shark penalty S >= 0.
+claim: ConeROSE.coneNash_amplified_shark_extortion | model | general | Under Cone-Nash, Bob's k-way incompleteness amplifies shark extortion by factor k: once k*S >= 1, Alice captures 100% of the cake (unique once k*S > 1).
+claim: ConeROSE.conePreContact_supports_iff | broad | general | Exact NTU supportability characterization for incomplete-cone pre-contact stages via derived go-it-alone floors (with costly destructive weapons earning zero).
+claim: DynamicConeBargaining.coneNash_punishes_clarification_vs_coneROSE | model | general | For any conciliatory 0 < alpha < 1, Cone-Nash strictly punishes Bob for clarifying away a hardliner completion ((1+alpha)/2 -> max(1/2, alpha)), whereas Cone-ROSE stays uniquely invariant.
+claim: DynamicConeBargaining.fiberBoxCone_cautiousIR_preserved_under_split | broad | general | Concept splitting and reflective cone narrowing monotonically preserve all previously Cautious-IR bargains and unanimous Pareto rankings.
+claim: DynamicConeBargaining.concept_split_unlocks_bargaining_surplus | example | general | An ontology crack paralyzes Cautious-IR bargaining at disagreement (while premature scalarization falls into a -1 trap), and splitting the concept unlocks the unique optimal deal.
+claim: DynamicConeBargaining.round1_elicitation_trap_coneNash_vs_coneROSE | model | general | A low-stakes Round-1 bait prunes Bob's hardliner completion under rigid commitment and exploits him in Round-2 Cone-Nash; both Cone-ROSE and epsilon-slack commitment disarm the trap.
+claim: DynamicConeBargaining.foreign_tiebreak_bargaining_catastrophe_vs_slack | model | general | A foreign-steered Round-1 tie-break pruning Bob's true completion crashes even Round-2 Cone-ROSE to 0, while epsilon-slack commitment keeps the true completion alive at 1/4.
 
 [area human-values/bounded-pull-sharing]
 title: Bounded-pull & geometric sharing
@@ -95,10 +105,10 @@ gap: Lacks general conditions making near misses and extra/unshared values safe 
 
 [area human-values/incomplete-preferences]
 title: Incomplete & incommensurable preferences
-coverage: thin
+coverage: solid
 priority: P1
-have: Non-scalar choice/preorder/interval-order/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations & Values/DynamicCommitment: Sen alpha+beta, acyclicity, Plott path-independence for interval/semiorders, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency & exact VOI, resolute vs sophisticated separations, arbitrary-length cycle pumps, menu-level GARP, epsilon-slack/budgeted commitment solving the pump-vs-lock-in tradeoff, future-menu disagreement diameter regret), incomplete-preference bargaining (Values/IncompleteBargaining: carving-invariant joint cone Pareto, Cautious vs Undominated IR, mixing-unlocked deals, per-completion affine- & clone-invariant Cone-Nash vs Cone-KS, cone-proliferation separation, disagreement-invariant range attainment, cautious random-dictator floor), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder).
-gap: Needs extension to N-player & threat/extensive-form incomplete bargaining, agent-relative/self-referential valuation, and open-ended reflective bargaining with shifting cones.
+have: Non-scalar choice/preorder/interval-order/cone foundations over arbitrary ordered fields (Values/PreferenceFoundations & Values/DynamicCommitment: Sen alpha+beta, acyclicity, Plott path-independence for interval/semiorders, unresolved cones over mixtures & sweetening-resistant incomparability, exact belief-value rotation boundary, DecTree Bellman dynamic consistency & exact VOI, resolute vs sophisticated separations, arbitrary-length cycle pumps, menu-level GARP, epsilon-slack/budgeted commitment solving the pump-vs-lock-in tradeoff, future-menu disagreement diameter regret), full threat-resistant & dynamic incomplete-preference bargaining (Values/IncompleteBargaining, Values/ConeROSE, Values/DynamicConeBargaining: carving-invariant joint cone Pareto, Cautious vs Undominated IR, mixing-unlocked deals, three-way Cone-KS vs Cone-Nash vs Cone-ROSE separation under cone proliferation & k-amplified shark extortion, Cautious Random-Dictator Dominance, Cone NTU pre-contact & foreign-coalition floors, Schelling commitment-to-incompleteness separation, ontology-split bargaining unlock, and Round-1 elicitation traps vs epsilon-slack), plus finite preference extension & world utility (ValueExtension, WorldUtility, HumanCare, HistoryOrder).
+gap: Needs extension to N-player recursive incomplete-cone ROSE, agent-relative/self-referential cones referencing other agents' values, and open-ended reflective bargaining without fixed outcome spaces.
 
 [area human-values/reflection-endorsement]
 title: Open-ended reflection & legitimate value change
@@ -295,8 +305,8 @@ gap: Players/lineages (Fin n) are still stipulated rather than derived from Patt
 title: Bargaining between logical inductors & incomplete-value agents
 coverage: thin
 priority: P1
-have: InfraLIDT -> CoCo, 2-player scalar NormativeBargaining, and R-free incomplete-cone bargaining (Values/IncompleteBargaining: carving-invariant joint cone Pareto, Cautious vs Undominated IR exploitation, per-completion scale- & clone-invariant Cone-Nash vs Cone-KS, exact cone-proliferation separation theorem, disagreement-invariant range attainment, cautious random-dictator floor).
-gap: No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond), no N-player/extensive-form incomplete-cone ROSE or threat-resistant incomplete bargaining, and no dynamic bargaining as players clarify/split cones during negotiation.
+have: InfraLIDT -> CoCo, 2-player scalar NormativeBargaining, and comprehensive R-free incomplete-cone bargaining (Values/IncompleteBargaining, Values/ConeROSE, Values/DynamicConeBargaining: carving-invariant joint cone Pareto, Cautious vs Undominated IR, Cone-KS vs Cone-Nash vs Cone-ROSE separation under cone proliferation & k-amplified shark extortion, Cone NTU pre-contact supportability & weapon resistance, foreign-value pollution & coalition floors, Schelling clarification-punishment separation, concept-split bargaining unlock, and Round-1 elicitation traps vs epsilon-slack).
+gap: No bargaining between bounded/performative logical inductors (ROSE/NTUContact/ProvenanceBond) and no N-player recursive incomplete-cone ROSE or alternating-offer incomplete bargaining.
 
 # ----------------------------------------------------------------
 
@@ -529,9 +539,9 @@ next: Unify Patterns/World + Physics/ControlDecomposition + Cartesian/Structure 
 [bridge human-values + bargaining]
 status: partial
 priority: P1
-anchors: Rati/Values/IncompleteBargaining.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
+anchors: Rati/Values/IncompleteBargaining.lean Rati/Values/ConeROSE.lean Rati/Values/DynamicConeBargaining.lean Rati/Bridge/NormativeBargaining.lean Rati/Irrationality/AsymmetricAgency.lean Rati/Irrationality/Objections.lean Rati/Irrationality/SelfChange.lean
 question: How do incomplete, reflective, and partially aligned human values combine across people or sub-values via bargaining — and how do extra ("foreign") values behave in a bargain?
-next: Extend IncompleteBargaining (Cone-Nash / Cone-KS / cone-proliferation immunity) beyond 2-player fixed-disagreement games to threat-resistant / ROSE incomplete bargaining, foreign-value coalitions, and dynamic bargaining as agents clarify or split value concepts during negotiation.
+next: Extend the 2-player incomplete-cone bargaining suite (Cone-Nash / Cone-ROSE / NTU pre-contact / dynamic clarification & concept splitting) to N-player recursive incomplete ROSE, multi-agent foreign coalitions with side trades, and agent-relative / self-referential valuation.
 
 [bridge human-values + condensation]
 status: partial
