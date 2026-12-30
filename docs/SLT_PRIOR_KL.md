@@ -29,6 +29,8 @@ see [rare mistakes and unbounded regret](SLT_EQUIVALENT_PRIORS.md).
 If the learner knows only that its weight is between the two,
 [the best worst ratio](SLT_INTERVAL_DECISION.md) tends to two.
 The heavier posterior achieves that guarantee.
+For a [KL budget around a reference weight](SLT_KL_RADIUS.md),
+the minimax answer depends on the direction of the divergence.
 
 ## What passes from priors to posteriors
 

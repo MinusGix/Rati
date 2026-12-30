@@ -10,6 +10,10 @@ For [retained signs](SLT_RECORD_INFORMATION.md) in the price
 transition, an ordinary posterior also attains the sharp asymptotic
 guarantee. It only needs the **upper** endpoint of the interval.
 
+A [KL bound around a reference weight](SLT_KL_RADIUS.md)
+can also specify the set. Explicit training weights achieve
+the sharp ratio without solving for the exact endpoints.
+
 ## A finite decision problem
 
 Fix the experiment and a bounded nonnegative measurable loss.
