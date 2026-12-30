@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Validate and build Rati's central research control plane. No external dependencies.
+"""Validate and build Rati's hierarchical research control plane. No external dependencies.
 
-    python3 docs/map/build.py          validate, write docs/STATUS.md and docs/map/index.html
+    python3 docs/map/build.py          validate & rebuild STATUS.md, pillars/*.md, index.html
     python3 docs/map/build.py --check  only validate agent.map and research.map
 
-Checks both:
-  1. docs/map/agent.map    -> interactive Aligned Agent Chart (docs/map/index.html)
-  2. docs/map/research.map -> whole-repo Research Control Plane (docs/STATUS.md)
-
-Fails if any cited theorem, file, or document does not exist, if any Rati/ or RatiSLT/
-file is unshelved or double-shelved, or if any pillar's sprawl exceeds its sprawl_cap.
+Outputs:
+  1. docs/STATUS.md              Level-0 compact Executive Radar (~120 lines)
+  2. docs/map/pillars/<id>.md    Level-1 focused per-pillar drill-down subgraphs
+  3. docs/map/index.html         Interactive Aligned-Agent Chart (from agent.map)
 """
 from __future__ import annotations
 
@@ -23,10 +21,18 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+PILLARS_DIR = HERE / "pillars"
 
 BEGUN = ["none", "barely", "partly"]
 REACH = ["restates", "example", "model", "broad"]
 SCOPE = ["toy", "finite", "general"]
+COVERAGE = ["unexplored", "understudied", "thin", "solid"]
+COV_BADGE = {
+    "unexplored": "◌ unexplored",
+    "understudied": "○ understudied",
+    "thin": "◐ thin",
+    "solid": "● solid",
+}
 VERDICTS = ["breaks", "depends", "holds", "unknown"]
 PILLAR_STATUS = ["foundational", "active", "sprawling", "early", "planned"]
 BRIDGE_STATUS = ["none", "stub", "partial", "proved"]
@@ -43,10 +49,7 @@ SORRY_RE = re.compile(r"\bsorry\b")
 
 
 def parse_map(path: pathlib.Path, errors: list[str]):
-    """Parse [kind name] + key: value blocks (with indented continuations)."""
-    blocks = []
-    key = None
-    label = path.name
+    blocks, key, label = [], None, path.name
     for n, raw in enumerate(path.read_text().splitlines(), 1):
         line = raw.rstrip()
         if not line or line.startswith("#"):
@@ -76,11 +79,10 @@ def expand_braces(pattern: str) -> list[str]:
 
 
 def scan_lean_repo():
-    """Scan Rati/, RatiSLT/, RatiSLTExamples/, and vendor/slt/SLT/ once."""
-    files = {}  # key (e.g. "Rati/Irrationality/Pull") -> metadata dict
-    all_names = collections.defaultdict(list)  # thm_name -> [(key, line)]
-    rati_names = collections.defaultdict(list)  # thm_name -> [(short_rel, line)]
-    rati_counts = {}  # short_rel (without "Rati/") -> theorem count
+    files = {}
+    all_names = collections.defaultdict(list)
+    rati_names = collections.defaultdict(list)
+    rati_counts = {}
 
     roots = [
         (ROOT / "Rati", "Rati", True),
@@ -100,9 +102,8 @@ def scan_lean_repo():
             namespaces = set()
             for lineno, line in enumerate(text_lines, 1):
                 stripped = line.lstrip()
-                if not stripped.startswith("--"):
-                    if SORRY_RE.search(stripped):
-                        sorry_count += 1
+                if not stripped.startswith("--") and SORRY_RE.search(stripped):
+                    sorry_count += 1
                 if m := IMP_RE.match(line):
                     imports.append(m[1])
                 if m := NS_RE.match(line):
@@ -133,9 +134,7 @@ def scan_lean_repo():
 
 
 def compute_reachable(root_module: str, files: dict) -> set[str]:
-    """Compute transitive module reachability (public + regular imports)."""
-    seen = set()
-    queue = [root_module]
+    seen, queue = set(), [root_module]
     while queue:
         mod = queue.pop()
         if mod in seen:
@@ -146,11 +145,7 @@ def compute_reachable(root_module: str, files: dict) -> set[str]:
             imps = files[key]["imports"]
         else:
             p = ROOT / (key + ".lean")
-            imps = []
-            if p.exists():
-                for line in p.read_text(errors="ignore").splitlines():
-                    if m := IMP_RE.match(line):
-                        imps.append(m[1])
+            imps = [m[1] for l in p.read_text(errors="ignore").splitlines() if (m := IMP_RE.match(l))] if p.exists() else []
         for imp in imps:
             if imp.startswith(("Rati", "SLT")):
                 queue.append(imp)
@@ -164,10 +159,7 @@ def resolve_theorem(ref: str, name_index: dict) -> list[tuple[str, int]]:
     if "." in ref:
         qualifier, name = ref.rsplit(".", 1)
         cand = name_index.get(name, [])
-        if "/" in qualifier:
-            filtered = [p for p in cand if p[0].endswith(qualifier)]
-        else:
-            filtered = [p for p in cand if p[0].split("/")[-1] == qualifier]
+        filtered = [p for p in cand if (p[0].endswith(qualifier) if "/" in qualifier else p[0].split("/")[-1] == qualifier)]
         if filtered:
             return filtered
     return places
@@ -184,8 +176,7 @@ def one_field(d, key, line, label, errors, allowed=None, default=None):
 
 def validate_and_build_agent_map(rati_names: dict, rati_counts: dict, write_outputs: bool) -> list[str]:
     errors = []
-    map_path = HERE / "agent.map"
-    blocks = parse_map(map_path, errors)
+    blocks = parse_map(HERE / "agent.map", errors)
     said, cited, reach = {}, set(), {}
 
     for kind, name, line, d in blocks:
@@ -376,7 +367,7 @@ def validate_and_build_agent_map(rati_names: dict, rati_counts: dict, write_outp
     print(
         f"agent.map: {len(parts)} parts, {len(options)} options, {len(seen)} meetings, "
         f"{len(out['branches'])} branches, {len(out['grounds'])} grounds, {len(out['gaps'])} gaps, "
-        f"{len(said)} results explained ({out['theorems']} theorems in {out['files']} Rati/* files)"
+        f"{len(said)} results ({out['theorems']} theorems in {out['files']} Rati/* files)"
     )
     if write_outputs:
         git = lambda *a: subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True).stdout.strip()
@@ -406,12 +397,9 @@ def match_shelf_tokens(tokens: list[str], candidate_keys: list[str], files: dict
 
 
 def validate_and_build_research_map(files: dict, all_names: dict, write_outputs: bool) -> list[str]:
-    errors = []
-    notes = []
-    map_path = HERE / "research.map"
-    blocks = parse_map(map_path, errors)
+    errors, notes = [], []
+    blocks = parse_map(HERE / "research.map", errors)
 
-    # Managed files: all subdirectory files under Rati/, plus all of RatiSLT/ and RatiSLTExamples/
     managed_keys = sorted(
         k for k, v in files.items()
         if (v["prefix"] == "Rati" and k.count("/") >= 2)
@@ -419,11 +407,12 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
     )
 
     pillars = collections.OrderedDict()
+    areas = []
     grounds = []
     bridges = []
     frontiers = []
     prunes = []
-    claimed_by = {}  # file_key -> pillar_id
+    claimed_by = {}
 
     for kind, name, line, d in blocks:
         if kind == "pillar":
@@ -439,11 +428,6 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
             sprawl_tokens = " ".join(d["sprawl"]).split()
             sprawl_cap = int(d["sprawl_cap"][0]) if d["sprawl_cap"] else None
 
-            # Precedence rule within a pillar:
-            # - If sprawl uses explicit narrower filters (ns:, Parity*, etc.) while core uses a
-            #   broad wildcard (e.g. Rati/Condensation/*), sprawl claims those narrow matches first.
-            # - If core lists explicit files while sprawl is the catch-all wildcard (e.g. RatiSLT/*,
-            #   Rati/Learning/*, Rati/Physics/*), core claims its explicit files first.
             def is_wildcard_only(toks):
                 return bool(toks) and all(t.endswith("/*") for t in toks)
 
@@ -456,7 +440,6 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
                 core_set = raw_core
                 sprawl_set = raw_sprawl - core_set
 
-            # Exclude files already claimed by an earlier pillar only? No: strictly forbid overlap!
             for k in sorted(core_set | sprawl_set):
                 if k in claimed_by:
                     errors.append(
@@ -472,15 +455,13 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
                         f"(cap is {sprawl_cap}); do not add sprawl — generalize or prune instead"
                     )
                 elif len(sprawl_set) < sprawl_cap:
-                    notes.append(
-                        f"pillar '{name}' sprawl shrank from cap {sprawl_cap} to {len(sprawl_set)} — lower sprawl_cap!"
-                    )
+                    notes.append(f"pillar '{name}' sprawl shrank from cap {sprawl_cap} to {len(sprawl_set)} — lower sprawl_cap!")
 
             claims = []
             for raw_claim in d["claim"]:
                 parts_c = [p.strip() for p in raw_claim.split("|", 3)]
                 if len(parts_c) != 4:
-                    errors.append(f"research.map:{line}: malformed claim (need 'ref | reach | scope | gloss'): {raw_claim!r}")
+                    errors.append(f"research.map:{line}: malformed claim: {raw_claim!r}")
                     continue
                 ref, rch, scp, gloss = parts_c
                 if rch not in REACH:
@@ -501,8 +482,21 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
                 "id": name, "title": title, "status": status, "priority": priority,
                 "about": about, "missing": missing,
                 "core_files": sorted(core_set), "sprawl_files": sorted(sprawl_set),
-                "sprawl_cap": sprawl_cap, "claims": claims,
+                "sprawl_cap": sprawl_cap, "claims": claims, "areas": [],
             }
+        elif kind == "area":
+            if "/" not in name:
+                errors.append(f"research.map:{line}: area must be '<pillar>/<id>', not {name!r}")
+                continue
+            pid, aid = name.split("/", 1)
+            areas.append({
+                "pillar": pid, "id": aid, "full_id": name, "line": line,
+                "title": one_field(d, "title", line, "research.map", errors),
+                "coverage": one_field(d, "coverage", line, "research.map", errors, COVERAGE),
+                "priority": one_field(d, "priority", line, "research.map", errors, ["P1", "P2"]),
+                "have": one_field(d, "have", line, "research.map", errors),
+                "gap": one_field(d, "gap", line, "research.map", errors),
+            })
         elif kind == "ground":
             grounds.append({
                 "id": name,
@@ -550,8 +544,12 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
         else:
             errors.append(f"research.map:{line}: unknown block kind {kind}")
 
-    # Referential checks
     valid_targets = set(pillars.keys()) | {"ml-models"}
+    for ar in areas:
+        if ar["pillar"] not in pillars:
+            errors.append(f"research.map:{ar['line']}: area {ar['full_id']} references unknown pillar {ar['pillar']!r}")
+        else:
+            pillars[ar["pillar"]]["areas"].append(ar)
     for br in bridges:
         for side in (br["a"], br["b"]):
             if side not in valid_targets:
@@ -564,24 +562,18 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
         if pr["pillar"] not in pillars:
             errors.append(f"research.map:{pr['line']}: prune {pr['id']} references unknown pillar {pr['pillar']!r}")
 
-    unshelved = sorted(set(managed_keys) - set(claimed_by.keys()))
-    for k in unshelved:
+    for k in sorted(set(managed_keys) - set(claimed_by.keys())):
         errors.append(f"research.map:0: {k}.lean is on no pillar shelf; classify it under core or sprawl")
 
     if errors:
         return errors
 
-    # Compute live repository telemetry
+    # Telemetry
     rati_reach = compute_reachable("Rati", files)
     rati_sub_keys = [k for k in managed_keys if k.startswith("Rati/")]
-    rati_missing_from_root = sorted(
-        k for k in rati_sub_keys if k.replace("/", ".") not in rati_reach
-    )
-
+    rati_missing_from_root = sorted(k for k in rati_sub_keys if k.replace("/", ".") not in rati_reach)
     ratislt_keys = [k for k in managed_keys if k.startswith("RatiSLT/")]
-    ratislt_direct_vendor = [
-        k for k in ratislt_keys if any(imp.startswith("SLT") for imp in files[k]["imports"])
-    ]
+    ratislt_direct_vendor = [k for k in ratislt_keys if any(imp.startswith("SLT") for imp in files[k]["imports"])]
     vendor_slt_keys = [k for k, v in files.items() if v["prefix"] == "vendor/slt/SLT"]
 
     total_core_files = sum(len(p["core_files"]) for p in pillars.values())
@@ -591,10 +583,8 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
     total_sorries = sum(files[k]["sorries"] for k in managed_keys)
     all_claims = [c for p in pillars.values() for c in p["claims"]]
 
-    # Docs inventory
-    docs_dir = ROOT / "docs"
     doc_counts = collections.Counter()
-    for p in sorted(docs_dir.glob("*.md")):
+    for p in sorted((ROOT / "docs").glob("*.md")):
         n = p.name
         if n == "STATUS.md":
             continue
@@ -612,27 +602,37 @@ def validate_and_build_research_map(files: dict, all_names: dict, write_outputs:
             doc_counts["Core/Thematic"] += 1
 
     print(
-        f"research.map: {len(pillars)} pillars ({total_core_files} core / {total_sprawl_files} sprawl files, "
-        f"{total_sorries} sorries), {len(all_claims)} graded claims, {len(bridges)} bridges, "
-        f"{len(frontiers)} frontiers, {len(prunes)} pruning targets"
+        f"research.map: {len(pillars)} pillars, {len(areas)} sub-areas "
+        f"({total_core_files} core / {total_sprawl_files} sprawl files, {total_sorries} sorries, "
+        f"{len(rati_missing_from_root)} unreached), {len(all_claims)} claims, {len(bridges)} bridges, {len(frontiers)} frontiers"
     )
     for note in notes:
         print(f"  NOTE: {note}")
 
     if write_outputs:
-        md = render_status_md(
-            pillars, grounds, bridges, frontiers, prunes, files,
+        status_md = render_level0_status(
+            pillars, areas, grounds, bridges, frontiers, prunes, files,
             total_core_files, total_sprawl_files, total_core_lines, total_sprawl_lines,
             total_sorries, rati_missing_from_root, ratislt_keys, ratislt_direct_vendor,
             vendor_slt_keys, doc_counts, all_claims,
         )
-        (ROOT / "docs" / "STATUS.md").write_text(md)
-        print(f"wrote {ROOT / 'docs' / 'STATUS.md'} ({len(md) // 1024} KB)")
+        (ROOT / "docs" / "STATUS.md").write_text(status_md)
+
+        PILLARS_DIR.mkdir(parents=True, exist_ok=True)
+        # Clean stale pillar pages
+        valid_pages = {f"{pid}.md" for pid in pillars}
+        for existing in PILLARS_DIR.glob("*.md"):
+            if existing.name not in valid_pages:
+                existing.unlink()
+        for pid, p in pillars.items():
+            page_md = render_level1_pillar(p, pillars, bridges, frontiers, grounds, prunes, files)
+            (PILLARS_DIR / f"{pid}.md").write_text(page_md)
+        print(f"wrote {ROOT / 'docs' / 'STATUS.md'} ({len(status_md) // 1024} KB) + {len(pillars)} pillar subgraphs in docs/map/pillars/")
     return []
 
 
-def render_status_md(
-    pillars, grounds, bridges, frontiers, prunes, files,
+def render_level0_status(
+    pillars, areas, grounds, bridges, frontiers, prunes, files,
     total_core_files, total_sprawl_files, total_core_lines, total_sprawl_lines,
     total_sorries, rati_missing_from_root, ratislt_keys, ratislt_direct_vendor,
     vendor_slt_keys, doc_counts, all_claims,
@@ -640,144 +640,218 @@ def render_status_md(
     total_files = total_core_files + total_sprawl_files
     total_lines = total_core_lines + total_sprawl_lines
     sprawl_pct = (100.0 * total_sprawl_files / total_files) if total_files else 0.0
-    vendor_lines = sum(files[k]["lines"] for k in vendor_slt_keys)
+    cov_counts = collections.Counter(a["coverage"] for a in areas)
+    open_prunes = [pr for pr in prunes if pr["status"] != "done"]
 
-    reach_counts = collections.Counter(c["reach"] for c in all_claims)
-    scope_counts = collections.Counter(c["scope"] for c in all_claims)
-
-    out = []
-    out.append("# Rati Research Control Plane (`docs/STATUS.md`)")
-    out.append("")
-    out.append(
-        "> **Auto-generated** from [research.map](map/research.map) and live Lean sources by "
-        "`python3 docs/map/build.py`. Do not edit this file by hand — edit "
-        "[docs/map/research.map](map/research.map) and re-run `python3 docs/map/build.py`."
+    out = [
+        "# Rati Research Radar (`docs/STATUS.md`)",
+        "",
+        "> **Level-0 Overview** (auto-generated from [research.map](map/research.map) via `python3 docs/map/build.py`).",
+        "> Click any pillar below to drill into its **Level-1 subgraph** (`docs/map/pillars/<id>.md`), or open the [Interactive Aligned-Agent Chart](map/index.html) · [Multi-Agent Charter](../AGENTS.md).",
+        "",
+        "## 1. Health At A Glance",
+        "",
+        f"- **Lean:** **{total_core_files:,} core** ({total_core_lines:,} L) · **{total_sprawl_files:,} sprawl** ({sprawl_pct:.1f}%) · **`{total_sorries}` sorries** · **`{len(rati_missing_from_root)}`** unreached from `Rati.lean` · **`{len(ratislt_direct_vendor)}/{len(ratislt_keys)}`** direct `vendor/slt` importers (`vendor/slt`: {len(vendor_slt_keys)} files)",
+        f"- **Coverage across {len(areas)} sub-areas:** `◌ unexplored`: **{cov_counts['unexplored']}** · `○ understudied`: **{cov_counts['understudied']}** · `◐ thin`: **{cov_counts['thin']}** · `● solid`: **{cov_counts['solid']}**",
+        f"- **Docs (`docs/*.md`):** {doc_counts['Core/Thematic']} core · {doc_counts['LOGICAL_*']} `LOGICAL_*` · {doc_counts['CONDENSATION_*']} `CONDENSATION_*` · {doc_counts['SLT_*']} `SLT_*` · {doc_counts['PARITY_*']} `PARITY_*` · **Verified claims:** {len(all_claims)}",
+        "",
+        "## 2. Understudied & Blind-Spot Radar (Start Here)",
+        "",
+        "Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1` first):",
+        "",
+        "| Coverage | Pri | Sub-Area (Drill Down) | Biggest Gap |",
+        "|---|---|---|---|",
+    ]
+    ranked = sorted(
+        (a for a in areas if a["coverage"] != "solid"),
+        key=lambda a: (COVERAGE.index(a["coverage"]), PRIORITIES.index(a["priority"]), a["full_id"]),
     )
-    out.append(">")
-    out.append(
-        "> **Companion tools:** [Interactive Aligned-Agent Chart](map/index.html) "
-        "([agent.map](map/agent.map)) · [Multi-Agent Charter](../AGENTS.md)"
-    )
-    out.append("")
-
-    # 1. Live Repo Health Snapshot
-    out.append("## 1. Live Repository Snapshot")
-    out.append("")
-    out.append("| Metric | Value |")
-    out.append("|---|---:|")
-    out.append(f"| Managed Lean modules (`Rati/*`, `RatiSLT/*`, `RatiSLTExamples/*`) | **{total_files:,}** files ({total_lines:,} lines) |")
-    out.append(f"| Core general-theory shelves | **{total_core_files:,}** files ({total_core_lines:,} lines) |")
-    out.append(f"| Quarantined toy / micro-file sprawl shelves | **{total_sprawl_files:,}** files ({total_sprawl_lines:,} lines; **{sprawl_pct:.1f}%** of files) |")
-    out.append(f"| `sorry` count across managed libraries | **{total_sorries}** |")
-    out.append(f"| `Rati/*` modules not reachable from `Rati.lean` | **{len(rati_missing_from_root)}** |")
-    out.append(f"| Direct `vendor/slt` (`SLT.*`) importers in `RatiSLT/` | **{len(ratislt_direct_vendor)} / {len(ratislt_keys)}** ({100.0*len(ratislt_direct_vendor)/max(1,len(ratislt_keys)):.2f}%) |")
-    out.append(f"| Vendored Watanabe SLT (`vendor/slt/SLT/`) | **{len(vendor_slt_keys)}** files ({vendor_lines:,} lines) |")
-    out.append(
-        f"| Top-level `docs/*.md` files | Core/Thematic: **{doc_counts['Core/Thematic']}** · "
-        f"`LOGICAL_*`: **{doc_counts['LOGICAL_*']}** · `SLT_*`: **{doc_counts['SLT_*']}** · "
-        f"`PARITY_*`: **{doc_counts['PARITY_*']}** · `CONDENSATION_*`: **{doc_counts['CONDENSATION_*']}** · "
-        f"`LEARNING_*`: **{doc_counts['LEARNING_*']}** |"
-    )
-    out.append(
-        f"| Headline claims verified in `research.map` (**{len(all_claims)}**) | "
-        f"Reach: `broad`={reach_counts['broad']}, `model`={reach_counts['model']}, `example`={reach_counts['example']}, `restates`={reach_counts['restates']} · "
-        f"Scope: `general`={scope_counts['general']}, `finite`={scope_counts['finite']}, `toy`={scope_counts['toy']} |"
-    )
-    out.append("")
-
-    # 2. Prioritized Frontier Board
-    out.append("## 2. Prioritized Research Frontiers")
-    out.append("")
-    out.append("| Priority | Frontier | Status | Owner | Pillars | Generalization Bar (`done_when`) |")
-    out.append("|---|---|---|---|---|---|")
-    for fr in frontiers:
+    for a in ranked:
+        short_gap = a["gap"].split(";")[0]
+        if len(short_gap) > 130:
+            short_gap = short_gap[:127].rstrip() + "..."
         out.append(
-            f"| **{fr['priority']}** | [`{fr['id']}`](#frontier-{fr['id']}) — {fr['title']} | "
-            f"`{fr['status']}` | {fr['owner']} | {', '.join(f'`{p}`' for p in fr['pillars'])} | {fr['done_when']} |"
+            f"| `{COV_BADGE[a['coverage']]}` | **{a['priority']}** | "
+            f"[`{a['pillar']}`](map/pillars/{a['pillar']}.md) / **{a['title']}** | {short_gap} |"
         )
-    out.append("")
-    for fr in frontiers:
-        out.append(f"### <a id=\"frontier-{fr['id']}\"></a>`{fr['id']}` ({fr['priority']} · `{fr['status']}`) — {fr['title']}")
-        out.append(f"- **Question:** {fr['question']}")
-        out.append(f"- **Done when:** {fr['done_when']}")
-        out.append(f"- **Anti-goals:** {fr['anti_goals']}")
-        out.append("")
 
-    # 3. Pillar Health Matrix
-    out.append("## 3. Pillar Health Matrix (Core vs. Sprawl)")
-    out.append("")
-    out.append("| Pillar | Priority | Status | Core Files (Lines, Avg) | Sprawl Files (Cap) | Verified Claims |")
-    out.append("|---|---|---|---:|---:|---:|")
-    for p in pillars.values():
-        cf = len(p["core_files"])
-        cl = sum(files[k]["lines"] for k in p["core_files"])
-        cavg = int(round(cl / cf)) if cf else 0
-        sf = len(p["sprawl_files"])
-        cap_str = f" / cap {p['sprawl_cap']}" if p["sprawl_cap"] is not None else ""
+    out += [
+        "",
+        "## 3. Pillar Directory (Click for Subgraph)",
+        "",
+        "| Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |",
+        "|---|---|---:|---|---|",
+    ]
+    for pid, p in pillars.items():
+        cf, sf = len(p["core_files"]), len(p["sprawl_files"])
+        cap = f"/{p['sprawl_cap']}" if p["sprawl_cap"] is not None else ""
+        ac = collections.Counter(a["coverage"] for a in p["areas"])
+        heat = " · ".join(
+            f"{COV_BADGE[k].split()[0]} {ac[k]}" for k in ("solid", "thin", "understudied", "unexplored") if ac[k]
+        ) or "—"
+        gap_short = p["missing"].split(";")[0]
+        if len(gap_short) > 95:
+            gap_short = gap_short[:92].rstrip() + "..."
         out.append(
-            f"| [`{p['id']}`](#pillar-{p['id']}) — {p['title']} | **{p['priority']}** | `{p['status']}` | "
-            f"{cf:,} ({cl:,} L, avg {cavg}) | {sf:,}{cap_str} | {len(p['claims'])} |"
+            f"| [**{p['title']}**](map/pillars/{pid}.md) (`{pid}`) | **{p['priority']}** | "
+            f"{cf} / {sf}{cap} | {heat} | {gap_short} |"
         )
-    out.append("")
 
-    # 4. Cross-Pillar Bridge Matrix
-    out.append("## 4. Cross-Pillar Bridges & Unifications")
-    out.append("")
-    out.append("| Bridge | Priority | Status | Existing Anchors | Core Question & Next Generalizing Step |")
-    out.append("|---|---|---|---|---|")
+    out += [
+        "",
+        "## 4. Cross-Pillar Bridges",
+        "",
+        "| Bridge | Pri | Status | Anchors | Next Generalizing Step |",
+        "|---|---|---|---:|---|",
+    ]
     for br in bridges:
-        anc = ", ".join(f"[{pathlib.Path(a).name}](../{a})" for a in br["anchors"]) if br["anchors"] else "*(none)*"
+        a_link = f"[`{br['a']}`](map/pillars/{br['a']}.md)" if br["a"] in pillars else f"`{br['a']}`"
+        b_link = f"[`{br['b']}`](map/pillars/{br['b']}.md)" if br["b"] in pillars else f"`{br['b']}`"
+        nxt = br["next"]
+        if len(nxt) > 125:
+            nxt = nxt[:122].rstrip() + "..."
+        out.append(f"| {a_link} ↔ {b_link} | **{br['priority']}** | `{br['status']}` | {len(br['anchors'])} | {nxt} |")
+
+    out += [
+        "",
+        "## 5. Active Frontiers",
+        "",
+        "| Pri | Frontier | Status | Pillars | Core Goal |",
+        "|---|---|---|---|---|",
+    ]
+    for fr in frontiers:
+        plinks = ", ".join(f"[`{pid}`](map/pillars/{pid}.md)" for pid in fr["pillars"])
+        q = fr["question"]
+        if len(q) > 120:
+            q = q[:117].rstrip() + "..."
+        out.append(f"| **{fr['priority']}** | `{fr['id']}` — {fr['title']} | `{fr['status']}` | {plinks} | {q} |")
+
+    out += [
+        "",
+        "## 6. Shared Hidden Grounds & Remaining Pruning",
+        "",
+        "- **Hidden grounds:** " + " · ".join(f"**`{g['id']}`** ({g['title']})" for g in grounds),
+    ]
+    if open_prunes:
         out.append(
-            f"| `{br['a']}` ↔ `{br['b']}` | **{br['priority']}** | `{br['status']}` | {anc} | "
-            f"**Q:** {br['question']} **Next:** {br['next']} |"
+            "- **Open pruning targets:** "
+            + " · ".join(f"`{pr['id']}` (~{pr['files_approx']} files in [`{pr['pillar']}`](map/pillars/{pr['pillar']}.md))" for pr in open_prunes)
         )
+    else:
+        out.append("- **Open pruning targets:** none")
     out.append("")
+    return "\n".join(out)
 
-    # 5. Hidden Grounds
-    out.append("## 5. Fundamental Grounds (Shared Hidden Assumptions)")
-    out.append("")
-    for g in grounds:
-        out.append(f"- **`{g['id']}` — {g['title']}** {g['about']}")
-    out.append("")
 
-    # 6. Physical Pruning Queue
-    out.append("## 6. Physical Pruning & Refactoring Queue")
-    out.append("")
-    out.append("| Target | Pillar | ~Files | Status | Plan |")
-    out.append("|---|---|---:|---|---|")
-    for pr in prunes:
-        out.append(f"| `{pr['id']}` — {pr['title']} | `{pr['pillar']}` | {pr['files_approx']:,} | `{pr['status']}` | {pr['plan']} |")
-    out.append("")
+def render_level1_pillar(p, pillars, bridges, frontiers, grounds, prunes, files) -> str:
+    pid = p["id"]
+    cf = len(p["core_files"])
+    cl = sum(files[k]["lines"] for k in p["core_files"])
+    cavg = int(round(cl / cf)) if cf else 0
+    sf = len(p["sprawl_files"])
+    cap_str = f" (cap {p['sprawl_cap']})" if p["sprawl_cap"] is not None else ""
+    rel_bridges = [br for br in bridges if br["a"] == pid or br["b"] == pid]
+    rel_frontiers = [fr for fr in frontiers if pid in fr["pillars"]]
+    rel_prunes = [pr for pr in prunes if pr["pillar"] == pid]
 
-    # 7. Detailed Pillar Knowledge & Gap Ledger
-    out.append("## 7. Pillar Knowledge & Gap Ledger")
-    out.append("")
-    for p in pillars.values():
-        cf = len(p["core_files"])
-        sf = len(p["sprawl_files"])
-        out.append(f"### <a id=\"pillar-{p['id']}\"></a>{p['title']} (`{p['id']}` · {p['priority']} · `{p['status']}`)")
-        out.append(f"- **What we have ({cf:,} core files, {sf:,} sprawl):** {p['about']}")
-        out.append(f"- **What is missing:** {p['missing']}")
-        if p["claims"]:
-            out.append("- **Verified headline theorems:**")
-            for c in p["claims"]:
-                out.append(
-                    f"  - [`{c['ref']}`](../{c['file']}#L{c['line']}) "
-                    f"(`reach: {c['reach']}`, `scope: {c['scope']}`) — {c['gloss']}"
-                )
-        out.append("")
+    out = [
+        f"# {p['title']} (`{pid}`)",
+        "",
+        f"> [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)",
+        ">",
+        f"> **Priority:** `{p['priority']}` · **Status:** `{p['status']}` · **Core:** {cf} files ({cl:,} L, avg {cavg} L/file) · **Sprawl:** {sf} files{cap_str}",
+        "",
+        f"**Summary:** {p['about']}",
+        "",
+        f"**Main gaps:** {p['missing']}",
+        "",
+        "## 1. Subgraph Map (Sub-Areas & Outgoing Bridges)",
+        "",
+        "```mermaid",
+        "flowchart LR",
+        f'    P["{p["title"]}"]',
+    ]
+    for idx, a in enumerate(p["areas"]):
+        nid = f"A{idx}"
+        label = f"{COV_BADGE[a['coverage']]}: {a['title']}".replace('"', "'")
+        out.append(f'    {nid}["{label}"]')
+        out.append(f"    P --> {nid}")
+    for idx, br in enumerate(rel_bridges):
+        other = br["b"] if br["a"] == pid else br["a"]
+        otitle = pillars[other]["title"] if other in pillars else other
+        bid = f"B{idx}"
+        out.append(f'    {bid}["{otitle} ({br["status"]})"]')
+        arrow = "-->" if br["status"] in ("partial", "proved") else "-.->"
+        out.append(f"    P {arrow} {bid}")
+    out += [
+        "```",
+        "",
+        "## 2. Sub-Area Coverage Breakdown",
+        "",
+        "| Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |",
+        "|---|---|---|---|---|",
+    ]
+    for a in sorted(p["areas"], key=lambda x: (COVERAGE.index(x["coverage"]), PRIORITIES.index(x["priority"]))):
+        out.append(
+            f"| **{a['title']}** (`{a['id']}`) | `{COV_BADGE[a['coverage']]}` | **{a['priority']}** | {a['have']} | {a['gap']} |"
+        )
 
+    if rel_bridges:
+        out += [
+            "",
+            "## 3. Cross-Pillar Bridges",
+            "",
+        ]
+        for br in rel_bridges:
+            other = br["b"] if br["a"] == pid else br["a"]
+            olink = f"[`{other}`]({other}.md)" if other in pillars else f"`{other}`"
+            anc = ", ".join(f"[{pathlib.Path(a).name}](../../../{a})" for a in br["anchors"]) if br["anchors"] else "*(none)*"
+            out.append(f"- **↔ {olink}** (`{br['priority']}` · `{br['status']}`) — Anchors: {anc}")
+            out.append(f"  - *Question:* {br['question']}")
+            out.append(f"  - *Next:* {br['next']}")
+
+    if p["claims"]:
+        out += [
+            "",
+            "## 4. Verified Headline Theorems",
+            "",
+        ]
+        for c in p["claims"]:
+            out.append(
+                f"- [`{c['ref']}`](../../../{c['file']}#L{c['line']}) "
+                f"(`reach: {c['reach']}`, `scope: {c['scope']}`) — {c['gloss']}"
+            )
+
+    if rel_frontiers:
+        out += [
+            "",
+            "## 5. Relevant Frontiers",
+            "",
+        ]
+        for fr in rel_frontiers:
+            out.append(f"- **`{fr['id']}`** (`{fr['priority']}` · `{fr['status']}` · owner: {fr['owner']}) — {fr['title']}")
+            out.append(f"  - *Done when:* {fr['done_when']}")
+            out.append(f"  - *Anti-goals:* {fr['anti_goals']}")
+
+    if rel_prunes:
+        out += [
+            "",
+            "## 6. Pruning History & Queue",
+            "",
+        ]
+        for pr in rel_prunes:
+            out.append(f"- **`{pr['id']}`** (`{pr['status']}`, ~{pr['files_approx']} files) — {pr['plan']}")
+
+    out.append("")
     return "\n".join(out)
 
 
 def main():
     write_outputs = "--check" not in sys.argv
     files, all_names, rati_names, rati_counts = scan_lean_repo()
-
     errors = []
     errors.extend(validate_and_build_agent_map(rati_names, rati_counts, write_outputs))
     errors.extend(validate_and_build_research_map(files, all_names, write_outputs))
-
     if errors:
         sys.exit("\n".join(errors))
 

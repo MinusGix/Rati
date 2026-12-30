@@ -2,33 +2,19 @@
 
 This directory maintains Rati's two machine-checked maps, both validated and built by [build.py](build.py) (zero external dependencies):
 
-1. **[research.map](research.map)** — Whole-repo **Research Control Plane** covering every pillar (`Rati/`, `RatiSLT/`, `RatiSLTExamples/`, `vendor/slt/`), separating `core` general theory from quarantined `sprawl` (enforced by ratcheting `sprawl_cap` limits), grading every headline theorem by **reach** (`restates` / `example` / `model` / `broad`) and **scope** (`toy` / `finite` / `general`), and tracking cross-pillar `[bridge]`s, prioritized `[frontier]`s, `[ground]`s, and `[prune]` targets.
-   - Generates **[docs/STATUS.md](../STATUS.md)** — the primary human & agent entry point.
-2. **[agent.map](agent.map)** — Detailed **Aligned-Agent Architecture Chart** covering 17 parts, 77 options, 135 pairwise meetings, 8 three-way gaps, and 6 grounds.
-   - Generates **[index.html](index.html)** from [template.html](template.html).
+1. **[research.map](research.map)** — Whole-repo **Research Control Plane** covering every pillar (`Rati/`, `RatiSLT/`, `RatiSLTExamples/`, `vendor/slt/`), grading sub-areas by **coverage** (`unexplored` / `understudied` / `thin` / `solid`), separating `core` from quarantined `sprawl` (enforced by ratcheting `sprawl_cap` limits), grading headline theorems by **reach** + **scope**, and tracking cross-pillar `[bridge]`s and `[frontier]`s.
+   - Generates **Level-0 Radar:** [docs/STATUS.md](../STATUS.md) (~110 lines, highlighting understudied areas first).
+   - Generates **Level-1 Subgraphs:** `docs/map/pillars/<pillar>.md` (focused per-pillar Mermaid subgraphs, coverage tables, outgoing bridges, and verified theorems).
+2. **[agent.map](agent.map)** — Detailed **Aligned-Agent Architecture Chart** (17 parts, 77 options, 135 pairwise meetings, 8 three-way gaps, 6 grounds).
+   - Generates [index.html](index.html) from [template.html](template.html).
 
 ```sh
-python3 docs/map/build.py          # validate both maps and rebuild docs/STATUS.md + docs/map/index.html
+python3 docs/map/build.py          # validate both maps and rebuild STATUS.md, pillars/*.md, and index.html
 python3 docs/map/build.py --check  # validate only (CI-safe)
 ```
 
-The build fails if any cited theorem, file, or document does not exist, if any Lean file in `Rati/` or `RatiSLT/` is unshelved or double-shelved, or if any pillar's sprawl exceeds its `sprawl_cap`.
-
 ## Grading scales
 
-### Reach (how general is the statement?)
-
-| Grade | Meaning |
-| --- | --- |
-| `restates` | Follows almost at once from how things were defined. |
-| `example` | One worked situation, or a few. |
-| `model` | Every case of one chosen formula, rule, or mechanism. |
-| `broad` | Anything meeting a stated condition (can still answer a narrow question). |
-
-### Scope (what domain does it cover?)
-
-| Grade | Meaning |
-| --- | --- |
-| `toy` | A single small fixed model (e.g., 2-bit noisy parity, 1D `tanh` coin, 2-state MDP). |
-| `finite` | Arbitrary finite spaces / graphs / menus / populations. |
-| `general` | Polymorphic / arbitrary ordered fields / continuous / analytic / arbitrary `Type`. |
+- **Coverage (`[area]`):** `◌ unexplored` → `○ understudied` → `◐ thin` → `● solid`
+- **Reach (`claim`):** `restates` (definitional) · `example` (worked cases) · `model` (one chosen rule/formula) · `broad` (arbitrary object meeting stated conditions)
+- **Scope (`claim`):** `toy` (fixed small model) · `finite` (arbitrary finite spaces) · `general` (polymorphic / arbitrary ordered field / continuous / analytic)

@@ -2111,8 +2111,8 @@ about: Common knowledge, learnable parts, Gray-Wyner tension, universal histogra
 result: Canonical.canonical_iff = A finite observation family has a perfect condensation iff its Gacs-Korner common part is perfect.
 result: TwoReaderTension.tied_iff = The three two-reader storage excesses tie iff both readers share exactly their mutual information with the record.
 
-[topic Logical induction: adaptive price games & concept bridges]
+[topic Logical induction: adaptive, compactness & poly-time extensions]
 joined: no
-files: LogicalInduction/{Adaptive*,Bit*,Boolean*,Branch*,Certified*,Compact*,Effective*,Endogenous*,Evidence,Exact*,Exposure*,Finite*,Firm*,Forecast*,Four*,Graded*,Late*,Lukasiewicz*,Moving*,Open*,Proposer*,Propositional,Quote*,Search*,Shared*,Universal*,Worldless*} !LogicalInduction/AdaptiveBanditOmniprediction !LogicalInduction/UniversalPrior
-about: Adaptive price games, clocked/polynomial-time traders, worldless/compactness criteria, and concept-routing extensions landed in the late-Dec sprint (tracked in docs/STATUS.md for consolidation).
+files: LogicalInduction/{Adaptive,AdaptiveGraded,AdaptiveGrid,AdaptivePolicy,AdaptiveReplay,AdaptiveSeparation,Bit*,CertifiedTraining,Compact*,EffectiveTrader,Evidence,ExactInfra,FinitePosterior,FirmCheck,Forecast*,GradedClaims,GradedProposer,MovingClaims,OpenFrontier,Proposer,SharedFeatures,Universal,UniversalAffine,UniversalBounds,UniversalDepth,UniversalGroupRational,UniversalGroupRationalCode,UniversalVariation}
+about: Adaptive policy existence and separation, polymorphic compactness, exact universal schedule characterization, clocked poly-time traders, and exact rational Infra-Bayesian minimax.
 result: Adaptive.exists_market = A single market simultaneously protects against any countable sequence of adaptive policies.

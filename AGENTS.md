@@ -6,9 +6,9 @@
 
 ## 1. Start Every Session Here
 
-1. Read [docs/STATUS.md](docs/STATUS.md) (auto-generated live dashboard of pillars, core vs. sprawl counts, cross-pillar bridges, P0/P1/P2 frontiers, and pruning queue).
-2. Read [docs/map/research.map](docs/map/research.map) (and [docs/map/agent.map](docs/map/agent.map) when working on alignment/human-values interactions).
-3. Pick an explicit `[frontier]` or `[bridge]` ID (or ask the user before opening a new one). Prefer `P1` fronts over `P2`/`parked` fronts.
+1. Read [docs/STATUS.md](docs/STATUS.md) (Level-0 executive radar of coverage gaps, `unexplored`/`understudied` areas, bridges, and `P1`/`P2` frontiers).
+2. Drill into the relevant Level-1 pillar subgraph in `docs/map/pillars/<pillar>.md` (and [docs/map/research.map](docs/map/research.map) / [docs/map/agent.map](docs/map/agent.map) for alignment interactions).
+3. Pick an explicit `[frontier]`, `[bridge]`, or `unexplored`/`understudied`/`thin` `[area]` (or ask the user before opening a new one). Prefer `P1` fronts over `P2`/`parked` fronts.
 
 ---
 
