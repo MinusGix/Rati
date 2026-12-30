@@ -55,6 +55,7 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.sample_size_bracket,
     ``Rati.SLT.NormalCrossing.logistic_transition,
     ``Rati.SLT.NormalCrossing.mean_vs_sample,
+    ``Rati.SLT.NormalCrossing.midpoint_vanishes,
     ``Rati.SLT.NormalCrossing.learnablePart_jump,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,

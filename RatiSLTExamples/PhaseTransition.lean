@@ -426,4 +426,72 @@ theorem mean_vs_sample {β : ℝ} (hβ : 0 < β) (a : ℝ) :
       true (Ne.symm Bool.false_ne_true)
     exact hn ((hw.resolve_left hl.not_lt).2.1)
 
+/-! ## A pairwise winner in expectation that disappears in the field
+
+Add a third normal crossing with a cubic product signal. Its reference
+is the midpoint of the other two on the observed log scale. The three
+RLCTs in increasing order are `1/6`, `1/4`, `1/2`.
+-/
+
+def middle (d : ℕ) : Basin q :=
+  (Shape.mk d 2 0).model.biased (δ := fun _ => 3 / 2) (fun _ => by norm_num)
+
+def triple : Option Bool → Basin q
+  | none => middle d
+  | some b => conflicting d e b
+
+theorem middle_loss :
+    (middle d).loss = log 2 + 3 / 2 := by
+  rw [middle, Model.biased_loss]
+  ring
+
+theorem middle_rival (b : Bool) : some b ∈ Basin.rivals (triple d e) none := by
+  apply (Basin.mem_rivals _ _).mpr
+  refine ⟨(conflicting_loss d e b).trans (middle_loss d).symm, ?_⟩
+  change ¬ (middle d).reference =ᵐ[q] (conflicting d e b).reference
+  unfold middle conflicting
+  apply Model.biased_distinct
+  intro h
+  have := congrFun h b
+  norm_num [bias] at this
+
+theorem middle_not_vertex : ¬ Basin.Vertex (triple d e) none := by
+  refine Basin.not_vertex_of_segment (middle_rival d e false) (middle_rival d e true)
+    (t := 1 / 2) (by constructor <;> norm_num) ?_
+  filter_upwards [ae_first] with x hx
+  obtain ⟨a, b⟩ := x
+  change a = true at hx
+  subst a
+  simp only [triple, middle, conflicting, Model.biased_reference]
+  cases b <;> norm_num [bias] <;> ring
+
+/-- Three genuine singularities with identical optimal loss. Every
+pairwise *expected* log odds comparison favors the cubic signal, and
+it wins against either rival with limiting probability `1/2`. Yet its
+posterior mass in the joint experiment vanishes in probability. -/
+theorem midpoint_vanishes {β : ℝ} (hβ : 0 < β) :
+    let F := Basin.energies (triple d e) β sample
+    let O := fun b n ω => posterior (F (n, ω)) none / posterior (F (n, ω)) (some b)
+    (∀ b, Tendsto (fun n => ∫ ω, log (O b n ω) ∂P) atTop atTop ∧
+      Tendsto (fun n => P.real {ω | 1 < O b n ω}) atTop (𝓝 (1 / 2))) ∧
+    TendstoInMeasure P (fun n ω => posterior (F (n, ω)) none) atTop (fun _ => 0) := by
+  let D := triple d e
+  have hi (i) : Integrable (D i).reference q := Integrable.of_finite
+  have h₄ (i) : StandingAssumptions 4 q (D i).p (D i).W (D i).w₀ := by
+    cases i with
+    | none =>
+      exact (Shape.mk d 2 0).model.geometry.conditional_standing
+        (δ := fun _ => 3 / 2) (fun _ => by norm_num) 4 (by norm_num)
+    | some b => exact (models d e b).geometry.conditional_standing (bias_pos b) 4 (by norm_num)
+  refine ⟨fun b => ?_, (Basin.vanishes_iff D none hβ iid hi
+    (fun _ => Signal.memLp _ _) none).mpr fun h => middle_not_vertex d e h.2⟩
+  obtain ⟨hl, hn⟩ := (Basin.mem_rivals _ _).mp (middle_rival d e b)
+  refine ⟨(Basin.mean_log_odds_iff D h₄ hi hβ iid none (some b)).mpr ?_, ?_⟩
+  · rw [Basin.profile, Basin.profile, Profile.basin_ahead_iff hβ]
+    refine .inr ⟨hl.symm, .inl ?_⟩
+    change (Shape.mk d 2 0).lam < (models d e b).lam
+    cases b <;> norm_num [Shape.lam, base_lam, target_lam]
+  · simpa only [Real.exp_zero] using Basin.odds_half D none (some b) hβ iid (hi _)
+      (hi _) (Signal.memLp _ _) hl.symm hn (r := fun _ => 0) (by simp)
+
 end Rati.SLT.NormalCrossing
