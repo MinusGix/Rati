@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Phase.Probability
+import RatiSLT.Phase.Transition
 import Rati.Condensation.LearnablePart
 
 /-!
@@ -307,5 +307,314 @@ theorem emergence (D : R → Θ → Experiment Ω I) (f : Θ → A)
   exact huv ((hd a ha u p hp w hwp).symm.trans (hd a ha v q hq w hwq))
 
 end Readers
+
+/-! ## A class of transitions with exactly computable observations
+
+Each state names a target. All other basins pay the same surcharge,
+which can depend on the target. It is enough that the surcharge be
+nonnegative eventually. A fixed positive loss difference, a critical
+`log n / n` difference, and multiplicity corrections are all allowed.
+
+At a tie the target and the original winner can both retain posterior
+mass. An optimal report is then ambiguous. We compute the common part
+without assigning the tie to either basin probabilistically.
+-/
+
+/-- A family of baseline scores with one strict winner, and one cost
+profile for each possible target. -/
+structure Competition (I : Type*) where
+  base : I
+  score : I → Profile
+  cost : I → Profile
+  first : ∀ k, k ≠ base → (score base).Ahead (score k)
+  nonneg : ∀ k, ∀ᶠ n in atTop, 0 ≤ (cost k).score n
+
+namespace Competition
+
+variable (C : Competition I) [DecidableEq I] {β : ℝ}
+
+/-- Charge all competitors except the target. -/
+def offset (z k : I) : Profile := if k = z then ⟨0, 0, 0⟩ else C.cost z
+
+def adjusted (β : ℝ) (z k : I) := (C.score k).shift β (C.offset z k)
+
+/-- The target strictly beats the original winner after the surcharge. -/
+def switches (β : ℝ) (z : I) : Prop :=
+  (C.score z).Ahead ((C.score C.base).shift β (C.cost z))
+
+/-- The effective observation for common learning. This is an index
+of the ambiguity class, even if the posterior itself fails to converge. -/
+def observation (β : ℝ) (z : I) : I := by
+  classical
+  exact if C.switches β z then z else C.base
+
+theorem schedule_nonneg (z : I) :
+    ∀ᶠ n in atTop, ∀ k, 0 ≤ schedule (C.offset z) n k := by
+  filter_upwards [C.nonneg z] with n hn k
+  apply div_nonneg _ (Nat.cast_nonneg n)
+  by_cases h : k = z
+  · simp [offset, h, Profile.score]
+  · simpa only [offset, ite_eq_right h] using hn
+
+private theorem score_shift (s v : Profile) (β : ℝ) (n : ℕ) :
+    (s.shift β v).score n = s.score n + β * v.score n := by
+  simp only [Profile.shift, Profile.score]
+  ring
+
+omit [DecidableEq I] in
+theorem switches_mono {γ : ℝ} (hβ : β ≤ γ) {z : I} (hs : C.switches β z) :
+    C.switches γ z := by
+  apply (Profile.gap_iff _ _).mp
+  refine tendsto_atTop_mono' _ ?_ (Profile.Ahead.gap hs)
+  filter_upwards [C.nonneg z] with n hn
+  rw [score_shift, score_shift]
+  linarith [mul_le_mul_of_nonneg_right hβ hn]
+
+theorem target (β : ℝ) (z : I) : C.adjusted β z z = C.score z := by
+  simp [adjusted, offset, Profile.shift]
+
+theorem other (β : ℝ) {z k : I} (hk : k ≠ z) :
+    C.adjusted β z k = (C.score k).shift β (C.cost z) := by
+  simp [adjusted, offset, hk]
+
+private theorem first_other (hβ : 0 < β) {z k : I} (hk : k ≠ C.base) (hk' : k ≠ z) :
+    (C.adjusted β z C.base).Ahead (C.adjusted β z k) := by
+  rw [other C β hk', ← Profile.gap_iff]
+  refine tendsto_atTop_mono' _ ?_ (C.first k hk).gap
+  filter_upwards [C.nonneg z] with n hn
+  rw [score_shift]
+  by_cases he : C.base = z
+  · rw [← he, target]
+    subst z
+    linarith [mul_nonneg hβ.le hn]
+  · rw [C.other β he, score_shift]
+    linarith
+
+/-- No third basin survives, including at the boundary. -/
+theorem optimal_cases (hβ : 0 < β) {z k : I} (hk : Optimal (C.adjusted β z) k) :
+    k = C.base ∨ k = z :=
+  or_iff_not_imp_left.mpr fun h => by_contra fun h' => hk _ (C.first_other hβ h h')
+
+/-- The default survives at the switch equality. -/
+theorem base_optimal (hβ : 0 < β) {z : I} (h : ¬ C.switches β z) :
+    Optimal (C.adjusted β z) C.base := by
+  intro k hk
+  by_cases he : k = C.base
+  · subst k
+    exact Profile.not_ahead_self _ hk
+  by_cases hz : k = z
+  · subst k
+    rw [target, C.other β (Ne.symm he)] at hk
+    exact h hk
+  obtain ⟨n, hn, hn'⟩ := ((C.first_other hβ he hz).gap.eventually_gt_atTop 0 |>.and
+    (hk.gap.eventually_gt_atTop 0)).exists
+  exact lt_asymm (sub_pos.mp hn) (sub_pos.mp hn')
+
+theorem optimal_after (hβ : 0 < β) {z k : I} (h : C.switches β z)
+    (hk : Optimal (C.adjusted β z) k) : k = z := by
+  rcases C.optimal_cases hβ hk with rfl | rfl
+  · by_contra he
+    apply hk z
+    rw [target, C.other β he]
+    exact h
+  · rfl
+
+theorem observation_optimal [Finite I] (hβ : 0 < β) (z : I) :
+    Optimal (C.adjusted β z) (C.observation β z) := by
+  unfold observation
+  split
+  next h =>
+    let : Nonempty I := ⟨z⟩
+    obtain ⟨k, hk⟩ := exists_optimal (C.adjusted β z)
+    exact C.optimal_after hβ h hk ▸ hk
+  next h => exact C.base_optimal hβ h
+
+theorem observation_of_base (hβ : 0 < β) {z : I} (h : Optimal (C.adjusted β z) C.base) :
+    C.observation β z = C.base := by
+  unfold observation
+  split
+  next hs => exact (C.optimal_after hβ hs h).symm
+  next => rfl
+
+/-- Two targets are confusable precisely when they give the same
+effective observation, including ties with the original winner. -/
+theorem shared_optimum_iff [Finite I] (hβ : 0 < β) (z w : I) :
+    (∃ k, Optimal (C.adjusted β z) k ∧ Optimal (C.adjusted β w) k) ↔
+      C.observation β z = C.observation β w := by
+  constructor
+  · rintro ⟨k, hk, hk'⟩
+    by_cases he : k = C.base
+    · subst k
+      exact (C.observation_of_base hβ hk).trans (C.observation_of_base hβ hk').symm
+    rw [← (C.optimal_cases hβ hk).resolve_left he, ← (C.optimal_cases hβ hk').resolve_left he]
+  · intro h
+    exact ⟨_, C.observation_optimal hβ z, h.symm ▸ C.observation_optimal hβ w⟩
+
+omit [DecidableEq I] in
+theorem observation_eq_base {z : I} (hz : z ≠ C.base) :
+    C.observation β z = C.base ↔ ¬ C.switches β z := by
+  unfold observation
+  split <;> simp_all
+
+omit [DecidableEq I] in
+theorem observation_refines (D : Competition I) {γ : ℝ} (hb : C.base = D.base)
+    (h : ∀ z, z ≠ C.base → C.switches β z → D.switches γ z)
+    {z w : I} (he : D.observation γ z = D.observation γ w) :
+    C.observation β z = C.observation β w := by
+  have key (v : I) (hv : D.observation γ v = D.base) : C.observation β v = C.base := by
+    by_cases hv' : v = C.base
+    · simp [observation, hv']
+    exact (C.observation_eq_base hv').mpr fun hs =>
+      (D.observation_eq_base (hb ▸ hv')).mp hv (h v hv' hs)
+  by_cases hz : D.observation γ z = D.base
+  · exact (key z hz).trans (key w (he.symm.trans hz)).symm
+  have eq (v : I) (hv : D.observation γ v ≠ D.base) : D.observation γ v = v := by
+    unfold observation at hv ⊢
+    split <;> simp_all
+  rw [(eq z hz).symm, he, eq w (he ▸ hz)]
+
+section Readers
+
+variable {J Θ R A : Type} [Fintype J] [Nonempty J] [DecidableEq J]
+  (S : Finset R) (E : R → Θ → Experiment Ω J) (D : R → Competition J)
+  (z : R → Θ → J)
+
+/-- Each reader sees the basin index of one posterior draw. -/
+def reports (r : R) (n : ℕ) : Channel Θ J ℝ :=
+  reader (Y := fun _ => J) E (fun _ => Channel.id) r n
+
+omit [Nonempty J] in
+private theorem possible_id (e : Experiment Ω J) (k : J) :
+    e.Possible Channel.id k ↔ Optimal e.profile k := by
+  have he (j : J) : 0 < Channel.id (R := ℝ) j k ↔ k = j := by
+    rw [Channel.id, Channel.ofDet_apply, id_eq]
+    split <;> simp_all
+  simp only [Experiment.Possible, he, exists_eq_right']
+
+omit [Nonempty J] in
+theorem shared_iff (hβ : 0 < β)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x))
+    (r : R) (hr : r ∈ S) (x y : Θ) :
+    shared (Y := fun _ => J) E (fun _ => Channel.id) r x y ↔
+      (D r).observation β (z r x) = (D r).observation β (z r y) := by
+  simp only [shared, possible_id, h r hr]
+  exact (D r).shared_optimum_iff hβ _ _
+
+/-- The entire shared observable, also for infinite state spaces.
+Targets can differ between readers, so paths connecting states may
+use more than one reader. -/
+theorem learnablePart_eq (hβ : 0 < β)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x)) :
+    learnablePart S (reports E) = part (fun r x => (D r).observation β (z r x)) S := by
+  unfold reports
+  rw [learnablePart_eq_components]
+  exact of_views _ _ _ (shared_iff S E D z hβ h)
+
+omit [Nonempty J] [Fintype J] [DecidableEq J] in
+/-- A target survives as a distinct shared label exactly when every
+reader has switched to it. All remaining labels are merged with the
+common baseline. -/
+def commonObservation (β : ℝ) (b k : J) : J := by
+  classical
+  exact if ∀ r ∈ S, (D r).switches β k then k else b
+
+/-- **The whole jump in common information.** With a common attained
+baseline and a common target label, each unswitched label is linked to
+the baseline by at least one reader. Different links can use different
+readers. The resulting components are precisely the fibers of the
+displayed common observation, even on an infinite state space. -/
+theorem common_part (hβ : 0 < β) (f : Θ → J) (hS : S.Nonempty) {b : J}
+    (hb : ∀ r ∈ S, (D r).base = b) (hf : ∃ w, f w = b)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (f x)) :
+    learnablePart S (reports E) = fun x =>
+      {y | commonObservation S D β b (f x) = commonObservation S D β b (f y)} := by
+  classical
+  rw [learnablePart_eq S E D (fun _ => f) hβ h]
+  let o (r : R) (x : Θ) := (D r).observation β (f x)
+  let g := commonObservation S D β b
+  have hm (r : R) (hr : r ∈ S) (x : Θ) : g (o r x) = g (f x) := by
+    by_cases he : (D r).switches β (f x)
+    · simp [o, observation, he]
+    have h' : ¬ ∀ r ∈ S, (D r).switches β (f x) := fun hh => he (hh r hr)
+    simp [g, o, observation, commonObservation, he, h', hb r hr]
+  have link (x w : Θ) (hw : f w = g (f x)) : part o S x = part o S w := by
+    by_cases hs : ∀ r ∈ S, (D r).switches β (f x)
+    · obtain ⟨r, hr⟩ := hS
+      have he : f w = f x := by simpa only [g, commonObservation, ite_eq_left hs] using hw
+      exact visible o S hr (by simp [o, he])
+    · have he : f w = b := by simpa [g, commonObservation, hs] using hw
+      push Not at hs
+      obtain ⟨r, hr, hr'⟩ := hs
+      exact visible o S hr (by simp [o, observation, he, hb r hr, hr'])
+  funext x
+  ext y
+  change Linked o S x y ↔ g (f x) = g (f y)
+  constructor
+  · exact constant_on_paths o S (f := fun x => g (f x)) fun r hr x y he =>
+      (hm r hr x).symm.trans ((congrArg g he).trans (hm r hr y))
+  · intro he
+    have hw : ∃ w, f w = g (f x) := by
+      unfold g commonObservation
+      split
+      · exact ⟨x, rfl⟩
+      · exact hf
+    obtain ⟨w, hw⟩ := hw
+    exact (part_eq_iff o S x y).mp ((link x w hw).trans (link y w (hw.trans he)).symm)
+
+variable [Fintype Θ] [Nonempty Θ]
+
+/-- Exact learning criterion for *any* finite question. -/
+theorem learns_label_iff [Fintype A] [Nonempty A] [DecidableEq A] (hβ : 0 < β)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x)) (f : Θ → A) :
+    Learns S (reports E) f ↔ ∀ r ∈ S, ∀ x y,
+      (D r).observation β (z r x) = (D r).observation β (z r y) → f x = f y := by
+  unfold reports
+  rw [learns_iff_separated]
+  exact forall_congr' fun r => forall_congr' fun hr => forall_congr' fun x =>
+    forall_congr' fun y => imp_congr_left (shared_iff S E D z hβ h r hr x y)
+
+/-- Every finite recoverable observable persists when each reader
+keeps its default and all its previous strict switches. No comparison
+between the finite-sample channels is assumed. -/
+theorem learns_mono [Fintype A] [Nonempty A] [DecidableEq A] {γ : ℝ}
+    (E' : R → Θ → Experiment Ω J) (D' : R → Competition J) (hβ : 0 < β) (hγ : 0 < γ)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (z r x))
+    (h' : ∀ r ∈ S, ∀ x, (E' r x).profile = (D' r).adjusted γ (z r x))
+    (hb : ∀ r ∈ S, (D r).base = (D' r).base)
+    (hs : ∀ r ∈ S, ∀ i, i ≠ (D r).base → (D r).switches β i → (D' r).switches γ i)
+    {f : Θ → A} (hf : Learns S (reports E) f) : Learns S (reports E') f := by
+  rw [learns_label_iff S E D z hβ h] at hf
+  rw [learns_label_iff S E' D' z hγ h']
+  exact fun r hr x y he => hf r hr x y
+    ((D r).observation_refines (D' r) (hb r hr) (hs r hr) he)
+
+/-- When every reader targets the same label, and each baseline is
+attained, the label emerges exactly when every other attained target
+strictly beats the corresponding baseline. -/
+theorem learns_target_iff (hβ : 0 < β) (f : Θ → J)
+    (h : ∀ r ∈ S, ∀ x, (E r x).profile = (D r).adjusted β (f x))
+    (hb : ∀ r ∈ S, ∃ x, f x = (D r).base) :
+    Learns S (reports E) f ↔
+      ∀ r ∈ S, ∀ x, f x ≠ (D r).base → (D r).switches β (f x) := by
+  rw [learns_label_iff S E D (fun _ => f) hβ h]
+  constructor
+  · intro hl r hr x hx
+    obtain ⟨y, hy⟩ := hb r hr
+    by_contra hs
+    apply hx
+    refine (hl r hr x y ?_).trans hy
+    rw [((D r).observation_eq_base hx).mpr hs, hy]
+    simp [observation]
+  · intro hs r hr x y he
+    have hu (w) : (D r).observation β (f w) = f w := by
+      unfold observation
+      split
+      · rfl
+      next hw => exact by_contra fun hne => hw (hs r hr w (Ne.symm hne))
+    exact (hu x).symm.trans (he.trans (hu y))
+
+end Readers
+
+end Competition
 
 end Rati.SLT.Phase

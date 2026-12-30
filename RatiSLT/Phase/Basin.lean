@@ -3,8 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Phase.Transition
-import RatiSLT.Phase.Condensation
+import RatiSLT.Phase.Probability
 import SLT.FreeEnergy.Defs
 import SLT.Setting.Basic
 import SLT.SingularIntegrals.SingularityType

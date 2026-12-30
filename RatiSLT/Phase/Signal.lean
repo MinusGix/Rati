@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.LossWeight
 import RatiSLT.Phase.Basin
+import RatiSLT.Phase.Transition
 import SLT.VolumeScaling.PowerComp
 import SLT.StandardForm.Defs
 import Mathlib.Probability.ProductMeasure
@@ -541,6 +542,22 @@ theorem offsetLaw [Countable I] (β : ℝ) : OffsetLaw P (energies D β) β := b
   filter_upwards [eventually_gt_atTop 0] with n hn
   filter_upwards [ae_all_iff.mpr fun i => (D i).shift n hn] with ω hω δ _ i
   exact hω i β (δ i)
+
+/-- Common misspecification does not affect the posterior. The same
+event works for every offset and every temperature simultaneously. -/
+theorem posterior_translation [Fintype I] [Nonempty I] {n : ℕ} (hn : 0 < n) :
+    ∀ᵐ ω ∂P, ∀ (β : ℝ) (δ : I → ℝ) (t : ℝ) (i : I),
+      posterior (energies D β (fun k => δ k + t) (n, ω)) i =
+        posterior (energies D β δ (n, ω)) i := by
+  filter_upwards [ae_all_iff.mpr fun i => (D i).shift n hn] with ω hω β δ t i
+  rw [posterior_eq_inv_sum, posterior_eq_inv_sum]
+  apply congrArg (fun v : ℝ => v⁻¹)
+  apply Finset.sum_congr rfl
+  intro j _
+  unfold energies
+  rw [hω i β (δ i + t), hω j β (δ j + t), hω i β (δ i), hω j β (δ j)]
+  apply congrArg Real.exp
+  ring
 
 theorem measurable (β : ℝ) (δ : ℕ → I → ℝ) (n : ℕ) (i : I) :
     AEMeasurable (fun ω => energies D β (δ n) (n, ω) i) P :=

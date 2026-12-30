@@ -37,6 +37,7 @@ import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Condensation
 import RatiSLT.Phase.Probability
 import RatiSLT.Phase.Signal
+import RatiSLT.Phase.Temperature
 import RatiSLT.Phase.Transition
 import RatiSLT.ProbeDesign
 import RatiSLT.ProbeExpectation
