@@ -1936,6 +1936,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   spurious_proof_takes_five sum_drops_goods total_eq_zero_iff total_of_clean
   unanchored_coadaptation_spirals worst_mind_costs_its_share wrong_weights zero_best
   foreign_tiebreak_early_lockin budget_share_clone_collapse
+  geometric_split_bounded_loss_on_substitutes
 
 [reach broad]
 results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.forced_iff Reflection.supports_iff
@@ -1958,6 +1959,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   monotone_cone_never_strictly_dominated slack_cone_bounded_pump_total
   valConeLe_sectionCone_iff_coarseLe premature_scalarization_vs_cone_split
   commonPart_valueFaithful_iff learnablePart_valueFaithful_iff
+  energy_sub_energy_of_refines transfers_uniform_cone_regret
+  uniform_split_minimax_kl_optimal splitTree_leafSum_eq_rootWeight
 
 # ================================================================ the library
 
@@ -2139,3 +2142,8 @@ result: premature_scalarization_vs_cone_split = Unresolved fiber-box cones flag 
 result: budget_share_clone_collapse = Even at logarithmic pull 1, cloning a foreign concept collapses human budget share below any eps > 0 without weight conservation.
 result: commonPart_valueFaithful_iff = Gacs-Korner common part has zero value cracks for u iff every observer separately determines u.
 result: learnablePart_valueFaithful_iff = Every noisy observer asymptotically learns u iff Condensation.learnablePart is value-faithful for u.
+result: energy_sub_energy_of_refines = Splitting concepts drops Dirichlet crack energy by exactly 2*E[(E[u|z'] - E[u|z])^2].
+result: transfers_uniform_cone_regret = One condensation dictionary simultaneously bounds regret across an entire unresolved value cone under c-bounded shift.
+result: uniform_split_minimax_kl_optimal = Provenance-conserving uniform splitting w0/k is the unique minimax-KL optimal weight rule across k unresolved sub-concepts.
+result: geometric_split_bounded_loss_on_substitutes = Uniform log-splitting loses less than w0*log 2 across all productivity ratios M > 0 on both substitutes and complements.
+result: splitTree_leafSum_eq_rootWeight = Arbitrarily deep provenance-conserving recursive SplitTrees keep total weight invariant with zero bystander drift.

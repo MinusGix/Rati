@@ -59,6 +59,11 @@ claim: OntologySplitting.coarsening_induces_apparent_cycle | example | finite | 
 claim: OntologySplitting.budget_share_clone_collapse | model | general | Even with logarithmic pull 1, cloning a foreign concept into k equal-weight copies drives human budget share below arbitrary eps > 0 unless split weights are conserved.
 claim: OntologySplitting.commonPart_valueFaithful_iff | broad | general | Gacs-Korner common part has zero value cracks for u iff every observer separately determines u (bridging human-values and Condensation).
 claim: OntologySplitting.learnablePart_valueFaithful_iff | broad | finite | Every noisy time-varying observer asymptotically learns u iff Condensation.learnablePart is value-faithful for u.
+claim: QuantitativeSplitting.energy_sub_energy_of_refines | broad | finite | Exact Pythagorean energy drop under concept splitting: Dirichlet crack energy drops by 2*E[(E[u|z'] - E[u|z])^2].
+claim: QuantitativeSplitting.transfers_uniform_cone_regret | broad | finite | A single condensation dictionary simultaneously bounds deployment regret <= c*R*delta across every unresolved completion u in U under c-bounded shift.
+claim: QuantitativeSplitting.uniform_split_minimax_kl_optimal | broad | general | Provenance-conserving uniform split w0/k is the unique minimax-KL optimal weight allocation across k unresolved sub-concepts, with exact loss w0*log k.
+claim: QuantitativeSplitting.geometric_split_bounded_loss_on_substitutes | model | general | Uniform geometric split (w0/2, w0/2) loses strictly less than w0*log 2 across all productivity ratios M > 0 on both perfect substitutes and perfect complements, while assuming substitutes collapses on complements.
+claim: QuantitativeSplitting.splitTree_leafSum_eq_rootWeight | broad | general | Arbitrarily deep provenance-conserving recursive SplitTrees conserve root weight exactly, eliminating bystander drift.
 
 [area human-values/bounded-pull-sharing]
 title: Bounded-pull & geometric sharing
@@ -97,10 +102,10 @@ gap: Reflection models still assume either contraction to a fixed point or a pre
 
 [area human-values/value-ontology]
 title: Value ontology & concept splitting
-coverage: thin
+coverage: solid
 priority: P1
-have: Order-theoretic ontology cracks, fiber-section & fiberBox cone coarsening/refinement, premature scalarization vs cone splitting, Efron-style coarsening cycles vs faithful splitting, concept-cloning share collapse vs provenance-conserving weight splitting, and first formal bridge to Condensation CommonPart & noisy LearnablePart (Values/OntologySplitting), plus fiber-spread regret & quantilizer crack bounds (OntologyAndDrift).
-gap: Needs dynamic ontology splitting under Bayesian/SLT phase transitions, approximate Condensation.Transfer regret bounds for incomplete cones, and genuine (non-clone) sub-concept weight allocation rules.
+have: Order-theoretic ontology cracks, fiber-section & fiberBox cone coarsening/refinement, premature scalarization vs cone splitting, Efron-style coarsening cycles vs faithful splitting, concept-cloning share collapse vs provenance-conserving weight splitting, exact Pythagorean Dirichlet energy drop under splitting, universal cone transfer under distribution shift (Condensation CommonPart, noisy LearnablePart, Transfer & Coupling), unique minimax-KL uniform splitting, substitutes-vs-complements & dissolution asymmetries, and recursive SplitTree conservation (Values/OntologySplitting, Values/QuantitativeSplitting, OntologyAndDrift).
+gap: Needs dynamical concept splitting driven by SLT competing-singularity phase transitions and continuous / Gaussian Natural Abstractions.
 
 [area human-values/multi-person]
 title: Multi-person aggregation & asymmetric agency
@@ -524,9 +529,9 @@ next: Extend NormativeBargaining and Geometric/NoPayments beyond 2-player scalar
 [bridge human-values + condensation]
 status: partial
 priority: P1
-anchors: Rati/Values/OntologySplitting.lean
+anchors: Rati/Values/OntologySplitting.lean Rati/Values/QuantitativeSplitting.lean
 question: Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
-next: Extend OntologySplitting (CommonPart & LearnablePart value-faithfulness, refinement cone-shrinking, crack lower bounds) to quantitative Condensation.Transfer / Approximate regret bounds for incomplete cones and dynamical concept splits driven by SLT phase transitions.
+next: Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
 
 [bridge human-values + slt]
 status: none

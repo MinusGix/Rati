@@ -155,6 +155,7 @@ import Rati.Irrationality
 import Rati.Values.PreferenceFoundations
 import Rati.Values.DynamicCommitment
 import Rati.Values.OntologySplitting
+import Rati.Values.QuantitativeSplitting
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory

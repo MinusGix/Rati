@@ -40,9 +40,9 @@ flowchart LR
 - **↔ [`slt`](slt.md)** (`P1` · `stub`) — Anchors: [InductionConcept.lean](../../../RatiSLT/InductionConcept.lean), [InductionReuse.lean](../../../RatiSLT/InductionReuse.lean)
   - *Question:* Are Watanabe Bayesian phase transitions the dynamical mechanism by which shared concepts condense in learning systems?
   - *Next:* Formalize competing singular basins (W_1, lambda_1, L_1) vs (W_2, lambda_2, L_2) under SLT.FreeEnergy and characterize when posterior phase switches cause coarse-grained shared observables (Condensation.LearnablePart) to emerge or jump.
-- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean)
+- **↔ [`human-values`](human-values.md)** (`P1` · `partial`) — Anchors: [OntologySplitting.lean](../../../Rati/Values/OntologySplitting.lean), [QuantitativeSplitting.lean](../../../Rati/Values/QuantitativeSplitting.lean)
   - *Question:* Which learned concepts preserve what humans actually value, and how do ontology cracks or concept splits distort partial alignment?
-  - *Next:* Extend OntologySplitting (CommonPart & LearnablePart value-faithfulness, refinement cone-shrinking, crack lower bounds) to quantitative Condensation.Transfer / Approximate regret bounds for incomplete cones and dynamical concept splits driven by SLT phase transitions.
+  - *Next:* Extend exact and quantitative Condensation bridges (CommonPart, LearnablePart, Transfer, Coupling, Pythagorean Dirichlet energy drop) to continuous/Gaussian Natural Abstractions and dynamical concept splits driven by SLT phase transitions.
 
 ## 4. Verified Headline Theorems
 
