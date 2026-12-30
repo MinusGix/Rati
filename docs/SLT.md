@@ -808,6 +808,54 @@ An odd power gives a sign-reversing reflection. For **any nonnegative analytic s
 
 Starting with even powers, linearize one noncritical factor. The contributing coordinates, multiplicity, RLCT and prior stay fixed. The variance goes from $2g(\lambda)^2$ to zero. At equal loss the balanced pair exhibits the half-probability strict ordering in §26. With a positive constant gap $d$ the first shift is identically zero and $nd(b_*-b)/(2\sqrt b)$ has a nondegenerate limiting normal law. With sign-dependent positive offsets $\delta$ and $\gamma$, the two shifts have a joint Gaussian limit on a line. If $a=h_B(+)-h_C(+)$ and $y=[(\gamma_+-\delta_+)-(\gamma_- -\delta_-)]/2$, the limiting variance in direction $(u,v)$ is $(uy+va)^2$.
 
+## 28. Recovering empirical evidence from two sublevel volumes
+
+[Tauberian](../RatiSLT/Tauberian.lean) proves the converse to the vendored forward Laplace theorem. For a finite measure, a nonnegative measurable loss $K$, $C,\lambda>0$ and real $m$,
+
+$$
+\mu\{K\le\varepsilon\}\sim C\varepsilon^\lambda(-\log\varepsilon)^{m-1}
+\quad\Longleftrightarrow\quad
+\int e^{-tK}d\mu\sim C\Gamma(\lambda+1)S(t),\qquad
+S(t)=t^{-\lambda}(\log t)^{m-1}.
+$$
+
+The proof is a Karamata argument. Tilt by one exponential and approximate continuous functions of $e^{-tK}$ by polynomials. This needs only the Laplace limits at integer multiples of $t$. The version for a moving loss allows small negative excesses, changing weights and arbitrary convergence filters.
+
+[Sublevels](../RatiSLT/Analytic/Sublevels.lean) applies this to the **training sample itself**. In the regime of §14, $\beta\to0$, $t=n\beta\to\infty$, the conditional posterior CDF of $tK_n$ converges at every real threshold to the Gamma CDF with shape $\lambda$ and rate one. Let $b$ be the prior essential infimum of the scaled empirical negative log likelihood $tL_n(w)$ and $V_r$ the prior mass where $tL_n(w)\le b+r$. For $r>0$,
+
+$$
+b-tL_n(w_0)\longrightarrow0,\qquad
+\frac{V_r}{S(t)}\longrightarrow \frac{A r^\lambda}{\Gamma(\lambda+1)}.
+$$
+
+Consequently $\widehat\lambda=\log(V_2/V_1)/\log 2$ recovers the RLCT, and
+
+$$
+\widehat F=b-\log\!\left(\Gamma(1+\widehat\lambda)V_1\right),\qquad
+\widehat F-F_n\longrightarrow0.
+$$
+
+The estimates require neither a true reference nor the pole data. They use **exact** prior volumes and the essential minimum. Convergence holds in probability on general observation spaces, including data-dependent powers. The finite-alphabet strong law holds simultaneously for all basins and schedules with $\beta\log n$ converging to a finite limit and $n\beta$ diverging. In finite competition the multiplicative error on *every* nonnegative posterior expectation tends to one uniformly over additive shifts of the energies, even for rare basins.
+
+## 29. Which sublevel moments see a switch?
+
+[LevelTrace](../RatiSLT/Analytic/LevelTrace.lean) treats signed observables $g$ pulling back to $K^p a$ on a resolution, $p\ge0$, with the bounds in §25. Write $T$ for the essential trace and $E_\varepsilon$ for prior expectation conditional on $K\le\varepsilon$. Applying the positive theorem to $|g|$ and $g+|g|$ gives
+
+$$
+\frac{E_\varepsilon g}{\varepsilon^p}
+\longrightarrow \frac{\lambda}{\lambda+p}\frac{T(a)}{T(1)}.
+$$
+
+This includes a zero trace. Products add their orders. The scaled absolute mean tends to zero exactly when the scaled second moment does. For almost every $x$, the influence in §§25–27 equals
+
+$$
+g(\lambda+1)\lim_{\varepsilon\downarrow0}
+  \frac{E_\varepsilon[K-f(x,\cdot)]}{\sqrt{\varepsilon}},
+\qquad g(s)=\frac{\Gamma(s+1/2)}{2\Gamma(s)}.
+$$
+
+The shift by one converts the hard cutoff law into the exponential law. Equality of these limits with their respective factors is the cancellation criterion between two competitors. The [analytic signal family](../RatiSLTExamples/SignalParity.lean) has absolute mean at the positive outcome asymptotic to $\sqrt{2\varepsilon}\,\lambda/(\lambda+1/2)$ regardless of sign symmetry. An odd power can cancel the signed limit entirely.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -828,6 +876,7 @@ lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
 lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
 lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
 lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
+lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

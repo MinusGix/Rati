@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Crossing
-import RatiSLT.Analytic.PopulationScore
+import RatiSLT.Analytic.LevelTrace
 import RatiSLTExamples.ValueBias
 
 /-!
@@ -119,6 +119,31 @@ theorem face_value (h : ∀ w ∈ M.W, 0 ≤ M.u w)
     ← sqrt_sq_eq_abs, face_square A α v hv]
 
 open Phase.Radial
+
+/-- The absolute signal on the low-loss region survives at order √ε
+for *every* such model, including those with zero WBIC fluctuation. -/
+theorem absolute_signal :
+    Tendsto (fun ε => (M.basin c).sublevelMean |(M.basin c).centeredLog (true, true)| ε / √ε)
+      (𝓝[>] 0) (𝓝 (M.lam / (M.lam + 1/2) * √2)) := by
+  obtain ⟨A⟩ := (M.basin c).has_atlas
+  obtain ⟨N, D, hd, h⟩ := at_support A.mark_ae true
+  have ht := h.absolute.sublevel_mean (by norm_num) hd
+  have he (α : A.R.ι) (v : Fin (M.basin c).d → ℝ) :
+      |A.innovation (true, true)| α (A.R.primaryZero α v) =
+        (√2 • (1 : A.R.ChartFunctions)) α (A.R.primaryZero α v) := by
+    have hv : A.R.chartMonomial α (A.R.primaryZero α v) = 0 :=
+      A.R.monomial_primaryZero_eq_zero α v
+    simp only [Pi.abs_apply, ContinuousMap.abs_apply, innovation, ContinuousMap.sub_apply,
+      hv, zero_sub, abs_neg, Pi.smul_apply, Pi.one_apply, ContinuousMap.smul_apply,
+      ContinuousMap.one_apply, smul_eq_mul, mul_one]
+    rw [← sqrt_sq_eq_abs, face_square A α _ hv]
+  have hT : projection A.R.toResolutionAtlas |A.innovation (true, true)| =
+      projection A.R.toResolutionAtlas (√2 • (1 : A.R.ChartFunctions)) :=
+    le_antisymm (projection_mono _ fun α v => (he α v).le)
+      (projection_mono _ fun α v => (he α v).ge)
+  rw [hT, map_smul, smul_eq_mul, mul_div_cancel_right₀ _ A.mass_pos.ne'] at ht
+  simp only [sqrt_eq_rpow] at ht ⊢
+  exact ht
 
 /-- Every nonnegative analytic signal gives the same signed influence
 at a fixed RLCT. The prior may vanish on the optimum. -/

@@ -75,6 +75,7 @@ import RatiSLT.RescaledVolumes
 import RatiSLT.Stability
 import RatiSLT.Sublevel
 import RatiSLT.SublevelMarket
+import RatiSLT.Tauberian
 import RatiSLT.Uniform
 import RatiSLT.VolumeConstant
 import RatiSLT.VolumeMoment

@@ -12,6 +12,8 @@ import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
+import RatiSLT.Analytic.LevelTrace
+import RatiSLT.Analytic.Sublevels
 import RatiSLT.Analytic.Recurrence
 import RatiSLT.Analytic.VertexMarket
 import RatiSLT.Analytic.Power
@@ -380,6 +382,24 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.Monomial.balanced_pair,
     ``Rati.SLT.NormalCrossing.Monomial.singular_crossing,
     ``Rati.SLT.NormalCrossing.Monomial.biased_crossing,
+    ``Rati.SLT.Tauberian.Probes.sublevel,
+    ``Rati.SLT.Tauberian.sublevel_limit,
+    ``Rati.SLT.Tauberian.laplace_iff,
+    ``Rati.SLT.Phase.Basin.Tempering.posterior_cdf,
+    ``Rati.SLT.Phase.Basin.Tempering.moving_limit,
+    ``Rati.SLT.Phase.Basin.Tempering.best_volume,
+    ``Rati.SLT.Phase.Basin.Tempering.volume_energy,
+    ``Rati.SLT.Phase.Basin.sublevel_posterior,
+    ``Rati.SLT.Phase.Basin.sublevel_consistent,
+    ``Rati.SLT.Phase.Basin.sublevel_strong,
+    ``Rati.SLT.Phase.Basin.volumeEnergy_measurable,
+    ``Rati.SLT.Phase.Basin.Atlas.Mark.sublevel_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.Mark.sublevel_mean,
+    ``Rati.SLT.Phase.Basin.Atlas.Mark.absolute_iff_square,
+    ``Rati.SLT.Phase.Basin.Atlas.level_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.level_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.level_cancellation_iff,
+    ``Rati.SLT.Signal.absolute_signal,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
