@@ -5,7 +5,11 @@ on:
     paths:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
+      - 'tools/check_slt.sh'
       - 'RatiSLT/Analytic.lean'
+      - 'RatiSLT/Phase/**'
+      - 'RatiSLTExamples/NormalCrossing.lean'
+      - 'RatiSLTExamples/PhaseTransition.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -14,7 +18,11 @@ on:
     paths:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
+      - 'tools/check_slt.sh'
       - 'RatiSLT/Analytic.lean'
+      - 'RatiSLT/Phase/**'
+      - 'RatiSLTExamples/NormalCrossing.lean'
+      - 'RatiSLTExamples/PhaseTransition.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -36,6 +44,8 @@ jobs:
           build: 'true'
           # Keep the targets in sync with tools/check_slt.sh. The audit
           # imports learning modules outside the SLT bridge dependency tree.
-          build-args: Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic SLT
+          build-args: >-
+            Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic
+            RatiSLTExamples.PhaseTransition SLT
       - name: Audit the combined theory
         run: lake env lean tools/CheckSLT.lean
