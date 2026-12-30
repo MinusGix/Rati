@@ -29,37 +29,46 @@ variable {I X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
   {q : Measure X} [IsProbabilityMeasure q] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} (B : Basin q)
 
-private theorem population_bounds :
+theorem population_antitone : Antitone B.population := by
+  intro s t h
+  have hi := B.integral_exp B.standing.conditionI.continuousOn_K
+  simp only [population, SingularLearningTheory.laplaceIntegral, mul_one]
+  refine integral_mono_ae (hi t) (hi s) ?_
+  filter_upwards [ae_restrict_mem B.standing.compact.measurableSet] with w hw
+  exact mul_le_mul_of_nonneg_right (exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right h
+    (B.standing.rfv.excessLoss_nonneg w hw)))) (B.prior.nonneg hw)
+
+private theorem population_bounds {l u : ℝ} (hl : 0 < l) (hu : 0 < u) :
     ∃ a > (0 : ℝ), ∃ c > (0 : ℝ), ∀ᶠ t in atTop,
-      a ≤ B.population (t * (1 + 1 / 2)) / laplaceScale B.lam B.m t ∧
-      B.population (t * (1 - 1 / 2)) / laplaceScale B.lam B.m t ≤ c := by
+      a ≤ B.population (t * u) / laplaceScale B.lam B.m t ∧
+      B.population (t * l) / laplaceScale B.lam B.m t ≤ c := by
   have hp (z : ℝ) (hz : 0 < z) := mul_pos B.amplitude_pos (rpow_pos_of_pos hz (-B.lam))
-  have ha := hp (1 + 1 / 2) (by norm_num)
-  have hc := hp (1 - 1 / 2) (by norm_num)
-  refine ⟨_,half_pos ha,_,add_pos hc one_pos,?_⟩
-  exact ((B.population_scaled tendsto_id tendsto_const_nhds
-    (by norm_num : (0 : ℝ) < 1 + 1 / 2)).eventually_const_le (half_lt_self ha)).and
-    ((B.population_scaled tendsto_id tendsto_const_nhds
-      (by norm_num : (0 : ℝ) < 1 - 1 / 2)).eventually_le_const (lt_add_one _))
+  refine ⟨_, half_pos (hp u hu), _, add_pos (hp l hl) one_pos, ?_⟩
+  exact ((B.population_scaled tendsto_id tendsto_const_nhds hu).eventually_const_le
+    (half_lt_self (hp u hu))).and
+    ((B.population_scaled tendsto_id tendsto_const_nhds hl).eventually_le_const (lt_add_one _))
 
 omit [MeasurableSpace Ω] in
-/-- The deterministic bound at a date with a standardized empirical
-deviation certificate. The threshold and constant are independent
-of both the empirical sample and the temperature. -/
-theorem deviation_error_bound :
-    ∃ C T : ℝ, ∀ (x : ℕ × Ω) (β D : ℝ), B.Valid Xs x → B.Deviation Xs x D →
-      0 ≤ D → 0 < β → T ≤ x.1 * β →
-      |B.energy β Xs x - B.approximation β (x.1 * β) Xs x| ≤ C + D * β / 2 := by
-  obtain ⟨a,ha,c,hc,he⟩ := B.population_bounds
-  obtain ⟨T,hT⟩ := eventually_atTop.mp (he.and (eventually_gt_atTop 1))
-  refine ⟨max (-log a) (log c),T,fun x β D hv hd hp hb ht => ?_⟩
-  obtain ⟨⟨hl,hu⟩,hs⟩ := hT _ ht
+/-- Normalize at any large scale t comparable to nβ. This includes
+both t = n and t = nβ, with simultaneous control of all temperatures. -/
+theorem deviation_error_scaled {l u : ℝ} (hl : 0 < l) (hu : 0 < u) :
+    ∃ C T : ℝ, ∀ (x : ℕ × Ω) (β D t : ℝ), B.Valid Xs x → B.Deviation Xs x D →
+      0 ≤ D → 0 < β → T ≤ t → t * l ≤ x.1 * β → x.1 * β ≤ t * u →
+      |B.energy β Xs x - B.approximation β t Xs x| ≤ C + D * β / 2 := by
+  obtain ⟨a, ha, c, hc, he⟩ := B.population_bounds (half_pos hl)
+    (mul_pos hu (by norm_num : (0:ℝ) < 1 + 1 / 2))
+  obtain ⟨T, hT⟩ := eventually_atTop.mp (he.and (eventually_gt_atTop 1))
+  refine ⟨max (-log a) (log c), T, fun x β D t hv hd hp hb ht h₁ h₂ => ?_⟩
+  obtain ⟨⟨hL, hU⟩, hs⟩ := hT _ ht
   have hy := laplaceScale_pos (lam := B.lam) (theta := B.m) hs
   have hz := B.partition_bounds_with_slack (z := D * β / 2) hv hd hp hb
     (by norm_num : (0 : ℝ) < 1 / 2) (by apply le_of_eq; ring)
-  have hlo := (mul_le_mul_of_nonneg_left ((le_div_iff₀ hy).mp hl)
-    (exp_pos _).le).trans hz.1
-  have hup := hz.2.trans (mul_le_mul_of_nonneg_left ((div_le_iff₀ hy).mp hu) (exp_pos _).le)
+  have hlo := (mul_le_mul_of_nonneg_left (((le_div_iff₀ hy).mp hL).trans
+    (B.population_antitone (show x.1 * β * (1 + 1 / 2) ≤ t * (u * (1 + 1 / 2))
+      by linarith))) (exp_pos _).le).trans hz.1
+  have hup := hz.2.trans (mul_le_mul_of_nonneg_left ((B.population_antitone
+    (show t * (l / 2) ≤ x.1 * β * (1 - 1 / 2) by linarith)).trans ((div_le_iff₀ hy).mp hU))
+    (exp_pos _).le)
   have hr := mul_pos (exp_pos (-(D * β / 2))) (mul_pos ha hy)
   have ht' := hr.trans_le hlo
   have h₁ := log_le_log hr hlo
@@ -70,6 +79,16 @@ theorem deviation_error_bound :
     hv.pos B.standing.mem _ _ ht',approximation,fit,abs_le]
   unfold relative at h₁ h₂
   constructor <;> linarith [le_max_left (-log a) (log c),le_max_right (-log a) (log c)]
+
+omit [MeasurableSpace Ω] in
+/-- The error at the effective sample size nβ. -/
+theorem deviation_error_bound :
+    ∃ C T : ℝ, ∀ (x : ℕ × Ω) (β D : ℝ), B.Valid Xs x → B.Deviation Xs x D →
+      0 ≤ D → 0 < β → T ≤ x.1 * β →
+      |B.energy β Xs x - B.approximation β (x.1 * β) Xs x| ≤ C + D * β / 2 := by
+  obtain ⟨C, T, h⟩ := B.deviation_error_scaled (Xs := Xs) one_pos one_pos
+  exact ⟨C, T, fun x β D hv hd hp hb ht => h x β D _ hv hd hp hb ht
+    (mul_one _).le (mul_one _).symm.le⟩
 
 /-- One tight random envelope per date, shared by the entire continuum
 of inverse temperatures. Works for arbitrary observation spaces. -/

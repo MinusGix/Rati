@@ -210,7 +210,7 @@ private theorem stable [Fintype I] (hiid : IsIIDSample q Xs P)
   · exact ae_of_all _ fun _ => heq
 
 omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
-private theorem scale_stat (hint : ∀ i, Integrable (D i).reference q)
+theorem scale_stat (hint : ∀ i, Integrable (D i).reference q)
     (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) (i : I) :
     √n * Response.statistic q Xs ((D i).contrast (D a)) n ω =
       n * (D a).fit Xs (n, ω) - n * (D i).fit Xs (n, ω) -

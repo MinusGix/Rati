@@ -119,9 +119,6 @@ structure Response (q : Measure X) (Xs : ℕ → Ω → X) (P : Measure Ω)
 
 namespace Response
 
-def statistic (q : Measure X) (Xs : ℕ → Ω → X) (g : X → ℝ) (n : ℕ) (ω : Ω) :=
-  (√n)⁻¹ * ∑ k ∈ Finset.range n, (g (Xs k ω) - ∫ x, g x ∂q)
-
 /-- Scalar CLTs appear as evaluations. -/
 def scalar (hiid : IsIIDSample q Xs P) (g : X → ℝ) (hm : Measurable g)
     (h₂ : MemLp g 2 q) : Response q Xs P (statistic q Xs g) where

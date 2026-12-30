@@ -26,6 +26,8 @@ import RatiSLT.Analytic.Panels
 import RatiSLT.Analytic.Margins
 import RatiSLT.Analytic.Pooling
 import RatiSLT.Analytic.Selection
+import RatiSLT.Analytic.Uniform
+import RatiSLT.Analytic.Expectation
 import RatiSLTExamples
 import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
@@ -429,6 +431,21 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.fixed_noise,
     ``Rati.SLT.Phase.Basin.fixed_crossing_clt,
     ``Rati.SLT.Phase.Basin.local_joint,
+    ``Rati.SLT.Phase.Uniform.statistic_ui,
+    ``Rati.SLT.Phase.Uniform.process,
+    ``Rati.SLT.Phase.Uniform.analytic,
+    ``Rati.SLT.Phase.Basin.Atlas.chart_uniform,
+    ``Rati.SLT.Phase.Basin.deviation_uniform,
+    ``Rati.SLT.Phase.Basin.deviation_error_scaled,
+    ``Rati.SLT.Phase.Basin.uniform_residual_bound,
+    ``Rati.SLT.Phase.Basin.Atlas.mean_residual,
+    ``Rati.SLT.Phase.Basin.mean_expansion_two,
+    ``Rati.SLT.Phase.Basin.mean_odds_iff,
+    ``Rati.SLT.Phase.Basin.total_envelope,
+    ``Rati.SLT.Phase.Basin.TiltProfile.averages,
+    ``Rati.SLT.Phase.Basin.full_means,
+    ``Rati.SLT.Phase.Basin.Joint.mean_total,
+    ``Rati.SLT.Phase.Basin.Joint.gain_pos_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

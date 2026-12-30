@@ -70,7 +70,7 @@ $$
 
 The vector is centered Gaussian and may have singular covariance. There are several consequences.
 
-- With distinct references tying in loss, `Basin.odds_half` gives limiting probability $1/2$ of beating **any** deterministic log-odds threshold $o(\sqrt n)$. Under the fourth-moment assumptions `Basin.mean_log_odds_iff` still orders expected log odds by loss, RLCT and multiplicity.
+- With distinct references tying in loss, `Basin.odds_half` gives limiting probability $1/2$ of beating **any** deterministic log-odds threshold $o(\sqrt n)$. Expected log odds still obey the loss, RLCT and multiplicity ordering. The original `Basin.mean_log_odds_iff` uses the vendored fourth-moment theorem. Section 33 derives the result at second moments with moving priors and temperatures.
 - If $a$ minimizes loss, `Joint.total_limit` gives the limit of $(n\beta\widehat L_{na}-F_n^{\rm total})/(\beta\sqrt n)$ as the maximum of $Z_i$ over the minimizers. `Joint.group_limit` gives a **difference of maxima** for log odds of any two groups containing minimizers, even overlapping groups. If a partition into two groups does not split any optimal reference and both contain minimizers, `Joint.confidence_limit` gives the same limiting exceedance probability for every posterior confidence threshold in $(0,1)$.
 - [Visibility](../RatiSLT/Phase/Visibility.lean) eliminates the Gaussian law from the support test. Among tied distinct references, `Joint.chance_pos_iff` says a reference can win with positive probability exactly when its log likelihood is a vertex of their convex hull modulo almost-sure equality. The proof separates the support of a possibly degenerate Gaussian from the open positive orthant.
 - `Basin.vanishes_iff` and `visible_iff` identify **all** survivors. They must minimize loss, have a vertex reference, and minimize $\lambda$ then maximize $m$ within that reference. Survival means that the probability of receiving at least some fixed positive mass stays bounded away from zero. Every other basin's mass converges to zero in probability.
@@ -921,6 +921,29 @@ The result assumes integrable reference log likelihoods and $g\in L^2(q)$. The r
 
 The **whole vector** of normalized displacements at any finite list of such crossings, even across different pairs, converges weakly to a centered Gaussian with entries $\operatorname{Cov}_q(g_{t_i},g_{t_j})$ using each pair's own contrast. The same law works for every sufficiently small search radius. It can be singular. The proof uses the joint empirical process on the common observation space. Here the whole population Gibbs distributions matter, including parameters far from the minimum.
 
+## 33. Expected evidence under the second-moment assumptions
+
+The distinction between a typical sample and an average over samples matters even for a single phase. The vendored mean free energy theorem assumes fourth moments. [Uniform](../RatiSLT/Analytic/Uniform.lean) proves uniform integrability of the **squared** supremum of Wat09's empirical process under the local summable $L^2$ expansions. For each scalar coefficient, truncate the observation, use a fourth-moment estimate on the bounded part, and bound the discarded part by the $L^2$ contraction for centered independent sums. Minkowski's inequality on small events and dominated convergence for the coefficient series give the patch bound. A finite cover handles the entire field.
+
+[Tempering](../RatiSLT/Analytic/Tempering.lean) applies this to both the resolved charts and the region away from the minima. In the notation of §14, one may take $D_n$ **uniformly integrable**. [Expectation](../RatiSLT/Analytic/Expectation.lean) then proves three results.
+
+1. With an integrable reference log likelihood and deterministic $\beta_n\to\beta>0$,
+
+   $$
+   E F_{n,i}(\beta_n)=n\beta_n L_i+\lambda_i\log n-(m_i-1)\log\log n+c_i(\beta)+o(1).
+   $$
+
+   The constant is the expected negative log of the local stochastic integral from §24, independent of the rate at which $\beta_n$ approaches $\beta$. In particular, expected log odds diverge to $+\infty$ exactly when the corresponding deterministic score difference does, including arbitrary deterministic log prior charges.
+2. For a finite family, the empirical free energy of the combined evidence differs from the minimum empirical score by a uniformly integrable bound, simultaneously for all common reweightings of the two calculations. In §24 this gives convergence of expectations of every continuous statistic of the posterior and the centered total free energy with at most linear growth in the latter. The same Gaussian field works for every tilt. Adaptive powers may converge in probability, provided that from some deterministic date they lie almost surely in a fixed compact subinterval of $(0,\infty)$. As in §24, the reference contrasts are square integrable.
+3. At fixed $\beta>0$, choose any minimum-loss reference $a$. Write $Z_i$ for the centered Gaussian limit of the normalized log-likelihood contrasts against $a$ and $F_n^{\rm total}$ for the negative log of the sum of local evidences. Then
+
+   $$
+     \frac{n\beta L_a-E F_n^{\rm total}}{\beta\sqrt n}
+       \longrightarrow E\max_{i:L_i=L_a} Z_i.
+   $$
+
+   This coefficient is **strictly positive iff** some optimal reference log likelihood differs from the anchor on a set of positive $q$-probability. The Gaussian maximum contains the zero coordinate of the anchor. A zero mean forces every tied coordinate to equal that maximum almost surely. The covariance identity and the equal-loss constraint give the converse. Thus even when expected *pairwise* log odds are ordered logarithmically, competition can lower expected *total* free energy at the square-root scale.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -944,6 +967,7 @@ lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
 lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
 lake build RatiSLT.Analytic.Diagram
 lake build RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch
+lake build RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

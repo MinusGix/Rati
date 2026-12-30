@@ -51,19 +51,6 @@ theorem field_eq (Xs : ℕ → Ω → X) (x : ℕ × Ω) :
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} [IsProbabilityMeasure q]
 
-private theorem second_moment {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'}
-    [IsProbabilityMeasure P'] (hiid : IsIIDSample q Xs P)
-    (E : EmpiricalProcessLimit q A.charts.f Xs P P') :
-    E.MomentBound 2 := by
-  refine E.momentBound_even (fun i => (hiid.measurePreserving i).measurable)
-    (fun i => (hiid.measurePreserving i).map_eq) hiid.indep (m := 1) le_rfl
-    A.charts.continuous ?_
-  intro u
-  obtain ⟨S, ho, hu, ⟨F⟩⟩ := A.charts.loc u
-  refine ⟨S, ho, hu, F, ?_⟩
-  simp only [Nat.cast_one, mul_one]
-  exact ⟨F.b_memLp, F.summable_c⟩
-
 /-- In particular the supremum of the absolute quotient over the
 charts is square integrable after centering. -/
 theorem memLp_innovation : MemLp A.innovation 2 q := by
@@ -71,13 +58,9 @@ theorem memLp_innovation : MemLp A.innovation 2 q := by
   have hm (i : ℕ) := (hiid.measurePreserving i).measurable
   have hl (i : ℕ) := (hiid.measurePreserving i).map_eq
   obtain ⟨P', hP', ⟨E⟩⟩ := A.L.exists_empiricalProcessLimit_chart hm hl hiid.indep
-  obtain ⟨C, hC, h⟩ := A.second_moment hiid E
   have hE : MemLp (E.Ψ 1) 2 (Stream.law q) := by
     rw [memLp_two_iff_integrable_sq_norm (E.Ψ_measurable 1).aestronglyMeasurable]
-    refine ⟨((E.Ψ_measurable 1).norm.pow_const _).aestronglyMeasurable,
-      hasFiniteIntegral_iff_eNorm.mpr ?_⟩
-    simp only [eNorm_pow, eNorm_norm, ContinuousMap.eNorm_eq_iSup_eNorm]
-    exact (h 1).trans_lt hC.lt_top
+    exact Uniform.integrable (A.chart_uniform hiid E) 1
   have hq : MemLp A.innovation 2 ((Stream.law q).map (Stream.obs 0)) := by
     rw [memLp_map_measure_iff A.measurable_innovation.aestronglyMeasurable (hm 0).aemeasurable]
     refine hE.of_le (A.measurable_innovation.comp (hm 0)).aestronglyMeasurable ?_

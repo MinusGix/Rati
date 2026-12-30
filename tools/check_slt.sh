@@ -37,6 +37,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity \
   RatiSLT.Analytic.Recurrence RatiSLT.Analytic.VertexMarket \
   RatiSLT.Analytic.Power RatiSLT.Analytic.Critical RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels \
+  RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation \
   RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLT.Analytic.Selection \
   RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning RatiSLTExamples.EmpiricalMarket SLT 2>&1 |
   tee "$out/build.log" |

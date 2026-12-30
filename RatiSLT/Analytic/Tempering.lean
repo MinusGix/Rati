@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic
+import RatiSLT.Analytic.Uniform
 import RatiSLT.Phase.Pathwise
 
 /-!
@@ -140,12 +141,30 @@ theorem has_atlas : Nonempty B.Atlas := by
     hI.ls_analytic hC hsq hcont
   exact ⟨⟨R₀,L⟩⟩
 
+/-- Uniform integrability of the squared chart maximum. The local
+expansions are transported to the disjoint union of cubes. -/
+theorem Atlas.chart_uniform {B : Basin q} (A : B.Atlas) {Ω' : Type*} [MeasurableSpace Ω']
+    {P' : Measure Ω'} [IsProbabilityMeasure P'] (hiid : IsIIDSample q Xs P)
+    (E : EmpiricalProcessLimit q (fun x (u : (α : A.R.ι) × cube B.d (A.R.b α)) =>
+      A.L.a u.1 x u.2) Xs P P') :
+    UniformIntegrable (fun n ω => ‖E.Ψ n ω‖ ^ 2) 1 P := by
+  let : MetricSpace ((α : A.R.ι) × cube B.d (A.R.b α)) := Metric.Sigma.metricSpace
+  refine Uniform.process E hiid
+    (Eventually.of_forall fun x => continuous_sigma fun α => (A.L.a α x).continuous) ?_
+  rintro ⟨α, u⟩
+  obtain ⟨S, ho, hu, F, -⟩ := A.L.loc α u
+  let j v := (⟨α, v⟩ : (a : A.R.ι) × cube B.d (A.R.b a))
+  have hj : ∀ v ∈ S, ∀ w ∈ S, dist (j v) (j w) = dist v w :=
+    fun v _ w _ => A.R.toResolutionAtlas.sigma_dist_same α v w
+  exact ⟨j '' S, isOpenMap_sigmaMk _ ho, ⟨u, hu, rfl⟩, ⟨F.image j hj _ (fun _ _ _ => rfl)⟩⟩
+
 /-- Self-normalized empirical loss on a singular model with arbitrary
 observation space. The statistic is the sum of squared sup norms on
 the resolved charts and on the tail. No exponent higher than two or
 extra hypothesis on uniform fluctuations is needed. -/
-theorem deviation_tight (hiid : IsIIDSample q Xs P) :
+theorem deviation_uniform (hiid : IsIIDSample q Xs P) :
     ∃ D : ℕ × Ω → ℝ, Tight P D ∧ (∀ x, 0 ≤ D x) ∧
+      UniformIntegrable (fun n ω => D (n, ω)) 1 P ∧
       ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n → B.Deviation Xs (n, ω) (D (n, ω)) := by
   have h := B.standing
   have hI := h.conditionI
@@ -161,7 +180,13 @@ theorem deviation_tight (hiid : IsIIDSample q Xs P) :
   let A := {w // w ∈ B.W ∧ R.δ ≤ K w}
   have : CompactSpace A := isCompact_iff_compactSpace.mp (hI.isCompact_tail h.compact R.δ)
   refine ⟨_, (tight_sq_norm E.tendsto).add (tight_sq_norm T.tendsto),
-    fun _ => add_nonneg (sq_nonneg _) (sq_nonneg _), ?_⟩
+    fun _ => add_nonneg (sq_nonneg _) (sq_nonneg _), ?_, ?_⟩
+  · have he := Atlas.chart_uniform (B := B) ⟨R₀, L⟩ hiid E
+    have ht := Uniform.analytic (W := {w | w ∈ B.W ∧ R.δ ≤ K w})
+      (g := fun x w => logDensityRatio B.p B.w₀ x w / √(K w))
+      (hI.isCompact_tail h.compact R.δ) T hiid
+      (hI.ae_continuousOn_tail h.continuousOn R.δ_pos) (hI.lsValuedAnalytic_tail R.δ_pos)
+    exact Uniform.add he ht
   have hco := atlas_cover R h.compact B.prior
   refine ae_all_iff.mpr fun n => ae_all_iff.mpr fun hn => ?_
   have hci := ae_all_iff.mpr fun α =>
@@ -195,6 +220,12 @@ theorem deviation_tight (hiid : IsIIDSample q Xs P) :
     rw [div_sub' hn']
     exact on_tail hn (R.δ_pos.trans_le ht) _ _ hb
 
+
+theorem deviation_tight (hiid : IsIIDSample q Xs P) :
+    ∃ D : ℕ × Ω → ℝ, Tight P D ∧ (∀ x, 0 ≤ D x) ∧
+      ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n → B.Deviation Xs (n, ω) (D (n, ω)) := by
+  obtain ⟨D, ht, hp, -, h⟩ := B.deviation_uniform hiid
+  exact ⟨D, ht, hp, h⟩
 
 private theorem optimized {n d K V W : ℝ}
     (hn : 0 < n) (hK : 0 ≤ K) (hv : 0 < V) (hw : 0 ≤ W)
