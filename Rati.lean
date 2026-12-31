@@ -172,6 +172,7 @@ import Rati.Values.SharpNoise
 import Rati.Values.RunningAverage
 import Rati.Values.DriftingValues
 import Rati.Values.TrackerMarket
+import Rati.Values.BetsAndMoves
 import Rati.Values.MarketGuarantee
 import Rati.Values.ChangingSpeeds
 import Rati.Values.CalmThenChange
@@ -188,6 +189,8 @@ import Rati.Market.Thinking
 import Rati.Market.Veto
 import Rati.Math.Unbeatable
 import Rati.Market.ManyQuestions
+import Rati.Market.Quotes
+import Rati.Market.Surprises
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost

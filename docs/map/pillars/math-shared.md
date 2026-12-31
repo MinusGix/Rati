@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P2` · **Status:** `foundational` · **Core:** 14 files (5,774 L, avg 412 L/file) · **Sprawl:** 11 files (cap 11)
+> **Priority:** `P2` · **Status:** `foundational` · **Core:** 14 files (5,835 L, avg 417 L/file) · **Sprawl:** 11 files (cap 11)
 
 **Summary:** Core R-free math infrastructure (finite/compact extrema, Boolean-lattice Mobius inversion, ordered-field ramps & Kelly divergence, constructive d-dimensional Sperner/Brouwer over Q, exact rational Farkas/Minimax/Stiemke) plus probability-zero conditioning, wobble sites, Borel-paradox clocks, and finite-alphabet de Finetti's theorem — plus 11 live helper files.
 

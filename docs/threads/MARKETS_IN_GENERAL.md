@@ -52,12 +52,20 @@ With one question open, a price is safe because of the intermediate value theore
 
 - **Observing and proving are the same thing here.** Either way worlds are ruled out and the set shrinks. A linear relation between claims that holds in all worlds that are left holds for the prices from that day on (`price_eq_of_worlds`).
 - **The number of open questions does not matter much.** All squared changes of the price of claim `i` add up to at most a constant that depends on its place `i` on the list. It does not depend on the number of days, or on what else is open (`many_questions`). All prices converge together, and their limit fits the worlds left on any day (`exists_final_prices`).
-- **Learning follows Bayes' rule on average.** If `B` turns out true, Bayes' rule asks that the new price of `A` is the old price of `A ∧ B` over the old price of `B`. Nothing forces this on a single day. But the departures in the direction of any signal on a list add up to at most a constant plus a small part of the number of days with evidence (`bayes_on_average`).
 - **A logical inductor can be coherent on every day.** For every efficiency class some market meets the logical induction criterion, and its prices are averages over the plausible worlds on each day (`exists_coherent_inductor` in `LogicalInduction/CoherentInductor.lean`).
 
-The third point is a form of what Demski says about foreseeable updates: "if you know how you're going to update, then your update had better be Bayesian". A signal is somebody who knows. It has a gap, too. A departure counts in proportion to the old price of `B`, since the bet that finds it holds that many units. So if `B` was thought very unlikely, almost nothing is said about what is learned from it. The signal `ε / max(ε, price of B)` makes up for this as long as the price of `B` is at least `ε`, but the bound then grows by the factor `1 / ε`.
+## 5. Surprising evidence
 
-## 5. Multiplying instead of adding
+If `B` is observed, Bayes' rule asks that the new price of `A` is the old price of `A ∧ B` over the old price of `B`. For evidence with the price `0` this says nothing. So the market quotes a price for every claim given every other claim (`Quotes.lean`). Where the condition has the price `0`, this is a limit of ordinary conditional probabilities. Whoever buys `A` given `B` gets the money back if `B` turns out false. The stake need not shrink with the price of `B`, so the traders keep the quotes honest for unlikely evidence, too.
+
+- **Learning follows Bayes' rule on average** (`learning_from_surprises` in `Surprises.lean`). When `B` is observed, compare the new price of `A` with the price that was quoted for `A` given `B`. In the direction of any signal on a list the differences add up to at most a constant plus a small part of the number of observations. How likely the evidence seemed does not appear in the bound.
+- **Every day may bring a surprise** (`surprises_teach`). The observed evidence may have a price of at most `2 ^ (-t)` on every day `t`, and all this still holds.
+- **One surprise allows any answer** (`any_answer_fits`). If a claim has the price `0` but is still possible, the prices of that day do not say what to believe given this claim. Everything is allowed that fits the worlds in which it is true. `law_only_is_ignorant` in `Math/NullSites.lean` says something similar about probability laws.
+- **What one would believe settles, too.** Given any claim that is never ruled out, the price of `A` changes a bounded amount in total and converges, even if the claim has the price `0` all the time.
+
+This is a form of what Demski says about foreseeable updates: "if you know how you're going to update, then your update had better be Bayesian". A signal is somebody who knows. The freedom that is left after a surprise is of the same kind as the freedom before any evidence: a constant for each signal, and nothing that lasts.
+
+## 6. Multiplying instead of adding
 
 Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) takes expectations of logarithms. For beliefs this is what the market already does: the bet with the highest expected logarithm is one's own belief, and no other (`best_bet`). For acts it adds something (`Veto.lean`).
 
@@ -68,19 +76,19 @@ Let each hypothesis say which part of what matters is left after an act. On arit
 
 This is the cautious rule of Section 2 without a fixed level `δ`: the worse the disaster, the longer a hypothesis is listened to.
 
-## 6. What this says about concepts
+## 7. What this says about concepts
 
 An area can be watched only if it can be named. When a learner splits a concept (`Values/AsymmetricSharedOntologies.lean`), the parts become areas that can be protected. Before the split, a loss in one part can be hidden by a gain in another, since only the average over the concept is kept.
 
 Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, while learning the values of all of them takes `k` times as many questions (`Values/SplitCost.lean`). The first keeps the errors in a part from adding up in one direction, and the second finds out what the part is worth.
 
-Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it.
+Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it. A part that was thought to be empty still has prices given that something falls into it, and these were kept honest all along.
 
-## 7. Questions
+## 8. Questions
 
 1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do. For many claims at once, such a search has to stay among the averages over the worlds that are left, and knowing that set is itself hard.
 2. **Who proposes new areas?** Any procedure may, and its proposals are then protected. Which procedure finds an area soon after somebody starts to win in it? For areas in a language one can list them all. For a new concept one cannot.
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
-5. **Evidence that comes as a surprise.** The bound on departures from Bayes' rule is weak for evidence that had a low price. Can prices be found that treat it well, too, or is some freedom unavoidable there?
+5. **Few surprises.** The bound allows a constant for each signal, so it says little about surprises that come once or twice. Is there a good way to spend this freedom, for instance by staying close to what was believed before?
 6. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

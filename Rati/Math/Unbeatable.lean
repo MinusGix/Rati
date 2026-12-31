@@ -22,6 +22,8 @@ gives exact statements over the reals. The points are not computed.
 * **`exists_unbeatable`**: for prices from a compact convex set and a demand that varies
   continuously with them, there are prices in the set at which the demand gains nothing, whatever
   prices from the same set come next. The space may have infinitely many dimensions.
+* **`exists_unbeatable_quotes`**: the same for quotes that are more than prices, and that are
+  defined as limits where they do not follow from the prices.
 -/
 
 namespace Rati.Math
@@ -229,6 +231,65 @@ theorem exists_unbeatable {K : Set E} (hK : IsCompact K) (hconv : Convex ℝ K) 
     have h : D (P y) (w (e.symm ⟨v, hv⟩) - P y) ≤ 0 := (hyA (e.symm ⟨v, hv⟩)).2
     simpa only [w, Equiv.apply_symm_apply, mem_ofPred_eq] using h
   exact ⟨p, hp, fun v hv => (mem_iInter.mp hall ⟨v, hv⟩).2⟩
+
+/-- **Unbeatable Quotes Exist**: a market may quote more than prices, for instance conditional
+prices. Let `q p` be the quotes that go with the prices `p`, which are defined and continuous for
+prices in `R` only. At the quotes `x` the demand gains `ℓ x v` if the next prices are `v`. Suppose
+it gains nothing if the quotes are `q p` and the next prices are `p`, and that a point `u` of `K`
+leads from everywhere in `K` into `R`. Then there are quotes `x`, which are a limit of quotes
+`q p`, at which the demand gains nothing, whatever prices from `K` come next. -/
+theorem exists_unbeatable_quotes {X : Type*} [TopologicalSpace X] {K R : Set E} {Q : Set X}
+    (hK : IsCompact K) (hconv : Convex ℝ K) (hQ : IsCompact Q) {u : E} (hu : u ∈ K)
+    (hR : ∀ p ∈ K, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → (1 - ε) • p + ε • u ∈ R) {q : E → X}
+    (hq : MapsTo q (K ∩ R) Q) (hcont : ContinuousOn q (K ∩ R)) {ℓ : X → E →ₗ[ℝ] ℝ}
+    (hℓ : ∀ v ∈ K, ContinuousOn (fun x => ℓ x v) Q) (hfair : ∀ p ∈ K ∩ R, ℓ (q p) p = 0) :
+    ∃ x ∈ Q, x ∈ closure (q '' (K ∩ R)) ∧ ∀ v ∈ K, ℓ x v ≤ 0 := by
+  let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  have hε : ∀ n, 0 < ε n ∧ ε n ≤ 1 := fun n =>
+    ⟨by positivity, (div_le_one (by positivity)).mpr (by linarith [n.cast_nonneg (α := ℝ)])⟩
+  -- Mix a small part of `u` into all prices.
+  have hstep : ∀ n, ∃ p ∈ K ∩ R, ∀ v ∈ K,
+      ℓ (q p) ((1 - ε n) • v + ε n • u) ≤ 0 := fun n => by
+    let m : E → E := fun p => (1 - ε n) • p + ε n • u
+    have hm : Continuous m := by fun_prop
+    have hmaps : ∀ p ∈ K, m p ∈ K ∩ R := fun p hp =>
+      ⟨hconv hp hu (sub_nonneg.mpr (hε n).2) (hε n).1.le (sub_add_cancel _ _),
+        hR p hp _ (hε n).1 (hε n).2⟩
+    have hsub : m '' K ⊆ K ∩ R := image_subset_iff.mpr hmaps
+    have hconv' : Convex ℝ (m '' K) := by
+      rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ s t hs ht hst
+      refine ⟨s • a + t • b, hconv ha hb hs ht hst, ?_⟩
+      have h1 : s • m a + t • m b = (1 - ε n) • (s • a + t • b) + (s + t) • ε n • u := by
+        simp only [m]
+        module
+      rw [h1, hst, one_smul]
+    obtain ⟨p, hp, hle⟩ := exists_unbeatable (hK.image hm) hconv' ⟨m u, mem_image_of_mem m hu⟩
+      (D := fun p => ℓ (q p)) fun v hv => by
+        refine ((hℓ v (hsub hv).1).comp (hcont.mono hsub) (hq.mono_left hsub)).congr fun p hp => ?_
+        rw [map_sub, hfair p (hsub hp), sub_zero]
+        rfl
+    refine ⟨p, hsub hp, fun v hv => ?_⟩
+    have h1 := hle _ (mem_image_of_mem m hv)
+    rwa [map_sub, hfair p (hsub hp), sub_zero] at h1
+  choose p hp hle using hstep
+  obtain ⟨x, hxQ, hx⟩ := hQ.ultrafilter_le_nhds' ((hyperfilter ℕ).map fun n => q (p n))
+    (Ultrafilter.mem_map.mpr (Filter.univ_mem' fun n => hq (hp n)))
+  have hlim : Tendsto (fun n => q (p n)) (hyperfilter ℕ) (𝓝 x) := hx
+  have hlimQ : Tendsto (fun n => q (p n)) (hyperfilter ℕ) (𝓝[Q] x) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hlim, .of_forall fun n => hq (hp n)⟩
+  have hε0 : Tendsto ε (hyperfilter ℕ) (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat.mono_left Nat.hyperfilter_le_atTop
+  refine ⟨x, hxQ, mem_closure_of_tendsto hlim (.of_forall fun n => mem_image_of_mem q (hp n)),
+    fun v hv => ?_⟩
+  have h1 : Tendsto (fun n => ℓ (q (p n)) v) (hyperfilter ℕ) (𝓝 (ℓ x v)) :=
+    (hℓ v hv x hxQ).tendsto.comp hlimQ
+  have h2 : Tendsto (fun n => ℓ (q (p n)) u) (hyperfilter ℕ) (𝓝 (ℓ x u)) :=
+    (hℓ u hu x hxQ).tendsto.comp hlimQ
+  have h3 := ((hε0.const_sub 1).mul h1).add (hε0.mul h2)
+  rw [sub_zero, one_mul, zero_mul, add_zero] at h3
+  refine le_of_tendsto' h3 fun n => ?_
+  have h4 := hle n v hv
+  rwa [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at h4
 
 end Prices
 

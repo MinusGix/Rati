@@ -2048,7 +2048,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   exists_unbiased_everywhere unwatched_wins never_very_bad price_of_caution hidden_danger
   exists_unbiased_in_every_area discovered_profit_le clearing_is_bayes area_loss_le
   exists_steady_pricer exists_thinking_pricer expected_harm_le price_of_veto
-  exists_unbeatable many_questions bayes_on_average exists_coherent_inductor
+  exists_unbeatable many_questions exists_coherent_inductor Joint.quotes_earned_le
+  Joint.learning_from_surprises Joint.any_answer_fits surprises_teach
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2129,7 +2130,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2146,7 +2147,10 @@ result: exists_steady_pricer = Beliefs may change by thinking alone. Then nobody
 result: exists_thinking_pricer = Thinking about a question that is never answered comes to an end.
 result: exists_unbeatable = Prices for any number of claims can be set such that no next prices reward the traders together.
 result: many_questions = Any number of questions may stay open at once. Each price changes a bounded amount in total.
-result: bayes_on_average = Learning follows Bayes' rule on average, in every direction that somebody watches.
+result: Joint.quotes_earned_le = A price for every claim given every other claim, also given claims with the price 0.
+result: Joint.learning_from_surprises = Learning follows Bayes' rule on average, in every direction that somebody watches, however surprising the evidence is.
+result: Joint.any_answer_fits = After a single surprise every answer is allowed.
+result: surprises_teach = Every day may bring a surprise.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]
