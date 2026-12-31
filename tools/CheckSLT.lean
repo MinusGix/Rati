@@ -67,6 +67,7 @@ import RatiSLT.Analytic.StreamControl
 import RatiSLT.Analytic.SamplePath
 import RatiSLT.Analytic.FutureBound
 import RatiSLT.Analytic.Passage
+import RatiSLT.Analytic.SharedPassage
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1069,6 +1070,12 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Sweep.exists_iff,
     ``Rati.SLT.Phase.Basin.Passage.joint,
     ``Rati.SLT.NormalCrossing.sample_size_passage,
+    ``Rati.SLT.Phase.Basin.stream_diverges,
+    ``Rati.SLT.Phase.Basin.Shared.part_iff,
+    ``Rati.SLT.Phase.Basin.Shared.Readers.recovery,
+    ``Rati.SLT.Phase.Basin.Shared.Readers.Clock.law,
+    ``Rati.SLT.Phase.Basin.Shared.Readers.learnable,
+    ``Rati.SLT.Phase.Basin.Shared.Readers.design,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

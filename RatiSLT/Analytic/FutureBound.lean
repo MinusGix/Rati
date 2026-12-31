@@ -274,4 +274,51 @@ theorem no_return (hiid : IsIIDSample q Xs P) (hr : B.reference =ᵐ[q] C.refere
   push_cast at h₁ h₂ ⊢
   linarith only [h, h₁, h₂]
 
+
+/-- With a fixed positive charge, eventual selection is almost sure.
+The full-probability set works for all positive charges and powers at
+once, even when the reference log density has no finite first moment. -/
+theorem stream_diverges (hiid : IsIIDSample q Xs P) (hr : B.reference =ᵐ[q] C.reference) :
+    ∀ᵐ ω ∂P, ∀ β > (0 : ℝ), ∀ d > (0 : ℝ),
+      Tendsto (fun n => B.streamOdds C β Xs d (n, ω)) atTop atTop := by
+  let fee (j : ℕ) := 1 / ((j:ℝ) + 1)
+  have hp (j) : 0 < fee j := by unfold fee; positivity
+  have he (j : ℕ) : ∀ᵐ ω ∂P, ∀ᶠ m in atTop, ∀ β ∈ Icc (fee j) (j+1:ℝ),
+      (j:ℝ) < B.streamOdds C β Xs (fee j) (m, ω) := by
+    have hn := tendsto_natCast_atTop_atTop (R := ℝ)
+    have hd := hn.atTop_mul_const (hp j)
+    have ht : Tendsto (fun n : ℕ => (0:ℕ) * fee j - B.deficit C (fee j) n) atTop atTop := by
+      refine Profile.gap_of_linear hn ?_ (hp j)
+      have h₁ : Tendsto (fun n => B.penalty n / n) atTop (𝓝 0) := Profile.penalty_div ..
+      have h₂ : Tendsto (fun n => C.penalty n / n) atTop (𝓝 0) := Profile.penalty_div ..
+      have h := (tendsto_const_nhds (x := fee j)).sub (h₂.sub h₁)
+      rw [sub_zero, sub_zero] at h
+      refine h.congr' ?_
+      filter_upwards [hn.eventually_gt_atTop 0] with n hn'
+      unfold deficit
+      push_cast
+      field_simp
+      ring
+    have hh := B.no_return C hiid hr (hp j) (show 0 < (j+1:ℝ) by positivity)
+      (H := fun _ => 0) (d := fun _ => fee j) (.of_forall fun _ => Nat.zero_le _) hd ht (j:ℝ)
+    rw [ae_iff, ← measureReal_eq_zero_iff]
+    refine le_antisymm (le_of_forall_pos_le_add fun ε hε => ?_) measureReal_nonneg
+    obtain ⟨n, h⟩ := (eventually_inProbability.mp hh _ hε).exists
+    rw [zero_add]
+    refine (measureReal_mono ?_).trans h
+    intro ω hω hw
+    apply hω
+    filter_upwards [eventually_ge_atTop n] with m hm β hβ
+    simpa only [Nat.add_sub_of_le hm] using hw (m-n) (Nat.zero_le _) β hβ
+  filter_upwards [ae_all_iff.mpr he] with ω hw β hβ d hd
+  refine tendsto_atTop.mpr fun a => ?_
+  have hf : Tendsto fee atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hn := tendsto_natCast_atTop_atTop (R := ℝ)
+  obtain ⟨j, h₁, h₂, h₃, h₄⟩ := ((hn.eventually_ge_atTop a).and
+    ((hn.eventually_ge_atTop β).and ((hf.eventually_lt_const hβ).and
+      (hf.eventually_lt_const hd)))).exists
+  filter_upwards [hw j] with n h
+  refine h₁.trans ((h β ⟨h₃.le, h₂.trans (le_add_of_nonneg_right zero_le_one)⟩).le.trans ?_)
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left h₄.le (Nat.cast_nonneg n))
+
 end Rati.SLT.Phase.Basin

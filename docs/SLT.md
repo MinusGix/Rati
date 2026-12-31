@@ -1652,6 +1652,19 @@ This holds simultaneously for bounded $r$ and compact positive temperature range
 
 [StreamControl](../RatiSLT/Analytic/StreamControl.lean) applies a maximal inequality to centered log likelihoods with the prior-essential $\sqrt K$ envelope. [SamplePath](../RatiSLT/Analytic/SamplePath.lean) compares prefix integrals at two slightly shifted temperatures. For each deterministic block the maximum change in reference-centered free energy is $O_p(\sqrt{H_n/n})$. [FutureBound](../RatiSLT/Analytic/FutureBound.lean) spends summable error probabilities on doubling intervals to control the entire infinite tail. [`NormalCrossing.sample_size_passage`](../RatiSLTExamples/PhaseTransition.lean) realizes the law with normalized singular densities, even with a positive common loss offset that makes all components misspecified.
 
+### 68. First and permanent recovery by several readers
+
+[SharedPassage](../RatiSLT/Analytic/SharedPassage.lean) conditions on the training stream. In a false world each reader gives the default report. In a true world it draws from its binary posterior, and selecting the challenger certifies the label. This specifies the observation channel. At row-overlap tolerance $t\in(0,1)$, put $r=\log((1-t)/t)$. The conditional `partAt` partition is the two fibers exactly when **every** reader's log odds reach $r$ (for a nonconstant label). A single failure still pools all worlds. `Readers.learnable` identifies the full `learnablePart` almost surely for every sufficiently late start and all positive starting temperatures, even on infinite world spaces.
+
+`Readers.recovery` identifies the actual first date of separation and the first date from which separation persists, counting equality as success. For active readers let $d_{in}$ be the tempered differential and $c_{in}$ the starting deficit in §67. Choose shared units $a_n>0,z_n$ such that $a_n/d_{in}\to v_i$ and $(a_n/d_{in})c_{in}-z_n\to w_i$. For either date $T_n(r)$ measured from the prefix, `Readers.Clock.law` gives
+
+$$
+a_n T_n(r)-z_n \;\Rightarrow\;
+\max_{i\ \mathrm{active}}\{w_i+v_i[r+R_{C_i}^\infty-R_{B_i}^\infty]\}.
+$$
+
+The joint law at finitely many tolerances uses the same field throughout. These are random times for conditional report channels. They need not agree with dates calculated after averaging out the training stream. `Readers.design` supplies common units and a common charge whenever at least one challenger has a strictly higher asymptotic penalty. With a $\sqrt{\log\log n}$ cushion the active set consists exactly of readers maximizing $(\lambda_C-\lambda_B,m_B-m_C)$ lexicographically.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1709,6 +1722,7 @@ lake build RatiSLT.Analytic.Edge
 lake build RatiSLT.Analytic.SecantExpansion RatiSLT.Analytic.ThermalSlope RatiSLT.Analytic.EdgeCount
 lake build RatiSLT.Analytic.StreamControl RatiSLT.Analytic.SamplePath
 lake build RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage
+lake build RatiSLT.Analytic.SharedPassage
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

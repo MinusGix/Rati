@@ -267,15 +267,20 @@ def location (B C : Basin q) (Xs : ℕ → Ω → X) (b : ℕ × Ω → ℝ) (d 
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
-theorem measurable_location (B C : Basin q) (hiid : IsIIDSample q Xs P)
-    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P) (t : Choice r) (n : ℕ) :
-    AEMeasurable (fun ω => location B C Xs b d t (n, ω)) P := by
+theorem measurable_sweepPath (B C : Basin q) (hiid : IsIIDSample q Xs P)
+    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P) (n : ℕ) :
+    AEMeasurable (fun ω => B.sweepPath C (b (n, ω)) Xs d (n, ω)) P := by
   have he (D : Basin q) (m : ℕ) :
       AEMeasurable (fun ω => D.energy (b (n, ω)) Xs (m, ω)) P :=
     adaptive_energy_measurable D.standing.measurable D.prior_integrable hiid (hm n) m
-  have hf : AEMeasurable (fun ω => B.sweepPath C (b (n, ω)) Xs d (n, ω)) P :=
-    AEMeasurable.of_eval fun k => ((he B (n+k)).sub (he C (n+k))).add_const
-      (((n+k : ℕ) : ℝ) * d n)
+  exact AEMeasurable.of_eval fun k => ((he B (n+k)).sub (he C (n+k))).add_const
+    (((n+k : ℕ) : ℝ) * d n)
+
+omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
+theorem measurable_location (B C : Basin q) (hiid : IsIIDSample q Xs P)
+    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P) (t : Choice r) (n : ℕ) :
+    AEMeasurable (fun ω => location B C Xs b d t (n, ω)) P := by
+  have hf := measurable_sweepPath (d := d) B C hiid hm n
   have hg : Measurable (fun k : ℕ => k * d n - B.deficit C (d n) n) :=
     measurable_of_countable _
   exact hg.comp_aemeasurable (t.measurable.comp_aemeasurable hf)
