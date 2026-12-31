@@ -268,7 +268,8 @@ def average (p : ProbDist Y ℝ) (P : Measure Ω) (U : ℕ → Ω → Y → ℝ)
     (n : ℕ) (z : Y → ℝ) := ∫ ω, likelihood p (N n) z (U n ω) ∂P
 
 omit [Fintype Y] in
-theorem measurable_average {g : (Y → ℝ) → (Y → ℝ) → ℝ}
+theorem measurable_average {E : Type*} [MeasurableSpace E] {V : Ω' → E}
+    {g : (Y → ℝ) → E → ℝ}
     (hg : Measurable (uncurry g)) (hv : AEMeasurable V Q) :
     Measurable (fun z => ∫ ω, g z (V ω) ∂Q) := by
   have hh : Measurable (fun t : (Y → ℝ) × Ω' => g t.1 (hv.mk V t.2)) :=

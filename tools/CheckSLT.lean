@@ -26,6 +26,9 @@ import RatiSLT.Analytic.PanelExperiment
 import RatiSLT.Analytic.PanelOrder
 import RatiSLT.Analytic.Quarter
 import RatiSLT.Analytic.WBICRecovery
+import RatiSLT.Analytic.MarkedLikelihood
+import RatiSLT.Analytic.MarkedExperiment
+import RatiSLT.Analytic.Novel
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -617,6 +620,31 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.read_reference,
     ``Rati.SLT.Phase.Basin.Atlas.measuredLevel_iff,
     ``Rati.SLT.Phase.Basin.extrapolate_accurate,
+    ``Rati.SLT.Phase.Panel.Marks.interleaving,
+    ``Rati.SLT.Phase.Panel.Marks.binomial_limit,
+    ``Rati.SLT.Phase.Panel.Local.Homogeneous.transfer,
+    ``Rati.SLT.Phase.Panel.Marks.Law.normalized,
+    ``Rati.SLT.Phase.Panel.Marks.joint,
+    ``Rati.SLT.Phase.Panel.Marks.column_limit,
+    ``Rati.SLT.Phase.Panel.Marks.kernel_ext,
+    ``Rati.SLT.Phase.Panel.Marks.identifies,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.law,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.column_limit,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.values,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.information_limit,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.variation,
+    ``Rati.SLT.Phase.Panel.Marks.Scaling.risks,
+    ``Rati.SLT.Phase.Panel.Marks.Revealing.finite_limit,
+    ``Rati.SLT.Phase.Panel.Marks.Revealing.no_arrival,
+    ``Rati.SLT.Phase.Panel.Marks.Revealing.confusion,
+    ``Rati.SLT.Phase.Panel.Marks.comparison,
+    ``Rati.SLT.Phase.Panel.Gate.scaling_overlay,
+    ``Rati.SLT.Phase.Panel.Gate.Specific.disclosure,
+    ``Rati.SLT.Phase.Panel.Gate.Arrival.distance,
+    ``Rati.SLT.Phase.Panel.Curve.uniform,
+    ``Rati.SLT.Phase.Panel.Curve.least,
+    ``Rati.SLT.Phase.Basin.Anchor.novel_curve,
+    ``Rati.SLT.Phase.Basin.Anchor.novel_width,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

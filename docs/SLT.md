@@ -1180,6 +1180,36 @@ Then $Y=H_n/\sqrt v+o_p(1)$ and $I=n\,\mathrm{fit}_n-Q_n+o_p(1)$. Any fixed posi
 
 The same three fixed readings at $n^{-\alpha},1/\log n,1/(r^2\log n)$ give $w(I-2\sqrt{v/w}\,Y)$ at **any** adaptive target $w$ in the WBIC window. Add $-\log Z(nw)$ for local energy with $o_p(w)$ error. At common population excess profiles this offset cancels in every log odds comparison. The scale of an unnormalized prior remains external information because it cancels in posterior expectations.
 
+## 43. What survives when a new symbol first appears?
+
+For a finite set of states and finite symbols $y$, let $p$ be a baseline law and $r_{i,n}$ a random report law in state $i$. Draw the hidden row once per panel, and then draw $N_n$ reports independently from that row. Training samples, priors and latent spaces may differ across states. Define $r^\circ(y)=1_{\{p(y)=0\}}r(y)$. [MarkedExperiment](../RatiSLT/Analytic/MarkedExperiment.lean) needs just $N_n\to\infty$ and joint weak convergence in each state,
+$$
+  (N_n r_{i,n}^\circ,\sqrt{N_n}(r_{i,n}-p)) \Rightarrow (U_i,V_i).
+$$
+There are no moment bounds on the limiting signals. $U_i$ is nonnegative, and $V_i$ is tangent to the baseline face. Rows may temporarily lose support. Adding baseline noise of order $N^{-2}$ costs $o(1)$ in panel total variation and ensures the ordinary conditional row is well-defined. `Homogeneous.transfer` in [PanelRisk](../RatiSLT/Analytic/PanelRisk.lean) controls the resulting error for **every** continuous homogeneous column statistic, uniformly in output alphabet size.
+
+[MarkedPanels](../RatiSLT/Phase/MarkedPanels.lean) separates the ordered list of novel symbols from the ordinary word. For a list $u=(u_1,\ldots,u_k)$ and the twice-standardized ordinary histogram $z$ of §41, the limiting likelihood relative to counting measure on lists and the baseline Gaussian law is
+$$
+  D_i(u,z)=\mathbb E_i\!\left[
+   \frac{e^{-\sum_y U_i(y)}}{k!}\prod_{j=1}^k U_i(u_j)
+   \exp\!\left(\sum_{p(y)>0}\frac{z_y V_i(y)-V_i(y)^2}{2p(y)}\right)\right].
+$$
+The expectation encloses the product. Even knowing both marginal signal laws can leave the likelihood undetermined. [MarkedLikelihood](../RatiSLT/Analytic/MarkedLikelihood.lean) proves normalization and summation over the unbounded list length. `Scaling.column_limit` takes all continuous positively homogeneous statistics to the sum and integral of their values at this vector. Consequences include mutual information, all binary risks, the uniform finite decision profile and hence directed simulation errors via §41.
+
+**Identification.** Total variation converges to a number in $[0,1)$, zero exactly for equal **joint** laws of $(U,V)$. The empty list forces positive overlap. For injectivity, continuity extends equality of the list densities to the entire Gaussian support. Generating functions of the lists recover local moment generating functions of the joint law weighted by
+$e^{-\sum U-\sum_{p>0}V_y^2/(2p_y)}$. Analytic continuation along each real projection identifies this finite measure. Its weight is strictly positive, so it identifies the original law.
+
+**When every mark names the state.** [Novel](../RatiSLT/Analytic/Novel.lean) subtracts the full-information value of each column. Only the empty-list density remains, with $e^{-\sum U}$ still inside the expectation when ordinary and novel signals are dependent. If $V=0$, `Revealing.finite_limit` proves two-way simulation with [disclosure](../Rati/Learning/Disclosure.lean). In state $i$ the channel stays silent with probability $d_i=\mathbb E_i e^{-\sum U_i}$ and otherwise reveals $i$. The risk for distinct $i,j$ with weights $a,b\ge0$ tends to $\min(a d_i,b d_j)$. With at least two states one such sequence simulates another with vanishing error exactly when its silence probability is no higher **in each state**.
+
+**Posterior evidence.** A gate of probability $G_n$ replaces an ordinary report by a signal of law $q$. At finite exposure $N_nG_n\Rightarrow L$, the advantage in TV over baseline tends to $1-\mathbb E e^{-\eta L}$, where $\eta=\sum q^\circ$. For the calibrated pooled evidence ratio of §21 put $s_n=$ `rarity (difficulty B C) t n` and $G_n/s_n\to c>0$ in probability. The multiplier $c$ is the ratio of the total prior-weighted volume amplitudes across the two leading classes. For $\eta>0$ [PanelWidths](../RatiSLT/Phase/PanelWidths.lean) and `Anchor.novel_curve` give
+$$
+ \sup_{m\ge0}\big|\operatorname{TV}_n(m)-(1-e^{-m s_n c\eta})\big|\longrightarrow0,
+ \qquad
+ s_n\min\{m:\operatorname{TV}_n(m)\ge\delta\}
+ \longrightarrow\frac{-\log(1-\delta)}{c\eta},\quad 0<\delta<1.
+$$
+The second result is `Anchor.novel_width`. It applies to actual posterior shares and bounded tilted costs through the gate identities in §21. Here the width is chosen before the hidden row is sampled.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1213,6 +1243,7 @@ lake build RatiSLT.Analytic.Refinement
 lake build RatiSLT.Analytic.Detection
 lake build RatiSLT.Analytic.PanelOrder
 lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
+lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

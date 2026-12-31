@@ -86,6 +86,100 @@ theorem Homogeneous.bound {f : (I → ℝ) → ℝ} (h : Homogeneous f) (hc : Co
   rw [hr, norm_mul, Real.norm_of_nonneg ht.le, linearBound, mul_comm c]
   exact mul_le_mul_of_nonneg_left (he u hm) ht.le
 
+/-! ## Stability under small changes of the experiment -/
+
+private theorem scaled_mem {x : I → ℝ} (hx : 0 ≤ x) {s : ℝ}
+    (hs : 0 < s) (ht : ∑ i, x i ≤ s) : s⁻¹ • x ∈ Icc (0 : I → ℝ) 1 := by
+  refine ⟨smul_nonneg (inv_nonneg.mpr hs.le) hx, fun i => ?_⟩
+  change s⁻¹ * x i ≤ 1
+  rw [inv_mul_le_iff₀ hs, mul_one]
+  exact (Finset.single_le_sum (fun j _ => (show 0 ≤ x j from hx j))
+    (Finset.mem_univ i)).trans ht
+
+/-- A modulus independent of the size of the observation alphabet.
+The additive error scales with column mass. -/
+theorem Homogeneous.modulus {f : (I → ℝ) → ℝ} (h : Homogeneous f) (hf : Continuous f)
+    {ε : ℝ} (he : 0 < ε) : ∃ C : ℝ, ∀ x y, 0 ≤ x → 0 ≤ y →
+      |f x - f y| ≤ ε * ((∑ i, x i) + ∑ i, y i) + C * ∑ i, |x i - y i| := by
+  obtain ⟨c, hc⟩ := h.bound hf
+  obtain ⟨δ, hd, hδ⟩ := Metric.uniformContinuousOn_iff.mp
+    (isCompact_Icc.uniformContinuousOn_of_continuous (s := Icc (0 : I → ℝ) 1)
+      hf.continuousOn) ε he
+  let C := |c| / δ
+  refine ⟨C, fun x y hx hy => ?_⟩
+  let s := (∑ i, x i) + ∑ i, y i
+  let r := ∑ i, |x i - y i|
+  have hr : 0 ≤ r := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hx' : 0 ≤ ∑ i, x i := Finset.sum_nonneg fun i _ => hx i
+  have hy' : 0 ≤ ∑ i, y i := Finset.sum_nonneg fun i _ => hy i
+  have hs : 0 ≤ s := add_nonneg hx' hy'
+  by_cases hd' : r < δ * s
+  · have hp := pos_of_mul_pos_right (hr.trans_lt hd') hd.le
+    have hd'' : dist (s⁻¹ • x) (s⁻¹ • y) < δ := by
+      rw [dist_eq_norm, ← smul_sub, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hp.le),
+        inv_mul_lt_iff₀ hp, mul_comm]
+      refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg hr).mpr fun i => ?_) hd'
+      rw [Pi.sub_apply, Real.norm_eq_abs]
+      exact Finset.single_le_sum (fun j _ => abs_nonneg (x j - y j)) (Finset.mem_univ i)
+    have hle := hδ _ (scaled_mem hx hp (le_add_of_nonneg_right hy')) _
+      (scaled_mem hy hp (le_add_of_nonneg_left hx')) hd''
+    rw [Real.dist_eq, h _ (inv_nonneg.mpr hp.le) _ hx, h _ (inv_nonneg.mpr hp.le) _ hy,
+      ← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hp), inv_mul_lt_iff₀ hp, mul_comm] at hle
+    exact hle.le.trans (le_add_of_nonneg_right (mul_nonneg (div_nonneg (abs_nonneg _) hd.le) hr))
+  have hle : c * s ≤ C * r := by
+    refine (mul_le_mul_of_nonneg_right (le_abs_self c) hs).trans ?_
+    calc
+      _ = C * (δ * s) := by unfold C; field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left (le_of_not_gt hd') (div_nonneg (abs_nonneg _) hd.le)
+  refine (abs_sub _ _).trans ((add_le_add (hc x hx) (hc y hy)).trans ?_)
+  unfold linearBound
+  rw [← mul_add]
+  exact hle.trans (le_add_of_nonneg_left (mul_nonneg he.le hs))
+
+theorem Homogeneous.channel_bound {W : Type*} [Fintype W] {f : (I → ℝ) → ℝ} {ε C : ℝ}
+    (hm : ∀ x y, 0 ≤ x → 0 ≤ y →
+      |f x - f y| ≤ ε * ((∑ i, x i) + ∑ i, y i) + C * ∑ i, |x i - y i|)
+    (D E : Channel I W ℝ) :
+    |(∑ w, f (fun i => D i w)) - ∑ w, f (fun i => E i w)| ≤
+      ε * (2 * Fintype.card I) + C * ∑ i, 2 * tvDist (D i) (E i) := by
+  rw [← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun w _ =>
+    hm _ _ (fun i => (D i).nonneg w) (fun i => (E i).nonneg w)).trans_eq ?_)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_add_distrib]
+  have he (K : Channel I W ℝ) : (∑ w, ∑ i, K i w) = (Fintype.card I : ℝ) := by
+    rw [Finset.sum_comm]
+    simp [ProbDist.sum_eq_one]
+  rw [he, he, ← two_mul, Finset.sum_comm]
+  simp only [tvDist, ← mul_assoc, show (2:ℝ) * (1 / 2) = 1 by norm_num, one_mul]
+
+omit [Fintype I] in
+/-- If the rowwise TV distances vanish, all continuous homogeneous
+statistics have the same limits, including conditional entropy. -/
+theorem Homogeneous.transfer [Finite I] {W : ℕ → Type*} [∀ n, Fintype (W n)]
+    {D E : ∀ n, Channel I (W n) ℝ} {f : (I → ℝ) → ℝ} {a : ℝ}
+    (h : Homogeneous f) (hf : Continuous f)
+    (ht : ∀ i, Tendsto (fun n => tvDist (D n i) (E n i)) atTop (𝓝 0))
+    (hl : Tendsto (fun n => ∑ w, f (fun i => E n i w)) atTop (𝓝 a)) :
+    Tendsto (fun n => ∑ w, f (fun i => D n i w)) atTop (𝓝 a) := by
+  let := Fintype.ofFinite I
+  have hv : Tendsto (fun n => ∑ i, 2 * tvDist (D n i) (E n i)) atTop (𝓝 0) := by
+    simpa using tendsto_finsetSum Finset.univ (fun i _ => (ht i).const_mul 2)
+  simp only [Metric.tendsto_nhds, Real.dist_eq] at hl ⊢
+  intro ε he
+  let r := 2 * (Fintype.card I : ℝ)
+  have hr : 0 < r + 1 := by unfold r; positivity
+  let d := (ε / 2) / (r + 1)
+  obtain ⟨C, hc⟩ := h.modulus hf (div_pos (half_pos he) hr)
+  have h' : d * r + C * 0 < ε / 2 := by
+    rw [mul_zero, add_zero]
+    exact (mul_lt_mul_of_pos_left (lt_add_one r) (div_pos (half_pos he) hr)).trans_eq
+      (div_mul_cancel₀ _ hr.ne')
+  filter_upwards [hl (ε / 2) (half_pos he),
+    ((hv.const_mul C).const_add (d * r)).eventually_lt_const h'] with n hn ht'
+  refine (abs_sub_le _ (∑ w, f (fun i => E n i w)) _).trans_lt ?_
+  exact (add_lt_add ((channel_bound hc (D n) (E n)).trans_lt ht') hn).trans_eq
+    (add_halves ε)
+
 variable {X : ℕ → Ω → I → ℝ} {U : Ω' → I → ℝ}
 
 omit [IsProbabilityMeasure P] in
@@ -98,13 +192,14 @@ theorem linear_mean (c : ℝ) {W : Ω → I → ℝ} (hi : ∀ i, Integrable (fu
 
 /-- Transfer a weak limit through an unbounded continuous statistic
 when a continuous envelope preserves its mass. -/
-theorem enveloped {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+theorem enveloped_limit {E : Type*} [TopologicalSpace E] [MeasurableSpace E]
+    [OpensMeasurableSpace E]
     {X : ℕ → Ω → E} {U : Ω' → E} {b f : E → ℝ} {a : ℝ}
     (h : TendstoInDistribution X atTop U (fun _ => P) Q)
     (hf : Continuous f) (cb : Continuous b)
     (bi : ∀ n, Integrable (fun x => b (X n x)) P) (bj : Integrable (fun x => b (U x)) Q)
     (hx : ∀ n ω, |f (X n ω)| ≤ b (X n ω)) (hz : ∀ z, |f (U z)| ≤ b (U z))
-    (hn : ∀ᶠ n in atTop, ∫ ω, b (X n ω) ∂P = a) (he : ∫ z, b (U z) ∂Q = a) :
+    (hn : Tendsto (fun n => ∫ ω, b (X n ω) ∂P) atTop (𝓝 a)) (he : ∫ z, b (U z) ∂Q = a) :
     Tendsto (fun n => ∫ ω, f (X n ω) ∂P) atTop (𝓝 (∫ z, f (U z) ∂Q)) := by
   have hi' (n) : Integrable (fun x => f (X n x)) P := (bi n).mono'
     ((hf.measurable.comp_aemeasurable (h.forall_aemeasurable n)).aestronglyMeasurable)
@@ -115,33 +210,45 @@ theorem enveloped {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMea
   apply tendsto_order.mpr
   constructor
   · intro r hr
+    obtain ⟨s, hs₁, hs₂⟩ := exists_between hr
     have ht := h.continuous_comp (cb.add hf)
     have hl := lower ht
       (fun n ω => by simpa only [Function.comp_apply, Pi.add_apply] using
         neg_le_iff_add_nonneg'.mp (abs_le.mp (hx n ω)).1)
       (fun z => by simpa only [Function.comp_apply, Pi.add_apply] using
         neg_le_iff_add_nonneg'.mp (abs_le.mp (hz z)).1)
-      (fun n => (bi n).add (hi' n)) (bj.add hj') (r := a + r)
-    have hs : a + r < ∫ z, b (U z) + f (U z) ∂Q := by
+      (fun n => (bi n).add (hi' n)) (bj.add hj') (r := a + s)
+    have hs : a + s < ∫ z, b (U z) + f (U z) ∂Q := by
       rw [integral_add bj hj', he]
-      exact add_lt_add_right hr _
-    filter_upwards [hl hs, hn] with n hn' hn
-    change a + r < ∫ ω, b (X n ω) + f (X n ω) ∂P at hn'
-    rw [integral_add (bi n) (hi' n), hn] at hn'
-    exact lt_of_add_lt_add_left hn'
+      exact add_lt_add_right hs₂ _
+    filter_upwards [hl hs, hn.eventually_lt_const (show a < a + (s-r) by linarith)] with n hn' hn
+    change a + s < ∫ ω, b (X n ω) + f (X n ω) ∂P at hn'
+    rw [integral_add (bi n) (hi' n)] at hn'
+    linarith
   intro r hr
+  obtain ⟨s, hs₁, hs₂⟩ := exists_between hr
   have ht := h.continuous_comp (cb.sub hf)
   have hl := lower ht
     (fun n ω => sub_nonneg.mpr (abs_le.mp (hx n ω)).2)
     (fun z => sub_nonneg.mpr (abs_le.mp (hz z)).2)
-    (fun n => (bi n).sub (hi' n)) (bj.sub hj') (r := a - r)
-  have hs : a - r < ∫ z, b (U z) - f (U z) ∂Q := by
+    (fun n => (bi n).sub (hi' n)) (bj.sub hj') (r := a - s)
+  have hs : a - s < ∫ z, b (U z) - f (U z) ∂Q := by
     rw [integral_sub bj hj', he]
-    exact sub_lt_sub_left hr _
-  filter_upwards [hl hs, hn] with n hn' hn
-  change a - r < ∫ ω, b (X n ω) - f (X n ω) ∂P at hn'
-  rw [integral_sub (bi n) (hi' n), hn] at hn'
-  exact (sub_lt_sub_iff_left _).mp hn'
+    exact sub_lt_sub_left hs₁ _
+  filter_upwards [hl hs, hn.eventually_lt_const (show a < a + (r-s) by linarith)] with n hn' hn
+  change a - s < ∫ ω, b (X n ω) - f (X n ω) ∂P at hn'
+  rw [integral_sub (bi n) (hi' n)] at hn'
+  linarith
+
+theorem enveloped {E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+    {X : ℕ → Ω → E} {U : Ω' → E} {b f : E → ℝ} {a : ℝ}
+    (h : TendstoInDistribution X atTop U (fun _ => P) Q)
+    (hf : Continuous f) (cb : Continuous b)
+    (bi : ∀ n, Integrable (fun x => b (X n x)) P) (bj : Integrable (fun x => b (U x)) Q)
+    (hx : ∀ n ω, |f (X n ω)| ≤ b (X n ω)) (hz : ∀ z, |f (U z)| ≤ b (U z))
+    (hn : ∀ᶠ n in atTop, ∫ ω, b (X n ω) ∂P = a) (he : ∫ z, b (U z) ∂Q = a) :
+    Tendsto (fun n => ∫ ω, f (X n ω) ∂P) atTop (𝓝 (∫ z, f (U z) ∂Q)) :=
+  enveloped_limit h hf cb bi bj hx hz (tendsto_const_nhds.congr' (hn.mono fun _ he' => he'.symm)) he
 
 theorem expectation {f : (I → ℝ) → ℝ} (hf : Continuous f)
     (h : TendstoInDistribution X atTop U (fun _ => P) Q)
