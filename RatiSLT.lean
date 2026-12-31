@@ -51,6 +51,7 @@ import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.GibbsFamily
 import RatiSLT.Phase.Hidden
 import RatiSLT.Phase.Hierarchy
+import RatiSLT.Phase.LogPolynomial
 import RatiSLT.Phase.MarkedPanels
 import RatiSLT.Phase.MarkCounts
 import RatiSLT.Phase.Mask

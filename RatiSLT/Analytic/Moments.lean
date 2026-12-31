@@ -159,6 +159,32 @@ private theorem tail_estimate (h : A.Mark p M D g a) (hd : 0 ≤ D) (ht : 0 ≤ 
 
 variable (A)
 
+/-- Every fixed power of effective time absorbs the off-chart
+error, uniformly in all marks with the same off-chart bound. -/
+theorem power_tail (p D r : ℝ) (hd : 0 ≤ D) :
+    ∀ᶠ t : ℝ in atTop, ∀ M g a, A.Mark p M D g a →
+      |B.moment p t g - Radial.sum A.R.toResolutionAtlas 1 p t 0 (A.R.chartWeightCM * a)| ≤
+        1 / t^r := by
+  have hl := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+    (A.R.rlct + p + r) A.R.δ A.R.δ_pos).mul_const (D * B.mass)
+  rw [zero_mul] at hl
+  filter_upwards [hl.eventually_le_const zero_lt_one, eventually_gt_atTop 1,
+    tendsto_log_atTop.eventually_ge_atTop 1] with t he ht hs M g a h
+  have ht' := zero_lt_one.trans ht
+  have hf := factor_pos A.R.toResolutionAtlas p ht
+  rw [moment, ← A.factor_eq p ht, Radial.sum, ← mul_sub, abs_mul, abs_of_pos hf]
+  refine (mul_le_mul_of_nonneg_left (tail_estimate h hd ht'.le) hf.le).trans ?_
+  rw [le_div_iff₀ (rpow_pos_of_pos ht' _)]
+  rw [rpow_add ht'] at he
+  have hm : 0 ≤ B.mass := integral_nonneg_of_ae
+    ((ae_restrict_mem B.standing.compact.measurableSet).mono fun _ hw => B.prior.nonneg hw)
+  apply le_trans _ he
+  unfold factor
+  refine le_trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (div_le_self (by positivity) (one_le_pow₀ hs))
+      (by positivity)) (by positivity)) ?_
+  exact le_of_eq (by ring)
+
 omit [IsProbabilityMeasure q] in
 private theorem tail_rate (p D : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t : ℝ in atTop, factor A.R.toResolutionAtlas p t *

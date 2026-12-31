@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce). The [high-order decision law](#50-how-far-does-a-posterior-decision-move-under-annealing) determines the [number of reports](#51-the-cost-of-seeing-a-high-order-transition) needed to observe a switch. [Ordered alternatives](#52-which-alternatives-become-distinguishable-first) give the full common partition as report counts grow.
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce). The [high-order decision law](#50-how-far-does-a-posterior-decision-move-under-annealing) determines the [number of reports](#51-the-cost-of-seeing-a-high-order-transition) needed to observe a switch. [Ordered alternatives](#52-which-alternatives-become-distinguishable-first) give the full common partition as report counts grow. [All log coefficients](#53-beyond-the-leading-logarithm) refine the leading-pole estimate.
 
 ## What is proved
 
@@ -1430,6 +1430,27 @@ $$
      \frac{N_r(n)}{(\log\log n)^{2 k_{ri}}}\longrightarrow\infty .
 $$
 
+### 53. Beyond the leading logarithm
+
+The remainder in §50 contains $s/\log t$. When $s^{k-1}\log t$ stays bounded, this error can obscure the effect of order $k$. The first step is to recover *all* log powers for each insertion.
+
+Let $K$ denote the local excess loss, $\phi$ the prior density and $(\lambda,m)$ the singularity type. For $p\ge0$, take a signed mark $g$ as in §25, with $g\circ\pi_\alpha=K(\pi_\alpha)^p a_\alpha$ and Lipschitz $a_\alpha$ on each closed chart. [Poles](../RatiSLT/Analytic/Poles.lean) proves
+$$
+ \frac{t^{\lambda+p}}{(\log t)^{m-1}}
+ \int_W g(w)e^{-tK(w)}\phi(w)\,dw
+ = \sum_{j=0}^{m-1} \frac{C_j(p,g)}{(\log t)^j} + O(t^{-\delta}), \qquad \delta>0.
+$$
+The bound is simultaneous for all such marks with common sup and Lipschitz bounds on the charts and a common bound off them. The first coefficient is $\Gamma(\lambda+p)$ times the Watanabe face projection of $a$. All coefficients are intrinsic, by uniqueness of the polynomial after multiplying back the leading log power. The term *leading pole* here includes every log power at $\lambda$. Smaller terms at other exponents are inside the remainder. In particular at $p=0$, $g=1$ the constant coefficient is the amplitude $A$.
+
+**Why the regularity suffices.** Put $u^{2k}=K\circ\pi$ and include the chart weight in a continuous insertion $a$. In log time $\ell=\log t$, write $J_p(a)$ for the chart integral after multiplying by $t^{\lambda+p}$. For a primary coordinate $i$ let $a_0$ be the insertion with $u_i=0$, $e=(u_i/b)a_0$ and $r=a-a_0+e$, where $b$ is the chart width. [RadialSlice](../RatiSLT/Analytic/RadialSlice.lean) integrates by parts in this coordinate alone and obtains
+$$
+  \frac{d}{d\ell}J_p(a)
+    =(\lambda+p)J_p(r)-J_{p+1}(r)+\frac{J_p(e)}{2k_i}.
+$$
+Both new insertions vanish on the selected face and preserve vanishing on any other face. Only the explicit radial factors and cutoff are differentiated.
+
+[LogChart](../RatiSLT/Analytic/LogChart.lean) iterates this identity. Once all primary faces vanish, split according to whether some primary coordinate is below $t^{-\eta}$. The insertion is then $O(t^{-\eta})$. On the other part one can pay $t^{m\eta}$ to increase all primary weight exponents by one, which strictly raises the threshold. Small enough $\eta>0$ yields a power saving in both cases. [LogPolynomial](../RatiSLT/Phase/LogPolynomial.lean) integrates back one coordinate at a time with continuous coefficients and a uniform exponential error in $\ell$. Each chart contributes at most its multiplicity in coefficients at the common RLCT. Charts with larger RLCT contribute none.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1473,6 +1494,7 @@ lake build RatiSLT.Analytic.MomentOrder RatiSLTExamples.RadialCompetition
 lake build RatiSLT.Analytic.MomentExpansion RatiSLT.Analytic.AnnealedFace
 lake build RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel
 lake build Rati.Learning.LabelLimit RatiSLT.Phase.Hierarchy
+lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

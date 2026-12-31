@@ -40,6 +40,9 @@ import RatiSLT.Analytic.MomentExpansion
 import RatiSLT.Analytic.AnnealedFace
 import RatiSLT.Analytic.AnnealedSwitch
 import RatiSLT.Analytic.AnnealedPanel
+import RatiSLT.Analytic.RadialSlice
+import RatiSLT.Analytic.LogChart
+import RatiSLT.Analytic.Poles
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -845,6 +848,23 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Competition.Suite.channel,
     ``Rati.SLT.Signal.Competition.Suite.program,
     ``Rati.SLT.Signal.Competition.Suite.common_part,
+    ``Rati.SLT.Phase.LogPolynomial.Expansion.integrate,
+    ``Rati.SLT.Phase.LogPolynomial.Expansion.canonical,
+    ``Rati.SLT.Phase.LogPolynomial.Fits.unique,
+    ``Rati.SLT.Phase.Radial.Cube.curve_deriv,
+    ``Rati.SLT.Phase.Radial.Cube.boost_strict,
+    ``Rati.SLT.Phase.Radial.Cube.decay,
+    ``Rati.SLT.Phase.Radial.Cube.partial_expansion,
+    ``Rati.SLT.Phase.Radial.Cube.expansion,
+    ``Rati.SLT.Phase.Radial.Lip.compact,
+    ``Rati.SLT.Phase.Radial.log_expansion,
+    ``Rati.SLT.Phase.Radial.primary,
+    ``Rati.SLT.Phase.Radial.principal_rate,
+    ``Rati.SLT.Phase.Basin.Atlas.power_tail,
+    ``Rati.SLT.Phase.Basin.Atlas.moment_expansion,
+    ``Rati.SLT.Phase.Basin.Atlas.Mark.pole_eq,
+    ``Rati.SLT.Phase.Basin.population_expansion,
+    ``Rati.SLT.Phase.Basin.momentPole_zero,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
