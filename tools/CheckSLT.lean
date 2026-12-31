@@ -96,6 +96,8 @@ import RatiSLT.Analytic.NearestFace
 import RatiSLT.Analytic.ContactRank
 import RatiSLT.Analytic.ReferenceDesign
 import RatiSLTExamples.ContactRanks
+import RatiSLT.Analytic.PanelTrace
+import RatiSLT.Analytic.GroupLearning
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1271,6 +1273,24 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.ContactRanks.match_pairs,
     ``Rati.SLT.NormalCrossing.ContactRanks.twins,
     ``Rati.SLT.NormalCrossing.ContactRanks.sharp,
+    ``Rati.SLT.Phase.Panel.Conditional.information,
+    ``Rati.SLT.Phase.Panel.Conditional.exposure,
+    ``Rati.SLT.Phase.Panel.Conditional.transfer,
+    ``Rati.SLT.Phase.Panel.Conditional.limit_iff,
+    ``Rati.SLT.Phase.Panel.Conditional.reversal,
+    ``Rati.SLT.Phase.Stream.LIL.Budget.round,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.panel_budget,
+    ``Rati.SLT.Phase.Stream.LIL.adjusted_limit,
+    ``Rati.SLT.Phase.Stream.LIL.panel_limit,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.testing,
+    ``Rati.SLT.Phase.Stream.LIL.Scheme.oscillation,
+    ``Rati.SLT.Phase.Stream.LIL.Scheme.fixed_iff,
+    ``Rati.SLT.Phase.Stream.LIL.common,
+    ``Rati.SLT.Phase.Stream.LIL.learns,
+    ``Rati.SLT.Phase.Stream.LIL.dated_partition,
+    ``Rati.SLT.Phase.Stream.LIL.Scheme.levels,
+    ``Rati.SLT.NormalCrossing.ContactRanks.Spec.decoding,
+    ``Rati.SLT.NormalCrossing.ContactRanks.panels,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

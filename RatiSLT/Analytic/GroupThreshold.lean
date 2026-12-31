@@ -482,7 +482,7 @@ theorem dated [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (k.moderate hc) hiid (fun j _ => h₂ j)
 
 omit L hc [Fintype I] [Nonempty I] in
-private theorem center_integrable (H : Basin.GroupPath D Xs ω) (j : I) :
+theorem center_integrable (H : Basin.GroupPath D Xs ω) (j : I) :
     Integrable ((D j).contrast (D i)) q := by
   have ht := (H.score j i).integrable.add (integrable_const ((D j).meanContrast (D i)))
   refine ht.congr (ae_of_all _ fun x => ?_)

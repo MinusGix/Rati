@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.GroupThreshold
+import RatiSLT.Analytic.GroupLearning
 import RatiSLT.Analytic.ReferenceDesign
 import RatiSLTExamples.NormalCrossing
 
@@ -19,7 +19,9 @@ permanence includes the endpoint.
 
 All models are strictly misspecified normalized experiments with
 normal-crossing minima. The two histories in `twins` use the very
-same iid observations.
+same iid observations. With repeated noisy reports, the same pair
+of models realizes two arbitrary nested questions. Their recovery
+regions differ precisely at the two endpoints.
 -/
 
 noncomputable section
@@ -482,5 +484,106 @@ theorem sharp (hi : 5 ≤ Fintype.card I) (k : Penalty) (e : ℕ)
     fun i => ⟨U.lam k e h i,U.mult k e h i⟩,h₁,h₂,
     (U.geometry k e h).2.trans (Fintype.card_fin 4),
     (V.geometry k e g).2.trans (Fintype.card_fin 5),h₃⟩
+
+section Reports
+
+open Rati.Learning Rati.Condensation.CommonRecovery Phase.Panel.Conditional
+
+variable {Θ Y Z : Type} [Fintype Y] [Fintype Z] [Nonempty Y]
+  [DecidableEq Y] [DecidableEq Z] (f : Θ → Y) (g : Θ → Z)
+
+/-- Choose the temperature above the posterior cutoff so that the
+outsider can win by ρ times the penalty clock. -/
+def speed (k : Penalty) (d ρ : ℝ) := cutoff k d + ρ / d
+
+/-- The width exponent a varies. Every other component of the
+experiment, including the two output alphabets, stays fixed. -/
+def learned (k : Penalty) (d ρ a u : ℝ) (B : Option I → Basin truth)
+    (w : ℕ → Option I → ℝ) (ω : ℕ → X) :=
+  learnablePart Finset.univ (fun (_ : Unit) (n : ℕ) =>
+    let E := Basin.chargedEnergy B eval ω (k.temperature (speed k d ρ)) w n
+    (⟨fun x => (row (Scheme.background Y Z) (Scheme.signal f g x)
+      (mass_bounds E leaders)).iid (k.panelSize a u n)⟩ :
+        Channel Θ (Fin (k.panelSize a u n) → Y ⊕ Z) ℝ))
+
+namespace Spec
+
+variable (U : Spec I J (Fin 76)) (k : Penalty) (e : ℕ) (h : U.Valid c)
+
+private theorem cost (i : I) (ρ : ℝ) :
+    k.shortfall (U.family k e h) (some i) leaders (speed k U.d ρ) none = ρ := by
+  have hc := U.critical k e h i
+  rw [groupCritical,(U.geometry k e h).1,div_eq_iff U.pos.ne'] at hc
+  rw [shortfall,(U.geometry k e h).1,speed,add_mul,div_mul_cancel₀ _ U.pos.ne',hc]
+  ring
+
+theorem coverage (i : I) (ρ a : ℝ) (r : ℕ) :
+    k.adequate (U.family k e h) (some i) leaders (speed k U.d ρ) a r ↔
+      r * ρ < a ∨ r * ρ = a ∧ 5 ≤ Fintype.card J := by
+  have hp : k.peer (U.family k e h none) (U.family k e h (some i)) := by
+    cases k <;> simp [peer,lam,shape,Shape.lam]
+  constructor
+  · intro hh
+    have he := hh none hp none_out
+    rwa [U.cost,(U.geometry k e h).2] at he
+  intro hh j _ hj
+  cases j with
+  | some j => exact (hj (some_mem j)).elim
+  | none => rwa [U.cost,(U.geometry k e h).2]
+
+/-- An exact partition at every width, including both equalities. -/
+theorem decoding (i : I) {ω : ℕ → X} (H : Basin.GroupPath (U.family k e h) eval ω)
+    {ρ a u : ℝ} (hρ : 0 < ρ) (ha : 0 < a) (hu : 0 < u)
+    {w : ℕ → Option I → ℝ} {w₀ : Option I → ℝ} (hw : Tendsto w atTop (𝓝 w₀))
+    (hg : FactorsThrough g f) :
+    learned f g k U.d ρ a u (U.family k e h) w ω =
+      if 2 * ρ < a ∨ 2 * ρ = a ∧ 5 ≤ Fintype.card J then fun x => {y | f x = f y}
+      else if ρ < a ∨ ρ = a ∧ 5 ≤ Fintype.card J then fun x => {y | g x = g y}
+      else fun _ => univ := by
+  classical
+  let M := Erasure.Reader.mk X truth (Option I) (U.family k e h) (some i) eval
+  have h₂ : M.Moment 2 := fun _ _ => Basin.Design.finite_moment _ _
+  have hs : 0 < speed k U.d ρ := add_pos (cutoff_pos k U.pos) (div_pos hρ U.pos)
+  let B := k.panel_budget hs ha hu
+  let T := Scheme.fixed M h₂ (U.leads k e h i) hs hw B
+  have hd (r) (hr : 0 < r) : T.canRead r ↔
+      r * ρ < a ∨ r * ρ = a ∧ 5 ≤ Fintype.card J :=
+    (Scheme.fixed_iff M h₂ (U.leads k e h i) hs hw B hr).trans (U.coverage k e h i ρ a r)
+  refine (T.levels f g H hg).trans ?_
+  simp only [hd 1 one_pos,hd 2 (by decide),Nat.cast_one,Nat.cast_ofNat,one_mul]
+
+end Spec
+
+/-- Prescribe the two nested labels. Matching all individual empirical
+comparisons still permits opposite endpoint behavior for their common
+recovery. The first disputed exponent gives silence versus the coarse
+label. The second gives the coarse label versus the fine one. -/
+theorem panels (hi : 5 ≤ Fintype.card I) (k : Penalty) (e : ℕ)
+    {d s : ℝ} (hd : 0 < d) (hs : d < s) :
+    ∃ B C : Option I → Basin truth, Proper B ∧ Proper C ∧ Same B C d s ∧ PairMatch B C ∧
+    ∀ᵐ ω ∂histories, ∀ ρ : ℝ, 0 < ρ → ∀ a : ℝ, 0 < a → ∀ u : ℝ, 0 < u →
+    ∀ w : ℕ → Option I → ℝ, ∀ w₀, Tendsto w atTop (𝓝 w₀) →
+    ∀ f : Θ → Y, ∀ g : Θ → Z, FactorsThrough g f →
+      (learned f g k d ρ a u B w ω =
+        if 2*ρ < a then fun x => {y | f x = f y}
+        else if ρ < a then fun x => {y | g x = g y} else fun _ => univ) ∧
+      (learned f g k d ρ a u C w ω =
+        if 2*ρ ≤ a then fun x => {y | f x = f y}
+        else if ρ ≤ a then fun x => {y | g x = g y} else fun _ => univ) := by
+  have : Nonempty I := Fintype.card_pos_iff.mp (lt_of_lt_of_le (by decide) hi)
+  let i := Classical.arbitrary I
+  obtain ⟨U,V,hU,hV,hU',hV',hf⟩ := realize hi (K := Fin 76) (by simp) hd hs
+  obtain ⟨c,h,g⟩ := (U.valid.and V.valid).exists
+  obtain ⟨h₁,h₂,_⟩ := twins k e h g (hU.trans hV.symm) (hU'.trans hV'.symm)
+    hf (by simp) (by simp) canonical
+  rw [hU,hU'] at h₁
+  refine ⟨U.family k e h,V.family k e g,U.normalized k e h,V.normalized k e g,h₁,h₂,?_⟩
+  filter_upwards [U.typical k e h eval canonical,V.typical k e g eval canonical]
+    with ω hu hv ρ hρ a ha u hpos w w₀ hw f l hl
+  constructor
+  · simpa [hU] using U.decoding f l k e h i hu hρ ha hpos hw hl
+  simpa [hV,← le_iff_lt_or_eq] using V.decoding f l k e g i hv hρ ha hpos hw hl
+
+end Reports
 
 end Rati.SLT.NormalCrossing.ContactRanks

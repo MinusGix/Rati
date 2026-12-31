@@ -16,12 +16,12 @@ At fixed positive inverse temperature the remainder is tight. The posterior assi
 | --- | --- |
 | Which local hypotheses discharge the full empirical theorem? | [Foundation](#1-vendored-watanabe-wat09-foundation-vendorsltslt), [local evidence](#4-local-evidence-and-posterior-selection), [normal crossings](#7-unconditional-singular-witnesses) |
 | Which phase wins, and when? | [Incompatible references](#5-when-equal-expected-losses-lead-to-random-selection), [exact thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures), [full limiting law](#24-what-decides-a-complete-tie-at-positive-temperature), [first and permanent crossings](#67-first-and-permanent-sample-size-crossings) |
-| Does concentration last along one data stream? | [Joint excursions](#70-which-reference-deviations-recur-on-one-path), [robustness at ties](#71-which-tied-mixtures-are-attainable), [reversals at equality](#72-can-concentration-in-probability-coexist-with-recurrent-reversals) |
+| Does concentration last along one data stream? | [Joint excursions](#70-which-reference-deviations-recur-on-one-path), [robustness at ties](#71-which-tied-mixtures-are-attainable), [reversals at equality](#72-can-concentration-in-probability-coexist-with-recurrent-reversals), [group cutoff](#79-the-exact-group-cutoff-including-every-tie), [matched comparisons](#80-matching-every-comparison-with-the-outsider-still-leaves-the-endpoint-open) |
 | What can different readers or decision makers learn? | [Shared observables](#8-slt-and-the-emergence-of-a-shared-observable), [posterior risk](#9-which-basins-determine-posterior-risk), [value and bias](#10-which-aspects-of-a-value-are-learned), [recovery times](#68-first-and-permanent-recovery-by-several-readers) |
 | When are posterior discounts exploitable? | [Market test](#13-from-empirical-posterior-risk-to-a-market-test), [sublevel ideals](#16-which-observables-admit-a-finite-budget), [dated disclosure](#17-trading-across-disclosure-dates) |
 | How can the parameters and fluctuations be measured? | [WBIC and estimation](#14-learning-the-phase-diagram-from-tempered-data), [Gaussian correction](#25-which-singularities-have-a-gaussian-wbic-correction), [quadratic correction](#36-what-remains-at-order-one-in-wbic), [almost-sure bounds](#69-what-one-infinite-data-stream-guarantees) |
 | What changes with temperature? | [Recurrent phases](#15-which-phases-return-on-a-single-stream), [critical cooling](#19-what-happens-at-the-square-root-scale), [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors), [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce) |
-| How many reports reveal a switch? | [Hidden samples](#40-detecting-selection-when-the-winning-side-is-random), [rare symbols](#43-what-survives-when-a-new-symbol-first-appears), [high-order decisions](#50-how-far-does-a-posterior-decision-move-under-annealing), [ordered alternatives](#52-which-alternatives-become-distinguishable-first) |
+| How many reports reveal a switch? | [Hidden samples](#40-detecting-selection-when-the-winning-side-is-random), [rare symbols](#43-what-survives-when-a-new-symbol-first-appears), [high-order decisions](#50-how-far-does-a-posterior-decision-move-under-annealing), [ordered alternatives](#52-which-alternatives-become-distinguishable-first), [recovery through reversals](#81-how-many-reports-preserve-a-label-through-reversals) |
 | Which logarithmic scales can support switches? | [Leading-pole polynomial](#53-beyond-the-leading-logarithm), [bound on scales](#61-a-finite-bound-on-transition-scales), [sharp constructions](#63-every-finite-list-of-positive-rational-scales-is-possible), [probabilities](#64-how-likely-are-the-switches), [counts](#66-can-two-nearby-ties-survive) |
 
 See also the [literature and open questions](#mathematical-context-and-open-questions) and [build commands](#build-and-audit).
@@ -1944,6 +1944,40 @@ Equal weight per vertex, divided among its copies, gives $Gu=d^2\mathbf{1}$. `Hu
 
 `ContactRanks.sharp` fixes the number of leaders at any integer at least five, the two widths, every loss and both geometric coefficients. Almost surely on **the same iid stream**, for all converging log charges, at the common cutoff $1/(8d)$ or $1/d$ the rank-four group revisits every mass in $[0,1]$ along subsequences and the rank-five group tends to mass one. The missing information is the dependence among comparisons.
 
+### 81. How many reports preserve a label through reversals?
+
+Suppose a reader knows the training history. Each report independently samples the Bayesian posterior. If the draw lands in group $A$, the output in hidden state $x$ has law $K_x$. Otherwise it has background law $\nu$. Only the output is visible. With $p_n=\Pi_n(A)$ one observation has law $(1-p_n)\nu+p_n K_x$.
+
+For distinct $K_x,K_y$ let $r=1$ if they differ at any zero of $\nu$, and $r=2$ otherwise. Add $\log N_n/r$ to the free energies of basins **outside** $A$ and write $b_n$ for the resulting group mass. [PanelTrace](../RatiSLT/Analytic/PanelTrace.lean) gives the identity
+
+$$
+N_n p_n^r =
+\left(\frac{b_n}{1-b_n+N_n^{-1/r}b_n}\right)^r
+\qquad (N_n>0).
+$$
+
+This is a change of variables. The reports still come from the original posterior. As $N_n\to\infty$, a subsequential limit $b<1$ gives the curve of §43 at exposure $(b/(1-b))^r$, with a Poisson limit for new letters and a Gaussian limit for ordinary differences. At $b=1$ the testing distance tends to one. The resulting map of $[0,1]$ is strictly increasing and onto. `Conditional.limit_iff` recovers $b$ from the total variation limit as well.
+
+[GroupLearning](../RatiSLT/Analytic/GroupLearning.lean) applies this to the empirical schedules of §73. Write $g_j$ for the group's advantage against peer $j$ and $d_j$ for its hull distance. Use $\lceil u n^a\rceil$ reports on the RLCT scale or $\lceil u(\log n)^a\rceil$ on the multiplicity scale, with $u,a>0$. For temperature coefficient $c$, **permanent separation requires and suffices that every active outsider satisfy**
+
+$$
+a>r(c\,d_j-g_j)
+\quad\text{or}\quad
+a=r(c\,d_j-g_j)\ \text{and}\ \operatorname{rank}_j\ge5.
+$$
+
+Failure makes **every** testing distance in $[0,1]$ recur. More generally `panel_limit` allows any moderate schedule with a common drift, and a growing width whose logarithm satisfies the same drift control. The added margin is the normalized log width divided by $r$.
+
+| Orders passing the test | Reader's permanent view |
+| --- | --- |
+| Neither | A constant |
+| Only 1 | Probabilities of all letters impossible under $\nu$ |
+| Both | The full row $K_x$ |
+
+`common` gives the shared learnable part as the connected components generated by equality of each reader's view. Sampling laws, basins, temperatures, sensors and widths can differ across readers. Their streams may be dependent. For any finite question, vanishing worst-state decoding error for every reader is equivalent to factoring through every view. At prescribed late dates, `dated_partition` recovers the common part of the full rows in probability with only finite second moments and finitely many states.
+
+[ContactRanks.panels](../RatiSLTExamples/ContactRanks.lean) realizes this distinction with the matched experiments of §80. Set the common shortfall to $\rho>0$ and choose any two nested finite labels. The background is uniform on the fine alphabet. A successful draw reports either the fine or the coarse label with equal probability, using disjoint alphabets. At $a=\rho$ the persistent partitions are trivial and coarse for ranks four and five respectively. At $a=2\rho$ they are coarse and fine. Off these two endpoints the partitions agree.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2009,12 +2043,12 @@ lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
 lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
 lake build RatiSLT.Analytic.PathThreshold
 lake build RatiSLT.Analytic.SharedReversal
-lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.TiltWindows
 lake build RatiSLTExamples.Reversals
 lake build RatiSLT.Analytic.JointExclusion
 lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
+lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
