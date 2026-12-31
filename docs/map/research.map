@@ -316,6 +316,10 @@ claim: Beliefs.area_loss_le | broad | general | Hypotheses may be silent. All to
 claim: Beliefs.mixture_sacrifices | broad | finite | A Bayesian mixture of two complete hypotheses forecasts worse and worse in every third round although one of them is right there. If each speaks only where it is good, this does not happen.
 claim: Thinking.exists_steady_pricer | broad | general | For any list of smooth plans some prices, kept over many days without any observation, change so that no plan earns more than about the square root of the number of questions, however many days are spent on them.
 claim: Thinking.exists_thinking_pricer | broad | general | For some such prices also the price of every question that is never answered converges.
+claim: Unbeatable.exists_unbeatable | broad | general | For any demand that varies continuously with the prices, some prices in a compact convex set leave it no gain at whatever prices from the set come next, for any number of claims, also infinitely many.
+claim: ManyQuestions.many_questions | broad | general | One rule keeps prices on any number of open questions at once, inside what is still possible on every day. Each claim's price moves a bounded amount in total and converges, and no strategy on a list earns more than a constant plus a small part of its squared gains.
+claim: ManyQuestions.bayes_on_average | broad | general | Bayes' rule for evidence that is itself a priced claim comes out on average. No signal on a list finds a direction in which the prices keep departing from it.
+claim: CoherentInductor.exists_coherent_inductor | broad | general | For every efficiency class there is a logical inductor over the reals whose prices are averages over the plausible worlds on every day, and not only in the limit.
 claim: Veto.expected_harm_le | broad | general | With weights by Bayes' rule and choice by geometric average, the expected logarithmic loss under the true hypothesis is in every round at most that of a safe act divided by the starting weight of the truth.
 claim: Veto.price_of_veto | broad | general | A false warning stops such an agent for a number of rounds that grows only with the logarithm of the size of the disaster it warns of, if outcomes tell it from the truth.
 claim: Caution.hidden_danger | broad | general | A danger that leaves no trace in what is observed while holding back can hold the cautious agent back for ever.
@@ -331,8 +335,8 @@ gap: Existence relies on noncomputable Classical.choose + FiniteProjectionStream
 title: Markets in general, exploitation & caution
 coverage: thin
 priority: P1
-have: One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), infinite lists and discovered areas (Market/EveryArea), fair bets as beliefs and silent hypotheses (Market/Beliefs), prices that change by thinking (Market/Thinking), acting on unrefuted hypotheses with its price (Market/Caution), and geometric choice as a veto (Market/Veto).
-gap: Many open questions at once with prices from fixed points, computable prices for infinite lists, a good procedure for discovering areas, exploiters who influence payoffs, acts that change what is observed, and caution built into prices (bid-ask).
+have: One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), infinite lists and discovered areas (Market/EveryArea), fair bets as beliefs and silent hypotheses (Market/Beliefs), prices that change by thinking (Market/Thinking), any number of open questions at once with Bayes' rule on average (Market/ManyQuestions), a logical inductor that is coherent on every day (LogicalInduction/CoherentInductor), acting on unrefuted hypotheses with its price (Market/Caution), and geometric choice as a veto (Market/Veto).
+gap: Computable prices for infinite lists and for many claims at once, conditional prices on evidence that was thought unlikely, a good procedure for discovering areas, exploiters who influence payoffs, acts that change what is observed, and caution built into prices (bid-ask).
 
 [area logical-induction/online-and-infra]
 title: Executable online markets, omniprediction & Infra-RL
@@ -645,7 +649,7 @@ gap: Depth-T adaptive probing trees and consolidating the 87 small helper files.
 title: Shared Pure-Math & Probability-Zero Foundations
 status: foundational
 priority: P2
-core: Rati/Math/{FinExtrema,CompactExtrema,Mobius,OrderedField,Sperner,RationalMinimax,RationalStiemke,NullBelief,NullExistence,NullLearner,NullMixture,NullRecords,NullSites}
+core: Rati/Math/{FinExtrema,CompactExtrema,Mobius,OrderedField,Sperner,Unbeatable,RationalMinimax,RationalStiemke,NullBelief,NullExistence,NullLearner,NullMixture,NullRecords,NullSites}
 sprawl: Rati/Math/*
 sprawl_cap: 11
 about: Core R-free math infrastructure (finite/compact extrema, Boolean-lattice Mobius inversion, ordered-field ramps & Kelly divergence, constructive d-dimensional Sperner/Brouwer over Q, exact rational Farkas/Minimax/Stiemke) plus probability-zero conditioning, wobble sites, Borel-paradox clocks, and finite-alphabet de Finetti's theorem — plus 11 live helper files.

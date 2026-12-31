@@ -186,6 +186,9 @@ import Rati.Market.EveryArea
 import Rati.Market.Beliefs
 import Rati.Market.Thinking
 import Rati.Market.Veto
+import Rati.Math.Unbeatable
+import Rati.Market.ManyQuestions
+import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
 import Rati.Bridge.Control

@@ -34,8 +34,8 @@ expected evidence and convergence, and keeps them in place of Bayes' rule.
 
 ## What is not covered
 
-Only one question is open at a time. For several at once a clearing price has to be found for all of
-them together. `LogicalInduction` does this for its own traders.
+Only one question is open at a time. `ManyQuestions` keeps prices on any number of open questions at
+once, which may have to do with each other.
 -/
 
 namespace Rati.Market

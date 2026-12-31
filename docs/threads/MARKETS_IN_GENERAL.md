@@ -2,7 +2,7 @@
 
 Many constructions here let predictors bet against each other: logical inductors, multiplicative weights, Bayesian mixtures, defensive forecasting, and lately the trackers that follow changing values. This note collects what they share, what it protects against, and what it does not.
 
-Theorem names refer to `Rati/Market/`. Questions are marked as such.
+Theorem names refer to `Rati/Market/` if no other place is given. Questions are marked as such.
 
 ## 1. One idea
 
@@ -16,7 +16,7 @@ There are two ways to make prices clear.
 | Way | Examples | Theorem |
 |---|---|---|
 | Take the average, weighted by wealth | Bayes' rule, multiplicative weights, trackers, `Values/BayesianTeam.lean` | `weighing_clears`, `trackerRun_wealth` |
-| Search for a price at which demand cannot win | logical induction, defensive forecasting | `exists_clearing_price`, `isLogicalInductorStream_of_clears` |
+| Search for prices at which demand cannot win | logical induction, defensive forecasting | `exists_clearing_price` for one claim, `exists_unbeatable` for any number |
 
 ## 2. Averages can hide something very bad
 
@@ -46,7 +46,18 @@ In [Radical Probabilism](https://www.lesswrong.com/posts/xJyY5QkQvNJpZLJRo/radic
 
 Bayes' rule by itself excludes no change of mind (`any_change_is_bayes`). What excludes some changes is that others can bet on them.
 
-## 4. Multiplying instead of adding
+## 4. Many open questions at once
+
+With one question open, a price is safe because of the intermediate value theorem. Several questions that have to do with each other need prices that are found together (`ManyQuestions.lean`). All prices of a day are one point. What is still possible on day `t` is a set of such points: the averages over the worlds that have not been ruled out. The prices are chosen from this set so that the traders gain nothing together, whatever point of the set comes next (`Math/Unbeatable.lean`, from Sperner's lemma). They are chosen without knowing what will be learned (`openPrices_congr`).
+
+- **Observing and proving are the same thing here.** Either way worlds are ruled out and the set shrinks. A linear relation between claims that holds in all worlds that are left holds for the prices from that day on (`price_eq_of_worlds`).
+- **The number of open questions does not matter much.** All squared changes of the price of claim `i` add up to at most a constant that depends on its place `i` on the list. It does not depend on the number of days, or on what else is open (`many_questions`). All prices converge together, and their limit fits the worlds left on any day (`exists_final_prices`).
+- **Learning follows Bayes' rule on average.** If `B` turns out true, Bayes' rule asks that the new price of `A` is the old price of `A ∧ B` over the old price of `B`. Nothing forces this on a single day. But the departures in the direction of any signal on a list add up to at most a constant plus a small part of the number of days with evidence (`bayes_on_average`).
+- **A logical inductor can be coherent on every day.** For every efficiency class some market meets the logical induction criterion, and its prices are averages over the plausible worlds on each day (`exists_coherent_inductor` in `LogicalInduction/CoherentInductor.lean`).
+
+The third point is a form of what Demski says about foreseeable updates: "if you know how you're going to update, then your update had better be Bayesian". A signal is somebody who knows. It has a gap, too. A departure counts in proportion to the old price of `B`, since the bet that finds it holds that many units. So if `B` was thought very unlikely, almost nothing is said about what is learned from it. The signal `ε / max(ε, price of B)` makes up for this as long as the price of `B` is at least `ε`, but the bound then grows by the factor `1 / ε`.
+
+## 5. Multiplying instead of adding
 
 Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) takes expectations of logarithms. For beliefs this is what the market already does: the bet with the highest expected logarithm is one's own belief, and no other (`best_bet`). For acts it adds something (`Veto.lean`).
 
@@ -57,17 +68,19 @@ Let each hypothesis say which part of what matters is left after an act. On arit
 
 This is the cautious rule of Section 2 without a fixed level `δ`: the worse the disaster, the longer a hypothesis is listened to.
 
-## 5. What this says about concepts
+## 6. What this says about concepts
 
 An area can be watched only if it can be named. When a learner splits a concept (`Values/AsymmetricSharedOntologies.lean`), the parts become areas that can be protected. Before the split, a loss in one part can be hidden by a gain in another, since only the average over the concept is kept.
 
 Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, while learning the values of all of them takes `k` times as many questions (`Values/SplitCost.lean`). The first keeps the errors in a part from adding up in one direction, and the second finds out what the part is worth.
 
-## 6. Questions
+Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it.
 
-1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do.
+## 7. Questions
+
+1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do. For many claims at once, such a search has to stay among the averages over the worlds that are left, and knowing that set is itself hard.
 2. **Who proposes new areas?** Any procedure may, and its proposals are then protected. Which procedure finds an area soon after somebody starts to win in it? For areas in a language one can list them all. For a new concept one cannot.
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
-5. **Many open questions at once.** In `Thinking.lean` one question is open at a time. For several, prices that clear have to be found together, as in logical induction.
+5. **Evidence that comes as a surprise.** The bound on departures from Bayes' rule is weak for evidence that had a low price. Can prices be found that treat it well, too, or is some freedom unavoidable there?
 6. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
