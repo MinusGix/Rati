@@ -265,22 +265,21 @@ theorem peak_small (h : Tendsto (fun n => z n / √n) atTop (𝓝 0)) :
     (half_pos hε).le)
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
-/-- The overshoot scale is negligible even for unbounded draws. -/
-theorem jump_small (hiid : IsIIDSample q Xs P) (h : Standard q g) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => peak (fun i => |g (Xs i ω)|) n / √n)
-      atTop (𝓝 0) := by
+/-- Each fresh draw is negligible on the square-root scale whenever
+the observation has a finite second moment. -/
+theorem increment_small (hiid : IsIIDSample q Xs P) (hg : Measurable g) (hL : MemLp g 2 q) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => g (Xs n ω) / √n) atTop (𝓝 0) := by
   let f x := g x ^ 2
-  have hm : Measurable f := h.meas.pow_const _
+  have hm : Measurable f := hg.pow_const _
   have hd (i) : IdentDistrib (f ∘ Xs i) (f ∘ Xs 0) P P :=
     (show IdentDistrib (Xs i) (Xs 0) P P from
       ⟨(hiid.measurePreserving i).measurable.aemeasurable,
         (hiid.measurePreserving 0).measurable.aemeasurable,
         (hiid.measurePreserving i).map_eq.trans (hiid.measurePreserving 0).map_eq.symm⟩).comp hm
   have ht := strong_law_ae_real (fun i => f ∘ Xs i)
-    ((hiid.measurePreserving 0).integrable_comp_of_integrable h.two.integrable_sq)
+    ((hiid.measurePreserving 0).integrable_comp_of_integrable hL.integrable_sq)
     (fun i j hij => (hiid.indep.indepFun hij).comp hm hm) hd
   filter_upwards [ht] with ω hw
-  refine peak_small (z := fun i => g (Xs i ω)) ?_
   have h₁ := (hw.comp (tendsto_add_atTop_nat 1)).sub
     (hw.mul (tendsto_natCast_div_add_atTop (1:ℝ)))
   rw [mul_one, sub_self] at h₁
@@ -298,6 +297,13 @@ theorem jump_small (hiid : IsIIDSample q Xs P) (h : Standard q g) :
   filter_upwards with n
   rw [Real.norm_eq_abs,abs_div,abs_of_nonneg (sqrt_nonneg _),sqrt_div (sq_nonneg _),
     sqrt_sq_eq_abs]
+
+omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
+/-- The overshoot scale is negligible even for unbounded draws. -/
+theorem jump_small (hiid : IsIIDSample q Xs P) (h : Standard q g) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => peak (fun i => |g (Xs i ω)|) n / √n)
+      atTop (𝓝 0) :=
+  (increment_small hiid h.meas h.two).mono fun _ hw => peak_small hw
 
 section Flip
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P]

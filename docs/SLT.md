@@ -2161,6 +2161,19 @@ $\mathbb E[w M_{4n}]=\mathbb E[w M_n]/2$ for bounded $w$. The raw shortfall neve
 
 **Away from zero.** On a deterministic window of $o(n)$ steps after $n$, all distinct optimal scores keep their order with probability tending to one. The starting gaps avoid small neighborhoods of zero on the $\sqrt n$ scale by the CLT, and a maximal inequality controls all subsequent increments. This freezes the raw shortfall throughout the window even when the tie allocation changes. `Pauses.variation` couples the limit to small dilations of itself with arbitrarily high probability of equality. For a Lebesgue-null set $A$ and any nonzero $x$, almost every dilation of $x$ misses $A$. Fubini and this coupling transfer the conclusion to $H$ itself. The proof uses exact pauses of the comparison account. It never requires the posterior to be exactly stationary.
 
+### 91. How long until a posterior spends its revision budget?
+
+Let $M_k(\beta)=\sum_{i<k}\mathrm{KL}(p_i^\beta\Vert p_{i+1}^\beta)$ and assume the conflicting-reference case in §90. Choose any deterministic $s_n\to\infty$ and measurable budgets $B_n$ with $B_n/(\beta s_n)\to d>0$ in probability. The budget may depend on the data. Hold it fixed while finding the first date with $M_k\ge B_n$ and the first date with $M_k>B_n$. For any measurable `Passage.Choice` rule between those dates, [BudgetPassage](../RatiSLT/Analytic/BudgetPassage.lean) gives
+
+$$
+\frac{\tau_n}{s_n^2}\ \Rightarrow\ \left(\frac dH\right)^2,\qquad
+\frac{M_{\tau_n}(\beta)-B_n}{s_n}\ \xrightarrow{P}\ 0.
+$$
+
+`budget_limit` decides a deadline $t>0$ by the sign of the balance at $\lfloor t s_n^2\rfloor$. Its normalized limit $\sqrt t\,H-d$ has no tie. This also works for two different fixed powers on the **same history**. If the budgets at the respective powers have the same limiting $d$, `budget_temperatures` proves $(\tau_n^\beta-\tau_n^\gamma)/s_n^2\to0$ in probability even for different choices of arrival and settlement. One only needs agreement against finitely many deadlines per precision level and tightness of one date.
+
+For `budget_overshoot`, add both directions of KL and cancel a common energy increment. The result is bounded by the sum of absolute changes of log odds against any anchor. The square-integrable reference contrasts and the logarithmic relative evidence rates make **every single update** $o(\sqrt k)$ almost surely. This last bound applies even with a common optimum reference. No convergence of expected hitting times is claimed.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

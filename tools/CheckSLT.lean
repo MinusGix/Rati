@@ -111,6 +111,7 @@ import RatiSLT.Analytic.LeaderLag
 import RatiSLT.Analytic.LeaderLaw
 import RatiSLT.Analytic.PositiveTurnover
 import RatiSLT.Analytic.TurnoverDensity
+import RatiSLT.Analytic.BudgetPassage
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1423,6 +1424,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.Grid.FairScores.stable,
     ``Rati.SLT.Phase.Basin.Ensemble.Follows.pauses,
     ``Rati.SLT.Phase.Basin.Ensemble.turnover_density,
+    ``Rati.SLT.Phase.Sequential.Reflection.increment_small,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.of_cdf,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.balance,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.classify,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.passage,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.shared,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.jumps,
+    ``Rati.SLT.Phase.Basin.Ensemble.Budget.Process.overshoot,
+    ``Rati.SLT.Phase.Basin.Ensemble.revision_process,
+    ``Rati.SLT.Phase.Basin.Ensemble.budget_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.budget_temperatures,
+    ``Rati.SLT.Phase.Basin.Ensemble.two_way_bound,
+    ``Rati.SLT.Phase.Basin.Ensemble.change_small,
+    ``Rati.SLT.Phase.Basin.Ensemble.budget_overshoot,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
