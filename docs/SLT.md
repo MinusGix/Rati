@@ -1922,6 +1922,28 @@ In particular `Penalty.Leads.ranked_cutoff` settles the boundary for both schedu
 
 The rank distinction comes from [ContactRank](../RatiSLT/Analytic/ContactRank.lean). In [ScoreFrame](../RatiSLT/Analytic/ScoreFrame.lean) we take the normalized closest point as the first coordinate. At rank at least five, a joint advantage within any fixed short-scale tolerance bounds every supported weighted displacement by a constant times one plus the radial excess. The exclusion in §78 then forces at least one group member to win with a diverging margin at every late date. At rank at most four, use the recurrence in §78 on the supported coordinates. Unsupported ties admit one common strict displacement in the orthogonal complement. Otherwise a small change in mixture coefficients would add a new index while retaining all old ones at the same distance. That displacement requires only ordinary standard-deviation precision, which costs no extra powers of height.
 
+### 80. Matching every comparison with the outsider still leaves the endpoint open
+
+[ReferenceDesign](../RatiSLT/Analytic/ReferenceDesign.lean) adds a finite mark to an arbitrary experiment. The truth chooses a uniform coordinate $j$, a fair sign and a bit that is always on. For code $v_i$ and sufficiently large charge $a_i$ the on-bit likelihood factor is
+
+$$
+\frac{\exp(\pm\sqrt{|J|}\,v_i(j)-a_i)}{2|J|}.
+$$
+
+The other bit receives the complement for that coordinate and sign. This preserves normalization, makes every model strictly misspecified and adds $a_i+\log(2|J|)$ to its reference loss. The factor cancels from all local likelihood ratios. In `augment`, factoring any positive semidefinite matrix into row inner products realizes the corresponding increment to all reference contrast covariances. All relative loss increments are free. Only the common additive constant needs to be large.
+
+For [ContactRanks](../RatiSLTExamples/ContactRanks.lean) choose any $0<d<s$ and any finite set of leaders. Each has a normal-crossing minimum and the same population loss as a single outsider. The deterministic advantage is $1/8$ on the RLCT scale or one on the multiplicity scale. The centered comparisons against the outsider occupy $R$ distinct vertices in a regular simplex at distance $d$ from the origin, each of norm $s$. Repetitions are arbitrary. Writing $r=R(s^2-d^2)/(R-1)$, the comparison Gram matrix is
+
+$$
+G_{ab}=d^2-r/R+r\,\mathbf{1}_{p(a)=p(b)} .
+$$
+
+Equal weight per vertex, divided among its copies, gives $Gu=d^2\mathbf{1}$. `Hull.certificate` and `Hull.Blocks.distance_rank` in [NearestFace](../RatiSLT/Analytic/NearestFace.lean) give distance $d$ and contact rank $R$.
+
+**The entire empirical comparison with each individual leader can be held fixed in law.** Use one radial coordinate and repeat each directed edge of the simplex $t$ times. Each row has $t(R-1)$ copies of each nonzero tangential entry. For $(R,t)=(4,4)$ and $(5,3)$ these histograms agree after padding by zeros. For each leader a permutation preserving the truth matches its free energy and the outsider’s, jointly for every sample, date and inverse temperature. The permutation can depend on the leader.
+
+`ContactRanks.sharp` fixes the number of leaders at any integer at least five, the two widths, every loss and both geometric coefficients. Almost surely on **the same iid stream**, for all converging log charges, at the common cutoff $1/(8d)$ or $1/d$ the rank-four group revisits every mass in $[0,1]$ along subsequences and the rank-five group tends to mass one. The missing information is the dependence among comparisons.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1992,6 +2014,7 @@ lake build RatiSLT.Analytic.TiltWindows
 lake build RatiSLTExamples.Reversals
 lake build RatiSLT.Analytic.JointExclusion
 lake build RatiSLT.Analytic.GroupThreshold
+lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

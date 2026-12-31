@@ -94,6 +94,8 @@ import RatiSLT.Analytic.JointExclusion
 import RatiSLT.Analytic.ScoreFrame
 import RatiSLT.Analytic.NearestFace
 import RatiSLT.Analytic.ContactRank
+import RatiSLT.Analytic.ReferenceDesign
+import RatiSLTExamples.ContactRanks
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1255,6 +1257,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.ranked_cutoff,
     ``Rati.SLT.Phase.Basin.GroupPath.ranked_odds,
     ``Rati.SLT.Phase.Basin.GroupPath.classification,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.certificate,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Blocks.distance_rank,
+    ``Rati.SLT.Phase.Basin.Design.pmf,
+    ``Rati.SLT.Phase.Basin.Design.integral_density,
+    ``Rati.SLT.Phase.Basin.Design.misspecified,
+    ``Rati.SLT.Phase.Basin.Design.covariance_shift,
+    ``Rati.SLT.Phase.Basin.Design.augment,
+    ``Rati.SLT.Phase.Basin.Design.permuted_energy,
+    ``Rati.SLT.NormalCrossing.ContactRanks.Spec.normalized,
+    ``Rati.SLT.NormalCrossing.ContactRanks.Spec.geometry,
+    ``Rati.SLT.NormalCrossing.ContactRanks.Spec.boundary,
+    ``Rati.SLT.NormalCrossing.ContactRanks.match_pairs,
+    ``Rati.SLT.NormalCrossing.ContactRanks.twins,
+    ``Rati.SLT.NormalCrossing.ContactRanks.sharp,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

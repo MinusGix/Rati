@@ -343,6 +343,156 @@ theorem push [Nonempty A] : ∃ h, Score q h ∧ cross q h h ≤ 1 ∧
 
 end Full
 
+/-! ## Certificates from the covariance matrix -/
+
+omit hG [IsProbabilityMeasure q] [MeasurableSpace X] in
+private theorem weighted_mem (G : A → X → ℝ) (u : Simplex A) (a : A) :
+    weighted G u a ∈ (synthesis G).range :=
+  (synthesis G).range.smul_mem (u.1 a) (synthesis_mem G a)
+
+theorem rank_positive_weights (h₃ : ∀ a, MemLp (G a) 3 q) (hu : ∀ a, 0 < u.1 a) :
+    supportRank q G u = Module.finrank ℝ (gram q G).range := by
+  refine le_antisymm (ScoreFrame.rank_mono (weighted_score hG u) (weighted_third h₃ u)
+    hG (weighted_mem G u)) (ScoreFrame.rank_mono hG h₃ (weighted_score hG u) ?_)
+  intro a
+  have he : G a = (u.1 a)⁻¹ • weighted G u a := by
+    ext x
+    simp [weighted, (hu a).ne']
+  rw [he]
+  exact (synthesis _).range.smul_mem _ (synthesis_mem _ a)
+
+/-- A positive solution of the normal equations certifies the hull
+distance and that the whole covariance span is constrained. -/
+theorem certificate [Nonempty A] (h₃ : ∀ a, MemLp (G a) 3 q)
+    (hu : ∀ a, 0 < u.1 a) {s : ℝ} (hs : 0 < s)
+    (he : ∀ a, gram q G u.1 a = s) :
+    width q G ^ 2 = s ∧ contactRank q G = Module.finrank ℝ (gram q G).range := by
+  have hn : square q G u.1 = s := by
+    rw [square,norm_gram hG]
+    simp only [he,← Finset.sum_mul,u.2.2,one_mul]
+  obtain ⟨v,hv,hm⟩ := nearest hG
+  have hp : width q G ^ 2 = s := by
+    have ht : cross q (combination G v.1) (combination G u.1) = s := by
+      rw [cross_combination hG (combination_score hG _)]
+      simp only [← gram_eq hG,he,← Finset.sum_mul,v.2.2,one_mul]
+    have hz := cross_nonneg q (combination G v.1 - combination G u.1)
+    have h₁ := combination_score hG v.1
+    have h₂ := combination_score hG u.1
+    rw [cross_sub h₁ h₂ (h₁.sub h₂),cross_comm q _ (_-_),
+      cross_sub h₁ h₂ h₁,cross_comm q _ (_-_),cross_sub h₁ h₂ h₂,
+      cross_comm q (combination G u.1) (combination G v.1), ht] at hz
+    unfold square at hn hv
+    exact le_antisymm (hv.ge.trans ((hm u).trans_eq hn)) (by linarith only [hz,hv,hn])
+  have hf : Full q G u := by
+    refine ⟨hn.trans hp.symm,fun w _ => Finset.card_le_card ?_⟩
+    exact fun a _ => mem_used.mpr (hu a)
+  have hd : 0 < width q G := lt_of_le_of_ne (nonneg ..) fun e => by
+    rw [← e] at hp
+    linarith
+  exact ⟨hp,(hf.rank_eq hG hd h₃).trans (rank_positive_weights hG h₃ hu)⟩
+
+namespace Blocks
+
+variable {J : Type*} [Fintype J] [Nonempty J] {p : A → J} {τ r : ℝ}
+
+omit hG in
+/-- Pull back arbitrary label readings, allowing repeated references. -/
+def copy (p : A → J) : (J → ℝ) →ₗ[ℝ] A → ℝ where
+  toFun v a := v (p a)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+omit hG in
+private theorem distribute [DecidableEq J] (hp : Surjective p) :
+    ∃ u : Simplex A, (∀ a, 0 < u.1 a) ∧
+      ∀ j, ∑ a ∈ Finset.univ.filter (fun a => p a = j), u.1 a = 1 / Fintype.card J := by
+  let S (j) := Finset.univ.filter (fun a => p a = j)
+  have hs (j) : 0 < (S j).card := by
+    obtain ⟨a,ha⟩ := hp j
+    exact Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _,ha⟩⟩
+  let v a := 1 / Fintype.card J / ((S (p a)).card : ℝ)
+  have hv a : 0 < v a := by unfold v; have := hs (p a); positivity
+  have he j : ∑ a ∈ S j, v a = 1 / Fintype.card J := by
+    have hh (a) (ha : a ∈ S j) : v a = 1 / Fintype.card J / ((S j).card : ℝ) := by
+      unfold v
+      rw [(Finset.mem_filter.mp ha).2]
+    rw [Finset.sum_congr rfl hh, Finset.sum_const, nsmul_eq_mul,
+      mul_div_cancel₀ _ (by have := hs j; positivity)]
+  have ht : ∑ a, v a = 1 := by
+    rw [← Finset.sum_fiberwise Finset.univ p]
+    change ∑ j, ∑ a ∈ S j, v a = 1
+    simp only [he,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+    field_simp
+  exact ⟨⟨v,fun a => (hv a).le,ht⟩,hv,he⟩
+
+variable [DecidableEq J] (hp : Surjective p) (hr : 0 < r)
+  (hg : ∀ a b, cross q (G a) (G b) = τ + if p a = p b then r else 0)
+
+omit hG [IsProbabilityMeasure q] [Nonempty J] [Fintype J] in
+include hp hr hg in
+private theorem gram_range [Finite J] {s : ℝ} (hs : 0 < s) (he : ∀ a, gram q G u.1 a = s) :
+    (gram q G).range = (copy p).range := by
+  classical
+  let _ := Fintype.ofFinite J
+  let L := (gram q G).range
+  have h₀ : (fun _ : A => (1:ℝ)) ∈ L := by
+    refine ⟨s⁻¹ • u.1,?_⟩
+    rw [map_smul]
+    ext a
+    simp [he,hs.ne']
+  let e (j : J) (a : A) := if j = p a then (1:ℝ) else 0
+  have h₁ (j) : e j ∈ L := by
+    obtain ⟨a,ha⟩ := hp j
+    have hh : e j = r⁻¹ • (gram q G (Pi.single a 1) - τ • (fun _ : A => (1:ℝ))) := by
+      ext b
+      have ht : gram q G (Pi.single a 1) b = cross q (G a) (G b) := by
+        simp [gram, Pi.single_apply]
+      simp only [Pi.smul_apply, Pi.sub_apply,smul_eq_mul,mul_one,ht,hg,ha,add_sub_cancel_left]
+      unfold e
+      split <;> simp [hr.ne']
+    rw [hh]
+    exact L.smul_mem _ (L.sub_mem (LinearMap.mem_range_self _ _) (L.smul_mem _ h₀))
+  ext v
+  constructor
+  · rintro ⟨w,rfl⟩
+    refine ⟨fun j => ∑ a, w a * (τ + if p a = j then r else 0),?_⟩
+    ext b
+    simp only [copy,gram,LinearMap.coe_mk,AddHom.coe_mk,hg]
+  rintro ⟨w,rfl⟩
+  have he' : copy p w = ∑ j, w j • e j := by
+    ext a
+    simp [copy,Finset.sum_apply,e]
+  rw [he']
+  exact L.sum_mem fun j _ => L.smul_mem _ (h₁ j)
+
+include hp hr hg in
+/-- Equal variance within classes and a common between-class covariance.
+At positive width, duplicating a reference any number of times changes
+neither the group distance nor the rank. -/
+theorem distance_rank (h₃ : ∀ a, MemLp (G a) 3 q)
+    (hs : 0 < τ + r / Fintype.card J) :
+    width q G ^ 2 = τ + r / Fintype.card J ∧ contactRank q G = Fintype.card J := by
+  have hn : Nonempty A := by
+    obtain ⟨j⟩ := ‹Nonempty J›
+    exact (hp j).elim fun a _ => ⟨a⟩
+  obtain ⟨u,hu,he⟩ := distribute hp
+  have h (a) : gram q G u.1 a = τ + r / Fintype.card J := by
+    change ∑ b, u.1 b * cross q (G b) (G a) = _
+    simp only [hg,mul_add,Finset.sum_add_distrib,← Finset.sum_mul,u.2.2,one_mul,
+      mul_ite,mul_zero]
+    rw [← Finset.sum_filter,← Finset.sum_mul,he]
+    ring
+  obtain ⟨hw,hc⟩ := certificate hG h₃ hu hs h
+  have hi : Injective (copy p) := by
+    intro x y hxy
+    ext j
+    obtain ⟨a,rfl⟩ := hp j
+    exact congrFun hxy a
+  rw [gram_range hp hr hg hs h, LinearMap.finrank_range_of_inj hi, Module.finrank_pi] at hc
+  exact ⟨hw,hc⟩
+
+end Blocks
+
 end Hull
 
 end Rati.SLT.Phase.Stream.LIL
