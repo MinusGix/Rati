@@ -168,6 +168,21 @@ theorem identity (n : ℕ) (ω : ℕ → Bool) :
   simp only [one_mul] at heq
   exact congrArg ((B).mass⁻¹ * ·) heq
 
+theorem floor : (B).LossFloor benchmark 1 (log 2) := by
+  filter_upwards [ae_first] with x he w hw
+  obtain ⟨b, c⟩ := x
+  change b = true at he
+  subst b
+  have hp : 1 / 4 ≤ p D.M.u 0 w (true, c) := by
+    obtain ⟨h₁, h₂⟩ := abs_le.mp (D.M.geometry.bounded w hw)
+    cases c <;> simp [p] <;> linarith
+  change -log 2 ≤ 1 * (log (p D.M.u 0 w (true, c)) - log (1 / 2))
+  have hl := log_le_log (by norm_num : (0 : ℝ) < 1/4) hp
+  rw [show (1/4 : ℝ) = (1/2) * (1/2) by norm_num, log_mul (by norm_num) (by norm_num),
+    one_div, log_inv] at hl
+  rw [one_div, log_inv]
+  linarith
+
 end Law
 
 section Monomials
@@ -600,5 +615,29 @@ theorem rationalCode_exact (N n : ℕ) (ω : ℕ → Bool) :
       ∑ i ∈ Finset.range N, (library ((crossing k r).libraryAt H)).entry sample i n ω := by
   rw [show rationalCode k r H = _ from funext (program k r H)]
   exact exact_prefix ((crossing k r).libraryAt H) N n ω
+
+open Sequential
+
+theorem limited : Limited (past iid) P ((library D).total sample) (log 2) :=
+  (library D).limited iid dyadic_sum.tsum_eq (log_nonneg (by norm_num)) (fun i => (D i).floor)
+
+/-- One prior separates the cumulative predictive risk of every
+individual model from that of the countable mixture. -/
+theorem Law.slow_prediction (L : Law) {u : ℕ → ℝ} (hu : Tendsto u atTop atTop) :
+    ∃ H : ℕ → ℕ, ∀ᵐ ω ∂P, let F := L.libraryAt H
+      let D := risk (past iid) P ((library F).total sample)
+      Tendsto (fun n => D n ω) atTop atTop ∧
+      Tendsto (fun n => D n ω / u n) atTop (𝓝 0) ∧
+      Tendsto (fun n => D n ω / log n) atTop (𝓝 0) ∧
+      ∀ i, Tendsto (fun n => risk (past iid) P
+        (((F i).M.basin 0).ratio benchmark 1 sample) n ω / log n) atTop (𝓝 L.M.lam) := by
+  obtain ⟨H, hH⟩ := L.slow hu (s := id) tendsto_id
+  let F := L.libraryAt H
+  have ht (i : ℕ) := (F i).calibrated.risk_rate iid (F i).fit
+    ⟨one_pos, le_rfl⟩ (log_nonneg (by norm_num)) (F i).floor
+  refine ⟨H, ?_⟩
+  filter_upwards [hH, (limited F).tracks, ae_all_iff.mpr ht] with ω hs h₁ h₂
+  exact ⟨h₁.diverges.mp hs.1.diverges, h₁.transfer hu hs.1.small,
+    h₁.transfer Profile.log_top hs.1.sublog, h₂⟩
 
 end Rati.SLT.SingularPrior

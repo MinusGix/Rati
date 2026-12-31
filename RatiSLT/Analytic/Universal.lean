@@ -5,7 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.IteratedLog
 import RatiSLT.Analytic.Moments
-import RatiSLT.Phase.Sequential
+import RatiSLT.Phase.Prediction
 
 /-!
 # Universal mixtures of empirical singular likelihoods
@@ -40,6 +40,11 @@ structure LikelihoodBound (g : X → ℝ) : Prop where
   measurable : Measurable g
   ratio : ∀ w ∈ B.W, Integrable (fun x => exp (log (B.p w x) - g x)) q ∧
     (∫ x, exp (log (B.p w x) - g x) ∂q) ≤ 1
+
+/-- The same per-observation loss bound must hold for the entire prior
+support. The benchmark need not be the optimum. -/
+def LossFloor (g : X → ℝ) (β L : ℝ) :=
+  ∀ᵐ x ∂q, ∀ w ∈ B.W, -L ≤ β * (log (B.p w x) - g x)
 
 /-- Normalization for a dominated experiment. Only the mass of p on
 the support of the data law counts toward the expected ratio. -/
@@ -174,6 +179,36 @@ theorem reference_capital (hiid : IsIIDSample q Xs P) (hβ : β ∈ Icc (0 : ℝ
       (Sequential.product (fun x => exp (β * (B.reference x - g x))) Xs) :=
   likelihood hiid ((B.measurable_reference.sub h.measurable).const_mul β).exp
     (fun _ => (exp_pos _).le) (h.powers hβ B.standing.mem).1 (h.powers hβ B.standing.mem).2
+
+/-- Integrate the pointwise floor under the updated prior. -/
+theorem limited (hiid : IsIIDSample q Xs P) (hβ : β ∈ Icc (0 : ℝ) 1)
+    {L : ℝ} (hL : 0 ≤ L) (hl : B.LossFloor g β L) :
+    Limited (past hiid) P (B.ratio g β Xs) L where
+  toCapital := h.capital hiid hβ
+  bound := hL
+  unit := B.ratio_zero _ _ _
+  step n := by
+    filter_upwards [B.ae_log_ratio hiid g β,
+      (hiid.measurePreserving n).quasiMeasurePreserving.ae hl] with ω hs hw
+    let μ := priorMeasure B.φ B.W
+    let r (w : Fin B.d → ℝ) (x : X) := exp (β * (log (B.p w x) - g x))
+    let f (k : ℕ) (w : Fin B.d → ℝ) := Sequential.product (r w) Xs k ω
+    have hi (k) : Integrable (f k) μ := by
+      by_contra hn
+      have hp : 0 < B.mass⁻¹ * ∫ w, f k w ∂μ := (hs k).1
+      rw [integral_undef hn, mul_zero] at hp
+      exact lt_irrefl _ hp
+    have he : ∀ᵐ w ∂μ, w ∈ B.W := ae_iff.mpr (withDensity_absolutelyContinuous _ _
+      (ae_iff.mp (ae_restrict_mem B.standing.compact.measurableSet)))
+    change exp (-L) * (B.mass⁻¹ * ∫ w, f n w ∂μ) ≤ B.mass⁻¹ * ∫ w, f (n+1) w ∂μ
+    rw [mul_left_comm, ← integral_const_mul]
+    refine mul_le_mul_of_nonneg_left (integral_mono_ae ((hi _).const_mul _) (hi _) ?_)
+      (inv_nonneg.mpr B.mass_pos.le)
+    filter_upwards [he] with w hW
+    simp only [f, Sequential.product, Finset.prod_range_succ]
+    rw [mul_comm (exp (-L))]
+    exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (hw w hW))
+      (Finset.prod_nonneg fun _ _ => (exp_pos _).le)
 
 end LikelihoodBound
 
@@ -468,6 +503,64 @@ theorem finite_rate (hiid : IsIIDSample q Xs P) :
     exact log_add (fun n => hp i n)
       (fun n => Finset.sum_pos (fun j _ => hp j n) hs) hu hv
 
+/-- A uniform pointwise guarantee is inherited by the predictions of
+the whole catalogue, even after observing an arbitrary prefix. -/
+theorem limited (hiid : IsIIDSample q Xs P) (ha : ∑' i, C.a i = 1)
+    {L : ℝ} (hL : 0 ≤ L) (hl : ∀ i, (C.model i).LossFloor g (C.β i) L) :
+    Limited (past hiid) P (C.total Xs) L := by
+  refine (C.portfolio hiid).limited hL (fun ω => (C.initial Xs ω).trans ha) ?_
+  intro i n
+  filter_upwards [((C.calibrated i).limited hiid
+    ⟨(C.temp i).1.le, (C.temp i).2⟩ hL (hl i)).step n] with ω hω
+  rw [entry, entry, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left hω (C.positive i).le
+
+/-- A countable catalogue with accessible coefficient zero can incur
+an infinite total conditional loss on a scale below every fixed basin. -/
+theorem predictive_sublog (hiid : IsIIDSample q Xs P) (h : C.Accessible 0)
+    (ha : ∑' i, C.a i = 1) {L : ℝ} (hL : 0 ≤ L)
+    (hl : ∀ i, (C.model i).LossFloor g (C.β i) L) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => risk (past hiid) P (C.total Xs) n ω) atTop atTop ∧
+      Tendsto (fun n => risk (past hiid) P (C.total Xs) n ω / log n) atTop (𝓝 0) := by
+  filter_upwards [(C.limited hiid ha hL hl).tracks, C.sublog hiid h] with ω ht hs
+  exact ⟨ht.diverges.mp hs.1, ht.transfer Profile.log_top hs.2⟩
+
 end Catalogue
+
+namespace LikelihoodBound
+
+variable {B : Basin q} (h : B.LikelihoodBound g)
+include h
+
+/-- Sequential log-score risk has the RLCT as its leading coefficient
+under a uniform loss bound. At β=1 with a true reference this is the
+conditional loss of the usual Bayesian forecaster. -/
+theorem risk_rate (hiid : IsIIDSample q Xs P) (hg : B.reference =ᵐ[q] g)
+    (hβ : β ∈ Ioc (0 : ℝ) 1) {L : ℝ} (hL : 0 ≤ L) (hl : B.LossFloor g β L) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => risk (past hiid) P (B.ratio g β Xs) n ω / log n)
+      atTop (𝓝 B.lam) := by
+  filter_upwards [(h.limited hiid ⟨hβ.1.le, hβ.2⟩ hL hl).tracks, B.ratio_rate hiid hβ.1,
+    B.ratio_congr hiid hg β] with ω ht hr he
+  apply ht.transfer Profile.log_top
+  simpa only [he, neg_div, neg_neg] using hr.neg
+
+/-- Upper bound for cumulative squared Hellinger distances. No lower
+bound on individual density ratios or moments of the log truth. -/
+theorem hellinger_rate (hiid : IsIIDSample q Xs P) (hg : B.reference =ᵐ[q] g)
+    (hβ : β ∈ Ioc (0 : ℝ) 1) :
+    ∀ᵐ ω ∂P, ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
+      Hellinger.distance (past hiid) P (B.ratio g β Xs) n ω ≤ (B.lam + ε) * log n := by
+  filter_upwards [Hellinger.path (h.capital hiid ⟨hβ.1.le, hβ.2⟩), B.ratio_rate hiid hβ.1,
+    B.ratio_congr hiid hg β, B.ae_log_ratio hiid g β] with ω hp hr he hx ε hε
+  obtain ⟨c, hc⟩ := hp
+  have ht := hr.neg.add ((tendsto_const_nhds (x := c)).div_atTop Profile.log_top)
+  simp only [neg_neg, add_zero] at ht
+  filter_upwards [ht.eventually (gt_mem_nhds (lt_add_of_pos_right B.lam hε)),
+    Profile.log_top.eventually_gt_atTop 0] with n hn hz
+  apply (hc n (hx n).1).trans
+  rw [he n, ← div_le_iff₀ hz, add_div, neg_div]
+  exact hn.le
+
+end LikelihoodBound
 
 end Rati.SLT.Phase.Basin

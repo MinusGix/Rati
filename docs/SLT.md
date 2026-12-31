@@ -2007,6 +2007,22 @@ Indeed, member $i$ loses at most a factor two on every word of length $\le H(i)$
 
 Thus even fixed local exponents and absolute approximation uniform over dates give no uniform approximation of the logarithmic bill. The example concerns this countable singular class. It assumes no enumeration of all computable measures.
 
+### 84. What the learner loses on the next observation
+
+For a nonnegative supermartingale $Z$ starting at one, set $g_i=\log Z_{i+1}-\log Z_i$ and $D_n=-\sum_{i<n} E[g_i\mid\mathcal F_i]$. For a likelihood ratio against the truth, $D_n$ sums the KL losses of the **successive mixture predictions**. The order matters. First mix the predictions using the updated weights, then take the logarithm. Tempered evidence generally gives a different score.
+
+[Prediction](../RatiSLT/Phase/Prediction.lean) assumes $g_i\ge-L$ via the multiplicative inequality $Z_{i+1}\ge e^{-L}Z_i$. There is no upper bound on $g_i$. For each $|t|\le1$ it proves
+
+$$
+\Pr\{\exists n:\ t(\log Z_n+D_n)-t^2 e^{2L}D_n\ge b\}\le e^{-b}.
+$$
+
+The proof compares second derivatives of $e^{ty}$ and $e^y$ on $[-L,\infty)$, then applies Ville's inequality to a second test process. Taking both signs as $t\to0$ gives $|-\log Z_n-D_n|\le\epsilon D_n+O_\epsilon(1)$ simultaneously in time almost surely. Conditional losses are summable exactly on the event $Z_\infty>0$. On any divergent scale, a finite limiting coefficient for code length transfers to $D_n$.
+
+- [Universal](../RatiSLT/Analytic/Universal.lean) transfers a common loss bound through integration over the **empirical** posterior and countable mixing. When the benchmark equals the reference, $D_n/\log n\to\lambda$ almost surely. Accessible coefficient zero gives divergent $D_n=o(\log n)$ for a normalized library.
+- [Law.slow_prediction](../RatiSLTExamples/SingularPrior.lean) realizes this separation with **identical positive** coefficients for all individual learners. The full dyadic mixture has infinite cumulative conditional loss below any prescribed divergent scale, by choice of one library for that scale. Changing a truncation at each date injects new capital, so the corresponding code bounds in §83 do not automatically give a sequential risk bound.
+- Without the loss floor use $H_n=\sum_{i<n}2(1-E[\sqrt{Z_{i+1}}\mid\mathcal F_i]/\sqrt{Z_i})$. For normalized prediction this sums squared Hellinger distances in the convention with range $[0,2]$. The process $e^{H_n/2}\sqrt{Z_n}$ is a supermartingale even at extinction. Thus $\Pr\{\exists n:Z_n>0,\ H_n+\log Z_n\ge 2b\}\le e^{-b}$. For a matching singular basin $H_n\le(\lambda+\epsilon)\log n$ eventually almost surely.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
