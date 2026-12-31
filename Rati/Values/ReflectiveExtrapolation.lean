@@ -78,8 +78,8 @@ orthogonal theoretical axes — 100% `ℝ`-free in statements over arbitrary lin
      `g : ι → ℕ → ℚ`, EVERY grid `m`, EVERY horizon `T`, EVERY (possibly discontinuous /
      non-Lipschitz!) performative environment `Y : ℕ → ℚ → ℚ`, and EVERY subgroup `i` with
      coupling `α ≠ 1` (covering BOTH suggestible `0 ≤ α < 1` AND contrarian/anti-inductive
-     `α < 0`!) and residual shocks `≤ δ`, the executable `ℚ`-exact forecaster `perfMultiCalForecast`
-     achieves explicit finite-time `L1` unsteered recovery:
+     `α < 0`!) and residual shocks `≤ δ` at the rounds it takes part in, the executable `ℚ`-exact
+     forecaster `perfMultiCalForecast` achieves explicit finite-time `L1` unsteered recovery:
      `|1 - α| * ∑ t, g i t * |p_t - v_true| ≤ ratCeilSqrt ((m+2)*(2+|ι|)*T) + ...`!
    * **`online_defensive_recovers_and_omnipredicts`**: packages simultaneous finite-time `L1`
      unsteered value recovery together with `performative_omniprediction_rat` across all `[0, L]`
@@ -1363,8 +1363,9 @@ size `m : ℕ`, **EVERY** finite horizon `T : ℕ`, **EVERY** performative envir
 `Y : ℕ → ℚ → ℚ` mapping `[0, 1] → [0, 1]` (**ZERO Lipschitz or continuity assumption on `Y`!**),
 and **EVERY** subgroup `i : ι` whose performative feedback obeys coupling `α` (`α ≠ 1`, covering
 BOTH **suggestible** `0 ≤ α < 1` AND **contrarian / anti-inductive** `α < 0`!) around unsteered
-value `v_true` with arbitrary time-varying/discontinuous residual shocks bounded by `δ ≥ 0`:
-`∀ t < T, ∀ p ∈ [0, 1], |Y t p - ((1 - α) * v_true + α * p)| ≤ δ`,
+value `v_true` with arbitrary time-varying/discontinuous residual shocks bounded by `δ ≥ 0`,
+at the rounds the subgroup takes part in:
+`∀ t < T, g i t ≠ 0 → ∀ p ∈ [0, 1], |Y t p - ((1 - α) * v_true + α * p)| ≤ δ`,
 the executable `ℚ`-exact defensive forecaster `p := perfMultiCalForecast g m Y` achieves the
 explicit finite-time subgroup-weighted `L1` recovery bound:
 1. `|1 - α| * (∑ t : Fin T, g i t.1 * |p t.1 - v_true|) ≤`
@@ -1377,7 +1378,7 @@ theorem online_defensive_l1_recovers_unsteered_values {ι : Type*} [Fintype ι]
     {g : ι → ℕ → ℚ} (hg : ∀ j t, 0 ≤ g j t ∧ g j t ≤ 1) (m : ℕ)
     {Y : ℕ → ℚ → ℚ} (hY : ∀ t p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t p ∧ Y t p ≤ 1) (T : ℕ)
     (i : ι) {v_true α δ : ℚ}
-    (hshock : ∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+    (hshock : ∀ t : Fin T, g i t.1 ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
       |Y t.1 p - ((1 - α) * v_true + α * p)| ≤ δ) :
     let p := perfMultiCalForecast g m Y
     let G_sum : ℚ := ∑ t : Fin T, g i t.1
@@ -1461,10 +1462,12 @@ theorem online_defensive_l1_recovers_unsteered_values {ι : Type*} [Fintype ι]
             Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ t : Fin T, δ * (g i t.1 * tentWeight m k (p t.1)) := by
             refine Finset.sum_le_sum fun t _ => ?_
+            rcases eq_or_ne (g i t.1) 0 with h0 | h0
+            · simp [h0]
             have hgnn := (hg i t.1).1
             have htnn := tentWeight_nonneg m k (p t.1)
             have hpu := perfMultiCalForecast_in_unit g m Y t.1
-            have hsh := hshock t (p t.1) hpu.1 hpu.2
+            have hsh := hshock t h0 (p t.1) hpu.1 hpu.2
             rw [abs_mul, abs_mul, abs_of_nonneg hgnn, abs_of_nonneg htnn]
             have h2 := mul_le_mul_of_nonneg_left hsh (mul_nonneg hgnn htnn)
             linarith
@@ -1585,7 +1588,7 @@ theorem online_defensive_recovers_and_omnipredicts
     {g : ι → ℕ → ℚ} (hg : ∀ j t, 0 ≤ g j t ∧ g j t ≤ 1) (m : ℕ)
     {Y : ℕ → ℚ → ℚ} (hY : ∀ t p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t p ∧ Y t p ≤ 1) (T : ℕ)
     (i : ι) {v_true α δ : ℚ} (hα : α ≠ 1)
-    (hshock : ∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+    (hshock : ∀ t : Fin T, g i t.1 ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
       |Y t.1 p - ((1 - α) * v_true + α * p)| ≤ δ)
     (ℓ : A → Bool → ℚ) {L : ℚ} (hL : ∀ a b, 0 ≤ ℓ a b ∧ ℓ a b ≤ L)
     (br : ℚ → A) (hbr : ∀ k : Fin (m + 2), IsBayesAct ℓ (gridPt m k) (br (gridPt m k))) :
@@ -1642,7 +1645,7 @@ theorem online_defensive_vs_greedy_contrarian_separation (m T : ℕ) :
       have h : (1 - p) - ((1 - (-1 : ℚ)) * (1 / 2) + (-1 : ℚ) * p) = 0 := by ring
       rw [h, abs_zero]
     have hrec := (online_defensive_l1_recovers_unsteered_values (g := fun (_ : Unit) _ => (1 : ℚ))
-      hg m hY T () (v_true := 1 / 2) (α := -1) (δ := 0) hshock).2 (by norm_num)
+      hg m hY T () (v_true := 1 / 2) (α := -1) (δ := 0) fun t _ => hshock t).2 (by norm_num)
     have hcard : (Fintype.card Unit : ℚ) = 1 := by norm_num
     have hsum : (∑ _t : Fin T, (1 : ℚ)) = (T : ℚ) := by simp
     have h12 : |(1 : ℚ) - (-1 : ℚ)| = 2 := by norm_num

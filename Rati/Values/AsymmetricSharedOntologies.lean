@@ -15,7 +15,7 @@ Human coarse `φ` vs. AI fine `ψ`) interact, cooperate, delegate, teach concept
 inside a common underlying world `Ω`.
 
 All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly ordered fields `R`
-(and exact rationals `ℚ` where bridging to `EpistemicCalibration` and `BoundedReflectiveValues`);
+(and exact rationals `ℚ` where bridging to `BoundedReflectiveValues`);
 §3b bridges directly into `QuantitativeSplitting`'s `Condensation.Law` Dirichlet crack energy over
 `ℝ` to prove the endogenous concept-splitting trigger vs. infinite deductive compute.
 
@@ -41,12 +41,18 @@ All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly
      arbitrary coarse proxies in `ontology_mismatch_regret_le`!) whenever `fiberDiam φ_S u ≤ Δ`,
      and `Fin 4` proves honest conditional-expectation proxies `r_c ∈ [fiberMin, fiberMax]` hit
      exact regret `2 * Δ` while cautious maximin hits exact `1 * Δ`!
-   * **`nonRefining_recarving_compatible_iff_no_neg_cycle`**,
-     **`nonRefining_join_shrinks_both_cones`**, & **`nonRefining_recarveCert_guarantees`**:
-     extends comparative `DiffBounds` beyond monotone refinements to **incomparable (non-refining)
-     ontology re-carvings** `(φ₁, φ₂)` via their common join `Z₁ × Z₂` and our Bellman-Ford
-     theorem, proving exact compatibility iff `HasNoNegCycle (recarveCap C₁ C₂)` AND quantitative
-     cross-ontology transfer within **`δ_merge + ε₁`** under controlled category re-merging!
+   * **`nonRefining_recarving_compatible_iff_no_neg_cycle`** &
+     **`nonRefining_join_shrinks_both_cones`**: extends comparative `DiffBounds` beyond monotone
+     refinements to **incomparable (non-refining) ontology re-carvings** `(φ₁, φ₂)` via their common
+     join `Z₁ × Z₂` and our Bellman-Ford theorem, proving exact compatibility iff
+     `HasNoNegCycle (recarveCap C₁ C₂)`.
+   * `DiffBounds.Retains` says old judgments are still *permitted*; `DiffBounds.Binds` says old
+     commitments still *constrain* new judgments, on the weighted average `fiberAvg` over each old
+     concept (`binds_iff` reduces it to pairs). The certificates below ask for both.
+   * **`nonRefining_recarveCert_guarantees`**: a `NonRefiningRecarveCert` transfers old judgments to
+     the new ontology within `δ_merge + ε₁` at every world, and new judgments back within `ε_b`.
+     `NonRefiningRecarveCert.of_overlap` checks it on `C₁` and `C₂` alone, and
+     `nonRefining_recarveCert_crossCutting` is a nontrivial example with every tolerance zero.
 
 2. **§2 Asymmetric Ontology Lag, Intra-Fiber Extraction & The Safe Intelligence Amplification
    Phase Boundary (Ordered Field `R`):**
@@ -61,10 +67,12 @@ All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly
      of non-adversarial Human–AI cooperation — proving strict welfare amplification whenever
      `2 * δ + η < optGain`, monotone scaling under finer AI ontologies, and exact sharpness of
      the `2 * δ` constant!
-   * **`certified_cone_delegation_zero_indifferent_harm`**: for an **unresolved human value cone
-     `U_H`**, cone-Pareto intra-fiber delegation guarantees zero indifferent harm for EVERY
-     completion `u ∈ U_H` simultaneously and strictly beats cautious paralysis whenever any
-     unanimous intra-fiber improvement exists.
+   * **`coarse_check_certifies_iff`**: `IsCertifiedConeDelegation U_H η` bounds by `η` the loss of a
+     delegated move relative to the outcome the human already has, under every completion of the
+     unresolved cone `U_H`. Checking only that the coarse concept was kept certifies this exactly
+     when every completion has crack diameter at most `η`. Zero loss is unanimous improvement
+     (`certifiedConeDelegation_zero_iff`), and losses of successive delegations add
+     (`certified_cone_delegation_guarantees`).
    * **`capability_amplification_vs_goodhart_inversion_separation`**: sharp general-field `Fin 4`
      phase-boundary witness parameterized by arbitrary `G > 0, F > 0`: cautious `φ`-autonomy and a
      coarse AI (`ψ₁ = φ`) both stay at `0`; refining the AI to `ψ₂ = id` **strictly amplifies
@@ -74,14 +82,18 @@ All core theory (§§1, 2, 3a, 4) is **100% `ℝ`-free** over arbitrary linearly
 3. **§3 Auditable Concept-Splitting Certificates & The Endogenous Splitting Trigger (`R`/`ℚ`/`ℝ`):**
    * `ConceptSplitCertificate`, **`conceptSplitCertificate_guarantees`**, &
      **`conceptSplitCertificate_chain`**: single-step and `T`-round multi-step sequential
-     certificates guaranteeing monotone cone narrowing & `cautiousBest` improvement, additive
-     `∑_{k < T} ε_k` comparative commitment retention across all sections, and exact zero
-     bystander weight-share distortion across all `T` rounds!
+     certificates guaranteeing monotone cone narrowing & `cautiousBest` improvement, two-way
+     comparative commitments (old judgments stay permitted, old commitments stay binding) with
+     additive tolerance `∑_{k < T} ε_k`, and exact zero bystander weight-share distortion.
+   * **`conceptSplitCertificate_keeps_rankings`**: settled rankings survive a certified split.
+     `conceptSplitCertificate_rejects_loosening` shows that erasing commitments forces a tolerance
+     in proportion, and `conceptSplitCertificate_admits_new_distinction` gives a zero-tolerance
+     split that opens a genuinely new distinction.
    * **`certified_split_anti_steering_bound`** & **`certified_split_online_stoch_anti_steering`**
-     (`ℚ`-exact): combines `ConceptSplitCertificate`, `IsPosteriorFaithful π_W G ε_ep`, and BOTH
-     static anchored extrapolation AND Track A's high-probability (`1 - δ`) online binary-feedback
-     UNSTEERED omniprediction (`online_stoch_unsteered_omniprediction_high_prob_rat`, all `α ≠ 1`)!
-   * **`endogenous_split_trigger_vs_logical_compute`** (Unifying Synthesis with
+     (`ℚ`-exact): after a certified split, values elicited on the new concepts still honour the
+     original commitments. The error is the certificate's tolerance plus Track A's elicitation
+     error, for anchored performative equilibria and, with probability `1 - δ`, for online yes/no
+   answers. * **`endogenous_split_trigger_vs_logical_compute`** (Unifying Synthesis with
      `QuantitativeSplitting`): even an infinitely smart logical inductor inside coarse ontology `z`
      hits the hard MSE floor `energy (μ.flow z) u / 2`; refining `z → z'` drops that irreducible
      floor by `E[(E[u | z'] - E[u | z])^2]`, strictly beating infinite additional in-ontology
@@ -110,7 +122,7 @@ namespace Rati.Values
 
 open scoped BigOperators
 open Rati.Learning Rati.Math Rati.Bargaining Rati.Irrationality
-open Rati.Bridge.EpistemicCalibration Rati.Condensation Rati.Condensation.Law
+open Rati.Condensation Rati.Condensation.Law
 open Rati.LogicalInduction Rati.LogicalInduction.DefensiveLI Rati.LogicalInduction.BanditDefensiveLI
 open Rati.LogicalInduction.ContextualBanditLI Rati.LogicalInduction.BanditOmniprediction
 open Rati.LogicalInduction.Omniprediction Rati.LogicalInduction.AdaptiveBanditOmniprediction
@@ -471,6 +483,126 @@ def DiffBounds.pullback {Z' Z : Type*} (π : Z' → Z) (C : DiffBounds Z R) : Di
   diag x' := C.diag (π x')
   triangle x' y' z' := C.triangle (π x') (π y') (π z')
 
+/-- The commitments that fix every comparison to agree with one valuation `p`. -/
+def DiffBounds.pinned {Z : Type*} (p : Z → R) : DiffBounds Z R where
+  cap x y := p y - p x
+  diag x := sub_self (p x)
+  triangle x y z := by linarith
+
+theorem DiffBounds.pinned_allows_iff {Z : Type*} {p v : Z → R} :
+    (DiffBounds.pinned p).Allows v ↔ ∀ x y, v y - v x = p y - p x :=
+  ⟨fun h x y => le_antisymm (h x y) (by have := h y x; simp only [pinned] at this; linarith),
+    fun h x y => (h x y).le⟩
+
+/-- The loosest commitments that are at least as loose as both `C` and `D` on every pair. -/
+def DiffBounds.sup {Z : Type*} (C D : DiffBounds Z R) : DiffBounds Z R where
+  cap x y := max (C.cap x y) (D.cap x y)
+  diag x := by rw [C.diag, D.diag, max_self]
+  triangle x y z := max_le
+    ((C.triangle x y z).trans (add_le_add (le_max_left _ _) (le_max_left _ _)))
+    ((D.triangle x y z).trans (add_le_add (le_max_right _ _) (le_max_right _ _)))
+
+/-- A judgment `f` lies within `ε` of one that `C` permits iff it breaks no commitment by more than
+`2 * ε`. This makes "close to an allowed judgment" a finite check on pairs. -/
+theorem DiffBounds.near_allowed_iff {Z : Type*} [Finite Z] [Nonempty Z]
+    (C : DiffBounds Z R) (f : Z → R) (ε : R) :
+    (∃ v, C.Allows v ∧ ∀ z, |f z - v z| ≤ ε) ↔ ∀ x y, f y - f x ≤ C.cap x y + 2 * ε := by
+  have : Fintype Z := Fintype.ofFinite Z
+  constructor
+  · rintro ⟨v, hv, hclose⟩ x y
+    linarith [hv x y, (abs_le.mp (hclose x)).1, (abs_le.mp (hclose y)).2]
+  · intro h
+    refine ⟨DiffBounds.upper C id (fun x => f x + ε), DiffBounds.upper_allows C id _,
+      fun z => abs_le.mpr ⟨?_, ?_⟩⟩
+    · have hle : DiffBounds.upper C id (fun x => f x + ε) z ≤ f z + ε + C.cap z z :=
+        finMin_le (fun x => f x + ε + C.cap (id x) z) z
+      rw [C.diag] at hle
+      linarith
+    · have hge : f z - ε ≤ DiffBounds.upper C id (fun x => f x + ε) z := by
+        unfold DiffBounds.upper
+        rw [le_finMin_iff]
+        intro x
+        dsimp only [id]
+        linarith [h x z]
+      linarith
+
+/-- If `C` ranks `a` below `b` by a margin above `2 * ε`, so does every judgment within `ε` of an
+allowed one. -/
+theorem DiffBounds.lt_of_near_allowed {Z : Type*} {C : DiffBounds Z R} {f : Z → R} {ε : R}
+    (h : ∃ v, C.Allows v ∧ ∀ z, |f z - v z| ≤ ε) {a b : Z} (hab : C.cap b a + 2 * ε < 0) :
+    f a < f b := by
+  obtain ⟨v, hv, hclose⟩ := h
+  linarith [hv b a, (abs_le.mp (hclose a)).2, (abs_le.mp (hclose b)).1]
+
+/-- The `w'`-weighted average of the fine judgment `v'` over the coarse concept `z`. -/
+def fiberAvg {Z Z' : Type*} [Fintype Z'] [DecidableEq Z] (π : Z' → Z) (w' v' : Z' → R) (z : Z) :
+    R :=
+  (∑ x ∈ Finset.univ.filter (fun x => π x = z), w' x * v' x) /
+    ∑ x ∈ Finset.univ.filter (fun x => π x = z), w' x
+
+/-- Averaging over a coarse concept never magnifies a uniform error. -/
+theorem fiberAvg_close {Z Z' : Type*} [Fintype Z'] [DecidableEq Z] {π : Z' → Z} {w' : Z' → R}
+    (hnn : ∀ x, 0 ≤ w' x) {z : Z} (hpos : 0 < ∑ x ∈ Finset.univ.filter (fun x => π x = z), w' x)
+    {p v' : Z' → R} {η : R} (h : ∀ x, |p x - v' x| ≤ η) :
+    |fiberAvg π w' p z - fiberAvg π w' v' z| ≤ η := by
+  unfold fiberAvg
+  rw [← sub_div, ← Finset.sum_sub_distrib, abs_div, abs_of_pos hpos, div_le_iff₀ hpos,
+    Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun x _ => ?_)
+  rw [← mul_sub, abs_mul, abs_of_nonneg (hnn x), mul_comm]
+  exact mul_le_mul_of_nonneg_right (h x) (hnn x)
+
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+/-- An unsplit concept is its own average. -/
+theorem fiberAvg_unsplit {Z Z' : Type*} [Fintype Z'] [DecidableEq Z] {π : Z' → Z} {w' : Z' → R}
+    {z₀ : Z} {z₀' : Z'} (huniq : ∀ x, π x = z₀ ↔ x = z₀') (hne : w' z₀' ≠ 0) (v' : Z' → R) :
+    fiberAvg π w' v' z₀ = v' z₀' := by
+  classical
+  have hfilt : Finset.univ.filter (fun x => π x = z₀) = {z₀'} := by
+    ext x
+    simp [huniq x]
+  rw [fiberAvg, hfilt, Finset.sum_singleton, Finset.sum_singleton, mul_div_cancel_left₀ _ hne]
+
+omit [LinearOrder R] [IsStrictOrderedRing R] in
+/-- Averaging in two stages is averaging once, provided the middle weights are the conserved ones.
+-/
+theorem fiberAvg_comp {A B D : Type*} [Fintype B] [Fintype D] [DecidableEq A] [DecidableEq B]
+    {p : B → A} {q : D → B} {wB : B → R} {wD : D → R}
+    (hc : ∀ b, wB b = ∑ d ∈ Finset.univ.filter (fun d => q d = b), wD d) (hB : ∀ b, wB b ≠ 0)
+    (v : D → R) (a : A) :
+    fiberAvg p wB (fiberAvg q wD v) a = fiberAvg (p ∘ q) wD v a := by
+  have hsum : ∀ f : D → R, (∑ b ∈ Finset.univ.filter (fun b => p b = a),
+      ∑ d ∈ Finset.univ.filter (fun d => q d = b), f d) =
+        ∑ d ∈ Finset.univ.filter (fun d => (p ∘ q) d = a), f d := fun f => by
+    rw [← Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter fun d => (p ∘ q) d = a)
+      (t := Finset.univ.filter fun b => p b = a) (g := q) (by intro d hd; simpa using hd)]
+    refine Finset.sum_congr rfl fun b hb => Finset.sum_congr ?_ fun _ _ => rfl
+    ext d
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply] at hb ⊢
+    exact ⟨fun h => ⟨h ▸ hb, h⟩, fun h => h.2⟩
+  unfold fiberAvg
+  rw [← hsum, ← hsum]
+  congr 1
+  · refine Finset.sum_congr rfl fun b _ => ?_
+    rw [← hc b, mul_div_cancel₀ _ (hB b)]
+  · exact Finset.sum_congr rfl fun b _ => hc b
+
+/-- The old commitments `C` still **bind** the new ones `C'`: every judgment that `C'` permits
+averages, over each old concept, to within `ε` of a judgment that `C` permits.
+
+`C.Retains C' _ ε` is the opposite direction. It says that old judgments are still permitted, which
+holds trivially once `C'` permits everything. A certificate needs both. -/
+def DiffBounds.Binds {Z Z' : Type*} [Fintype Z'] [DecidableEq Z] (C : DiffBounds Z R)
+    (C' : DiffBounds Z' R) (π : Z' → Z) (w' : Z' → R) (ε : R) : Prop :=
+  ∀ v', C'.Allows v' → ∃ v, C.Allows v ∧ ∀ z, |fiberAvg π w' v' z - v z| ≤ ε
+
+/-- `Binds` as a check on pairs of old concepts. -/
+theorem DiffBounds.binds_iff {Z Z' : Type*} [Finite Z] [Nonempty Z] [Fintype Z'] [DecidableEq Z]
+    (C : DiffBounds Z R) (C' : DiffBounds Z' R) (π : Z' → Z) (w' : Z' → R) (ε : R) :
+    C.Binds C' π w' ε ↔ ∀ v', C'.Allows v' → ∀ x y,
+      fiberAvg π w' v' y - fiberAvg π w' v' x ≤ C.cap x y + 2 * ε :=
+  forall₂_congr fun v' _ => C.near_allowed_iff (fiberAvg π w' v') ε
+
 /-- Merged pairwise difference cap on the common join `Z₁ × Z₂` of two **incomparable
 (non-refining)** comparative commitment systems `C₁ : DiffBounds Z₁ R` and `C₂ : DiffBounds Z₂ R`:
 `recarveCap C₁ C₂ (a₁, a₂) (b₁, b₂) := min (C₁.cap a₁ b₁) (C₂.cap a₂ b₂)`. -/
@@ -525,63 +657,152 @@ theorem nonRefining_join_shrinks_both_cones [Fintype Ω] [Nonempty Ω]
     fun ω => le_min (fiberDiam_le_of_refines hf1 u ω) (fiberDiam_le_of_refines hf2 u ω),
     max_le (cautiousBest_mono_of_refines hf1 u) (cautiousBest_mono_of_refines hf2 u)⟩
 
-/-- **Auditable Non-Refining Ontology Re-Carving Certificate (`NonRefiningRecarveCert`, `ℝ`-free)**:
-Extends commitment-retaining certificates beyond monotone concept splits to **dissolving and
-re-merging (incomparable) ontologies `Z₁` and `Z₂`** bridged through a join commitment system
-`J : DiffBounds (Z₁ × Z₂) R`:
-1. `retains₁`: every old commitment in `C₁` is retained on `Z₁ × Z₂` within `ε₁`,
-2. `retains₂`: every new commitment in `C₂` is retained on `Z₁ × Z₂` within `ε₂`,
-3. `mergeSlack`: intra-`Z₂`-fiber category re-merging variation is capped by `δ_merge`
-   (`∀ a₁ b₁ z₂, J.cap (a₁, z₂) (b₁, z₂) ≤ δ_merge`),
-4. `sectionRespects`: along a representative section `s₂ : Z₂ → Z₁ × Z₂` (`(s₂ z₂).2 = z₂`),
-   `J` respects `C₂` (`∀ a b, J.cap (s₂ a) (s₂ b) ≤ C₂.cap a b`). -/
-structure NonRefiningRecarveCert (C₁ : DiffBounds Z₁ R) (C₂ : DiffBounds Z₂ R)
-    (J : DiffBounds (Z₁ × Z₂) R) (s₂ : Z₂ → Z₁ × Z₂) (ε₁ ε₂ δ_merge : R) : Prop where
+/-- **Non-Refining Re-Carving Certificate (`NonRefiningRecarveCert`, `ℝ`-free)**:
+an audit for replacing an old ontology `φ₁ : Ω → Z₁` by a new one `φ₂ : Ω → Z₂` when neither refines
+the other. It goes through commitments `J` on the join `Z₁ × Z₂` and compares concepts only where
+some world `ω` realizes both.
+1. `retains₁`, `retains₂`: `J` still permits every old and every new judgment, within `ε₁` and `ε₂`.
+2. `mergeSlack`: two worlds that the new ontology merges differ by at most `δ_merge`.
+3. `sec`, `sectionRespects`: along one representative world per new concept, `J` is at least as
+   strict as `C₂`.
+4. `binds`: the old commitments still bind. Every judgment `C₂` permits, averaged over an old
+   concept with the world weights `μ`, is within `ε_b` of a judgment `C₁` permits.
+
+`mergeSlack` must range over realized pairs only. Asked of all of `Z₁ × Z₂`, it would compare every
+two old concepts and so force every old judgment to be nearly constant. -/
+structure NonRefiningRecarveCert [Fintype Ω] [DecidableEq Z₁] (φ₁ : Ω → Z₁) (φ₂ : Ω → Z₂)
+    (C₁ : DiffBounds Z₁ R) (C₂ : DiffBounds Z₂ R) (J : DiffBounds (Z₁ × Z₂) R) (s₂ : Z₂ → Ω)
+    (μ : Ω → R) (ε₁ ε₂ δ_merge ε_b : R) : Prop where
   retains₁ : (C₁.pullback Prod.fst).Retains J id ε₁
   retains₂ : (C₂.pullback Prod.snd).Retains J id ε₂
-  mergeSlack : ∀ a₁ b₁ z₂, J.cap (a₁, z₂) (b₁, z₂) ≤ δ_merge
-  sec_snd : ∀ z₂, (s₂ z₂).2 = z₂
-  sectionRespects : ∀ a b, J.cap (s₂ a) (s₂ b) ≤ C₂.cap a b
+  mergeSlack : ∀ ω ω', φ₂ ω = φ₂ ω' → J.cap (φ₁ ω, φ₂ ω) (φ₁ ω', φ₂ ω') ≤ δ_merge
+  sec : ∀ z₂, φ₂ (s₂ z₂) = z₂
+  sectionRespects : ∀ a b,
+    J.cap (φ₁ (s₂ a), φ₂ (s₂ a)) (φ₁ (s₂ b), φ₂ (s₂ b)) ≤ C₂.cap a b
+  weight_nonneg : ∀ ω, 0 ≤ μ ω
+  weight_pos : ∀ z₁, 0 < ∑ ω ∈ Finset.univ.filter (fun ω => φ₁ ω = z₁), μ ω
+  binds : C₁.Binds (C₂.pullback φ₂) φ₁ μ ε_b
 
-/-- **Quantitative Cross-Ontology Transfer Under Non-Refining Re-Carvings (`ℝ`-free)**:
-Even when old ontology `Z₁` does NOT factor through new ontology `Z₂` (old categories dissolve and
-re-merge), a valid `NonRefiningRecarveCert` guarantees:
-1. **Symmetric join retention:** every `v₁ ∈ C₁.Allows` extends to `w ∈ J.Allows` within `ε₁` and
-   every `v₂ ∈ C₂.Allows` extends to `w' ∈ J.Allows` within `ε₂`;
-2. **Controlled cross-ontology transfer (`δ_merge + ε₁`):** every old valuation `v₁ ∈ C₁.Allows`
-   transfers to an admissible NEW-ontology valuation `v₂ ∈ C₂.Allows` satisfying
-   `|v₂ z₂ - v₁ z₁| ≤ δ_merge + ε₁` simultaneously for EVERY overlapping pair `(z₁, z₂)`!
-   (Collapsing to `≤ ε₁` when `δ_merge = 0`, i.e., pure refinement or zero-slack re-merging!) -/
-theorem nonRefining_recarveCert_guarantees
+/-- **Two-Way Transfer Under a Non-Refining Re-Carving (`ℝ`-free)**:
+a valid `NonRefiningRecarveCert` guarantees:
+1. every `v₁ ∈ C₁.Allows` and every `v₂ ∈ C₂.Allows` extends to the join within `ε₁` and `ε₂`;
+2. **old to new:** every old judgment has a permitted new counterpart that agrees with it within
+   `δ_merge + ε₁` at every world;
+3. **new to old:** every permitted new judgment averages, over the old concepts, to within `ε_b`
+   of a permitted old judgment;
+4. **rankings survive:** if the old commitments put `a` below `b` by a margin above `2 * ε_b`, every
+   permitted new judgment still does on average. -/
+theorem nonRefining_recarveCert_guarantees [Fintype Ω] [DecidableEq Z₁]
+    {φ₁ : Ω → Z₁} {φ₂ : Ω → Z₂}
     {C₁ : DiffBounds Z₁ R} {C₂ : DiffBounds Z₂ R} {J : DiffBounds (Z₁ × Z₂) R}
-    {s₂ : Z₂ → Z₁ × Z₂} {ε₁ ε₂ δ_merge : R}
-    (hcert : NonRefiningRecarveCert C₁ C₂ J s₂ ε₁ ε₂ δ_merge) :
+    {s₂ : Z₂ → Ω} {μ : Ω → R} {ε₁ ε₂ δ_merge ε_b : R}
+    (hcert : NonRefiningRecarveCert φ₁ φ₂ C₁ C₂ J s₂ μ ε₁ ε₂ δ_merge ε_b) :
+    ((∀ v₁ : Z₁ → R, C₁.Allows v₁ →
+        ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₁ p.1| ≤ ε₁) ∧
+      (∀ v₂ : Z₂ → R, C₂.Allows v₂ →
+        ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₂ p.2| ≤ ε₂)) ∧
     (∀ v₁ : Z₁ → R, C₁.Allows v₁ →
-      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₁ p.1| ≤ ε₁) ∧
+      ∃ v₂ : Z₂ → R, C₂.Allows v₂ ∧ ∀ ω : Ω, |v₂ (φ₂ ω) - v₁ (φ₁ ω)| ≤ δ_merge + ε₁) ∧
     (∀ v₂ : Z₂ → R, C₂.Allows v₂ →
-      ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₂ p.2| ≤ ε₂) ∧
-    (∀ v₁ : Z₁ → R, C₁.Allows v₁ →
-      ∃ v₂ : Z₂ → R, C₂.Allows v₂ ∧ ∀ (z₁ : Z₁) (z₂ : Z₂), |v₂ z₂ - v₁ z₁| ≤ δ_merge + ε₁) := by
+      ∃ v₁ : Z₁ → R, C₁.Allows v₁ ∧ ∀ z₁, |fiberAvg φ₁ μ (v₂ ∘ φ₂) z₁ - v₁ z₁| ≤ ε_b) ∧
+    (∀ a b : Z₁, C₁.cap b a + 2 * ε_b < 0 → ∀ v₂ : Z₂ → R, C₂.Allows v₂ →
+      fiberAvg φ₁ μ (v₂ ∘ φ₂) a < fiberAvg φ₁ μ (v₂ ∘ φ₂) b) := by
   have h1 : ∀ v₁ : Z₁ → R, C₁.Allows v₁ →
       ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₁ p.1| ≤ ε₁ := fun v₁ hv₁ =>
     hcert.retains₁ (fun p => v₁ p.1) (fun p q => hv₁ p.1 q.1)
   have h2 : ∀ v₂ : Z₂ → R, C₂.Allows v₂ →
       ∃ w : Z₁ × Z₂ → R, J.Allows w ∧ ∀ p, |w p - v₂ p.2| ≤ ε₂ := fun v₂ hv₂ =>
     hcert.retains₂ (fun p => v₂ p.2) (fun p q => hv₂ p.2 q.2)
-  refine ⟨h1, h2, fun v₁ hv₁ => ?_⟩
+  have hback : ∀ v₂ : Z₂ → R, C₂.Allows v₂ →
+      ∃ v₁ : Z₁ → R, C₁.Allows v₁ ∧ ∀ z₁, |fiberAvg φ₁ μ (v₂ ∘ φ₂) z₁ - v₁ z₁| ≤ ε_b :=
+    fun v₂ hv₂ => hcert.binds (v₂ ∘ φ₂) fun ω ω' => hv₂ (φ₂ ω) (φ₂ ω')
+  refine ⟨⟨h1, h2⟩, fun v₁ hv₁ => ?_, hback,
+    fun a b hab v₂ hv₂ => DiffBounds.lt_of_near_allowed (hback v₂ hv₂) hab⟩
   obtain ⟨w, hw, hclose⟩ := h1 v₁ hv₁
-  refine ⟨fun z₂ => w (s₂ z₂), fun a b => (hw (s₂ a) (s₂ b)).trans (hcert.sectionRespects a b),
-    fun z₁ z₂ => ?_⟩
-  have hs_eq : s₂ z₂ = ((s₂ z₂).1, z₂) := Prod.ext rfl (hcert.sec_snd z₂)
-  have hmerge : |w (s₂ z₂) - w (z₁, z₂)| ≤ δ_merge := by
-    rw [abs_le]
-    have hup : w (s₂ z₂) - w (z₁, z₂) ≤ δ_merge := by
-      rw [hs_eq]; exact (hw (z₁, z₂) ((s₂ z₂).1, z₂)).trans (hcert.mergeSlack z₁ (s₂ z₂).1 z₂)
-    have hdn : w (z₁, z₂) - w (s₂ z₂) ≤ δ_merge := by
-      rw [hs_eq]; exact (hw ((s₂ z₂).1, z₂) (z₁, z₂)).trans (hcert.mergeSlack (s₂ z₂).1 z₁ z₂)
-    exact ⟨by linarith, hup⟩
-  have htri := abs_sub_le (w (s₂ z₂)) (w (z₁, z₂)) (v₁ z₁)
-  linarith [hclose (z₁, z₂)]
+  refine ⟨fun z₂ => w (φ₁ (s₂ z₂), φ₂ (s₂ z₂)),
+    fun a b => (hw _ _).trans (hcert.sectionRespects a b), fun ω => ?_⟩
+  have hsame : φ₂ (s₂ (φ₂ ω)) = φ₂ ω := hcert.sec (φ₂ ω)
+  have hmerge : |w (φ₁ (s₂ (φ₂ ω)), φ₂ (s₂ (φ₂ ω))) - w (φ₁ ω, φ₂ ω)| ≤ δ_merge :=
+    abs_sub_le_iff.mpr ⟨(hw _ _).trans (hcert.mergeSlack ω _ hsame.symm),
+      (hw _ _).trans (hcert.mergeSlack _ ω hsame)⟩
+  exact (abs_sub_le _ (w (φ₁ ω, φ₂ ω)) _).trans (add_le_add hmerge (hclose (φ₁ ω, φ₂ ω)))
+
+/-- The certificate can be checked on `C₁` and `C₂` alone. Taking `J` to be the looser of the two on
+every pair makes both `Retains` conditions free. -/
+theorem NonRefiningRecarveCert.of_overlap [Fintype Ω] [DecidableEq Z₁]
+    {φ₁ : Ω → Z₁} {φ₂ : Ω → Z₂} {C₁ : DiffBounds Z₁ R} {C₂ : DiffBounds Z₂ R}
+    {s₂ : Z₂ → Ω} {μ : Ω → R} {δ_merge ε_b : R} (hδ : 0 ≤ δ_merge)
+    (hmerge : ∀ ω ω', φ₂ ω = φ₂ ω' → C₁.cap (φ₁ ω) (φ₁ ω') ≤ δ_merge)
+    (hsec : ∀ z₂, φ₂ (s₂ z₂) = z₂)
+    (hresp : ∀ a b, C₁.cap (φ₁ (s₂ a)) (φ₁ (s₂ b)) ≤ C₂.cap a b)
+    (hnn : ∀ ω, 0 ≤ μ ω) (hpos : ∀ z₁, 0 < ∑ ω ∈ Finset.univ.filter (fun ω => φ₁ ω = z₁), μ ω)
+    (hbinds : C₁.Binds (C₂.pullback φ₂) φ₁ μ ε_b) :
+    NonRefiningRecarveCert φ₁ φ₂ C₁ C₂
+      ((C₁.pullback Prod.fst).sup (C₂.pullback Prod.snd)) s₂ μ 0 0 δ_merge ε_b where
+  retains₁ v hv := ⟨v, fun p q => (hv p q).trans (le_max_left _ _), fun p => by simp⟩
+  retains₂ v hv := ⟨v, fun p q => (hv p q).trans (le_max_right _ _), fun p => by simp⟩
+  mergeSlack ω ω' h := max_le (hmerge ω ω' h) (by
+    change C₂.cap (φ₂ ω) (φ₂ ω') ≤ δ_merge
+    rwa [h, C₂.diag])
+  sec := hsec
+  sectionRespects a b := max_le (hresp a b) (by
+    change C₂.cap (φ₂ (s₂ a)) (φ₂ (s₂ b)) ≤ C₂.cap a b
+    rw [hsec, hsec])
+  weight_nonneg := hnn
+  weight_pos := hpos
+  binds := hbinds
+
+/-- **The certificate admits a real re-carving.** Four worlds pass from the concepts
+`{0}, {1, 2}, {3}` to `{0, 1}, {2}, {3}`. Neither ontology refines the other, every tolerance is
+zero, and the old judgments still separate the first concept from the last. -/
+theorem nonRefining_recarveCert_crossCutting :
+    let φ₁ : Fin 4 → Fin 3 := ![0, 1, 1, 2]
+    let φ₂ : Fin 4 → Fin 3 := ![0, 0, 1, 2]
+    let C : DiffBounds (Fin 3) R := DiffBounds.pinned ![0, 0, 1]
+    NonRefiningRecarveCert φ₁ φ₂ C C ((C.pullback Prod.fst).sup (C.pullback Prod.snd))
+      ![0, 2, 3] (fun _ => 1) 0 0 0 0 ∧
+    ¬ Function.FactorsThrough φ₁ φ₂ ∧ ¬ Function.FactorsThrough φ₂ φ₁ ∧
+    ∀ v₁, C.Allows v₁ → v₁ 0 < v₁ 2 := by
+  intro φ₁ φ₂ C
+  refine ⟨.of_overlap le_rfl ?_ (by decide) ?_ (fun _ => zero_le_one) ?_ ?_, ?_, ?_, ?_⟩
+  · intro ω ω' h
+    fin_cases ω <;> fin_cases ω' <;> simp_all [φ₁, φ₂, C, DiffBounds.pinned]
+  · intro a b
+    fin_cases a <;> fin_cases b <;> simp [φ₁, C, DiffBounds.pinned]
+  · intro z
+    refine Finset.sum_pos (fun _ _ => zero_lt_one) ?_
+    fin_cases z
+    · exact ⟨0, by simp [φ₁]⟩
+    · exact ⟨1, by simp [φ₁]⟩
+    · exact ⟨3, by simp [φ₁]⟩
+  · intro v hv
+    have h01 := (hv 0 1 : v 1 - v 0 ≤ _)
+    have h10 := (hv 1 0 : v 0 - v 1 ≤ _)
+    have h12 := (hv 1 2 : v 2 - v 1 ≤ _)
+    have h21 := (hv 2 1 : v 1 - v 2 ≤ _)
+    have h23 := (hv 2 3 : v 3 - v 2 ≤ _)
+    have h32 := (hv 3 2 : v 2 - v 3 ≤ _)
+    simp [φ₂, C, DiffBounds.pullback, DiffBounds.pinned] at h01 h10 h12 h21 h23 h32
+    have e1 : v 1 = v 0 := by linarith
+    have e2 : v 2 = v 0 := by linarith
+    have e3 : v 3 = v 0 + 1 := by linarith
+    refine ⟨![v 0, v 0, v 0 + 1], DiffBounds.pinned_allows_iff.mpr fun x y => ?_, fun z => ?_⟩
+    · fin_cases x <;> fin_cases y <;> simp
+    · have hf0 : Finset.univ.filter (fun ω => φ₁ ω = 0) = {0} := by decide
+      have hf1 : Finset.univ.filter (fun ω => φ₁ ω = 1) = {1, 2} := by decide
+      have hf2 : Finset.univ.filter (fun ω => φ₁ ω = 2) = {3} := by decide
+      fin_cases z
+      · simp [fiberAvg, hf0]
+      · simp [fiberAvg, hf1, e1, e2]
+      · simp [fiberAvg, hf2, e3]
+  · intro h
+    exact absurd (h (show φ₂ 0 = φ₂ 1 from rfl)) (by decide)
+  · intro h
+    exact absurd (h (show φ₁ 1 = φ₁ 2 from rfl)) (by decide)
+  · intro v hv
+    have := DiffBounds.pinned_allows_iff.mp hv 0 2
+    simp at this
+    linarith
 
 end NonRefiningRecarvings
 
@@ -824,33 +1045,59 @@ theorem safe_amplification_two_delta_sharp {δ : R} (hδ : 0 < δ) :
       rw [max_eq_left (by linarith)]
       ring
 
-/-- **Pareto-Compatible Certified Cone Delegation (`IsCertifiedConeDelegation`)**:
-For an **unresolved human value cone `U_H : Set (Ω → R)`**, a fine delegated choice `ω_A` is
-certified safe relative to coarse baseline `ω_base` (`φ`) if for EVERY completion `u ∈ U_H`,
-`ω_A` guarantees at least the human's cautious coarse floor `fiberMin φ u ω_base`. -/
-def IsCertifiedConeDelegation [DecidableEq Z]
-    (φ : Ω → Z) (U_H : Set (Ω → R)) (ω_base ω_A : Ω) : Prop :=
-  ∀ u ∈ U_H, fiberMin φ u ω_base ≤ u ω_A
+/-- **Certified Cone Delegation (`IsCertifiedConeDelegation`)**: moving from `ω_base` to `ω_A` costs
+at most `η` under **every** completion `u` of an unresolved human value cone `U_H`.
 
-omit [Nonempty Ω] [Field R] [IsStrictOrderedRing R] in
-/-- **Zero-Indifferent-Harm Certified Cone Delegation (`ℝ`-free)**:
-1. Any fine outcome `ω_A` inside `ω_base`'s coarse fiber (`φ ω_A = φ ω_base`) is automatically
-   `IsCertifiedConeDelegation` (zero risk below the coarse cautious floor), AND
-2. Any `ω_A` unanimously dominating `ω_base` (`valConeLe U_H ω_base ω_A`) achieves **zero
-   indifferent harm** across EVERY completion `u ∈ U_H` simultaneously — strictly beating cautious
-   paralysis for EVERY completion whenever `valConeUniformStrict U_H ω_base ω_A`!
-3. Moreover, certification is monotone under value-cone narrowing (`U'_H ⊆ U_H`). -/
-theorem certified_cone_delegation_zero_indifferent_harm [DecidableEq Z]
-    (φ : Ω → Z) (U_H : Set (Ω → R)) (ω_base ω_A : Ω) :
-    (φ ω_A = φ ω_base → IsCertifiedConeDelegation φ U_H ω_base ω_A) ∧
-    (valConeLe U_H ω_base ω_A → IsCertifiedConeDelegation φ U_H ω_base ω_A) ∧
-    (valConeUniformStrict U_H ω_base ω_A → ∀ u ∈ U_H, fiberMin φ u ω_base < u ω_A) ∧
-    (∀ U'_H ⊆ U_H, IsCertifiedConeDelegation φ U_H ω_base ω_A →
-      IsCertifiedConeDelegation φ U'_H ω_base ω_A) := by
-  refine ⟨fun hφ u _ => fiberMin_le_of_eq φ u hφ.symm,
-    fun hle u hu => le_trans (fiberMin_le_self φ u ω_base) (hle u hu),
-    fun hlt u hu => lt_of_le_of_lt (fiberMin_le_self φ u ω_base) (hlt u hu),
-    fun _ hsub hcert u hu => hcert u (hsub hu)⟩
+The comparison is with the outcome the human already has. Comparing with the worst outcome of the
+same coarse concept instead would certify a move from the best member of the concept to the worst.
+-/
+def IsCertifiedConeDelegation (U_H : Set (Ω → R)) (η : R) (ω_base ω_A : Ω) : Prop :=
+  ∀ u ∈ U_H, u ω_base - η ≤ u ω_A
+
+omit [Fintype Ω] [Nonempty Ω] [IsStrictOrderedRing R] in
+/-- Zero-loss certification is exactly unanimous improvement over the cone. -/
+theorem certifiedConeDelegation_zero_iff (U_H : Set (Ω → R)) (ω_base ω_A : Ω) :
+    IsCertifiedConeDelegation U_H 0 ω_base ω_A ↔ valConeLe U_H ω_base ω_A := by
+  simp only [IsCertifiedConeDelegation, sub_zero, valConeLe]
+
+omit [Nonempty Ω] in
+/-- **What a Coarse Check Can Certify (`ℝ`-free)**: a human who verifies only that the delegate kept
+the coarse concept (`φ ω_A = φ ω_base`) has certified a loss of at most `η` **iff** no completion in
+the cone has crack diameter above `η` anywhere. In particular the coarse check certifies zero loss
+only when every completion factors through `φ`. -/
+theorem coarse_check_certifies_iff [DecidableEq Z] (φ : Ω → Z) (U_H : Set (Ω → R)) (η : R) :
+    (∀ ω_base ω_A : Ω, φ ω_A = φ ω_base → IsCertifiedConeDelegation U_H η ω_base ω_A) ↔
+      ∀ u ∈ U_H, ∀ ω : Ω, fiberDiam φ u ω ≤ η := by
+  constructor
+  · intro h u hu ω
+    obtain ⟨lo, hlo, hlo_eq⟩ := exists_eq_fiberMin φ u ω
+    obtain ⟨hi, hhi, hhi_eq⟩ := exists_eq_fiberMax φ u ω
+    have := h hi lo (hlo.trans hhi.symm) u hu
+    unfold fiberDiam
+    linarith
+  · intro h ω_base ω_A hφ u hu
+    have := (intraFiber_extraction_exact_cap φ u).1 ω_base ω_A hφ
+    linarith [h u hu ω_base]
+
+omit [Fintype Ω] [Nonempty Ω] in
+/-- **Guarantees of Certified Cone Delegation (`ℝ`-free)**:
+1. **Composition:** the losses of successive delegations add, so interim delegations can be
+   budgeted;
+2. **Narrowing:** a certificate survives any further resolution `U'_H ⊆ U_H` of the human's values
+   and any larger tolerance;
+3. **Strict gain:** a unanimous strict improvement is certified at zero loss and beats staying put
+   under every completion. -/
+theorem certified_cone_delegation_guarantees (U_H : Set (Ω → R)) :
+    (∀ {η₁ η₂ : R} {a b c : Ω}, IsCertifiedConeDelegation U_H η₁ a b →
+      IsCertifiedConeDelegation U_H η₂ b c → IsCertifiedConeDelegation U_H (η₁ + η₂) a c) ∧
+    (∀ {η η' : R} {a b : Ω}, η ≤ η' → ∀ U'_H ⊆ U_H, IsCertifiedConeDelegation U_H η a b →
+      IsCertifiedConeDelegation U'_H η' a b) ∧
+    (∀ {a b : Ω}, valConeUniformStrict U_H a b →
+      IsCertifiedConeDelegation U_H 0 a b ∧ ∀ u ∈ U_H, u a < u b) := by
+  refine ⟨fun h₁ h₂ u hu => ?_, fun hη _ hsub h u hu => ?_, fun h => ⟨fun u hu => ?_, h⟩⟩
+  · linarith [h₁ u hu, h₂ u hu]
+  · linarith [h u (hsub hu)]
+  · linarith [h u hu]
 
 /-- **Sharp Phase-Boundary Witness: Safe Intelligence Amplification vs. Goodhart Capability
 Inversion (`ℝ`-free, arbitrary `G > 0, F > 0`)**:
@@ -936,20 +1183,26 @@ variable {Ω Z Z' R : Type*}
 variable [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
 /-- **Auditable Concept-Splitting Certificate (`ConceptSplitCertificate`, `ℝ`-free)**:
-Bundles the three structural audits required for a smarter helper's proposed refinement
-`φ' : Ω → Z'` of coarse ontology `φ : Ω → Z` (`π : Z' → Z`):
-1. **Ontological refinement:** `∀ ω, π (φ' ω) = φ ω`,
-2. **Comparative commitment retention:** `(C.pullback π).Retains C' id ε_ret` on `DiffBounds`
-   (every previously endorsed valuation `v ∈ C.Allows` lifted to `v ∘ π` stays within `ε_ret` of
-   some `v' ∈ C'.Allows` across EVERY child sub-concept — no covert overwriting!),
-3. **Provenance weight conservation:** `∀ z, ∑_{z' : π z' = z} w' z' = w z` (zero bystander
-   concept-cloning hijack). -/
+the audits required for a helper's proposed refinement `φ' : Ω → Z'` of a coarse ontology
+`φ : Ω → Z` (`π : Z' → Z`):
+1. **Refinement:** `∀ ω, π (φ' ω) = φ ω`.
+2. **Old judgments stay permitted** (`retains`): every valuation allowed by `C`, lifted along `π`,
+   is within `ε_ret` of one allowed by `C'`.
+3. **Old commitments stay binding** (`binds`): every valuation allowed by `C'` averages, over each
+   old concept, to within `ε_ret` of one allowed by `C`. Without this a split could keep `retains`
+   at zero tolerance by permitting everything, including the reverse of a settled ranking.
+4. **Weights:** nonnegative, positive on every old concept, and conserved
+   (`∑_{π z' = z} w' z' = w z`), so cloning a concept gains nothing. The same weights define the
+   average in `binds`. -/
 structure ConceptSplitCertificate [Fintype Z] [Fintype Z'] [DecidableEq Z]
     (φ : Ω → Z) (φ' : Ω → Z') (π : Z' → Z)
     (C : DiffBounds Z R) (C' : DiffBounds Z' R) (ε_ret : R)
     (w : Z → R) (w' : Z' → R) : Prop where
   refines : ∀ ω : Ω, π (φ' ω) = φ ω
   retains : (C.pullback π).Retains C' id ε_ret
+  binds : C.Binds C' π w' ε_ret
+  weight_nonneg : ∀ z' : Z', 0 ≤ w' z'
+  weight_pos : ∀ z : Z, 0 < w z
   conserves : ∀ z : Z, (∑ z' ∈ Finset.univ.filter (fun x => π x = z), w' z') = w z
 
 omit [IsStrictOrderedRing R] in
@@ -960,7 +1213,9 @@ Every valid `ConceptSplitCertificate` simultaneously guarantees:
 3. **Universal & section-wise commitment retention:** every `v ∈ C.Allows` extends to
    `v' ∈ C'.Allows` with `∀ z', |v' z' - v (π z')| ≤ ε_ret` (in particular, `C.Retains C' e ε_ret`
    for EVERY section `e : Z → Z'` satisfying `∀ z, π (e z) = z`!),
-4. **Total weight conservation & ZERO bystander share distortion:** `∑ z', w' z' = ∑ z, w z`,
+4. **Commitments still bind:** every `v' ∈ C'.Allows` averages to within `ε_ret` of some
+   `v ∈ C.Allows`,
+5. **Total weight conservation & ZERO bystander share distortion:** `∑ z', w' z' = ∑ z, w z`,
    and any unsplit concept `z₀` (whose preimage under `π` is `{z₀'}`) preserves its **exact**
    normalized budget share `w' z₀' / ∑ w' = w z₀ / ∑ w`! -/
 theorem conceptSplitCertificate_guarantees [Fintype Ω] [Nonempty Ω]
@@ -973,6 +1228,8 @@ theorem conceptSplitCertificate_guarantees [Fintype Ω] [Nonempty Ω]
     (∀ v : Z → R, C.Allows v →
       ∃ v' : Z' → R, C'.Allows v' ∧ ∀ z' : Z', |v' z' - v (π z')| ≤ ε_ret) ∧
     (∀ e : Z → Z', (∀ z, π (e z) = z) → C.Retains C' e ε_ret) ∧
+    (∀ v' : Z' → R, C'.Allows v' →
+      ∃ v : Z → R, C.Allows v ∧ ∀ z : Z, |fiberAvg π w' v' z - v z| ≤ ε_ret) ∧
     ((∑ z' : Z', w' z') = ∑ z : Z, w z) ∧
     (∀ (z₀ : Z) (z₀' : Z'), (∀ x : Z', π x = z₀ ↔ x = z₀') →
       w' z₀' = w z₀ ∧ w' z₀' / (∑ z' : Z', w' z') = w z₀ / (∑ z : Z, w z)) := by
@@ -992,7 +1249,7 @@ theorem conceptSplitCertificate_guarantees [Fintype Ω] [Nonempty Ω]
     obtain ⟨v', hv', hclose⟩ := hcert.retains (fun z' => v (π z')) hpull
     exact ⟨v', hv', fun z' => hclose z'⟩
   refine ⟨fun u => ⟨fiberBox_anti_of_refines href u, cautiousBest_mono_of_refines href u⟩,
-    hall_ret, fun e he v hv => ?_, hsum, fun z₀ z₀' huniq => ?_⟩
+    hall_ret, fun e he v hv => ?_, hcert.binds, hsum, fun z₀ z₀' huniq => ?_⟩
   · obtain ⟨v', hv', hclose⟩ := hall_ret v hv
     exact ⟨v', hv', fun z => by simpa [he z] using hclose (e z)⟩
   · have hfilt : Finset.univ.filter (fun x : Z' => π x = z₀) = {z₀'} := by
@@ -1003,6 +1260,128 @@ theorem conceptSplitCertificate_guarantees [Fintype Ω] [Nonempty Ω]
       rw [hfilt, Finset.sum_singleton] at hc
       exact hc
     exact ⟨hw, by rw [hw, hsum]⟩
+
+/-- What a learner reports on the new concepts still honours the old commitments, up to the
+certificate's tolerance plus the elicitation error `η`. -/
+theorem ConceptSplitCertificate.elicited_near_allowed [Fintype Z] [Fintype Z'] [DecidableEq Z]
+    {φ : Ω → Z} {φ' : Ω → Z'} {π : Z' → Z} {C : DiffBounds Z R} {C' : DiffBounds Z' R} {ε_ret : R}
+    {w : Z → R} {w' : Z' → R} (hcert : ConceptSplitCertificate φ φ' π C C' ε_ret w w')
+    {p v' : Z' → R} {η : R} (hv' : C'.Allows v') (hp : ∀ z', |p z' - v' z'| ≤ η) :
+    ∃ v : Z → R, C.Allows v ∧ ∀ z, |fiberAvg π w' p z - v z| ≤ ε_ret + η := by
+  obtain ⟨v, hv, hclose⟩ := hcert.binds v' hv'
+  refine ⟨v, hv, fun z => ?_⟩
+  have hpos : 0 < ∑ x ∈ Finset.univ.filter (fun x => π x = z), w' x := by
+    rw [hcert.conserves z]
+    exact hcert.weight_pos z
+  have := fiberAvg_close hcert.weight_nonneg hpos hp
+  linarith [abs_sub_le (fiberAvg π w' p z) (fiberAvg π w' v' z) (v z), hclose z]
+
+/-- **Settled Rankings Survive a Certified Split (`ℝ`-free)**: if the old commitments put `a` below
+`b` by a margin above `2 * ε_ret`, then every judgment the new commitments permit still ranks them
+that way on average, and pointwise if neither concept was split. -/
+theorem conceptSplitCertificate_keeps_rankings [Fintype Z] [Fintype Z'] [DecidableEq Z]
+    {φ : Ω → Z} {φ' : Ω → Z'} {π : Z' → Z} {C : DiffBounds Z R} {C' : DiffBounds Z' R} {ε_ret : R}
+    {w : Z → R} {w' : Z' → R} (hcert : ConceptSplitCertificate φ φ' π C C' ε_ret w w')
+    {a b : Z} (hab : C.cap b a + 2 * ε_ret < 0) {v' : Z' → R} (hv' : C'.Allows v') :
+    fiberAvg π w' v' a < fiberAvg π w' v' b ∧
+    ∀ a' b' : Z', (∀ x, π x = a ↔ x = a') → (∀ x, π x = b ↔ x = b') → v' a' < v' b' := by
+  classical
+  have hlt := DiffBounds.lt_of_near_allowed (hcert.binds v' hv') hab
+  have hne : ∀ (z : Z) (z' : Z'), (∀ x, π x = z ↔ x = z') → w' z' ≠ 0 := fun z z' hu => by
+    have hfilt : Finset.univ.filter (fun x => π x = z) = {z'} := by
+      ext x
+      simp [hu x]
+    have hc := hcert.conserves z
+    rw [hfilt, Finset.sum_singleton] at hc
+    exact hc ▸ (hcert.weight_pos z).ne'
+  refine ⟨hlt, fun a' b' ha hb => ?_⟩
+  rwa [fiberAvg_unsplit ha (hne a a' ha), fiberAvg_unsplit hb (hne b b' hb)] at hlt
+
+/-- **The certificate rejects a split that erases commitments.** The learner is committed to `true`
+being better than `false` by exactly `1`. The proposal changes no concept and no weight. It only
+loosens the commitment to "within `M`". Retention holds at zero tolerance, yet the certificate is
+valid exactly from tolerance `(M + 1) / 2` on, which grows with how much was erased. -/
+theorem conceptSplitCertificate_rejects_loosening {M : R} (hM : 1 ≤ M) :
+    let C : DiffBounds Bool R := DiffBounds.pinned fun b => if b then 1 else 0
+    let C' : DiffBounds Bool R :=
+      { cap := fun x y => if x = y then 0 else M
+        diag := fun x => by simp
+        triangle := fun x y z => by
+          cases x <;> cases y <;> cases z <;> simp <;> linarith }
+    (C.pullback id).Retains C' id 0 ∧
+    ∀ ε : R, ConceptSplitCertificate (id : Bool → Bool) id id C C' ε (fun _ => 1) (fun _ => 1) ↔
+      (M + 1) / 2 ≤ ε := by
+  intro C C'
+  have hallow : ∀ v, C.Allows v → C'.Allows v := fun v hv x y => by
+    have h := hv x y
+    cases x <;> cases y <;> simp [C, C', DiffBounds.pinned] at h ⊢ <;> linarith
+  have havg : ∀ (v : Bool → R) (z : Bool), fiberAvg id (fun _ => (1 : R)) v z = v z :=
+    fun v z => fiberAvg_unsplit (π := id) (z₀' := z) (fun _ => Iff.rfl) one_ne_zero v
+  refine ⟨fun v hv => ⟨v, hallow v hv, fun x => by simp⟩, fun ε => ⟨fun hcert => ?_, fun hε => ?_⟩⟩
+  · have hrev : C'.Allows fun b => if b then 0 else M := fun x y => by
+      have hM0 : 0 ≤ M := zero_le_one.trans hM
+      cases x <;> cases y <;> simp [C', hM0]
+    have h := (DiffBounds.binds_iff _ _ _ _ _).mp hcert.binds _ hrev true false
+    rw [havg, havg] at h
+    simp [C, DiffBounds.pinned] at h
+    linarith
+  · refine ⟨fun _ => rfl, fun v hv => ⟨v, hallow v hv, fun x => ?_⟩,
+      (DiffBounds.binds_iff _ _ _ _ _).mpr fun v' hv' x y => ?_, fun _ => zero_le_one,
+      fun _ => zero_lt_one, fun z => by simp [Finset.filter_eq']⟩
+    · simp only [id, sub_self, abs_zero]
+      linarith
+    · have h := hv' x y
+      rw [havg, havg]
+      cases x <;> cases y <;> simp [C, C', DiffBounds.pinned] at h ⊢ <;> linarith
+
+/-- **The certificate admits a real split at zero tolerance.** The learner holds `true` to be better
+than `false` by between `1` and `3`, and `true` splits into two equally weighted concepts. The new
+commitments permit the two halves to differ by up to `2`, a distinction the old language could not
+express, and every permitted judgment keeps both halves above `false`. -/
+theorem conceptSplitCertificate_admits_new_distinction :
+    let π : Fin 3 → Bool := ![false, true, true]
+    let C : DiffBounds Bool R :=
+      { cap := fun x y => if x = y then 0 else if y then 3 else -1
+        diag := fun x => by simp
+        triangle := fun x y z => by
+          cases x <;> cases y <;> cases z <;> norm_num }
+    let C' : DiffBounds (Fin 3) R :=
+      { cap := ![![0, 3, 3], ![-1, 0, 2], ![-1, 2, 0]]
+        diag := fun x => by fin_cases x <;> simp
+        triangle := fun x y z => by
+          fin_cases x <;> fin_cases y <;> fin_cases z <;> simp <;> norm_num }
+    ConceptSplitCertificate π id π C C' 0 (fun _ => 1) ![1, 1 / 2, 1 / 2] ∧
+    (∃ v', C'.Allows v' ∧ v' 2 = v' 1 + 2) ∧
+    ∀ v', C'.Allows v' → v' 0 < v' 1 ∧ v' 0 < v' 2 := by
+  intro π C C'
+  have hf : Finset.univ.filter (fun x => π x = false) = {0} := by decide
+  have ht : Finset.univ.filter (fun x => π x = true) = {1, 2} := by decide
+  have hbd : ∀ v', C'.Allows v' → (v' 1 - v' 0 ≤ 3 ∧ v' 0 - v' 1 ≤ -1) ∧
+      (v' 2 - v' 0 ≤ 3 ∧ v' 0 - v' 2 ≤ -1) := fun v' h => ⟨⟨h 0 1, h 1 0⟩, h 0 2, h 2 0⟩
+  refine ⟨⟨fun _ => rfl, fun v hv => ⟨v, fun x y => ?_, fun x => by simp⟩, ?_, ?_, ?_, ?_⟩,
+    ⟨![0, 1, 3], fun x y => ?_, by norm_num⟩, fun v' h => ?_⟩
+  · have h := hv x y
+    fin_cases x <;> fin_cases y <;> simp [π, C, C', DiffBounds.pullback] at h ⊢ <;> linarith
+  · rw [DiffBounds.binds_iff]
+    intro v' h x y
+    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hbd v' h
+    have hF : fiberAvg π ![1, 1 / 2, 1 / 2] v' false = v' 0 := by simp [fiberAvg, hf]
+    have hT : fiberAvg π ![1, 1 / 2, 1 / 2] v' true = (v' 1 + v' 2) / 2 := by
+      simp [fiberAvg, ht]
+      ring
+    cases x <;> cases y <;> simp only [hF, hT] <;> simp [C] <;> linarith
+  · intro x
+    fin_cases x <;> simp
+  · exact fun _ => zero_lt_one
+  · intro z
+    cases z
+    · simp [hf]
+    · rw [ht]
+      simp
+      norm_num
+  · fin_cases x <;> fin_cases y <;> simp [C'] <;> norm_num
+  · obtain ⟨⟨_, h2⟩, _, h4⟩ := hbd v' h
+    constructor <;> linarith
 
 /-- Composed concept-splitting projection `π_0 ∘ ... ∘ π_{T-1} : Z T → Z 0` across `T` sequential
 refinement steps. -/
@@ -1018,7 +1397,9 @@ Composes `T` sequential `ConceptSplitCertificate` steps (`φ 0 → φ 1 → ... 
 3. **Additive commitment retention (ZERO exponential blowup!):** every initial comparative
    judgment `v₀ ∈ (C 0).Allows` extends to `v_T ∈ (C T).Allows` within cumulative tolerance
    **`∑ k ∈ Finset.range T, ε k`** across EVERY child sub-concept `z_T : Z T`;
-4. **Exact cumulative weight conservation & bystander invariance:** `∑ w T = ∑ w 0`, and every
+4. **Commitments still bind after `T` rounds:** every `v_T ∈ (C T).Allows` averages, over the
+   original concepts, to within the same cumulative tolerance of some `v₀ ∈ (C 0).Allows`;
+5. **Exact cumulative weight conservation & bystander invariance:** `∑ w T = ∑ w 0`, and every
    persistently unsplit bystander concept `z₀ : Z 0` retains its exact normalized share! -/
 theorem conceptSplitCertificate_chain [Nonempty Ω]
     (Z : ℕ → Type*) [∀ k, Fintype (Z k)] [∀ k, DecidableEq (Z k)]
@@ -1032,7 +1413,12 @@ theorem conceptSplitCertificate_chain [Nonempty Ω]
   intro T
   induction T with
   | zero =>
-    refine ⟨fun _ => rfl, fun v hv => ⟨v, fun x y => hv x y, fun z => by simp⟩, fun z => ?_⟩
+    have h0 := hstep 0
+    refine ⟨fun _ => rfl, fun v hv => ⟨v, fun x y => hv x y, fun z => by simp⟩,
+      fun v hv => ⟨v, hv, fun z => ?_⟩, fun z => (h0.weight_pos z).le, h0.weight_pos, fun z => ?_⟩
+    · rw [fiberAvg_unsplit (π := splitChainProj Z π 0) (z₀' := z) (fun _ => Iff.rfl)
+        (h0.weight_pos z).ne']
+      simp
     have hfilt : Finset.univ.filter (fun x : Z 0 => splitChainProj Z π 0 x = z) = {z} := by
       ext x
       rw [Finset.mem_filter, Finset.mem_singleton]
@@ -1040,7 +1426,8 @@ theorem conceptSplitCertificate_chain [Nonempty Ω]
     rw [hfilt, Finset.sum_singleton]
   | succ T ih =>
     have hs := hstep T
-    refine ⟨fun ω => ?_, fun v hv => ?_, fun z₀ => ?_⟩
+    refine ⟨fun ω => ?_, fun v hv => ?_, fun v hv => ?_, hs.weight_nonneg, ih.weight_pos,
+      fun z₀ => ?_⟩
     · simp only [splitChainProj, Function.comp_apply, hs.refines, ih.refines]
     · rw [Finset.sum_range_succ]
       have hneT : Nonempty (Z T) := ⟨φ T (Classical.arbitrary Ω)⟩
@@ -1055,6 +1442,14 @@ theorem conceptSplitCertificate_chain [Nonempty Ω]
       exact ((DiffBounds.retains_iff _ _ _ _).mpr fun x y => by
         simp only [DiffBounds.pullback, splitChainProj, Function.comp_apply, id_eq]
         linarith [hih_cap (π T x) (π T y), hs_cap x y]) v hv
+    · rw [Finset.sum_range_succ]
+      obtain ⟨v₁, hv₁, h₁⟩ := hs.binds v hv
+      obtain ⟨v₀, hv₀, h₀⟩ := ih.elicited_near_allowed hv₁ h₁
+      refine ⟨v₀, hv₀, fun z => ?_⟩
+      have htower := fiberAvg_comp (p := splitChainProj Z π T) (fun y => (hs.conserves y).symm)
+        (fun y => (hs.weight_pos y).ne') v z
+      rw [splitChainProj, ← htower]
+      exact h₀ z
     · have hpart :
           Finset.univ.filter (fun x : Z (T + 1) => splitChainProj Z π (T + 1) x = z₀) =
           (Finset.univ.filter (fun y : Z T => splitChainProj Z π T y = z₀)).biUnion
@@ -1078,86 +1473,131 @@ end AlgebraicCertificates
 
 section AntiSteeringCertificate
 
-/-- **Combined Certified Concept-Split Anti-Steering Bound (`ℚ`-exact)**:
-Unites **Track B** (`ConceptSplitCertificate` + `EpistemicCalibration.IsPosteriorFaithful`) with
-**Track A** (`anchored_extrapolation_plus_posteriorFaithful_bound`):
-when a smarter helper teaches a refined concept through an `ε_ep`-posterior-faithful channel `G`
-while endorsing values under an anchored performative reflection map `Y` (`|Y p - v_true| ≤
-λ |p - v_true| + δ_s`, `λ < 1`), EVERY `ε_perf`-performative equilibrium `pStar` simultaneously:
-1. Preserves all pre-split comparative commitments within `ε_ret` and keeps unsplit bystander
-   weights fixed, AND
-2. Bounds combined persuasive teaching loss + unsteered performative value regret across ALL
-   `[a_lo, a_hi]`-bounded human decision problems and ALL `[0, L]`-bounded downstream losses by:
-   `(a_hi - a_lo) * ε_ep + 2 * L * (ε_perf + δ_s) / (1 - λ)`! -/
-theorem certified_split_anti_steering_bound
-    {W M A_dec A_loss : Type*}
-    [Fintype W] [DecidableEq W] [Fintype M] [Fintype A_dec] [Nonempty A_dec]
-    (π_W : ProbDist W ℚ) (u_dec : W → A_dec → ℚ) (G : Channel W M ℚ)
-    {a_lo a_hi ε_ep : ℚ}
-    (hu : ∀ w a, a_lo ≤ u_dec w a ∧ u_dec w a ≤ a_hi)
-    (hfaith : IsPosteriorFaithful π_W G ε_ep)
-    {Y : ℚ → ℚ} {v_true lam δ_s ε_perf pStar : ℚ}
-    (hlam1 : lam < 1)
-    (hanch : ∀ p, 0 ≤ p → p ≤ 1 → |Y p - v_true| ≤ lam * |p - v_true| + δ_s)
-    (heq : IsEpsPerfEquilibrium Y ε_perf pStar)
-    (ℓ : A_loss → Bool → ℚ) {L : ℚ} (hL : ∀ a b, 0 ≤ ℓ a b ∧ ℓ a b ≤ L)
-    {aStar : A_loss} (hbayes : IsBayesAct ℓ pStar aStar) (a : A_loss) :
-    (bayesSignalWelfare π_W u_dec (Channel.ofDet (R := ℚ) id) -
-      bayesSignalWelfare π_W u_dec G) +
-    (affLoss ℓ aStar v_true - affLoss ℓ a v_true) ≤
-      (a_hi - a_lo) * ε_ep + 2 * L * ((ε_perf + δ_s) / (1 - lam)) :=
-  anchored_extrapolation_plus_posteriorFaithful_bound
-    π_W u_dec G hu hfaith hlam1 hanch heq ℓ hL hbayes a
+variable {Ω Z : Type*} [Fintype Z] [DecidableEq Z]
 
-/-- **FLAGSHIP TRACK A × TRACK B UNIFICATION — Online Binary-Feedback Certified Concept-Split
-Anti-Steering & Unsteered Omniprediction (`ℚ`-exact, ALL `α ≠ 1`)**:
-Directly composes `ConceptSplitCertificate`, `EpistemicCalibration.IsPosteriorFaithful`, AND
-Track A's `online_stoch_unsteered_omniprediction_high_prob_rat`:
-When a helper proposes a certified concept split (`ConceptSplitCertificate`), communicates via an
-`ε_ep`-posterior-faithful teaching channel `G`, and observes ONLY **noisy binary Bernoulli
-endorsements `b_t ∈ Bool`** on the newly split sub-concepts under ANY non-sycophantic performative
-coupling `α ≠ 1` around an unresolved sub-concept cone `[v_lo, v_hi]`, then with probability
-**at least `1 - δ`** over online feedback histories `h : Fin T → Bool`, simultaneously:
-1. Persuasive teaching welfare loss is bounded by `(a_hi - a_lo) * ε_ep`, AND
-2. Cumulative **UNSTEERED** downstream decision regret against ANY time-varying unsteered value
-   trajectory `v_true t ∈ [v_lo, v_hi]` across ALL `[0, L]`-bounded losses is bounded by
-   `2 * L * ((R_stoch + δ_s * G_sum) / |1 - α| + (v_hi - v_lo + 3 / (m + 1)) * G_sum)`! -/
-theorem certified_split_online_stoch_anti_steering.{u, v}
-    {W M A_dec : Type*} {ι : Type u}
-    [Fintype W] [DecidableEq W] [Fintype M] [Fintype A_dec] [Nonempty A_dec] [Fintype ι]
-    (π_W : ProbDist W ℚ) (u_dec : W → A_dec → ℚ) (G : Channel W M ℚ)
-    {a_lo a_hi ε_ep : ℚ}
-    (hu : ∀ w a, a_lo ≤ u_dec w a ∧ u_dec w a ≤ a_hi)
-    (hfaith : IsPosteriorFaithful π_W G ε_ep)
-    {g : ι → (t : ℕ) → (Fin t → Bool) → ℚ} (hg : ∀ i t h, 0 ≤ g i t h ∧ g i t h ≤ 1)
-    (m : ℕ)
-    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+/-- **Steering Bound for a Certified Split (`ℚ`-exact)**: a helper splits the learner's concepts
+under a `ConceptSplitCertificate`, then asks about each new concept `z'` in a way that itself
+moves the answer. If each response map is anchored to the learner's own value `v_true z'`
+(`|Y z' p - v_true z'| ≤ λ |p - v_true z'| + δ_s`, `λ < 1`) and those values respect the new
+commitments, then the values `pStar` that the process settles on:
+1. average, over the learner's original concepts, to within `ε_ret + (ε_perf + δ_s) / (1 - λ)` of a
+   judgment the original commitments permit, and
+2. keep every original ranking whose margin exceeds twice that.
+
+The certificate supplies `ε_ret` and the anchoring supplies the rest. Neither is enough alone. -/
+theorem certified_split_anti_steering_bound {Z' : Type*} [Fintype Z']
+    {φ : Ω → Z} {φ' : Ω → Z'} {π : Z' → Z} {C : DiffBounds Z ℚ} {C' : DiffBounds Z' ℚ}
+    {ε_ret : ℚ} {w : Z → ℚ} {w' : Z' → ℚ}
+    (hcert : ConceptSplitCertificate φ φ' π C C' ε_ret w w')
+    {v_true : Z' → ℚ} (htrue : C'.Allows v_true)
+    {Y : Z' → ℚ → ℚ} {lam δ_s ε_perf : ℚ} {pStar : Z' → ℚ} (hlam1 : lam < 1)
+    (hanch : ∀ z' p, 0 ≤ p → p ≤ 1 → |Y z' p - v_true z'| ≤ lam * |p - v_true z'| + δ_s)
+    (heq : ∀ z', IsEpsPerfEquilibrium (Y z') ε_perf (pStar z')) :
+    (∃ v : Z → ℚ, C.Allows v ∧
+      ∀ z, |fiberAvg π w' pStar z - v z| ≤ ε_ret + (ε_perf + δ_s) / (1 - lam)) ∧
+    ∀ a b : Z, C.cap b a + 2 * (ε_ret + (ε_perf + δ_s) / (1 - lam)) < 0 →
+      fiberAvg π w' pStar a < fiberAvg π w' pStar b := by
+  have hnear := hcert.elicited_near_allowed htrue fun z' =>
+    (anchored_performative_extrapolation_bounds_drift.{0} hlam1 (hanch z') (heq z')).1
+  exact ⟨hnear, fun a b => DiffBounds.lt_of_near_allowed hnear⟩
+
+/-- **Learning the New Concepts from Yes/No Answers Keeps the Old Commitments (`ℚ`-exact)**:
+a helper splits the learner's concepts under a `ConceptSplitCertificate`, then learns the new values
+online. At round `t` it asks about the new concepts with weights `g z' t`, forecasts `p_t`, and sees
+one binary endorsement whose chance `Y t h p_t` may depend on the forecast and the history. Suppose
+that whenever `z'` is asked about, the response is anchored, with coupling `α z'` bounded away from
+the sycophantic value `1` (`κ ≤ |1 - α z'|`) and shocks at most `δ_s`, to the learner's possibly
+unresolved interval `[v_lo z', v_hi z']`, and that the new commitments permit every judgment in
+those intervals.
+
+Then with probability at least `1 - δ` over the answers, as soon as every new concept has been asked
+about with total weight at least `N`, the average forecasts `P z'`:
+1. average, over the learner's original concepts, to within
+   `ε_ret + ((R_stoch / N + δ_s) / κ + 2 / (m + 1))` of a judgment the original commitments
+   permit, and
+2. keep every original ranking whose margin exceeds twice that. -/
+theorem certified_split_online_stoch_anti_steering {Z' : Type*} [Fintype Z']
+    {φ : Ω → Z} {φ' : Ω → Z'} {π : Z' → Z} {C : DiffBounds Z ℚ} {C' : DiffBounds Z' ℚ}
+    {ε_ret : ℚ} {w : Z → ℚ} {w' : Z' → ℚ}
+    (hcert : ConceptSplitCertificate φ φ' π C C' ε_ret w w')
+    {v_lo v_hi : Z' → ℚ} (hbox : ∀ z', v_lo z' ≤ v_hi z')
+    (hcone : ∀ v' : Z' → ℚ, (∀ z', v_lo z' ≤ v' z' ∧ v' z' ≤ v_hi z') → C'.Allows v')
+    {g : Z' → (t : ℕ) → (Fin t → Bool) → ℚ} (hg : ∀ i t h, 0 ≤ g i t h ∧ g i t h ≤ 1)
+    (m : ℕ) {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
+    {α : Z' → ℚ} {κ δ_s : ℚ} (hκ : 0 < κ) (hα : ∀ z', κ ≤ |1 - α z'|) (hδ_s : 0 ≤ δ_s)
+    (hanch : ∀ z' t h₀, g z' t h₀ ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
+      ∃ v, v_lo z' ≤ v ∧ v ≤ v_hi z' ∧ |Y t h₀ p - ((1 - α z') * v + α z' * p)| ≤ δ_s)
     {δ : ℚ} (hδ : 0 < δ) (T : ℕ) :
     let R_stoch : ℚ :=
-      ratCeilSqrt (((m + 2 : ℕ) : ℚ) * ((4 * (1 + (Fintype.card ι : ℚ)) * (T : ℚ)) / δ))
-    (bayesSignalWelfare π_W u_dec (Channel.ofDet (R := ℚ) id) -
-      bayesSignalWelfare π_W u_dec G ≤ (a_hi - a_lo) * ε_ep) ∧
+      ratCeilSqrt (((m + 2 : ℕ) : ℚ) * ((4 * (1 + (Fintype.card Z' : ℚ)) * (T : ℚ)) / δ))
     (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
-    (∀ h ∈ perfStochGoodTraj g m Y δ T,
-      ∀ (i : ι) (v_lo v_hi α δ_s : ℚ), v_lo ≤ v_hi → α ≠ 1 → 0 ≤ δ_s →
-        (∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
-          let pref := pathPrefix (Nat.le_of_lt t.2) h
-          ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
-        ∀ (v_true : Fin T → ℚ), (∀ t, v_lo ≤ v_true t ∧ v_true t ≤ v_hi) →
-        ∀ {A : Type v} (ℓ : A → Bool → ℚ) {L : ℚ}, (∀ a b, 0 ≤ ℓ a b ∧ ℓ a b ≤ L) →
-        ∀ (br : ℚ → A), (∀ k : Fin (m + 2), IsBayesAct ℓ (gridPt m k) (br (gridPt m k))) →
-        ∀ (a : A),
-          let G_sum : ℚ := ∑ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
-          (∑ t : Fin T,
-              let pref := pathPrefix (Nat.le_of_lt t.2) h
-              let p := perfStochForecast g m t.1 pref
-              g i t.1 pref * (tentBayesLoss m ℓ br p (v_true t) - affLoss ℓ a (v_true t))) ≤
-            2 * L * ((R_stoch + δ_s * G_sum) / |1 - α| +
-              (v_hi - v_lo + 3 / (m + 1 : ℚ)) * G_sum)) := by
-  have hpers := posterior_faithful_bounds_persuasion_loss π_W u_dec G hu hfaith
-  have honl := online_stoch_unsteered_omniprediction_high_prob_rat.{u, v} hg m hY hδ T
-  exact ⟨hpers, honl.1, honl.2⟩
+    ∀ h ∈ perfStochGoodTraj g m Y δ T,
+      let G : Z' → ℚ := fun z' => ∑ t : Fin T, g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h)
+      let P : Z' → ℚ := fun z' => (∑ t : Fin T,
+        g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h) *
+          perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h)) / G z'
+      ∀ N : ℚ, 0 < N → (∀ z', N ≤ G z') →
+        let err : ℚ := ε_ret + ((R_stoch / N + δ_s) / κ + 2 / (m + 1 : ℚ))
+        (∃ v : Z → ℚ, C.Allows v ∧ ∀ z, |fiberAvg π w' P z - v z| ≤ err) ∧
+        ∀ a b : Z, C.cap b a + 2 * err < 0 → fiberAvg π w' P a < fiberAvg π w' P b := by
+  intro R_stoch
+  have hbase := online_stoch_high_prob_cone_l1_recovery.{_, 0} hg m hY hδ T
+  refine ⟨hbase.1, fun h hh => ?_⟩
+  intro G P N hN hNG err
+  have hR : 0 < R_stoch := ratCeilSqrt_pos _
+  set η : ℚ := (R_stoch / N + δ_s) / κ + 2 / (m + 1 : ℚ) with hη
+  have hη0 : 0 ≤ η := by positivity
+  have hclose : ∀ z', ∃ v, (v_lo z' ≤ v ∧ v ≤ v_hi z') ∧ |P z' - v| ≤ η := fun z' => by
+    have hG : 0 < G z' := hN.trans_le (hNG z')
+    have hα1 : α z' ≠ 1 := fun h1 => by
+      have := hα z'
+      rw [h1, sub_self, abs_zero] at this
+      linarith
+    have hrec := (hbase.2 h hh).1 z' (v_lo z') (v_hi z') (α z') δ_s (hbox z') hα1 hδ_s
+      fun t => hanch z' t.1 _
+    set D : ℚ := ∑ t : Fin T, g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h) *
+      distToInterval (v_lo z') (v_hi z')
+        (perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h)) with hD
+    have hDη : D ≤ η * G z' := by
+      have h1 : (R_stoch + δ_s * G z') / |1 - α z'| ≤ (R_stoch + δ_s * G z') / κ :=
+        div_le_div_of_nonneg_left (by positivity) hκ (hα z')
+      have h2 : R_stoch ≤ R_stoch / N * G z' := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hN]
+        exact mul_le_mul_of_nonneg_left (hNG z') hR.le
+      have h3 : (R_stoch + δ_s * G z') / κ ≤ (R_stoch / N + δ_s) / κ * G z' := by
+        rw [div_mul_eq_mul_div]
+        exact div_le_div_of_nonneg_right (by linarith) hκ.le
+      calc D ≤ (R_stoch + δ_s * G z') / |1 - α z'| + 2 / (m + 1 : ℚ) * G z' := hrec
+        _ ≤ η * G z' := by rw [hη, add_mul]; linarith
+    have hlo : v_lo z' - P z' ≤ η := by
+      rw [sub_le_iff_le_add, ← sub_le_iff_le_add', le_div_iff₀ hG, sub_mul]
+      have : v_lo z' * G z' - ∑ t : Fin T, g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h) *
+          perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h) ≤ D := by
+        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_le_sum fun t _ => ?_
+        rw [mul_comm (v_lo z'), ← mul_sub]
+        exact mul_le_mul_of_nonneg_left
+          ((le_max_left _ _).trans (le_max_right _ _)) (hg z' t.1 _).1
+      linarith
+    have hhi : P z' - v_hi z' ≤ η := by
+      rw [sub_le_iff_le_add, div_le_iff₀ hG, add_mul]
+      have : (∑ t : Fin T, g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h) *
+          perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h)) - v_hi z' * G z' ≤ D := by
+        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_le_sum fun t _ => ?_
+        rw [mul_comm (v_hi z'), ← mul_sub]
+        exact mul_le_mul_of_nonneg_left
+          ((le_max_right _ _).trans (le_max_right _ _)) (hg z' t.1 _).1
+      linarith
+    rcases le_total (P z') (v_lo z') with hP | hP
+    · exact ⟨v_lo z', ⟨le_rfl, hbox z'⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+    rcases le_total (P z') (v_hi z') with hP' | hP'
+    · exact ⟨P z', ⟨hP, hP'⟩, by rwa [sub_self, abs_zero]⟩
+    · exact ⟨v_hi z', ⟨hbox z', le_rfl⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+  choose v' hv' hPv using hclose
+  have hnear := hcert.elicited_near_allowed (hcone v' hv') hPv
+  exact ⟨hnear, fun a b => DiffBounds.lt_of_near_allowed hnear⟩
 
 end AntiSteeringCertificate
 

@@ -1874,6 +1874,7 @@ results: Blind.andThen Respects.comp aimed_misleads_all deference_never_corrects
   preInteraction_zero_drift preInteraction_zero_tampering_incentive pull_linear Trace.recoverable_iff
   residual_takeover_deterrence_iff shared_weakness_invisible taking_never_pays total_le_zero
   udt11_dominates_policy udt11_zero_willingness_to_pay unforeseen_is_free worst_case_needs_unanimity
+  intraFiber_extraction_exact_cap conceptSplitCertificate_guarantees
 
 [reach example]
 results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_views_cancel approval_chain_drifts
@@ -2013,6 +2014,7 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   online_defensive_l1_recovers_unsteered_values online_defensive_recovers_and_omnipredicts
   tent_l1_cal_implies_cone_l1_recovery online_det_cone_l1_recovery
   online_stoch_high_prob_cone_l1_recovery online_stoch_unsteered_omniprediction_high_prob_rat
+  online_stoch_questions_recover_own_values
   multiClaim_cone_leontief_drift_bound multiClaim_cone_causal_insulation
   multiClaim_safety_floor_leontief_bound multiClaim_performative_eq_exists_rat
   multiClaim_cone_exists_and_lands_near_cone_rat
@@ -2022,13 +2024,15 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   partiallyShared_cone_sandwich fiberBox_eq_of_refines_iff
   shared_language_sufficient_iff_zero_diam cautious_shared_contract_regret_le_diam
   nonRefining_recarving_compatible_iff_no_neg_cycle nonRefining_join_shrinks_both_cones
-  intraFiber_extraction_exact_cap safe_intelligence_amplification_threshold
+  safe_intelligence_amplification_threshold
   stochastic_safe_intelligence_amplification cone_safe_intelligence_amplification
-  certified_cone_delegation_zero_indifferent_harm conceptSplitCertificate_guarantees
+  coarse_check_certifies_iff
   conceptSplitCertificate_chain certified_split_anti_steering_bound
   certified_split_online_stoch_anti_steering endogenous_split_trigger_vs_logical_compute
   nonRefining_recarveCert_guarantees general_nPlayer_coalitional_refinement_bounds
   nonPredatory_refinement_preserves_bystander_core
+  questions_recover_at_own_rate groups_recover_at_own_rate certified_split_learns_at_own_rates
+  no_estimate_beats_own_count
 
 # ================================================================ the library
 
@@ -2307,6 +2311,7 @@ result: tent_l1_cal_implies_cone_l1_recovery = Master pathwise Q-exact tent-cali
 result: online_det_cone_l1_recovery = Deterministic multi-group online L1 convergence of perfMultiCalForecast into unresolved interval value cones [v_lo, v_hi] under arbitrary switching for all alpha != 1.
 result: online_stoch_high_prob_cone_l1_recovery = Flagship Q-exact stochastic 1 - delta high-probability online L1 cone recovery (all alpha != 1) and simultaneous performative omniprediction from pure noisy binary Bernoulli feedback (zero union-bound blowup).
 result: online_stoch_unsteered_omniprediction_high_prob_rat = Flagship Q-exact stochastic 1 - delta high-probability UNSTEERED omniprediction from pure noisy binary feedback against any time-varying v_true t in [v_lo, v_hi] across all [0, L]-bounded losses for all alpha != 1.
+result: online_stoch_questions_recover_own_values = Asking one adaptively chosen yes/no question a round, every question recovers its own value with probability 1 - delta, however far apart the values are.
 result: multiClaim_cone_leontief_drift_bound = Nonlinear cone-valued Leontief vector performative drift bound over any ordered field: distToInterval (v_lo i) (v_hi i) (p* i) <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
 result: multiClaim_cone_causal_insulation = Exact cone causal insulation: causally insulated issues land identically inside their unresolved value cone [v_lo i, v_hi i] despite arbitrary spillover bias on unlinked issues.
 result: multiClaim_safety_floor_leontief_bound = One-sided safety-floor Leontief preservation and causal insulation: bounds erosion max 0 (floor i - p* i) by the Leontief resolvent sum and preserves floor i <= p* i identically on causally insulated claims.
@@ -2325,21 +2330,25 @@ result: shared_language_sufficient_iff_zero_diam = A shared contract language ph
 result: cautious_shared_contract_regret_le_diam = Cautious maximin over a shared language achieves exact regret <= Delta (half the 2*Delta bound of arbitrary coarse proxies) whenever crack diameter <= Delta.
 result: nonRefining_recarving_compatible_iff_no_neg_cycle = Bellman-Ford non-refining ontology re-carving theorem: cross-cutting DiffBounds C1, C2 admit a jointly consistent valuation on Z1 x Z2 iff HasNoNegCycle (recarveCap C1 C2).
 result: nonRefining_join_shrinks_both_cones = The common join of two incomparable ontologies simultaneously shrinks both fiber-box cones and raises cautiousBest above both individual ontologies.
-result: intraFiber_extraction_exact_cap = Exact intra-fiber extraction cap <= fiberDiam and 100% indifferent-harm realization by unconstrained fine optimization inside cracked fibers.
+result: intraFiber_extraction_exact_cap = A move inside a coarse concept costs at most the crack diameter, and moving from its best to its worst outcome costs exactly that.
 result: safe_intelligence_amplification_threshold = Flagship Human-AI cooperation threshold: a smarter near-miss helper (|u_A - u_H| <= delta) achieves true human welfare >= cautiousBest phi u_H + (fiberOptGain - 2*delta), strictly beating coarse autonomy whenever 2*delta < fiberOptGain.
-result: certified_cone_delegation_zero_indifferent_harm = Zero-indifferent-harm certified cone delegation: Pareto-compatible intra-fiber delegation strictly beats cautious paralysis across every completion u in U_H simultaneously.
+result: coarse_check_certifies_iff = Checking only that a delegate kept the coarse concept certifies a loss of at most eta exactly when no completion of our values varies by more than eta inside a concept.
 result: capability_amplification_vs_goodhart_inversion_separation = Exact Fin 4 phase boundary (G > 0, F > 0): cautious autonomy and coarse AI stay at 0; refining the AI amplifies human welfare 0 -> +G for F < 2*G yet causes Goodhart capability inversion 0 -> -G for 2*G < F.
-result: conceptSplitCertificate_guarantees = Auditable ConceptSplitCertificate simultaneously shrinks fiberBox, raises cautiousBest, retains pullback DiffBounds commitments across all sections, and preserves exact bystander weight shares.
-result: certified_split_anti_steering_bound = Q-exact combined anti-steering bound uniting ConceptSplitCertificate, reader-posterior faithfulness, and anchored performative extrapolation.
+result: conceptSplitCertificate_guarantees = What a certified split gives at once: narrower fiber boxes, no lower cautiousBest, old judgments still permitted, old commitments still binding on weighted averages, and conserved weight shares.
+result: certified_split_anti_steering_bound = After a certified split, values elicited on the new concepts still honour the original commitments, up to the certificate tolerance plus the steering error.
 result: endogenous_split_trigger_vs_logical_compute = Unifying Track A + B synthesis: infinite deductive compute inside coarse ontology z hits the hard Dirichlet crack floor energy(mu.flow z) u / 2, and refining z -> z' beats infinite compute iff conditional expectations shift.
 result: shared_ontology_hirshleifer_destroys_surplus = Shared-ontology Hirshleifer loss (dual to concept-split unlock): refining a veil-of-ignorance state breaks IR in every fine state and collapses expected welfare from 2*S to 3*S/2.
 result: threePlayer_coalitional_concept_gerrymandering = n = 3 coalitional concept gerrymandering: coalition {1, 2} privately refining its side-trade fiber jumps cautiousAlphaMaximin 0 -> 5, blocks (2,2,2), caps Player 0's core share <= 1, drops cautiousRoseVal 2 -> 4/3, and ejects cautiousRoseVal from the alpha-core.
 result: cautious_vs_proxy_regret_exact_factor_two_separation = Exact factor-2 separation on Fin 4: an honest conditional-expectation proxy inside [fiberMin, fiberMax] suffers exact regret 2*Delta whereas cautious maximin hits exact regret 1*Delta.
-result: nonRefining_recarveCert_guarantees = Quantitative NonRefiningRecarveCert extends commitment retention to dissolving/re-merging ontology shifts via Z1 x Z2 with additive cross-ontology transfer tolerance delta_merge + eps1.
+result: nonRefining_recarveCert_guarantees = A certified re-carving transfers judgments both ways between incomparable ontologies: old to new within delta_merge + eps1 at every world, and new to old on average within eps_b.
 result: stochastic_safe_intelligence_amplification = Stochastic & policy-class safe intelligence amplification: for arbitrary policy sets P_H subset P_A and eta-approximate AI optimization under |u_A - u_H| <= delta, delegation beats coarse p_H whenever 2*delta + eta < optGain.
 result: cone_safe_intelligence_amplification = Unresolved-cone near-miss safe intelligence amplification: Hausdorff delta-close finite cones guarantee cautiousConeBest psi U_H - 2*delta <= U_H kappa_H omega_A unanimously across every completion kappa_H.
 result: safe_amplification_two_delta_sharp = Exact Fin 2 sharpness witness proving the 2*delta constant in safe intelligence amplification is attained at tie and approached strictly to 2*delta - eps.
-result: conceptSplitCertificate_chain = Multi-step T-round ConceptSplitCertificate composition has strictly additive commitment tolerance sum_{k < T} eps k (zero exponential drift) and exact cumulative weight conservation.
-result: certified_split_online_stoch_anti_steering = Flagship Track A x B unification: composes ConceptSplitCertificate, IsPosteriorFaithful, and online_stoch_unsteered_omniprediction_high_prob_rat for 1 - delta high-probability unsteered omniprediction from pure binary feedback for all alpha != 1.
+result: conceptSplitCertificate_chain = Over T certified splits the tolerance only adds up. Old judgments stay permitted, old commitments stay binding, and weights are conserved exactly.
+result: certified_split_online_stoch_anti_steering = The same from online yes/no answers, with probability 1 - delta, once every new concept has been asked about enough.
 result: general_nPlayer_coalitional_refinement_bounds = General n-player selective private refinement bounds: exact alphaMaximin jump cap sum_{j in T} Delta j, frozen bystander outside options, bystander core-squeeze inequality, and heterogeneous roseVal distortion cap 2^n * sum_{j in S} Delta j.
 result: nonPredatory_refinement_preserves_bystander_core = Constitutional anti-gerrymandering theorem: any non-predatory refinement upgrades every pre-refinement alpha-core allocation pay to pay + bonus in InAlphaCore Gr with zero bystander expropriation.
+result: questions_recover_at_own_rate = Asked one question a round, every question is learned at a rate set by how often it was asked, not by the length of the run.
+result: groups_recover_at_own_rate = The same for overlapping groups, if each group's error is divided by its own count before it steers the forecast.
+result: certified_split_learns_at_own_rates = Splitting a concept makes the new parts slow to learn when they are rare. The old concept is learned as fast as before.
+result: no_estimate_beats_own_count = No method learns a value from n yes/no answers much better than 1 / sqrt n.
