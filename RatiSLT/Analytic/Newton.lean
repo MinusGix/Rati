@@ -15,7 +15,9 @@ In each row only its first point can minimize a j + r at a > 0.
 Consequently the first surviving order is the lower envelope of a
 finite family of affine functions. Each corner consumes at least one
 additional log power. With fixed prior weights the number of corners
-is bounded by the winning multiplicity minus one.
+is bounded by the winning multiplicity minus one. More precisely, the
+sum of reduced numerators obeys the same bound, and the sum of
+reduced denominators bounds the required Taylor degree from below.
 
 Off this finite set, a fixed-prior decision has asymptotically no
 ties or sign changes on any compact positive multiplier interval.
@@ -243,6 +245,103 @@ theorem bound (A : ∀ i, (D i).Atlas) (h : Height D c g H) :
   exact ⟨Set.Finite.of_injOn hm hmono.injOn (Finset.finite_toSet _),
     (ncard_le_ncard_of_injOn _ hm hmono.injOn).trans_eq (by rw [ncard_coe_finset, Nat.card_Ico])⟩
 
+section Rational
+
+variable {ι : Type*} [Fintype ι] {α : ι → ℚ}
+
+omit [IsProbabilityMeasure q] in
+/-- The rise and fall at a rational corner are a positive integer
+multiple of the reduced numerator and denominator. This includes
+non-adjacent points on a face containing three or more points. -/
+theorem step {b : ℚ} (hb : 0 < (b : ℝ)) (hp : p ∈ face A c g (b : ℝ))
+    (hs : s ∈ face A c g (b : ℝ)) (hr : p.2 < s.2) :
+    ∃ k : ℕ, 0 < k ∧ s.2 - p.2 = k * b.num.toNat ∧ p.1 - s.1 = k * b.den := by
+  have he := same_weight hp hs
+  unfold weight at he
+  have hj : s.1 < p.1 := by
+    by_contra! hn
+    linarith [mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hn : (p.1 : ℝ) ≤ s.1) hb.le,
+      (Nat.cast_lt.mpr hr : (p.2 : ℝ) < s.2)]
+  let d := p.1 - s.1
+  let r := s.2 - p.2
+  have hd : 0 < d := Nat.sub_pos_of_lt hj
+  have hq : (((r : ℤ) : ℚ) / ((d : ℤ) : ℚ)) = b := by
+    apply Rat.cast_injective (α := ℝ)
+    push_cast
+    apply (div_eq_iff (by positivity : (d : ℝ) ≠ 0)).mpr
+    unfold d r
+    rw [Nat.cast_sub hj.le, Nat.cast_sub hr.le, mul_sub]
+    linarith
+  obtain ⟨k, hk, hk'⟩ := Rat.exists_eq_mul_div_num_and_eq_mul_div_den (r : ℤ)
+    (by positivity : (d : ℤ) ≠ 0)
+  rw [hq] at hk hk'
+  have hpos : 0 < k :=
+    pos_of_mul_pos_left (hk' ▸ (show (0:ℤ) < d by positivity)) (by positivity)
+  refine ⟨k.toNat, by omega, ?_, ?_⟩
+  · simpa only [Int.toNat_natCast, Int.toNat_mul hpos.le
+      (Rat.num_nonneg.mpr (Rat.cast_pos.mp hb).le)] using congrArg Int.toNat hk
+  simpa only [Int.toNat_natCast, Int.toNat_mul hpos.le (Int.natCast_nonneg b.den)]
+    using congrArg Int.toNat hk'
+
+private theorem lengths {l r cost : ι → ℕ} {L U : ℕ}
+    (hl : ∀ i, L ≤ l i) (hr : ∀ i, r i ≤ U)
+    (hd : ∀ i j, i ≠ j → r i ≤ l j ∨ r j ≤ l i)
+    (he : ∀ i, cost i ≤ r i - l i) : ∑ i, cost i ≤ U - L := by
+  let S (i : ι) := Finset.Ico (l i) (r i)
+  have hp : (↑(Finset.univ : Finset ι) : Set ι).PairwiseDisjoint S := by
+    intro i _ j _ hij
+    refine Finset.disjoint_left.mpr fun t ht ht' => ?_
+    have hi := Finset.mem_Ico.mp ht
+    have hj := Finset.mem_Ico.mp ht'
+    rcases hd i j hij with h | h <;> omega
+  have hs : Finset.univ.biUnion S ⊆ Finset.Ico L U := by
+    intro t ht
+    obtain ⟨i,_,hi⟩ := Finset.mem_biUnion.mp ht
+    obtain ⟨h₁,h₂⟩ := Finset.mem_Ico.mp hi
+    exact Finset.mem_Ico.mpr ⟨(hl i).trans h₁, h₂.trans_le (hr i)⟩
+  have hc := Finset.card_le_card hs
+  rw [Finset.card_biUnion hp, Nat.card_Ico] at hc
+  refine le_trans (Finset.sum_le_sum fun i _ => ?_) hc
+  simpa only [S, Nat.card_Ico] using he i
+
+/-- Each specified rational scale spends its numerator in multiplicity.
+Every surviving point on the lowest row has Taylor degree at least the
+sum of the denominators. The bounds apply even to a subset of corners. -/
+theorem budget (hi : Injective α) (hc : ∀ i, (α i : ℝ) ∈ corners A c g)
+    (h : Height D c g H) :
+    ∑ i, (α i).num.toNat ≤ H - 1 ∧
+      ∀ t ∈ points A c g, (∀ s ∈ points A c g, t.2 ≤ s.2) → ∑ i, (α i).den ≤ t.1 := by
+  choose p hp s hs hlt using
+    (show ∀ i, ∃ p ∈ face A c g (α i : ℝ), ∃ s ∈ face A c g (α i : ℝ), p.2 < s.2 from
+      fun i => (hc i).2)
+  choose k hk hr hj using fun i => step (hc i).1 (hp i) (hs i) (hlt i)
+  have order (i j : ι) (e : i ≠ j) :
+      ((p j).1 ≤ (s i).1 ∧ (s i).2 ≤ (p j).2) ∨
+        ((p i).1 ≤ (s j).1 ∧ (s j).2 ≤ (p i).2) := by
+    rcases lt_or_gt_of_ne (hi.ne e) with hij | hji
+    · exact Or.inl (ordered (hs i) (hp j) (hc i).1 (Rat.cast_lt.mpr hij))
+    exact Or.inr (ordered (hs j) (hp i) (hc j).1 (Rat.cast_lt.mpr hji))
+  constructor
+  · refine lengths (l := fun i => (p i).2) (r := fun i => (s i).2) (L := 0) (U := H - 1)
+      (fun i => Nat.zero_le _) (fun i => Nat.le_sub_one_of_lt (row_bound h (hs i).1))
+      (fun i j e => (order i j e).imp And.right And.right) ?_
+    intro i
+    rw [hr]
+    exact Nat.le_mul_of_pos_left _ (hk i)
+  intro t ht ht'
+  have he (i : ι) : (p i).1 ≤ t.1 := by
+    have hw := (hp i).2 t ht
+    unfold weight at hw
+    exact Nat.cast_le (α := ℝ) |>.mp ((mul_le_mul_iff_right₀ (hc i).1).mp
+      (by linarith [Nat.cast_le (α := ℝ) |>.mpr (ht' _ (hp i).1)]))
+  refine lengths (l := fun i => (s i).1) (r := fun i => (p i).1) (L := 0) (U := t.1)
+    (fun i => Nat.zero_le _) he (fun i j e => (order i j e).symm.imp And.left And.left) ?_
+  intro i
+  rw [hj]
+  exact Nat.le_mul_of_pos_left _ (hk i)
+
+end Rational
+
 variable {i : I} {v u : I → ℝ} {y : ℝ}
 
 local notation "W" => active D i v
@@ -406,6 +505,41 @@ theorem diagram (hi : ∀ j, Ahead (D i) (D j))
   obtain ⟨h₁, h₂⟩ := fixed_bound A hi v u y
   refine ⟨corners A C₀ G, h₁, h₂, fun _ ha => rational ha, fun _ ha hc _ _ hl hr => ?_⟩
   exact stable h hiid hi ha hc (positive_order ha h₀ (first ha he)) (first ha he) hl hr
+
+/-- A scale is observed if a positive fraction of samples have strict
+opposite decisions somewhere in a fixed compact positive interval,
+at least along a subsequence. Both multipliers may depend on the data. -/
+def Transition (D : I → Basin q) (Xs : ℕ → Ω → X) (P : Measure Ω)
+    (v u : I → ℝ) (y a : ℝ) : Prop :=
+  0 < a ∧ ∃ l r ε : ℝ, 0 < l ∧ l ≤ r ∧ 0 < ε ∧ ∃ᶠ n in atTop,
+    ε < P.real {ω | ∃ s ∈ Icc l r, ∃ t ∈ Icc l r,
+      Axis.reading D Xs v u a (n, ω) s < y ∧ y < Axis.reading D Xs v u a (n, ω) t}
+
+omit h in
+theorem transition_corner (hi : ∀ j, Ahead (D i) (D j))
+    (h₀ : Vanishes A C₀ G 0 0) (he : (points A C₀ G).Nonempty)
+    (ht : Transition D Xs P v u y a) : a ∈ corners A C₀ G := by
+  obtain ⟨ha, l, r, ε, hl, hr, hε, ht⟩ := ht
+  by_contra hc
+  obtain ⟨μ, _, h⟩ := chart_law A hiid
+  have hf := first ha he
+  have hs := stable h hiid hi ha hc (positive_order ha h₀ hf) hf hl hr
+  obtain ⟨n, hn, hne⟩ := (ht.and_eventually ((eventually_inProbability.mp hs) ε hε)).exists
+  refine (not_lt.mpr ((measureReal_mono ?_).trans hne)) hn
+  rintro ω ⟨s, hs, t, ht, hlt, hgt⟩ (h₁ | h₂)
+  · exact hgt.not_ge (h₁ t ht).le
+  exact hlt.not_ge (h₂ s hs).le
+
+omit h in
+/-- A lower bound from observed switches alone. No independence,
+joint occurrence or a priori assignment of exposed pairs is needed. -/
+theorem transition_budget (hi : ∀ j, Ahead (D i) (D j))
+    (h₀ : Vanishes A C₀ G 0 0) (he : (points A C₀ G).Nonempty)
+    {ι : Type*} [Fintype ι] {α : ι → ℚ} (hin : Injective α)
+    (ht : ∀ k, Transition D Xs P v u y (α k : ℝ)) :
+    ∑ k, (α k).num.toNat ≤ (D i).m - 1 ∧
+      ∀ t ∈ points A C₀ G, (∀ s ∈ points A C₀ G, t.2 ≤ s.2) → ∑ k, (α k).den ≤ t.1 :=
+  budget hin (fun k => transition_corner hiid hi h₀ he (ht k)) (fixed_height hi)
 
 section Joint
 

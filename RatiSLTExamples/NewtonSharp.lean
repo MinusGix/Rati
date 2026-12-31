@@ -163,6 +163,35 @@ theorem corner_count : (S₀).ncard = n := by
   rw [corners, Set.ncard_range_of_injective C.increasing.injective, Nat.card_eq_fintype_card,
     Fintype.card_fin]
 
+theorem lowest : (C.degree 0, 0) ∈ Newton.points A (side C) G := by
+  have hl : ScaleChain.label (0 : Group n) ≠ 0 := by simp [ScaleChain.label]
+  have hh := present C.independent A 0 hl (crossing_pos _ _ _ _)
+  simpa only [C.block_card, side, show C.delay 0 = 0 by simp [ScaleChain.delay]] using hh
+
+theorem centered (hn : 0 < n) : Vanishes A (side C) G 0 0 := by
+  let k : Fin n := ⟨0, hn⟩
+  exact (first C i c A k).below 0 0 (by simpa using order_pos C k)
+
+/-- Both lower bounds in the general transition theorem are attained
+in the same experiment, for every rational scale list. -/
+theorem efficient (α : Fin n → ℚ) (ha : ∀ k, 0 < α k) (hs : StrictMono α)
+    (A : ∀ t, (experiment (ScaleChain.ofRat α ha hs) i c t).Atlas) :
+    let C := ScaleChain.ofRat α ha hs
+    let F := experiment C i c
+    let g := delay F (leader C)
+    let u := Coexistence.contrast (active F (leader C) 0) (side C) 0
+    (F (leader C)).m = (∑ k, (α k).num.toNat) + 1 ∧
+      (∑ k, (α k).den, 0) ∈ Newton.points A u g ∧
+      Newton.corners A u g = range (fun k => (α k : ℝ)) := by
+  let T := ScaleChain.ofRat α ha hs
+  dsimp only
+  rw [delays, weights, (geometry T i c (leader T)).2.1,
+    show (leader T).1 = 0 from rfl, T.height_sum, corners]
+  refine ⟨rfl, ?_, rfl⟩
+  have ht := lowest T i c A
+  rw [ScaleChain.degree, ScaleChain.tail_zero] at ht
+  exact ht
+
 theorem sharp (n i : ℕ) (c : ℝ)
     (A : ∀ t, (experiment (ScaleChain.unit n) i c t).Atlas) :
     let C := ScaleChain.unit n
@@ -299,30 +328,40 @@ theorem measurable (l r : Fin n → ℝ) (N : ℕ) :
   exact hm.nullMeasurable ho.measurableSet
 
 omit hiid [IsProbabilityMeasure ν] [MeasurableSpace Ω] in
+theorem crossed {N : ℕ} {ω : Ω} (hx : ω ∈ trials C i c Xs l r N) (k : Fin n) :
+    let f := Axis.reading D Xs 0 (side C) (C.scale k) (N, ω)
+    (f (l k) < 0 ∧ 0 < f (r k)) ∨ (f (r k) < 0 ∧ 0 < f (l k)) := by
+  let f := Axis.reading D Xs 0 (side C) (C.scale k) (N, ω)
+  have hl : 0 < ScaleChain.label k.succ * f (l k) := by
+    unfold f
+    rw [reading_eq]
+    exact hx (k, false)
+  have hr : 0 < ScaleChain.label k.castSucc * f (r k) := by
+    unfold f
+    rw [reading_eq]
+    exact hx (k, true)
+  rw [ScaleChain.label_succ, neg_mul, neg_pos] at hl
+  rcases mul_neg_iff.mp hl with h | h <;> rcases mul_pos_iff.mp hr with h' | h'
+  · exact Or.inl ⟨h.2, h'.2⟩
+  · exact (h.1.not_ge h'.1.le).elim
+  · exact (h'.1.not_ge h.1.le).elim
+  exact Or.inr ⟨h'.2, h.2⟩
+
+omit hiid [IsProbabilityMeasure ν] [MeasurableSpace Ω] in
 theorem root {N : ℕ} {ω : Ω} (hv : ∀ t, (D t).Valid Xs (N, ω))
     (hlr : ∀ k, l k < r k) (hx : ω ∈ trials C i c Xs l r N) (k : Fin n) :
     ∃ w ∈ Ioo (l k) (r k),
       positive C i c Xs (N, ω) (Axis.power (C.scale k) w N) = 1 / 2 := by
   let f := Axis.reading D Xs 0 (side C) (C.scale k) (N, ω)
-  let b := ScaleChain.label k.castSucc
-  have hl : 0 < ScaleChain.label k.succ * f (l k) := by
-    unfold f
-    rw [reading_eq]
-    exact hx (k, false)
-  have hr : 0 < b * f (r k) := by
-    unfold f
-    rw [reading_eq]
-    exact hx (k, true)
-  rw [ScaleChain.label_succ, neg_mul, neg_pos] at hl
-  have hc : Continuous (fun w => b * f w) :=
-    (Axis.continuous hv 0 (side C) (C.scale k)).const_mul b
-  obtain ⟨w,hw,he⟩ := intermediate_value_Ioo (hlr k).le hc.continuousOn (show
-    0 ∈ Ioo (b * f (l k)) (b * f (r k)) from ⟨hl, hr⟩)
-  have hb : b ≠ 0 := signAt_ne (k, true)
-  have he' : f w = 0 := (mul_eq_zero.mp he).resolve_left hb
-  unfold f at he'
-  rw [reading_eq] at he'
-  exact ⟨w, hw, by dsimp only at he'; linarith⟩
+  have hc : Continuous f := Axis.continuous hv 0 (side C) (C.scale k)
+  have hz : 0 ∈ f '' Ioo (l k) (r k) := by
+    rcases crossed C i c hx k with h | h
+    · exact intermediate_value_Ioo (hlr k).le hc.continuousOn h
+    exact intermediate_value_Ioo' (hlr k).le hc.continuousOn h
+  obtain ⟨w,hw,he⟩ := hz
+  unfold f at he
+  rw [reading_eq] at he
+  exact ⟨w, hw, by dsimp only at he; linarith⟩
 
 /-- With asymptotically positive probability the posterior has at
 least n distinct ties, in specified order at disjoint scales. -/
@@ -356,20 +395,16 @@ theorem off_scale (hn : 0 < n) {a L R : ℝ} (ha : 0 < a) (hα : a ∉ range C.s
       (∀ w ∈ Icc L R, 1 / 2 < positive C i c Xs x (Axis.power a w x.1)) := by
   let A t := Classical.choice (D t).has_atlas
   obtain ⟨μ,_,h⟩ := chart_law A hiid
-  let k : Fin n := ⟨0, hn⟩
   let u := Coexistence.contrast (active D (leader C) 0) (side C) 0
   let g := delay D (leader C)
   have hc : a ∉ Newton.corners A u g := by
     rwa [show u = side C from weights C i c, show g = G from delays C i c, corners]
   have hp : (Newton.points A u g).Nonempty := by
     rw [show u = side C from weights C i c, show g = G from delays C i c]
-    have hm : point C k.castSucc ∈ Newton.face A (side C) G (C.scale k) := by
-      rw [pair_face]
-      exact mem_insert _ _
-    exact ⟨_, hm.1⟩
+    exact ⟨_, lowest C i c A⟩
   have hz : Vanishes A u g 0 0 := by
     rw [show u = side C from weights C i c, show g = G from delays C i c]
-    exact (first C i c A k).below 0 0 (by simpa using order_pos C k)
+    exact centered C i c A hn
   have hf := Newton.first ha hp
   have he := Newton.stable (v := 0) (u := side C) (y := 0) h hiid (ahead C i c)
     ha hc (Newton.positive_order ha hz hf) hf hL hR
@@ -378,5 +413,31 @@ theorem off_scale (hn : 0 < n) {a L R : ℝ} (ha : 0 < a) (hα : a ∉ range C.s
   rcases hx with hlt | hgt
   · exact Or.inl fun w hw => by linarith [hlt w hw]
   exact Or.inr fun w hw => by linarith [hgt w hw]
+
+
+/-- Every corner, and only a corner, is a transition of the actual
+posterior. A scale may be detected even on a subsequence with both
+endpoints chosen adaptively. -/
+theorem transitions (hn : 0 < n) (a : ℝ) :
+    Newton.Transition D Xs ν 0 (side C) 0 a ↔ a ∈ range C.scale := by
+  constructor
+  · intro ht
+    let A t := Classical.choice (D t).has_atlas
+    rw [← corners C i c A, ← delays C i c]
+    have hz := centered C i c A hn
+    have hp := lowest C i c A
+    rw [← delays C i c, ← weights C i c] at hz hp
+    have hc := Newton.transition_corner hiid (ahead C i c) hz ⟨_, hp⟩ ht
+    rwa [weights] at hc
+  rintro ⟨k,rfl⟩
+  obtain ⟨p,hp,ht⟩ := joint_switch C i c hiid (l := fun _ => 1) (r := fun _ => 2)
+    (fun _ => one_pos) (fun _ => one_lt_two)
+  refine ⟨C.scale_pos k, 1, 2, p/2, one_pos, one_le_two, half_pos hp, ?_⟩
+  refine ((ht.eventually (lt_mem_nhds (half_lt_self hp))).mono fun N hN => ?_).frequently
+  refine lt_of_lt_of_le hN (measureReal_mono ?_)
+  intro ω hω
+  rcases crossed C i c hω k with h | h
+  · exact ⟨1, left_mem_Icc.mpr one_le_two, 2, right_mem_Icc.mpr one_le_two, h⟩
+  exact ⟨2, right_mem_Icc.mpr one_le_two, 1, left_mem_Icc.mpr one_le_two, h⟩
 
 end Rati.SLT.Signal.Cascade

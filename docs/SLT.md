@@ -1582,6 +1582,12 @@ The readout labels each basin by a fixed sign. In group $j$ it uses the parity o
 
 For each $k$ choose $0<l_k<r_k$. At sample size $N$ use the two inverse temperatures $\beta_k(w)=w^2/(\log N)^{2a_k}$ with $w=l_k,r_k$. `Cascade.simultaneous` gives a **positive limiting probability** of opposite strict majorities at all pairs of endpoints on the same sample. On that event, almost surely for sufficiently large $N$, there is an actual half-mass tie inside each interval. These intervals are disjoint and ordered. For a nonempty list, `Cascade.off_scale` gives uniform stability on any compact positive multiplier interval at every other fixed positive exponent. No uniqueness of the finite-sample roots is assumed.
 
+**Optimality for prescribed exponents.** `Newton.Transition` asks only that along some subsequence a positive fraction of samples have opposite strict decisions somewhere within a fixed compact positive multiplier interval. Both multipliers can depend on the sample. For a centered fixed-prior decision with a surviving term under §61, `Newton.transition_budget` proves that any finite list of distinct such exponents in lowest terms $p_k/q_k$ satisfies
+$$
+ \sum_k p_k\le m-1,\qquad \sum_k q_k\le d_0,
+$$
+where $d_0$ is the first surviving degree in the lowest occupied log row. The transitions need not occur simultaneously. At each corner the differences in log order and Taylor degree between two minimizing terms are a common positive integer multiple of $(p_k,q_k)$. Both sets of integer intervals are disjoint across corners. `Cascade.efficient` and `Cascade.transitions` attain both minima together for every nonempty list.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

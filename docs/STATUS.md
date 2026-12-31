@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **978 core** (317,310 L) · **255 sprawl** (20.7%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`18/181`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **978 core** (317,505 L) · **255 sprawl** (20.7%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`18/181`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 624
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 627
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
