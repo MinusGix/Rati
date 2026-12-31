@@ -2352,6 +2352,20 @@ to one label, where $f:\mathbb R\to[0,1]$ is uniformly continuous. Both the assi
 
 The **hard cutoff** fraction of total volume at $K\le1/T$ tracks the very same curve. This holds deterministically as $T\to\infty$. In particular the component has the total volume exponents $(\lambda+1,m)$ **if and only if** $f$ is eventually bounded away from zero. Thus tying the full exponent pair does not force convergence of posterior weights for continuous modifications. This phenomenon uses the freedom left by two-sided volume bounds. No analytic factorization or limiting volume constant for the individual components is assumed.
 
+### 103. Which posterior mixtures can keep returning?
+
+[ClusterPaths](../RatiSLT/Phase/ClusterPaths.lean) and [MixturePaths](../RatiSLT/Analytic/MixturePaths.lean) split the density $K\rho$ of §102 among any finite label set. Choose a uniformly continuous simplex-valued curve $a$. The component densities are $K\rho\,a_i(\log\max(1,-\log K))$. They sum pointwise to the same total density, and their actual empirical evidence fractions form a probability vector whenever the two base evidences are positive. This holds eventually on one full-measure event.
+
+**Prescribed visits.** Fix a deterministic temperature schedule satisfying §102. There is a strictly increasing calendar $N_k$, independent of the chosen target vectors $p_k$, with the following property. For every sequence of mixtures, a single fixed allocation gives $\|P_{N_k}-p_k\|_\infty\to0$ almost surely, where $P_n$ is the vector of empirical label shares. Uniformly positive targets suffice to retain both exponents in each component.
+
+**All sample sizes.** For ordinary Bayesian evidence the possible exact sets of subsequential limits are precisely the compact connected subsets $S$ of the simplex. Here connected includes nonempty. The labels with exponents $(\lambda+1,m)$ are exactly
+$$
+ \{i:\ \forall p\in S,\ p_i>0\}.
+$$
+In particular the possible recurrent sets under a full tie in those exponents are exactly the compact connected subsets of the relative interior. This classification is for the fixed continuous splittings above. A label identically absent from the allocation can have zero mass. The statements about arbitrary schedules with a vanishing step on the log-log clock hold simultaneously along almost every stream.
+
+For necessity, successive changes of the profile shrink to zero, so an eventual jump across a gap separating two compact limit sets is impossible. For sufficiency, start with a dense sequence visiting every neighborhood infinitely often. Within the target set insert finite chains of successively smaller mesh between visits. Linear interpolation can leave the target set but contributes no new limits. This works without path connectedness. A diverging clock with vanishing steps visits every prescribed sequence of late phases up to errors tending to zero, even if it sometimes goes backwards.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
