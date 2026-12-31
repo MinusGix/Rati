@@ -2014,6 +2014,7 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   online_defensive_l1_recovers_unsteered_values online_defensive_recovers_and_omnipredicts
   tent_l1_cal_implies_cone_l1_recovery online_det_cone_l1_recovery
   online_stoch_high_prob_cone_l1_recovery online_stoch_unsteered_omniprediction_high_prob_rat
+  online_stoch_questions_recover_own_values
   multiClaim_cone_leontief_drift_bound multiClaim_cone_causal_insulation
   multiClaim_safety_floor_leontief_bound multiClaim_performative_eq_exists_rat
   multiClaim_cone_exists_and_lands_near_cone_rat
@@ -2308,6 +2309,7 @@ result: tent_l1_cal_implies_cone_l1_recovery = Master pathwise Q-exact tent-cali
 result: online_det_cone_l1_recovery = Deterministic multi-group online L1 convergence of perfMultiCalForecast into unresolved interval value cones [v_lo, v_hi] under arbitrary switching for all alpha != 1.
 result: online_stoch_high_prob_cone_l1_recovery = Flagship Q-exact stochastic 1 - delta high-probability online L1 cone recovery (all alpha != 1) and simultaneous performative omniprediction from pure noisy binary Bernoulli feedback (zero union-bound blowup).
 result: online_stoch_unsteered_omniprediction_high_prob_rat = Flagship Q-exact stochastic 1 - delta high-probability UNSTEERED omniprediction from pure noisy binary feedback against any time-varying v_true t in [v_lo, v_hi] across all [0, L]-bounded losses for all alpha != 1.
+result: online_stoch_questions_recover_own_values = Asking one adaptively chosen yes/no question a round, every question recovers its own value with probability 1 - delta, however far apart the values are.
 result: multiClaim_cone_leontief_drift_bound = Nonlinear cone-valued Leontief vector performative drift bound over any ordered field: distToInterval (v_lo i) (v_hi i) (p* i) <= sum_j resolventCoeff Lambda i j * (eps j + delta j).
 result: multiClaim_cone_causal_insulation = Exact cone causal insulation: causally insulated issues land identically inside their unresolved value cone [v_lo i, v_hi i] despite arbitrary spillover bias on unlinked issues.
 result: multiClaim_safety_floor_leontief_bound = One-sided safety-floor Leontief preservation and causal insulation: bounds erosion max 0 (floor i - p* i) by the Leontief resolvent sum and preserves floor i <= p* i identically on causally insulated claims.

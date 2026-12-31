@@ -1501,63 +1501,6 @@ theorem certified_split_anti_steering_bound {Z' : Type*} [Fintype Z']
     (anchored_performative_extrapolation_bounds_drift.{0} hlam1 (hanch z') (heq z')).1
   exact ⟨hnear, fun a b => DiffBounds.lt_of_near_allowed hnear⟩
 
-/-- Cone recovery that asks a group to be anchored only at the rounds it takes part in.
-
-`online_stoch_high_prob_cone_l1_recovery` anchors the shared response `Y` to the group's cone at
-every round, which two groups with well separated cones cannot both satisfy. Rounds with weight
-zero never enter the bound, so nothing about them is needed. -/
-theorem online_stoch_active_cone_l1_recovery {ι : Type*} [Fintype ι]
-    {g : ι → (t : ℕ) → (Fin t → Bool) → ℚ} (hg : ∀ i t h, 0 ≤ g i t h ∧ g i t h ≤ 1)
-    {m : ℕ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ} {δ : ℚ} {T : ℕ} {h : Fin T → Bool}
-    (hh : h ∈ perfStochGoodTraj g m Y δ T) (i : ι)
-    {v_lo v_hi α δ_s : ℚ} (hv : v_lo ≤ v_hi) (hα : α ≠ 1) (hδ_s : 0 ≤ δ_s)
-    (hcone : ∀ t : Fin T,
-      let pref := pathPrefix (Nat.le_of_lt t.2) h
-      let p := perfStochForecast g m t.1 pref
-      g i t.1 pref ≠ 0 →
-        ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) :
-    let R_stoch : ℚ :=
-      ratCeilSqrt (((m + 2 : ℕ) : ℚ) * ((4 * (1 + (Fintype.card ι : ℚ)) * (T : ℚ)) / δ))
-    let G_sum : ℚ := ∑ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
-    (∑ t : Fin T,
-        let pref := pathPrefix (Nat.le_of_lt t.2) h
-        g i t.1 pref * distToInterval v_lo v_hi (perfStochForecast g m t.1 pref)) ≤
-      (R_stoch + δ_s * G_sum) / |1 - α| + (2 / (m + 1 : ℚ)) * G_sum := by
-  intro R_stoch G_sum
-  have h1α : 0 < |1 - α| := abs_pos.mpr (sub_ne_zero.mpr hα.symm)
-  let gt : Fin T → ℚ := fun t => g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
-  let pt : Fin T → ℚ := fun t => perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h)
-  let yt : Fin T → ℚ := fun t => Y t.1 (pathPrefix (Nat.le_of_lt t.2) h) (pt t)
-  let y' : Fin T → ℚ := fun t => if gt t = 0 then (1 - α) * v_lo + α * pt t else yt t
-  have hcal : ∑ k : Fin (m + 2), |∑ t : Fin T, gt t * tentWeight m k (pt t) * (y' t - pt t)| ≤
-      R_stoch := by
-    have hsame : ∀ k : Fin (m + 2),
-        ∑ t : Fin T, gt t * tentWeight m k (pt t) * (y' t - pt t) =
-          perfStochMeanErr g m Y T h i k := fun k => by
-      refine Finset.sum_congr rfl fun t _ => ?_
-      by_cases h0 : gt t = 0
-      · have h0' : g i t.1 (pathPrefix (Nat.le_of_lt t.2) h) = 0 := h0
-        simp only [h0, h0', zero_mul]
-      · simp only [y', h0, ↓reduceIte]
-        rfl
-    simp only [hsame]
-    exact (perfStochGoodTraj_group_l1_bounds hh i).2
-  have hmaster := tent_l1_cal_implies_cone_l1_recovery m T gt pt y' (fun t => (hg i t.1 _).1)
-    (fun t => perfStochForecast_in_unit g m t.1 _) hv hα hδ_s fun t => by
-      by_cases h0 : gt t = 0
-      · refine ⟨v_lo, le_rfl, hv, ?_⟩
-        simp only [y', h0, ↓reduceIte, sub_self, abs_zero]
-        exact hδ_s
-      · simp only [y', h0, ↓reduceIte]
-        exact hcone t h0
-  have hcomb : |1 - α| * (∑ t : Fin T, gt t * distToInterval v_lo v_hi (pt t)) ≤
-      R_stoch + (2 * |1 - α| / (m + 1 : ℚ) + δ_s) * G_sum :=
-    hmaster.trans (add_le_add_left hcal _)
-  rw [show (R_stoch + δ_s * G_sum) / |1 - α| + (2 / (m + 1 : ℚ)) * G_sum =
-      (R_stoch + (2 * |1 - α| / (m + 1 : ℚ) + δ_s) * G_sum) / |1 - α| by
-        field_simp [h1α.ne']; ring, le_div_iff₀ h1α, mul_comm]
-  exact hcomb
-
 /-- **Learning the New Concepts from Yes/No Answers Keeps the Old Commitments (`ℚ`-exact)**:
 a helper splits the learner's concepts under a `ConceptSplitCertificate`, then learns the new values
 online. At round `t` it asks about the new concepts with weights `g z' t`, forecasts `p_t`, and sees
@@ -1583,7 +1526,7 @@ theorem certified_split_online_stoch_anti_steering {Z' : Type*} [Fintype Z']
     (m : ℕ) {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     {α : Z' → ℚ} {κ δ_s : ℚ} (hκ : 0 < κ) (hα : ∀ z', κ ≤ |1 - α z'|) (hδ_s : 0 ≤ δ_s)
-    (hanch : ∀ z' t h₀ p, 0 ≤ p → p ≤ 1 → g z' t h₀ ≠ 0 →
+    (hanch : ∀ z' t h₀, g z' t h₀ ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
       ∃ v, v_lo z' ≤ v ∧ v ≤ v_hi z' ∧ |Y t h₀ p - ((1 - α z') * v + α z' * p)| ≤ δ_s)
     {δ : ℚ} (hδ : 0 < δ) (T : ℕ) :
     let R_stoch : ℚ :=
@@ -1599,7 +1542,8 @@ theorem certified_split_online_stoch_anti_steering {Z' : Type*} [Fintype Z']
         (∃ v : Z → ℚ, C.Allows v ∧ ∀ z, |fiberAvg π w' P z - v z| ≤ err) ∧
         ∀ a b : Z, C.cap b a + 2 * err < 0 → fiberAvg π w' P a < fiberAvg π w' P b := by
   intro R_stoch
-  refine ⟨perfStochGoodTraj_prob_ge hg m hY hδ T, fun h hh => ?_⟩
+  have hbase := online_stoch_high_prob_cone_l1_recovery.{_, 0} hg m hY hδ T
+  refine ⟨hbase.1, fun h hh => ?_⟩
   intro G P N hN hNG err
   have hR : 0 < R_stoch := ratCeilSqrt_pos _
   set η : ℚ := (R_stoch / N + δ_s) / κ + 2 / (m + 1 : ℚ) with hη
@@ -1610,9 +1554,8 @@ theorem certified_split_online_stoch_anti_steering {Z' : Type*} [Fintype Z']
       have := hα z'
       rw [h1, sub_self, abs_zero] at this
       linarith
-    have hrec := online_stoch_active_cone_l1_recovery hg hh z' (hbox z') hα1 hδ_s fun t h0 =>
-      hanch z' t.1 _ _ (perfStochForecast_in_unit g m t.1 _).1
-        (perfStochForecast_in_unit g m t.1 _).2 h0
+    have hrec := (hbase.2 h hh).1 z' (v_lo z') (v_hi z') (α z') δ_s (hbox z') hα1 hδ_s
+      fun t => hanch z' t.1 _
     set D : ℚ := ∑ t : Fin T, g z' t.1 (pathPrefix (Nat.le_of_lt t.2) h) *
       distToInterval (v_lo z') (v_hi z')
         (perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h)) with hD

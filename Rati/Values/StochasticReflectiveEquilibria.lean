@@ -45,6 +45,9 @@ over arbitrary linearly ordered fields `R` and exact rationals `ℚ`:
      and grid error!
    * **`online_stoch_sharp_l1_recovery_cor`**: sharp-truth specialization (`v_lo = v_hi = v_true`)
      for all `α ≠ 1` from pure binary feedback.
+   * **`online_stoch_questions_recover_own_values`**: when each round asks one adaptively chosen
+     question, every question recovers its own value, however far apart the values are. All the
+     recovery theorems anchor a subgroup only at the rounds it takes part in.
 
 2. **§2 Nonlinear & Cone-Valued Multi-Claim Vector Performative Dynamics, Safety-Floor Insulation,
    Constructive Existence & Finite-Time Picard Rates (`R` / `ℚ`):**
@@ -192,7 +195,8 @@ Given ANY finite-horizon nonnegative group weights `w_g : Fin T → ℚ`, unit f
 cone `[v_lo, v_hi]` (`v_lo ≤ v_hi`) with **ANY non-sycophantic coupling `α ≠ 1`** (covering
 suggestible `0 ≤ α < 1`, contrarian `α < 0`, AND hyper-confirming `α > 1` — every value except
 the exact sycophancy singularity `α = 1`!) and arbitrary discontinuous shocks `≤ δ_s`:
-`∀ t, ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |y t - ((1 - α) * v + α * p t)| ≤ δ_s`,
+`∀ t, w_g t ≠ 0 → ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |y t - ((1 - α) * v + α * p t)| ≤ δ_s`
+(rounds of weight zero never enter the bound, so nothing is asked of them),
 the weighted `L1` distance to the cone `[v_lo, v_hi]` is bounded directly by the tent-kernel `L1`
 calibration error:
 `|1 - α| * ∑ t, w_g t * distToInterval v_lo v_hi (p t) ≤`
@@ -203,7 +207,7 @@ theorem tent_l1_cal_implies_cone_l1_recovery (m T : ℕ)
     (hw_nn : ∀ t, 0 ≤ w_g t)
     (hp_unit : ∀ t, 0 ≤ p t ∧ p t ≤ 1)
     {v_lo v_hi α δ_s : ℚ} (hv : v_lo ≤ v_hi) (hα : α ≠ 1) (hδ_s : 0 ≤ δ_s)
-    (hcone : ∀ t : Fin T,
+    (hcone : ∀ t : Fin T, w_g t ≠ 0 →
       ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |y t - ((1 - α) * v + α * p t)| ≤ δ_s) :
     let W_sum : ℚ := ∑ t : Fin T, w_g t
     |1 - α| * (∑ t : Fin T, w_g t * distToInterval v_lo v_hi (p t)) ≤
@@ -264,7 +268,9 @@ theorem tent_l1_cal_implies_cone_l1_recovery (m T : ℕ)
           -(w_g t * tentWeight m k (p t) * (s_α * (y t - p t))) +
           w_g t * tentWeight m k (p t) * (|1 - α| * |p t - g_k|) +
           δ_s * (w_g t * tentWeight m k (p t)) := fun t => by
-        obtain ⟨v, _, hv_hi, hyt⟩ := hcone t
+        rcases eq_or_ne (w_g t) 0 with h0 | h0
+        · simp [h0]
+        obtain ⟨v, _, hv_hi, hyt⟩ := hcone t h0
         have hwt_nn : 0 ≤ w_g t * tentWeight m k (p t) :=
           mul_nonneg (hw_nn t) (tentWeight_nonneg m k (p t))
         have hr_diff : |s_α * (y t - p t) - |1 - α| * (v - p t)| ≤ δ_s := by
@@ -327,7 +333,9 @@ theorem tent_l1_cal_implies_cone_l1_recovery (m T : ℕ)
             (w_g t * tentWeight m k (p t) * (s_α * (y t - p t))) +
             w_g t * tentWeight m k (p t) * (|1 - α| * |p t - g_k|) +
             δ_s * (w_g t * tentWeight m k (p t)) := fun t => by
-          obtain ⟨v, hv_lo, _, hyt⟩ := hcone t
+          rcases eq_or_ne (w_g t) 0 with h0 | h0
+          · simp [h0]
+          obtain ⟨v, hv_lo, _, hyt⟩ := hcone t h0
           have hwt_nn : 0 ≤ w_g t * tentWeight m k (p t) :=
             mul_nonneg (hw_nn t) (tentWeight_nonneg m k (p t))
           have hr_diff : |s_α * (y t - p t) - |1 - α| * (v - p t)| ≤ δ_s := by
@@ -477,12 +485,12 @@ Even when the human's true unsteered values form an **unresolved interval cone `
 (allowing arbitrary discontinuous switching inside `[v_lo, v_hi]` across rounds),
 `perfMultiCalForecast` converges in explicit finite-time `L1` into `[v_lo, v_hi]` for **EVERY
 non-sycophantic `α ≠ 1`** (suggestible `0 ≤ α < 1`, contrarian `α < 0`, AND hyper-confirming
-`α > 1`)! -/
+`α > 1`)! A group is anchored to its cone only at the rounds it takes part in. -/
 theorem online_det_cone_l1_recovery {ι : Type*} [Fintype ι]
     {g : ι → ℕ → ℚ} (hg : ∀ j t, 0 ≤ g j t ∧ g j t ≤ 1) (m : ℕ)
     {Y : ℕ → ℚ → ℚ} (hY : ∀ t p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t p ∧ Y t p ≤ 1) (T : ℕ)
     (i : ι) {v_lo v_hi α δ_s : ℚ} (hv : v_lo ≤ v_hi) (hα : α ≠ 1) (hδ_s : 0 ≤ δ_s)
-    (hcone : ∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+    (hcone : ∀ t : Fin T, g i t.1 ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
       ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 p - ((1 - α) * v + α * p)| ≤ δ_s) :
     let p := perfMultiCalForecast g m Y
     let R := ratCeilSqrt (((m + 2 : ℕ) : ℚ) * (2 + (Fintype.card ι : ℚ)) * (T : ℚ))
@@ -495,7 +503,7 @@ theorem online_det_cone_l1_recovery {ι : Type*} [Fintype ι]
   have hmaster := tent_l1_cal_implies_cone_l1_recovery m T
     (fun t => g i t.1) (fun t => p t.1) (fun t => Y t.1 (p t.1))
     (fun t => (hg i t.1).1) (fun t => perfMultiCalForecast_in_unit g m Y t.1)
-    hv hα hδ_s (fun t => hcone t (p t.1)
+    hv hα hδ_s (fun t h0 => hcone t h0 (p t.1)
       (perfMultiCalForecast_in_unit g m Y t.1).1 (perfMultiCalForecast_in_unit g m Y t.1).2)
   have hcomb :
       |1 - α| * (∑ t : Fin T, g i t.1 * distToInterval v_lo v_hi (p t.1)) ≤
@@ -515,7 +523,8 @@ Directly invokes `perfStochGoodTraj_prob_ge`, `perfStochGoodTraj_group_l1_bounds
 When the AI observes ONLY **noisy binary Bernoulli endorsements `b_t ∈ Bool`** drawn from an
 arbitrary history-and-forecast-dependent performative kernel `Y t h_t (p_t(h_t)) ∈ [0, 1]` (zero
 Lipschitz assumption!), with probability **at least `1 - δ`** over trajectories `h : Fin T → Bool`:
-1. Simultaneously for **EVERY** subgroup `i : ι` whose latent reflection `Y t h_t` is anchored
+1. Simultaneously for **EVERY** subgroup `i : ι` whose latent reflection `Y t h_t` is anchored,
+   at the rounds where `g i t h_t ≠ 0`,
    around an **unresolved value cone `[v_lo i, v_hi i]`** with **ANY non-sycophantic coupling
    `α ≠ 1`** (suggestible `0 ≤ α < 1`, contrarian `α < 0`, OR hyper-confirming `α > 1`) and
    shocks `≤ δ_s`, the weighted `L1` distance to `[v_lo, v_hi]` satisfies:
@@ -538,9 +547,10 @@ theorem online_stoch_high_prob_cone_l1_recovery.{u, v}
     (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
     (∀ h ∈ perfStochGoodTraj g m Y δ T,
       (∀ (i : ι) (v_lo v_hi α δ_s : ℚ), v_lo ≤ v_hi → α ≠ 1 → 0 ≤ δ_s →
-        (∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+        (∀ t : Fin T,
           let pref := pathPrefix (Nat.le_of_lt t.2) h
-          ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
+          g i t.1 pref ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
+            ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
         let G_sum : ℚ := ∑ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
         (∑ t : Fin T,
             let pref := pathPrefix (Nat.le_of_lt t.2) h
@@ -576,7 +586,7 @@ theorem online_stoch_high_prob_cone_l1_recovery.{u, v}
     (fun t => (hg i t.1 _).1)
     (fun t => perfStochForecast_in_unit g m t.1 _)
     hv hα hδ_s
-    (fun t => hcone t _
+    (fun t h0 => hcone t h0 _
       (perfStochForecast_in_unit g m t.1 _).1 (perfStochForecast_in_unit g m t.1 _).2)
   unfold perfStochMeanErr at hcal
   have hcomb :
@@ -678,8 +688,9 @@ values `v_true t ∈ [v_lo, v_hi]`):
 With probability **at least `1 - δ`** over pure noisy binary Bernoulli feedback trajectories `h`,
 simultaneously for:
 - EVERY subgroup `i : ι` anchored to `[v_lo, v_hi]` with ANY non-sycophantic `α ≠ 1` and shocks
-  `≤ δ_s`,
-- EVERY time-varying unsteered value trajectory `v_true : Fin T → ℚ` inside `[v_lo, v_hi]`,
+  `≤ δ_s`, at the rounds the subgroup takes part in,
+- EVERY time-varying unsteered value trajectory `v_true : Fin T → ℚ` inside `[v_lo, v_hi]` at those
+  rounds (so one trajectory can serve subgroups with different cones),
 - EVERY action set `A`, EVERY `[0, L]`-bounded loss `ℓ`, EVERY grid Bayes rule `br`, and EVERY
   comparator action `a : A`,
 cumulative group-`i` **UNSTEERED** decision regret satisfies:
@@ -699,10 +710,13 @@ theorem online_stoch_unsteered_omniprediction_high_prob_rat.{u, v}
     (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
     (∀ h ∈ perfStochGoodTraj g m Y δ T,
       ∀ (i : ι) (v_lo v_hi α δ_s : ℚ), v_lo ≤ v_hi → α ≠ 1 → 0 ≤ δ_s →
-        (∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+        (∀ t : Fin T,
           let pref := pathPrefix (Nat.le_of_lt t.2) h
-          ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
-        ∀ (v_true : Fin T → ℚ), (∀ t, v_lo ≤ v_true t ∧ v_true t ≤ v_hi) →
+          g i t.1 pref ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
+            ∃ v, v_lo ≤ v ∧ v ≤ v_hi ∧ |Y t.1 pref p - ((1 - α) * v + α * p)| ≤ δ_s) →
+        ∀ (v_true : Fin T → ℚ),
+          (∀ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h) ≠ 0 →
+            v_lo ≤ v_true t ∧ v_true t ≤ v_hi) →
         ∀ {A : Type v} (ℓ : A → Bool → ℚ) {L : ℚ}, (∀ a b, 0 ≤ ℓ a b ∧ ℓ a b ≤ L) →
         ∀ (br : ℚ → A), (∀ k : Fin (m + 2), IsBayesAct ℓ (gridPt m k) (br (gridPt m k))) →
         ∀ (a : A),
@@ -727,11 +741,13 @@ theorem online_stoch_unsteered_omniprediction_high_prob_rat.{u, v}
         2 * L * (g i t.1 pref * distToInterval v_lo v_hi p) +
         (2 * L * (v_hi - v_lo) + 2 * L / (m + 1 : ℚ)) * g i t.1 pref := fun t => by
     dsimp only
+    rcases eq_or_ne (g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)) 0 with h0 | h0
+    · simp [h0]
     let pref := pathPrefix (Nat.le_of_lt t.2) h
     let p := perfStochForecast g m t.1 pref
     have hp := perfStochForecast_in_unit g m t.1 pref
     have hreg := tentBayes_unsteered_regret_le_dist m ℓ hL br hbr hp.1 hp.2 (v_true t) a
-    have hdist := abs_sub_le_distToInterval_add_width (hv_true t).1 (hv_true t).2 p
+    have hdist := abs_sub_le_distToInterval_add_width (hv_true t h0).1 (hv_true t h0).2 p
     have hcomb : tentBayesLoss m ℓ br p (v_true t) - affLoss ℓ a (v_true t) ≤
         2 * L * distToInterval v_lo v_hi p + (2 * L * (v_hi - v_lo) + 2 * L / (m + 1 : ℚ)) := by
       have hm := mul_le_mul_of_nonneg_left hdist (show 0 ≤ 2 * L by linarith)
@@ -780,7 +796,7 @@ theorem online_stoch_sharp_l1_recovery_cor
     (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
     (∀ h ∈ perfStochGoodTraj g m Y δ T,
       ∀ (i : ι) (v_true α δ_s : ℚ), α ≠ 1 → 0 ≤ δ_s →
-        (∀ t : Fin T, ∀ p, 0 ≤ p → p ≤ 1 →
+        (∀ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h) ≠ 0 → ∀ p, 0 ≤ p → p ≤ 1 →
           |Y t.1 (pathPrefix (Nat.le_of_lt t.2) h) p - ((1 - α) * v_true + α * p)| ≤ δ_s) →
         let G_sum : ℚ := ∑ t : Fin T, g i t.1 (pathPrefix (Nat.le_of_lt t.2) h)
         (∑ t : Fin T,
@@ -790,9 +806,50 @@ theorem online_stoch_sharp_l1_recovery_cor
           (R_stoch + δ_s * G_sum) / |1 - α| + (2 / (m + 1 : ℚ)) * G_sum) := by
   have hbase := online_stoch_high_prob_cone_l1_recovery.{_, 0} hg m hY hδ T
   refine ⟨hbase.1, fun h hh i v_true α δ_s hα hδ_s hshock => ?_⟩
-  have hres := (hbase.2 h hh).1 i v_true v_true α δ_s le_rfl hα hδ_s fun t p hp0 hp1 =>
-    ⟨v_true, le_rfl, le_rfl, hshock t p hp0 hp1⟩
+  have hres := (hbase.2 h hh).1 i v_true v_true α δ_s le_rfl hα hδ_s fun t h0 p hp0 hp1 =>
+    ⟨v_true, le_rfl, le_rfl, hshock t h0 p hp0 hp1⟩
   simpa only [distToInterval_self] using hres
+
+/-- **Every Question Recovers Its Own Value from Yes/No Answers (`ℚ`-exact)**:
+at each round one question `q t h` is asked, possibly chosen from the answers so far. Question `i`
+has its own value `v i` and its own coupling `α i ≠ 1`, and the response at a round is anchored only
+to the question asked there. Then with probability at least `1 - δ`, simultaneously for every
+question `i`, the forecasts at the `n` rounds that asked it have total error at most
+`(R_stoch + δ_s * n) / |1 - α i| + (2 / (m + 1)) * n` against `v i`.
+
+The values may be arbitrarily far apart. This is why the recovery theorems above anchor a subgroup
+only at its own rounds: no response is anchored exactly to two different values. -/
+theorem online_stoch_questions_recover_own_values
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (q : (t : ℕ) → (Fin t → Bool) → ι) (m : ℕ)
+    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+    (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
+    {v α : ι → ℚ} {δ_s : ℚ} (hα : ∀ i, α i ≠ 1) (hδ_s : 0 ≤ δ_s)
+    (hanch : ∀ t h₀ p, 0 ≤ p → p ≤ 1 →
+      |Y t h₀ p - ((1 - α (q t h₀)) * v (q t h₀) + α (q t h₀) * p)| ≤ δ_s)
+    {δ : ℚ} (hδ : 0 < δ) (T : ℕ) :
+    let g : ι → (t : ℕ) → (Fin t → Bool) → ℚ := fun i t h₀ => if q t h₀ = i then 1 else 0
+    let R_stoch : ℚ :=
+      ratCeilSqrt (((m + 2 : ℕ) : ℚ) * ((4 * (1 + (Fintype.card ι : ℚ)) * (T : ℚ)) / δ))
+    (1 - δ ≤ ∑ h ∈ perfStochGoodTraj g m Y δ T, perfPathProb g m Y T h) ∧
+    ∀ h ∈ perfStochGoodTraj g m Y δ T, ∀ i : ι,
+      let asked : Finset (Fin T) :=
+        Finset.univ.filter fun t => q t.1 (pathPrefix (Nat.le_of_lt t.2) h) = i
+      ∑ t ∈ asked, |perfStochForecast g m t.1 (pathPrefix (Nat.le_of_lt t.2) h) - v i| ≤
+        (R_stoch + δ_s * asked.card) / |1 - α i| + (2 / (m + 1 : ℚ)) * asked.card := by
+  intro g R_stoch
+  have hg : ∀ i t h₀, 0 ≤ g i t h₀ ∧ g i t h₀ ≤ 1 := fun i t h₀ => by
+    dsimp only [g]
+    split_ifs <;> norm_num
+  have hbase := online_stoch_sharp_l1_recovery_cor hg m hY hδ T
+  refine ⟨hbase.1, fun h hh i => ?_⟩
+  have hres := hbase.2 h hh i (v i) (α i) δ_s (hα i) hδ_s fun t h0 p hp0 hp1 => by
+    have hq : q t.1 (pathPrefix (Nat.le_of_lt t.2) h) = i := by
+      by_contra hne
+      exact h0 (by simp [g, hne])
+    simpa only [hq] using hanch t.1 (pathPrefix (Nat.le_of_lt t.2) h) p hp0 hp1
+  simpa only [g, R_stoch, ite_mul, one_mul, zero_mul, ← Finset.sum_filter, Finset.sum_const,
+    nsmul_eq_mul, mul_one] using hres
 
 end StochasticOnlineConeRecovery
 
