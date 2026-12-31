@@ -48,6 +48,7 @@ import RatiSLT.Phase.Dominance
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.GibbsFamily
+import RatiSLT.Phase.Interpolation
 import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Margins
 import RatiSLT.Phase.Observable

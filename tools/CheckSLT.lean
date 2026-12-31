@@ -15,6 +15,7 @@ import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
 import RatiSLT.Analytic.Displacement
 import RatiSLT.Analytic.LocalSwitch
+import RatiSLT.Analytic.Interpolation
 import RatiSLT.Analytic.LevelTrace
 import RatiSLT.Analytic.Sublevels
 import RatiSLT.Analytic.Recurrence
@@ -33,6 +34,7 @@ import RatiSLTExamples.PhaseTransition
 import RatiSLTExamples.ValueLearning
 import RatiSLTExamples.EmpiricalMarket
 import RatiSLTExamples.SignalParity
+import RatiSLTExamples.Reentry
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
@@ -446,6 +448,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.full_means,
     ``Rati.SLT.Phase.Basin.Joint.mean_total,
     ``Rati.SLT.Phase.Basin.Joint.gain_pos_iff,
+    ``Rati.SLT.Phase.Interpolation.laplace,
+    ``Rati.SLT.Phase.Basin.shift_amplitude,
+    ``Rati.SLT.Phase.Basin.shift_influence,
+    ``Rati.SLT.Phase.Basin.interpolate,
+    ``Rati.SLT.Phase.Basin.prescribe,
+    ``Rati.SLT.Phase.Basin.Prescribed.simultaneous,
+    ``Rati.SLT.Phase.Basin.Prescribed.curvature,
+    ``Rati.SLT.Phase.Basin.support_above,
+    ``Rati.SLT.Phase.Basin.prescribe_equal,
+    ``Rati.SLT.Signal.Reentry.Favors.majority,
+    ``Rati.SLT.Signal.Reentry.Favors.ties_half,
+    ``Rati.SLT.NormalCrossing.Monomial.reentry,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

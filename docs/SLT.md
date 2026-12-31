@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling.
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce).
 
 ## What is proved
 
@@ -944,6 +944,27 @@ The distinction between a typical sample and an average over samples matters eve
 
    This coefficient is **strictly positive iff** some optimal reference log likelihood differs from the anchor on a set of positive $q$-probability. The Gaussian maximum contains the zero coordinate of the anchor. A zero mean forces every tied coordinate to equal that maximum almost surely. The covariance identity and the equal-loss constraint give the converse. Thus even when expected *pairwise* log odds are ordered logarithmically, competition can lower expected *total* free energy at the square-root scale.
 
+## 34. Which crossings can the same local singularities produce?
+
+The number of crossings at fixed prior odds in §30 has no uniform bound from the loss, learning coefficient, pole order, amplitude and WBIC influence. Even keeping all of these fixed, one can prescribe arbitrarily many simple switches or contacts. This is a statement about the entire population evidence at effective sample size $t=n\beta$, including the prior far from the optimum.
+
+Write $Y_i=L_i+K_i$, let $\nu_i$ be the pushforward of the prior by $Y_i$, and write $Z_i(t)=\int e^{-ty}\,d\nu_i(y)$. Suppose a finite family has common support points away from the optima with a finite accumulation point. **At equal optimal losses this is automatic**. [Analytic/Interpolation](../RatiSLT/Analytic/Interpolation.lean) uses the construction of a Hironaka atlas with chart weights positive at the origin. Along a short positive diagonal the chart has positive weight and monomial loss. Transport puts a whole right interval above each optimum into the support of its loss distribution.
+
+For distinct $t_j>0$, any finite order $k$ and arbitrary numbers $z_{ijp}$, there are fixed new priors with equal total masses such that
+
+$$
+  (-Z_i^{\rm new})^{(p)}(t_j)-(-Z_a^{\rm new})^{(p)}(t_j)=z_{ijp}-z_{ajp}
+  \qquad (0\le p\le k).
+$$
+
+The change multiplies each prior by $1+f_i(Y_i)$, with $f_i$ smooth, nonnegative, compactly supported and zero near $L_i$. The weighted sublevel measures are identical for all sufficiently small cutoffs, so both the amplitude and almost-everywhere influence in the unnormalized model are preserved. The new masses can be large. A common normalization has no effect on posterior odds.
+
+[Phase/Interpolation](../RatiSLT/Phase/Interpolation.lean) proves this by showing that the vectors of exponential monomials $y^p e^{-t_jy}$ span the probe space on the common support. Analytic continuation and successive removal of the slowest exponential and highest polynomial degree give independence. Smooth bumps approximate evaluations. The convex cones of attainable increments therefore contain a common open set. A large common multiple of an interior vector absorbs the original evidence and all prescribed offsets. This is an exact existence proof.
+
+Order zero gives the energy rankings. At a tie the derivative of the energy difference is $(z_{ij1}-z_{aj1})/Z_a^{\rm new}(t_j)$. When this vanishes, the second derivative has the same formula with index two. With integrable reference logs all strict rankings and simple switches occur simultaneously in the empirical diagram with probability tending to one. The search windows can be disjoint and arbitrarily small. Additional switches outside them are allowed. This gives no uniform lower bound on the sizes of the normalized posterior gaps.
+
+[Reentry](../RatiSLTExamples/Reentry.lean) realizes the construction for two misspecified normal crossings of arbitrary dimensions, even signal powers and arbitrary prior orders. The signals have opposite signs. Every strictly positive offset and gap $0<c-a<-\tfrac12\log(3/4)$ works, since the loss ranges overlap. The reference losses are deterministic but the variance in §32 is positive at every time. For **every** sample of size $n>0$, the empirical log odds in favor of the positive signal exceed their population value at **all** $t>0$ exactly when true votes outnumber false votes. A balanced sample gives equality everywhere. Consequently the joint probability of winning any nonempty family of positive population ties tends to $1/2$, independently of how many ties are specified.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -968,6 +989,7 @@ lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
 lake build RatiSLT.Analytic.Diagram
 lake build RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch
 lake build RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation
+lake build RatiSLT.Analytic.Interpolation RatiSLTExamples.Reentry
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
