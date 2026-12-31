@@ -1618,6 +1618,20 @@ $$
 $$
 It is positive for every such interval or zero for all of them. Scaling a direction in the support by $t>0$ multiplies $U$ by $t^{k+d}$ and $B$ by $t^k$, so any positive root can be moved into any prescribed interval. `Edge.transition_iff` gives a resolution-independent test once the face is known. At some finite sample size the two statistics of §62 must have opposite signs with positive probability. In §64, `Cascade.tie_subset_law` therefore gives the same product law for **which intervals contain any exact half-mass tie** as for the endpoint comparisons.
 
+### 66. Can two nearby ties survive?
+
+On the two-term faces of §65 the answer is **no** with probability tending to one. On any fixed $[l,r]\subset(0,\infty)$ the posterior reaches the threshold either zero times or exactly once. In the second case the tie is interior and the derivative of the actual readout in $w$ is nonzero. The sign of the higher-degree empirical statistic in §62 determines the orientation. `Edge.threshold` in [EdgeCount](../RatiSLT/Analytic/EdgeCount.lean) identifies the strict decision at **every** multiplier on both sides of that tie.
+
+Here is the extra analytic step. A uniform approximation to the values alone can miss additional nearby zeros. Let $Z(\beta)$ be the signed unnormalized evidence, with the common empirical reference factored out. Write $T(\beta)=(n\beta)^{-\lambda}L^{m-1}$ with $L=\log(n\beta)$ and $(\lambda,m)$ the leading pole. [SecantExpansion](../RatiSLT/Analytic/SecantExpansion.lean) evaluates both endpoints of a relative step $L^{-(\rho+1)}$ to accuracy $o_P(L^{-(2\rho+1)})$ before dividing by the step. [ThermalSlope](../RatiSLT/Analytic/ThermalSlope.lean) bounds each component's secant error by its evidence at $\beta/4$ and $2\beta$. Together they give, for any real $t$ and any face at positive order $\rho$,
+$$
+ \frac{L^\rho}{T(\beta)}
+ \left[\beta Z'(\beta)-(-\lambda+t)Z(\beta)\right]
+ =\sum_{aj+r=\rho}(j/2-t)w^jD_{jr}(\xi_n)+o_P(1).
+$$
+The expansion holds at data-dependent multipliers in a fixed positive compact interval. At $t=k/2$ the lower power disappears, leaving $(d/2)w^{k+d}U_n$. The leading coefficient has no limiting atom at zero. Thus $\beta^{\lambda-k/2}Z(\beta)$ is strictly monotone with high probability. Its positive normalization preserves all signs and simplicity of the root. The raw posterior itself need not be monotone.
+
+In the experiments of §63, `Cascade.count_law` therefore gives the product law of §64 for **exact crossing counts**. For any chosen subset of scales, count a sample only if every selected interval contains one simple half-mass crossing and all other intervals contain no tie. The limiting probability is $\prod_{k\in S}p_k\prod_{k\notin S}(1-p_k)$. The conclusion is local to the specified intervals.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1672,6 +1686,7 @@ lake build RatiSLT.Analytic.Newton
 lake build RatiSLT.Analytic.PoleTransport
 lake build RatiSLTExamples.NewtonSharp
 lake build RatiSLT.Analytic.Edge
+lake build RatiSLT.Analytic.SecantExpansion RatiSLT.Analytic.ThermalSlope RatiSLT.Analytic.EdgeCount
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

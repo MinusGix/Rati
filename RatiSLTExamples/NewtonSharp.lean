@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Edge
+import RatiSLT.Analytic.EdgeCount
 import RatiSLT.Phase.ScaleChain
 import RatiSLTExamples.SignedDirections
 
@@ -19,6 +19,8 @@ The switch indicators converge jointly to independent Bernoulli draws
 with explicit probabilities given by disjoint products of Gaussians.
 The same product law holds for the presence of a tie *anywhere* in
 each prescribed interval, including sample-dependent multipliers.
+On one event of probability tending to one all these crossings are
+unique and simple.
 
 The models are normalized singular normal crossings. They share a
 reference prediction, learning coefficient and underlying data. Their
@@ -672,7 +674,6 @@ theorem supremum (hn : 0 < n) :
   have hr (k) := (inv_lt_one_of_one_lt₀ (hp N k)).trans (hp N k)
   exact hb ⟨_, _, hl, hr, product_limit C i c hiid hl hr⟩
 
-
 theorem edge (k : Fin n) :
     Newton.Edge A (Coexistence.contrast (active D (leader C) 0) (side C) 0)
       (delay D (leader C)) (C.scale k) (C.degree k.succ) (C.fall k) := by
@@ -712,5 +713,53 @@ theorem tie_subset_law (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) (U : Set (F
   refine Contact.probability_transfer ?_ (subset_law C i c hiid hl hr U)
   filter_upwards [detect_all C i c hiid hl fun k => (hr k).le] with x hx
   simp only [hx]
+
+
+/-- The posterior mass curve on one scale. -/
+def curve (Xs : ℕ → Ω → Data C.size) (x : ℕ × Ω) (k : Fin n) (w : ℝ) :=
+  positive C i c Xs x (Axis.power (C.scale k) w x.1)
+
+/-- A full count specification. A set bit means exactly one simple
+half-mass crossing in the interior. A clear bit excludes every tie. -/
+def counts (Xs : ℕ → Ω → Data C.size) (l r : Fin n → ℝ)
+    (x : ℕ × Ω) (bits : Fin n → Bool) : Prop :=
+  ∀ k, if bits k then Newton.Edge.Simple (curve C i c Xs x k) (l k) (r k) (1/2)
+    else ∀ w ∈ Icc (l k) (r k), curve C i c Xs x k w ≠ 1/2
+
+omit hiid [MeasurableSpace Ω] [IsProbabilityMeasure ν] in
+private theorem simple {f : ℝ → ℝ} {l r : ℝ} :
+    Newton.Edge.Simple (fun w => 2 * f w - 1) l r 0 ↔ Newton.Edge.Simple f l r (1/2) := by
+  have he (x : ℝ) : 2 * x - 1 = 0 ↔ x = 1/2 := by constructor <;> intro he <;> linarith
+  simp only [Newton.Edge.Simple, he, deriv_sub_const, deriv_const_mul_field,
+    mul_ne_zero_iff, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, true_and]
+
+theorem count_spec (hl : ∀ k, 0 < l k) (hr : ∀ k, l k ≤ r k) :
+    ∀ᶠ x in inProbability ν, ∀ bits, counts C i c Xs l r x bits ↔
+      bits = switches (readings C i c Xs l r x.1 x.2) := by
+  let A t := Classical.choice (D t).has_atlas
+  filter_upwards [eventually_all.mpr fun k => (edge C i c A k).simple_iff hiid
+    (ahead C i c) (hl k) (hr k), detect_all C i c hiid hl hr] with x hx hd bits
+  rw [hd, funext_iff, counts]
+  refine forall_congr' fun k => ?_
+  have h := hx k
+  have he (z : ℝ) : 2 * z - 1 = 0 ↔ z = 1/2 := by constructor <;> intro he <;> linarith
+  have ht : Axis.reading D Xs 0 (side C) (C.scale k) x =
+      fun w => 2 * curve C i c Xs x k w - 1 := funext (reading_eq C i c Xs _ x)
+  rw [ht, simple] at h
+  simp only [he] at h
+  cases bits k
+  · simp [ties, curve]
+  rw [ite_eq_left rfl, h]
+  simp [ties, curve]
+
+/-- The joint law for *exact* empirical crossing counts at prescribed
+scales. The event excludes every extra tie, even arbitrarily close to
+the unique simple crossing counted on a selected scale. -/
+theorem count_law (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) (U : Set (Fin n → Bool)) :
+    Tendsto (fun N => ν.real {ω | ∃ b ∈ U, counts C i c Xs l r (N, ω) b}) atTop
+      (𝓝 ((Measure.pi (bitLaw C i c l r)).real U)) := by
+  refine Contact.probability_transfer ?_ (subset_law C i c hiid hl hr U)
+  filter_upwards [count_spec C i c hiid hl fun k => (hr k).le] with x hx
+  simp [hx]
 
 end Rati.SLT.Signal.Cascade

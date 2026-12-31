@@ -119,7 +119,8 @@ theorem tight_curve (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
   · exact hU.tight.pow j
   · exact Tight.bounded (K := 0) (.of_forall fun _ => by simp)
 
-private theorem term (hv : Below A c g a ρ) (j r : ℕ) :
+/-- One scaled monomial with its signed empirical coefficient. -/
+theorem track_term (hv : Below A c g a ρ) (j r : ℕ) :
     Tendsto (fun x => (L x)^ρ * ((√(b x))^j * (1/L x)^r *
       entry A c g j r (fields A Xs x.1 x.2)) -
       (if a * j + r = ρ then U x ^ j else 0) * entry A c g j r (fields A Xs x.1 x.2))
@@ -138,7 +139,9 @@ private theorem term (hv : Below A c g a ρ) (j r : ℕ) :
   exact (hh.mul_vanishing hd).congr' (.of_forall fun _ => by ring)
 
 omit h in
-private theorem remainder (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
+/-- Truncation before discarding terms of lower or higher order.
+This is useful for taking small differences of the normalized weights. -/
+theorem series_error (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
     Tendsto (fun x => (L x)^ρ * (signed D Xs b c g x -
       ∑ i, c i * (1/L x)^(g i) * (A i).jointSeries (depth a ρ)
         (fields A Xs x.1 x.2 i) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) := by
@@ -161,9 +164,9 @@ theorem track_adaptive (hv : Below A c g a ρ) :
     Tendsto (fun x => (L x)^ρ * signed D Xs b c g x -
       band A c g a (U x) ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
   have ht := tendsto_finsetSum (Finset.range (depth a ρ + 1)) (fun j _ =>
-    tendsto_finsetSum (Finset.range (width D g)) fun r _ => term h hiid hU hv j r)
+    tendsto_finsetSum (Finset.range (width D g)) fun r _ => track_term h hiid hU hv j r)
   simp only [Finset.sum_const_zero, Finset.sum_sub_distrib, ← Finset.mul_sum] at ht
-  have hh := (remainder (A := A) hiid hU c g ρ).add ht
+  have hh := (series_error (A := A) hiid hU c g ρ).add ht
   rw [add_zero] at hh
   refine hh.congr' ?_
   filter_upwards [] with x

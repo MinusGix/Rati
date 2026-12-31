@@ -60,6 +60,9 @@ import RatiSLT.Analytic.PoleTransport
 import RatiSLTExamples.SignedDirections
 import RatiSLTExamples.NewtonSharp
 import RatiSLT.Analytic.Edge
+import RatiSLT.Analytic.SecantExpansion
+import RatiSLT.Analytic.ThermalSlope
+import RatiSLT.Analytic.EdgeCount
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1038,6 +1041,16 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.transition_iff,
     ``Rati.SLT.Signal.Cascade.detect_all,
     ``Rati.SLT.Signal.Cascade.tie_subset_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Tilt.secant,
+    ``Rati.SLT.Phase.Basin.Mixed.Tilt.track,
+    ``Rati.SLT.Phase.Basin.Mixed.Tilt.euler_eq,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.derivative_sign,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.ordered,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.unique_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.threshold,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.simple_law,
+    ``Rati.SLT.Signal.Cascade.count_spec,
+    ``Rati.SLT.Signal.Cascade.count_law,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
