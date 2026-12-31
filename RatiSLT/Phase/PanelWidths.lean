@@ -79,10 +79,11 @@ end Refinement
 
 /-! ## From local comparisons to a uniform law -/
 
-theorem uniform_of_crossings {X Y : ℕ → ℕ → ℝ} (hx : ∀ n, Monotone (X n))
+theorem uniform_of_crossings {α : Type*} [LinearOrder α] {X Y : ℕ → α → ℝ}
+    (hx : ∀ n, Monotone (X n))
     (hy : ∀ᶠ n in atTop, Monotone (Y n)) (hX : ∀ n m, X n m ∈ Icc (0 : ℝ) 1)
     (hY : ∀ᶠ n in atTop, ∀ m, Y n m ∈ Icc (0 : ℝ) 1)
-    (h : ∀ a ∈ Ioo (0 : ℝ) 1, ∃ N : ℕ → ℕ,
+    (h : ∀ a ∈ Ioo (0 : ℝ) 1, ∃ N : ℕ → α,
       Tendsto (fun n => X n (N n)) atTop (𝓝 a) ∧ Tendsto (fun n => Y n (N n)) atTop (𝓝 a))
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n in atTop, ∀ m, |X n m - Y n m| < ε := by
   by_contra hn

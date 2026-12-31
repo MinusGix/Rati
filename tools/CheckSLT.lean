@@ -33,6 +33,8 @@ import RatiSLT.Analytic.Pilot
 import RatiSLT.Analytic.Rays
 import RatiSLT.Analytic.TerminalOrder
 import RatiSLT.Analytic.ArcIntegral
+import RatiSLT.Analytic.Coexistence
+import RatiSLT.Analytic.EmpiricalFace
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -737,6 +739,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.arc_mean,
     ``Rati.SLT.Phase.Basin.ChartLaw.potential_density,
     ``Rati.SLT.Phase.Basin.ChartLaw.thermal_density,
+    ``Rati.SLT.Phase.Basin.Coexistence.transform_zero_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.report_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.report_density,
+    ``Rati.SLT.Phase.Basin.Coexistence.interior_density,
+    ``Rati.SLT.Phase.Basin.Coexistence.odds_density,
+    ``Rati.SLT.Phase.Basin.Coexistence.split_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.all_reports_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.fixed,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.balanced,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.posterior_law,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.vector_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.constant_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.uniform,
+    ``Rati.SLT.Phase.Basin.Coexistence.Window.quantile,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -1325,12 +1325,35 @@ The constant is $\sum_i c_i(\lambda_i\log b_i-\log A_i)$. For total Gibbs traini
 
 **No intermediate case.** If the relevant test fails, the contrast has an absolutely continuous limiting law. [ArcIntegral](../RatiSLT/Analytic/ArcIntegral.lean) complexifies the rotation of two independent field draws. Exponential domination gives analyticity of the denominator and its first insertion along every arc. The dichotomy of §38 then applies without requiring nonsingular field covariance. In particular a fixed threshold has zero tie probability in the nonconstant limit.
 
+## 48. Which coarse observations survive competition?
+
+[EmpiricalFace](../RatiSLT/Analytic/EmpiricalFace.lean) treats finite families with adaptive inverse temperature $b_n\to b>0$ in probability and possibly random negative log prior weights $d_{n,i}$. Include the sample fit in the leading cost
+$$
+    D_{n,i}=b_n n\widehat L_{n,i}+\lambda_i\log n-(m_i-1)\log\log n+d_{n,i}.
+$$
+A nonempty face $S$ survives if the within-face differences converge in probability to $v_i-v_j$ and every outsider has some rival beating it by a diverging margin. For common reference likelihoods, fixed prior weights leave the optimal $(\lambda,m)$ face. Subtracting the pole penalty from each $v_i$ keeps all basins in competition. Both constructions use the same sample throughout.
+
+For each $i\in S$ put $a_i=\exp(-v_i)A_i b^{-\lambda_i}$, and put $a_i=0$ outside. [Coexistence](../RatiSLT/Analytic/Coexistence.lean) and `46–47 give the random limiting posterior
+$$
+    p_i(Z)=\frac{a_i\,\mathbb E e^{\sqrt b R_{Z_i}}}
+                    {\sum_j a_j\,\mathbb E e^{\sqrt b R_{Z_j}}}.
+$$
+Here the expectation integrates the radial law for a given field, and $Z$ has the joint Gaussian field law. The empirical posterior tracks this formula in probability with the **sample** fields, and converges in distribution to $p(Z)$. It converges in probability to a deterministic vector exactly when each surviving pair passes §47's equal-moments test.
+
+**A single observation can require less.** For a readout $u_i$ such as membership in a group of basins, set $\bar u=\sum_i a_i u_i/\sum_i a_i$. By `Window.constant_iff` the readout converges in probability to a constant exactly when, on every joint innovation combination of §47,
+$$
+    \sum_i (u_i-\bar u)a_i\,\mathbb E R_{z_i}^k=0 \qquad(k\ge 0).
+$$
+The constant must be $\bar u$. This is a moment test because the posterior combines evidence before taking ratios.
+
+Otherwise the limiting readout has a density, positive almost everywhere between any two attained support values. `Window.uniform` gives convergence of cutoff probabilities uniformly over the real line. By `Window.quantile` each $0<p<1$ has a unique limiting quantile $t$, and a deterministic cutoff sequence $s_n$ satisfies $\Pr(\sum_i u_i p_{n,i}\le s_n)\to p$ **if and only if** $s_n\to t$. The finite-sample laws may have atoms.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, determining which coarse posterior summaries still fluctuate at a fixed temperature and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the depth of the moment test needed for coarse observations and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1363,6 +1386,7 @@ lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
 lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
 lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
 lake build RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral
+lake build RatiSLT.Analytic.Coexistence RatiSLT.Analytic.EmpiricalFace
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
