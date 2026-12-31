@@ -2190,6 +2190,14 @@ for all sufficiently large $n$, uniformly over such choices. For each score $g_i
 
 [DilationLaw](../RatiSLT/Analytic/DilationLaw.lean) uses both inequalities of Portmanteau, inner and outer regularity, and this strictly larger margin to transfer null sets on each such region. Iterating small contractions gives every factor in $(0,1)$. The regions with margins $1/(m+1)$ cover the limiting state almost surely. Fubini and the unbounded upper tail force any null set for the cost to be Lebesgue-null on the entire positive axis. The converse is §90.
 
+### 93. What recurs along one history?
+
+Fix a temperature and a deterministic sequence of inspection dates $r_n\to\infty$, with no spacing condition. Under the same optimal-reference conflict as in §92, [RevisionPath](../RatiSLT/Analytic/RevisionPath.lean) proves in `turnover_trace` that almost surely the finite cluster set of $M_{r_n}/(\beta\sqrt{r_n})$ is $[0,\infty)$ and arbitrarily high levels are exceeded infinitely often.
+
+`budget_trace` fixes only the scale calendar $s_n\to\infty$. Almost every path works **simultaneously** for every $d>0$, every sequence $B_n$ on that path satisfying $B_n/(\beta s_n)\to d$, and every choice of $\tau_n$ eventually between first weak arrival and permanent strict crossing. The same cluster and unboundedness conclusions hold for $\tau_n/s_n^2$. This pathwise statement uses convergence of the budgets on the realized history. The distributional statement of §91 needs only convergence in probability.
+
+The proof compares any two diverging deterministic calendars $r_n,t_n$. For $0\le a<b$, the event that normalized cost is below $b$ at the first and above $a$ at the second has probability bounded away from zero by the gap between the two limiting CDF values. A finite permutation changes all sufficiently late cumulative KL totals by a single constant. Shrinking the interval before applying Hewitt–Savage absorbs the vanishing normalized discrepancy and gives infinitely many joint visits. Taking $r_n=t_n$ handles costs. For durations, take $r_n=\lfloor x s_n^2\rfloor$ and $t_n=\lfloor y s_n^2\rfloor$ at rational $0<x<y$. Joint visits for thresholds $d/\sqrt y<a<b<d/\sqrt x$ place every admissible crossing inside this window. A countable choice of rational windows preserves the common event.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
