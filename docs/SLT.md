@@ -4,7 +4,7 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce).
+For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce). The [high-order decision law](#50-how-far-does-a-posterior-decision-move-under-annealing) determines the [number of reports](#51-the-cost-of-seeing-a-high-order-transition) needed to observe a switch.
 
 ## What is proved
 
@@ -1373,12 +1373,49 @@ $$
 $$
 Both components have $\lambda_i=1/(4i+8)$ and $m=d+1$. The first has zero influence and the second has positive influence on a positive vote. Using only the first components realizes order $2r-2$ for $r\ge2$. Using both realizes order $2r-1$. Thus **every positive order** $k$ occurs with at most $k+1$ basins. The geometry and the readout calculation hold for every resolution. The offset may be zero or strictly positive. `Attains.law` applies the explicit sample-size prior correction of §48 to obtain the empirical cutoff law at any positive limiting inverse temperature.
 
+### 50. How far does a posterior decision move under annealing?
+
+Set $s=\sqrt{\beta}$ and $t=n\beta$. [MomentExpansion](../RatiSLT/Analytic/MomentExpansion.lean) uses the signed chart integrals of §25 to expand the empirical excess evidence $Z_{ni}$ relative to its exact population counterpart $Z_i$,
+$$
+ \frac{Z_{ni}(\beta)}{Z_i(t)} =
+ \sum_{j=0}^k \frac{s^j}{j!} M_{ij}(\xi_{ni})
+       +O_P(s^{k+1}+s/\log t).
+$$
+Here $\xi_{ni}$ is the empirical chart field and $M_{ij}$ the radial moment from §47. The constant term is exactly one. Each remaining insertion carries at least one power of $s$. A single bound on controlled fields works for every $0<\beta\le1$ at sufficiently large $t$, so selecting the temperature on the training data is allowed.
+
+**Precision.** For $k\ge1$, assume $\beta\to0$, $t\to\infty$ and $s^{k-1}\log t\to\infty$ in probability. This makes the remainder $o_P(s^k)$. When $\beta(\log n)^a\to w>0$ with $a>0$, the precision condition holds exactly when $a(k-1)<2$. This criterion describes the bound. Particular models may have smaller errors. The single choice $\beta=1/(\log\log n)^2$ works at every fixed order.
+
+**Balancing the competitors.** In [AnnealedFace](../RatiSLT/Analytic/AnnealedFace.lean) the weight before applying the empirical correction is
+$$
+ w_{ni}^0=e^{H_n-\beta n L_{ni}-d_{ni}} Z_i(t)
+          = a_i+s^k\delta_i+o_P(s^k),\qquad A=\sum_i a_i>0.
+$$
+$L_{ni}$ is the empirical reference fit, $d_{ni}$ the charge and $H_n$ an arbitrary common shift. A component can contribute drift with $a_i=0$. For references equal almost everywhere, $d_{ni}=\log Z_i(t)-\log a_i$ works exactly for positive target weights. With precision through $k+1$, charges $v_i-\lambda_i\log t+(m_i-1)\log\log t$ suffice, giving $a_i=e^{-v_i}$ times the local amplitude and zero drift. Matching pole types then permit ordinary fixed charges.
+
+Write $U_n=\sum_i u_i p_{ni}$ for the actual posterior readout, $e_i=(u_i-r)a_i$ and $M_j=\sum_i e_i M_{ij}$. The quantity $(U_n-r)/s^k$ is tight **iff** every $M_j$ for $j<k$ vanishes on the joint innovation directions. The zeroth test checks the chosen center $r$. Under those cancellations the limit is
+$$
+  Y=\frac{M_k(G)/k!+\sum_i(u_i-r)\delta_i}{A}
+$$
+for the joint Gaussian field $G$. Further cancellation at $k$ gives exactly the deterministic limits. Otherwise $Y$ has a density and the CDF approximation is uniform in the cutoff.
+
+**Switching a decision.** Multiply each weight by $e^{\theta v_i}$, where $(u_i-r)v_i\ge0$ with a strict change on each side among the leading basins. [ReadoutThreshold](../RatiSLT/Phase/ReadoutThreshold.lean) gives the unique sample threshold $\widehat\theta$ for $U_n=r$ and both strict inequalities. [AnnealedSwitch](../RatiSLT/Analytic/AnnealedSwitch.lean) shows that $\widehat\theta/s^k$ has the same tightness criterion and limit $-Y/\sigma$, with $\sigma=\sum_i a_i(u_i-r)v_i/A$. At a first surviving moment the canonical tilt $v_i=u_i-r$ always works. Its slope is the leading variance. At tilt $s^kx$ the probability of the high decision tends to the CDF of $-Y/\sigma$ at $x$. Without signed drift, odd orders split evenly.
+
+### 51. The cost of seeing a high-order transition
+
+[AnnealedPanel](../RatiSLT/Analytic/AnnealedPanel.lean) compares a hidden training sample followed by $N$ independent reports of fresh posterior draws with $N$ reports from a fixed baseline $p$. Each output symbol of a finite channel supplies one readout $u_i=K_i(y)$ and center $p(y)$. Suppose the report support is unchanged, every column cancels below order $k$, and some column has a surviving moment or nonzero drift at order $k$. Then the total variation distance tends to one exactly when $N\beta^k\to\infty$ in probability and to zero exactly when $N\beta^k\to0$. At finite positive exposure §41 gives a strictly interior error and the Gaussian mixture experiment, now shifted by the vector of degree-$k$ responses. The budget may also converge jointly with the training field. For newly appearing symbols see `43–44.
+
+[RadialCompetition](../RatiSLTExamples/RadialCompetition.lean) realizes these costs at **every positive integer** $k$. For the designs in §49 with pole charges and precision through $k+1$, let $Z$ be standard normal. The scaled readout and threshold have joint limit
+$$
+   \frac{Z^k}{k! A}\left(1,-\frac{1}{p(1-p)}\right).
+$$
+Here $p$ is the prescribed interior baseline of the binary readout. In this orientation the unshifted high decision wins with limiting probability one at even orders and one half at odd orders. The same prices, channel and geometry witness the panel-size threshold.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the relation between the first surviving moment and empirical fluctuations under annealing and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, lower-order corrections at the annealing precision boundary, simultaneous alternatives of different orders and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1413,6 +1450,8 @@ lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
 lake build RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral
 lake build RatiSLT.Analytic.Coexistence RatiSLT.Analytic.EmpiricalFace
 lake build RatiSLT.Analytic.MomentOrder RatiSLTExamples.RadialCompetition
+lake build RatiSLT.Analytic.MomentExpansion RatiSLT.Analytic.AnnealedFace
+lake build RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

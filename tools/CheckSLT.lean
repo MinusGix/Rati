@@ -36,6 +36,10 @@ import RatiSLT.Analytic.ArcIntegral
 import RatiSLT.Analytic.Coexistence
 import RatiSLT.Analytic.EmpiricalFace
 import RatiSLT.Analytic.MomentOrder
+import RatiSLT.Analytic.MomentExpansion
+import RatiSLT.Analytic.AnnealedFace
+import RatiSLT.Analytic.AnnealedSwitch
+import RatiSLT.Analytic.AnnealedPanel
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -777,6 +781,39 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Competition.odd_sharp,
     ``Rati.SLT.Signal.Competition.Attains.law,
     ``Rati.SLT.Signal.Competition.all_orders,
+    ``Rati.SLT.Phase.ReadoutThreshold.Crosses.posterior_switch,
+    ``Rati.SLT.Phase.ReadoutThreshold.Crosses.binary,
+    ``Rati.SLT.Phase.ReadoutThreshold.Crosses.cut_expansion,
+    ``Rati.SLT.Phase.Basin.Atlas.uniform_series,
+    ``Rati.SLT.Phase.Basin.MomentWindow.logarithmic_iff,
+    ``Rati.SLT.Phase.Basin.MomentWindow.all,
+    ``Rati.SLT.Phase.Basin.Atlas.empirical_expansion,
+    ``Rati.SLT.Phase.Basin.Coexistence.signed_tight_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.tight_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.deterministic_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.law,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.density,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.uniform,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.exact_weights,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.pole_weights,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.fixed,
+    ``Rati.SLT.Phase.Basin.Coexistence.decision,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.crosses,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.displacement_tight_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.displacement_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.displacement_law,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.decision_probability,
+    ``Rati.SLT.Phase.Basin.Coexistence.Balance.odd_win,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.coupling,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.separation_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.invisible_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.adaptive,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.critical_error,
+    ``Rati.SLT.Phase.Basin.Coexistence.First.binary,
+    ``Rati.SLT.Signal.Competition.Attains.design,
+    ``Rati.SLT.Signal.Competition.Design.joint,
+    ``Rati.SLT.Signal.Competition.Design.decision_limit,
+    ``Rati.SLT.Signal.Competition.Design.reports,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

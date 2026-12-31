@@ -43,7 +43,8 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot \
   RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral \
   RatiSLT.Analytic.Coexistence RatiSLT.Analytic.EmpiricalFace \
-  RatiSLT.Analytic.MomentOrder RatiSLTExamples.RadialCompetition \
+  RatiSLT.Analytic.MomentOrder RatiSLT.Analytic.MomentExpansion RatiSLT.Analytic.AnnealedFace \
+  RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel RatiSLTExamples.RadialCompetition \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \

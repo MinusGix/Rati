@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Phase.MomentRecurrence
-import RatiSLT.Analytic.MomentOrder
-import RatiSLT.Analytic.EmpiricalFace
+import RatiSLT.Analytic.AnnealedSwitch
+import RatiSLT.Analytic.AnnealedPanel
 import RatiSLTExamples.SignalParity
 
 /-!
@@ -22,7 +22,9 @@ from zero, decide constancy of every posterior readout. Both the even
 and the odd limits of this test are attained by singular normal
 crossings of arbitrary dimension, using binary readouts and positive
 prior weights. All samples, prior schedules and moment tests use the
-same models.
+same models. Under annealing, the readout and the decision
+threshold converge jointly to explicit powers of a standard normal.
+The observation cost at every positive integer order is attained.
 -/
 
 noncomputable section
@@ -436,5 +438,152 @@ theorem all_orders (d : ℕ) {k : ℕ} (hk : 0 < k) :
     fun i => ⟨rfl, crossing_geometry d i.1 i.2⟩, ?_⟩
   · rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]; omega
   exact fun c β _ hp A => odd_sharp d n c β hp A
+
+section Annealed
+
+open Coexistence.Balance Phase.Panel
+
+variable [Fintype I] [Nonempty I] {M : I → Model} {c p : ℝ} {k : ℕ}
+  {A : ∀ i, (basins M (fun _ => c) i).Atlas} {v u : I → ℝ}
+  {b : ℕ × (ℕ → Bool) → ℝ}
+
+local notation "D" => basins M (fun _ => c)
+
+/-- The same prices and readout work for the limit, its boundary
+and the induced observation experiment. -/
+structure Design (A : ∀ i, (basins M (fun _ => c) i).Atlas)
+    (p : ℝ) (k : ℕ) (v u : I → ℝ) : Prop where
+  binary : ∀ i, u i = 0 ∨ u i = 1
+  order : First A (contrast (base D univ 1 v) u p) k
+  normalized : MomentRecurrence.response (moments A) (contrast (base D univ 1 v) u p) k = 1
+
+omit [Nonempty I] in
+theorem Attains.design (ha : Attains A 1 p k) : ∃ v u, Design A p k v u := by
+  obtain ⟨v, u, hu, hc, hf, he⟩ := ha
+  have ht : centered D univ 1 v u = contrast (base D univ 1 v) u p := by
+    rw [← hc]
+    rfl
+  rw [ht] at hf he
+  exact ⟨v, u, hu, hf, he⟩
+
+namespace Design
+
+def gain (M : I → Model) (c : ℝ) (v : I → ℝ) (k : ℕ) (z : ℝ) :=
+  z^k / k.factorial / ∑ i, base (basins M (fun _ => c)) univ 1 v i
+
+theorem gain_pos {z : ℝ} (hz : 0 < z ^ k) :
+    0 < gain M c v k z :=
+  div_pos (div_pos hz (by positivity)) (base_pos D univ_nonempty _ _)
+
+variable (e : Design A p k v u) (hk : 0 < k)
+  (hb : MomentWindow (inProbability P) b (k + 1))
+  (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P)
+
+include e
+
+omit [Nonempty I] in
+theorem bounded (i : I) : u i ∈ Icc (0 : ℝ) 1 := by
+  rcases e.binary i with hi|hi <;> simp [hi]
+
+omit [Nonempty I] in
+theorem readout (n : ℕ) (ω : ℕ → Bool) :
+    Balance.limit A (base D univ 1 v) 0 u p k (fields A sample n ω) =
+      gain M c v k ((√n)⁻¹ * Reentry.balance true n ω) := by
+  rw [Balance.limit, sample_moment, e.normalized, mul_one, gain]
+  simp [Coexistence.drift, Coexistence.contrast]
+
+include hk hb in
+theorem tracking :
+    let d := poleCharge D b v
+    let f := fun x : ℕ × (ℕ → Bool) => gain M c v k ((√x.1)⁻¹ * Reentry.balance true x.1 x.2)
+    Tendsto (fun x => scaled D sample b d k u p x - f x) (inProbability P) (𝓝 0) ∧
+    Tendsto (fun x => displacement D sample b d k u (offset u p) p x -
+      -f x / (p * (1 - p))) (inProbability P) (𝓝 0) := by
+  obtain ⟨μ, hμ, g⟩ := chart_law A iid
+  have h := pole_weights iid (common M c) hb (Classical.arbitrary I) v
+  have hs := hb.down (Nat.le_succ k)
+  have hv := h.crosses hs hk e.order
+  have he := slope_binary e.binary h.mass (tied (e.order.lower 0 hk))
+  exact ⟨by simpa only [e.readout] using h.track iid hs hk g e.order.lower,
+    by simpa only [e.readout, he] using h.displacement_track iid hs hk g hv e.order.lower⟩
+
+include hk hb hm
+
+/-- A single Gaussian power determines both empirical limits. The
+power may be chosen arbitrarily large, and the temperature can be
+chosen from the same votes. -/
+theorem joint :
+    let d := poleCharge D b v
+    TendstoInDistribution (fun n ω => (scaled D sample b d k u p (n, ω),
+      displacement D sample b d k u (offset u p) p (n, ω))) atTop
+      (fun z => (gain M c v k z, -gain M c v k z / (p * (1 - p))))
+      (fun _ => P) (gaussianReal 0 1) := by
+  have hs := hb.down (Nat.le_succ k)
+  have h := pole_weights iid (common M c) hb (Classical.arbitrary I) v
+  have hv := h.crosses hs hk e.order
+  have hd := poleCharge_measurable D v hm
+  let L (z : ℝ) := (gain M c v k z, -gain M c v k z / (p * (1 - p)))
+  have ht := (Reentry.vote_clt true).continuous_comp (g := L) (by unfold L gain; fun_prop)
+  have he := e.tracking hk hb
+  exact tendstoInDistribution_of_tendstoInMeasure_sub _ _ ht
+    (tendsto_inProbability_iff.mp (he.1.prodMk_nhds he.2))
+    (fun n => (Balance.measurable iid hm hd k u p n).prodMk
+      (measurable_displacement iid hv hm hd k n))
+
+/-- All odd powers give two equally likely decisions. Every even
+power in this orientation favors the high group with probability
+tending to one. -/
+theorem decision_limit :
+    Tendsto (fun n => P.real {ω | p < read u
+      (empirical D sample b (poleCharge D b v) n ω)}) atTop
+      (𝓝 (if Even k then (1 : ℝ) else 1 / 2)) := by
+  split
+  · next he =>
+    have ht : TendstoInDistribution (fun n ω => scaled D sample b (poleCharge D b v) k u p
+        (n, ω)) atTop (gain M c v k) (fun _ => P) (gaussianReal 0 1) :=
+      (e.joint hk hb hm).continuous_comp (g := Prod.fst) continuous_fst
+    have hn : ∀ᵐ z ∂gaussianReal 0 1, z ≠ 0 := by
+      rw [ae_iff]
+      simpa using (gaussianReal_absolutelyContinuous 0 one_ne_zero (measure_singleton (0 : ℝ)))
+    have hv := (positive_law (u := scaled D sample b (poleCharge D b v) k u p)
+      ht (hn.mono fun _ hz => gain_pos (he.pow_pos hz))).1
+    refine Contact.probability_transfer (U := fun _ => univ) ?_ (by simp)
+    filter_upwards [hv, scale_pos hb k] with x hx hy
+    rw [Coexistence.scaled, lt_div_iff₀ hy, zero_mul, sub_pos] at hx
+    exact iff_of_true trivial hx
+  next he =>
+    obtain ⟨μ, hμ, g⟩ := chart_law A iid
+    have h := pole_weights iid (common M c) hb (Classical.arbitrary I) v
+    exact h.odd_win iid (hb.down (Nat.le_succ k)) hk g hm (poleCharge_measurable D v hm)
+      e.order (Nat.not_even_iff_odd.mp he) (by simp [Coexistence.drift, Coexistence.contrast])
+
+omit hb hm in
+theorem order_bit (hp : p ∈ Ioo (0 : ℝ) 1) :
+    ChannelOrder A (base D univ 1 v) 0 (binaryChannel u e.bounded)
+      (bit p (Ioo_subset_Icc_self hp)) k := by
+  have hs : MomentWindow (inProbability P) MomentWindow.slow (k + 1) :=
+    MomentWindow.all horizon _
+  have h := pole_weights iid (common M c) hs (Classical.arbitrary I) v
+  have hv := h.crosses (hs.down (Nat.le_succ k)) hk e.order
+  exact e.order.binary e.bounded hp (hv.high.imp fun _ hi => sub_pos.mp hi.2.1)
+    (hv.low.imp fun _ hi => sub_neg.mp hi.2.1) _
+
+/-- Exact number-of-reports scale for these binary experiments.
+The training votes are never revealed to the observer. -/
+theorem reports (hp : p ∈ Ioo (0 : ℝ) 1) (N : ℕ → ℕ) :
+    let S := ChannelOrder.source iid hm (poleCharge_measurable D v hm) D
+      (binaryChannel u e.bounded)
+    let S₀ := fixed P (fun _ => bit p (Ioo_subset_Icc_self hp))
+    (Separates S S₀ N ↔ Tendsto (fun x => N x.1 * b x ^ k) (inProbability P) atTop) ∧
+    (Tendsto (fun n => Rati.Learning.tvDist (observations S N n) (observations S₀ N n))
+       atTop (𝓝 0) ↔ Tendsto (fun x => N x.1 * b x ^ k) (inProbability P) (𝓝 0)) := by
+  have h := pole_weights iid (common M c) hb (Classical.arbitrary I) v
+  have hs := hb.down (Nat.le_succ k)
+  have hd := poleCharge_measurable D v hm
+  have o := e.order_bit hk hp
+  exact ⟨o.separation_iff h iid hk hm hd hs N, o.invisible_iff h iid hk hm hd hs N⟩
+
+end Design
+end Annealed
 
 end Rati.SLT.Signal.Competition
