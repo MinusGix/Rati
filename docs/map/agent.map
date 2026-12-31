@@ -1918,6 +1918,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   shared_ontology_hirshleifer_destroys_surplus
   cautious_vs_proxy_regret_exact_factor_two_separation
   safe_amplification_two_delta_sharp
+  running_average_lags
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -2032,7 +2033,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   nonRefining_recarveCert_guarantees general_nPlayer_coalitional_refinement_bounds
   nonPredatory_refinement_preserves_bystander_core
   questions_recover_at_own_rate groups_recover_at_own_rate certified_split_learns_at_own_rates
-  no_estimate_beats_own_count
+  no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
+  exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
+  certified_split_without_grid
 
 # ================================================================ the library
 
@@ -2352,3 +2355,10 @@ result: questions_recover_at_own_rate = Asked one question a round, every questi
 result: groups_recover_at_own_rate = The same for overlapping groups, if each group's error is divided by its own count before it steers the forecast.
 result: certified_split_learns_at_own_rates = Splitting a concept makes the new parts slow to learn when they are rare. The old concept is learned as fast as before.
 result: no_estimate_beats_own_count = No method learns a value from n yes/no answers much better than 1 / sqrt n.
+result: exp_surprise_sq_le_one = The luck in the answers about a concept is small compared with how often it was asked about, even when we choose the questions as we go.
+result: questions_recover_in_bits = Doubling our confidence in what was learned costs a fixed amount instead of doubling the price.
+result: certified_split_learns_in_bits = The same after a certified split.
+result: repeated_question_error_le = Averaging the answers to a question learns its value as fast as any method can, even when our forecasts influence the answers.
+result: rare_questions_without_grid = The same for many questions asked in any order, each at a rate set by its own count.
+result: certified_split_without_grid = After a certified split, a rarely asked part disturbs the old concept only in proportion to its weight.
+result: running_average_lags = Averaging fails when the answers drift without being tied to any value.
