@@ -337,9 +337,9 @@ end Oracle
 variable {a D} {b : ℕ → Ω → ProbDist I ℝ}
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] [Nonempty I] in
-theorem Follows.nonneg (h : Follows D a hiid b) :
-    ∀ᵐ ω ∂P, ∀ n, 0 ≤ switchingCost D a Xs b n ω := by
-  filter_upwards [h.support] with ω hw n
+theorem Follows.monotone (h : Follows D a hiid b) :
+    ∀ᵐ ω ∂P, Monotone (fun n => switchingCost D a Xs b n ω) := by
+  filter_upwards [h.support] with ω hw
   have hh (k : ℕ) : (∑ j, b k ω j * (D j).reference (Xs k ω)) ≤
       bestLog D a Xs (k+1) ω - bestLog D a Xs k ω := by
     refine (Finset.sum_le_sum (g := fun j => b k ω j *
@@ -354,11 +354,17 @@ theorem Follows.nonneg (h : Follows D a hiid b) :
       unfold fitLog at he
       linarith
     · rw [← Finset.sum_mul,(b k ω).sum_eq_one,one_mul]
-  have hu := Finset.sum_le_sum (s := Finset.range n) fun k _ => hh k
-  rw [Finset.sum_range_sub (fun k => bestLog D a Xs k ω)] at hu
+  refine monotone_nat_of_le_succ fun k => ?_
+  simp only [switchingCost,Finset.sum_range_succ]
+  linarith [hh k]
+
+omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] [Nonempty I] in
+theorem Follows.nonneg (h : Follows D a hiid b) :
+    ∀ᵐ ω ∂P, ∀ n, 0 ≤ switchingCost D a Xs b n ω := by
+  filter_upwards [h.monotone] with ω hw n
   obtain ⟨_,_,h₀⟩ := bestLog_attained D a Xs 0 ω
-  rw [← h₀,fitLog,Finset.range_zero,Finset.sum_empty,sub_zero] at hu
-  exact sub_nonneg.mpr hu
+  have hu := hw (Nat.zero_le n)
+  simpa only [switchingCost,← h₀,fitLog,Finset.range_zero,Finset.sum_empty,sub_zero] using hu
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
 theorem law_stake (D : I → Basin q) (hiid : IsIIDSample q Xs P) (β : ℝ) (i : I) :

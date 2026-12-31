@@ -109,6 +109,8 @@ import RatiSLT.Analytic.RevisionLaw
 import RatiSLT.Analytic.BlockLaw
 import RatiSLT.Analytic.LeaderLag
 import RatiSLT.Analytic.LeaderLaw
+import RatiSLT.Analytic.PositiveTurnover
+import RatiSLT.Analytic.TurnoverDensity
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1404,6 +1406,23 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.Follows.revision_L1,
     ``Rati.SLT.Phase.Basin.Ensemble.Second.transfer,
     ``Rati.SLT.Phase.Basin.Ensemble.revision_expectation,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.monotone,
+    ``Rati.SLT.Phase.Basin.Ensemble.NoMotion.bound,
+    ``Rati.SLT.Phase.Basin.Ensemble.Stake.four_mean,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.zero_tie,
+    ``Rati.SLT.Phase.Basin.Ensemble.limiting_separation,
+    ``Rati.SLT.Phase.Basin.Ensemble.shortfall_positive,
+    ``Rati.SLT.Phase.Basin.Ensemble.shortfall_zero_iff,
+    ``Rati.SLT.Phase.Basin.Ensemble.turnover_separated,
+    ``Rati.SLT.Phase.Basin.Ensemble.movement_diverges,
+    ``Rati.SLT.Phase.Basin.Ensemble.Dilation.Pauses.uniform,
+    ``Rati.SLT.Phase.Basin.Ensemble.Dilation.couple,
+    ``Rati.SLT.Phase.Basin.Ensemble.Dilation.Pauses.variation,
+    ``Rati.SLT.Phase.Basin.Ensemble.Dilation.Pauses.density,
+    ``Rati.SLT.Phase.Basin.Ensemble.swing_small,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.FairScores.stable,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.pauses,
+    ``Rati.SLT.Phase.Basin.Ensemble.turnover_density,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

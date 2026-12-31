@@ -123,7 +123,7 @@ theorem FairScores.diff (h : FairScores q G) (i j : I) :
       h.mean,h.mean,sub_zero]⟩
 
 omit [Fintype I] [Nonempty I] in
-private theorem FairScores.separated (h : FairScores q G) (hiid : IsIIDSample q Xs P)
+theorem FairScores.separated (h : FairScores q G) (hiid : IsIIDSample q Xs P)
     (i j : I) (hne : ¬ (fun x => G x i) =ᵐ[q] fun x => G x j)
     {t : ℕ → ℕ} (ht : Tendsto t atTop atTop) :
     Contact.Separated P (fun x =>

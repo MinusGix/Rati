@@ -2147,6 +2147,20 @@ The Lean vector pads the remaining entries with zero. Their unscaled log odds ge
 
 `Follows.revision_L1` compares the observed pair to normalized scores and $H_n$ in mean norm. The terminal comparison uses the Watanabe residual envelope at second moments. `revision_expectation` gives convergence of expectations for **every continuous test of at most linear growth** in the two statistics. In particular $H\ge0$ almost surely and $\mathbb E H$ equals the Gaussian gain of §87, strictly positive exactly when two minimizing references differ on positive $q$-mass. The explicit segment law in §88 is the collinear case.
 
+### 90. When the revision law has a density
+
+[PositiveTurnover](../RatiSLT/Analytic/PositiveTurnover.lean) and [TurnoverDensity](../RatiSLT/Analytic/TurnoverDensity.lean) give a dichotomy for the limiting variable $H$ from §89.
+
+* If all optimal reference logs agree $q$-almost everywhere, $H=0$ almost surely. This says nothing about lower orders of the cumulative KL.
+* Otherwise $H>0$ almost surely and its law is absolutely continuous with respect to Lebesgue measure. `movement_diverges` proves that **on almost every stream**, cumulative posterior KL tends to infinity. The statement does not require a permanent leader or a lower bound on individual jumps.
+
+Two different mechanisms exclude singular mass.
+
+**At zero.** For any optimal score $i$, compare the leader account to that score, writing $M_n$ for the difference in square-root units. For any test $w$ of the first $n$ observations,
+$\mathbb E[w M_{4n}]=\mathbb E[w M_n]/2$ for bounded $w$. The raw shortfall never decreases, so $H_{4n}\ge H_n/2$. Put $w_k(x)=(1-k\max(x,0))_+$. Then $w_{2k}(H_{4n})\le w_k(H_n)$, and the limiting expectations of these tests agree as $k\to\infty$ after $n\to\infty$. A uniform second moment bound controls the cost of changing tests. On $H=0$, the limiting account equals the largest score. Its advantage over each score must have nonpositive restricted mean, forcing a tie of every score there. Any nonzero Gaussian contrast excludes such a tie.
+
+**Away from zero.** On a deterministic window of $o(n)$ steps after $n$, all distinct optimal scores keep their order with probability tending to one. The starting gaps avoid small neighborhoods of zero on the $\sqrt n$ scale by the CLT, and a maximal inequality controls all subsequent increments. This freezes the raw shortfall throughout the window even when the tie allocation changes. `Pauses.variation` couples the limit to small dilations of itself with arbitrarily high probability of equality. For a Lebesgue-null set $A$ and any nonzero $x$, almost every dilation of $x$ misses $A$. Fubini and this coupling transfer the conclusion to $H$ itself. The proof uses exact pauses of the comparison account. It never requires the posterior to be exactly stationary.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
