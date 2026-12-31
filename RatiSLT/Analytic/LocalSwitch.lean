@@ -223,8 +223,9 @@ theorem reading_clt (hiid : IsIIDSample q Xs P) (t : ℝ) :
   simpa only [readingSum, B.mean_reading, mul_zero, sub_zero] using
     centered_clt (B.measurable_reading t) (B.reading_memLp t) hiid
 
-private theorem tight_gaussian {Y : ℕ × Ω → ℝ} {v : NNReal}
-    (h : TendstoInDistribution (fun n ω => Y (n, ω)) atTop id (fun _ => P) (gaussianReal 0 v)) :
+theorem tight_real {Y : ℕ × Ω → ℝ} {Ω' : Type*} [MeasurableSpace Ω']
+    {Q : Measure Ω'} [IsProbabilityMeasure Q] {Z : Ω' → ℝ}
+    (h : TendstoInDistribution (fun n ω => Y (n, ω)) atTop Z (fun _ => P) Q) :
     Tight P Y := by
   intro ε hε
   obtain ⟨M, N, hM⟩ := h.eventually_measure_norm_gt_le hε
@@ -271,7 +272,7 @@ theorem local_response (hiid : IsIIDSample q Xs P) {t : ℝ} (ht : 0 < t) :
     Tendsto (fun x => (B.fitted Xs x t - B.sampleEnergy Xs x t) / (t / √x.1) -
       B.readingSum Xs t x) (inProbability P) (𝓝 0) := by
   have h₁ := B.partition_response hiid ht
-  have h₂ := tight_gaussian (Y := B.readingSum Xs t) (B.reading_clt hiid t)
+  have h₂ := tight_real (Y := B.readingSum Xs t) (B.reading_clt hiid t)
   have hp := B.population_pos t
   have h₃ := (Tight.bounded (U := fun _ => B.population t) («K» := |B.population t|)
     (P := P) (Eventually.of_forall fun _ => le_rfl)).mul h₂
@@ -376,7 +377,7 @@ theorem local_limit (hiid : IsIIDSample q Xs P) (hl : Integrable B.reference q)
     ∀ᶠ δ in 𝓝[>] (0:ℝ), Tendsto (fun x =>
       B.localMove C Xs t δ x - B.equilibriumNoise C Xs t x) (inProbability P) (𝓝 0) := by
   have h := diagram_limit hiid hl hr
-  have hy := tight_gaussian (Y := B.equilibriumNoise C Xs t) (equilibrium_clt hiid hl hr h₂ t)
+  have hy := tight_real (Y := B.equilibriumNoise C Xs t) (equilibrium_clt hiid hl hr h₂ t)
   filter_upwards [h.branches hd, self_mem_nhdsWithin] with δ hb (hδ : 0 < δ)
   obtain ⟨a, ha, he⟩ := h.displacement hδ hd hb
   unfold localMove

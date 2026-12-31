@@ -15,6 +15,7 @@ import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
 import RatiSLT.Analytic.Displacement
 import RatiSLT.Analytic.LocalSwitch
+import RatiSLT.Analytic.Contact
 import RatiSLT.Analytic.Interpolation
 import RatiSLT.Analytic.LevelTrace
 import RatiSLT.Analytic.Sublevels
@@ -460,6 +461,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Reentry.Favors.majority,
     ``Rati.SLT.Signal.Reentry.Favors.ties_half,
     ``Rati.SLT.NormalCrossing.Monomial.reentry,
+    ``Rati.SLT.Phase.Contact.Order.of_jet,
+    ``Rati.SLT.Phase.Contact.Order.energy,
+    ``Rati.SLT.Phase.Contact.count,
+    ``Rati.SLT.Phase.Contact.Perturbation.split,
+    ``Rati.SLT.Phase.Basin.diagram_slope_noise,
+    ``Rati.SLT.Phase.Basin.contact_distance,
+    ``Rati.SLT.Phase.Basin.contact_joint,
+    ``Rati.SLT.Phase.Basin.contact_count,
+    ``Rati.SLT.Phase.Basin.even_law,
+    ``Rati.SLT.Phase.Basin.even_half,
+    ``Rati.SLT.Phase.Basin.Prescribed.contact,
+    ``Rati.SLT.Signal.Reentry.Favors.synchronized,
+    ``Rati.SLT.Signal.Reentry.Favors.joint_half,
+    ``Rati.SLT.NormalCrossing.Monomial.synchronized_contacts,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

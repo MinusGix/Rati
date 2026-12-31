@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Interpolation
+import RatiSLT.Analytic.Contact
 import RatiSLTExamples.SignalParity
 
 /-!
@@ -15,7 +16,8 @@ crossovers and tangencies. All the priors are fixed before sampling.
 An independent choice of sign in each component keeps the population
 geometry but makes the empirical switches move together. At *every*
 positive population tie, including multiple contacts, the sample
-majority decides the ordering exactly at each sample size.
+majority decides the ordering exactly at each sample size. Even the
+numbers of switches near the ties can be synchronized.
 
 The reference likelihood on the support of the data is constant in
 each component. Randomness here is due to the singular regions.
@@ -294,6 +296,101 @@ theorem variance_pos (t : ℝ) : 0 < Var[B.equilibriumContrast C t; q] := by
   linarith [h.reading_pos t, g.reading_pos t]
 
 end Favors
+
+theorem decisive (b : Bool) :
+    ∀ᶠ x in inProbability P, balance b x.1 x.2 ≠ 0 := by
+  have hs := Contact.Separated.of_weak
+    (Y := fun x => (√x.1)⁻¹ * balance b x.1 x.2) (vote_clt b)
+    (by
+      rw [Measure.map_id]
+      exact gaussianReal_absolutelyContinuous _ one_ne_zero (measure_singleton _))
+  filter_upwards [hs 0 tendsto_const_nhds] with x hx h
+  simp [h] at hx
+
+variable {J : Type*} {T : J → ℝ} {p : J → ℕ} {w : J → Bool}
+
+/-- Joint configuration in disjoint windows. Odd contacts persist.
+Each even contact produces a pair precisely for one of the majorities.
+All the roots counted here are transverse. -/
+def Pattern (B C : Basin q) (T : J → ℝ) (p : J → ℕ) (w : J → Bool)
+    (δ : ℝ) (d : Bool) (x : ℕ × (ℕ → Bool)) : Prop :=
+  ∀ j, let U := Contact.window (B.sampleDiagram C sample x) (T j) 0 δ
+       U.Finite ∧ (∀ u ∈ U, deriv (B.sampleDiagram C sample x) u ≠ 0) ∧
+        U.ncard = if Even (p j) then if w j = d then 2 else 0 else 1
+
+theorem Pattern.unique {δ : ℝ} {u v : Bool} {x : ℕ × (ℕ → Bool)}
+    (he : ∃ j, Even (p j)) (h : Pattern B C T p w δ u x) (g : Pattern B C T p w δ v x) :
+    u = v := by
+  obtain ⟨j, hj⟩ := he
+  have h' := (h j).2.2.symm.trans (g j).2.2
+  cases u <;> cases v <;> cases hq : w j <;> simp [hj, hq] at h' ⊢
+
+namespace Favors
+
+variable [Finite J] (h : Favors B b) (g : Favors C (!b))
+include h g
+
+/-- Arbitrarily many different contact orders can share a single
+random bit. A single empirical majority decides the entire list. -/
+theorem synchronized (ht : ∀ j, 0 < T j) (hz : ∀ j, B.diagram C (T j) = 0)
+    (ho : ∀ j, ∃ a, Contact.Order (B.diagram C) (T j) (p j) a ∧ (0 < a ↔ w j = b)) :
+    ∀ᶠ δ in 𝓝[>] (0:ℝ), ∀ᶠ x in inProbability P, ∀ d : Bool,
+      0 < balance d x.1 x.2 → Pattern B C T p w δ d x := by
+  have hj (j : J) : ∀ᶠ δ in 𝓝[>] (0:ℝ), ∀ᶠ x in inProbability P, ∀ d : Bool,
+      0 < balance d x.1 x.2 →
+      let U := Contact.window (B.sampleDiagram C sample x) (T j) 0 δ
+      U.Finite ∧ (∀ u ∈ U, deriv (B.sampleDiagram C sample x) u ≠ 0) ∧
+        U.ncard = if Even (p j) then if w j = d then 2 else 0 else 1 := by
+    obtain ⟨a, ha, hs⟩ := ho j
+    filter_upwards [contact_count iid Integrable.of_finite Integrable.of_finite
+      (Signal.memLp _ _) (ht j) ha (h.variance_pos g _) (z := 0) (d := 0)
+      (fun _ => aemeasurable_const) tendsto_const_nhds] with δ hδ
+    filter_upwards [hδ, horizon.eventually_gt_atTop 0] with x hx hn d hd
+    have hs' : 0 < contactScale (T j) x := by
+      have := ht j
+      unfold contactScale
+      positivity
+    simp only [switches, Pi.zero_apply, mul_zero, add_zero, hz] at hx
+    refine ⟨hx.1, hx.2.1, hx.2.2.trans ?_⟩
+    have hv := h.majority g (ht j) hn x.2
+    have he : 0 < Contact.deficit (B.trial C sample (T j) 1 a 0) (contactScale (T j)) x ↔
+        w j = d := by
+      simp only [Contact.deficit, trial, Contact.side, Pi.zero_apply, mul_zero, add_zero,
+        div_pos_iff_of_pos_right hs', neg_pos, div_neg_iff, sub_neg, sub_pos, hv.1, hv.2.2,
+        show a < 0 ↔ ¬0 < a from (lt_iff_le_and_ne.trans (by simp [ha.lead])), hs]
+      by_cases de : d = b
+      · subst d
+        simp [hd, hd.not_gt]
+      have hn' : d = !b := by
+        cases d <;> cases b <;>
+          simp_all only [ne_eq, Bool.not_true, Bool.not_false, not_true_eq_false]
+      rw [hn', balance_flip, neg_pos] at hd
+      simp only [hd, hd.not_gt, true_and, false_and, or_false]
+      rw [hn']
+      cases w j <;> cases b <;> decide
+    simp only [he]
+  filter_upwards [eventually_all.mpr hj] with δ hδ
+  filter_upwards [eventually_all.mpr hδ] with x hx d hd
+  exact fun j => hx j d hd
+
+/-- If at least one contact is even, the two complementary patterns
+each occur with probability tending to one half, regardless of the
+number of windows. -/
+theorem joint_half (ht : ∀ j, 0 < T j) (hz : ∀ j, B.diagram C (T j) = 0)
+    (ho : ∀ j, ∃ a, Contact.Order (B.diagram C) (T j) (p j) a ∧ (0 < a ↔ w j = b))
+    (he : ∃ j, Even (p j)) :
+    ∀ᶠ δ in 𝓝[>] (0:ℝ), ∀ d : Bool,
+      Tendsto (fun n => P.real {ω | Pattern B C T p w δ d (n, ω)}) atTop (𝓝 (1/2)) := by
+  filter_upwards [h.synchronized g ht hz ho] with δ hδ d
+  refine Contact.probability_transfer ?_ (majority_half d)
+  filter_upwards [hδ, decisive d] with x hx hd
+  refine ⟨hx d, fun hp => ?_⟩
+  by_contra! h'
+  have hm : 0 < balance (!d) x.1 x.2 := by rw [balance_flip, neg_pos]; exact lt_of_le_of_ne h' hd
+  have heq := Pattern.unique he hp (hx _ hm)
+  simp at heq
+
+end Favors
 end Reentry
 end Signal
 
@@ -425,6 +522,44 @@ theorem reentry (hk : ∀ j, Even (k j + 1)) (hl : ∀ j, Even (l j + 1))
   cases b
   · exact (shifted_model (model l s).reverse ha (hf false)).1
   exact (shifted_model (model k r) (ha.trans hc) (hf true)).1
+
+/-- Prescribe the contact orders and choose separately for each
+even contact which majority will split it. For fixed unequal losses
+and the given monomial geometries we get the exact joint limiting
+probabilities in arbitrarily many disjoint windows. -/
+theorem synchronized_contacts (hk : ∀ j, Even (k j + 1)) (hl : ∀ j, Even (l j + 1))
+    (ha : 0 < a) (hc : a < c) (hg : c - a < width)
+    (ht : ∀ j, 0 < T j) (hi : Function.Injective T) (p : J → ℕ)
+    (hp : ∀ j, 0 < p j) (he : ∃ j, Even (p j)) (w : J → Bool) :
+    let D := pair k r l s c a
+    ∃ f : Bool → ℝ → ℝ, ∃ hf : ∀ b, Interpolation.Bump (D b).loss (f b),
+      let E := fun b => (D b).shift (hf b)
+      (priorMeasure (E true).φ (E true).W).real univ =
+        (priorMeasure (E false).φ (E false).W).real univ ∧
+      (∀ j, (E true).diagram (E false) (T j) = 0 ∧
+        ∃ u, Contact.Order ((E true).diagram (E false)) (T j) (p j) u ∧ (0 < u ↔ w j = true)) ∧
+      ∀ᶠ δ in 𝓝[>] (0:ℝ), (∀ j, δ < T j) ∧
+        (∀ j i, j ≠ i → Disjoint (Icc (T j - δ) (T j + δ)) (Icc (T i - δ) (T i + δ))) ∧
+        ∀ d : Bool, Tendsto (fun n => P.real {ω |
+          Pattern (E true) (E false) T p w δ d (n, ω)}) atTop (𝓝 (1/2)) := by
+  intro D
+  obtain ⟨m, hm⟩ := (finite_range p).bddAbove
+  let z (b : Bool) (j : J) (u : ℕ) : ℝ := if u = p j ∧ w j = b then 1 else 0
+  obtain ⟨f, hf, h, hB, hC, _⟩ := reentry k r l s hk hl ha hc hg ht hi z m
+  let E := fun b => (D b).shift (hf b)
+  have hd (j : J) (u : ℕ) (hu : u < p j) : z true j u = z false j u := by
+    simp [z, hu.ne]
+  have hz (j : J) : (E true).diagram (E false) (T j) = 0 := h.tie (hd _ _ (hp j))
+  have ho (j : J) : ∃ u, Contact.Order ((E true).diagram (E false)) (T j) (p j) u ∧
+      (0 < u ↔ w j = true) := by
+    have hc' : z true j (p j) ≠ z false j (p j) := by cases hw : w j <;> simp [z, hw]
+    refine ⟨_, h.contact (hp j) (hm (mem_range_self j)) (hd j) hc', ?_⟩
+    rw [div_pos_iff_of_pos_right ((E false).jet_pos _),
+      div_pos_iff_of_pos_right (by positivity : (0:ℝ) < (p j).factorial), sub_pos]
+    cases hw : w j <;> simp [z, hw]
+  refine ⟨f, hf, h.mass_eq _ _, fun j => ⟨hz j, ho j⟩, ?_⟩
+  filter_upwards [separated_windows ht hi, hB.joint_half hC ht hz ho he] with δ hδ h'
+  exact ⟨hδ.1, hδ.2, h'⟩
 
 end NormalCrossing.Monomial
 end Rati.SLT

@@ -40,6 +40,7 @@ import RatiSLT.Phase.Basin
 import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Concentration
 import RatiSLT.Phase.Condensation
+import RatiSLT.Phase.Contact
 import RatiSLT.Phase.Crossing
 import RatiSLT.Phase.Decisions
 import RatiSLT.Phase.Detection

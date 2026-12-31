@@ -32,7 +32,8 @@ variable {X Ω I : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
   {q : Measure X} {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} {β : ℝ}
 
-private theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
+/-- A centered nondegenerate Gaussian lies above zero with probability one half. -/
+theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
     (gaussianReal 0 v).real (Ioi 0) = 1 / 2 := by
   let μ := gaussianReal 0 v
   have h₀ : μ {0} = 0 := gaussianReal_absolutelyContinuous _ hv (measure_singleton _)

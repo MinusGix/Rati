@@ -965,6 +965,26 @@ Order zero gives the energy rankings. At a tie the derivative of the energy diff
 
 [Reentry](../RatiSLTExamples/Reentry.lean) realizes the construction for two misspecified normal crossings of arbitrary dimensions, even signal powers and arbitrary prior orders. The signals have opposite signs. Every strictly positive offset and gap $0<c-a<-\tfrac12\log(3/4)$ works, since the loss ranges overlap. The reference losses are deterministic but the variance in §32 is positive at every time. For **every** sample of size $n>0$, the empirical log odds in favor of the positive signal exceed their population value at **all** $t>0$ exactly when true votes outnumber false votes. A balanced sample gives equality everywhere. Consequently the joint probability of winning any nonempty family of positive population ties tends to $1/2$, independently of how many ties are specified.
 
+## 35. When a tie splits into two switches
+
+Let the population free-energy difference satisfy
+$G(t+u)-G(t)=a u^k+O(u^{k+1})$ at $t>0$, with $a\ne 0$ and $k\ge 1$. Every isolated analytic tie has this form. Set the extra log prior odds at $G(t)+\sigma z_n$ with $\sigma=t/\sqrt n$. The correction $z_n$ can depend on the data.
+
+[Phase/Contact](../RatiSLT/Phase/Contact.lean) controls the **whole** of each sufficiently small fixed half-window. In direction $s=\pm1$ divide the gap by $a s^k$ and let $R_s$ be the supremum of rational distances with strictly negative normalized gap, or zero if none. This measurable statistic locates a switch whenever the side starts negative and has a single crossing. A uniform derivative bound prevents extra roots even near a flat contact.
+
+[Analytic/Contact](../RatiSLT/Analytic/Contact.lean) proves this bound at order $O_P(n^{-1/2})$ on compact intervals, using the same assumptions as §32. For tight $z_n$,
+
+$$
+  \frac{R_s^k}{\sigma}
+  = \left(\frac{Z_n+z_n}{a s^k}\right)_+ + o_P(1),
+$$
+
+where $Z_n$ is the normalized centered sum of the equilibrium contrast. If $z_n\to d$ in probability, the joint limit for any finite list of basins, times, directions and orders replaces $Z_n$ by the correlated Gaussian of §32 and $z_n$ by $d$. Thus the displacement scale in effective time is $n^{-1/(2k)}$. The distance theorem includes zero variance.
+
+With positive variance, with probability tending to one **all** roots in the closed window are simple. Odd order gives exactly one. Even order gives two with limiting probability $\Pr((Z+d)/a>0)$ and zero with the complementary probability. At fixed prior odds these are both $1/2$. When the variance vanishes, these counts need additional information about smaller fluctuations.
+
+For §34 the first unequal prescribed derivative at order $k$ gives $a=(z_{ijk}-z_{ajk})/(k! Z_a^{\rm new}(t_j))$. In [Reentry](../RatiSLTExamples/Reentry.lean) one can choose arbitrary positive orders and assign each even contact to either possible majority. With high probability exactly the contacts assigned to the winning majority split, and the other even contacts disappear. If any order is even, the two complementary configurations of counts in disjoint windows each have limiting probability $1/2$. This is a joint law for one sample and one fixed pair of misspecified singular models.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -990,6 +1010,7 @@ lake build RatiSLT.Analytic.Diagram
 lake build RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch
 lake build RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation
 lake build RatiSLT.Analytic.Interpolation RatiSLTExamples.Reentry
+lake build RatiSLT.Analytic.Contact
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

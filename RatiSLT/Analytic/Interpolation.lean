@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Phase.Interpolation
+import RatiSLT.Phase.Contact
 import SLT.Resolution.AtlasDataExists
 import RatiSLT.Analytic.LevelTrace
 import RatiSLT.Analytic.LocalSwitch
@@ -345,6 +346,30 @@ theorem curvature (hk : 2 ≤ k) (hz : z i j 0 = z a j 0) (hd : z i j 1 = z a j 
   have hp := (D a).jet_pos (t j)
   field_simp
   ring
+
+/-- The first unequal prescribed derivative determines the exact
+contact order, even at a flat tie. -/
+theorem contact {p : ℕ} (hp : 0 < p) (hk : p ≤ k)
+    (hz : ∀ u, u < p → z i j u = z a j u) (hne : z i j p ≠ z a j p) :
+    Contact.Order ((D i).diagram (D a)) (t j) p
+      ((z i j p - z a j p) / p.factorial / (D a).jet 0 (t j)) := by
+  let F s := exp (-(D a).profileEnergy s) - exp (-(D i).profileEnergy s)
+  have ht (b : I) : AnalyticAt ℝ (D b).profileEnergy (t j) :=
+    (curve_regular (B := D b) (D b).standing.conditionI.continuousOn_K (D b).loss).1 _ trivial
+  have he (b : I) := analyticAt_rexp.fun_comp (ht b).fun_neg
+  have hd (u : ℕ) (hu : u ≤ k) : iteratedDeriv u F (t j) = z i j u - z a j u := by
+    unfold F
+    rw [iteratedDeriv_fun_sub (he a).contDiffAt (he i).contDiffAt,
+      iteratedDeriv_evidence, iteratedDeriv_evidence, ← mul_sub,
+      ← neg_sub, h.moments i a j u hu, pow_succ]
+    rw [show ∀ (x y : ℝ), x * -(x * -1 * y) = (x*x)*y by intros; ring, ← mul_pow]
+    norm_num
+  rw [jet_zero]
+  apply Contact.Order.energy (ht i) (ht a) (sub_eq_zero.mp (h.tie (hz 0 hp)))
+  have ho := Contact.Order.of_jet ((he a).fun_sub (he i)) hp (by
+    intro u _ hu
+    rw [hd u (by omega), hz u hu, sub_self]) (by rw [hd p hk]; exact sub_ne_zero.mpr hne)
+  rwa [hd p hk] at ho
 
 theorem transverse (hk : 1 ≤ k) (hz : z i j 0 = z a j 0) (hd : z i j 1 ≠ z a j 1) :
     deriv ((D i).diagram (D a)) (t j) ≠ 0 := by
