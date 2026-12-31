@@ -210,46 +210,66 @@ private theorem correction :
       (𝓝 (r + log C.amplitude - log B.amplitude)) :=
   (hv.add_const _).sub_const _
 
-theorem center_slow (h : B.meanContrast C = 0) :
-    Slow (B.pairCenter C (k.temperature c) v) := by
+omit [IsProbabilityMeasure q] in
+theorem linear_slow {g : ℕ → ℝ} (d e : ℝ)
+    (he : ∀ᶠ n in atTop, g n = d * k.logSize c n + e * log (k.logSize c n) + v n) :
+    Slow g := by
   have hl := k.logSize_slow hc
-  have hu := (hl.scale (B.lam - C.lam)).add ((hl.logarithm (k.logSize_top hc)).scale
-    ((C.m:ℝ) - B.m))
-  refine (hu.add (Slow.of_limit (correction B C hv))).congr ?_
+  have hu := (hl.scale d).add ((hl.logarithm (k.logSize_top hc)).scale e)
+  exact (hu.add (Slow.of_limit hv)).congr (he.mono fun _ h => h.symm)
+
+omit [IsProbabilityMeasure q] in
+/-- Linear combinations of the two effective clocks with a converging
+offset. At the multiplicity scale the primary coefficient must vanish. -/
+theorem linear_drift {g : ℕ → ℝ} (d e : ℝ)
+    (heq : ∀ᶠ n in atTop, g n = d * k.logSize c n + e * log (k.logSize c n) + v n)
+    (hd : k = .multiplicity → d = 0) :
+    Drift (k.temperature c) g ((match k with | .rlct => d / 2 | .multiplicity => e) / c) := by
+  have hs := k.linear_slow hc hv d e heq
+  have he := k.exact_size c
+  have hl := k.logLog_limit hc
+  cases k with
+  | rlct =>
+    have h₀ := ((rlct.scaled_error hc).mul time_sq_small).const_mul d
+    have h₁ := ((hl.mul Profile.logLog_div_log).add time_sq_small).const_mul e
+    have hu := ((h₀.add h₁).add (hv.mul Profile.logLog_div_log)).div_const c
+    simp only [mul_zero, add_zero, zero_div] at hu
+    refine Drift.of_limit (hu.congr' ?_) hs
+    filter_upwards [heq, he, Profile.log_top.eventually_gt_atTop 0,
+      time_top.eventually_gt_atTop 0] with n hn hx hn' hp
+    rw [hn,hx]
+    simp only [size,time]
+    unfold time at hp
+    field_simp
+    ring
+  | multiplicity =>
+    have hu := ((hl.const_mul e).add hv).div_const c
+    refine Drift.of_limit (hu.congr' ?_) hs
+    filter_upwards [heq, he, time_top.eventually_gt_atTop 0] with n hn hx hp
+    rw [hn,hd rfl,hx,size]
+    field_simp
+    ring
+
+omit hv in
+private theorem centered (h : B.meanContrast C = 0) (v : ℕ → ℝ) :
+    ∀ᶠ n in atTop, B.pairCenter C (k.temperature c) v n =
+      (B.lam - C.lam) * k.logSize c n + ((C.m:ℝ) - B.m) * log (k.logSize c n) +
+        (v n + log C.amplitude - log B.amplitude) := by
   filter_upwards [(k.moderate hc).effective.eventually_gt_atTop 1] with n hn
   rw [B.pairCenter_eq C _ _ hn, h, mul_zero, zero_add]
   rfl
+
+theorem center_slow (h : B.meanContrast C = 0) :
+    Slow (B.pairCenter C (k.temperature c) v) :=
+  k.linear_slow hc (correction B C hv) _ _ (k.centered hc B C h v)
 
 /-- Both schedules give the precise accuracy needed for equality.
 Convergent log prior ratios may have arbitrary limits. -/
 theorem drift (h : k.peer B C) :
     Drift (k.temperature c) (B.pairCenter C (k.temperature c) v) (k.advantage B C / c) := by
-  have hs := k.center_slow hc B C hv h.1
-  have ht := (k.moderate hc).effective.eventually_gt_atTop 1
-  have he := k.exact_size c
-  have hl := k.logLog_limit hc
-  have hv' := correction B C hv
-  cases k with
-  | rlct =>
-    have h₀ := ((rlct.scaled_error hc).mul time_sq_small).const_mul (B.lam - C.lam)
-    have h₁ := ((hl.mul Profile.logLog_div_log).add time_sq_small).const_mul ((C.m:ℝ) - B.m)
-    have hu := ((h₀.add h₁).add (hv'.mul Profile.logLog_div_log)).div_const c
-    simp only [mul_zero, add_zero, zero_div] at hu
-    refine Drift.of_limit (hu.congr' ?_) hs
-    filter_upwards [ht, he, Profile.log_top.eventually_gt_atTop 0,
-      time_top.eventually_gt_atTop 0] with n hn hx hn' hp
-    rw [B.pairCenter_eq C _ _ hn, h.1, hx, advantage]
-    simp only [logSize, size, time]
-    unfold time at hp
-    field_simp
-    ring
-  | multiplicity =>
-    have hu := ((hl.const_mul ((C.m:ℝ) - B.m)).add hv').div_const c
-    refine Drift.of_limit (hu.congr' ?_) hs
-    filter_upwards [ht, he, time_top.eventually_gt_atTop 0] with n hn hx hp
-    rw [B.pairCenter_eq C _ _ hn, h.1, h.2 rfl, hx, advantage, size, logSize]
-    field_simp
-    ring
+  have he := k.linear_drift hc (correction B C hv) _ _ (k.centered hc B C h.1 v)
+    (fun hk => sub_eq_zero.mpr (h.2 hk))
+  cases k <;> exact he
 
 theorem loss_separation (h : B.meanContrast C < 0) :
     Tendsto (fun n => B.pairCenter C (k.temperature c) v n / (k.temperature c n * radius n))

@@ -1836,6 +1836,21 @@ With third moments of reference contrasts this holds on one event for every grou
 * At a zero endpoint the same recurrence follows if the closest point is a member $g_a$ with $\langle g_b,g_a\rangle>\|g_a\|_2^2$ for every distinct score $g_b$ in $L^2$. Duplicates are allowed. One such contact suffices even with several simultaneous critical rivals.
 * On a line the contact condition is automatic at positive width. For $g_a=s_a f$ and $\|f\|_2=1$, the width is $\max(0,\min_a s_a,-\max_a s_a)$. `Leads.line` settles the full threshold including equality. At an unexposed contact in higher dimension the first-order trace alone leaves permanence open.
 
+### 76. Which mixtures persist together at the two critical scales?
+
+Consider any finite list of empirical basins. On its lowest-loss set let the log reference ratios be $(a_j-a_i)f(X)$, where $f$ is centered, has standard deviation $\sigma>0$ and finite third absolute moment. Higher-loss alternatives only need integrable log references. With $U_n=\log(n\beta_n)$, $V_n=\log U_n$, write the scalar fluctuation as $\beta_n\sum_{k<n} f(X_k)$. A pair $(x,y)$ describes fluctuations $xU_n+yV_n+t+o(1)$ for finite offset $t$.
+
+| Schedule in §73 | Accessible pairs $(x,y)$ |
+| --- | --- |
+| RLCT | $[-2c\sigma,2c\sigma]\times\mathbb R$ |
+| Multiplicity | $\{0\}\times[-c\sigma,c\sigma]$ |
+
+[TiltWindows](../RatiSLT/Analytic/TiltWindows.lean) proves that **every** finite offset occurs at each listed pair, even on the boundary. The strict overshoot in §72 is essential there. At the RLCT scale some sequences escape all fixed secondary offsets. [Windows](../RatiSLT/Phase/Windows.lean) clips that secondary coordinate beyond all pairwise cut locations, preserving strict decisions.
+
+At each pair minimize $(L_i,\lambda_i-a_i x,1-m_i-a_i y)$ lexicographically. On the minimizing set take weights proportional to $A_i e^{t a_i-w_i}$, with Laplace amplitude $A_i$ and limiting negative log prior $w_i$. Take the closure in $t$ separately at every pair. `TiltPath.clusters` proves that the union is exactly the posterior cluster set. Every infinite itinerary of these mixtures occurs in order with any prescribed positive errors and finite block lengths. This holds on one full-measure event for all $c>0$ and convergent charges. A posterior expectation converges exactly when all accessible slope classes have the same conditional mean, including classes in the interior of a tied face.
+
+For bounded positive panels a reader confuses two states precisely when some common pair makes two sources optimal that can emit the same report. Separate accessibility in the two states is insufficient. `Basin.tilt_readers` computes the shared learnable partition by taking components of these links. Each reader can have a different law and schedule. Only the two states being compared by that reader need the same scalar fluctuation.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1902,6 +1917,7 @@ lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
 lake build RatiSLT.Analytic.PathThreshold
 lake build RatiSLT.Analytic.SharedReversal
 lake build RatiSLT.Analytic.GroupThreshold
+lake build RatiSLT.Analytic.TiltWindows
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

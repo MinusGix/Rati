@@ -84,6 +84,7 @@ import RatiSLT.Analytic.SharedReversal
 import RatiSLT.Analytic.GroupDistance
 import RatiSLT.Analytic.GroupContact
 import RatiSLT.Analytic.GroupThreshold
+import RatiSLT.Analytic.TiltWindows
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1197,6 +1198,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.threshold,
     ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.cutoff,
     ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.line,
+    ``Rati.SLT.Phase.Line.layers_iff,
+    ``Rati.SLT.Phase.Line.Expansion.limits,
+    ``Rati.SLT.Phase.Line.Expansion.concurrent,
+    ``Rati.SLT.Phase.Line.Expansion.mean_iff,
+    ``Rati.SLT.Phase.Line.common_windows,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.scan,
+    ``Rati.SLT.Phase.Basin.OnLine.tilt_path,
+    ``Rati.SLT.Phase.Basin.TiltPath.clusters,
+    ``Rati.SLT.Phase.Basin.tilt_readers,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

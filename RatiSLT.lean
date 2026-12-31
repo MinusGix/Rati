@@ -85,6 +85,7 @@ import RatiSLT.Phase.Temperature
 import RatiSLT.Phase.Thermal
 import RatiSLT.Phase.Transition
 import RatiSLT.Phase.Visibility
+import RatiSLT.Phase.Windows
 import RatiSLT.ProbeDesign
 import RatiSLT.ProbeExpectation
 import RatiSLT.ProbeInformation
