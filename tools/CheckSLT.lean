@@ -116,6 +116,8 @@ import RatiSLT.Analytic.LeaderSupport
 import RatiSLT.Analytic.DilationLaw
 import RatiSLT.Analytic.TurnoverSupport
 import RatiSLT.Analytic.RevisionPath
+import RatiSLT.Analytic.SmallCost
+import RatiSLT.Analytic.CostGrowth
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1457,6 +1459,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.Follows.strip,
     ``Rati.SLT.Phase.Basin.Ensemble.Follows.tracking_rate,
     ``Rati.SLT.Phase.Basin.Ensemble.temperature_path,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.small_cost,
+    ``Rati.SLT.Phase.Basin.Ensemble.SmallCost.Decay.growth,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.growth,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.relative_tracking,
+    ``Rati.SLT.Phase.Basin.Ensemble.movement_growth,
+    ``Rati.SLT.Phase.Basin.Ensemble.temperature_ratio_rate,
+    ``Rati.SLT.Phase.Basin.Ensemble.temperature_ratio,
+    ``Rati.SLT.Phase.Basin.Ensemble.Between.exponent,
+    ``Rati.SLT.Phase.Basin.Ensemble.budget_growth,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

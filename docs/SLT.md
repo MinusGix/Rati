@@ -2215,6 +2215,27 @@ The potential $V(x)=\max_{|u|\le R+1}(2ux-u^2)$ has slope bounded by $2(R+1)$. I
 
 For tied but distinct references, `Follows.strip` bounds the product of posterior and leader weights by $n^{-3}$ outside an interval of radius $C'\log(n+2)$, eventually almost surely. This uses the actual empirical relative-evidence rates. Inside the interval, the visit count bounds the sum of expected squared weights by $O(\sqrt n\log n)$. Summing over dyadic blocks and applying the weighted martingale law yields the stated rate. Within-basin prediction errors and the final evidence penalty are negligible on this scale.
 
+### 95. Relative cost and growth exponents
+
+Suppose two optimal reference log densities disagree with positive probability. Write $R_n=\sqrt n H_n$ for the accumulated shortfall of any predictable empirical leader. [SmallCost](../RatiSLT/Analytic/SmallCost.lean) proves that there are $m\ge2$, $a,K>0$ and $0<\rho<1$ such that, for every sufficiently large integer $r$ and every $k\ge0$,
+$$
+\Pr(R_{m^k r}\le a\sqrt r)\le K\rho^k.
+$$
+The estimate allows singular score covariance and only needs second moments of reference contrasts. The leader can randomize on ties.
+
+For two distinct scores use the leader's earnings minus each score, both divided by the square root of the date. On a fresh block, the increments of these two margins have conditional mean zero and bounded second moments. The positive part of their difference has conditional mean bounded below on sufficiently long blocks, by independence and §92. Small shortfall bounds both margins from below. Weight the event that shortfall is still small by a constant plus a small multiple of the sum of squared margins. The new increments cost little in this weight, and old margins shrink by the square root of the ratio of the dates. `SmallCost.contract` gives a strict contraction of the weighted probability for sufficiently separated dates. This accounts for a large lead inherited from the past.
+
+At $r=m^{k^2}$ both this bound and the second moment bound for $H_n$ give summable exceptional probabilities. Successive log dates have ratio tending to one. Monotonicity and §94 then give [CostGrowth](../RatiSLT/Analytic/CostGrowth.lean)
+$$
+\frac{\log R_n}{\log n},\ \frac{\log M_n(\beta)}{\log n}\longrightarrow \tfrac12,
+\qquad
+\frac{M_n(\beta)}{M_n(\gamma)}=\frac\beta\gamma+o(n^{-s})
+\quad(s<1/4)
+$$
+almost surely for each pair of fixed positive powers on the same data. `Follows.relative_tracking` gives the analogous comparison to $R_n$. The common event for all $s<1/4$ does not require a positive pathwise lower bound on $H_n$, which §93 rules out for normalized KL.
+
+By `budget_growth`, on one probability-one event, **every** diverging budget $B_n$ and every pathwise choice $\tau_n$ between first arrival and strict settlement satisfy $\log\tau_n/\log B_n\to2$. Here the budget may fluctuate arbitrarily and use the whole history. On late dates the bracket implies $M_{\tau_n-1}\le B_n\le M_{\tau_n}$, so the result follows by logarithmic inversion.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
