@@ -1707,6 +1707,40 @@ The same event works for every temperature, including choices based on the futur
 
 The event here can be intersected over any fixed countable family. The finite-alphabet bound in §14 still has the stronger quantifier over **all** basins on the same event, with a confidence level specified in advance.
 
+### 70. Which reference deviations recur on one path?
+
+A central limit theorem describes the fluctuation at a particular date. It does not tell us how large the excursions will be if we keep watching. Let $C$ be an anchor basin, and let $f_i=\ell_i-\ell_C$ for the reference log likelihoods of a finite family. Assume only $f_i\in L^2(q)$, and put $g_i=f_i-E_q f_i$. The individual $\ell_i$ can have infinite first absolute moments. Set
+
+$$
+R_n=\sqrt{2n\log\log n},\qquad Z_{n,i}=R_n^{-1}\sum_{j<n}g_i(X_j).
+$$
+
+For almost every iid stream the sequence $Z_n$ is relatively compact with cluster set
+
+$$
+\mathcal E=\left\{z:\ \left(\sum_i u_i z_i\right)^2
+  \le E_q\left[\left(\sum_i u_i g_i\right)^2\right]\quad\text{for every }u\right\}.
+$$
+
+[CovarianceBall](../RatiSLT/Analytic/CovarianceBall.lean) proves this vector law of the iterated logarithm and two ways to evaluate it. With $\Sigma_{ij}=E_q[g_i g_j]$ the set is exactly $\{\Sigma u:u^\top\Sigma u\le 1\}$, including rank-deficient matrices. In each direction the upper bound is attained. Taking separate intervals in each coordinate can yield impossible joint predictions.
+
+**Proof in Lean.** [LogDeviation](../RatiSLT/Analytic/LogDeviation.lean) tilts bounded scores at rate $R_n/n$. A first-crossing bound on the likelihood ratio gives the upper law via a fine geometric grid. The same change of measure in a direction $h$ with $E_q h^2<1$ gives a probability at least $1/(2\log n)$ of approaching every covariance $E_q[g_i h]$ simultaneously. [BoundedLaw](../RatiSLT/Analytic/BoundedLaw.lean) gets infinitely many visits on disjoint geometric blocks, controlling the older prefix by choosing a large block ratio. [SquareLaw](../RatiSLT/Analytic/SquareLaw.lean) uses §69 to bound the cost of removing the tails by a constant times their centered $L^2$ norms. This is an endpoint vector law. For the stronger functional invariance principle see [Strassen (1964)](https://doi.org/10.1007/BF00534910).
+
+**Transfer to empirical free energy.** [PathSelection](../RatiSLT/Analytic/PathSelection.lean) takes $s=n\beta_n\to\infty$, arbitrary log prior charges $v_{n,i}$ and a multiplier $w_n$ with a finite limit and $w_n\beta_n R_n\to a$. Write
+
+$$
+D_{n,i}=-sE_q f_i+\lambda_i\log s-(m_i-1)\log\log s-\log A_i + v_{n,i}.
+$$
+
+On one event for all these choices, including data-dependent schedules and any common centering $r_n$, if $w_n(D_n-r_n)\to d$ then
+
+$$
+\operatorname{Cluster}\left(w_n(F_n+v_n-s\widehat L_{C,n}-r_n)\right)
+ = \{d-a z : z\in\mathcal E\}.
+$$
+
+When $w_n=1$, allow also $D_{n,i}-r_n\to+\infty$ off a nonempty set $S$ of finite limits. The exact posterior cluster set consists of the weights $\mathbf1_{i\in S}\exp(a z_i-d_i)$ normalized over the family, for $z\in\mathcal E$. At fixed priors this places the first nonconstant recurrent mixtures at $\beta_n$ of order $1/R_n$ when there are different predictions among the champions. For a vanishing positive multiplier, strict victory in one feasible direction implies a subsequence with posterior mass tending to one. Strict victory in every direction gives convergence to one along the entire stream. The comparison allows diverging scaled gaps against other basins.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1766,6 +1800,8 @@ lake build RatiSLT.Analytic.StreamControl RatiSLT.Analytic.SamplePath
 lake build RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage
 lake build RatiSLT.Analytic.SharedPassage
 lake build RatiSLT.Analytic.Excursions RatiSLT.Analytic.IteratedLog
+lake build RatiSLT.Analytic.LogDeviation RatiSLT.Analytic.BoundedLaw RatiSLT.Analytic.SquareLaw
+lake build RatiSLT.Analytic.CovarianceBall RatiSLT.Analytic.PathSelection
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

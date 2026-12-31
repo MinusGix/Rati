@@ -127,25 +127,16 @@ private theorem radius {s T n A u : ℝ} (hc : 0 < C) (hm : 0 < M)
         linarith only [mul_le_mul_of_nonneg_left h₂ hs, mul_le_mul_of_nonneg_right h₃ hn]
       exact (mul_le_mul_of_nonneg_left hh (sq_nonneg _)).trans_eq (by ring)
 
-/-- Upper iterated-logarithm law for subadditive gauges of independent
-observations. The hypotheses ask only for a single quantile bound at
-each fixed time and eventual control of the sum of squared jumps. -/
-theorem iterated_log (hs : G.Subadditive)
-    (hh : ∃ C ≥ (0 : ℝ), ∀ n : ℕ, (law q).real (G.good n (C * √n))ᶜ ≤ 1/8)
-    (hm : ∃ M > (0 : ℝ), ∀ᵐ z ∂law q, ∃ U : ℕ → ℝ, (∀ j, 0 ≤ U j) ∧
+/-- Explicitly retaining the dependence on the quantile and the
+squared jump budget lets us estimate small L² remainders. -/
+theorem iterated_log_bound (hs : G.Subadditive) (hc : 0 < C)
+    (hh : ∀ n : ℕ, (law q).real (G.good n (C * √n))ᶜ ≤ 1/8) (hm : 0 < M)
+    (hb : ∀ᵐ z ∂law q, ∃ U : ℕ → ℝ, (∀ j, 0 ≤ U j) ∧
       (∀ j, Blocks.data obs j z ∈ G.good 1 (√(U j))) ∧
       ∀ᶠ n in atTop, (∑ i ∈ Finset.range n, U i) ≤ M * n) :
-    ∃ K > (0 : ℝ), ∀ᵐ z ∂law q, ∀ᶠ n in atTop,
-      z ∈ G.good n (√(K * log (log n) * n)) := by
-  obtain ⟨c, h₀, hh⟩ := hh
-  obtain ⟨M, hm, hb⟩ := hm
-  let C := c + 1
-  have hc : 0 < C := by unfold C; positivity
-  have he := histories (G := G) (q := q) hc fun n =>
-    (measureReal_mono (compl_subset_compl.mpr (G.mono n _ _
-      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
-        (sqrt_nonneg _))))).trans (hh n)
-  refine ⟨24 * (12 * C + M/C)^2, by positivity, ?_⟩
+    ∀ᵐ z ∂law q, ∀ᶠ n in atTop,
+      z ∈ G.good n (√(24 * (12 * C + M/C)^2 * log (log n) * n)) := by
+  have he := histories hc hh
   filter_upwards [he, hb] with z hz hu
   obtain ⟨U, hu, hu', ha⟩ := hu
   filter_upwards [log_index.eventually hz, ha, size, eventually_gt_atTop 0]
@@ -164,6 +155,25 @@ theorem iterated_log (hs : G.Subadditive)
   push_cast
   exact radius hc hm ht (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     (by exact_mod_cast hl) (by exact_mod_cast hr) h₃ h₂
+
+/-- Upper iterated-logarithm law for subadditive gauges of independent
+observations. The hypotheses ask only for a single quantile bound at
+each fixed time and eventual control of the sum of squared jumps. -/
+theorem iterated_log (hs : G.Subadditive)
+    (hh : ∃ C ≥ (0 : ℝ), ∀ n : ℕ, (law q).real (G.good n (C * √n))ᶜ ≤ 1/8)
+    (hm : ∃ M > (0 : ℝ), ∀ᵐ z ∂law q, ∃ U : ℕ → ℝ, (∀ j, 0 ≤ U j) ∧
+      (∀ j, Blocks.data obs j z ∈ G.good 1 (√(U j))) ∧
+      ∀ᶠ n in atTop, (∑ i ∈ Finset.range n, U i) ≤ M * n) :
+    ∃ K > (0 : ℝ), ∀ᵐ z ∂law q, ∀ᶠ n in atTop,
+      z ∈ G.good n (√(K * log (log n) * n)) := by
+  obtain ⟨c, h₀, hh⟩ := hh
+  obtain ⟨M, hm, hb⟩ := hm
+  let C := c + 1
+  have hc : 0 < C := by unfold C; positivity
+  refine ⟨24 * (12 * C + M/C)^2, by positivity, iterated_log_bound hs hc ?_ hm hb⟩
+  exact fun n => (measureReal_mono (compl_subset_compl.mpr (G.mono n _ _
+    (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+      (sqrt_nonneg _))))).trans (hh n)
 
 end Rati.SLT.Phase.Stream.Gauge
 

@@ -61,6 +61,9 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage \
   RatiSLT.Analytic.SharedPassage \
   RatiSLT.Analytic.Excursions RatiSLT.Analytic.IteratedLog \
+  RatiSLT.Analytic.LogDeviation RatiSLT.Analytic.BoundedLaw \
+  RatiSLT.Analytic.SquareLaw RatiSLT.Analytic.CovarianceBall \
+  RatiSLT.Analytic.PathSelection \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \

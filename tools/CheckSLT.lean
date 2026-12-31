@@ -70,6 +70,11 @@ import RatiSLT.Analytic.Passage
 import RatiSLT.Analytic.SharedPassage
 import RatiSLT.Analytic.Excursions
 import RatiSLT.Analytic.IteratedLog
+import RatiSLT.Analytic.LogDeviation
+import RatiSLT.Analytic.BoundedLaw
+import RatiSLT.Analytic.SquareLaw
+import RatiSLT.Analytic.CovarianceBall
+import RatiSLT.Analytic.PathSelection
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1085,6 +1090,22 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.error_lil,
     ``Rati.SLT.Phase.Basin.residual_lil,
     ``Rati.SLT.Phase.Basin.tempering_path,
+    ``Rati.SLT.Phase.Stream.Gauge.iterated_log_bound,
+    ``Rati.SLT.Phase.Stream.LIL.deviation_lower,
+    ``Rati.SLT.Phase.Stream.LIL.Bounded.maximal,
+    ``Rati.SLT.Phase.Stream.LIL.Bounded.upper,
+    ``Rati.SLT.Phase.Stream.LIL.fresh,
+    ``Rati.SLT.Phase.Stream.LIL.Score.upper,
+    ``Rati.SLT.Phase.Stream.LIL.visits,
+    ``Rati.SLT.Phase.Stream.LIL.ellipsoid_iff,
+    ``Rati.SLT.Phase.Stream.LIL.extreme,
+    ``Rati.SLT.Phase.Stream.LIL.compact_law,
+    ``Rati.SLT.Phase.Stream.LIL.iid_trace,
+    ``Rati.SLT.Phase.Basin.sample_law,
+    ``Rati.SLT.Phase.Basin.SampleLaw.scaled_trace,
+    ``Rati.SLT.Phase.Basin.SampleLaw.posterior_trace,
+    ``Rati.SLT.Phase.Basin.SampleLaw.recurrent_winner,
+    ``Rati.SLT.Phase.Basin.SampleLaw.permanent_winner,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
