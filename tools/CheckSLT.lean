@@ -24,6 +24,8 @@ import RatiSLT.Analytic.PanelRisk
 import RatiSLT.Analytic.PanelShift
 import RatiSLT.Analytic.PanelExperiment
 import RatiSLT.Analytic.PanelOrder
+import RatiSLT.Analytic.Quarter
+import RatiSLT.Analytic.WBICRecovery
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -598,6 +600,23 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Panel.Local.decision_order,
     ``Rati.SLT.Phase.Panel.Local.simulate,
     ``Rati.SLT.Phase.Basin.Balanced.strict_comparison,
+    ``Rati.SLT.Phase.Basin.Atlas.prediction_iff,
+    ``Rati.SLT.Phase.Basin.quarter_energy,
+    ``Rati.SLT.Phase.Basin.quarter_gap,
+    ``Rati.SLT.Phase.Basin.quarter_accurate,
+    ``Rati.SLT.Phase.Basin.Accurate.information_limit,
+    ``Rati.SLT.Phase.Basin.quarter_panel,
+    ``Rati.SLT.Phase.Basin.Contest.readRoot_iff,
+    ``Rati.SLT.Phase.Basin.Contest.quarter_switch,
+    ``Rati.SLT.Phase.Basin.Atlas.training_first,
+    ``Rati.SLT.Phase.Basin.two_readings,
+    ``Rati.SLT.Phase.Basin.wbic_type,
+    ``Rati.SLT.Phase.Basin.Atlas.three_signal,
+    ``Rati.SLT.Phase.Basin.Atlas.three_level,
+    ``Rati.SLT.Phase.Basin.Atlas.cancellation_test,
+    ``Rati.SLT.Phase.Basin.read_reference,
+    ``Rati.SLT.Phase.Basin.Atlas.measuredLevel_iff,
+    ``Rati.SLT.Phase.Basin.extrapolate_accurate,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

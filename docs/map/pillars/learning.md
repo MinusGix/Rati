@@ -27,7 +27,7 @@ flowchart LR
 
 ## 3. Cross-Pillar Bridges
 
-- **↔ [`slt`](slt.md)** (`P1` · `proved`) — Anchors: [LimitExperiment.lean](../../../Rati/Learning/LimitExperiment.lean), [PanelLikelihood.lean](../../../RatiSLT/Analytic/PanelLikelihood.lean), [PanelRisk.lean](../../../RatiSLT/Analytic/PanelRisk.lean), [PanelShift.lean](../../../RatiSLT/Analytic/PanelShift.lean), [PanelExperiment.lean](../../../RatiSLT/Analytic/PanelExperiment.lean), [PanelOrder.lean](../../../RatiSLT/Analytic/PanelOrder.lean)
+- **↔ [`slt`](slt.md)** (`P1` · `proved`) — Anchors: [LimitExperiment.lean](../../../Rati/Learning/LimitExperiment.lean), [PanelLikelihood.lean](../../../RatiSLT/Analytic/PanelLikelihood.lean), [PanelRisk.lean](../../../RatiSLT/Analytic/PanelRisk.lean), [PanelShift.lean](../../../RatiSLT/Analytic/PanelShift.lean), [PanelExperiment.lean](../../../RatiSLT/Analytic/PanelExperiment.lean), [PanelOrder.lean](../../../RatiSLT/Analytic/PanelOrder.lean), [Quarter.lean](../../../RatiSLT/Analytic/Quarter.lean)
   - *Question:* What finite decision values and directed simulation errors arise at the critical width for hidden empirical selection on a common support?
   - *Next:* The Gaussian mixture likelihood determines the complete limiting decision profile and deficiency. Increasing the budget strictly improves the comparison with the baseline for both visible orders. Classify comparison of signals related by transformations beyond common scalar attenuation.
 

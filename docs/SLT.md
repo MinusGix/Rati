@@ -1152,12 +1152,40 @@ The same formula holds for a continuous budget $d(\Xi)$ if the difference betwee
 
 [PanelOrder](../RatiSLT/Analytic/PanelOrder.lean) proves strict comparison. Multiply **every** shift by a common factor of absolute value less than one. The stronger experiment can simulate the weaker one asymptotically. Reverse simulation has vanishing cost iff all the original shift laws agree. For any individual decision, equality holds precisely when a constant action was already optimal in the stronger experiment. The proof smooths the likelihoods using a rotation of independent Gaussian copies. Equality forces a conditional optimizer to work throughout the tangent space. In particular increasing the budget from $d'$ to $d$, with $0\le d'<d<\infty$, strictly improves the experiment of detecting a visible empirical response. This compares different panel sizes and temperature schedules without requiring the experiments to be nested.
 
+## 42. Recovering switches and pole data from posterior expectations
+
+Write $W_n(w)$ for the posterior mean of the **total** negative log likelihood at power $w$ (§14), $Z(t)$ for the population excess integral, and $S(t)=-t(\log Z)'(t)$. All the queries below are exact conditional expectations computed on the same training sample. There is no Monte Carlo error model.
+
+**One query per component.** [Quarter](../RatiSLT/Analytic/Quarter.lean) considers a target power $b$ in the response regime of §36 and a fraction $u$ converging in probability to any positive constant. Both can depend on the sample. At $t=nb$ set
+$$
+  \widehat F_n(b,u)=b W_n(bu)-\log Z(t)-S(tu)/u.
+$$
+The estimation error divided by $b$ is $(2-u^{-1/2}) H_n/\sqrt b+o_p(1)$. The entire quadratic term cancels. Thus $u=1/4$ works on any basin. For log odds the error is $o_p(b)$ **iff** the two influence functions agree almost everywhere or $u-1/4=o_p(\sqrt b)$. The converse divides out a random score using its atomless Gaussian limit.
+
+- If $Z_i=rZ_j$, the deterministic correction to the difference is just $-\log r$. Common excess curves need no correction, even with different references. One high-probability event bounds all nonnegative posterior expectations under every log-prior tilt by factors $\exp(\pm\epsilon b)$. The squared Hellinger distance after any channel is at most $2(\epsilon b)^2$ there. For $Nb^2=O_p(1)$, replacing the actual posterior with these readings preserves hidden-panel laws in total variation. This includes both critical experiments of §41.
+- For a contest with loss gap $D>0$ and log-prior advantage $s$ on the higher-loss component, assume $s/n$ is in the response regime. Query both components at $w=s/(4nD)$. Use $(wW_n(w)-S(nw))/(nw)$ as each slope in place of its population loss, retaining the exact excess curves. The resulting global switch in effective time differs from the observed switch $\hat\tau$ by $o_p(\hat\tau/n)$. This resolves the entire quadratic displacement. Only deterministic curves enter the subsequent root search. `Contest.readRoot_iff` characterizes all comparably scaled queries that achieve this precision.
+
+**Two queries recover the tie-breakers.** [WBICRecovery](../RatiSLT/Analytic/WBICRecovery.lean) proves for *every* $b\to0$, $t=nb\to\infty$,
+$$
+  b(W_n(b)-n\,\mathrm{fit}_n)=S(t)-\sqrt b\, H_n+o_p(\sqrt b).
+$$
+Take a second power $v\to0$, $nv\to\infty$, with $\sqrt b\log t\to0$ and $b\log t/v\to0$. In particular $b=n^{-\alpha}$, $0<\alpha<1$, and $v=1/\log n$ work. For $z=b(W_n(b)-W_n(v))$, §36 gives $\log t\,(z-\lambda)\to 1-m$. The decoder searches the first $n$ entries of a fixed enumeration of rationals for the first value within $1/\sqrt{\log t}$ of $z$. Resolution guarantees a rational target. At each fixed model every earlier distinct candidate eventually lies outside this band with probability tending to one. Round $1-\log t\,(z-\hat\lambda)$ to recover $m$. Both values are **exact with probability tending to one**. This pointwise guarantee gives no uniform sample bound as the denominator grows.
+
+**A third reading separates the fluctuations.** Choose $v$ in the WBIC window and a fixed $r>0$, $r\ne1$. With $p=(\hat\lambda-(\hat m-1)/\log n)/v$, compute
+$$
+  Y=(r+1)p-\frac{W_n(v/r^2)-W_n(v)}{r-1},\qquad
+  I=W_n(v)-p+Y .
+$$
+Then $Y=H_n/\sqrt v+o_p(1)$ and $I=n\,\mathrm{fit}_n-Q_n+o_p(1)$. Any fixed positive cutoff on $|Y_i-Y_j|$ consistently tests first-order cancellation. $I_n-I_{n+1}$ recovers the next observation's reference log density up to $o_p(1)$ because $Q_{n+1}-Q_n\to0$ in probability. This requires no reference moment. A difference of intercepts has a deterministic limit iff the references agree almost everywhere and the two pair kernels agree on independent data pairs. That limit is zero.
+
+The same three fixed readings at $n^{-\alpha},1/\log n,1/(r^2\log n)$ give $w(I-2\sqrt{v/w}\,Y)$ at **any** adaptive target $w$ in the WBIC window. Add $-\log Z(nw)$ for local energy with $o_p(w)$ error. At common population excess profiles this offset cancels in every log odds comparison. The scale of an unnormalized prior remains external information because it cancels in posterior expectations.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifiability of the quadratic correction from data and critical experiments when new symbols appear at the detection scale.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, recovering the absolute quadratic correction when the reference is unknown and critical experiments when new symbols appear at the detection scale.
 
 ## Build and audit
 
@@ -1184,6 +1212,7 @@ lake build RatiSLT.Analytic.QuadraticOrder
 lake build RatiSLT.Analytic.Refinement
 lake build RatiSLT.Analytic.Detection
 lake build RatiSLT.Analytic.PanelOrder
+lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
