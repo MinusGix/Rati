@@ -2036,8 +2036,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   questions_recover_at_own_rate groups_recover_at_own_rate certified_split_learns_at_own_rates
   no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
-  tracking_error_le speed_limit no_method_follows_faster
-  expected_lag_le learning_parts_needs drifting_parts_limit rotation_follows
+  tracking_error_le speed_limit error_at_any_moment
+  market_error_le follows_every_speed
+  split_question_cost learning_parts_needs drifting_parts_limit rotation_follows
   exact_comparison_forces_ties
   certified_split_without_grid
 
@@ -2368,11 +2369,13 @@ result: certified_split_without_grid = After a certified split, a rarely asked p
 result: running_average_lags = Averaging fails when the answers drift without being tied to any value.
 result: tracking_error_le = We can keep up with values that change while we ask about them, even if our asking changes them, at a price for each change.
 result: speed_limit = To stay within a given error, values may change only so fast between questions. Halving the error allows an eighth of the speed.
-result: no_method_follows_faster = No method escapes that speed limit by more than a constant factor.
-result: expected_lag_le = How far off we are at a given moment about a value that keeps moving.
+result: error_at_any_moment = How far off we are at a given moment about values that keep moving, when we ask on a fixed schedule.
+result: market_error_le = We need not know how fast values change. Let slow and fast learners bet against each other, and the common forecast is about as good as the best of them.
+result: follows_every_speed = One way of learning keeps up with slow and fast values alike, close to the speed limit for each.
 result: following_beats_averaging = When a value jumps, averaging all answers stays wrong for as long as it was right. Following does not.
 result: overlap_miss_ge = A large group can drown out a small one inside it, unless each is weighed by its own count.
-result: learning_parts_needs = Splitting a concept into k parts takes k times as many questions to learn, however cleverly we ask.
+result: split_question_cost = Splitting a concept into k parts takes k times as many questions to learn. For high accuracy that factor is exact.
+result: learning_parts_needs = The same if every part has to be right with good probability, up to a constant factor.
 result: drifting_parts_limit = If values change while we teach, there is a limit to how finely we can split them and still follow them.
-result: rotation_follows = Below that limit, asking about the parts in turn is enough.
+result: rotation_follows = Asking about the parts in turn comes within a factor two of the smallest possible error.
 result: exact_comparison_forces_ties = A comparison that was settled exactly leaves no room to split one side for free.

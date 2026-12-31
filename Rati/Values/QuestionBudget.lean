@@ -14,22 +14,33 @@ file says what that costs, for every way of choosing the questions and every way
 ## Results
 
 * **`no_questioning_learns_all_parts`**: some part must be asked rarely on average, and for that
-  part a small change goes unnoticed.
-* **`learning_parts_needs`**: learning every part to within `ε / 2` takes more than
-  `k / (120 * ε ^ 2)` questions, `k` times the order needed for one value.
-* **`drifting_parts_limit`**: if parts may drift by `v` per round and `k * v ≥ 7680 * ε ^ 3`, no
-  method keeps every part within `ε`, however long it has been asking.
-* **`rotation_follows`**: asking the parts in turn does keep up if `k * v ≤ ε ^ 3 / (8 * gain ^ 2)`.
+  part a rise and a fall look alike.
+* **`learning_parts_needs`**: learning every part to within `η`, with failure probability below
+  `1 / 6`, takes more than `k / (14 * η ^ 2)` questions. For the expected squared error `SplitCost`
+  finds the cost of a split exactly, to first order.
+* **`drifting_parts_limit`**: if parts may drift by `v` per round and `k * v ≥ 8 * ε ^ 3`, no method
+  keeps the root mean square error of every part below `ε`, however long it has been asking.
+  `drifting_parts_missed` is a version for failure probabilities.
+* **`rotation_follows`**: asking the parts in turn does keep every part within `ε` at every moment,
+  up to a term that dies out, if `k * v ≤ 3 * ε ^ 3 / (2 * gain ^ 2)`.
 
 So for values that stay put a finer split takes longer, while for values that drift there is a
-limit to how fine a split can be followed at all. The constants are far from tight.
+limit to how fine a split can be followed at all. For `gain = 1` the two thresholds for `k * v`
+differ by a factor `16 / 3`, and the errors they give by less than `2`.
+
+## The argument for the limits
+
+Compare a part that has risen with the same part having fallen by as much. The product of the two
+laws of the answers is the square of the law of fair coins, less a little for every question about
+that part (`overlap_ge`). So if few questions were about it, the two laws overlap, and no estimate
+can be close to both values.
 -/
 
 namespace Rati.Values.QuestionBudget
 
 open scoped BigOperators
 open Rati.LogicalInduction.BanditDefensiveLI Rati.LogicalInduction.ContextualBanditLI
-open Rati.LogicalInduction.OnlineCalibration
+open Rati.LogicalInduction.OnlineCalibration Rati.LogicalInduction.AdaptiveBanditOmniprediction
 open Rati.Values.RareQuestions Rati.Values.RunningAverage Rati.Values.DriftingValues
 
 /-! ## §1. What a budget of questions cannot do -/
@@ -43,375 +54,439 @@ variable {ι : Type*} [DecidableEq ι]
 def raised (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (j : ι) (t : ℕ) (h₀ : Fin t → Bool) : ℚ :=
   1 / 2 + if q t h₀ = j then σ t else 0
 
-/-- The question asked, at rounds where a raise is possible. -/
-private def hot (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (t : ℕ) (h₀ : Fin t → Bool) :
-    Finset ι := if σ t = 0 then ∅ else {q t h₀}
-
-/-- `raised`, but only for the first `N` askings of part `j` that a raise would affect. -/
-private def capped (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (j : ι) (N t : ℕ)
-    (h₀ : Fin t → Bool) : ℚ :=
-  1 / 2 + if q t h₀ = j ∧ asked (hot q σ) j t h₀ < N then σ t else 0
-
-private theorem capped_eq_raised (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (j : ι) (N : ℕ)
-    {T : ℕ} (h : Fin T → Bool) (hN : asked (hot q σ) j T h ≤ N) :
-    law (capped q σ j N) T h = law (raised q σ j) T h := by
+private theorem law_raised_nonneg (q : (t : ℕ) → (Fin t → Bool) → ι) {σ : ℕ → ℚ} (j : ι) {T : ℕ}
+    (hσ : ∀ t < T, |σ t| ≤ 1 / 2) (h : Fin T → Bool) : 0 ≤ law (raised q σ j) T h := by
   induction T with
-  | zero => rfl
+  | zero => exact zero_le_one
+  | succ T ih =>
+    have hs := abs_le.mp (hσ T T.lt_succ_self)
+    refine mul_nonneg (ih (fun t ht => hσ t (ht.trans T.lt_succ_self)) _) ?_
+    unfold raised
+    split_ifs <;> linarith [hs.1, hs.2]
+
+/-- How far one question goes towards telling a chance `1 / 2 + x` from `1 / 2 - x`. -/
+def telling (x : ℚ) : ℚ := 2 * x ^ 2 * (1 + 4 * x ^ 2)
+
+private theorem telling_nonneg (x : ℚ) : 0 ≤ telling x := by unfold telling; positivity
+
+/-- What the questions about part `j` tell about it. -/
+private def told (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (j : ι) (T : ℕ)
+    (h : Fin T → Bool) : ℚ := total (one q) j (fun t _ _ => telling (σ t)) T h
+
+private theorem told_nonneg (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (j : ι) (T : ℕ)
+    (h : Fin T → Bool) : 0 ≤ told q σ j T h := by
+  rw [told, total_eq_sum_rounds]
+  exact Finset.sum_nonneg fun _ _ => telling_nonneg _
+
+/-- The laws for a raised and a lowered part `j` overlap as long as little is told about `j`. -/
+private theorem overlap_ge (q : (t : ℕ) → (Fin t → Bool) → ι) {σ : ℕ → ℚ} (j : ι) {T : ℕ}
+    (hσ : ∀ t < T, |σ t| ≤ 1 / 2) (h : Fin T → Bool) (hh : told q σ j T h ≤ 1) :
+    ((1 / 2) ^ T * (1 - told q σ j T h)) ^ 2 ≤
+      law (raised q σ j) T h * law (raised q (fun t => -σ t) j) T h := by
+  induction T with
+  | zero => simp [told, total, adaptQueryMartSum, law]
   | succ T ih =>
     obtain ⟨h₀, b, rfl⟩ : ∃ h₀ b, h = Fin.snoc h₀ b :=
       ⟨Fin.init h, h (Fin.last T), (Fin.snoc_init_self h).symm⟩
-    rw [asked_snoc] at hN
-    rw [law_snoc, law_snoc, ih h₀ (by omega)]
-    have hsame : capped q σ j N T h₀ = raised q σ j T h₀ := by
-      unfold capped raised
-      by_cases h0 : σ T = 0
-      · simp [h0]
-      by_cases hq : q T h₀ = j
-      · have hmem : j ∈ hot q σ T h₀ := by simp [hot, h0, hq]
-        rw [ite_eq_left hmem] at hN
-        have hlt : asked (hot q σ) j T h₀ < N := by omega
-        simp [hq, hlt]
-      · simp [hq]
-    rw [hsame]
-
-/-- With at most `N` raised chances the answers stay close to fair coin flips. -/
-private theorem capped_sq_le (q : (t : ℕ) → (Fin t → Bool) → ι) {σ : ℕ → ℚ} {ε : ℚ} (j : ι) (N : ℕ)
-    {T : ℕ} (hσ : ∀ t < T, 0 ≤ σ t ∧ σ t ≤ ε) :
-    ∑ h, 2 ^ T * law (capped q σ j N) T h ^ 2 *
-      (1 + 4 * ε ^ 2) ^ (N - min (asked (hot q σ) j T h) N) ≤ (1 + 4 * ε ^ 2) ^ N := by
-  have hc : 1 ≤ 1 + 4 * ε ^ 2 := by nlinarith [sq_nonneg ε]
-  induction T with
-  | zero => simp [law, asked]
-  | succ T ih =>
-    refine le_trans ?_ (ih fun t ht => hσ t (Nat.lt_succ_of_lt ht))
-    rw [sum_fin_succ_eq_sum_snoc]
-    refine Finset.sum_le_sum fun h₀ _ => ?_
-    simp only [Fintype.sum_bool, law_snoc, asked_snoc, ↓reduceIte, Bool.false_eq_true]
-    set L := law (capped q σ j N) T h₀
-    set n := asked (hot q σ) j T h₀ with hn
-    set c := 1 + 4 * ε ^ 2 with hcdef
-    have hL : 0 ≤ 2 ^ T * L ^ 2 := by positivity
-    by_cases hsig : (q T h₀ = j ∧ n < N) ∧ σ T ≠ 0
-    · obtain ⟨hsig, h0⟩ := hsig
-      have hmem : j ∈ hot q σ T h₀ := by simp [hot, h0, hsig.1]
-      have hr : capped q σ j N T h₀ = 1 / 2 + σ T := by
-        rw [capped, ite_eq_left (show q T h₀ = j ∧ asked (hot q σ) j T h₀ < N from hsig)]
-      rw [hr, ite_eq_left hmem]
-      have hexp : N - min n N = N - min (n + 1) N + 1 := by have := hsig.2; omega
-      rw [hexp, pow_succ]
-      have hs := hσ T (Nat.lt_succ_self T)
-      have hs2 : 1 + 4 * σ T ^ 2 ≤ c := by
-        have := pow_le_pow_left₀ hs.1 hs.2 2
-        rw [hcdef]
-        linarith
-      have hpow : 0 ≤ c ^ (N - min (n + 1) N) := by positivity
-      calc _ = 2 ^ T * L ^ 2 * c ^ (N - min (n + 1) N) * (1 + 4 * σ T ^ 2) := by ring
-        _ ≤ 2 ^ T * L ^ 2 * c ^ (N - min (n + 1) N) * c :=
-            mul_le_mul_of_nonneg_left hs2 (mul_nonneg hL hpow)
-        _ = _ := by ring
-    · have hr : capped q σ j N T h₀ = 1 / 2 := by
-        rw [capped]
-        by_cases h0 : σ T = 0
-        · simp [h0]
-        · rw [ite_eq_right (show ¬ (q T h₀ = j ∧ asked (hot q σ) j T h₀ < N) from
-            fun h => hsig ⟨h, h0⟩), add_zero]
-      rw [hr]
-      have hmono : c ^ (N - min (n + if j ∈ hot q σ T h₀ then 1 else 0) N) ≤ c ^ (N - min n N) :=
-        pow_le_pow_right₀ hc (by split_ifs <;> omega)
-      calc _ = 2 ^ T * L ^ 2 * c ^ (N - min (n + if j ∈ hot q σ T h₀ then 1 else 0) N) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hmono hL
-
-private theorem half_law (T : ℕ) (h : Fin T → Bool) : law (fun _ _ => 1 / 2) T h = (1 / 2) ^ T := by
-  induction T with
-  | zero => simp [law]
-  | succ T ih =>
-    simp only [law, ih, pow_succ]
-    split_ifs <;> norm_num
-
-private theorem pow_le_of_small {x : ℚ} (hx : 0 ≤ x) (N : ℕ) (h : 10 * N * x ≤ 1) :
-    (1 + x) ^ N ≤ 10 / 9 := by
-  have key : ∀ M ≤ N, (1 + x) ^ M * (1 - M * x) ≤ 1 := fun M hM => by
-    induction M with
-    | zero => simp
-    | succ M ih =>
-      have h0 : 0 ≤ (1 + x) ^ M := by positivity
-      have h1 : (1 + x) * (1 - (M + 1 : ℕ) * x) ≤ 1 - M * x := by
-        push_cast
-        nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℚ) M) (sq_nonneg x), sq_nonneg x]
-      calc _ = (1 + x) ^ M * ((1 + x) * (1 - (M + 1 : ℕ) * x)) := by ring
-        _ ≤ (1 + x) ^ M * (1 - M * x) := mul_le_mul_of_nonneg_left h1 h0
-        _ ≤ 1 := ih (by omega)
-  have h1 := key N le_rfl
-  have h2 : 0 ≤ (1 + x) ^ N := by positivity
-  nlinarith
-
-private theorem sum_union_le {T : ℕ} {P : (Fin T → Bool) → ℚ} (hP : ∀ h, 0 ≤ P h)
-    (s t : Finset (Fin T → Bool)) : ∑ h ∈ s ∪ t, P h ≤ ∑ h ∈ s, P h + ∑ h ∈ t, P h := by
-  rw [← Finset.sum_union_inter]
-  exact le_add_of_nonneg_right (Finset.sum_nonneg fun h _ => hP h)
+    set P := law (raised q σ j) T h₀ with hP
+    set Q := law (raised q (fun t => -σ t) j) T h₀ with hQ
+    set S := told q σ j T h₀ with hS
+    have hS0 : 0 ≤ S := told_nonneg q σ j T h₀
+    have hsnoc : told q σ j (T + 1) (Fin.snoc h₀ b) =
+        S + if j ∈ one q T h₀ then telling (σ T) else 0 := total_snoc _ _ _ _ _ _
+    rw [hsnoc] at hh ⊢
+    rw [law_snoc, law_snoc, ← hP, ← hQ, pow_succ]
+    by_cases hq : q T h₀ = j
+    · have hmem : j ∈ one q T h₀ := Finset.mem_singleton.mpr hq.symm
+      rw [ite_eq_left hmem] at hh ⊢
+      set x := σ T with hx
+      have hx2 : x ^ 2 ≤ 1 / 4 := by
+        have := pow_le_pow_left₀ (abs_nonneg x) (hσ T T.lt_succ_self) 2
+        rw [sq_abs] at this
+        norm_num at this ⊢
+        exact this
+      have hL0 := telling_nonneg x
+      have hrec := ih (fun t ht => hσ t (ht.trans T.lt_succ_self)) h₀ (by linarith)
+      have hfac : (if b = true then raised q σ j T h₀ else 1 - raised q σ j T h₀) *
+          (if b = true then raised q (fun t => -σ t) j T h₀
+            else 1 - raised q (fun t => -σ t) j T h₀) = (1 - 4 * x ^ 2) / 4 := by
+        simp only [raised, ite_eq_left hq, ← hx]
+        cases b <;> simp <;> ring
+      have hone : (1 - (S + telling x)) ^ 2 ≤ (1 - S) ^ 2 * (1 - 4 * x ^ 2) := by
+        have h1 : 1 - (S + telling x) ≤ (1 - S) * (1 - telling x) := by
+          nlinarith [mul_nonneg hS0 hL0]
+        have h2 : (1 - telling x) ^ 2 ≤ 1 - 4 * x ^ 2 := by
+          have h3 : 1 - 4 * x ^ 2 - (1 - telling x) ^ 2 =
+              4 * x ^ 4 * (1 - 4 * x ^ 2) * (3 + 4 * x ^ 2) := by
+            unfold telling
+            ring
+          have h4 : 0 ≤ 4 * x ^ 4 * (1 - 4 * x ^ 2) * (3 + 4 * x ^ 2) := by
+            have : 0 ≤ 1 - 4 * x ^ 2 := by linarith
+            positivity
+          linarith
+        calc _ ≤ ((1 - S) * (1 - telling x)) ^ 2 := pow_le_pow_left₀ (by linarith) h1 2
+          _ = (1 - S) ^ 2 * (1 - telling x) ^ 2 := mul_pow _ _ _
+          _ ≤ _ := mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
+      calc _ = ((1 / 2) ^ T) ^ 2 * (1 - (S + telling x)) ^ 2 / 4 := by ring
+        _ ≤ ((1 / 2) ^ T) ^ 2 * ((1 - S) ^ 2 * (1 - 4 * x ^ 2)) / 4 := by gcongr
+        _ = ((1 / 2) ^ T * (1 - S)) ^ 2 * ((1 - 4 * x ^ 2) / 4) := by ring
+        _ ≤ P * Q * ((1 - 4 * x ^ 2) / 4) :=
+            mul_le_mul_of_nonneg_right hrec (by linarith)
+        _ = _ := by rw [← hfac]; ring
+    · have hne : j ∉ one q T h₀ := fun h => hq (Finset.mem_singleton.mp h).symm
+      rw [ite_eq_right hne, add_zero] at hh ⊢
+      have hrec := ih (fun t ht => hσ t (ht.trans T.lt_succ_self)) h₀ hh
+      have hfac : (if b = true then raised q σ j T h₀ else 1 - raised q σ j T h₀) *
+          (if b = true then raised q (fun t => -σ t) j T h₀
+            else 1 - raised q (fun t => -σ t) j T h₀) = 1 / 4 := by
+        simp only [raised, ite_eq_right hq]
+        cases b <;> norm_num
+      calc _ = ((1 / 2) ^ T * (1 - S)) ^ 2 * (1 / 4) := by ring
+        _ ≤ P * Q * (1 / 4) := by gcongr
+        _ = _ := by rw [← hfac]; ring
 
 variable [Fintype ι]
 
-/-- Rounds at which a raise is possible. -/
-def window (σ : ℕ → ℚ) (T : ℕ) : ℕ := ((Finset.range T).filter fun t => σ t ≠ 0).card
-
-private theorem sum_asked (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (T : ℕ)
-    (h : Fin T → Bool) : ∑ j, asked (hot q σ) j T h = window σ T := by
+private theorem sum_told (q : (t : ℕ) → (Fin t → Bool) → ι) (σ : ℕ → ℚ) (T : ℕ)
+    (h : Fin T → Bool) : ∑ j, told q σ j T h = ∑ t ∈ Finset.range T, telling (σ t) := by
   induction T with
-  | zero => simp [asked, window]
+  | zero => simp [told, total, adaptQueryMartSum]
   | succ T ih =>
-    have hw : window σ (T + 1) = window σ T + if σ T = 0 then 0 else 1 := by
-      rw [window, Finset.range_add_one, Finset.filter_insert]
-      by_cases h0 : σ T = 0
-      · simp [h0, window]
-      · simp [h0, window]
-    rw [hw, ← ih (Fin.init h)]
-    simp only [asked, Finset.sum_add_distrib]
-    congr 1
-    by_cases h0 : σ T = 0 <;> simp [hot, h0]
+    obtain ⟨h₀, b, rfl⟩ : ∃ h₀ b, h = Fin.snoc h₀ b :=
+      ⟨Fin.init h, h (Fin.last T), (Fin.snoc_init_self h).symm⟩
+    have hsnoc : ∀ j, told q σ j (T + 1) (Fin.snoc h₀ b) =
+        told q σ j T h₀ + if j ∈ one q T h₀ then telling (σ T) else 0 := fun j =>
+      total_snoc _ _ _ _ _ _
+    simp only [hsnoc, Finset.sum_add_distrib, ih, Finset.sum_range_succ]
+    simp [one]
 
-/-- **A Budget of Questions Must Be Shared**: `T` yes/no questions are asked about the parts of a
-concept, each chosen freely from the answers so far. Compare the case where every answer is a fair
-coin flip with the cases where the answers about one part `j` are raised by `σ t ≤ ε`. Only the
-`window σ T` rounds with `σ t ≠ 0` can tell them apart. If `120 * window σ T * ε ^ 2` is at most the
-number of parts, then whatever the questions and the estimates `f`, there is a part `j` that is not
-estimated reliably. Either `f j` is off by at least `Δ / 2` from `x`
-in the first case or from `x + Δ` in the second, with probability at least `1 / 6`. -/
-theorem no_questioning_learns_all_parts [Nonempty ι] (q : (t : ℕ) → (Fin t → Bool) → ι) {T : ℕ}
-    {σ : ℕ → ℚ} {ε : ℚ} (hε : ε ≤ 1 / 2) (hσ : ∀ t < T, 0 ≤ σ t ∧ σ t ≤ ε)
-    (hT : 120 * window σ T * ε ^ 2 ≤ Fintype.card ι) {x Δ : ℚ} (f : (Fin T → Bool) → ι → ℚ) :
-    ∃ j, 1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => Δ / 2 ≤ |f h j - x|),
-        law (fun _ _ => 1 / 2) T h ∨
-      1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => Δ / 2 ≤ |f h j - (x + Δ)|),
-        law (raised q σ j) T h := by
-  set P : (Fin T → Bool) → ℚ := law (fun _ _ => 1 / 2) T with hP
-  have hP0 : ∀ h, 0 ≤ P h := law_nonneg (fun _ _ => by norm_num) T
-  have hP1 : ∑ h, P h = 1 := law_sum_one _ T
-  have hK : (0 : ℚ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
-  -- Some part is asked rarely on average when all answers are coin flips.
+/-- For some part, being raised and being lowered look alike. -/
+private theorem some_part_unseen [Nonempty ι] (q : (t : ℕ) → (Fin t → Bool) → ι) {σ : ℕ → ℚ}
+    {T : ℕ} (hσ : ∀ t < T, |σ t| ≤ 1 / 2) {m : ℚ} (hm1 : m ≤ 1)
+    (hm : ∑ t ∈ Finset.range T, telling (σ t) ≤ Fintype.card ι * m) :
+    ∃ j, (1 - m) ^ 2 / 2 ≤ ∑ h, law (raised q σ j) T h * law (raised q (fun t => -σ t) j) T h /
+      (law (raised q σ j) T h + law (raised q (fun t => -σ t) j) T h) := by
+  have hcoin : ∑ _h : Fin T → Bool, (1 / 2 : ℚ) ^ T = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
+      nsmul_eq_mul]
+    push_cast
+    rw [← mul_pow]
+    norm_num
   obtain ⟨j, -, hj⟩ : ∃ j ∈ (Finset.univ : Finset ι),
-      ∑ h, P h * asked (hot q σ) j T h ≤ window σ T / Fintype.card ι := by
+      ∑ h, (1 / 2) ^ T * told q σ j T h ≤ m := by
     refine Finset.exists_le_of_sum_le Finset.univ_nonempty ?_
-    rw [Finset.sum_comm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-      mul_div_cancel₀ _ hK.ne']
-    refine le_of_eq ?_
-    calc _ = ∑ h, P h * window σ T := Finset.sum_congr rfl fun h _ => by
-          rw [← Finset.mul_sum]
-          congr 1
-          exact_mod_cast sum_asked q σ T h
-      _ = window σ T := by rw [← Finset.sum_mul, hP1, one_mul]
+    rw [Finset.sum_comm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    refine le_trans (le_of_eq ?_) hm
+    calc _ = ∑ h : Fin T → Bool, (1 / 2 : ℚ) ^ T * ∑ t ∈ Finset.range T, telling (σ t) :=
+          Finset.sum_congr rfl fun h _ => by rw [← Finset.mul_sum, sum_told]
+      _ = _ := by rw [← Finset.sum_mul, hcoin, one_mul]
   refine ⟨j, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h1, h2⟩ := hcon
-  set y : ℚ := 3 * window σ T / Fintype.card ι with hy
-  have hy0 : 0 ≤ y := by positivity
-  set N : ℕ := ⌊y⌋₊ with hN
-  have hNy : (N : ℚ) ≤ y := Nat.floor_le hy0
-  have hyN : y < N + 1 := Nat.lt_floor_add_one y
-  set R : (Fin T → Bool) → ℚ := law (raised q σ j) T with hR
-  set Q : (Fin T → Bool) → ℚ := law (capped q σ j N) T with hQ
-  have hR0 : ∀ h, 0 ≤ R h := by
-    have : ∀ m ≤ T, ∀ h : Fin m → Bool, 0 ≤ law (raised q σ j) m h := fun m hm => by
-      induction m with
-      | zero => exact fun _ => zero_le_one
-      | succ m ih =>
-        intro h
-        have hs := hσ m hm
-        refine mul_nonneg (ih (Nat.le_of_succ_le hm) _) ?_
-        unfold raised
-        split_ifs <;> linarith [hs.1, hs.2]
-    exact this T le_rfl
-  -- Askings beyond `N` are unlikely, and up to `N` the cap changes nothing.
-  set A : Finset (Fin T → Bool) := Finset.univ.filter fun h => Δ / 2 ≤ |f h j - x| with hA
-  set G : Finset (Fin T → Bool) := Finset.univ.filter fun h => asked (hot q σ) j T h ≤ N with hG
-  have hmany : ∑ h ∈ Finset.univ.filter (fun h => ¬ asked (hot q σ) j T h ≤ N), P h < 1 / 3 := by
-    have hsub : Finset.univ.filter (fun h => ¬ asked (hot q σ) j T h ≤ N) ⊆
-        Finset.univ.filter fun h => (N : ℚ) + 1 ≤ asked (hot q σ) j T h := fun h hh => by
-      have := not_le.mp (Finset.mem_filter.mp hh).2
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by exact_mod_cast this⟩
-    have hN1 : (0 : ℚ) < N + 1 := by positivity
-    calc _ ≤ ∑ h ∈ Finset.univ.filter (fun h => (N : ℚ) + 1 ≤ asked (hot q σ) j T h), P h :=
-          Finset.sum_le_sum_of_subset_of_nonneg hsub fun h _ _ => hP0 h
-      _ ≤ (∑ h, P h * asked (hot q σ) j T h) / (N + 1) :=
-          rat_markov_ineq hP0 (fun h => Nat.cast_nonneg _) hN1
-      _ ≤ window σ T / Fintype.card ι / (N + 1) := div_le_div_of_nonneg_right hj hN1.le
-      _ < 1 / 3 := by
-          rw [div_lt_iff₀ hN1]
-          have : y = 3 * (window σ T / Fintype.card ι) := by rw [hy]; ring
-          linarith
-  have hsame : ∀ h ∈ Aᶜ ∩ G, Q h = R h := fun h hh =>
-    capped_eq_raised q σ j N h (Finset.mem_filter.mp (Finset.mem_inter.mp hh).2).2
-  have hRsmall : ∑ h ∈ Aᶜ ∩ G, Q h < 1 / 6 := by
-    rw [Finset.sum_congr rfl hsame]
-    refine lt_of_le_of_lt (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
-      fun h _ _ => hR0 h) h2
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-    have hnot : ¬ Δ / 2 ≤ |f h j - x| := fun hle =>
-      (Finset.mem_compl.mp (Finset.mem_inter.mp hh).1)
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hle⟩)
-    have hlt := abs_lt.mp (not_le.mp hnot)
-    rw [le_abs]
-    right
-    linarith [hlt.2]
-  have hPbig : 1 / 2 < ∑ h ∈ Aᶜ ∩ G, P h := by
-    have hcover : (Finset.univ : Finset (Fin T → Bool)) ⊆
-        (Aᶜ ∩ G) ∪ (A ∪ Finset.univ.filter fun h => ¬ asked (hot q σ) j T h ≤ N) := fun h _ => by
-      by_cases hAh : h ∈ A
-      · exact Finset.mem_union_right _ (Finset.mem_union_left _ hAh)
-      by_cases hGh : asked (hot q σ) j T h ≤ N
-      · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨Finset.mem_compl.mpr hAh,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hGh⟩⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_union_right _
-          (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hGh⟩))
-    have hle : 1 ≤ ∑ h ∈ Aᶜ ∩ G, P h + (∑ h ∈ A, P h +
-        ∑ h ∈ Finset.univ.filter (fun h => ¬ asked (hot q σ) j T h ≤ N), P h) := by
-      rw [← hP1]
-      refine (Finset.sum_le_sum_of_subset_of_nonneg hcover fun h _ _ => hP0 h).trans ?_
-      linarith [sum_union_le hP0 (Aᶜ ∩ G) (A ∪ Finset.univ.filter fun h =>
-        ¬ asked (hot q σ) j T h ≤ N), sum_union_le hP0 A
-          (Finset.univ.filter fun h => ¬ asked (hot q σ) j T h ≤ N)]
-    linarith
-  have hgap : 1 / 3 < ∑ h ∈ Aᶜ ∩ G, (P h - Q h) := by
-    rw [Finset.sum_sub_distrib]
-    linarith
-  -- But the capped answers are too close to coin flips for such a gap.
-  set c : ℚ := 1 + 4 * ε ^ 2 with hc
-  have hc1 : 1 ≤ c := by rw [hc]; nlinarith [sq_nonneg ε]
-  have hsq : ∑ h, 2 ^ T * Q h ^ 2 ≤ c ^ N := by
-    refine le_trans (Finset.sum_le_sum fun h _ => ?_) (capped_sq_le q j N hσ)
-    exact le_mul_of_one_le_right (by positivity) (one_le_pow₀ hc1)
-  have hcN : c ^ N ≤ 10 / 9 := by
-    refine pow_le_of_small (by positivity) N ?_
-    have h3 : 40 * N * ε ^ 2 ≤ 40 * y * ε ^ 2 := by gcongr
-    have h4 : 40 * y * ε ^ 2 ≤ 1 := by
-      rw [hy, show 40 * (3 * (window σ T : ℚ) / Fintype.card ι) * ε ^ 2 =
-        120 * window σ T * ε ^ 2 / Fintype.card ι by ring, div_le_one hK]
-      exact hT
-    linarith
-  have htwo : (2 : ℚ) ^ T * (1 / 2) ^ T = 1 := by rw [← mul_pow]; norm_num
-  have hdist : 2 ^ T * ∑ h, (P h - Q h) ^ 2 ≤ 1 / 9 := by
-    have hQ1 : ∑ h, 2 * 1 * Q h = 2 := by
-      rw [← Finset.mul_sum, show ∑ h, Q h = 1 from law_sum_one _ T]
-      norm_num
-    have hexp : 2 ^ T * ∑ h, (P h - Q h) ^ 2 = ∑ h, 2 ^ T * Q h ^ 2 - 1 := by
-      calc _ = ∑ h, (2 ^ T * Q h ^ 2 - 2 * (2 ^ T * (1 / 2) ^ T) * Q h +
-            (2 ^ T * (1 / 2) ^ T) * (1 / 2) ^ T) := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun h _ => ?_
-            rw [show P h = (1 / 2) ^ T from half_law T h]
-            ring
-        _ = ∑ h, 2 ^ T * Q h ^ 2 - 2 + 2 ^ T * (1 / 2) ^ T := by
-            rw [htwo, Finset.sum_add_distrib, Finset.sum_sub_distrib, hQ1, Finset.sum_const,
-              Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-              nsmul_eq_mul, one_mul]
-            push_cast
-            rw [htwo]
-        _ = _ := by rw [htwo]; ring
-    linarith
-  have hcs : (∑ h ∈ Aᶜ ∩ G, (P h - Q h)) ^ 2 ≤ 1 / 9 := by
-    have hcard : ((Aᶜ ∩ G).card : ℚ) ≤ 2 ^ T := by
-      have := Finset.card_le_univ (Aᶜ ∩ G)
-      rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at this
-      exact_mod_cast this
-    calc _ ≤ ((Aᶜ ∩ G).card : ℚ) * ∑ h ∈ Aᶜ ∩ G, (P h - Q h) ^ 2 := sq_sum_le_card_mul_sum_sq _ _
-      _ ≤ 2 ^ T * ∑ h, (P h - Q h) ^ 2 := mul_le_mul hcard
-          (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ => sq_nonneg _)
-          (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
-      _ ≤ 1 / 9 := hdist
+  have hσ' : ∀ t < T, |-σ t| ≤ 1 / 2 := fun t ht => by rw [abs_neg]; exact hσ t ht
+  set P := law (raised q σ j) T with hP
+  set Q := law (raised q (fun t => -σ t) j) T with hQ
+  have hP0 : ∀ h, 0 ≤ P h := law_raised_nonneg q j hσ
+  have hQ0 : ∀ h, 0 ≤ Q h := law_raised_nonneg q j hσ'
+  set μ := (1 - m) / 2 with hμ
+  have hμ0 : 0 ≤ μ := by linarith
+  have hpoint : ∀ h, 2 * μ * ((1 / 2) ^ T * (1 - told q σ j T h)) - μ ^ 2 * (P h + Q h) ≤
+      P h * Q h / (P h + Q h) := fun h => by
+    set z := (1 / 2) ^ T * (1 - told q σ j T h) with hz
+    have hPQ : 0 ≤ P h * Q h / (P h + Q h) :=
+      div_nonneg (mul_nonneg (hP0 h) (hQ0 h)) (add_nonneg (hP0 h) (hQ0 h))
+    have hsq : 0 ≤ μ ^ 2 * (P h + Q h) := mul_nonneg (sq_nonneg _) (add_nonneg (hP0 h) (hQ0 h))
+    rcases le_total (told q σ j T h) 1 with h1 | h1
+    · have hov : z ^ 2 ≤ P h * Q h := overlap_ge q j hσ h h1
+      rcases (add_nonneg (hP0 h) (hQ0 h)).eq_or_lt with h0 | h0
+      · have hz0 : z = 0 := by
+          have : P h = 0 := by linarith [hP0 h, hQ0 h]
+          rw [this, zero_mul] at hov
+          exact pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm hov (sq_nonneg z))
+        rw [hz0]
+        linarith
+      · rw [le_div_iff₀ h0]
+        nlinarith [sq_nonneg (z - μ * (P h + Q h))]
+    · have hz0 : z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
+      nlinarith [mul_nonneg hμ0 (neg_nonneg.mpr hz0)]
+  refine le_trans ?_ (Finset.sum_le_sum fun h _ => hpoint h)
+  have hsum : ∑ h, (2 * μ * ((1 / 2) ^ T * (1 - told q σ j T h)) - μ ^ 2 * (P h + Q h)) =
+      2 * μ * (1 - ∑ h, (1 / 2) ^ T * told q σ j T h) - μ ^ 2 * (1 + 1) := by
+    have h1 : ∑ h, P h = 1 := law_sum_one _ T
+    have h2 : ∑ h, Q h = 1 := law_sum_one _ T
+    have h3 : ∑ h, (1 / 2 : ℚ) ^ T * (1 - told q σ j T h) =
+        1 - ∑ h, (1 / 2) ^ T * told q σ j T h := by
+      simp only [mul_sub, mul_one, Finset.sum_sub_distrib, hcoin]
+    have h4 : ∑ h, (P h + Q h) = 1 + 1 := by rw [Finset.sum_add_distrib, h1, h2]
+    rw [← h3, ← h4, Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum]
+  rw [hsum]
+  have := mul_le_mul_of_nonneg_left hj hμ0
+  rw [hμ] at this ⊢
   nlinarith
 
-/-- **Learning `k` Parts Takes `k` Times as Many Questions**: to learn every part to within `ε / 2`,
-each with failure probability below `1 / 6`, takes more than `k / (120 * ε ^ 2)` yes/no questions,
-where `k` is the number of parts. Choosing the questions cleverly does not help. One value alone can
-be learned from a number of questions of order `1 / ε ^ 2` (`repeated_question_error_le`). -/
-theorem learning_parts_needs [Nonempty ι] (q : (t : ℕ) → (Fin t → Bool) → ι) {T : ℕ} {ε : ℚ}
-    (hε : 0 < ε ∧ ε ≤ 1 / 2) (hT : T ≤ Fintype.card ι / (120 * ε ^ 2))
+/-- **No Questioning Learns All Parts**: `T` yes/no questions are asked about the parts `ι` of a
+concept, each chosen freely from the answers so far. All answers are fair coin flips, except that
+those about one part `j` have a chance raised by `σ t`, or else lowered by `σ t`. If `telling (σ t)`
+adds up to at most `m` per part, then for some part `j` nobody can tell well which of the two is
+the case. Let the values to be estimated be `1 / 2 + η` and `1 / 2 - η`. For any estimates `f`, in
+one of the two cases
+1. the expected squared error is at least `(1 - m) ^ 2 * η ^ 2`, and in one of them
+2. the error is at least `η` with probability at least `(1 - m) ^ 2 / 4`. -/
+theorem no_questioning_learns_all_parts [Nonempty ι] (q : (t : ℕ) → (Fin t → Bool) → ι)
+    {σ : ℕ → ℚ} {T : ℕ} (hσ : ∀ t < T, |σ t| ≤ 1 / 2) {m : ℚ} (hm1 : m ≤ 1)
+    (hm : ∑ t ∈ Finset.range T, telling (σ t) ≤ Fintype.card ι * m) (η : ℚ)
     (f : (Fin T → Bool) → ι → ℚ) :
-    ∃ j, 1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h j - 1 / 2|),
-        law (fun _ _ => 1 / 2) T h ∨
-      1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h j - (1 / 2 + ε)|),
-        law (raised q (fun _ => ε) j) T h := by
-  have h0 := hε.1
-  refine no_questioning_learns_all_parts q hε.2 (fun _ _ => ⟨hε.1.le, le_rfl⟩) ?_ f
-  rw [show window (fun _ => ε) T = T by simp [window, h0.ne']]
+    ∃ j, ((1 - m) ^ 2 * η ^ 2 ≤ ∑ h, law (raised q σ j) T h * (f h j - (1 / 2 + η)) ^ 2 ∨
+        (1 - m) ^ 2 * η ^ 2 ≤
+          ∑ h, law (raised q (fun t => -σ t) j) T h * (f h j - (1 / 2 - η)) ^ 2) ∧
+      ((1 - m) ^ 2 / 4 ≤ ∑ h ∈ Finset.univ.filter (fun h => η ≤ |f h j - (1 / 2 + η)|),
+          law (raised q σ j) T h ∨
+        (1 - m) ^ 2 / 4 ≤ ∑ h ∈ Finset.univ.filter (fun h => η ≤ |f h j - (1 / 2 - η)|),
+          law (raised q (fun t => -σ t) j) T h) := by
+  obtain ⟨j, hj⟩ := some_part_unseen q hσ hm1 hm
+  have hσ' : ∀ t < T, |-σ t| ≤ 1 / 2 := fun t ht => by rw [abs_neg]; exact hσ t ht
+  set P := law (raised q σ j) T with hP
+  set Q := law (raised q (fun t => -σ t) j) T with hQ
+  have hP0 : ∀ h, 0 ≤ P h := law_raised_nonneg q j hσ
+  have hQ0 : ∀ h, 0 ≤ Q h := law_raised_nonneg q j hσ'
+  refine ⟨j, ?_, ?_⟩
+  · have hpoint : ∀ h, 4 * η ^ 2 * (P h * Q h / (P h + Q h)) ≤
+        P h * (f h j - (1 / 2 + η)) ^ 2 + Q h * (f h j - (1 / 2 - η)) ^ 2 := fun h => by
+      rcases (add_nonneg (hP0 h) (hQ0 h)).eq_or_lt with h0 | h0
+      · rw [← h0, div_zero, mul_zero]
+        exact add_nonneg (mul_nonneg (hP0 h) (sq_nonneg _)) (mul_nonneg (hQ0 h) (sq_nonneg _))
+      · rw [mul_div_assoc', div_le_iff₀ h0]
+        nlinarith [sq_nonneg (P h * (f h j - (1 / 2 + η)) + Q h * (f h j - (1 / 2 - η)))]
+    have h1 := Finset.sum_le_sum fun h (_ : h ∈ Finset.univ) => hpoint h
+    rw [← Finset.mul_sum, Finset.sum_add_distrib] at h1
+    by_contra hcon
+    push Not at hcon
+    nlinarith [mul_le_mul_of_nonneg_left hj (by positivity : 0 ≤ 4 * η ^ 2)]
+  · have hpoint : ∀ h, P h * Q h / (P h + Q h) ≤
+        (if η ≤ |f h j - (1 / 2 + η)| then P h else 0) +
+          if η ≤ |f h j - (1 / 2 - η)| then Q h else 0 := fun h => by
+      have hmin : P h * Q h / (P h + Q h) ≤ P h ∧ P h * Q h / (P h + Q h) ≤ Q h := by
+        rcases (add_nonneg (hP0 h) (hQ0 h)).eq_or_lt with h0 | h0
+        · rw [← h0, div_zero]
+          exact ⟨hP0 h, hQ0 h⟩
+        · rw [div_le_iff₀ h0, div_le_iff₀ h0]
+          exact ⟨by nlinarith [hP0 h, hQ0 h], by nlinarith [hP0 h, hQ0 h]⟩
+      by_cases h1 : η ≤ |f h j - (1 / 2 + η)|
+      · rw [ite_eq_left h1]
+        refine hmin.1.trans (le_add_of_nonneg_right ?_)
+        split_ifs
+        exacts [hQ0 h, le_rfl]
+      · have h2 : η ≤ |f h j - (1 / 2 - η)| := by
+          have h3 := (abs_lt.mp (not_le.mp h1)).1
+          rw [le_abs]
+          left
+          linarith
+        rw [ite_eq_right h1, ite_eq_left h2, zero_add]
+        exact hmin.2
+    have h1 := hj.trans (Finset.sum_le_sum fun h _ => hpoint h)
+    rw [Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter] at h1
+    by_contra hcon
+    push Not at hcon
+    linarith
+
+/-- **Learning `k` Parts Reliably Takes `k` Times as Many Questions**: suppose every part is to be
+learned to within less than `η`, each with failure probability below `1 / 6`. This takes more than
+`k / (14 * η ^ 2)` yes/no questions, where `k` is the number of parts. Choosing the questions
+cleverly does not help.
+
+For the expected squared error `SplitCost.split_question_cost` gives the factor `k` exactly, to
+first order. -/
+theorem learning_parts_needs [Nonempty ι] (q : (t : ℕ) → (Fin t → Bool) → ι) {T : ℕ} {η : ℚ}
+    (hη : 0 < η ∧ η ≤ 1 / 4) (hT : T ≤ Fintype.card ι / (14 * η ^ 2))
+    (f : (Fin T → Bool) → ι → ℚ) :
+    ∃ j, 1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => η ≤ |f h j - (1 / 2 + η)|),
+        law (raised q (fun _ => η) j) T h ∨
+      1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => η ≤ |f h j - (1 / 2 - η)|),
+        law (raised q (fun _ => -η) j) T h := by
+  obtain ⟨h0, h1⟩ := hη
   rw [le_div_iff₀ (by positivity)] at hT
-  linarith
+  obtain ⟨j, -, hj⟩ := no_questioning_learns_all_parts q (σ := fun _ => η) (T := T) (m := 5 / 28)
+    (fun _ _ => by rw [abs_of_pos h0]; linarith) (by norm_num) (by
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, telling]
+      have h2 : η ^ 2 ≤ 1 / 16 := by nlinarith
+      have h3 : 2 * η ^ 2 * (1 + 4 * η ^ 2) ≤ 5 / 2 * η ^ 2 := by nlinarith [sq_nonneg η]
+      have h4 := mul_le_mul_of_nonneg_left h3 (Nat.cast_nonneg (α := ℚ) T)
+      linarith) η f
+  exact ⟨j, hj.imp (le_trans (by norm_num)) (le_trans (by norm_num))⟩
 
-/-- **Drifting Parts Cannot All Be Followed**: suppose that near the end of a run one of `k` parts
-may drift upwards by `v` per round while everything else stays put. If `k * v ≥ 7680 * ε ^ 3`, there
-is a number `W` of rounds of drift after which no method, however it chose its questions, knows
-every part's current value to within `ε`. For some part it is off by at least `ε` with probability
-at least `1 / 6`, either when nothing has moved or when that part has drifted. This holds for every
-number `s` of earlier rounds, so a longer run does not help.
+/-- Nothing moves for `s` rounds. After that the value moves away by `w` per round. -/
+def drift (s : ℕ) (w : ℚ) (t : ℕ) : ℚ := if t < s then 0 else w * ((t : ℚ) - s + 1)
 
-So the error that cannot be avoided is of order `(k * v) ^ (1 / 3)`. For `k = 1` this says that the
-speed `ε ^ 3 / (8 * gain ^ 2)` in `speed_limit` is of the best possible order. -/
-theorem drifting_parts_limit [Nonempty ι] {v ε : ℚ} (hε : 0 < ε ∧ ε ≤ 1 / 8)
-    (hv : 0 < v ∧ v ≤ 2 * ε) (hfast : 7680 * ε ^ 3 ≤ Fintype.card ι * v) :
-    ∃ W : ℕ, ∀ (s : ℕ) (q : (t : ℕ) → (Fin t → Bool) → ι) (f : (Fin (s + W) → Bool) → ι → ℚ),
-      ∃ j, 1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε ≤ |f h j - 1 / 2|),
-          law (fun _ _ => 1 / 2) (s + W) h ∨
-        1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε ≤ |f h j - (1 / 2 + v * W)|),
-          law (raised q (fun t => if t < s then 0 else v * ((t : ℚ) - s + 1)) j) (s + W) h := by
+private theorem drift_told {w : ℚ} (hw : 0 ≤ w) (s W : ℕ) :
+    (∀ t < s + W, |drift s w t| ≤ w * W) ∧ ∑ t ∈ Finset.range (s + W), telling (drift s w t) * w ≤
+      (1 + 4 * (w * W) ^ 2) / 3 * (w * W * (w * W + w) * (2 * (w * W) + w)) := by
+  have hpast : ∀ i, drift s w (s + i) = w * (i + 1) := fun i => by
+    rw [drift, ite_eq_right (by omega)]
+    push_cast
+    ring
+  have hsq : ∀ n : ℕ, ∑ i ∈ Finset.range n, ((i : ℚ) + 1) ^ 2 =
+      (n : ℚ) * (n + 1) * (2 * n + 1) / 6 := fun n => by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih]
+      push_cast
+      ring
+  constructor
+  · intro t ht
+    rcases lt_or_ge t s with hts | hts
+    · rw [drift, ite_eq_left hts, abs_zero]
+      positivity
+    · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hts
+      have hi : (i : ℚ) + 1 ≤ W := by exact_mod_cast (by omega : i + 1 ≤ W)
+      rw [hpast, abs_of_nonneg (by positivity)]
+      exact mul_le_mul_of_nonneg_left hi hw
+  · rw [Finset.sum_range_add]
+    have h0 : ∑ t ∈ Finset.range s, telling (drift s w t) * w = 0 :=
+      Finset.sum_eq_zero fun t ht => by
+        rw [drift, ite_eq_left (Finset.mem_range.mp ht)]
+        simp [telling]
+    rw [h0, zero_add]
+    calc _ ≤ ∑ i ∈ Finset.range W, 2 * w ^ 3 * (1 + 4 * (w * W) ^ 2) * ((i : ℚ) + 1) ^ 2 :=
+          Finset.sum_le_sum fun i hi => by
+            have hiW : (i : ℚ) + 1 ≤ W := by exact_mod_cast Finset.mem_range.mp hi
+            rw [hpast, telling]
+            have h1 : (w * ((i : ℚ) + 1)) ^ 2 ≤ (w * W) ^ 2 :=
+              pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left hiW hw) 2
+            calc _ = 2 * w ^ 3 * ((i : ℚ) + 1) ^ 2 * (1 + 4 * (w * ((i : ℚ) + 1)) ^ 2) := by ring
+              _ ≤ 2 * w ^ 3 * ((i : ℚ) + 1) ^ 2 * (1 + 4 * (w * W) ^ 2) := by gcongr
+              _ = _ := by ring
+      _ = _ := by
+          rw [← Finset.mul_sum, hsq]
+          ring
+
+/-- A number of rounds after which a drift of `w` per round has gone just past `D`. -/
+private theorem exists_rounds {w D : ℚ} (hw : 0 < w) (hD : 0 ≤ D) :
+    ∃ W : ℕ, D ≤ w * W ∧ w * W ≤ D + w := by
+  refine ⟨⌈D / w⌉₊, ?_, ?_⟩
+  · have := Nat.le_ceil (D / w)
+    rw [div_le_iff₀ hw] at this
+    linarith
+  · have := Nat.ceil_lt_add_one (by positivity : 0 ≤ D / w)
+    have h1 := mul_le_mul_of_nonneg_left this.le hw.le
+    rwa [mul_add, mul_div_cancel₀ _ hw.ne', mul_one] at h1
+
+private theorem past_le {ε η w c d e : ℚ} (hη0 : 0 ≤ η) (hw0 : 0 ≤ w)
+    (hη : η ≤ c * ε) (hw : w ≤ d * ε) (he : 4 * η ^ 2 ≤ e) :
+    (1 + 4 * η ^ 2) / 3 * (η * (η + w) * (2 * η + w)) ≤
+      (1 + e) / 3 * (c * (c + d) * (2 * c + d)) * ε ^ 3 := by
+  have hc : 0 ≤ c * ε := hη0.trans hη
+  have hd : 0 ≤ d * ε := hw0.trans hw
+  have h1 : η * (η + w) * (2 * η + w) ≤ c * ε * (c * ε + d * ε) * (2 * (c * ε) + d * ε) := by
+    gcongr
+  calc _ ≤ (1 + e) / 3 * (c * ε * (c * ε + d * ε) * (2 * (c * ε) + d * ε)) := by
+        refine mul_le_mul (by linarith) h1 (by positivity) (by linarith [sq_nonneg η])
+    _ = _ := by ring
+
+/-- **Drifting Parts Cannot All Be Followed**: suppose the values of `k` parts may drift by up to
+`v` per round. If `k * v ≥ 8 * ε ^ 3`, then no method keeps the expected squared error of every part
+below `ε ^ 2`, however it chooses its questions and however long it has been asking. There are a
+speed `w ≤ v` and a number `W` of rounds with the following property. After any number `s` of quiet
+rounds, one of the parts can drift for `W` rounds at speed `w`, up or down, while the others stay
+put, so that at the end its expected squared error is at least `ε ^ 2`.
+
+In other words some root mean square error is at least `(k * v) ^ (1 / 3) / 2`, while this is at
+most `1 / 12`. By `rotation_follows`, asking the parts in turn brings all of them down to
+`0.88 * (k * v) ^ (1 / 3)`, for `gain = 1`. -/
+theorem drifting_parts_limit [Nonempty ι] {v ε : ℚ} (hε : 0 < ε ∧ ε ≤ 1 / 12)
+    (hfast : 8 * ε ^ 3 ≤ Fintype.card ι * v) :
+    ∃ (w : ℚ) (W : ℕ), (0 < w ∧ w ≤ v) ∧
+      ∀ (s : ℕ) (q : (t : ℕ) → (Fin t → Bool) → ι) (f : (Fin (s + W) → Bool) → ι → ℚ),
+        ∃ j, ε ^ 2 ≤ ∑ h, law (raised q (drift s w) j) (s + W) h *
+            (f h j - (1 / 2 + w * W)) ^ 2 ∨
+          ε ^ 2 ≤ ∑ h, law (raised q (fun t => -drift s w t) j) (s + W) h *
+            (f h j - (1 / 2 - w * W)) ^ 2 := by
   obtain ⟨hε0, hε1⟩ := hε
-  obtain ⟨hv0, hv1⟩ := hv
-  obtain ⟨W, hlow, hhigh⟩ : ∃ W : ℕ, 2 * ε ≤ v * W ∧ v * W ≤ 4 * ε := by
-    refine ⟨⌈2 * ε / v⌉₊, ?_, ?_⟩
-    · have := Nat.le_ceil (2 * ε / v)
-      rw [div_le_iff₀ hv0] at this
-      linarith
-    · have := Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * ε / v)
-      have h1 := mul_le_mul_of_nonneg_left this.le hv0.le
-      rw [mul_add, mul_div_cancel₀ _ hv0.ne', mul_one] at h1
-      linarith
-  refine ⟨W, fun s q f => ?_⟩
-  have hW0 : (0 : ℚ) ≤ W := Nat.cast_nonneg _
-  set σ : ℕ → ℚ := fun t => if t < s then 0 else v * ((t : ℚ) - s + 1) with hσdef
-  have hσ : ∀ t < s + W, 0 ≤ σ t ∧ σ t ≤ v * W := fun t ht => by
-    simp only [hσdef]
-    split_ifs with hts
-    · exact ⟨le_rfl, by positivity⟩
-    · have h1 : (s : ℚ) ≤ t := by exact_mod_cast not_lt.mp hts
-      have h2 : (t : ℚ) + 1 ≤ s + W := by exact_mod_cast ht
-      exact ⟨mul_nonneg hv0.le (by linarith), mul_le_mul_of_nonneg_left (by linarith) hv0.le⟩
-  have hwin : window σ (s + W) ≤ W := by
-    have hsub : (Finset.range (s + W)).filter (fun t => σ t ≠ 0) ⊆ Finset.Ico s (s + W) :=
-      fun t ht => by
-        obtain ⟨h1, h2⟩ := Finset.mem_filter.mp ht
-        refine Finset.mem_Ico.mpr ⟨?_, Finset.mem_range.mp h1⟩
-        by_contra hlt
-        exact h2 (by simp [hσdef, not_le.mp hlt])
-    calc window σ (s + W) ≤ (Finset.Ico s (s + W)).card := Finset.card_le_card hsub
-      _ = W := by simp
-  obtain ⟨j, hj⟩ := no_questioning_learns_all_parts q (T := s + W) (σ := σ) (ε := v * W)
-    (by linarith) hσ (by
-      have h0 : (window σ (s + W) : ℚ) ≤ W := by exact_mod_cast hwin
-      have h1 : v * (120 * W * (v * W) ^ 2) ≤ v * Fintype.card ι := by
-        calc v * (120 * W * (v * W) ^ 2) = 120 * (v * W) ^ 3 := by ring
-          _ ≤ 120 * (4 * ε) ^ 3 := by gcongr
-          _ = 7680 * ε ^ 3 := by ring
-          _ ≤ v * Fintype.card ι := by linarith
-      have h2 : 120 * (window σ (s + W) : ℚ) * (v * W) ^ 2 ≤ 120 * W * (v * W) ^ 2 := by gcongr
-      exact h2.trans (le_of_mul_le_mul_left h1 hv0)) (x := 1 / 2) (Δ := v * W) f
-  refine ⟨j, hj.imp (fun h => h.trans ?_) fun h => h.trans ?_⟩
-  · refine Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ =>
-      law_nonneg (fun _ _ => by norm_num) _ h
-    have h4 := (Finset.mem_filter.mp hh).2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by linarith⟩
-  · refine Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ => ?_
-    · have h4 := (Finset.mem_filter.mp hh).2
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by linarith⟩
-    · have : ∀ m ≤ s + W, ∀ h : Fin m → Bool, 0 ≤ law (raised q σ j) m h := fun m hm => by
-        induction m with
-        | zero => exact fun _ => zero_le_one
-        | succ m ih =>
-          intro h
-          have hs := hσ m hm
-          refine mul_nonneg (ih (Nat.le_of_succ_le hm) _) ?_
-          unfold raised
-          split_ifs <;> linarith [hs.1, hs.2]
-      exact this _ le_rfl h
+  set k : ℚ := (Fintype.card ι : ℚ) with hk
+  have hk1 : 1 ≤ k := by
+    have : 1 ≤ Fintype.card ι := Fintype.card_pos
+    rw [hk]
+    exact_mod_cast this
+  have hk0 : 0 < k := by linarith
+  set w := 8 * ε ^ 3 / k with hw
+  have hw0 : 0 < w := by positivity
+  have hkw : k * w = 8 * ε ^ 3 := mul_div_cancel₀ _ hk0.ne'
+  have hε2 : ε ^ 2 ≤ 1 / 144 := by nlinarith
+  have hwε : w ≤ 1 / 18 * ε := by
+    calc w ≤ 8 * ε ^ 3 := div_le_self (by positivity) hk1
+      _ = 8 * ε ^ 2 * ε := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) hε0.le
+  obtain ⟨W, hlow, hhigh⟩ := exists_rounds hw0 (by positivity : 0 ≤ 4 / 3 * ε)
+  refine ⟨w, W, ⟨hw0, (div_le_iff₀ hk0).mpr (by linarith)⟩, fun s q f => ?_⟩
+  set η := w * W with hη
+  have hη0 : 0 ≤ η := by positivity
+  have hη1 : η ≤ 25 / 18 * ε := by linarith
+  have hη2 : 4 * η ^ 2 ≤ 625 / 11664 := by
+    have := pow_le_pow_left₀ hη0 hη1 2
+    nlinarith
+  obtain ⟨hdr, htold⟩ := drift_told hw0.le s W
+  obtain ⟨j, hj, -⟩ := no_questioning_learns_all_parts q (σ := drift s w) (T := s + W) (m := 1 / 4)
+    (fun t ht => (hdr t ht).trans (by nlinarith)) (by norm_num) (by
+      refine le_of_mul_le_mul_right ?_ hw0
+      rw [Finset.sum_mul, ← hk]
+      refine htold.trans ((past_le hη0 hw0.le hη1 hwε hη2).trans ?_)
+      have h1 : k * (1 / 4) * w = 2 * ε ^ 3 := by linarith
+      rw [h1]
+      refine mul_le_mul_of_nonneg_right (by norm_num) (by positivity)) η f
+  have hge : ε ^ 2 ≤ (1 - 1 / 4) ^ 2 * η ^ 2 := by
+    have := pow_le_pow_left₀ (by positivity) hlow 2
+    nlinarith
+  exact ⟨j, hj.imp hge.trans hge.trans⟩
+
+/-- **Drifting Parts Are Missed**: the same in terms of failure probabilities. If `k * v ≥
+5 * ε ^ 3`, then one of the parts can drift at some speed `w ≤ v` so that at the end its estimate is
+off by at least `ε` with probability at least `1 / 6`. -/
+theorem drifting_parts_missed [Nonempty ι] {v ε : ℚ} (hε : 0 < ε ∧ ε ≤ 1 / 12)
+    (hfast : 5 * ε ^ 3 ≤ Fintype.card ι * v) :
+    ∃ (w : ℚ) (W : ℕ), (0 < w ∧ w ≤ v) ∧
+      ∀ (s : ℕ) (q : (t : ℕ) → (Fin t → Bool) → ι) (f : (Fin (s + W) → Bool) → ι → ℚ),
+        ∃ j, 1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε ≤ |f h j - (1 / 2 + w * W)|),
+            law (raised q (drift s w) j) (s + W) h ∨
+          1 / 6 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε ≤ |f h j - (1 / 2 - w * W)|),
+            law (raised q (fun t => -drift s w t) j) (s + W) h := by
+  obtain ⟨hε0, hε1⟩ := hε
+  set k : ℚ := (Fintype.card ι : ℚ) with hk
+  have hk1 : 1 ≤ k := by
+    have : 1 ≤ Fintype.card ι := Fintype.card_pos
+    rw [hk]
+    exact_mod_cast this
+  have hk0 : 0 < k := by linarith
+  set w := 5 * ε ^ 3 / k with hw
+  have hw0 : 0 < w := by positivity
+  have hkw : k * w = 5 * ε ^ 3 := mul_div_cancel₀ _ hk0.ne'
+  have hε2 : ε ^ 2 ≤ 1 / 144 := by nlinarith
+  have hwε : w ≤ 5 / 144 * ε := by
+    calc w ≤ 5 * ε ^ 3 := div_le_self (by positivity) hk1
+      _ = 5 * ε ^ 2 * ε := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) hε0.le
+  obtain ⟨W, hlow, hhigh⟩ := exists_rounds hw0 hε0.le
+  refine ⟨w, W, ⟨hw0, (div_le_iff₀ hk0).mpr (by linarith)⟩, fun s q f => ?_⟩
+  set η := w * W with hη
+  have hη0 : 0 ≤ η := by positivity
+  have hη1 : η ≤ 149 / 144 * ε := by linarith
+  have hη2 : 4 * η ^ 2 ≤ 1 / 30 := by
+    have := pow_le_pow_left₀ hη0 hη1 2
+    nlinarith
+  obtain ⟨hdr, htold⟩ := drift_told hw0.le s W
+  have hhalf : ∀ t < s + W, |drift s w t| ≤ 1 / 2 := fun t ht => (hdr t ht).trans (by nlinarith)
+  obtain ⟨j, -, hj⟩ := no_questioning_learns_all_parts q hhalf (m := 9 / 50) (by norm_num) (by
+      refine le_of_mul_le_mul_right ?_ hw0
+      rw [Finset.sum_mul, ← hk]
+      refine htold.trans ((past_le hη0 hw0.le hη1 hwε hη2).trans ?_)
+      have h1 : k * (9 / 50) * w = 9 / 10 * ε ^ 3 := by linarith
+      rw [h1]
+      refine mul_le_mul_of_nonneg_right (by norm_num) (by positivity)) η f
+  refine ⟨j, hj.imp (fun h => (le_trans (by norm_num) h).trans ?_)
+    fun h => (le_trans (by norm_num) h).trans ?_⟩
+  · exact Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, hlow.trans (Finset.mem_filter.mp hh).2⟩) fun h _ _ =>
+        law_raised_nonneg q j hhalf h
+  · exact Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, hlow.trans (Finset.mem_filter.mp hh).2⟩) fun h _ _ =>
+        law_raised_nonneg q j (fun t ht => by rw [abs_neg]; exact hhalf t ht) h
 
 end Limit
 
@@ -419,70 +494,20 @@ end Limit
 
 section Rotation
 
-variable {ι : Type*} [DecidableEq ι]
-
-/-- Rounds since question `i` was last asked, or since the start. -/
-def age (q : (t : ℕ) → (Fin t → Bool) → ι) (i : ι) : (t : ℕ) → (Fin t → Bool) → ℕ
-  | 0, _ => 0
-  | t + 1, h => if i = q t (Fin.init h) then 1 else age q i t (Fin.init h) + 1
-
-/-- Values of all questions, each moving at most `v` per round. They may depend on the answers. -/
-def Slow (val : ι → (t : ℕ) → (Fin t → Bool) → ℚ) (v : ℚ) : Prop :=
-  ∀ i t h₀ b, |val i (t + 1) (Fin.snoc h₀ b) - val i t h₀| ≤ v
-
-theorem lastSeen_near {q : (t : ℕ) → (Fin t → Bool) → ι} {val : ι → (t : ℕ) → (Fin t → Bool) → ℚ}
-    {v : ℚ} (hval : Slow val v) (i : ι) (T : ℕ) (h : Fin T → Bool)
-    (hask : asked (one q) i T h ≠ 0) :
-    |val i T h - lastSeen q (fun t h₀ => val (q t h₀) t h₀) T h i| ≤ v * age q i T h := by
-  induction T with
-  | zero => exact absurd rfl hask
-  | succ T ih =>
-    obtain ⟨h₀, b, rfl⟩ : ∃ h₀ b, h = Fin.snoc h₀ b :=
-      ⟨Fin.init h, h (Fin.last T), (Fin.snoc_init_self h).symm⟩
-    have hmove := hval i T h₀ b
-    rw [lastSeen_snoc]
-    simp only [age, Fin.init_snoc]
-    by_cases hq : i = q T h₀
-    · rw [ite_eq_left hq, ite_eq_left hq, ← hq]
-      simpa using hmove
-    · rw [ite_eq_right hq, ite_eq_right hq]
-      have hne : i ∉ one q T h₀ := fun h => hq (Finset.mem_singleton.mp h)
-      rw [asked_snoc, ite_eq_right hne, add_zero] at hask
-      have := (abs_sub_le (val i (T + 1) (Fin.snoc h₀ b)) (val i T h₀)
-        (lastSeen q (fun t h₀ => val (q t h₀) t h₀) T h₀ i)).trans (add_le_add hmove (ih h₀ hask))
-      push_cast
-      linarith
-
-/-- Between two askings at most `m` rounds apart a value moves at most `m * v`. -/
-theorem shift_le_of_slow {q : (t : ℕ) → (Fin t → Bool) → ι}
-    {lo hi : ι → (t : ℕ) → (Fin t → Bool) → ℚ} {v : ℚ} (hv : 0 ≤ v) (hlo : Slow lo v)
-    (hhi : Slow hi v) {m : ℕ} {t : ℕ} {h₀ : Fin t → Bool} (hage : age q (q t h₀) t h₀ ≤ m) :
-    shift q (fun t h₀ => lo (q t h₀) t h₀) (fun t h₀ => hi (q t h₀) t h₀) t h₀ ≤ m * v := by
-  have hm : v * age q (q t h₀) t h₀ ≤ m * v := by
-    rw [mul_comm]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hage) hv
-  rw [shift]
-  split_ifs with h0
-  · positivity
-  · exact max_le ((lastSeen_near hlo _ t h₀ h0).trans hm) ((lastSeen_near hhi _ t h₀ h0).trans hm)
-
 /-- Ask `k` questions in turn. -/
-def rotation (k : ℕ) [NeZero k] (t : ℕ) (_ : Fin t → Bool) : Fin k := Fin.ofNat k t
+def turns (k : ℕ) [NeZero k] (t : ℕ) : Fin k := Fin.ofNat k t
 
-theorem age_rotation_le (k : ℕ) [NeZero k] (t : ℕ) (h₀ : Fin t → Bool) :
-    age (rotation k) (rotation k t h₀) t h₀ ≤ k := by
+theorem wait_turns_le (k : ℕ) [NeZero k] (i : Fin k) (t : ℕ) : wait (turns k) i t ≤ k := by
   have hk : 0 < k := Nat.pos_of_ne_zero (NeZero.ne k)
-  -- The age of `i` is at most one more than the time since its last turn.
-  have key : ∀ (i : Fin k) (t : ℕ) (h : Fin t → Bool),
-      age (rotation k) i t h ≤ (t + (k - 1 - i.1)) % k + 1 := fun i t h => by
+  -- The wait is at most one more than the time since the last turn of `i`.
+  have key : ∀ t : ℕ, wait (turns k) i t ≤ (t + (k - 1 - i.1)) % k + 1 := fun t => by
     induction t with
-    | zero => simp [age]
+    | zero => simp [wait]
     | succ t ih =>
-      have hih := ih (Fin.init h)
-      simp only [age]
+      simp only [wait]
       split_ifs with hq
       · omega
-      · have hne : t % k ≠ i.1 := fun h => hq (Fin.ext h.symm)
+      · have hne : t % k ≠ i.1 := fun h => hq (Fin.ext h)
         have hsucc : (t + 1 + (k - 1 - i.1)) % k = (t + (k - 1 - i.1)) % k + 1 := by
           have hi := i.2
           have hlt : (t + (k - 1 - i.1)) % k + 1 < k := by
@@ -498,33 +523,84 @@ theorem age_rotation_le (k : ℕ) [NeZero k] (t : ℕ) (h₀ : Fin t → Bool) :
           rw [show t + 1 + (k - 1 - i.1) = t + (k - 1 - i.1) + 1 by omega, Nat.add_mod,
             Nat.mod_eq_of_lt (by omega : 1 < k), Nat.mod_eq_of_lt hlt]
         omega
-  exact (key _ t h₀).trans (Nat.mod_lt _ hk)
+  exact (key t).trans (Nat.mod_lt _ hk)
 
-/-- **Drifting Parts Can Be Followed Below the Limit**: ask `k` parts in turn. If each part's value
-moves at most `v` per round and `k * v ≤ ε ^ 3 / (8 * gain i ^ 2)`, then every part is followed to
-within a root mean square error of about `ε`, in the sense of `speed_limit`. `drifting_parts_limit`
-shows that no way of asking allows `k * v` to be larger than a constant times `ε ^ 3`. -/
+/-- **Drifting Parts Can Be Followed Below the Limit**: ask `k` parts in turn, and forecast each by
+a tracker with step `4 * g * ε ^ 2 / (g ^ 2 + 4 * ε ^ 2)`, where `g` is its gain. If every value
+moves at most `v` per round and `k * v ≤ 3 * ε ^ 3 / (2 * g ^ 2)`, then at every moment every part
+has root mean square error at most `ε + r ^ n / 2`. Here `n` is how often it was asked so far and
+`r = g ^ 2 / (g ^ 2 + 4 * ε ^ 2) < 1`, so the second term dies out.
+
+`drifting_parts_limit` shows that no way of asking and estimating manages with `8 * ε ^ 3` in place
+of `3 / 2 * ε ^ 3`. -/
 theorem rotation_follows {k : ℕ} [NeZero k] {gain α : Fin k → ℚ}
     {lo hi : Fin k → (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ} {ε v : ℚ}
-    (hε : 0 < ε ∧ ε ≤ 1) (hg : ∀ i, 1 ≤ gain i)
+    (hε : 0 < ε ∧ ε ≤ 1 / 3) (hg : ∀ i, 1 ≤ gain i)
     (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
-    (hanch : AnchoredNow (rotation k) (fun t h₀ => lo (rotation k t h₀) t h₀)
-      (fun t h₀ => hi (rotation k t h₀) t h₀) α Y)
+    (hanch : AnchoredNow (fun t _ => turns k t) (fun t => lo (turns k t) t)
+      (fun t => hi (turns k t) t) α Y)
     (hunit : ∀ i t h₀, lo i t h₀ ≤ 1 ∧ 0 ≤ hi i t h₀) (hv : 0 ≤ v) (hlo : Slow lo v)
-    (hhi : Slow hi v) (hslow : ∀ i, k * v ≤ ε ^ 3 / (8 * gain i ^ 2)) (ℓ : Fin k → ℕ) (T : ℕ) :
-    let lo' := fun t h₀ => lo (rotation k t h₀) t h₀
-    let hi' := fun t h₀ => hi (rotation k t h₀) t h₀
-    let step : Fin k → ℚ := fun i => ε ^ 2 / (2 * gain i)
-    let F := follow (rotation k) step
-    let good := kept (rotation k) step gain lo' hi' ℓ T
-    1 - ∑ i, (1 / 2) ^ ℓ i ≤ ∑ h ∈ good, law (fun t h₀ => Y t h₀ (F t h₀)) T h ∧
-    ∀ h ∈ good, ∀ i,
-      ∑ t ∈ rounds (one (rotation k)) i T h,
-          distToInterval (lo' t (before h t)) (hi' t (before h t)) (F t (before h t)) ^ 2 ≤
-        ε ^ 2 * asked (one (rotation k)) i T h / 2 + gain i ^ 2 / ε ^ 2 + 4 * gain i ^ 2 * ℓ i :=
-  speed_limit hε hg hα hY hanch (fun t h₀ => hunit _ t h₀)
-    (fun t h₀ => (shift_le_of_slow hv hlo hhi (age_rotation_le k t h₀)).trans (hslow _)) ℓ T
+    (hhi : Slow hi v) (hslow : ∀ i, k * v ≤ 3 * ε ^ 3 / (2 * gain i ^ 2)) (T : ℕ) (i : Fin k) :
+    let q : (t : ℕ) → (Fin t → Bool) → Fin k := fun t _ => turns k t
+    let step : Fin k → ℚ := fun i => 4 * gain i * ε ^ 2 / (gain i ^ 2 + 4 * ε ^ 2)
+    ∑ h, law (fun t h₀ => Y t h₀ (follow q step t h₀)) T h *
+        distToInterval (lo i T h) (hi i T h) (tracked q step T h i) ^ 2 ≤
+      (ε + (gain i ^ 2 / (gain i ^ 2 + 4 * ε ^ 2)) ^ (T.count fun t => turns k t = i) / 2) ^ 2 := by
+  intro q step
+  obtain ⟨hε0, hε1⟩ := hε
+  have hε2 : ε ^ 2 ≤ 1 / 9 := by nlinarith
+  have hstep : ∀ i, 0 < step i ∧ step i ≤ 1 / 2 := fun i => by
+    have hgi := hg i
+    refine ⟨by positivity, ?_⟩
+    simp only [step]
+    rw [div_le_div_iff₀ (by positivity) two_pos]
+    nlinarith [sq_nonneg ε, mul_le_mul_of_nonneg_left hε2 (by linarith : 0 ≤ gain i)]
+  have hgi := hg i
+  have hg0 : 0 < gain i := by linarith
+  set g := gain i with hgdef
+  set r := g ^ 2 / (g ^ 2 + 4 * ε ^ 2) with hr
+  have hβ : 1 - step i / g = r := by
+    simp only [step, ← hgdef, hr]
+    field_simp
+    ring
+  set y := ε - k * v with hy
+  have hkv := hslow i
+  rw [← hgdef] at hkv
+  -- With `x = ε ^ 2 / g ^ 2` everything is a statement about one number.
+  set x := ε ^ 2 / g ^ 2 with hx
+  have hx0 : 0 ≤ x := by positivity
+  have hx1 : x ≤ 1 / 9 := by
+    rw [hx, div_le_iff₀ (by positivity)]
+    nlinarith
+  have hylow : ε * (1 - 3 / 2 * x) ≤ y := by
+    have : 3 * ε ^ 3 / (2 * g ^ 2) = ε * (3 / 2 * x) := by
+      rw [hx]
+      field_simp
+    linarith
+  have hylow0 : 0 ≤ ε * (1 - 3 / 2 * x) := mul_nonneg hε0.le (by linarith)
+  have hask : ((1 - step i / gain i) * ε) ^ 2 + step i ^ 2 / 4 ≤ y ^ 2 := by
+    refine le_trans ?_ (pow_le_pow_left₀ hylow0 hylow 2)
+    have h1 : ((1 - step i / gain i) * ε) ^ 2 + step i ^ 2 / 4 = ε ^ 2 / (1 + 4 * x) := by
+      rw [← hgdef, hβ, hr, hx]
+      simp only [step, ← hgdef]
+      field_simp
+    rw [h1, div_le_iff₀ (by positivity)]
+    have h2 : 1 ≤ (1 - 3 / 2 * x) ^ 2 * (1 + 4 * x) := by
+      nlinarith [mul_nonneg hx0 (sub_nonneg.mpr hx1), mul_nonneg hx0 hx0]
+    calc ε ^ 2 = ε ^ 2 * 1 := (mul_one _).symm
+      _ ≤ ε ^ 2 * ((1 - 3 / 2 * x) ^ 2 * (1 + 4 * x)) := by gcongr
+      _ = _ := by ring
+  have hwait : ∀ t, y + v * wait (turns k) i t ≤ ε := fun t => by
+    have h1 : (wait (turns k) i t : ℚ) ≤ k := by exact_mod_cast wait_turns_le k i t
+    have := mul_le_mul_of_nonneg_left h1 hv
+    linarith
+  have hmain := error_at_any_moment (s := turns k) (i := i) hstep hg hα hY hanch hunit hv hlo hhi
+    (hylow0.trans hylow) hask (fun t _ => hwait t) T
+  rw [← hgdef, hβ] at hmain
+  refine hmain.trans (pow_le_pow_left₀ ?_ (add_le_add_left (hwait T) _) 2)
+  have h1 : 0 ≤ y := hylow0.trans hylow
+  positivity
 
 end Rotation
 

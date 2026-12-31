@@ -265,6 +265,24 @@ theorem all_le_of_exp_le {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → B
           mul_le_of_le_one_right (Real.exp_pos _).le (hΨ j)
   linarith
 
+/-- `all_le_of_exp_le` with failure probabilities given in bits. A bit costs `log 2 ≤ 7 / 10`. -/
+theorem all_le_of_exp_le_log_two {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}
+    (hr : ∀ t h₀, 0 ≤ r t h₀ ∧ r t h₀ ≤ 1) {T : ℕ} {Ψ : J → (Fin T → Bool) → ℝ}
+    (hΨ : ∀ j, ∑ h, (law r T h : ℝ) * Real.exp (Ψ j h) ≤ 1) (ℓ : J → ℕ) :
+    1 - ∑ j, (1 / 2) ^ ℓ j ≤
+      ∑ h ∈ Finset.univ.filter (fun h => ∀ j, Ψ j h ≤ 7 / 10 * ℓ j), law r T h := by
+  have h := all_le_of_exp_le hr hΨ fun j => 7 / 10 * (ℓ j : ℝ)
+  have hexp : ∑ j, Real.exp (-(7 / 10 * (ℓ j : ℝ))) ≤ ∑ j, (1 / 2 : ℝ) ^ ℓ j :=
+    Finset.sum_le_sum fun j _ => by
+      rw [← Real.exp_log (by positivity : (0 : ℝ) < (1 / 2) ^ ℓ j), Real.exp_le_exp, Real.log_pow,
+        one_div, Real.log_inv]
+      have h1 := mul_le_mul_of_nonneg_left (by linarith [Real.log_two_lt_d9] :
+        Real.log 2 ≤ 7 / 10) (Nat.cast_nonneg (α := ℝ) (ℓ j))
+      linarith
+  rw [← Rat.cast_le (K := ℝ)]
+  push_cast
+  exact (sub_le_sub_left hexp 1).trans h
+
 /-- `all_le_of_exp_le` in exact rational arithmetic, with failure probabilities given in bits. -/
 theorem all_le_of_exp_le_bits {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}
     (hr : ∀ t h₀, 0 ≤ r t h₀ ∧ r t h₀ ≤ 1) {T : ℕ} {Ψ : J → (Fin T → Bool) → ℚ}
