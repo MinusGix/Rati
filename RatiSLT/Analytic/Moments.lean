@@ -31,6 +31,36 @@ open Radial
 variable {X Ω : Type*} [MeasurableSpace X] {q : Measure X} [IsProbabilityMeasure q]
   (B : Basin q)
 
+section Population
+
+local notation "K" => excessLoss q B.p B.w₀
+local notation "μ" => priorMeasure B.φ B.W
+
+omit [IsProbabilityMeasure q] in
+theorem prior_integral (g : (Fin B.d → ℝ) → ℝ) :
+    ∫ w, g w ∂μ = ∫ w in B.W, g w * B.φ w := by
+  rw [priorMeasure, integral_withDensity_eq_integral_toReal_smul₀
+    B.prior_integrable.aemeasurable.ennreal_ofReal (.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_restrict_mem B.standing.compact.measurableSet] with w hw
+  rw [ENNReal.toReal_ofReal (B.prior.nonneg hw), smul_eq_mul, mul_comm]
+
+omit [IsProbabilityMeasure q] in
+theorem population_eq (t : ℝ) :
+    B.population t = ∫ w, exp (-(t * K w)) ∂μ := by
+  rw [B.prior_integral]
+  change (∫ w in B.W, exp (-(t * 1 * K w)) * B.φ w) = _
+  simp only [mul_one]
+
+theorem population_pos (t : ℝ) : 0 < B.population t := by
+  rw [B.population_eq]
+  simp_rw [← mul_neg]
+  apply ProbabilityTheory.mgf_pos' (X := fun w => -K w) B.prior_nonzero
+  exact B.integrable_prior (continuous_exp.comp_continuousOn
+    (continuousOn_const.mul B.standing.conditionI.continuousOn_K.neg))
+
+end Population
+
 /-- Normalized Laplace moment at the *population* loss. The
 integrand g is allowed to depend on the observed sample. -/
 def moment (p t : ℝ) (g : (Fin B.d → ℝ) → ℝ) :=
@@ -130,13 +160,13 @@ private theorem tail_estimate (h : A.Mark p M D g a) (hd : 0 ≤ D) (ht : 0 ≤ 
 variable (A)
 
 omit [IsProbabilityMeasure q] in
-private theorem tail_rate (p D : ℝ) :
+private theorem tail_rate (p D : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t : ℝ in atTop, factor A.R.toResolutionAtlas p t *
-      (exp (-A.R.δ * t) * (D * B.mass)) ≤ 1 / log t := by
+      (exp (-A.R.δ * t) * (D * B.mass)) ≤ ε / log t := by
   have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
     (A.R.rlct + p + 1) A.R.δ A.R.δ_pos).mul_const |D * B.mass|
   rw [zero_mul] at h
-  filter_upwards [h.eventually_le_const zero_lt_one, eventually_gt_atTop 1,
+  filter_upwards [h.eventually_le_const hε, eventually_gt_atTop 1,
     tendsto_log_atTop.eventually_ge_atTop 1] with t he ht hl
   have ht' := zero_lt_one.trans ht
   rw [le_div_iff₀ (log_pos ht)]
@@ -151,6 +181,21 @@ private theorem tail_rate (p D : ℝ) :
           (by positivity))) ((log_le_self ht'.le)) (log_pos ht).le (by positivity)
     _ = _ := by ring
 
+variable {A} in
+/-- The off-chart term remains negligible after one extra logarithm.
+This is needed to distinguish the simple and multiple pole cases. -/
+theorem Mark.log_tail (h : A.Mark p M D g a) (hd : 0 ≤ D) :
+    Tendsto (fun t => log t * (B.moment p t g -
+      Radial.sum A.R.toResolutionAtlas 1 p t 0 (A.R.chartWeightCM * a))) atTop (𝓝 0) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  filter_upwards [A.tail_rate p D (half_pos hε), eventually_gt_atTop 1] with t ht hv
+  have hp := factor_pos A.R.toResolutionAtlas p hv
+  have h₂ := mul_le_mul_of_nonneg_left (tail_estimate h hd (zero_lt_one.trans hv).le) hp.le
+  rw [← abs_of_pos hp, ← abs_mul, mul_sub, abs_of_pos hp] at h₂
+  rw [Real.dist_eq, sub_zero, abs_mul, abs_of_pos (log_pos hv), moment, ← A.factor_eq p hv,
+    Radial.sum, mul_comm (log t)]
+  exact ((le_div_iff₀ (log_pos hv)).mp (h₂.trans ht)).trans_lt (half_lt_self hε)
+
 /-- An arbitrary signed insertion with the indicated pullback.
 The constant is uniform over all such functions. -/
 theorem moment_rate (hp : 0 ≤ p) (hm : 0 ≤ M) (hd : 0 ≤ D) :
@@ -160,7 +205,7 @@ theorem moment_rate (hp : 0 ≤ p) (hm : 0 ≤ M) (hd : 0 ≤ D) :
   let R := A.R.toResolutionAtlas
   obtain ⟨C, hc, hC⟩ := marked_rate R one_pos hp (le_refl 0) hm
   refine ⟨1 + C, by positivity, ?_⟩
-  filter_upwards [hC, A.tail_rate p D, eventually_gt_atTop 1] with t hc' ht ht' g a hg
+  filter_upwards [hC, A.tail_rate p D zero_lt_one, eventually_gt_atTop 1] with t hc' ht ht' g a hg
   have h₁ := hc' 0 a (Bound.zero R le_rfl) hg.control
   rw [gamma_limit R hp, A.exponents.1] at h₁
   have h₂ := mul_le_mul_of_nonneg_left (tail_estimate hg hd (zero_lt_one.trans ht').le)
@@ -185,6 +230,28 @@ theorem unit : A.Mark 0 1 1 1 1 where
   control := one_bound _
 
 variable {A}
+
+omit [IsProbabilityMeasure q] in
+/-- Products of signed observables can be treated on the same resolution,
+with orders adding even on the zero faces. -/
+theorem Mark.mul {p' M' D' : ℝ} {g' : (Fin B.d → ℝ) → ℝ} {a' : A.R.ChartFunctions}
+    (h : A.Mark p M D g a) (h' : A.Mark p' M' D' g' a')
+    (hp : 0 ≤ p) (hp' : 0 ≤ p') (hd : 0 ≤ D) :
+    A.Mark (p+p') (2 * M * M') (D * D') (g * g') (a * a') where
+  measurable := h.measurable.mul h'.measurable
+  continuous := h.continuous.mul h'.continuous
+  bounded := by
+    filter_upwards [h.bounded, h'.bounded] with w hw hv hi
+    rw [Pi.mul_apply, abs_mul]
+    exact mul_le_mul (hw hi) (hv hi) (abs_nonneg _) hd
+  pullback α u := by
+    have hk := B.standing.rfv.excessLoss_nonneg _ (A.R.g_mapsTo α u.2)
+    simp only [Pi.mul_apply, ContinuousMap.mul_apply, h.pullback, h'.pullback,
+      rpow_add_of_nonneg hk hp hp']
+    ring
+  control := by
+    rw [show 2 * M * M' = M' * M + M * M' by ring]
+    exact h.control.mul h'.control
 
 theorem Mark.mul_K (h : A.Mark p M D g a) {H : ℝ} (hH : ∀ w ∈ B.W, |K w| ≤ H)
     (hp : 0 ≤ p) (hd : 0 ≤ D) :

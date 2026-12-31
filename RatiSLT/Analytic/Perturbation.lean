@@ -111,7 +111,8 @@ def linear (t β j k r : ℝ) :=
   (j - r) * √β * B.moment (1/2) t U +
   k * √β * B.moment (1/2 + 1) t (fun w => U w * K w)
 
-private def approx (t j k r : ℝ) (w : Fin B.d → ℝ) :=
+/-- First-order integrand in the Taylor expansion around the population measure. -/
+def linearDensity (t j k r : ℝ) (w : Fin B.d → ℝ) :=
   (j + k * (t * K w) + (j + k * (t * K w) - r) * (t * (K w - Kn w))) *
     exp (-(t * K w)) * B.φ w
 
@@ -152,9 +153,9 @@ theorem generalization_ratio (ht : t = x.1 * β) (ht' : 1 < t) :
 
 variable {B Xs x} [IsProbabilityMeasure q]
 
-private theorem linear_eq (hv : B.Valid Xs x) (hb : 0 ≤ β) (ht : t = x.1 * β)
+theorem linear_eq (hv : B.Valid Xs x) (hb : 0 ≤ β) (ht : t = x.1 * β)
     (j k r : ℝ) :
-    linear B Xs x t β j k r = (∫ w in B.W, approx B Xs x t j k r w) / L t := by
+    linear B Xs x t β j k r = (∫ w in B.W, linearDensity B Xs x t j k r w) / L t := by
   have hc := B.standing.conditionI.continuousOn_K
   have hu : ContinuousOn U B.W := continuousOn_const.mul (hc.sub hv.cont)
   have hi {g : (Fin B.d → ℝ) → ℝ} (hg : ContinuousOn g B.W) (c : ℝ) :
@@ -179,15 +180,19 @@ private theorem linear_eq (hv : B.Valid Xs x) (hb : 0 ≤ β) (ht : t = x.1 * β
     ← integral_add' (((hi (g := 1) continuousOn_const _).add (hi hc _)).add (hi hu _))
       (hi (g := fun w => U w * K w) (hu.mul hc) _)]
   refine integral_congr_ae (Eventually.of_forall fun w => ?_)
-  simp only [Pi.add_apply, Pi.one_apply, approx, perturbation]
+  simp only [Pi.add_apply, Pi.one_apply, linearDensity, perturbation]
   linear_combination ((j - r + k * t * K w) * (K w - Kn w) *
     exp (-(t * K w)) * B.φ w) * he
 
-theorem integrated (hv : B.Valid Xs x) (hD : B.Deviation Xs x D)
-    (hd : 0 ≤ D) (hb : 0 ≤ β) (hb' : β ≤ 1) (ht : t = x.1 * β) (ht' : 1 < t)
-    (hj : |j| ≤ 1) (hk : |k| ≤ 1) (hr : |r| ≤ 1) :
-    |raw B Xs x t j k r - linear B Xs x t β j k r| ≤
-      64 * D * exp D * β * (B.population (t * (1/2)) / L t) := by
+/-- Transfer a pointwise approximation of a marked exponential
+to its normalized integral, retaining a common half-time bound. -/
+theorem integrate_approximation (hv : B.Valid Xs x) (hD : B.Deviation Xs x D)
+    (ht : t = x.1 * β) (ht' : 1 < t) {C : ℝ} {F : ℝ → ℝ → ℝ}
+    (hF : Continuous (Function.uncurry F))
+    (he : ∀ u y : ℝ, 0 ≤ u → y^2 ≤ β * (D*u) →
+      |(j+k*u-r*y)*exp (-u+y) - F u y * exp (-u)| ≤ C * exp (-(u/2))) :
+    |raw B Xs x t j k r - (∫ w in B.W, F (t * K w) (t * (K w-Kn w)) *
+      exp (-(t * K w)) * B.φ w) / L t| ≤ C * (B.population (t*(1/2)) / L t) := by
   have hc := B.standing.conditionI.continuousOn_K
   have hu := continuousOn_const (c := t) |>.mul hc
   have hy := continuousOn_const (c := t) |>.mul (hc.sub hv.cont)
@@ -197,21 +202,20 @@ theorem integrated (hv : B.Valid Xs x) (hD : B.Deviation Xs x D)
       (continuousOn_const.mul hy)).mul (continuous_exp.comp_continuousOn
         (continuousOn_const.mul hv.cont).neg)).mul B.prior.continuousOn).integrableOn_compact
           B.standing.compact
-  have ha : IntegrableOn (approx B Xs x t j k r) B.W :=
-    ((((continuousOn_const.add (continuousOn_const.mul hu)).add
-      (((continuousOn_const.add (continuousOn_const.mul hu)).sub continuousOn_const).mul hy)).mul
-      (continuous_exp.comp_continuousOn hu.neg)).mul B.prior.continuousOn).integrableOn_compact
-        B.standing.compact
+  have ha : IntegrableOn (fun w => F (t * K w) (t * (K w-Kn w)) *
+      exp (-(t * K w)) * B.φ w) B.W :=
+    (((hF.comp_continuousOn (hu.prodMk hy)).mul (continuous_exp.comp_continuousOn
+      hu.neg)).mul B.prior.continuousOn).integrableOn_compact B.standing.compact
   have hs : 0 < L t := laplaceScale_pos ht'
-  rw [raw, linear_eq hv hb ht, ← sub_div, abs_div, abs_of_pos hs, ← mul_div_assoc]
+  rw [raw, ← sub_div, abs_div, abs_of_pos hs, ← mul_div_assoc]
   apply div_le_div_of_nonneg_right _ hs.le
   rw [← integral_sub hi ha, ← norm_eq_abs]
   change _ ≤ _ * (∫ w in B.W, exp (-(t * (1/2) * 1 * K w)) * B.φ w)
   rw [mul_one, ← integral_const_mul]
   refine norm_integral_le_of_norm_le ((B.integral_exp hc _).const_mul _) ?_
   filter_upwards [ae_restrict_mem B.standing.compact.measurableSet, hD] with w hw hw'
-  rw [norm_eq_abs, approx, ← sub_mul, abs_mul, abs_of_nonneg (B.prior.nonneg hw),
-    ← mul_assoc (64 * D * exp D * β)]
+  rw [norm_eq_abs, ← sub_mul, abs_mul, abs_of_nonneg (B.prior.nonneg hw),
+    ← mul_assoc C]
   by_cases hp : B.φ w = 0
   · simp [hp]
   apply mul_le_mul_of_nonneg_right _ (B.prior.nonneg hw)
@@ -221,7 +225,17 @@ theorem integrated (hv : B.Valid Xs x) (hD : B.Deviation Xs x D)
     linear_combination ((x.1 : ℝ) * β ^ 2) * hw' hp
   rw [show -(t * Kn w) = -(t * K w) + t * (K w - Kn w) by ring,
     show t * (1/2) * K w = t * K w / 2 by ring]
-  exact taylor (mul_nonneg ht₀ (B.standing.rfv.excessLoss_nonneg w hw)) hd hb hb' hy' hj hk hr
+  exact he _ _ (mul_nonneg ht₀ (B.standing.rfv.excessLoss_nonneg w hw)) hy'
+
+theorem integrated (hv : B.Valid Xs x) (hD : B.Deviation Xs x D)
+    (hd : 0 ≤ D) (hb : 0 ≤ β) (hb' : β ≤ 1) (ht : t = x.1 * β) (ht' : 1 < t)
+    (hj : |j| ≤ 1) (hk : |k| ≤ 1) (hr : |r| ≤ 1) :
+    |raw B Xs x t j k r - linear B Xs x t β j k r| ≤
+      64 * D * exp D * β * (B.population (t * (1/2)) / L t) := by
+  rw [linear_eq hv hb ht]
+  exact integrate_approximation (F := fun u y => j+k*u+(j+k*u-r)*y) hv hD ht ht'
+    (by unfold Function.uncurry; fun_prop) fun _ _ hu hy =>
+      taylor hu hd hb hb' hy hj hk hr
 
 variable {M ε : ℝ} {A : B.Atlas} {ξ : A.R.ChartFunctions}
 

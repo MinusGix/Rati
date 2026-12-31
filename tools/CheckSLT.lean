@@ -10,6 +10,7 @@ import RatiSLT.Analytic
 import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
+import RatiSLT.Analytic.WBICLimit
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -475,6 +476,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Reentry.Favors.synchronized,
     ``Rati.SLT.Signal.Reentry.Favors.joint_half,
     ``Rati.SLT.NormalCrossing.Monomial.synchronized_contacts,
+    ``Rati.SLT.Phase.Radial.Cube.type_raise,
+    ``Rati.SLT.Phase.Radial.Cube.strict_raise_iff,
+    ``Rati.SLT.Phase.Radial.next_limit,
+    ``Rati.SLT.Phase.Basin.populationSlope_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.varianceForm_zero_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.quadratic_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.evidence_response,
+    ``Rati.SLT.Phase.Basin.Atlas.gibbs_sum,
+    ``Rati.SLT.Phase.Basin.Atlas.wbic_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.generalization_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.precision_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.optimal_adjustment,
+    ``Rati.SLT.Phase.Basin.Atlas.inverse_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

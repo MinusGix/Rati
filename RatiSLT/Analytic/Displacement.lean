@@ -37,10 +37,6 @@ theorem fitted_eq (B : Basin q) (Xs : ℕ → Ω → X) (x : ℕ × Ω) (t : ℝ
   rw [fitted, profileEnergy_eq]
   ring
 
-theorem population_pos (B : Basin q) (t : ℝ) : 0 < B.population t := by
-  rw [B.population_eq]
-  exact integral_prior_pos (B := B) B.standing.conditionI.continuousOn_K t
-
 omit [IsProbabilityMeasure q] in
 theorem Valid.sample_error (hv : B.Valid Xs x) (hn : 0 < x.1) (t : ℝ) :
     B.sampleEnergy Xs x t - B.fitted Xs x t =

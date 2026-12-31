@@ -82,43 +82,6 @@ theorem add (h : A.Mark p M D g a) (h' : A.Mark p M' D' g' a') :
     simp only [Pi.add_apply, ContinuousMap.add_apply, add_sub_add_comm, add_mul]
     exact (abs_add_le _ _).trans (add_le_add (h.control.variation α u) (h'.control.variation α u))
 
-/-- Products of signed observables can be treated on the same resolution,
-with orders adding even on the zero faces. -/
-theorem mul (h : A.Mark p M D g a) (h' : A.Mark p' M' D' g' a')
-    (hp : 0 ≤ p) (hp' : 0 ≤ p') (hd : 0 ≤ D) :
-    A.Mark (p+p') (2 * M * M') (D * D') (g * g') (a * a') where
-  measurable := h.measurable.mul h'.measurable
-  continuous := h.continuous.mul h'.continuous
-  bounded := by
-    filter_upwards [h.bounded, h'.bounded] with w hw hv hi
-    rw [Pi.mul_apply, abs_mul]
-    exact mul_le_mul (hw hi) (hv hi) (abs_nonneg _) hd
-  pullback α u := by
-    have hk := B.standing.rfv.excessLoss_nonneg _ (A.R.g_mapsTo α u.2)
-    simp only [Pi.mul_apply, ContinuousMap.mul_apply, h.pullback, h'.pullback,
-      rpow_add_of_nonneg hk hp hp']
-    ring
-  control := by
-    have hm := h.control.nonneg
-    have hm' := h'.control.nonneg
-    refine ⟨by positivity, fun α => ?_, fun α u => ?_⟩
-    · apply (norm_mul_le _ _).trans
-      exact mul_le_mul ((h.control.norm α).trans (by linarith)) (h'.control.norm α)
-        (norm_nonneg _) (by positivity)
-    let v := A.R.primaryZero α u
-    have hx : |a α u| ≤ M := by
-      simpa only [norm_eq_abs] using (ContinuousMap.norm_le _ hm).mp (h.control.norm α) u
-    have hy : |a' α v| ≤ M' := by
-      simpa only [norm_eq_abs] using (ContinuousMap.norm_le _ hm').mp (h'.control.norm α) v
-    simp only [Pi.mul_apply, ContinuousMap.mul_apply]
-    rw [show a α u * a' α u - a α v * a' α v =
-        a α u * (a' α u - a' α v) + (a α u - a α v) * a' α v by ring]
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_mul]
-    exact (add_le_add (mul_le_mul hx (h'.control.variation α u) (abs_nonneg _) hm)
-      (mul_le_mul (h.control.variation α u) hy (abs_nonneg _)
-        (mul_nonneg hm (Finset.sum_nonneg fun j _ => u.2.1 j)))).trans_eq (by ring)
-
 end
 
 local notation "T" => projection A.R.toResolutionAtlas

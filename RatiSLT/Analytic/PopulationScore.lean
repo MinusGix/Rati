@@ -206,15 +206,6 @@ local notation "K" => excessLoss q B.p B.w₀
 local notation "μ" => priorMeasure B.φ B.W
 
 omit [IsProbabilityMeasure q] in
-theorem prior_integral (g : (Fin B.d → ℝ) → ℝ) :
-    ∫ w, g w ∂μ = ∫ w in B.W, g w * B.φ w := by
-  rw [priorMeasure, integral_withDensity_eq_integral_toReal_smul₀
-    B.prior_integrable.aemeasurable.ennreal_ofReal (.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  refine integral_congr_ae ?_
-  filter_upwards [ae_restrict_mem B.standing.compact.measurableSet] with w hw
-  rw [ENNReal.toReal_ofReal (B.prior.nonneg hw), smul_eq_mul, mul_comm]
-
-omit [IsProbabilityMeasure q] in
 theorem prior_mem : ∀ᵐ w ∂μ, w ∈ B.W :=
   ae_iff.mpr (withDensity_absolutelyContinuous _ _
     (ae_iff.mp (ae_restrict_mem B.standing.compact.measurableSet)))
@@ -237,13 +228,6 @@ theorem prior_preserving {T : (Fin B.d → ℝ) → Fin B.d → ℝ}
   filter_upwards [ae_restrict_of_ae (ae_restrict_mem B.standing.compact.measurableSet)]
     with w hw
   rw [he w hw]
-
-omit [IsProbabilityMeasure q] in
-theorem population_eq (t : ℝ) :
-    B.population t = ∫ w, exp (-(t * K w)) ∂μ := by
-  rw [B.prior_integral]
-  change (∫ w in B.W, exp (-(t * 1 * K w)) * B.φ w) = _
-  simp only [mul_one]
 
 /-- The first moment of the rescaled population loss. -/
 theorem population_moment :
