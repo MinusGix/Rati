@@ -2340,6 +2340,18 @@ $$
 $$
 Thus a **third** logarithm suffices to separate otherwise tied components with the same base prior. For arbitrary finite competitors, `marked_selection` adds the deterministic price $-\log f_i(1/(n\beta))$ to each prior offset in the necessary and sufficient reference-contrast test. Such prior factors can fall outside Watanabe's analytic hypotheses. The underlying model and its empirical fluctuation bound still come from the resolution theorem.
 
+### 102. A fixed prior that follows a changing profile
+
+For a prior density $\rho$ as in §98 with $\lambda>0$, use total density $K\rho$. At a point of positive loss allocate a share
+$$
+ f\big(\log\max(1,-\log K)\big)
+$$
+to one label, where $f:\mathbb R\to[0,1]$ is uniformly continuous. Both the assigned and the remaining factors multiplying $\rho$ extend continuously by zero to the optimum. The conditional fraction itself can oscillate there. These are fixed densities, chosen before observing any data. An overall normalizing constant cancels.
+
+[LossSplit](../RatiSLT/Analytic/LossSplit.lean) proves that the empirical share differs from $f(\log\log T)$ by $o(1)$ almost surely, with $T=n\beta$. The event is simultaneous for all profiles, all such priors on the given basin, and all schedules satisfying $T\to\infty$ and $\beta\log\log n=o(\log T)$. This includes arbitrary bounded adaptive powers whenever the effective size diverges. Two loss insertions give bounds on the first two moments of $TK$. After weighting by $K$, the log of $TK$ lies with high posterior probability in an interval of radius $o(\log T)$. Uniform continuity controls the change of the assigned fraction there.
+
+The **hard cutoff** fraction of total volume at $K\le1/T$ tracks the very same curve. This holds deterministically as $T\to\infty$. In particular the component has the total volume exponents $(\lambda+1,m)$ **if and only if** $f$ is eventually bounded away from zero. Thus tying the full exponent pair does not force convergence of posterior weights for continuous modifications. This phenomenon uses the freedom left by two-sided volume bounds. No analytic factorization or limiting volume constant for the individual components is assumed.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

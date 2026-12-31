@@ -132,6 +132,7 @@ import RatiSLT.Analytic.LocalBasins
 import RatiSLT.Analytic.LocalPosterior
 import RatiSLT.Analytic.IntrinsicLoci
 import RatiSLT.Analytic.SlowCost
+import RatiSLT.Analytic.LossSplit
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1569,6 +1570,13 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Modification.triple_log,
     ``Rati.SLT.Phase.Basin.Modification.third_order,
     ``Rati.SLT.Phase.Basin.Modification.marked_selection,
+    ``Rati.SLT.Phase.Basin.Modification.Split.Curve.track,
+    ``Rati.SLT.Phase.Basin.Modification.sublogarithmic,
+    ``Rati.SLT.Phase.Basin.Modification.tracks,
+    ``Rati.SLT.Phase.Basin.Modification.bounded_tracks,
+    ``Rati.SLT.Phase.Basin.Modification.small_tracks,
+    ``Rati.SLT.Phase.Basin.Modification.piece_law,
+    ``Rati.SLT.Phase.Basin.Modification.geometry,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -295,6 +295,14 @@ theorem test_integral {x : ℕ × Ω} (hv : B.Valid Xs x) (hp : 0 < M.value (b x
     ENNReal.toReal_ofReal (div_pos (show 0 < F w from exp_pos _) hz).le]
   ring
 
+omit [MeasurableSpace Ω] [IsProbabilityMeasure q] in
+theorem probability {x : ℕ × Ω} (hv : B.Valid Xs x)
+    (hp : 0 < M.value (b x) Xs x) : IsProbabilityMeasure (M.post b Xs x) := by
+  constructor
+  rw [← ENNReal.toReal_eq_one_iff,← measureReal_def,← integral_indicator_one MeasurableSet.univ,
+    ← M.test_integral hv hp,indicator_univ,test,temperedCost,one_mul]
+  exact div_self hp.ne'
+
 /-- All costs and sets evaluated on one common event. -/
 theorem posterior_event (hiid : IsIIDSample q Xs P) (hw : Window P b t) :
     ∀ᶠ x in inProbability P, IsProbabilityMeasure (M.post b Xs x) ∧
@@ -304,10 +312,7 @@ theorem posterior_event (hiid : IsIIDSample q Xs P) (hw : Window P b t) :
     eventually_of_ae (Eventually.of_forall fun n => (B.ae_valid hiid).mono fun _ h => h n)
   filter_upwards [(M.expansion hiid hw).1,hv] with x hx hv
   have ht := M.test_integral hv hx
-  refine ⟨⟨?_⟩,ht,fun E he => (ht _).trans (integral_indicator_one he)⟩
-  rw [← ENNReal.toReal_eq_one_iff,← measureReal_def,← integral_indicator_one MeasurableSet.univ,
-    ← ht,indicator_univ,test,temperedCost,one_mul]
-  exact div_self hx.ne'
+  exact ⟨M.probability hv hx,ht,fun E he => (ht _).trans (integral_indicator_one he)⟩
 
 /-- Supported optima whose local volume scale equals the global one.
 Defined without reference to charts. -/
