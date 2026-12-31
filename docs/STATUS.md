@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **1,050 core** (350,406 L) · **254 sprawl** (19.5%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`19/249`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **1,055 core** (351,845 L) · **254 sprawl** (19.4%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`21/254`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 843
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 852
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -20,7 +20,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `◌ unexplored` | **P1** | [`patterns-physics`](map/pillars/patterns-physics.md) / **Noise-tolerant approximate boundaries & continuous physics** | Zero probabilistic/noisy operational factorization |
 | `○ understudied` | **P1** | [`bargaining`](map/pillars/bargaining.md) / **Endogenous player boundaries & validity limits of game theory** | Players/lineages (Fin n) are still stipulated rather than derived from Patterns/Physics dynamics |
 | `○ understudied` | **P1** | [`cybernetics`](map/pillars/cybernetics.md) / **Physical self-modification & hardware vulnerability** | Embedded.code_fixed keeps agent code immutable |
-| `○ understudied` | **P1** | [`slt`](map/pillars/slt.md) / **Non-asymptotic / structural SLT (multiplier ideals & tropicalization)** | Determine the analytic jumping loci beyond the explicit powers. Relate filtrations to analytic multiplier ideal sheaves and tro... |
+| `○ understudied` | **P1** | [`slt`](map/pillars/slt.md) / **Non-asymptotic / structural SLT (multiplier ideals & tropicalization)** | Seek a resolution uniform in all analytic observables, relate the filtration to analytic multiplier ideal sheaves, and give uni... |
 | `○ understudied` | **P2** | [`cartesian-counterfactual`](map/pillars/cartesian-counterfactual.md) / **Wire-graph counterfactuals <-> Modal / LI / NullSites** | Zero formal connection to Modal provability, LogicalInduction/ChoiceSite, or Math/NullSites wobble-site limits despite studying... |
 | `◐ thin` | **P1** | [`condensation`](map/pillars/condensation.md) / **Continuous / noisy Natural Abstractions & dynamical emergence** | Unknown-strength signals on common rays, continuous or redundant sensors, and links to value-preserving abstractions remain open. |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Incomplete & incommensurable preferences** | Needs extension from single-agent cones to agent-relative/interpersonal valuation and incomplete-preference bargaining. |
@@ -38,7 +38,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 63 / 0 | ● 3 · ◐ 4 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 2 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
-| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 258 / 10/10 | ● 3 · ○ 1 | Analytic jumping loci, tropical complexity and effective prior prediction error (Track B), a... |
+| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 263 / 10/10 | ● 3 · ○ 1 | Analytic jumping loci, tropical complexity and effective prior prediction error (Track B), a... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ○ 1 · ◌ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |
 | [**Pattern Physics, Spatial Worlds & Embodied Control**](map/pillars/patterns-physics.md) (`patterns-physics`) | **P1** | 71 / 146/146 | ◐ 1 · ◌ 1 | Unifying Rati/Patterns with Physics/Control and Cartesian/Structure |

@@ -120,6 +120,11 @@ import RatiSLT.Analytic.SmallCost
 import RatiSLT.Analytic.CostGrowth
 import RatiSLT.Analytic.DurationTail
 import RatiSLT.Analytic.DurationMoments
+import RatiSLT.Analytic.AtlasTilt
+import RatiSLT.Analytic.JumpingLocus
+import RatiSLT.Analytic.MarkedAtlas
+import RatiSLT.Analytic.MarkedVolume
+import RatiSLT.Analytic.RealCube
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1478,6 +1483,26 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.duration_diverges,
     ``Rati.SLT.Phase.Basin.Ensemble.Segment.duration_iff,
     ``Rati.SLT.Phase.Basin.Ensemble.Segment.duration_diverges,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.simultaneous,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Admissible.empirical,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Admissible.exists_tilt,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Factor.transport_of,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.RealCube.weighted,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.moment_rate,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.changed_exponents,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.concave,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.affine_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.upper,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.rational_row,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.lam_nat,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.mult_nat,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.decompose,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.volume_law,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.weighted_law,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.bounded_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.ideal_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.integrable_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.analytic_ideals,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

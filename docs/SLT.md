@@ -2248,6 +2248,22 @@ To see the first estimate, stop betting just after the leader spends more than $
 
 On any nontrivial optimal segment, `Segment.duration_iff` gives the exact condition $p<1/2$ for $p\ge0$. The Gaussian density stays positive near zero, where the integrand has order $|z|^{-2p}$. The **actual rescaled passage times** also have extended $p$-th moments tending to infinity for $p\ge1/2$ on a segment, and for sufficiently large $p$ in general, by lower semicontinuity. Convergence of the finite moments and the exact critical order for higher-dimensional faces remain open.
 
+### 97. A common resolution for analytic costs and the jumping loci of observables
+
+Fix a basin and finitely many nonnegative analytic costs $u_i$. Each must have a nonzero germ at every zero of $K$, but can vanish there pointwise. [MarkedAtlas](../RatiSLT/Analytic/MarkedAtlas.lean) adds the redundant inequalities $u_i\ge0$ to the description of $W$ **before** resolving. This preserves the domain and makes each cost available as a monomial times a strictly positive smooth unit on every closed cube. Write $2k_{aj}$ for the loss orders, $h_{aj}$ for the original density orders and $v_{iaj}$ for the orders of the marks. For $r_i\ge0$ form $\varphi_r=\varphi\prod_i u_i^{r_i}$ with $0^0=1$.
+
+[JumpingLocus](../RatiSLT/Analytic/JumpingLocus.lean) and [MarkedVolume](../RatiSLT/Analytic/MarkedVolume.lean) give, over the active coordinates $k_{aj}>0$,
+$$
+L_{aj}(r)=\frac{h_{aj}+1+\sum_i r_i v_{iaj}}{2k_{aj}},
+\qquad \lambda(r)=\min_{a,j} L_{aj}(r),
+\qquad m(r)=\max_a \#\{j:L_{aj}(r)=\lambda(r)\}.
+$$
+These are the two sublevel exponents for **all nonnegative real powers**. [RealCube](../RatiSLT/Analytic/RealCube.lean) folds the vendored real-order volume theorem onto the positive cube. Continuity gives an upper bound on the weight and positivity at the origin gives the matching lower bound on a smaller cube. The sum of chart masses is exact below a common cutoff. The coefficient is continuous, concave and nondecreasing. It is affine on a segment exactly when the endpoints have a minimizing row in common. Multiplicity is upper semicontinuous. Ties across different charts cannot simply be added.
+
+For integer powers [AtlasTilt](../RatiSLT/Analytic/AtlasTilt.lean) constructs a `Basin.Tilt` including the two zero-germ conditions, strict sublevel mass, analytic prior factorization and volume law. Thus `Family.moment_rate` gives the empirical posterior order $n^{\lambda(0)-\lambda(r)}(\log n)^{m(r)-m(0)}$ at fixed positive inverse temperature. The old likelihood and reference are shared with every tilt.
+
+Take $u_i=f_i^2$ for globally analytic functions $f_i$ nonzero somewhere. For every integer multi-index $n$, `Family.analytic_ideals` decides membership of $\prod_i f_i^{n_i}$ in the sublevel ideal at $(s,t)$. Require $s\le L_{aj}(n)$ in every active row. In every chart with equality, the number of equalities must be strictly below $t$. At $t=0$ this is the strict halfspace test for the weighted inverse-loss moment, including the convention on the exact zero set. This computes the filtration on every prescribed finite family of products. Coherence of an analytic sheaf and a resolution independent of the observables are separate questions.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
