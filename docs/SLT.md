@@ -2023,6 +2023,33 @@ The proof compares second derivatives of $e^{ty}$ and $e^y$ on $[-L,\infty)$, th
 - [Law.slow_prediction](../RatiSLTExamples/SingularPrior.lean) realizes this separation with **identical positive** coefficients for all individual learners. The full dyadic mixture has infinite cumulative conditional loss below any prescribed divergent scale, by choice of one library for that scale. Changing a truncation at each date injects new capital, so the corresponding code bounds in §83 do not automatically give a sequential risk bound.
 - Without the loss floor use $H_n=\sum_{i<n}2(1-E[\sqrt{Z_{i+1}}\mid\mathcal F_i]/\sqrt{Z_i})$. For normalized prediction this sums squared Hellinger distances in the convention with range $[0,2]$. The process $e^{H_n/2}\sqrt{Z_n}$ is a supermartingale even at extinction. Thus $\Pr\{\exists n:Z_n>0,\ H_n+\log Z_n\ge 2b\}\le e^{-b}$. For a matching singular basin $H_n\le(\lambda+\epsilon)\log n$ eventually almost surely.
 
+### 85. Cumulative Wat09 Bayes error on a single stream
+
+[Predictive](../RatiSLT/Analytic/Predictive.lean) starts with an arbitrary basin, with exactly the two-moment assumptions of §69. Write $f(x,w)=\log(p_{w_0}(x)/p_w(x))$, $Z_i(b)$ for reference-relative empirical evidence including the original prior mass, and $\Pi_{i,b}$ for the vendored posterior after $i$ draws. The next factor and its log loss are
+
+$$
+R_i(b,x)=\int e^{-b f(x,w)}\,d\Pi_{i,b}(w),\qquad
+D_i(b)=-\int\log R_i(b,x)\,dq(x).
+$$
+
+At $b=1$, $D_i(1)$ is exactly [Wat09 Definition 6.5](../vendor/slt/SLT/BayesGibbs/Defs.lean), `bayesGeneralizationError`. This is relative to the local optimum, so with misspecification the sign can vary. For $b\ne1$ the fresh likelihood has the same power as the posterior. Ordinary Bayes generalization at another training temperature uses an unpowered fresh likelihood.
+
+- `cumulative_bayes` proves $\sum_{i<n} D_i(1)/\log n\to\lambda$ almost surely. This holds for $D_i(b)$ at every fixed $b>0$, with no realizability, likelihood normalization or bounded-loss premise.
+- `predictive_expansion` gives $\sum_{i<n} E D_i(b)=\lambda\log n-(m-1)\log\log n+c_b+o(1)$ at fixed power. The exact identity adds log prior mass and mean residual to the two penalties. It remains valid without integrability of the reference log density. The almost sure statement by itself does not resolve the multiplicity term.
+- A predictable $b_i$ may depend on the first $i$ data. Assume an eventual deterministic upper bound and $i b_i\to\infty$ almost surely. Each realized factor is $Z_{i+1}(b_i)/Z_i(b_i)$. `accounting` proves
+
+$$
+\sum_{i<n}D_i(b_i)=-\log Z_n(b_n)+\log Z_0+
+\sum_{i<n}\log\frac{Z_{i+1}(b_{i+1})}{Z_{i+1}(b_i)}+o(\log n)
+\quad\text{almost surely}.
+$$
+
+The last sum charges changes of temperature on the **same** data. On a compact positive interval the tangents of the empirical log evidence bound its size by $O(1+\log\log n\sum_{i<n}|b_{i+1}-b_i|)$ along a typical path. Thus variation $o(\log n/\log\log n)$ suffices for the same learning coefficient even without a limiting temperature.
+
+The proof uses resolution twice. A one-draw bound gives $f(x,w)^2\le U(x)K(w)$ with $K$ the population excess loss and $U$ integrable. Along a typical history $n(K_n-K)^2\le D K$ with $D=O(\log\log n)$. To control even a very unlikely fresh draw, integrate a scaled exponential of $|f|$ against the posterior. Completing the square reduces it to the ratio $Z_i(b/2)/Z_i(b)$. Its log is $O(1+D b)$ once $i b$ is large. Interpolation bounds $|\log R_i|$ by $O((1+D)\sqrt{U/(i+2)}+U/(i+2))$ for bounded powers.
+
+[LogAverage](../RatiSLT/Phase/LogAverage.lean) then clips at $(\log(i+2))^{1/4}\sqrt{U/(i+2)}$. The centered clipped scores weighted by $1/\log(i+2)$ have summable second moments. Martingale convergence and summation by parts control their accumulated innovations. Clipping eventually changes no realized draws, and its conditional bias is $o(1/i)$ by the integrable tail of $U$. All these steps use arbitrary measurable observation spaces.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2096,6 +2123,7 @@ lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
 lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
 lake build RatiSLT.Analytic.Universal
 lake build RatiSLTExamples.SingularPrior
+lake build RatiSLT.Analytic.Predictive
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

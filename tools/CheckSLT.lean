@@ -100,6 +100,7 @@ import RatiSLT.Analytic.PanelTrace
 import RatiSLT.Analytic.GroupLearning
 import RatiSLT.Analytic.Universal
 import RatiSLTExamples.SingularPrior
+import RatiSLT.Analytic.Predictive
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1328,6 +1329,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.LikelihoodBound.hellinger_rate,
     ``Rati.SLT.Phase.Basin.Catalogue.predictive_sublog,
     ``Rati.SLT.SingularPrior.Law.slow_prediction,
+    ``Rati.SLT.Phase.Sequential.LogAverage.weighted,
+    ``Rati.SLT.Phase.Sequential.LogAverage.law,
+    ``Rati.SLT.Phase.Basin.prediction_update,
+    ``Rati.SLT.Phase.Basin.fresh_envelope,
+    ``Rati.SLT.Phase.Basin.accounting,
+    ``Rati.SLT.Phase.Basin.conditional_prediction,
+    ``Rati.SLT.Phase.Basin.cumulative_bayes,
+    ``Rati.SLT.Phase.Basin.predictive_expansion,
+    ``Rati.SLT.Phase.Basin.predictive_switching,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
