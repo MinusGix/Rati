@@ -58,6 +58,22 @@ theorem reading_zero (hiid : IsIIDSample q Xs P) (hf : Score q f) :
   refine hv.trans (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
   field_simp
 
+/-- Endpoint recurrence and vanishing steps determine the whole
+trace of a bounded real sequence. -/
+theorem Slow.interval {x : ℕ → ℝ} {l r : ℝ} (hs : Slow x) (hm : ∀ n, x n ∈ Icc l r)
+    (hl : MapClusterPt l atTop x) (hr : MapClusterPt r atTop x) :
+    CompactTrace x (Icc l r) := by
+  constructor
+  · intro φ _
+    exact isCompact_Icc.tendsto_subseq (x := x ∘ φ) fun n => hm (φ n)
+  rintro z ⟨hx,hy⟩
+  rcases hx.eq_or_lt with rfl|h
+  · exact hl.tendsto_subseq
+  rcases hy.eq_or_lt with rfl|h'
+  · exact hr.tendsto_subseq
+  exact (hs.between z (hl.frequently (gt_mem_nhds h))
+    (hr.frequently (lt_mem_nhds h'))).tendsto_subseq
+
 end Rati.SLT.Phase.Stream.LIL
 
 namespace Rati.SLT.Phase.Basin
@@ -149,6 +165,20 @@ include H hb hg
 theorem permanent (hd : B.width C < d) :
     Tendsto (B.pairOdds C Xs ω b v) atTop atTop :=
   H.sharp.permanent hb hg (H.follow b v hb) hd
+
+/-- All positive drifts win on any subsequence of small fluctuations. -/
+theorem along_quiet (hd : 0 < d) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
+    (hc : Tendsto (fun l => reading (B.refScore C) (φ l) (fun k => Xs k ω)) atTop (𝓝 0)) :
+    Tendsto (B.pairOdds C Xs ω b v ∘ φ) atTop atTop := by
+  have h₁ := (hg.limit.comp hφ).sub hc
+  rw [sub_zero] at h₁
+  have h₂ := (hb.grows.comp hφ).atTop_mul_pos hd h₁
+  have h₃ := H.follow b v hb
+  unfold Follows at h₃
+  refine (h₂.atTop_add (h₃.comp hφ)).congr' ?_
+  filter_upwards [(hb.grows.comp hφ).eventually_gt_atTop 0] with l hl
+  change 0 < b (φ l) * radius (φ l) at hl
+  simp only [comp_apply, mul_sub, mul_div_cancel₀ _ hl.ne', add_sub_cancel]
 
 /-- A strict margin is necessary when the predictions differ or the drift
 is positive. This includes constant reference ratios with positive drift. -/
@@ -287,23 +317,16 @@ private theorem full_interval {F : ℕ → I → ℝ} {i j : I}
     intro n hn
     rw [neg_neg] at hn
     exact (posterior_le_odds _ i j).trans_lt ((exp_lt_exp.mpr hn).trans_eq (exp_log ht))
-  constructor
-  · intro h
-    obtain ⟨φ, _, ht⟩ := h.tendsto_subseq
-    apply isClosed_Icc.mem_of_tendsto ht
-    exact .of_forall fun n => ⟨(posterior_pos _ _).le,
-      (posterior_le_odds _ i i).trans (by rw [sub_self, exp_zero])⟩
-  rintro ⟨h₀,hu⟩
-  rcases h₀.eq_or_lt with rfl|h
-  · rw [mapClusterPt_iff_frequently]
-    intro s hs
-    obtain ⟨ε, hε, he⟩ := Metric.mem_nhds_iff.mp hs
-    refine (hl ε hε).mono fun n hn => he ?_
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (posterior_pos _ _)]
-    exact hn
-  rcases hu.eq_or_lt with rfl|h'
-  · exact h₁
-  exact hs.between r (hl r h) (h₁.frequently (lt_mem_nhds h'))
+  have hm (n : ℕ) : posterior (F n) i ∈ Icc (0 : ℝ) 1 := ⟨(posterior_pos _ _).le,
+    (posterior_le_odds _ i i).trans (by rw [sub_self, exp_zero])⟩
+  suffices h₀ : MapClusterPt 0 atTop (fun n => posterior (F n) i) from
+    (hs.interval hm h₀ h₁).cluster_iff
+  rw [mapClusterPt_iff_frequently]
+  intro s hs
+  obtain ⟨ε, hε, he⟩ := Metric.mem_nhds_iff.mp hs
+  refine (hl ε hε).mono fun n hn => he ?_
+  rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (posterior_pos _ _)]
+  exact hn
 
 /-- A positive deterministic drift against every rival suffices for
 concentration at a prescribed late date. -/
@@ -402,15 +425,7 @@ theorem FamilyPath.along_quiet {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
   swap
   · exact (H.off_face hb hD k hm).comp hφ
   simp_rw [charged_gap]
-  have h₁ := ((hD.drift k hm hk).limit.comp hφ).sub (hc k)
-  rw [sub_zero] at h₁
-  have h₂ := (hb.grows.comp hφ).atTop_mul_pos (hD.pos k hm hk) h₁
-  have h₃ := (H.pair k hk).follow b (fun n => w n k - w n i) hb
-  unfold Follows at h₃
-  refine (h₂.atTop_add (h₃.comp hφ)).congr' ?_
-  filter_upwards [(hb.grows.comp hφ).eventually_gt_atTop 0] with l hl
-  change 0 < b (φ l) * radius (φ l) at hl
-  simp only [comp_apply, mul_sub, mul_div_cancel₀ _ hl.ne', add_sub_cancel]
+  exact (H.pair k hk).along_quiet hb (hD.drift k hm hk) (hD.pos k hm hk) hφ (hc k)
 
 /-- A pathwise version with a universal quantifier over schedules. The
 quiet subsequence is independent of the temperature and the charges. -/

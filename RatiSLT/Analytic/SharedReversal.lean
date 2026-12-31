@@ -65,17 +65,7 @@ theorem minimum_trace (hp : ∀ n r, p n r ∈ Icc (0 : ℝ) 1)
     apply MapClusterPt.of_comp hφ.tendsto_atTop
     exact (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht
       (fun n => (floor_mem (hp (φ n))).1) fun n => floor_le _ r).mapClusterPt
-  constructor
-  · intro φ _
-    exact isCompact_Icc.tendsto_subseq (x := fun n => floorProb (p (φ n)))
-      (fun n => floor_mem (hp (φ n)))
-  rintro x ⟨hx,hy⟩
-  rcases hx.eq_or_lt with rfl|h
-  · exact h₀.tendsto_subseq
-  rcases hy.eq_or_lt with rfl|h'
-  · exact h₁.tendsto_subseq
-  exact ((slow_minimum hs).between x (h₀.frequently (gt_mem_nhds h))
-    (h₁.frequently (lt_mem_nhds h'))).tendsto_subseq
+  exact (slow_minimum hs).interval (fun n => floor_mem (hp n)) h₀ h₁
 
 end Minimum
 

@@ -1812,6 +1812,30 @@ The factor of two follows from $\log(n\beta_n)/\log n\to1/2$. The multiplicity c
 
 For any finite decision problem, let $V_0$ and $V_f$ denote the optimal expected rewards without and with the label. The minimum of the individual optimal rewards is exactly $(1-p)V_0+pV_f$. In the reversal regime its subsequential limits fill $[V_0,V_f]$. By `JointPath.value_limit_iff` the reward still converges to $V_f$ precisely when one action is optimal on every label. This concerns individual Bayes choices conditional on each report, with no assumption on how the reports are coupled.
 
+### 75. When a whole group wins and its members keep switching
+
+Suppose $A$ is a nonempty group tied for the lead through the chosen penalty in §73. For an outside rival $j$ tied at all earlier orders, write $g_a$ for the centered log reference contrast of $j$ against $a\in A$. Replace the pairwise standard deviation in §73 by
+
+$$
+d(j,A)=\min_{p\in\Delta(A)}\Big\|\sum_{a\in A}p_a g_a\Big\|_{L^2(q)}.
+$$
+
+Equivalently this is the distance from the rival’s centered log reference to the convex hull of the group’s centered references, measured relative to any common anchor. Only the contrasts need moments. In [GroupDistance](../RatiSLT/Analytic/GroupDistance.lean), `Hull.minimax` proves that $d(j,A)$ is the largest **simultaneous** advantage $\min_a y_a$ over joint covariance excursions $y$. It is zero exactly when a convex combination of the contrasts vanishes almost surely. In particular pairwise comparisons can all suggest vulnerability while the group is fully protected.
+
+Let $U_n=\beta_n R_n$ and let $\delta_j$ be the deterministic margin divided by $U_n$ in the limit. For §73 this is $(\lambda_j-\lambda_i)/(2c)$ or $(m_i-m_j)/c$ for any $i\in A$. Write $\Pi_n(A)=\sum_{a\in A}\Pi_n(a)$. [GroupContact](../RatiSLT/Analytic/GroupContact.lean) and [GroupThreshold](../RatiSLT/Analytic/GroupThreshold.lean) give the exact almost-sure interval of subsequential limits
+
+$$
+\operatorname{Clust}_{n\to\infty}\left(\frac{1}{U_n}\log\frac{\Pi_n(A)}{\Pi_n(j)}\right)
+=
+\left[\delta_j-d(j,A),\ \delta_j+\max_{a\in A}\|g_a\|_2\right].
+$$
+
+With third moments of reference contrasts this holds on one event for every group and both schedules. `GroupDrift` also allows more general time-varying charges and inverse temperatures. Group selection in probability at prescribed late dates requires only second moments for the fixed plans.
+
+* All lower endpoints positive imply $\Pi_n(A)\to1$. A single negative endpoint gives every group mass in $[0,1]$ along subsequences.
+* At a zero endpoint the same recurrence follows if the closest point is a member $g_a$ with $\langle g_b,g_a\rangle>\|g_a\|_2^2$ for every distinct score $g_b$ in $L^2$. Duplicates are allowed. One such contact suffices even with several simultaneous critical rivals.
+* On a line the contact condition is automatic at positive width. For $g_a=s_a f$ and $\|f\|_2=1$, the width is $\max(0,\min_a s_a,-\max_a s_a)$. `Leads.line` settles the full threshold including equality. At an unexposed contact in higher dimension the first-order trace alone leaves permanence open.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1877,6 +1901,7 @@ lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
 lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
 lake build RatiSLT.Analytic.PathThreshold
 lake build RatiSLT.Analytic.SharedReversal
+lake build RatiSLT.Analytic.GroupThreshold
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

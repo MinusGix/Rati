@@ -81,6 +81,9 @@ import RatiSLT.Analytic.Moderate
 import RatiSLT.Analytic.Recrossing
 import RatiSLT.Analytic.PathThreshold
 import RatiSLT.Analytic.SharedReversal
+import RatiSLT.Analytic.GroupDistance
+import RatiSLT.Analytic.GroupContact
+import RatiSLT.Analytic.GroupThreshold
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1166,6 +1169,34 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Erasure.JointPath.recurring_parts,
     ``Rati.SLT.Phase.Erasure.JointPath.values,
     ``Rati.SLT.Phase.Erasure.JointPath.value_limit_iff,
+    ``Rati.SLT.Phase.Stream.LIL.Slow.interval,
+    ``Rati.SLT.Phase.Basin.PairPath.along_quiet,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.normal,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.zero_iff,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.minimax,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.pure_iff,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.strict_contact,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.exposed_on_line,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.width_on_line,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.margin_image,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.interval,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.protect,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.escape,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Observed.critical,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.critical,
+    ``Rati.SLT.Phase.logMassRatio_eq,
+    ``Rati.SLT.Phase.Basin.group_path,
+    ``Rati.SLT.Phase.Basin.GroupDrift.dated,
+    ``Rati.SLT.Phase.Basin.GroupPath.interval,
+    ``Rati.SLT.Phase.Basin.GroupPath.protect,
+    ``Rati.SLT.Phase.Basin.GroupPath.reversal,
+    ``Rati.SLT.Phase.Basin.GroupPath.threshold,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.first_group_threshold,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.drift,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.dated,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.threshold,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.cutoff,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.line,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
