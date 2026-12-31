@@ -118,6 +118,8 @@ import RatiSLT.Analytic.TurnoverSupport
 import RatiSLT.Analytic.RevisionPath
 import RatiSLT.Analytic.SmallCost
 import RatiSLT.Analytic.CostGrowth
+import RatiSLT.Analytic.DurationTail
+import RatiSLT.Analytic.DurationMoments
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1468,6 +1470,14 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.temperature_ratio,
     ``Rati.SLT.Phase.Basin.Ensemble.Between.exponent,
     ``Rati.SLT.Phase.Basin.Ensemble.budget_growth,
+    ``Rati.SLT.Phase.Basin.Ensemble.shortfall_linear,
+    ``Rati.SLT.Phase.Basin.Ensemble.duration_tail,
+    ``Rati.SLT.Phase.Basin.Ensemble.duration_fractional,
+    ``Rati.SLT.Phase.Basin.Ensemble.duration_heavy,
+    ``Rati.SLT.Phase.Basin.Ensemble.duration_threshold,
+    ``Rati.SLT.Phase.Basin.Ensemble.duration_diverges,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.duration_iff,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.duration_diverges,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

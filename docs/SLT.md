@@ -2236,6 +2236,18 @@ almost surely for each pair of fixed positive powers on the same data. `Follows.
 
 By `budget_growth`, on one probability-one event, **every** diverging budget $B_n$ and every pathwise choice $\tau_n$ between first arrival and strict settlement satisfy $\log\tau_n/\log B_n\to2$. Here the budget may fluctuate arbitrarily and use the whole history. On late dates the bracket implies $M_{\tau_n-1}\le B_n\le M_{\tau_n}$, so the result follows by logarithmic inversion.
 
+### 96. How heavy are the duration tails?
+
+Keep the optimal-reference conflict of §95. Let $H$ have the limiting shortfall law of §89 and let $T_d=(d/H)^2$ be the limiting budget duration at multiple $d>0$. [DurationTail](../RatiSLT/Analytic/DurationTail.lean) gives a constant $C$ independent of $d,x,t$ such that
+$$
+\Pr(H\le x)\le Cx,\qquad \Pr(T_d\ge t)\le Cd/\sqrt t\qquad (x,t>0).
+$$
+To see the first estimate, stop betting just after the leader spends more than $x\sqrt n$. The sum of its two margins over distinct tied scores is a fair account. Until the stop, this account plus twice the budget dominates the absolute score separation. The extra draw that crosses the budget costs at most the largest one-step envelope, which is $o(\sqrt n)$ in mean under the second-moment assumption. Thus low spend with separation above $\delta\sqrt n$ has probability at most $3x/\delta$ at late dates. Apply this at $n$ and $2n$. If neither separation is large, the independent score difference in the second block has to be small. For sufficiently small fixed $\delta$ the CLT bounds this probability by $1/4$. The limiting CDF satisfies $F(x)\le F(2x)/4+C'x$, giving the result by iteration.
+
+[DurationMoments](../RatiSLT/Analytic/DurationMoments.lean) proves a finite critical order $\theta\ge1/2$, common to all $d>0$. For $0\le p<\theta$ the moment $\mathbb E[T_d^p]$ is finite, and for $p>\theta$ it diverges. The lower bound on $\theta$ follows by summing over geometric time intervals. For finiteness of $\theta$, choose a strict-lead region with positive mass below $H=1$. Repeating the contraction of §92 in that region gives $\Pr(H<e^k)\ge A c^k$ for some $A,c>0$ and $0<e<1$. This rules out all sufficiently high moments.
+
+On any nontrivial optimal segment, `Segment.duration_iff` gives the exact condition $p<1/2$ for $p\ge0$. The Gaussian density stays positive near zero, where the integrand has order $|z|^{-2p}$. The **actual rescaled passage times** also have extended $p$-th moments tending to infinity for $p\ge1/2$ on a segment, and for sufficiently large $p$ in general, by lower semicontinuity. Convergence of the finite moments and the exact critical order for higher-dimensional faces remain open.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
