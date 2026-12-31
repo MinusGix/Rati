@@ -1393,6 +1393,13 @@ The named checks above also ensure that the optional targets stay imported. -/
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
+  -- The source tree, not the import list, determines required coverage.
+  for dir in #["RatiSLT", "RatiSLTExamples"] do
+    for file in ← (System.FilePath.mk dir).walkDir do
+      if file.extension != some "lean" then continue
+      let name ← moduleNameOfFileName file none
+      if (env.getModuleIdx? name).isNone then
+        throwError m!"Missing SLT module {name}. Import it in its umbrella or in tools/CheckSLT.lean."
   let mut modules : Nat := 0
   let mut thms : Nat := 0
   let mut results : Array Name := #[]

@@ -2133,77 +2133,13 @@ These are statistics of posterior weights. The formula identifies a dependence t
 
 ## Build and audit
 
-The two umbrella modules keep full resolution optional. The analytic applications have explicit targets and are included in the audit.
+The two umbrella modules keep full resolution optional. The first command checks both umbrellas and the general empirical theorem. The second builds all the optional applications and runs the same audit as CI. To work on one application, build its module path directly, for example `lake build RatiSLT.Analytic.RevisionLaw`.
 
 ```sh
 lake build RatiSLT RatiSLTExamples RatiSLT.Analytic
-lake build RatiSLT.Analytic.Risk RatiSLTExamples.PhaseTransition RatiSLTExamples.ValueLearning
-lake build RatiSLT.Analytic.WBIC RatiSLT.Analytic.Correction RatiSLT.Analytic.Recurrence
-lake build RatiSLT.Analytic.VertexMarket RatiSLT.Analytic.Power RatiSLT.Analytic.Critical
-lake build RatiSLT.Analytic.Readers RatiSLT.Analytic.Panels
-lake build RatiSLT.Analytic.Margins RatiSLT.Analytic.Pooling RatiSLTExamples.EmpiricalMarket
-lake build RatiSLT.Analytic.Selection RatiSLT.Analytic.Crossing
-lake build RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity
-lake build RatiSLT.Analytic.Sublevels RatiSLT.Analytic.LevelTrace
-lake build RatiSLT.Analytic.Diagram
-lake build RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch
-lake build RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation
-lake build RatiSLT.Analytic.Interpolation RatiSLTExamples.Reentry
-lake build RatiSLT.Analytic.Contact
-lake build RatiSLT.Analytic.WBICLimit
-lake build RatiSLT.Analytic.PairInfluence
-lake build RatiSLT.Analytic.QuadraticOrder
-lake build RatiSLT.Analytic.Refinement
-lake build RatiSLT.Analytic.Detection
-lake build RatiSLT.Analytic.PanelOrder
-lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
-lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel
-lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
-lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
-lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
-lake build RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral
-lake build RatiSLT.Analytic.Coexistence RatiSLT.Analytic.EmpiricalFace
-lake build RatiSLT.Analytic.MomentOrder RatiSLTExamples.RadialCompetition
-lake build RatiSLT.Analytic.MomentExpansion RatiSLT.Analytic.AnnealedFace
-lake build RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel
-lake build Rati.Learning.LabelLimit RatiSLT.Phase.Hierarchy
-lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
-lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
-lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.Analytic.MixedLimit
-lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
-lake build RatiSLT.Analytic.LogCrossing
-lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
-lake build RatiSLT.Analytic.Cooling
-lake build RatiSLT.Analytic.Newton
-lake build RatiSLT.Analytic.PoleTransport
-lake build RatiSLTExamples.NewtonSharp
-lake build RatiSLT.Analytic.Edge
-lake build RatiSLT.Analytic.SecantExpansion RatiSLT.Analytic.ThermalSlope RatiSLT.Analytic.EdgeCount
-lake build RatiSLT.Analytic.StreamControl RatiSLT.Analytic.SamplePath
-lake build RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage
-lake build RatiSLT.Analytic.SharedPassage
-lake build RatiSLT.Analytic.Excursions RatiSLT.Analytic.IteratedLog
-lake build RatiSLT.Analytic.LogDeviation RatiSLT.Analytic.BoundedLaw RatiSLT.Analytic.SquareLaw
-lake build RatiSLT.Analytic.CovarianceBall RatiSLT.Analytic.PathSelection
-lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
-lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
-lake build RatiSLT.Analytic.PathThreshold
-lake build RatiSLT.Analytic.SharedReversal
-lake build RatiSLT.Analytic.TiltWindows
-lake build RatiSLTExamples.Reversals
-lake build RatiSLT.Analytic.JointExclusion
-lake build RatiSLT.Analytic.GroupThreshold
-lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
-lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
-lake build RatiSLT.Analytic.Universal
-lake build RatiSLTExamples.SingularPrior
-lake build RatiSLT.Analytic.Predictive
-lake build RatiSLT.Analytic.PredictiveBounds
-lake build RatiSLT.Analytic.Ensemble
-lake build RatiSLT.Analytic.RevisionLaw
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
 ```
 
-[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and every declaration of the two integration libraries, the optional examples and the decision-splitting and limit-experiment modules. It permits only `propext`, `Classical.choice` and `Quot.sound`.
+[CheckSLT.lean](../tools/CheckSLT.lean) lists the optional imports used by the build script. It rejects any source module missing from the combined import graph. It checks the named interfaces and every declaration of the two integration libraries, the optional examples and the decision-splitting and limit-experiment modules. It permits only `propext`, `Classical.choice` and `Quot.sound`.
