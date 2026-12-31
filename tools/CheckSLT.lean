@@ -54,6 +54,7 @@ import RatiSLT.Analytic.LogCurve
 import RatiSLT.Analytic.LogCrossing
 import RatiSLT.Analytic.MultiplicityDuel
 import RatiSLTExamples.WBICTransition
+import RatiSLT.Analytic.Cooling
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -952,6 +953,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Temperature.count_prediction,
     ``Rati.SLT.Signal.Temperature.switch_probability,
     ``Rati.SLT.Signal.Temperature.root_location,
+    ``Rati.SLT.Phase.Basin.Atlas.poles_scaled,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.track,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.finite,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.infinite,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.posterior_track,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.posterior_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.interpolation,
+    ``Rati.SLT.Phase.Basin.Mixed.Cooling.threshold,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.cooling,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.adaptive,
+    ``Rati.SLT.Signal.Temperature.adaptive_prediction,
+    ``Rati.SLT.Signal.Temperature.cooling_diagram,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.LogCrossing
+import RatiSLT.Analytic.Cooling
 import RatiSLT.Analytic.Refinement
 
 /-!
@@ -119,6 +119,18 @@ structure Matched (D : Index → Basin q) : Prop where
 
 variable {D : Index → Basin q} {A : ∀ i, (D i).Atlas} {Xs : ℕ → Ω → X}
 
+omit [IsProbabilityMeasure q] in
+theorem read_vote (D : Index → Basin q) (Xs : ℕ → Ω → X) (v : ℝ)
+    (b : ℕ × Ω → ℝ) (x : ℕ × Ω) :
+    Coexistence.read vote (Coexistence.empirical D Xs b (fun _ => charges v) x.1 x.2) =
+      2 * Coexistence.empirical D Xs b (fun _ => charges v) x.1 x.2 left - 1 := by
+  let p := posterior (energies D (b x) Xs x + charges v)
+  change (∑ i, vote i * p i) = 2 * p left - 1
+  have hh : (∑ i, p i) = 1 := p.sum_eq_one
+  rw [Fintype.sum_option, Fintype.sum_bool] at hh ⊢
+  simp only [vote, left]
+  linarith
+
 /-- Signed majority on the actual empirical evidence. -/
 def majority (D : Index → Basin q) (Xs : ℕ → Ω → X) (v : ℝ) (x : ℕ × Ω) (w : ℝ) :=
   Mixed.Axis.reading D Xs (charges v) vote (1/2) x w
@@ -129,12 +141,7 @@ theorem majority_eq (D : Index → Basin q) (Xs : ℕ → Ω → X) (v : ℝ)
     majority D Xs v x w =
       2 * Coexistence.empirical D Xs (Mixed.Axis.schedule (1/2) (fun _ => w))
         (fun _ => charges v) x.1 x.2 left - 1 := by
-  let p := posterior (energies D (Mixed.Axis.power (1/2) w x.1) Xs x + charges v)
-  change (∑ i, vote i * p i) = 2 * p left - 1
-  have hh : (∑ i, p i) = 1 := p.sum_eq_one
-  rw [Fintype.sum_option, Fintype.sum_bool] at hh ⊢
-  simp only [vote, left]
-  linarith
+  exact read_vote D Xs v (Mixed.Axis.schedule (1/2) (fun _ => w)) x
 
 /-- Compare the two quadratic statistics on one sample. -/
 def gap (A : ∀ i, (D i).Atlas) (Xs : ℕ → Ω → X) (x : ℕ × Ω) :=
@@ -335,6 +342,78 @@ theorem switches (v : ℝ) (hl : 0 < l) (hlr : l ≤ r) :
   unfold Set.preimage at hh
   rw [← hh]
   simpa only [flips, majority, gain, mem_Ioo, div_lt_iff₀' ha, lt_div_iff₀' ha] using ht
+
+section Cooling
+
+variable {b : ℕ × Ω → ℝ} {t : ℝ} (hb : MomentWindow (inProbability P) b 1)
+
+local notation "s" => Cooling.share (1/2) b
+
+include hb
+
+omit hz in
+/-- One sample approximation works both inside and outside the WBIC
+window, even for data-dependent temperature choices. -/
+theorem cooling (v : ℝ) :
+    Tendsto (fun x => Cooling.scale (1/2) b x *
+      (2 * Coexistence.empirical D Xs b (fun _ => charges v) x.1 x.2 left - 1) -
+        (s x * gap A Xs x - (1 - s x) * toll D v) / 2) (inProbability P) (𝓝 0) := by
+  obtain ⟨μ, hμ, hc⟩ := chart_law A hiid
+  have ht := Cooling.interpolation hc hiid hb h.ahead (h.two_terms hiid he v)
+  have hh : ∀ᶠ x in inProbability P,
+      entry A (d₀ v) G 2 0 (fields A Xs x.1 x.2) = (D left).amplitude * gap A Xs x :=
+    eventually_of_ae (.of_forall fun n => (h.coefficients hiid he v n).mono fun _ hx => hx.2)
+  refine ht.congr' ?_
+  filter_upwards [hh] with x hx
+  rw [Cooling.move, read_vote, sub_zero, h.deficit A v, h.anchor_sum v, hx, Nat.cast_one,
+    rpow_one, pow_one, pow_one]
+  have ha := (D left).amplitude_pos
+  field_simp
+
+/-- An adaptive posterior decision with any tie convention. Only
+the slower-cooling endpoint needs a nondegenerate gap. -/
+theorem adaptive (v : ℝ) (hs : Tendsto s (inProbability P) (𝓝 t)) (ht : t ∈ Icc (0 : ℝ) 1)
+    (hn : t = 1 → ∀ᵐ z ∂ν, Z z ≠ 0) (E : ℕ → Set Ω)
+    (hv : ∀ᶠ x in inProbability P,
+      (1 / 2 < Coexistence.empirical D Xs b (fun _ => charges v) x.1 x.2 left → x.2 ∈ E x.1) ∧
+      (x.2 ∈ E x.1 → 1 / 2 ≤ Coexistence.empirical D Xs b (fun _ => charges v) x.1 x.2 left)) :
+    Tendsto (fun n => P.real (E n)) atTop (𝓝 (ν.real {z | (1-t) * toll D v < t * Z z})) := by
+  obtain ⟨μ, hμ, hc⟩ := chart_law A hiid
+  have ha := (D left).amplitude_pos
+  have hn' : t = 1 → ∀ᵐ z ∂μ, entry A (d₀ v) G 2 0 z ≠ 0 := by
+    intro ht'
+    have hd := h.distribution hiid he hc hz v (measurableSet_singleton (0 : ℝ))
+    have h₀ : ν (Z ⁻¹' {0}) = 0 := by
+      refine measure_mono_null ?_ (ae_iff.mp (hn ht'))
+      exact fun _ hx h' => h' hx
+    have hg : μ (gain A v ⁻¹' {0}) = 0 := by
+      rwa [← measureReal_eq_zero_iff, hd, measureReal_eq_zero_iff]
+    refine ae_iff.mpr (measure_mono_null ?_ hg)
+    intro z h'
+    change gain A v z = 0
+    rw [gain, not_not.mp h', zero_div]
+  have he' := Cooling.threshold hc hiid hb h.ahead (h.two_terms hiid he v) hs ht hn' E
+  have hw : Tendsto (fun n => P.real (E n)) atTop
+      (𝓝 (μ.real {z | (1-t) * toll D v < t * gain A v z})) := by
+    have h₁ := he' (by
+      filter_upwards [hv] with x hx
+      rw [read_vote]
+      exact ⟨fun hu => hx.1 (by linarith), fun hu => by linarith [hx.2 hu]⟩)
+    rw [h.deficit A v] at h₁
+    have hh : {z | (1-t)^1 * ((D left).amplitude * toll D v) < t^1 * entry A (d₀ v) G 2 0 z} =
+        {z | (1-t) * toll D v < t * gain A v z} := by
+      ext z
+      simp only [mem_ofPred_eq, pow_one, gain, ← mul_div_assoc, lt_div_iff₀ ha]
+      rw [mul_assoc, mul_comm (toll D v)]
+    rwa [hh] at h₁
+  let S := {z : ℝ | (1-t) * toll D v < t * z}
+  have hh := h.distribution hiid he hc hz v
+    (show MeasurableSet S from
+      measurableSet_lt measurable_const (measurable_const.mul measurable_id))
+  change Tendsto _ _ (𝓝 (ν.real (Z ⁻¹' S)))
+  rwa [← hh]
+
+end Cooling
 
 omit hz
 

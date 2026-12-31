@@ -172,18 +172,21 @@ theorem strict_chance (ha : 0 < a) {b : ℝ} (hb : 0 < b) :
     (div_lt_div_of_pos_left hb (pow_pos hl' _) (pow_lt_pow_left₀ hlr hl'.le (by decide)))
 
 /-- Ties of absolute Gaussian coordinates have zero mass. -/
+theorem zero_null (ha : 0 < a) : normals.map (difference a) {0} = 0 := by
+  rw [Measure.map_apply (continuous_difference a).measurable (measurableSet_singleton _),
+    Measure.prod_apply ((continuous_difference a).measurable (measurableSet_singleton _))]
+  refine (lintegral_congr_ae (g := fun _ => 0) ?_).trans (by simp)
+  refine .of_forall fun x => measure_mono_null ?_
+    (gaussianReal_absolutelyContinuous 0 one_ne_zero
+      (((finite_singleton (-x)).insert x).measure_zero volume))
+  intro y hy
+  change a * (x^2 - y^2) = 0 at hy
+  have he := sub_eq_zero.mp ((mul_eq_zero.mp hy).resolve_left ha.ne')
+  exact (sq_eq_sq_iff_eq_or_eq_neg.mp he.symm)
+
+/-- The symmetry comes from exchanging the two observations. -/
 theorem half (ha : 0 < a) : normals.real {z | 0 < difference a z} = 1 / 2 := by
-  have hh : normals.map (difference a) {0} = 0 := by
-    rw [Measure.map_apply (continuous_difference a).measurable (measurableSet_singleton _),
-      Measure.prod_apply ((continuous_difference a).measurable (measurableSet_singleton _))]
-    refine (lintegral_congr_ae (g := fun _ => 0) ?_).trans (by simp)
-    refine .of_forall fun x => measure_mono_null ?_
-      (gaussianReal_absolutelyContinuous 0 one_ne_zero
-        (((finite_singleton (-x)).insert x).measure_zero volume))
-    intro y hy
-    change a * (x^2 - y^2) = 0 at hy
-    have he := sub_eq_zero.mp ((mul_eq_zero.mp hy).resolve_left ha.ne')
-    exact (sq_eq_sq_iff_eq_or_eq_neg.mp he.symm)
+  have hh := zero_null ha
   have hs : (normals.map (difference a)).map (fun x => -x) = normals.map (difference a) := by
     rw [Measure.map_map measurable_neg (continuous_difference a).measurable,
       show (fun x : ℝ => -x) ∘ difference a = difference a ∘ Prod.swap by
@@ -449,5 +452,83 @@ theorem root_location (d i : ℕ) (c v : ℝ) (hl : 0 < l) (hlr : l ≤ r)
   dsimp only
   rw [← hx']
   exact hx w hw heq
+
+section Exterior
+
+open Mixed.Cooling
+
+variable {b : ℕ × Ω → ℝ} (hb : MomentWindow (inProbability ν) b 1)
+
+/-- Actual empirical majority for an arbitrary, possibly adaptive,
+inverse temperature. -/
+def leads (d i : ℕ) (c v : ℝ) (Z : ℕ → Ω → Pair) (b : ℕ × Ω → ℝ) (n : ℕ) :=
+  {ω | 1 / 2 < posterior (energies (experiment d i c) (b (n, ω)) Z (n, ω) +
+    Duel.charges v) Duel.left}
+
+include hb
+
+/-- The same pair of counts controls arbitrary changes of regime. -/
+theorem adaptive_prediction (d i : ℕ) (c v : ℝ) :
+    Tendsto (fun x => scale (1 / 2) b x *
+      (2 * posterior (energies (experiment d i c) (b x) Z x + Duel.charges v) Duel.left - 1) -
+        (share (1 / 2) b x * difference (pole i) (counts Z x.1 x.2) -
+          (1 - share (1 / 2) b x) * cost d i c v) / 2) (inProbability ν) (𝓝 0) := by
+  obtain ⟨h, A, he, hs, _⟩ := setup hiid d i c
+  refine (h.cooling hiid he hb v).congr' ?_
+  filter_upwards [eventually_of_ae (p := fun x =>
+    Duel.gap A Z x = difference (pole i) (counts Z x.1 x.2))
+    (.of_forall fun n => hs.mono fun _ hx => hx n)] with x hx
+  rw [hx]
+  rfl
+
+theorem adaptive_curve (d i : ℕ) (c v : ℝ) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1)
+    (hs : Tendsto (share (1 / 2) b) (inProbability ν) (𝓝 t)) :
+    Tendsto (fun n => ν.real (leads d i c v Z b n)) atTop
+      (𝓝 (normals.real {z | (1-t) * cost d i c v < t * difference (pole i) z})) := by
+  obtain ⟨h, _, he, _, hz⟩ := setup hiid d i c
+  refine h.adaptive hiid he hz hb v hs ht (fun _ => ?_) _ ?_
+  · have hh := zero_null (pole_pos i)
+    rw [Measure.map_apply (continuous_difference _).measurable (measurableSet_singleton _)] at hh
+    exact ae_iff.mpr (measure_mono_null (fun _ hx => not_not.mp hx) hh)
+  exact .of_forall fun _ => ⟨id, fun h => le_of_lt h⟩
+
+/-- The phase diagram in the original sample-size coordinate.
+The finite positive branch is strictly between the two exterior
+values by `chance_range`. No power-law assumption is needed. -/
+theorem cooling_diagram (d i : ℕ) (c v : ℝ) :
+    let R (x : ℕ × Ω) := b x * log x.1
+    let p (n : ℕ) := ν.real (leads d i c v Z b n)
+    (Tendsto R (inProbability ν) (𝓝 0) → Tendsto p atTop (𝓝 0)) ∧
+    (∀ t > 0, Tendsto R (inProbability ν) (𝓝 t) →
+      Tendsto p atTop (𝓝 (chance (pole i) (cost d i c v) (√t)))) ∧
+    (Tendsto R (inProbability ν) atTop → Tendsto p atTop (𝓝 (1 / 2))) := by
+  intro R p
+  have hp := cost_pos d i c v
+  have he : (fun x => (b x) ^ (1 / (2 * (1/2 : ℝ))) * log x.1) = R := by
+    funext x
+    norm_num [R]
+  have ha : 0 < (1/2 : ℝ) := by norm_num
+  refine ⟨fun hr => ?_, fun t ht hr => ?_, fun hr => ?_⟩
+  · have hs := Mixed.Cooling.finite ha hb (le_refl 0) (by rwa [he])
+    rw [zero_div] at hs
+    have hh := adaptive_curve hiid hb d i c v (left_mem_Icc.mpr zero_le_one) hs
+    simpa [hp.not_gt] using hh
+  · have hs := Mixed.Cooling.finite ha hb ht.le (by rwa [he])
+    have hw : t / (1+t) ∈ Icc (0 : ℝ) 1 :=
+      ⟨by positivity, (div_le_one (by positivity)).mpr (by linarith)⟩
+    have hh := adaptive_curve hiid hb d i c v hw hs
+    have hu : {z | (1 - t / (1+t)) * cost d i c v < t / (1+t) * difference (pole i) z} =
+        {z | cost d i c v / (√t)^2 < difference (pole i) z} := by
+      ext z
+      simp only [mem_ofPred_eq, sq_sqrt ht.le, div_lt_iff₀' ht]
+      field_simp
+      constructor <;> intro hz <;> linarith
+    rw [hu] at hh
+    exact hh
+  have hs := Mixed.Cooling.infinite ha hb (by rwa [he])
+  have hh := adaptive_curve hiid hb d i c v (right_mem_Icc.mpr zero_le_one) hs
+  simpa only [sub_self, zero_mul, one_mul, half (pole_pos i)] using hh
+
+end Exterior
 
 end Rati.SLT.Signal.Temperature

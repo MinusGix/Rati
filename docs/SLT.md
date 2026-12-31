@@ -1544,6 +1544,18 @@ uniformly over compact positive ranges of $w$. The $Q$'s are the empirical quadr
 
 On the training sample $Q_B-Q_C=\lambda(S_1^2-S_2^2)$ exactly, with $S_j$ the signed count on coordinate $j$ divided by $\sqrt n$. Let $J=\lambda(Z_1^2-Z_2^2)$ for independent standard normals. The limiting majority probability $P\{J>b/w^2\}$ increases strictly, staying between zero and one half for finite $w>0$. On $[l,r]$ with $0<l<r$ the limiting switch probability $P\{b/r^2<J<b/l^2\}$ is strictly positive. Every tie is located by the same observed pair of counts. These results hold for every fixed real $v$ and any iid source implementing the product law.
 
+### 60. Both sides of the transition under arbitrary cooling
+
+[Cooling](../RatiSLT/Analytic/Cooling.lean) treats all schedules with $\beta\to_P0$ and $n\beta\to_P\infty$, including oscillating and data-dependent schedules. Fix $a>0$, put $L=\log(n\beta)$, and write
+$$
+T=(\beta^{1/(2a)}+1/L)^{-1},\qquad s=T\beta^{1/(2a)} .
+$$
+Then $T\to_P\infty$ and $s$ lies in $(0,1)$ with high probability. If the coefficients of weight $aj+r<\rho$ vanish on the innovation span, multiplying the signed evidence by $T^\rho$ retains the terms of weight $\rho$ with coefficients $s^{aj}(1-s)^r$. The error tends to zero in probability without a limit for $s$. The posterior result includes the price drift of §57 multiplied by $(1-s)^\rho$ and the common normalization. A limiting fraction gives a distributional limit for measurable prices and temperatures.
+
+For the two terms of §58 the sign is controlled by $s^m J-(1-s)^m B$. If $\beta^{1/(2a)}\log n\to_P w\in[0,\infty)$ then $s\to_P w/(1+w)$. Divergence gives $s\to_P1$. The limiting decision probability uses this fraction and any tie convention. Only the endpoint $1$ requires a nonzero gain almost surely. If the gain vanishes identically there, higher orders may decide.
+
+In §59, $a=1/2$. `WBICTransition.cooling_diagram` gives the full limit for $P\{p_B>1/2\}$. As $\beta\log n$ tends in probability to zero, a positive finite $u$, or infinity, the limits are respectively $0$, $P\{J>b/u\}$ and $1/2$. The interior probability is strictly increasing. The proof uses an outer probability estimate for the actual decision, allowing the cooling rule to depend on the same votes as the posterior.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1593,6 +1605,7 @@ lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.A
 lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
 lake build RatiSLT.Analytic.LogCrossing
 lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
+lake build RatiSLT.Analytic.Cooling
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

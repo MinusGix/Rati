@@ -329,26 +329,37 @@ theorem on_regular (hiid : IsIIDSample q Xs P) {p : ℕ × Ω → Prop}
   refine or_iff_not_imp_left.mpr fun hc' => or_iff_not_imp_left.mpr fun hv' hp =>
     hω (hp (not_not.mp hc') (not_not.mp hv'))
 
+/-- The analytic input for any precision scale R. It is enough to
+control the first discarded Taylor power and all negative powers of
+effective time. The scale may itself depend on the training sample. -/
+theorem poles_scaled (hiid : IsIIDSample q Xs P)
+    (hb : MomentWindow (inProbability P) b 1) {S : ℕ × Ω → ℝ}
+    (hp : ∀ᶠ x in inProbability P, 0 ≤ S x) (hr : ∀ δ : ℝ, 0 < δ →
+      Tendsto (fun x => S x * ((√(b x))^(k+1) + 1/(x.1*b x)^δ)) (inProbability P) (𝓝 0)) :
+    Tendsto (fun x => S x * (B.normalized Xs b x -
+      A.jointSeries k (A.field Xs x) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) := by
+  refine Metric.tendsto_nhds.mpr fun ε hε => A.on_regular hiid ?_
+  intro M D N hm hd _
+  obtain ⟨δ, hδ, C, hc, he⟩ := A.uniform_poles (Ω := Ω) (N := N) k hm hd
+  have hh := (hr δ hδ).const_mul C
+  rw [mul_zero] at hh
+  filter_upwards [hb.scale.eventually he, hp, hb.pos, hb.zero.eventually_le_const zero_lt_one,
+    hh.eventually_lt_const hε] with x ht hv hb' hu hh hx hz
+  rw [Real.dist_eq, sub_zero, abs_mul, abs_of_nonneg hv]
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (ht Xs x _ hx hz _ rfl hb'.le hu) hv) ?_
+  rw [mul_left_comm]
+  exact hh
+
 /-- The error after any Taylor depth is negligible at every log
 precision strictly below the next Taylor power. This includes all
 orders at ordinary WBIC by taking a sufficiently large depth. -/
 theorem controlled_poles (hiid : IsIIDSample q Xs P) (hb : LogControl P b a U)
     (hk : ρ < a * (k + 1)) :
     Tendsto (fun x => (L x)^ρ * (B.normalized Xs b x -
-      A.jointSeries k (A.field Xs x) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) := by
-  refine Metric.tendsto_nhds.mpr fun ε hε => A.on_regular hiid ?_
-  intro M D N hm hd _
-  obtain ⟨δ, hδ, C, hc, he⟩ := A.uniform_poles (Ω := Ω) (N := N) k hm hd
-  have hh := (hb.remainder hk hδ).const_mul C
-  rw [mul_zero] at hh
-  filter_upwards [hb.basic.scale.eventually he, hb.top.eventually_gt_atTop 0, hb.basic.pos,
-    hb.basic.zero.eventually_le_const zero_lt_one, hh.eventually_lt_const hε]
-    with x ht hl hp hu hh hx hz
-  have hv := rpow_pos_of_pos hl ρ
-  rw [Real.dist_eq, sub_zero, abs_mul, abs_of_pos hv]
-  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (ht Xs x _ hx hz _ rfl hp.le hu) hv.le) ?_
-  rw [mul_left_comm]
-  exact hh
+      A.jointSeries k (A.field Xs x) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) :=
+  A.poles_scaled hiid hb.basic
+    ((hb.top.eventually_gt_atTop 0).mono fun _ h => (rpow_pos_of_pos h ρ).le)
+    (fun _ hd => hb.remainder hk hd)
 
 theorem empirical_poles (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbability P) b a w)
     (hk : ρ < a * (k + 1)) :
