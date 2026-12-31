@@ -175,6 +175,10 @@ import Rati.Values.TrackerMarket
 import Rati.Values.MarketGuarantee
 import Rati.Values.ChangingSpeeds
 import Rati.Values.CalmThenChange
+import Rati.Market.Basic
+import Rati.Market.Exploitation
+import Rati.Market.Caution
+import Rati.Market.Instances
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
 import Rati.Bridge.Control

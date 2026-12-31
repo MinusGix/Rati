@@ -567,6 +567,9 @@ about: Infra-Bayesian choice, with a set of models and a guarantee over all of t
 rests: chance start
 takes: The set of models is given.
 unasked: Leaving a model out is a strong claim. Who makes it?
+result: never_very_bad = If we act only when every belief that has not been refuted approves, then we almost surely never do anything very bad, not even once.
+result: price_of_caution = This holds us back only for a short time, if the danger shows in what we can see while we wait.
+result: hidden_danger = If it does not show, we may wait for ever.
 result: infraLIDT_catastrophe_avoidance = It never falls much below a known safe option.
 result: pure_pessimism_gets_stuck_linear_regret = Taken alone it may never learn that something better exists.
 result: credal_bayes_vs_infraUpdate_for_learning = Updating each model separately can reverse the plan. The infra-Bayesian update does not.
@@ -2038,6 +2041,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
   tracking_error_le speed_limit error_at_any_moment
       stretch_error_le stretch_mean_error_le follows_changing_speeds
+  Clears.growth_le weighing_clears isLogicalInductorStream_of_clears guarded_profit_le
+  exists_unbiased_everywhere unwatched_wins never_very_bad price_of_caution hidden_danger
   follows_changing_speeds_on_average noticing_costs
 
 
@@ -2114,6 +2119,17 @@ result: lia_is_logical_inductor = The construction works.
 result: paradox_resistance = On sentences about its own prices, it settles at the threshold.
 result: obstacle1_summable_exploration_blindness = A market can be wrong forever about an action it hardly ever tries.
 result: s4_aumann_agreement = Agreement from common knowledge under weaker conditions than usual.
+
+[topic Markets in general]
+joined: partly
+files: Market/{Basic,Exploitation,Caution,Instances}
+about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
+result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
+result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
+result: isLogicalInductorStream_of_clears = So is a logical inductor, for finitely many traders.
+result: guarded_profit_le = Anyone we watch gains little from us, however rarely they trade.
+result: exists_unbiased_everywhere = No area on a list is sacrificed for a good average.
+result: unwatched_wins = Somebody we do not watch can always take advantage of us.
 
 [topic Forecasts that survive feedback]
 joined: no

@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `foundational` · **Core:** 132 files (80,354 L, avg 609 L/file) · **Sprawl:** 0 files (cap 0)
+> **Priority:** `P1` · **Status:** `foundational` · **Core:** 136 files (81,608 L, avg 600 L/file) · **Sprawl:** 0 files (cap 0)
 
 **Summary:** Complete R-free Garrabrant et al. logical induction over arbitrary ordered fields (Q); Sperner/Brouwer/Kakutani/GND existence; executable log-free MWU & Blackwell market makers; 1D defensive forecasting, bandits, performative multicalibration & omniprediction; Bid-Ask Infra-LI, Infra-Stochastic games, Q-exact CFR & Infra-CFR; Cesaro Aumann CE; Doob upcrossings & Q-exact logarithmic Solomonoff; predictor-trader co-training & prior wrappers; ideal-inductor dichotomy, forced market filters & unanswerable-question disagreement thresholds; adaptive policy existence & separation, polymorphic compactness, universal schedule characterization, clocked poly-time traders, exact Q Infra-minimax, and early concept-to-market bridges.
 
@@ -15,12 +15,14 @@ flowchart LR
     P["Logical Induction, Online Calibration & Infra-RL"]
     A0["● solid: Core axioms, existence, adaptive & universal criteria"]
     P --> A0
-    A1["● solid: Executable online markets, omniprediction & Infra-RL"]
+    A1["◐ thin: Markets in general, exploitation & caution"]
     P --> A1
-    A2["◐ thin: Concept formation & feature discovery for LI efficiency"]
+    A2["● solid: Executable online markets, omniprediction & Infra-RL"]
     P --> A2
-    A3["○ understudied: Singular learning geometry inside logical induction"]
+    A3["◐ thin: Concept formation & feature discovery for LI efficiency"]
     P --> A3
+    A4["○ understudied: Singular learning geometry inside logical induction"]
+    P --> A4
     B0["Singular Learning Theory (partial)"]
     P --> B0
     B1["Condensation & Shared Concepts (partial)"]
@@ -34,6 +36,7 @@ flowchart LR
 | Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |
 |---|---|---|---|---|
 | **Singular learning geometry inside logical induction** (`slt-complexity`) | `○ understudied` | **P1** | Deterministic population Gibbs Z(0)/Z(n) capital duality and RLCT settled-gain phase boundary (RatiSLT/Induction*). | Empirical free energy and competing-singularity phases are available in RatiSLT.Phase. Their use for beliefs inside UniversalPrior and InfraLI remains open, as does a non-asymptotic multiplier-ideal or tropical complexity measure. |
+| **Markets in general, exploitation & caution** (`markets-in-general`) | `◐ thin` | **P1** | One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), and acting on unrefuted hypotheses with its price (Market/Caution). | Countably many traders and many claims at once, prices from fixed points, areas that are discovered instead of listed, exploiters who influence payoffs, and caution built into prices (bid-ask). |
 | **Concept formation & feature discovery for LI efficiency** (`concept-efficiency`) | `◐ thin` | **P1** | Clocked poly-time ForecastCriterion/ForecastRouting, finite partition ConceptInductor/ConceptTraining, LemmaReuse, RestrictedContextMarket, and deterministic-Gibbs RatiSLT/InductionConcept. | Still operates on pre-fixed finite partitions/tables rather than discovering compressed ExpressibleFeatures dynamically; no general exploitation-vs-compression trade-off linking Condensation/SLT slow modes to trader bases. |
 | **Core axioms, existence, adaptive & universal criteria** (`core-and-existence`) | `● solid` | **P2** | Full R-free Garrabrant et al. suite, Sperner/Brouwer/Kakutani existence, ideal-inductor dichotomy, forced market filters, unanswerable gap threshold, adaptive policy existence/separation, polymorphic compactness, universal schedule iff. | Existence relies on noncomputable Classical.choose + FiniteProjectionStream; computable multi-claim coherent markets remain open. |
 | **Executable online markets, omniprediction & Infra-RL** (`online-and-infra`) | `● solid` | **P2** | Log-free MWU, Blackwell approachability, 1D defensive/performative multicalibration, Bid-Ask Infra-LI, Q-exact CFR/InfraCFR, Cesaro Aumann CE, Q-exact log-Solomonoff, co-training & prior wrappers, ExactInfra. | Computable DefensiveLI is 1D only; online/omniprediction bounds fix [Fintype i]; EpisodicInfraRL tabular Chebyshev and adaptive regret halves are not yet stitched. |
@@ -66,6 +69,16 @@ flowchart LR
 - [`cfr_converges_to_eps_nash_rat`](../../../Rati/LogicalInduction/ExtensiveCFR.lean#L1196) (`reach: broad`, `scope: finite`) — Zero-Sperner executable Q-exact CFR converges to epsilon-Nash in imperfect-information extensive games.
 - [`solomonoff_expected_log_mistakes_rat`](../../../Rati/LogicalInduction/Randomness.lean#L890) (`reach: broad`, `scope: general`) — Purely rational O(log(1/w)/eps^2) expected Solomonoff mistake bound without R or Real.log.
 - [`LemmaReuse.robust_iff`](../../../Rati/Bridge/LemmaReuse.lean#L94) (`reach: broad`, `scope: finite`) — Exact characterization of when a stored summary suffices for optimal lemma-purchase decisions across arbitrary future block distributions.
+- [`Clears.growth_le`](../../../Rati/Market/Basic.lean#L124) (`reach: broad`, `scope: general`) — In any market whose prices never create wealth, no trader's wealth grows by more than the inverse of its share, whatever is traded and however prices are made.
+- [`Clears.growth_from_le`](../../../Rati/Market/Basic.lean#L163) (`reach: broad`, `scope: general`) — With a tax of 1 / (t + 2)^2 that is handed out again, the same holds from every round m on, at the price of a factor (m + 1)(m + 2).
+- [`weighing_clears`](../../../Rati/Market/Basic.lean#L253) (`reach: broad`, `scope: general`) — Every rule that multiplies weights and divides by their average is a market that clears, so Bayes' rule and multiplicative weights share one regret bound.
+- [`Instances.isLogicalInductorStream_of_clears`](../../../Rati/Market/Instances.lean#L61) (`reach: broad`, `scope: general`) — Prices at which finitely many budgeted traders cannot win together in any plausible world are a logical inductor for those traders.
+- [`Exploitation.guarded_profit_le`](../../../Rati/Market/Exploitation.lean#L146) (`reach: broad`, `scope: general`) — For finitely many smooth exploiters some forecaster limits what each can ever gain, in terms of its own trading volume and the logarithm of its share.
+- [`Exploitation.exists_unbiased_everywhere`](../../../Rati/Market/Exploitation.lean#L238) (`reach: broad`, `scope: general`) — Some forecaster is nowhere badly biased on a given finite list of areas. The bound for each area depends on its own size.
+- [`Exploitation.unwatched_wins`](../../../Rati/Market/Exploitation.lean#L322) (`reach: broad`, `scope: general`) — For every forecaster there is a smooth exploiter that wins 1/2 in every round for some payoffs, so what is not watched is not protected. One fixed threshold rule does this to all forecasters.
+- [`Caution.never_very_bad`](../../../Rati/Market/Caution.lean#L201) (`reach: broad`, `scope: general`) — Acting only when every unrefuted hypothesis approves avoids every bad act, including the first, with probability at least 1 - delta.
+- [`Caution.price_of_caution`](../../../Rati/Market/Caution.lean#L291) (`reach: broad`, `scope: general`) — A false hypothesis holds such an agent back in only about log(1 / delta) rounds on average, if the outcomes meanwhile tell it from the truth.
+- [`Caution.hidden_danger`](../../../Rati/Market/Caution.lean#L416) (`reach: broad`, `scope: general`) — A danger that leaves no trace in what is observed while holding back can hold the cautious agent back for ever.
 
 ## 5. Relevant Frontiers
 

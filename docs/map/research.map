@@ -278,7 +278,7 @@ gap: Mostly 2-player scalar utilities; lacks general crowd aggregation for incom
 title: Logical Induction, Online Calibration & Infra-RL
 status: foundational
 priority: P1
-core: Rati/LogicalInduction/* Rati/Bridge/{ConceptInductor,ConceptTraining,BoundConcept,LemmaReuse,ContextMarket,SupportConcept,RestrictedContext,RestrictedContextMarket}
+core: Rati/LogicalInduction/* Rati/Market/* Rati/Bridge/{ConceptInductor,ConceptTraining,BoundConcept,LemmaReuse,ContextMarket,SupportConcept,RestrictedContext,RestrictedContextMarket}
 sprawl_cap: 0
 about: Complete R-free Garrabrant et al. logical induction over arbitrary ordered fields (Q); Sperner/Brouwer/Kakutani/GND existence; executable log-free MWU & Blackwell market makers; 1D defensive forecasting, bandits, performative multicalibration & omniprediction; Bid-Ask Infra-LI, Infra-Stochastic games, Q-exact CFR & Infra-CFR; Cesaro Aumann CE; Doob upcrossings & Q-exact logarithmic Solomonoff; predictor-trader co-training & prior wrappers; ideal-inductor dichotomy, forced market filters & unanswerable-question disagreement thresholds; adaptive policy existence & separation, polymorphic compactness, universal schedule characterization, clocked poly-time traders, exact Q Infra-minimax, and early concept-to-market bridges.
 missing: Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists; computable multi-claim coherent markets (DefensiveLI is 1D only); dramatic SLT integration (empirical free energy, phase transitions, non-asymptotic complexity geometry); stitching adaptive episodic Infra-RL concentration.
@@ -297,12 +297,30 @@ claim: cfr_converges_to_eps_nash_rat | broad | finite | Zero-Sperner executable 
 claim: solomonoff_expected_log_mistakes_rat | broad | general | Purely rational O(log(1/w)/eps^2) expected Solomonoff mistake bound without R or Real.log.
 claim: LemmaReuse.robust_iff | broad | finite | Exact characterization of when a stored summary suffices for optimal lemma-purchase decisions across arbitrary future block distributions.
 
+claim: Clears.growth_le | broad | general | In any market whose prices never create wealth, no trader's wealth grows by more than the inverse of its share, whatever is traded and however prices are made.
+claim: Clears.growth_from_le | broad | general | With a tax of 1 / (t + 2)^2 that is handed out again, the same holds from every round m on, at the price of a factor (m + 1)(m + 2).
+claim: weighing_clears | broad | general | Every rule that multiplies weights and divides by their average is a market that clears, so Bayes' rule and multiplicative weights share one regret bound.
+claim: Instances.isLogicalInductorStream_of_clears | broad | general | Prices at which finitely many budgeted traders cannot win together in any plausible world are a logical inductor for those traders.
+claim: Exploitation.guarded_profit_le | broad | general | For finitely many smooth exploiters some forecaster limits what each can ever gain, in terms of its own trading volume and the logarithm of its share.
+claim: Exploitation.exists_unbiased_everywhere | broad | general | Some forecaster is nowhere badly biased on a given finite list of areas. The bound for each area depends on its own size.
+claim: Exploitation.unwatched_wins | broad | general | For every forecaster there is a smooth exploiter that wins 1/2 in every round for some payoffs, so what is not watched is not protected. One fixed threshold rule does this to all forecasters.
+claim: Caution.never_very_bad | broad | general | Acting only when every unrefuted hypothesis approves avoids every bad act, including the first, with probability at least 1 - delta.
+claim: Caution.price_of_caution | broad | general | A false hypothesis holds such an agent back in only about log(1 / delta) rounds on average, if the outcomes meanwhile tell it from the truth.
+claim: Caution.hidden_danger | broad | general | A danger that leaves no trace in what is observed while holding back can hold the cautious agent back for ever.
+
 [area logical-induction/core-and-existence]
 title: Core axioms, existence, adaptive & universal criteria
 coverage: solid
 priority: P2
 have: Full R-free Garrabrant et al. suite, Sperner/Brouwer/Kakutani existence, ideal-inductor dichotomy, forced market filters, unanswerable gap threshold, adaptive policy existence/separation, polymorphic compactness, universal schedule iff.
 gap: Existence relies on noncomputable Classical.choose + FiniteProjectionStream; computable multi-claim coherent markets remain open.
+
+[area logical-induction/markets-in-general]
+title: Markets in general, exploitation & caution
+coverage: thin
+priority: P1
+have: One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), and acting on unrefuted hypotheses with its price (Market/Caution).
+gap: Countably many traders and many claims at once, prices from fixed points, areas that are discovered instead of listed, exploiters who influence payoffs, and caution built into prices (bid-ask).
 
 [area logical-induction/online-and-infra]
 title: Executable online markets, omniprediction & Infra-RL
