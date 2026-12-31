@@ -43,6 +43,8 @@ import RatiSLT.Analytic.AnnealedPanel
 import RatiSLT.Analytic.RadialSlice
 import RatiSLT.Analytic.LogChart
 import RatiSLT.Analytic.Poles
+import RatiSLT.Analytic.LocalSupport
+import RatiSLT.Analytic.FieldSupport
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -865,6 +867,21 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.Mark.pole_eq,
     ``Rati.SLT.Phase.Basin.population_expansion,
     ``Rati.SLT.Phase.Basin.momentPole_zero,
+    ``Rati.SLT.Phase.Rotation.Invariant.density_ae,
+    ``Rati.SLT.Phase.Rotation.Cover.support_ae,
+    ``Rati.SLT.Phase.Rotation.Cover.misses,
+    ``Rati.SLT.Phase.Rotation.Cover.feature,
+    ``Rati.SLT.Phase.Rotation.Cover.portmanteau,
+    ``Rati.SLT.Phase.Rotation.Cover.closed_iff,
+    ``Rati.SLT.Phase.Rotation.Cover.density_iff,
+    ``Rati.SLT.Phase.Radial.pole_linear,
+    ``Rati.SLT.Phase.Radial.pole_arc,
+    ``Rati.SLT.Phase.Basin.Atlas.field_lip,
+    ``Rati.SLT.Phase.Basin.ChartLaw.exact_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.closed_regular_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.density_regular_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.open_regular_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.powerPole_joint,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

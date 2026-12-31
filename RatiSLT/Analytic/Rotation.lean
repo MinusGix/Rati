@@ -95,8 +95,9 @@ variable [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
 
 /-- An atom or any nonzero singular component forces the entire law
 to be constant. The argument does not assume invertible covariance. -/
-theorem Invariant.constant (h : Invariant μ) (hg : Measurable g)
-    (ha : AlongArcs g) {s : Set ℝ} (hm : MeasurableSet s) (hs : volume s = 0)
+theorem Invariant.constant_ae (h : Invariant μ) (hg : Measurable g)
+    (ha : ∀ᵐ z ∂μ.prod μ, AnalyticOnNhd ℝ (fun t => g (arc z.1 z.2 t)) univ)
+    {s : Set ℝ} (hm : MeasurableSet s) (hs : volume s = 0)
     (hp : μ (g ⁻¹' s) ≠ 0) : ∃ a, ∀ᵐ x ∂μ, g x = a := by
   let p (z : E × E) (t : ℝ) :=
     g (arc z.1 z.2 t) ∈ s → g z.1 ∈ s ∧ g z.2 = g z.1
@@ -106,12 +107,12 @@ theorem Invariant.constant (h : Invariant μ) (hg : Measurable g)
       ((hm.preimage (hg.comp (measurable_fst.fst))).inter
         (measurableSet_eq_fun (hg.comp measurable_fst.snd) (hg.comp measurable_fst.fst)))
   have hv : ∀ᵐ z ∂μ.prod μ, ∀ᵐ t ∂volume, p z t := by
-    refine ae_of_all _ fun z => ?_
+    filter_upwards [ha] with z hz
     by_cases he : ∀ t, g (arc z.1 z.2 t) = g (arc z.1 z.2 0)
     · simp only [start] at he
       exact ae_of_all _ fun t ht => ⟨he t ▸ ht, by simpa using he (π/2)⟩
     have he' : ∀ᵐ t ∂volume, g (arc z.1 z.2 t) ∉ s := by
-      simpa [ae_iff, Set.preimage] using arc_null (ha z.1 z.2) he hm hs
+      simpa [ae_iff, Set.preimage] using arc_null hz he hm hs
     exact he'.mono fun _ hx h' => (hx h').elim
   obtain ⟨t, ht⟩ := ((Measure.ae_ae_comm (p := p) hu).mp hv).exists
   let A : Set (E × E) := {z | g (arc z.1 z.2 t) ∈ s}
@@ -132,12 +133,24 @@ theorem Invariant.constant (h : Invariant μ) (hg : Measurable g)
     (Measure.ae_ae_of_ae_prod hx)).exists
   exact ⟨g x, hx.mono fun _ hy => hy hxs⟩
 
-theorem Invariant.density (h : Invariant μ) (hg : Measurable g) (ha : AlongArcs g)
+theorem Invariant.constant (h : Invariant μ) (hg : Measurable g) (ha : AlongArcs g)
+    {s : Set ℝ} (hm : MeasurableSet s) (hs : volume s = 0)
+    (hp : μ (g ⁻¹' s) ≠ 0) : ∃ a, ∀ᵐ x ∂μ, g x = a :=
+  h.constant_ae hg (.of_forall fun z => ha z.1 z.2) hm hs hp
+
+/-- Fields may only be regular on a conull subspace. Analyticity of
+the statistic there suffices for the same density conclusion. -/
+theorem Invariant.density_ae (h : Invariant μ) (hg : Measurable g)
+    (ha : ∀ᵐ z ∂μ.prod μ, AnalyticOnNhd ℝ (fun t => g (arc z.1 z.2 t)) univ)
     (hn : ¬ ∃ a, ∀ᵐ x ∂μ, g x = a) : μ.map g ≪ volume := by
   refine Measure.AbsolutelyContinuous.mk fun s hm hs => ?_
   rw [Measure.map_apply hg hm]
   by_contra hn'
-  exact hn (h.constant hg ha hm hs hn')
+  exact hn (h.constant_ae hg ha hm hs hn')
+
+theorem Invariant.density (h : Invariant μ) (hg : Measurable g) (ha : AlongArcs g)
+    (hn : ¬ ∃ a, ∀ᵐ x ∂μ, g x = a) : μ.map g ≪ volume :=
+  h.density_ae hg (.of_forall fun z => ha z.1 z.2) hn
 
 /-- Between any two separated levels reached with positive probability
 the density is positive almost everywhere. -/

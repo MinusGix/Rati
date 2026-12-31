@@ -1333,7 +1333,7 @@ $$
 $$
 A nonempty face $S$ survives if the within-face differences converge in probability to $v_i-v_j$ and every outsider has some rival beating it by a diverging margin. For common reference likelihoods, fixed prior weights leave the optimal $(\lambda,m)$ face. Subtracting the pole penalty from each $v_i$ keeps all basins in competition. Both constructions use the same sample throughout.
 
-For each $i\in S$ put $a_i=\exp(-v_i)A_i b^{-\lambda_i}$, and put $a_i=0$ outside. [Coexistence](../RatiSLT/Analytic/Coexistence.lean) and `46–47 give the random limiting posterior
+For each $i\in S$ put $a_i=\exp(-v_i)A_i b^{-\lambda_i}$, and put $a_i=0$ outside. [Coexistence](../RatiSLT/Analytic/Coexistence.lean) and §§46–47 give the random limiting posterior
 $$
     p_i(Z)=\frac{a_i\,\mathbb E e^{\sqrt b R_{Z_i}}}
                     {\sum_j a_j\,\mathbb E e^{\sqrt b R_{Z_j}}}.
@@ -1402,7 +1402,7 @@ for the joint Gaussian field $G$. Further cancellation at $k$ gives exactly the 
 
 ### 51. The cost of seeing a high-order transition
 
-[AnnealedPanel](../RatiSLT/Analytic/AnnealedPanel.lean) compares a hidden training sample followed by $N$ independent reports of fresh posterior draws with $N$ reports from a fixed baseline $p$. Each output symbol of a finite channel supplies one readout $u_i=K_i(y)$ and center $p(y)$. Suppose the report support is unchanged, every column cancels below order $k$, and some column has a surviving moment or nonzero drift at order $k$. Then the total variation distance tends to one exactly when $N\beta^k\to\infty$ in probability and to zero exactly when $N\beta^k\to0$. At finite positive exposure §41 gives a strictly interior error and the Gaussian mixture experiment, now shifted by the vector of degree-$k$ responses. The budget may also converge jointly with the training field. For newly appearing symbols see `43–44.
+[AnnealedPanel](../RatiSLT/Analytic/AnnealedPanel.lean) compares a hidden training sample followed by $N$ independent reports of fresh posterior draws with $N$ reports from a fixed baseline $p$. Each output symbol of a finite channel supplies one readout $u_i=K_i(y)$ and center $p(y)$. Suppose the report support is unchanged, every column cancels below order $k$, and some column has a surviving moment or nonzero drift at order $k$. Then the total variation distance tends to one exactly when $N\beta^k\to\infty$ in probability and to zero exactly when $N\beta^k\to0$. At finite positive exposure §41 gives a strictly interior error and the Gaussian mixture experiment, now shifted by the vector of degree-$k$ responses. The budget may also converge jointly with the training field. For newly appearing symbols see §§43–44.
 
 [RadialCompetition](../RatiSLTExamples/RadialCompetition.lean) realizes these costs at **every positive integer** $k$. For the designs in §49 with pole charges and precision through $k+1$, let $Z$ be standard normal. The scaled readout and threshold have joint limit
 $$
@@ -1451,6 +1451,20 @@ Both new insertions vanish on the selected face and preserve vanishing on any ot
 
 [LogChart](../RatiSLT/Analytic/LogChart.lean) iterates this identity. Once all primary faces vanish, split according to whether some primary coordinate is below $t^{-\eta}$. The insertion is then $O(t^{-\eta})$. On the other part one can pay $t^{m\eta}$ to increase all primary weight exponents by one, which strictly raises the threshold. Small enough $\eta>0$ yields a power saving in both cases. [LogPolynomial](../RatiSLT/Phase/LogPolynomial.lean) integrates back one coordinate at a time with continuous coefficients and a uniform exponential error in $\ell$. Each chart contributes at most its multiplicity in coefficients at the common RLCT. Charts with larger RLCT contribute none.
 
+### 54. When the limiting field detects exact cancellation
+
+The chart CLT in [WBICLaw](../RatiSLT/Analytic/WBICLaw.lean) uses the uniform norm. The coefficients in §53 are continuous on each ball with a common Lipschitz bound. Treating them as continuous on the whole space would leave a gap.
+
+[LocalSupport](../RatiSLT/Analytic/LocalSupport.lean) works with increasing compact convex sets $K_n$ containing zero, with each dilation of a set contained in a later one. Suppose the centered Gaussian field $G$ and the centered square-integrable innovation $W(X)$ with matching covariance both lie in their union almost surely. Call a constraint closed if its intersection with each $K_n$ is closed. The intersection of all almost sure closed constraints on $G$ is a conull linear space. Rotation of two draws proves linearity. To see that $W(X)$ lies there, separate a missed closed convex neighborhood from a compact section containing a large dilation of a fixed high-probability ball. A scalar Gaussian tail controls the variance of the separating functional. Chebyshev then bounds the probability of the missed neighborhood by the inverse square of the dilation. This argument needs no moment bound on the index of the ball containing $W(X)$.
+
+[FieldSupport](../RatiSLT/Analytic/FieldSupport.lean) applies the result to all basins on the same sample. The vendored whole-chart process bound and the uniform integrability in §33 give common Lipschitz bounds in probability uniformly in sample size. For a constraint closed on every such ball the following are equivalent.
+
+1. It holds almost surely for the joint limiting Gaussian.
+2. It holds almost surely for the empirical field at every sample size.
+3. It holds on every finite linear combination of the joint innovations drawn from a single conull observation set.
+
+Consequently the empirical field converges jointly with every fixed finite vector of log coefficients evaluated on its powers. A strict inequality between these statistics has positive probability under the Gaussian law exactly when it occurs with positive probability at some finite sample size. For a statistic analytic on rotations of regular fields the law either has a density or equals its value at zero almost surely. For pole coefficients, linearity on Lipschitz insertions and a finite binomial expansion give this analyticity.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1495,6 +1509,7 @@ lake build RatiSLT.Analytic.MomentExpansion RatiSLT.Analytic.AnnealedFace
 lake build RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel
 lake build Rati.Learning.LabelLimit RatiSLT.Phase.Hierarchy
 lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
+lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
