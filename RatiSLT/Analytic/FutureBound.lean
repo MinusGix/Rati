@@ -30,22 +30,6 @@ open MeasureTheory ProbabilityTheory Filter Topology Real Set SingularLearningTh
 variable {X Ω : Type*} [MeasurableSpace X] {q : Measure X} [IsProbabilityMeasure q]
   {Xs : ℕ → Ω → X} {n m : ℕ} {ω : Ω} {C D l u δ : ℝ} (B : Basin q)
 
-omit [IsProbabilityMeasure q] in
-/-- Convert the bound on centered sums back to the deviation used in
-the comparison of empirical and population partition functions. -/
-theorem deviation_of_controlled (hm : 0 < m)
-    (hc : B.Controlled m C (fun j => Xs j ω)) (hr : C ^ 2 ≤ D * m) :
-    B.Deviation Xs (m, ω) D := by
-  have h := (ae_withDensity_iff' B.prior_integrable.aemeasurable.ennreal_ofReal).mp hc
-  filter_upwards [h, ae_restrict_mem B.standing.compact.measurableSet] with w hw hw' hφ
-  have hk := B.standing.rfv.excessLoss_nonneg w hw'
-  have h' := hw (ENNReal.ofReal_ne_zero_iff.mpr ((B.prior.nonneg hw').lt_of_ne hφ.symm))
-  rw [B.fluctuation_eq] at h'
-  have hh := pow_le_pow_left₀ (abs_nonneg _) h' 2
-  rw [sq_abs, mul_pow, mul_pow, sq_sqrt hk] at hh
-  apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr hm : (0:ℝ) < m)
-  convert hh.trans (mul_le_mul_of_nonneg_right hr hk) using 1 <;> ring
-
 private def span (n j : ℕ) := n * (2 * 2 ^ j)
 
 private theorem cover (hn : 0 < n) (hm : n ≤ m) :

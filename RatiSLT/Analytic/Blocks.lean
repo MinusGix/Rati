@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.WBICLaw
+import RatiSLT.Analytic.StreamControl
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
 
 /-!
@@ -42,14 +43,6 @@ theorem transfer {T : ℕ → Ω → Ω'} (ht : ∀ n, MeasurePreserving (T n) P
   filter_upwards [hm.eventually (eventually_inProbability.mp hS ε he)] with n hn
   exact (ENNReal.toReal_mono (measure_ne_top _ _)
     ((ht n).measure_preimage_le {ω | (m n, ω) ∉ S})).trans hn
-
-def data (Xs : ℕ → Ω → X) (k : ℕ) (ω : Ω) (i : ℕ) := Xs (k+i) ω
-
-omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
-theorem preserves (hiid : IsIIDSample q Xs P) (k : ℕ) :
-    MeasurePreserving (data Xs k) P (law q) :=
-  preserving (Xs := fun i => Xs (k+i)) ⟨fun i => hiid.measurePreserving (k+i),
-    hiid.indep.precomp (show Injective (k + ·) from fun _ _ h => Nat.add_left_cancel h)⟩
 
 theorem pooled_grows (m : ℕ → ℕ) : Tendsto (fun n => n + m n) atTop atTop :=
   tendsto_atTop_mono (fun n => Nat.le_add_right n _) tendsto_id

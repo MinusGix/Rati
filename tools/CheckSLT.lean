@@ -68,6 +68,8 @@ import RatiSLT.Analytic.SamplePath
 import RatiSLT.Analytic.FutureBound
 import RatiSLT.Analytic.Passage
 import RatiSLT.Analytic.SharedPassage
+import RatiSLT.Analytic.Excursions
+import RatiSLT.Analytic.IteratedLog
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1076,6 +1078,13 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Shared.Readers.Clock.law,
     ``Rati.SLT.Phase.Basin.Shared.Readers.learnable,
     ``Rati.SLT.Phase.Basin.Shared.Readers.design,
+    ``Rati.SLT.Phase.Stream.Gauge.exit_bound,
+    ``Rati.SLT.Phase.Stream.Gauge.iterated_log,
+    ``Rati.SLT.Phase.Basin.step_budget,
+    ``Rati.SLT.Phase.Basin.deviation_lil,
+    ``Rati.SLT.Phase.Basin.error_lil,
+    ``Rati.SLT.Phase.Basin.residual_lil,
+    ``Rati.SLT.Phase.Basin.tempering_path,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

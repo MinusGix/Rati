@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Blocks
+import RatiSLT.Analytic.Tempering
 
 /-!
 # Uniform fluctuation control within a block of fresh observations
@@ -20,11 +20,56 @@ Only second moments are needed. The observation space is arbitrary.
 -/
 
 noncomputable section
+namespace Rati.SLT.Phase.Blocks
+
+open MeasureTheory SingularLearningTheory Function Rati.SLT.Phase.Stream
+
+variable {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
+  {q : Measure X} [IsProbabilityMeasure q] {P : Measure Ω} [IsProbabilityMeasure P]
+  {Xs : ℕ → Ω → X}
+
+def data (Xs : ℕ → Ω → X) (k : ℕ) (ω : Ω) (i : ℕ) := Xs (k+i) ω
+
+omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] in
+theorem preserves (hiid : IsIIDSample q Xs P) (k : ℕ) :
+    MeasurePreserving (data Xs k) P (law q) :=
+  preserving (Xs := fun i => Xs (k+i)) ⟨fun i => hiid.measurePreserving (k+i),
+    hiid.indep.precomp (show Injective (k + ·) from fun _ _ h => Nat.add_left_cancel h)⟩
+
+end Rati.SLT.Phase.Blocks
+
 namespace Rati.SLT.Phase.Stream
 
 open Filter MeasureTheory ProbabilityTheory Real Set SingularLearningTheory Function
 
 variable {X : Type*} [MeasurableSpace X] {q : Measure X} [IsProbabilityMeasure q]
+
+/-- Use zero when the predicate is never true. The high probability
+conclusions below exclude that convention. -/
+def hit (p : ℕ → Prop) := sInf {k | p k}
+
+theorem measurable_hit {α : Type*} [MeasurableSpace α] {p : α → ℕ → Prop}
+    (hm : ∀ k, MeasurableSet {x | p x k}) : Measurable (fun x => hit (p x)) := by
+  classical
+  let q (x : α) (k : ℕ) := p x k ∨ ¬ ∃ j, p x j
+  have he (x) : ∃ k, q x k := by
+    by_cases h : ∃ j, p x j
+    · exact ⟨_, .inl h.choose_spec⟩
+    exact ⟨0, .inr h⟩
+  have hq (k) : MeasurableSet {x | q x k} := by
+    convert (hm k).union (MeasurableSet.iUnion hm).compl using 1
+    ext x
+    simp [q]
+  have eq : (fun x => hit (p x)) = fun x => Nat.find (he x) := by
+    funext x
+    by_cases h : ∃ j, p x j
+    · exact le_antisymm (Nat.sInf_le ((Nat.find_spec (he x)).resolve_right (not_not.mpr h)))
+        (Nat.find_min' (he x) (.inl (Nat.sInf_mem (s := {k | p x k}) h)))
+    have h₀ : Nat.find (he x) = 0 := Nat.eq_zero_of_le_zero (Nat.find_min' (he x) (.inr h))
+    have h' : {k | p x k} = ∅ := Set.eq_empty_of_forall_notMem (not_exists.mp h)
+    simp [hit, h', h₀]
+  rw [eq]
+  exact measurable_find he hq
 
 /-- Sublevel sets of a statistic with the reverse triangle inequality
 for the total and a suffix. The parameter r bounds the *sum*. -/
@@ -40,14 +85,14 @@ namespace Gauge
 
 variable (G : Gauge X)
 
-private def first (r : ℝ) (n : ℕ) :=
+def first (r : ℝ) (n : ℕ) :=
   (G.good n (2*r))ᶜ ∩ ⋂ j, ⋂ (_ : j < n), G.good j (2*r)
 
-private theorem measurable_first (r : ℝ) (n : ℕ) : MeasurableSet (G.first r n) :=
+theorem measurable_first (r : ℝ) (n : ℕ) : MeasurableSet (G.first r n) :=
   (G.measurable _ _).compl.inter (MeasurableSet.iInter fun _ =>
     MeasurableSet.iInter fun _ => G.measurable _ _)
 
-private theorem past_first (r : ℝ) (n : ℕ) {x y : ℕ → X} (h : ∀ j < n, x j = y j) :
+theorem past_first (r : ℝ) (n : ℕ) {x y : ℕ → X} (h : ∀ j < n, x j = y j) :
     x ∈ G.first r n ↔ y ∈ G.first r n := by
   simp only [first, mem_inter_iff, mem_compl_iff, mem_iInter]
   rw [G.past n _ x y h]
@@ -99,6 +144,22 @@ theorem measurable_all (N : ℕ) (r : ℝ) :
   simp only [ofPred_forall, ofPred_mem_eq]
   exact MeasurableSet.iInter fun _ => MeasurableSet.iInter fun _ => G.measurable _ _
 
+theorem first_disjoint (r : ℝ) (S : Finset ℕ) :
+    Set.PairwiseDisjoint (↑S) (G.first r) := by
+  intro i _ j _ hij
+  refine Set.disjoint_left.mpr fun x hx hy => ?_
+  simp only [first, mem_inter_iff, mem_compl_iff, mem_iInter] at hx hy
+  rcases lt_or_gt_of_ne hij with h | h
+  · exact hx.1 (hy.2 i h)
+  exact hy.1 (hx.2 j h)
+
+theorem first_exists {r : ℝ} {k : ℕ} {x : ℕ → X} (hk : x ∉ G.good k (2 * r)) :
+    ∃ j ≤ k, x ∈ G.first r j := by
+  classical
+  have h : ∃ j, x ∉ G.good j (2*r) := ⟨_, hk⟩
+  exact ⟨Nat.find h, Nat.find_min' h hk, Nat.find_spec h,
+    Set.mem_iInter₂.mpr fun j hj => not_not.mp (Nat.find_min h hj)⟩
+
 /-- Ottaviani's inequality. Whenever any suffix satisfies the
 one-time bound with probability at least half, the failure
 probability for *all* prefixes is at most twice the fixed-time one. -/
@@ -111,22 +172,13 @@ theorem maximal {N : ℕ} {r : ℝ}
   have hA (j) : MeasurableSet (A j) := G.measurable_first r j
   have hB (j) : MeasurableSet (B j) :=
     (Blocks.preserves (iid q) j).measurable (G.measurable _ _)
-  have hd : Set.PairwiseDisjoint (↑(Finset.range (N+1))) A := by
-    intro i _ j _ hij
-    refine Set.disjoint_left.mpr fun x hx hy => ?_
-    simp only [A, first, mem_inter_iff, mem_compl_iff, mem_iInter] at hx hy
-    rcases lt_or_gt_of_ne hij with h | h
-    · exact hx.1 (hy.2 i h)
-    exact hy.1 (hx.2 j h)
+  have hd : Set.PairwiseDisjoint (↑(Finset.range (N+1))) A := G.first_disjoint _ _
   have hsub : {x | ¬ ∀ j ≤ N, x ∈ G.good j (2*r)} ⊆ ⋃ j ∈ Finset.range (N+1), A j := by
     intro x hx
     simp only [mem_ofPred_eq, not_forall] at hx
-    obtain ⟨k,hk,hkx⟩ := hx
-    have h : ∃ j, x ∉ G.good j (2*r) := ⟨_,hkx⟩
-    refine Set.mem_iUnion₂.mpr ⟨Nat.find h,
-      Finset.mem_range.mpr (Nat.lt_succ_of_le ((Nat.find_min' h hkx).trans hk)),
-      Nat.find_spec h, ?_⟩
-    exact Set.mem_iInter₂.mpr fun j hj => not_not.mp (Nat.find_min h hj)
+    obtain ⟨k, hk, hkx⟩ := hx
+    obtain ⟨j, hj, hh⟩ := G.first_exists hkx
+    exact Set.mem_iUnion₂.mpr ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le (hj.trans hk)), hh⟩
   have hd' : Set.PairwiseDisjoint (↑(Finset.range (N+1))) (fun j => A j ∩ B j) :=
     fun _ hi _ hj hij => (hd hi hj hij).mono inter_subset_left inter_subset_left
   have hs' : (⋃ j ∈ Finset.range (N+1), A j ∩ B j) ⊆ (G.good N r)ᶜ := by
@@ -272,6 +324,27 @@ theorem controlled_of_deviation {Xs : ℕ → Ω → X} {n : ℕ} {ω : Ω} {D C
   rw [sq_abs, mul_pow, mul_pow, mul_pow, sq_sqrt hp, sq_sqrt hk,
     sq_sqrt (Nat.cast_nonneg _)]
   convert mul_le_mul_of_nonneg_left h₁ (Nat.cast_nonneg (α := ℝ) n) using 1 <;> ring
+
+section
+variable {m : ℕ} {Xs : ℕ → Ω → X} {ω : Ω} {C D : ℝ}
+
+omit [IsProbabilityMeasure q] in
+/-- Convert the bound on centered sums back to the deviation used in
+the comparison of empirical and population partition functions. -/
+theorem deviation_of_controlled (hm : 0 < m)
+    (hc : B.Controlled m C (fun j => Xs j ω)) (hr : C ^ 2 ≤ D * m) :
+    B.Deviation Xs (m, ω) D := by
+  have h := (ae_withDensity_iff' B.prior_integrable.aemeasurable.ennreal_ofReal).mp hc
+  filter_upwards [h, ae_restrict_mem B.standing.compact.measurableSet] with w hw hw' hφ
+  have hk := B.standing.rfv.excessLoss_nonneg w hw'
+  have h' := hw (ENNReal.ofReal_ne_zero_iff.mpr ((B.prior.nonneg hw').lt_of_ne hφ.symm))
+  rw [B.fluctuation_eq] at h'
+  have hh := pow_le_pow_left₀ (abs_nonneg _) h' 2
+  rw [sq_abs, mul_pow, mul_pow, sq_sqrt hk] at hh
+  apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr hm : (0:ℝ) < m)
+  convert hh.trans (mul_le_mul_of_nonneg_right hr hk) using 1 <;> ring
+
+end
 
 theorem fluctuation_tail :
     ∃ L > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ n : ℕ,

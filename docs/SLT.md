@@ -4,7 +4,26 @@
 
 > **Historical note:** Earlier 1D binary logistic-coin (`DiscountProbe`) finite-sample decision-theory sprawl and 156 narrow `SLT_*.md` micro-notes were pruned so `RatiSLT/` stays focused on genuine Singular Learning Theory and its bridges to agency and logical induction. Every historical file remains preserved at git tag `archive/pre-prune-2026-12-29`.
 
-For the empirical theory start with [local selection](#4-local-evidence-and-posterior-selection), [transition thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures) and the [singular examples](#7-unconditional-singular-witnesses). The [condensation bridge](#8-slt-and-the-emergence-of-a-shared-observable) computes the resulting common observable. For decisions see [posterior risk](#9-which-basins-determine-posterior-risk) and [value and bias](#10-which-aspects-of-a-value-are-learned). [Empirical disclosure markets](#13-from-empirical-posterior-risk-to-a-market-test) give a pathwise test for the logical-induction bridge. [Tempered data](#14-learning-the-phase-diagram-from-tempered-data) give confidence bounds, WBIC and joint estimation of the phase parameters. The [square-root transition](#19-what-happens-at-the-square-root-scale) classifies observable stability even under adaptive cooling. For the whole temperature axis see [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors) and [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce). The [high-order decision law](#50-how-far-does-a-posterior-decision-move-under-annealing) determines the [number of reports](#51-the-cost-of-seeing-a-high-order-transition) needed to observe a switch. [Ordered alternatives](#52-which-alternatives-become-distinguishable-first) give the full common partition as report counts grow. [All log coefficients](#53-beyond-the-leading-logarithm) refine the leading-pole estimate. The [bound on switching scales](#61-a-finite-bound-on-transition-scales), [optimal examples](#63-every-finite-list-of-positive-rational-scales-is-possible) and [joint switch probabilities](#64-how-likely-are-the-switches) describe what a single posterior event can do under fixed priors.
+For a local model with empirical reference loss $\widehat L_{i,n}$, learning coefficient $\lambda_i$ and multiplicity $m_i$, compare
+
+$$
+F_{i,n}(\beta) = n\beta\widehat L_{i,n} + \lambda_i\log n - (m_i-1)\log\log n + R_{i,n}(\beta).
+$$
+
+At fixed positive inverse temperature the remainder is tight. The posterior assigns weight proportional to $e^{-F_{i,n}}$ times any external prior multiplier. Lower loss wins first. With equal expected losses, differences between reference predictions can dominate both logarithmic terms. The results below specify when the exponents decide the competition and what remains random.
+
+| Question | Where to start |
+| --- | --- |
+| Which local hypotheses discharge the full empirical theorem? | [Foundation](#1-vendored-watanabe-wat09-foundation-vendorsltslt), [local evidence](#4-local-evidence-and-posterior-selection), [normal crossings](#7-unconditional-singular-witnesses) |
+| Which phase wins, and when? | [Incompatible references](#5-when-equal-expected-losses-lead-to-random-selection), [exact thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures), [full limiting law](#24-what-decides-a-complete-tie-at-positive-temperature), [first and permanent crossings](#67-first-and-permanent-sample-size-crossings) |
+| What can different readers or decision makers learn? | [Shared observables](#8-slt-and-the-emergence-of-a-shared-observable), [posterior risk](#9-which-basins-determine-posterior-risk), [value and bias](#10-which-aspects-of-a-value-are-learned), [recovery times](#68-first-and-permanent-recovery-by-several-readers) |
+| When are posterior discounts exploitable? | [Market test](#13-from-empirical-posterior-risk-to-a-market-test), [sublevel ideals](#16-which-observables-admit-a-finite-budget), [dated disclosure](#17-trading-across-disclosure-dates) |
+| How can the parameters and fluctuations be measured? | [WBIC and estimation](#14-learning-the-phase-diagram-from-tempered-data), [Gaussian correction](#25-which-singularities-have-a-gaussian-wbic-correction), [quadratic correction](#36-what-remains-at-order-one-in-wbic), [almost-sure bounds](#69-what-one-infinite-data-stream-guarantees) |
+| What changes with temperature? | [Recurrent phases](#15-which-phases-return-on-a-single-stream), [critical cooling](#19-what-happens-at-the-square-root-scale), [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors), [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce) |
+| How many reports reveal a switch? | [Hidden samples](#40-detecting-selection-when-the-winning-side-is-random), [rare symbols](#43-what-survives-when-a-new-symbol-first-appears), [high-order decisions](#50-how-far-does-a-posterior-decision-move-under-annealing), [ordered alternatives](#52-which-alternatives-become-distinguishable-first) |
+| Which logarithmic scales can support switches? | [Leading-pole polynomial](#53-beyond-the-leading-logarithm), [bound on scales](#61-a-finite-bound-on-transition-scales), [sharp constructions](#63-every-finite-list-of-positive-rational-scales-is-possible), [probabilities](#64-how-likely-are-the-switches), [counts](#66-can-two-nearby-ties-survive) |
+
+See also the [literature and open questions](#mathematical-context-and-open-questions) and [build commands](#build-and-audit).
 
 ## What is proved
 
@@ -328,7 +347,7 @@ Ratios of partition functions at $\beta$ and $a\beta$ converge to $a^{-\lambda}$
   $$\frac{W_n(\beta_1)-W_n(\beta_2)}{1/\beta_1-1/\beta_2}\longrightarrow\lambda.$$
   `Tempering.two_temperatures` allows more general schedules whose ratio has a finite limit different from one.
 
-These limits hold in probability. On a finite alphabet `wbic_strong` gives simultaneous almost-sure conclusions for all positive constants. [Section 25](#25-which-singularities-have-a-gaussian-wbic-correction) gives the Gaussian correction and the reciprocal optimal temperature through multiplicity.
+These limits hold in probability. On arbitrary observation spaces `wbic_strong` gives simultaneous almost-sure conclusions for all positive constants by [§69](#69-what-one-infinite-data-stream-guarantees). [Section 25](#25-which-singularities-have-a-gaussian-wbic-correction) gives the Gaussian correction and the reciprocal optimal temperature through multiplicity.
 
 **Three free energies suffice to recover the tie breakers.** Choose $t=n^\alpha$, $0<\alpha<1/3$, and evaluate $F_j=F_n(t^j/n)$ for $j=1,2,3$ on the same data. The differences $G_j=F_j-F_{j+1}/t$ cancel the unknown empirical reference exactly. Put $H=G_2-2G_1$. Then
 
@@ -336,7 +355,7 @@ $$
 H=(m-1)(\log\log t-\log 2)+\log A_B+o_p(1).
 $$
 
-Round $1+H/\log\log t$ to estimate $m$. Use that integer in the last display to estimate $\log A_B$, and set $\widehat\lambda=(G_2-G_1+(\widehat m-1)\log2)/\log t$. `recovery_consistent` proves exact multiplicity recovery with probability tending to one, $(\widehat\lambda-\lambda)\log t\to0$ and $\widehat A\to A_B$. `recovery_strong` gives almost-sure recovery simultaneously over admissible powers on a finite alphabet.
+Round $1+H/\log\log t$ to estimate $m$. Use that integer in the last display to estimate $\log A_B$, and set $\widehat\lambda=(G_2-G_1+(\widehat m-1)\log2)/\log t$. `recovery_consistent` proves exact multiplicity recovery with probability tending to one, $(\widehat\lambda-\lambda)\log t\to0$ and $\widehat A\to A_B$. `recovery_strong` gives almost-sure recovery simultaneously over admissible powers on arbitrary observation spaces.
 
 For a new effective sample size $u\to\infty$ with $u\le t^3$, form the estimated penalty $\widehat P(u)$ including $-\log\widehat A$. Predict the energy by
 $\widehat P(u)+(u/t^3)(F_3-\widehat P(t^3))$.
@@ -557,7 +576,7 @@ A single class violating the equality forces repeated intervals of positive rela
 
 The complete vector converges exactly when all champions have the same reference. Through the critical power, a posterior share admits a safe delayed disclosure schedule with positive reserve exactly when its basin is outside $C$ (`sqrt_delay_iff`). In [EmpiricalMarket.lean](../RatiSLTExamples/EmpiricalMarket.lean), `critical_conflict` gives two oppositely misspecified signal models with identical pole data. Every nonconstant basin report loses stability at the endpoint. For the different three-basin experiment, `middle_limit` gives almost sure concentration on the hidden middle basin through power $1/2$. Above that power `power_curve` gives both adjacent edges for smooth power cooling.
 
-## 20. Readers of a public training stream
+### 20. Readers of a public training stream
 
 [Phase/Synchrony.lean](../RatiSLT/Phase/Synchrony.lean) and [Analytic/Readers.lean](../RatiSLT/Analytic/Readers.lean) fix one public iid stream. The hidden state selects a fitted family and a readout. At date $n$ each reader gets a fresh panel of conditionally independent noisy posterior draws. A decoder can depend on the public stream, the reader and the date. No reports from earlier dates need to be retained. Panel sizes may vary between one and any fixed finite bound.
 
@@ -570,7 +589,7 @@ Take connected components across the readers. This is exactly `CommonRecovery.le
 
 In `Excursion.erasure_transition` a bit is erased by one endpoint of the three-basin family of §15. Above the transition each endpoint can dominate. If the two bits use opposite endpoints for erasure, the exposed middle prevents simultaneous erasures of positive limiting probability, so the bit is learnable. If they use the same endpoint, repeated erasure precludes learning. Through the square-root scale the bit is recoverable in both encodings.
 
-## 21. Repeated posterior reports with the training sample hidden
+### 21. Repeated posterior reports with the training sample hidden
 
 [Phase/Panels.lean](../RatiSLT/Phase/Panels.lean) draws the sample once. The report law for state $x$ is
 
@@ -610,7 +629,7 @@ Here $\sim$ means agreement in all three profile coefficients within that sum. `
 
 In `Excursion.hidden_panel` the right endpoint in §15 competes with the middle. At subcritical effective size its rate is $t^{-1/3}(\log t)^{e-d}$. The two widths must grow faster than $t^{1/3}(\log t)^{d-e}$ and $t^{2/3}(\log t)^{2(d-e)}$ respectively.
 
-## 22. Selection and observation under reference noise
+### 22. Selection and observation under reference noise
 
 For any deterministic inverse temperatures $b_n$ bounded above with $t_n=n b_n\to\infty$, write
 
@@ -645,7 +664,7 @@ The proof takes a fixed slope slack of $1/2$ in the normalized evidence sandwich
 
 If $i$ minimizes population loss and at least one tied competitor has a different reference, both observation thresholds coincide when $b_n\sqrt n\gg\log t_n$. For either kind of nontrivial signal the exact requirement becomes $\log N_n/(b_n\sqrt n)\to+\infty$. This applies to every component of the triple in §15 (`Excursion.hidden_above_log`). For fixed positive temperature even $\exp(C\sqrt n)$ reports for a fixed $C>0$ are insufficient. The distinction from the polynomial widths in §21 comes entirely from the training likelihood fluctuations.
 
-## 23. Why a pool can win when none of its members wins
+### 23. Why a pool can win when none of its members wins
 
 [Analytic/Pooling.lean](../RatiSLT/Analytic/Pooling.lean) compares arbitrary finite pools $D,E$ of local models on the same observations. Write $Z_D,Z_E$ for the sums of their empirical evidences, including positive prior weights. Fix one opponent $i\in D$. For $j\in E$ let
 
@@ -675,7 +694,7 @@ This is `pool_comparison`. With time-varying weights $u_{nj}$ in $E$ and $v_{ni}
 
 The first alternative follows from convex separation. In its absence there is a feasible direction strictly adverse to every noisy component. Scaling this direction makes the single-component margin test necessary. In the normal-crossing triple, the two endpoints cancel about the middle. Thus **every diverging panel size** detects a nontrivial signal gated by their union. Each individual component still requires the larger width in §22 (`Excursion.endpoint_pool`).
 
-## 24. What decides a complete tie at positive temperature?
+### 24. What decides a complete tie at positive temperature?
 
 A separate weak limit for each local remainder leaves a real ambiguity. For instance two copies of the same basin always split in their prior ratio. Giving the copies independent random remainders could predict a fluctuating split. [Field](../RatiSLT/Analytic/Field.lean) resolves this by putting all the resolved cubes and all reference statistics on one disjoint union. The empirical process CLT on that union fixes every mixed covariance from the common observation law. The individual stochastic integral estimates hold for any continuous version of the corresponding chart process.
 
@@ -707,7 +726,7 @@ $$
 
 The [finite hierarchy theorem](../RatiSLT/Phase/Selection.lean) works for any finite list of separated diverging scales. It needs limiting coefficient ties to be exact sample ties almost surely. A vanishing difference in a leading coefficient could otherwise dominate the next scale. For the Gaussian layer `exact_reference_ties` verifies this from the scalar iid CLT and the zero-variance identity, even when two misspecified log references differ by a constant.
 
-## 25. Which singularities have a Gaussian WBIC correction?
+### 25. Which singularities have a Gaussian WBIC correction?
 
 [Correction](../RatiSLT/Analytic/Correction.lean) proves the fluctuation in [Watanabe (2013), Theorem 4](https://www.jmlr.org/papers/v14/watanabe13a.html) and sharpens Corollary 2. Fix a basin, let $t=n\beta$, and use the same iid data at every temperature. Assume $\beta\to0$ in probability and $\Pr(\beta\log n\ge c)\to1$ for some $c>0$. The power may be chosen after seeing the data. These conditions include $a/\log n$ for every $a>0$ and the fitted optimal power.
 
@@ -753,7 +772,7 @@ $$
 
 The left side already forces $bL\to1$ by §14. This applies to the exact root $\beta_*$, yielding $\sqrt L(\beta_*L-1)+H_n/\lambda\to0$ in probability. Even when the Gaussian term vanishes, multiplicity can still force a diverging $\log L$ correction.
 
-## 26. How much does a measured crossing move?
+### 26. How much does a measured crossing move?
 
 [Crossing](../RatiSLT/Analytic/Crossing.lean) measures the crossing of two **empirical** free energies at a vanishing inverse temperature. Let $d=L_B-L_C>0$. Assume both reference log likelihoods are integrable and their difference has a finite second moment. The reference distributions may both be misspecified. Sample both basins on the same data.
 
@@ -773,7 +792,7 @@ Even for data-dependent probes $t$ in the interval with high probability, $E(t)\
 
 At an **exact tie** of reference likelihoods, RLCT and multiplicity, choose prior weights proportional to $1/A_i$. The two posterior odds tend to one by §14. If the influences differ, `tie_half` gives limiting probability $1/2$ of each strict ordering for eventually positive powers. The distinction survives on the $\sqrt b$ scale even though it disappears from the limiting odds.
 
-## 27. Detecting the Gaussian correction from the original model
+### 27. Detecting the Gaussian correction from the original model
 
 Let $f(x,w)=\log(p^*(x)/p(x\mid w))$ and $K(w)=E_q f(X,w)$. [PopulationScore](../RatiSLT/Analytic/PopulationScore.lean) gives a formula on the original parameter space. For almost every $x$,
 
@@ -808,7 +827,7 @@ An odd power gives a sign-reversing reflection. For **any nonnegative analytic s
 
 Starting with even powers, linearize one noncritical factor. The contributing coordinates, multiplicity, RLCT and prior stay fixed. The variance goes from $2g(\lambda)^2$ to zero. At equal loss the balanced pair exhibits the half-probability strict ordering in §26. With a positive constant gap $d$ the first shift is identically zero and $nd(b_*-b)/(2\sqrt b)$ has a nondegenerate limiting normal law. With sign-dependent positive offsets $\delta$ and $\gamma$, the two shifts have a joint Gaussian limit on a line. If $a=h_B(+)-h_C(+)$ and $y=[(\gamma_+-\delta_+)-(\gamma_- -\delta_-)]/2$, the limiting variance in direction $(u,v)$ is $(uy+va)^2$.
 
-## 28. Recovering empirical evidence from two sublevel volumes
+### 28. Recovering empirical evidence from two sublevel volumes
 
 [Tauberian](../RatiSLT/Tauberian.lean) proves the converse to the vendored forward Laplace theorem. For a finite measure, a nonnegative measurable loss $K$, $C,\lambda>0$ and real $m$,
 
@@ -837,7 +856,7 @@ $$
 
 The estimates require neither a true reference nor the pole data. They use **exact** prior volumes and the essential minimum. Convergence holds in probability on general observation spaces, including data-dependent powers. The finite-alphabet strong law holds simultaneously for all basins and schedules with $\beta\log n$ converging to a finite limit and $n\beta$ diverging. In finite competition the multiplicative error on *every* nonnegative posterior expectation tends to one uniformly over additive shifts of the energies, even for rare basins.
 
-## 29. Which sublevel moments see a switch?
+### 29. Which sublevel moments see a switch?
 
 [LevelTrace](../RatiSLT/Analytic/LevelTrace.lean) treats signed observables $g$ pulling back to $K^p a$ on a resolution, $p\ge0$, with the bounds in §25. Write $T$ for the essential trace and $E_\varepsilon$ for prior expectation conditional on $K\le\varepsilon$. Applying the positive theorem to $|g|$ and $g+|g|$ gives
 
@@ -856,7 +875,7 @@ $$
 
 The shift by one converts the hard cutoff law into the exponential law. Equality of these limits with their respective factors is the cancellation criterion between two competitors. The [analytic signal family](../RatiSLTExamples/SignalParity.lean) has absolute mean at the positive outcome asymptotic to $\sqrt{2\varepsilon}\,\lambda/(\lambda+1/2)$ regardless of sign symmetry. An odd power can cancel the signed limit entirely.
 
-## 30. The whole temperature diagram for fixed models and priors
+### 30. The whole temperature diagram for fixed models and priors
 
 Take two fixed basins with $d=L_B-L_C>0$, integrable reference log likelihoods and any fixed log prior advantage $r$ on $B$. Put $t=n\beta$ and let $Z_i(t)=\int \exp(-tK_i)\,d\mu_i$. The deterministic and measured log odds for $C$ over $B$ are respectively $G(t)-r$ and $G_n(t)-r$, with
 
@@ -883,7 +902,7 @@ $$
 
 As $r\to\infty$, $d\tau(r)=D(r)+o(1)$. For any possibly data-dependent $r\to\infty$ in probability with $r/n\to0$, the sample formula is $(\widehat L_B-\widehat L_C)\widehat\tau=D(r)+o_p(1)$, using the empirical reference losses. The observed slope matters for absolute accuracy. For **any** diverging shift, including a superlinear one, $\widehat\tau/r\to1/d$. For all nonnegative powers, $G_n(n\beta)-r\to a$ in probability iff $n\beta-\widehat\tau\to a/d$. This gives the transition width even for powers that diverge.
 
-## 31. Fluctuations of the global threshold
+### 31. Fluctuations of the global threshold
 
 Continue with §30 and suppose the reference log-likelihood contrast $g=\log p_{B,0}-\log p_{C,0}$ lies in $L^2(q)$. Write $S_n f=n^{-1/2}\sum_{k\le n}(f(X_k)-E_q f)$. Exact population centering matters because the deterministic remainder in §30 can exceed the sampling noise.
 
@@ -902,7 +921,7 @@ $$
 
 Here $h_i$ is the influence from §25. Every linear combination $aU_n+cV_n$ converges in law to a centered Gaussian of variance $\operatorname{Var}_q(ag+c(h_B-h_C))$. The fine displacement $V_n$ vanishes in probability **iff** the influences agree almost everywhere. This includes arbitrarily slowly growing $r$. The argument uses exact population integrals and needs no lower bound on $\beta\log n$.
 
-## 32. How several fixed crossings fluctuate together
+### 32. How several fixed crossings fluctuate together
 
 Let $t>0$ be any transverse crossing at log prior odds $G(t)$, with either sign of $G'(t)$. The losses may be equal. Write $\nu_{i,t}(dw)\propto e^{-tK_i(w)}\mu_i(dw)$ and
 
@@ -921,7 +940,7 @@ The result assumes integrable reference log likelihoods and $g\in L^2(q)$. The r
 
 The **whole vector** of normalized displacements at any finite list of such crossings, even across different pairs, converges weakly to a centered Gaussian with entries $\operatorname{Cov}_q(g_{t_i},g_{t_j})$ using each pair's own contrast. The same law works for every sufficiently small search radius. It can be singular. The proof uses the joint empirical process on the common observation space. Here the whole population Gibbs distributions matter, including parameters far from the minimum.
 
-## 33. Expected evidence under the second-moment assumptions
+### 33. Expected evidence under the second-moment assumptions
 
 The distinction between a typical sample and an average over samples matters even for a single phase. The vendored mean free energy theorem assumes fourth moments. [Uniform](../RatiSLT/Analytic/Uniform.lean) proves uniform integrability of the **squared** supremum of Wat09's empirical process under the local summable $L^2$ expansions. For each scalar coefficient, truncate the observation, use a fourth-moment estimate on the bounded part, and bound the discarded part by the $L^2$ contraction for centered independent sums. Minkowski's inequality on small events and dominated convergence for the coefficient series give the patch bound. A finite cover handles the entire field.
 
@@ -944,7 +963,7 @@ The distinction between a typical sample and an average over samples matters eve
 
    This coefficient is **strictly positive iff** some optimal reference log likelihood differs from the anchor on a set of positive $q$-probability. The Gaussian maximum contains the zero coordinate of the anchor. A zero mean forces every tied coordinate to equal that maximum almost surely. The covariance identity and the equal-loss constraint give the converse. Thus even when expected *pairwise* log odds are ordered logarithmically, competition can lower expected *total* free energy at the square-root scale.
 
-## 34. Which crossings can the same local singularities produce?
+### 34. Which crossings can the same local singularities produce?
 
 The number of crossings at fixed prior odds in §30 has no uniform bound from the loss, learning coefficient, pole order, amplitude and WBIC influence. Even keeping all of these fixed, one can prescribe arbitrarily many simple switches or contacts. This is a statement about the entire population evidence at effective sample size $t=n\beta$, including the prior far from the optimum.
 
@@ -965,7 +984,7 @@ Order zero gives the energy rankings. At a tie the derivative of the energy diff
 
 [Reentry](../RatiSLTExamples/Reentry.lean) realizes the construction for two misspecified normal crossings of arbitrary dimensions, even signal powers and arbitrary prior orders. The signals have opposite signs. Every strictly positive offset and gap $0<c-a<-\tfrac12\log(3/4)$ works, since the loss ranges overlap. The reference losses are deterministic but the variance in §32 is positive at every time. For **every** sample of size $n>0$, the empirical log odds in favor of the positive signal exceed their population value at **all** $t>0$ exactly when true votes outnumber false votes. A balanced sample gives equality everywhere. Consequently the joint probability of winning any nonempty family of positive population ties tends to $1/2$, independently of how many ties are specified.
 
-## 35. When a tie splits into two switches
+### 35. When a tie splits into two switches
 
 Let the population free-energy difference satisfy
 $G(t+u)-G(t)=a u^k+O(u^{k+1})$ at $t>0$, with $a\ne 0$ and $k\ge 1$. Every isolated analytic tie has this form. Set the extra log prior odds at $G(t)+\sigma z_n$ with $\sigma=t/\sqrt n$. The correction $z_n$ can depend on the data.
@@ -985,7 +1004,7 @@ With positive variance, with probability tending to one **all** roots in the clo
 
 For §34 the first unequal prescribed derivative at order $k$ gives $a=(z_{ijk}-z_{ajk})/(k! Z_a^{\rm new}(t_j))$. In [Reentry](../RatiSLTExamples/Reentry.lean) one can choose arbitrary positive orders and assign each even contact to either possible majority. With high probability exactly the contacts assigned to the winning majority split, and the other even contacts disappear. If any order is even, the two complementary configurations of counts in disjoint windows each have limiting probability $1/2$. This is a joint law for one sample and one fixed pair of misspecified singular models.
 
-## 36. What remains at order one in WBIC?
+### 36. What remains at order one in WBIC?
 
 Use $H_n$ and the positive face integral $T$ of §25. Let $\xi_n$ be the normalized sum of the centered observations $z-a(X_i,\cdot)$ on the resolution. Define
 
@@ -1033,7 +1052,7 @@ $$
  \lambda(b^{-1}-\beta_*^{-1})=g_n+o_p(1).
 $$
 
-## 37. When do the random corrections agree?
+### 37. When do the random corrections agree?
 
 Write $v_x=z-a(x,\cdot)$. [PairInfluence](../RatiSLT/Analytic/PairInfluence.lean) polarizes §36 to obtain a centered symmetric kernel
 
@@ -1055,7 +1074,7 @@ where $h_\epsilon$ is the hard sublevel score in §29. The quadratic correction 
 
 **Why both tests are necessary.** [PairKernel](../RatiSLT/Phase/PairKernel.lean) treats arbitrary integrable centered symmetric kernels with integrable diagonal. For bounded centered $u$ the product $\prod_i(1+\mathrm i u(X_i)/\sqrt n)$ has mean one and uniformly bounded modulus. The real part of its expectation against the pair statistic equals the diagonal mean minus $(1-1/n)E[J(X,Y)u(X)u(Y)]$ for independent $X,Y$. Uniform integrability makes these tests applicable at a constant limit. Polarization and rectangles force the difference kernel to vanish under the product law. Continuity in the resolved features upgrades equality to a conull square, so the statistics agree **exactly** at all dates, even with dependent draws of the same marginal.
 
-## 38. Which side of the fitted crossing wins?
+### 38. Which side of the fitted crossing wins?
 
 For the high switch in §31 let $s$ be the log prior advantage of the higher-loss basin, $d=L_B-L_C>0$ and $b=s/(nd)$. Under the response window $s\to\infty$, $s/n\to0$, $\sqrt{s/n}\log s\to\infty$ in probability, [QuadraticSwitch](../RatiSLT/Analytic/QuadraticSwitch.lean) gives
 
@@ -1077,7 +1096,7 @@ Every nonzero quadratic combination has a density. [Rotation](../RatiSLT/Analyti
 
 **Simultaneous comparisons.** Subtracting the fitted log odds from the empirical log odds and dividing by the power gives the same quadratic difference when the linear influences match. If the fitted log odds divided by the power tend to $r_{ij}$, use threshold $a_{ij}-r_{ij}$ on the limiting form for the empirical comparison at $a_{ij}$. The probability limit holds for any finite conjunction, excluding a zero adjusted threshold with zero difference kernel. Its positivity is an observation-space feasibility test. On **every** conull set there must be a finite list of observations and one real weight vector making all the corresponding Gram forms strictly exceed their thresholds together. The analogous switch test allows different prior advantages across pairs on the same training stream.
 
-## 39. Sharing observations changes who wins
+### 39. Sharing observations changes who wins
 
 [Refinement](../RatiSLT/Analytic/Refinement.lean) lifts a basin to observations $y$ by $p'(w,y)=a(y)p(w,T(y))$ where $T$ has the original sampling law and $a$ is measurable and positive on a set of full probability. Composition is an isometry of the $L^2$ spaces onto its range. This transports the analytic hypotheses, the full empirical excess-loss process, the sublevel volumes and both intrinsic kernels. Normalization of densities requires a suitable factor. On a product of two finite alphabets the reference density on the unused coordinate does this exactly.
 
@@ -1094,7 +1113,7 @@ $$
 $$
 where $Z_n$ is the standardized sum of the observed signs. The multiplier is strictly positive. In the high crossing of §38, for two signals on the **same** coordinate with unequal offsets and equal linear influence, the fitted time equals the population time and $d(\widehat\tau-\tau_{\rm fit})/(\widehat\tau/n)$ converges in law to $(\lambda_B-\lambda_C)Z^2$ with $Z$ standard normal.
 
-## 40. Detecting selection when the winning side is random
+### 40. Detecting selection when the winning side is random
 
 [Hidden](../RatiSLT/Phase/Hidden.lean) gives the full common learnable partition for **arbitrary** mixtures of iid panels on a fixed finite alphabet. Write $p_n(\omega)$ and $q_n(\eta)$ for the conditional report laws in two states and $N_n$ for the number of reports. Each panel uses one unobserved training environment throughout. The two averaged panel laws have total variation tending to one exactly when there are sets of environments of probability tending to one on which
 $$
@@ -1119,7 +1138,7 @@ The outer product comes from going back to evidence before averaging. The tests 
 
 For two basins, any sensor with distinct rows preserves the order. On the independent-coordinate witnesses in §39, the budget is $N\beta$ for all-even effective powers and $N\beta^2$ as soon as one effective power is odd. Thus at WBIC temperature the threshold rises from $\log n$ to $(\log n)^2$, even when changing a noncritical coordinate preserves the prior, RLCT and multiplicity.
 
-## 41. The critical experiment for a hidden panel
+### 41. The critical experiment for a hidden panel
 
 A finite information budget in §40 determines an entire experiment. Fix a finite report alphabet and baseline $p$. For each hypothesis $i$ suppose the latent row $p_{i,n}$ has exactly the support of $p$ almost surely for all sufficiently large $n$. Let $N_n\to\infty$ and
 $$
@@ -1152,7 +1171,7 @@ The same formula holds for a continuous budget $d(\Xi)$ if the difference betwee
 
 [PanelOrder](../RatiSLT/Analytic/PanelOrder.lean) proves strict comparison. Multiply **every** shift by a common factor of absolute value less than one. The stronger experiment can simulate the weaker one asymptotically. Reverse simulation has vanishing cost iff all the original shift laws agree. For any individual decision, equality holds precisely when a constant action was already optimal in the stronger experiment. The proof smooths the likelihoods using a rotation of independent Gaussian copies. Equality forces a conditional optimizer to work throughout the tangent space. In particular increasing the budget from $d'$ to $d$, with $0\le d'<d<\infty$, strictly improves the experiment of detecting a visible empirical response. This compares different panel sizes and temperature schedules without requiring the experiments to be nested.
 
-## 42. Recovering switches and pole data from posterior expectations
+### 42. Recovering switches and pole data from posterior expectations
 
 Write $W_n(w)$ for the posterior mean of the **total** negative log likelihood at power $w$ (§14), $Z(t)$ for the population excess integral, and $S(t)=-t(\log Z)'(t)$. All the queries below are exact conditional expectations computed on the same training sample. There is no Monte Carlo error model.
 
@@ -1180,7 +1199,7 @@ Then $Y=H_n/\sqrt v+o_p(1)$ and $I=n\,\mathrm{fit}_n-Q_n+o_p(1)$. Any fixed posi
 
 The same three fixed readings at $n^{-\alpha},1/\log n,1/(r^2\log n)$ give $w(I-2\sqrt{v/w}\,Y)$ at **any** adaptive target $w$ in the WBIC window. Add $-\log Z(nw)$ for local energy with $o_p(w)$ error. At common population excess profiles this offset cancels in every log odds comparison. The scale of an unnormalized prior remains external information because it cancels in posterior expectations.
 
-## 43. What survives when a new symbol first appears?
+### 43. What survives when a new symbol first appears?
 
 For a finite set of states and finite symbols $y$, let $p$ be a baseline law and $r_{i,n}$ a random report law in state $i$. Draw the hidden row once per panel, and then draw $N_n$ reports independently from that row. Training samples, priors and latent spaces may differ across states. Define $r^\circ(y)=1_{\{p(y)=0\}}r(y)$. [MarkedExperiment](../RatiSLT/Analytic/MarkedExperiment.lean) needs just $N_n\to\infty$ and joint weak convergence in each state,
 $$
@@ -1210,7 +1229,7 @@ $$
 $$
 The second result is `Anchor.novel_width`. It applies to actual posterior shares and bounded tilted costs through the gate identities in §21. Here the width is chosen before the hidden row is sampled.
 
-## 44. When two signals share rare reports
+### 44. When two signals share rare reports
 
 [GaussianWindow](../RatiSLT/Analytic/GaussianWindow.lean) resolves the two widths in §21, including their constants. Let the same random posterior gate have $G_n/s_n\to c>0$ in probability, $s_n\to0$ with positive $s_n$, and let $\nu$ be the ordinary background. A gate success reports from one of two distinct finite laws $p,q$. Set $p^\circ(y)=p(y)1_{\{\nu(y)=0\}}$ and similarly for $q$. For **all integer widths** $m$, `Anchor.comparison_curve` and `Curve.uniform` give
 $$
@@ -1235,7 +1254,7 @@ Split time into two intervals. If the first list is empty, favor the law with lo
 
 **All states at once.** Let label $f(i)$ identify the rare-rate vector $p_i^\circ$, with duplicates sharing a label. At $N s_n\to\infty$, $N s_n^2\to t<\infty$, `Anchor.classified_reports` gives all limiting finite decision values, hence the comparison errors of §41. The observer learns $f(i)$ exactly in the limit and gets a Gaussian observation with shift $\sqrt t\, c(\mathrm{clear}(\nu,p_i)-\nu)$ within the class. At $t=0$ this leaves exactly the intermediate learnable part of §21.
 
-## 45. Measuring a singular response without the reference
+### 45. Measuring a singular response without the reference
 
 Use two adjacent iid blocks $U,V$ of sizes $n,k_n\to\infty$ and their union $T$. For each basin compute the three-reading intercept $I$ of §42 on each block. [BlockRecovery](../RatiSLT/Analytic/BlockRecovery.lean) uses
 $$
@@ -1263,7 +1282,7 @@ $$
 $$
 For an individual basin the exception is exactly zero trace. This threshold concerns the displayed estimators. It gives no lower bound on all procedures.
 
-## 46. Fixed positive temperatures and a shorter pilot
+### 46. Fixed positive temperatures and a shorter pilot
 
 Let $Z_n$ be the empirical chart field from §38, $\rho$ the Watanabe measure on the essential faces, and $z$ a possible field. At inverse temperature $b>0$ use the probability measure proportional to
 $$
@@ -1292,7 +1311,7 @@ $$
 $$
 with independent copies of the joint field. For arbitrary growing block sizes `ChartLaw.pilot_iff` and `five_iff` give consistency of each estimate exactly if the pilot dominates or $G(Z)=G(0)$ almost surely. This exception concerns the full nonlinear response at the chosen temperatures. The nine-reading law in §45 remains useful even at equal block sizes.
 
-## 47. When is the fixed-temperature contrast random?
+### 47. When is the fixed-temperature contrast random?
 
 [Rays](../RatiSLT/Analytic/Rays.lean) separates the two coordinates in §46. Draw $U$ from the normalized essential face measure and independently $T\sim\operatorname{Gamma}(\lambda,1)$. For a **fixed** field $z$, set
 $$
@@ -1325,7 +1344,7 @@ The constant is $\sum_i c_i(\lambda_i\log b_i-\log A_i)$. For total Gibbs traini
 
 **No intermediate case.** If the relevant test fails, the contrast has an absolutely continuous limiting law. [ArcIntegral](../RatiSLT/Analytic/ArcIntegral.lean) complexifies the rotation of two independent field draws. Exponential domination gives analyticity of the denominator and its first insertion along every arc. The dichotomy of §38 then applies without requiring nonsingular field covariance. In particular a fixed threshold has zero tie probability in the nonconstant limit.
 
-## 48. Which coarse observations survive competition?
+### 48. Which coarse observations survive competition?
 
 [EmpiricalFace](../RatiSLT/Analytic/EmpiricalFace.lean) treats finite families with adaptive inverse temperature $b_n\to b>0$ in probability and possibly random negative log prior weights $d_{n,i}$. Include the sample fit in the leading cost
 $$
@@ -1348,7 +1367,7 @@ The constant must be $\bar u$. This is a moment test because the posterior combi
 
 Otherwise the limiting readout has a density, positive almost everywhere between any two attained support values. `Window.uniform` gives convergence of cutoff probabilities uniformly over the real line. By `Window.quantile` each $0<p<1$ has a unique limiting quantile $t$, and a deterministic cutoff sequence $s_n$ satisfies $\Pr(\sum_i u_i p_{n,i}\le s_n)\to p$ **if and only if** $s_n\to t$. The finite-sample laws may have atoms.
 
-## 49. How many moments does a binary observation need?
+### 49. How many moments does a binary observation need?
 
 [MomentOrder](../RatiSLT/Analytic/MomentOrder.lean) calls the first nonvanishing order in §48 `First`. It exists uniquely whenever the limiting readout is random. The lower signed sums vanish **exactly** on the empirical fields almost surely at every horizon. The first surviving sum is a homogeneous polynomial of the Gaussian field with a density. At odd order it has either sign with probability one half. The Taylor bound for its signed transform holds uniformly on bounded field sets.
 
@@ -1665,6 +1684,29 @@ $$
 
 The joint law at finitely many tolerances uses the same field throughout. These are random times for conditional report channels. They need not agree with dates calculated after averaging out the training stream. `Readers.design` supplies common units and a common charge whenever at least one challenger has a strictly higher asymptotic penalty. With a $\sqrt{\log\log n}$ cushion the active set consists exactly of readers maximizing $(\lambda_C-\lambda_B,m_B-m_C)$ lexicographically.
 
+### 69. What one infinite data stream guarantees
+
+Fix a basin on an **arbitrary measurable observation space**, and draw an iid stream. Use the Watanabe assumptions of §4. In particular the reference can be misspecified. Write $K_n$ for the empirical excess loss and $K$ for its population counterpart. [IteratedLog](../RatiSLT/Analytic/IteratedLog.lean) gives deterministic $c,C,T>0$ (enlarging the constants if needed) such that on almost every stream, eventually at every date,
+
+$$
+n(K_n(w)-K(w))^2 \le c K(w)\log\log n
+\quad\text{for prior-almost every }w.
+$$
+
+Consequently, with $s=n\beta$ and reference fit $\widehat L_n$,
+
+$$
+\left|F_n(\beta)-s\widehat L_n-\lambda\log s+(m-1)\log\log s\right|
+\le C+\tfrac12 c\beta\log\log n
+\qquad (\beta>0,\ s\ge T).
+$$
+
+The same event works for every temperature, including choices based on the future. For $s\to\infty$ and $\beta\log\log n\to0$, `tempering_path` and `Tempering.energy_limit` give the **signed** limit $-\log A_B$ for the expression inside the absolute value. In particular the optimal inverse temperature, the two-temperature estimator and the three-energy estimators in §14 have almost-sure guarantees for general data. On a compact positive temperature interval the residual is $O(\log\log n)$ almost surely. This leaves room for fluctuations on the multiplicity scale.
+
+**Why second moments suffice.** Measure the centered partial sum by its prior-essential bound in units of $\sqrt K$. The fixed-date quantile bound and one-step second moment come from the resolved processes. [Excursions](../RatiSLT/Analytic/Excursions.lean) restarts at each first exit from a ball of radius $2r$. If an exit by time $T$ has probability at most $1/4$, the probability of $k$ exits by $sT$ is at most $4^s2^{-k}$. At horizon $2^{j+1}$ take $s=1+\lfloor\log_2(j+1)\rfloor$, $T=\lfloor 2^{j+1}/s\rfloor+1$, $r$ a constant times $\sqrt T$ and $k=4s$. The failure probabilities are summable. Each exit costs at most $3r$ plus its squared last jump divided by $r$. The sum of squared one-step bounds is eventually at most linear by the scalar strong law. This yields the $\sqrt{n\log\log n}$ upper bound. A sharp limsup constant would require further analysis.
+
+The event here can be intersected over any fixed countable family. The finite-alphabet bound in §14 still has the stronger quantifier over **all** basins on the same event, with a confidence level specified in advance.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1723,6 +1765,7 @@ lake build RatiSLT.Analytic.SecantExpansion RatiSLT.Analytic.ThermalSlope RatiSL
 lake build RatiSLT.Analytic.StreamControl RatiSLT.Analytic.SamplePath
 lake build RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage
 lake build RatiSLT.Analytic.SharedPassage
+lake build RatiSLT.Analytic.Excursions RatiSLT.Analytic.IteratedLog
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

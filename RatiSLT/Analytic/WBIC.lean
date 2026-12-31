@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Tempering
+import RatiSLT.Analytic.IteratedLog
 import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
@@ -53,9 +53,6 @@ def Varies (Xs : ℕ → Ω → X) (x : ℕ × Ω) : Prop :=
 /-- Partition function at the prior, for removing the arbitrary
 component weight when comparing WBIC with the free energy. -/
 def mass := ∫ w in B.W, B.φ w
-
-theorem prior_integrable : IntegrableOn B.φ B.W :=
-  B.prior.continuousOn.integrableOn_compact B.standing.compact
 
 theorem prior_nonzero : priorMeasure B.φ B.W ≠ 0 :=
   BayesGibbs.restricted_prior_ne_zero_of_sublevel_pos B.zeroSet.sublevel_mass
@@ -821,9 +818,10 @@ theorem estimator_consistent (hiid : IsIIDSample q Xs P)
   have hh := invLog_estimator horizon ht ha hc hne
   exact tendsto_inProbability_iff.mp hh
 
-/-- On finite observation spaces these conclusions hold almost surely
-on the same stream, simultaneously over all pairs of positive scales. -/
-theorem wbic_strong [Finite X] [Nonempty X] [MeasurableSingletonClass X]
+omit [IsProbabilityMeasure P] in
+/-- Almost-sure convergence on the same stream, simultaneously over
+all pairs of positive scales, for any observation space. -/
+theorem wbic_strong
     (hiid : IsIIDSample q Xs P) :
     ∀ᵐ ω ∂P, (∀ᶠ n in atTop, ∃! a, B.Optimal Xs (n, ω) a) ∧
       Tendsto (fun n => B.optimal Xs (n, ω) * log n) atTop (𝓝 1) ∧
@@ -832,7 +830,7 @@ theorem wbic_strong [Finite X] [Nonempty X] [MeasurableSingletonClass X]
       ∀ a c : ℝ, 0 < a → 0 < c → a ≠ c →
         Tendsto (fun n => (B.wbic Xs (n, ω) (a / log n) - B.wbic Xs (n, ω) (c / log n)) /
           ((a / log n)⁻¹ - (c / log n)⁻¹)) atTop (𝓝 B.lam) := by
-  filter_upwards [B.ae_tempering_invLog hiid, B.residual_log hiid one_pos] with ω ht hr
+  filter_upwards [B.invLog_path hiid, B.residual_sublog hiid one_pos] with ω ht hr
   have hn : Tendsto Prod.fst (Filter.map (fun n : ℕ => (n, ω)) atTop) atTop :=
     tendsto_map' tendsto_id
   exact ⟨eventually_map.mp (eventually_unique hn ht),
@@ -853,13 +851,13 @@ theorem recovery_consistent (hiid : IsIIDSample q Xs P) {α : ℝ} (ha : 0 < α)
   exact recover horizon hs (ht 1 one_pos (by decide)) (ht 2 (by decide) (by decide))
     (ht 3 (by decide) le_rfl)
 
-/-- Almost-sure recovery on a finite alphabet, simultaneously over
-all admissible powers. -/
-theorem recovery_strong [Finite X] [Nonempty X] [MeasurableSingletonClass X]
+omit [IsProbabilityMeasure P] in
+/-- Almost-sure recovery for all admissible powers on one sample event. -/
+theorem recovery_strong
     (hiid : IsIIDSample q Xs P) :
     ∀ᵐ ω ∂P, ∀ α : ℝ, 0 < α → α * 3 < 1 →
       B.Recovery Xs (Filter.map (fun n => (n, ω)) atTop) (effective α) := by
-  filter_upwards [B.ae_tempering hiid] with ω hw α ha ha'
+  filter_upwards [B.tempering_log_path hiid] with ω hw α ha ha'
   let l := Filter.map (fun n : ℕ => (n, ω)) atTop
   have hn : Tendsto Prod.fst l atTop := tendsto_map' tendsto_id
   have hs : Tendsto (effective α) l atTop :=

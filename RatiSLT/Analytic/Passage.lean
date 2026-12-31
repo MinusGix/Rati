@@ -29,32 +29,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Real Set SingularLearningTh
 
 namespace Passage
 
-/-- Use zero when the predicate is never true. The high probability
-conclusions below exclude that convention. -/
-private def hit (p : ℕ → Prop) := sInf {k | p k}
-
-private theorem measurable_hit {α : Type*} [MeasurableSpace α] {p : α → ℕ → Prop}
-    (hm : ∀ k, MeasurableSet {x | p x k}) : Measurable (fun x => hit (p x)) := by
-  classical
-  let q (x : α) (k : ℕ) := p x k ∨ ¬ ∃ j, p x j
-  have he (x) : ∃ k, q x k := by
-    by_cases h : ∃ j, p x j
-    · exact ⟨_, .inl h.choose_spec⟩
-    exact ⟨0, .inr h⟩
-  have hq (k) : MeasurableSet {x | q x k} := by
-    convert (hm k).union (MeasurableSet.iUnion hm).compl using 1
-    ext x
-    simp [q]
-  have eq : (fun x => hit (p x)) = fun x => Nat.find (he x) := by
-    funext x
-    by_cases h : ∃ j, p x j
-    · exact le_antisymm (Nat.sInf_le ((Nat.find_spec (he x)).resolve_right (not_not.mpr h)))
-        (Nat.find_min' (he x) (.inl (Nat.sInf_mem (s := {k | p x k}) h)))
-    have h₀ : Nat.find (he x) = 0 := Nat.eq_zero_of_le_zero (Nat.find_min' (he x) (.inr h))
-    have h' : {k | p x k} = ∅ := Set.eq_empty_of_forall_notMem (not_exists.mp h)
-    simp [hit, h', h₀]
-  rw [eq]
-  exact measurable_find he hq
+open Rati.SLT.Phase.Stream
 
 /-- First weak preference for the challenger, starting at index 0. -/
 def first (r : ℝ) (f : ℕ → ℝ) := hit fun k => r ≤ f k
