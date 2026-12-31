@@ -372,7 +372,7 @@ theorem Follows.revision_L1 (h : Follows D a hiid b)
   exact ⟨hy,squeeze_zero' (.of_forall fun _ => integral_nonneg fun _ => norm_nonneg _)
     ((hy.and he).mono fun n hh => integral_mono_ae hh.1 (hm n) hh.2) hm'⟩
 
-private theorem Second.affine {Y : ℕ → Ω → ℝ} (h : Second P Y) (A K : ℝ) :
+theorem Second.affine {Y : ℕ → Ω → ℝ} (h : Second P Y) (A K : ℝ) :
     Second P (fun n ω => A + K * Y n ω) := by
   have hc : Second P (fun _ _ => A) :=
     ⟨A^2,fun _ => ⟨memLp_const _,by simp⟩⟩

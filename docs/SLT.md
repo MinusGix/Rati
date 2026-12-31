@@ -2174,6 +2174,22 @@ $$
 
 For `budget_overshoot`, add both directions of KL and cancel a common energy increment. The result is bounded by the sum of absolute changes of log odds against any anchor. The square-integrable reference contrasts and the logarithmic relative evidence rates make **every single update** $o(\sqrt k)$ almost surely. This last bound applies even with a common optimum reference. No convergence of expected hitting times is claimed.
 
+### 92. Which revision costs and passage times occur?
+
+Under the hypotheses of §91, both limiting laws have **exactly the same null sets as Lebesgue measure restricted to the positive half-line**. In particular, a density of either law is positive almost everywhere there. [TurnoverSupport](../RatiSLT/Analytic/TurnoverSupport.lean) proves `turnover_positive_density` for $H$ and `budget_positive_density` for $(d/H)^2$. The change of variables and its inverse are differentiable at every positive value. For each $0\le x<y$, `revision_windows` gives convergence to strictly positive probabilities for the events that normalized posterior KL or rescaled duration lands in $(x,y)$. These are marginal probabilities. The theorem makes no independence assertion about cost and passage on the same stream.
+
+**Large costs.** [AdaptiveTail](../RatiSLT/Phase/AdaptiveTail.lean) proves a distribution-free estimate for a predictable choice from any finite menu of integrable centered scores, each nonzero with positive probability. If $M_n$ denotes the accumulated score, then for every $R\ge0$ there is an $\epsilon>0$ with
+$$
+\mathbb E[(-M_n/\sqrt n-R)_+]\ge\epsilon
+$$
+for all sufficiently large $n$, uniformly over such choices. For each score $g_i$, use the centered tilt $v_i=\Pr(g_i>0)-1_{\{g_i>0\}}$. The minimum $\delta$ of the positive-part means is positive. Update a density by multiplying by $1+t v_i$ while it is below a cap $K$. Its mean stays one and its second moment at step $k$ is at most $\exp(kt^2)$. Taking $t=2(R+1)/(\delta\sqrt n)$ and $K=2\exp(nt^2)$ retains at least half of the mean density for the next update. The drift under this change of law gives $\epsilon=1/(2K)$.
+
+[LeaderSupport](../RatiSLT/Analytic/LeaderSupport.lean) subtracts an interior mixture of two distinct scores that avoids every listed score up to almost-sure equality. A pure predictable leader's shortfall dominates its deficit against this mixture. The square-integrable comparison in §89 transfers the estimate to the limit. Hence $H$ has unbounded upper support, even with duplicate labels or singular covariance.
+
+**Smaller costs.** On an open region where one forecast beats every distinct competitor by a fixed margin $h>0$, append a short independent block with the same leader and margin. The block has uniformly positive probability of bounded internal excursions by the maximal inequality. Thus the old leader can stay ahead throughout. Adding the two endpoint margins gives a strictly larger normalized margin because $\sqrt n+\sqrt k>\sqrt{n+k}$. The raw shortfall stays fixed, which contracts its normalized value by $\sqrt{n/(n+k)}$.
+
+[DilationLaw](../RatiSLT/Analytic/DilationLaw.lean) uses both inequalities of Portmanteau, inner and outer regularity, and this strictly larger margin to transfer null sets on each such region. Iterating small contractions gives every factor in $(0,1)$. The regions with margins $1/(m+1)$ cover the limiting state almost surely. Fubini and the unbounded upper tail force any null set for the cost to be Lebesgue-null on the entire positive axis. The converse is §90.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

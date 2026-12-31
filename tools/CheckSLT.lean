@@ -112,6 +112,9 @@ import RatiSLT.Analytic.LeaderLaw
 import RatiSLT.Analytic.PositiveTurnover
 import RatiSLT.Analytic.TurnoverDensity
 import RatiSLT.Analytic.BudgetPassage
+import RatiSLT.Analytic.LeaderSupport
+import RatiSLT.Analytic.DilationLaw
+import RatiSLT.Analytic.TurnoverSupport
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1438,6 +1441,13 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.two_way_bound,
     ``Rati.SLT.Phase.Basin.Ensemble.change_small,
     ``Rati.SLT.Phase.Basin.Ensemble.budget_overshoot,
+    ``Rati.SLT.Phase.Sequential.Tail.lower_tail,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Limit.unbounded,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Limit.positive,
+    ``Rati.SLT.Phase.Basin.Ensemble.Dilation.positive,
+    ``Rati.SLT.Phase.Basin.Ensemble.turnover_positive_density,
+    ``Rati.SLT.Phase.Basin.Ensemble.budget_positive_density,
+    ``Rati.SLT.Phase.Basin.Ensemble.revision_windows,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

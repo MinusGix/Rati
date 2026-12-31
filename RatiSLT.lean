@@ -74,6 +74,7 @@ import RatiSLT.Phase.LogAverage
 import RatiSLT.Phase.Probability
 import RatiSLT.Phase.ReadoutThreshold
 import RatiSLT.Phase.Recurrence
+import RatiSLT.Phase.AdaptiveTail
 import RatiSLT.Phase.Reflection
 import RatiSLT.Phase.Risk
 import RatiSLT.Phase.Robustness
