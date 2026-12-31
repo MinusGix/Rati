@@ -39,6 +39,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.PanelLikelihood RatiSLT.Analytic.PanelRisk RatiSLT.Analytic.PanelShift \
   RatiSLT.Analytic.PanelExperiment RatiSLT.Analytic.PanelOrder \
   RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery \
+  RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \

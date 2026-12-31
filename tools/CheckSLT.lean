@@ -26,6 +26,8 @@ import RatiSLT.Analytic.PanelExperiment
 import RatiSLT.Analytic.PanelOrder
 import RatiSLT.Analytic.Quarter
 import RatiSLT.Analytic.WBICRecovery
+import RatiSLT.Analytic.Blocks
+import RatiSLT.Analytic.BlockRecovery
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -670,6 +672,22 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Anchor.comparison_curve,
     ``Rati.SLT.Phase.Basin.Anchor.comparison_width,
     ``Rati.SLT.Phase.Basin.Anchor.classified_reports,
+    ``Rati.SLT.Phase.Blocks.joint,
+    ``Rati.SLT.Phase.Blocks.scaled_law,
+    ``Rati.SLT.Phase.Blocks.consistent_iff,
+    ``Rati.SLT.Phase.Basin.BlockQuery.valid_standard,
+    ``Rati.SLT.Phase.Basin.ChartLaw.block_joint,
+    ``Rati.SLT.Phase.Basin.ChartLaw.block_law,
+    ``Rati.SLT.Phase.Basin.ChartLaw.block_density,
+    ``Rati.SLT.Phase.Basin.ChartLaw.degenerate_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.scaled_error,
+    ``Rati.SLT.Phase.Basin.ChartLaw.recover_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.reference_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.pair_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.pair_recovery_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.pair_zero_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.blockScore_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.totalReading_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

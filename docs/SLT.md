@@ -1235,12 +1235,40 @@ Split time into two intervals. If the first list is empty, favor the law with lo
 
 **All states at once.** Let label $f(i)$ identify the rare-rate vector $p_i^\circ$, with duplicates sharing a label. At $N s_n\to\infty$, $N s_n^2\to t<\infty$, `Anchor.classified_reports` gives all limiting finite decision values, hence the comparison errors of §41. The observer learns $f(i)$ exactly in the limit and gets a Gaussian observation with shift $\sqrt t\, c(\mathrm{clear}(\nu,p_i)-\nu)$ within the class. At $t=0$ this leaves exactly the intermediate learnable part of §21.
 
+## 45. Measuring a singular response without the reference
+
+Use two adjacent iid blocks $U,V$ of sizes $n,k_n\to\infty$ and their union $T$. For each basin compute the three-reading intercept $I$ of §42 on each block. [BlockRecovery](../RatiSLT/Analytic/BlockRecovery.lean) uses
+$$
+  D=I(T)-I(V),\qquad R=D-I(U).
+$$
+The powers in `BlockQuery.standard` use only the size of the block. The observer need not know a reference density, a prior mass, a chart, a pole or a population integral. There is no reference moment condition. Each reading is an exact posterior expectation of total training loss.
+
+**Recovering the law.** Across any finite family of basins, write $Z$ for the joint limiting chart field from §38, $Z'$ for an independent copy and $Q$ for the vector of quadratic forms from §36. For arbitrary relative block sizes, even oscillating ones, `ChartLaw.block_joint` gives
+$$
+   (\text{field of }T,\ R)\Rightarrow (Z,Q(Z')).
+$$
+Correlations between basins are preserved. A signed contrast $c\cdot R$ has an absolutely continuous limit unless $\sum_i c_i J_i=0$ almost everywhere on independent observation pairs. Exactly in that exceptional case it converges in probability to zero. In particular comparing two basins tests equality of their kernels without having to match their references or losses.
+
+**Recovering the realized value.** The extensive reference loss is additive on the blocks. For $r=\sqrt{n/(n+k_n)}$ and $s=\sqrt{1-r^2}$ write $x,y$ for the two normalized fields. Then the pooled field is $rx+sy$ and
+$$
+  R = Q(x)+Q(y)-Q(rx+sy)+o_p(1)= Q(-sx+ry)+o_p(1).
+$$
+[Blocks](../RatiSLT/Analytic/Blocks.lean) proves the rotation argument for arbitrary continuous bilinear forms. A second rotation diagonalizes $Q(y)-Q(rx+sy)$ exactly as $r$ times a difference with independent-copy weak limit. The reading error remains $o_p(1)$ before scaling. Thus `ChartLaw.recover_iff` and `reference_iff` give the same necessary and sufficient condition for two tasks,
+$$
+\begin{aligned}
+ c\cdot(R-Q(x))&\to_p0\\
+ &\Longleftrightarrow c\cdot(D-n\,\mathrm{fit}(U))\to_p0\\
+ &\Longleftrightarrow k_n/n\to\infty\quad\text{or}\quad\sum_i c_i J_i=0\quad (q\otimes q)\text{-a.e.}
+\end{aligned}
+$$
+For an individual basin the exception is exactly zero trace. This threshold concerns the displayed estimators. It gives no lower bound on all procedures.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, recovering the absolute quadratic correction when the reference is unknown and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the cost of measuring the absolute quadratic response from fewer posterior readings and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1270,6 +1298,7 @@ lake build RatiSLT.Analytic.PanelOrder
 lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
 lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel
 lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
+lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
