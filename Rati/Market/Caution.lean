@@ -31,7 +31,8 @@ Here the range comes from evidence, and the question is how long it takes to bec
 ## What is not covered
 
 One of the hypotheses has to be true. The price is for one false hypothesis at a time, so for many
-of them the bounds add up. The outcomes do not depend on whether the agent accepts.
+of them the bounds add up. The outcomes do not depend on whether the agent accepts. `Veto` shows how
+much of this a geometric average over hypotheses does by itself.
 -/
 
 namespace Rati.Market
@@ -272,27 +273,27 @@ theorem affinity_le_one {r r' : Chances O} (hr : Proper r) (hr' : Proper r') (t 
         rw [← Finset.sum_div, Finset.sum_add_distrib, hr.sum_one, hr'.sum_one]
         norm_num
 
+/-- How often `B` was the case before round `T`. -/
+noncomputable def times (B : (t : ℕ) → (Fin t → O) → Prop) : (T : ℕ) → (Fin T → O) → ℕ
+  | 0, _ => 0
+  | T + 1, h => times B T (Fin.init h) + open Classical in if B T (Fin.init h) then 1 else 0
+
 /-- Rounds before round `T` in which hypothesis `θ` stood in the way: it was not refuted, and it
 said that the round was not fine. -/
 noncomputable def held (K : (t : ℕ) → (Fin t → O) → ℝ) (δ : ℝ)
-    (fine : (t : ℕ) → (Fin t → O) → Prop) : (T : ℕ) → (Fin T → O) → ℕ
-  | 0, _ => 0
-  | T + 1, h => held K δ fine T (Fin.init h) +
-      open Classical in if ¬ Refuted K δ T (Fin.init h) ∧ ¬ fine T (Fin.init h) then 1 else 0
+    (fine : (t : ℕ) → (Fin t → O) → Prop) : (T : ℕ) → (Fin T → O) → ℕ :=
+  times fun t h => ¬ Refuted K δ t h ∧ ¬ fine t h
 
-/-- **Caution Costs a Logarithm**: let `truth` be the true hypothesis and `θ` a false one. Suppose
-that whenever `θ` says that a round is not fine, the outcome of the round tells the two apart at
-least a little: their affinity is at most `ρ < 1`. Then the expected number of rounds in which `θ`
-keeps the cautious rule from acting is at most
-`log (1 + 1 / √(δ * share truth)) / log (2 / (1 + ρ))`, however long the run is.
-
-So `never_very_bad` is cheap where danger shows in what can be observed while holding back. By
-`hidden_danger` it is not cheap otherwise. -/
-theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {share : Θ → ℝ}
-    (hs : ∀ θ, 0 < share θ) {δ : ℝ} (hδ : 0 < δ) (fine : (t : ℕ) → (Fin t → O) → Prop)
+/-- **A False Hypothesis Stays Plausible for a Short Time Only**: let `B` be anything that happens
+only while the evidence against `θ` is at most `1 / δ`, and only in rounds whose outcome tells `θ`
+from the truth at least a little: their affinity is at most `ρ < 1`. Then `B` happens at most
+`log (1 + 1 / √(δ * share truth)) / log (2 / (1 + ρ))` times on average. -/
+theorem times_plausible_le {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {share : Θ → ℝ}
+    (hs : ∀ θ, 0 < share θ) {δ : ℝ} (hδ : 0 < δ) (B : (t : ℕ) → (Fin t → O) → Prop)
     (truth θ : Θ) {ρ : ℝ} (hρ : 0 ≤ ρ ∧ ρ < 1)
-    (hshow : ∀ t h, ¬ fine t h → affinity (r truth) (r θ) t h ≤ ρ) (T : ℕ) :
-    ∑ h, probability (r truth) T h * held (jointEvidence r share θ) δ fine T h ≤
+    (hweak : ∀ t h, B t h → jointEvidence r share θ t h ≤ 1 / δ)
+    (hshow : ∀ t h, B t h → affinity (r truth) (r θ) t h ≤ ρ) (T : ℕ) :
+    ∑ h, probability (r truth) T h * times B T h ≤
       Real.log (1 + 1 / √(δ * share truth)) / Real.log (2 / (1 + ρ)) := by
   classical
   set K := jointEvidence r share θ with hK
@@ -319,22 +320,19 @@ theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {sh
     have h5 : √(r truth t h o) ≠ 0 := (Real.sqrt_pos.mpr h1).ne'
     rw [mul_div_assoc', div_eq_iff h5]
     linear_combination (-√(r θ t h o)) * Real.mul_self_sqrt h1.le
-  -- As long as `θ` is not refuted, it is not much less plausible than the truth.
-  have hplaus : ∀ t h, ¬ Refuted K δ t h → c ≤ W t h := fun t h hR => by
-    have h1 : K t h < 1 / δ := by
-      by_contra hle
-      exact hR ⟨t, le_rfl, not_lt.mp hle⟩
+  -- Whenever `B` happens, `θ` is not much less plausible than the truth.
+  have hplaus : ∀ t h, B t h → c ≤ W t h := fun t h hB => by
     have h2 := jointEvidence_ge (fun θ t h => probability_pos (hr θ) t h) hs θ truth t h
-    have h3 := h2.trans_lt h1
+    have h3 := h2.trans (hweak t h hB)
     have h4 := probability_pos (hr truth) t h
     have h5 := probability_pos (hr θ) t h
     refine Real.sqrt_le_sqrt ?_
     rw [le_div_iff₀ h4]
-    rw [← mul_div_assoc, div_lt_div_iff₀ h5 hδ] at h3
+    rw [← mul_div_assoc, div_le_div_iff₀ h5 hδ] at h3
     linarith
-  -- The logarithm of plausibility pays for every round in which `θ` stands in the way.
+  -- The logarithm of plausibility pays for every round in which `B` happens.
   let G : (t : ℕ) → (Fin t → O) → ℝ := fun t h =>
-    held K δ fine t h * Real.log (2 / (1 + ρ)) + Real.log (1 + W t h / c)
+    times B t h * Real.log (2 / (1 + ρ)) + Real.log (1 + W t h / c)
   have hjensen : ∀ t h, ∑ o, r truth t h o * Real.log (1 + W (t + 1) (Fin.snoc h o) / c) ≤
       Real.log (1 + W t h * affinity (r truth) (r θ) t h / c) := fun t h => by
     have h1 := strictConcaveOn_log_Ioi.concaveOn.le_map_sum (t := Finset.univ)
@@ -347,22 +345,22 @@ theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {sh
     rw [← hstep, Finset.sum_div]
     exact Finset.sum_congr rfl fun o _ => (mul_div_assoc _ _ _).symm
   have hround : ∀ t h, ∑ o, r truth t h o * G (t + 1) (Fin.snoc h o) ≤ G t h := fun t h => by
-    have hheld : ∀ o, held K δ fine (t + 1) (Fin.snoc h o) = held K δ fine t h +
-        if ¬ Refuted K δ t h ∧ ¬ fine t h then 1 else 0 := fun o => by
-      conv_lhs => unfold held
+    have hcount : ∀ o, times B (t + 1) (Fin.snoc h o) = times B t h +
+        if B t h then 1 else 0 := fun o => by
+      conv_lhs => unfold times
       simp only [Fin.init_snoc]
     have hsplit : ∑ o, r truth t h o * G (t + 1) (Fin.snoc h o) =
-        (held K δ fine t h + if ¬ Refuted K δ t h ∧ ¬ fine t h then 1 else 0 : ℕ) *
+        (times B t h + if B t h then 1 else 0 : ℕ) *
           Real.log (2 / (1 + ρ)) +
             ∑ o, r truth t h o * Real.log (1 + W (t + 1) (Fin.snoc h o) / c) := by
-      simp only [G, hheld, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, (hr truth).sum_one,
+      simp only [G, hcount, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, (hr truth).sum_one,
         one_mul]
     rw [hsplit]
     have hj := hjensen t h
     have hWc : 0 ≤ W t h / c := div_nonneg (hW0 t h) hc0.le
-    by_cases hb : ¬ Refuted K δ t h ∧ ¬ fine t h
-    · have h1 := hplaus t h hb.1
-      have h2 := hshow t h hb.2
+    by_cases hb : B t h
+    · have h1 := hplaus t h hb
+      have h2 := hshow t h hb
       have h3 : 1 ≤ W t h / c := (one_le_div hc0).mpr h1
       have h4 : Real.log (1 + W t h * affinity (r truth) (r θ) t h / c) +
           Real.log (2 / (1 + ρ)) ≤ Real.log (1 + W t h / c) := by
@@ -397,7 +395,7 @@ theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {sh
     induction t with
     | zero =>
       rw [Fintype.sum_unique]
-      simp [G, W, held, probability]
+      simp [G, W, times, probability]
     | succ t ih =>
       rw [sum_probability_succ]
       exact (Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (hround t h)
@@ -409,6 +407,24 @@ theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {sh
   refine le_add_of_nonneg_right (Real.log_nonneg ?_)
   have := div_nonneg (hW0 T h) hc0.le
   linarith
+
+/-- **Caution Costs a Logarithm**: let `truth` be the true hypothesis and `θ` a false one. Suppose
+that whenever `θ` says that a round is not fine, the outcome of the round tells the two apart at
+least a little: their affinity is at most `ρ < 1`. Then the expected number of rounds in which `θ`
+keeps the cautious rule from acting is at most
+`log (1 + 1 / √(δ * share truth)) / log (2 / (1 + ρ))`, however long the run is.
+
+So `never_very_bad` is cheap where danger shows in what can be observed while holding back. By
+`hidden_danger` it is not cheap otherwise. -/
+theorem price_of_caution {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {share : Θ → ℝ}
+    (hs : ∀ θ, 0 < share θ) {δ : ℝ} (hδ : 0 < δ) (fine : (t : ℕ) → (Fin t → O) → Prop)
+    (truth θ : Θ) {ρ : ℝ} (hρ : 0 ≤ ρ ∧ ρ < 1)
+    (hshow : ∀ t h, ¬ fine t h → affinity (r truth) (r θ) t h ≤ ρ) (T : ℕ) :
+    ∑ h, probability (r truth) T h * held (jointEvidence r share θ) δ fine T h ≤
+      Real.log (1 + 1 / √(δ * share truth)) / Real.log (2 / (1 + ρ)) :=
+  times_plausible_le hr hs hδ _ truth θ hρ (fun t h hB => by
+    by_contra hle
+    exact hB.1 ⟨t, le_rfl, (not_le.mp hle).le⟩) (fun t h hB => hshow t h hB.2) T
 
 /-- **Hidden Danger Holds Back for Ever**: if a false hypothesis `θ` gives the same chances as the
 truth but says that no round is fine, then it keeps the cautious rule from acting in at least
@@ -428,7 +444,7 @@ theorem hidden_danger {r : Θ → Chances O} (hr : ∀ θ, Proper (r θ)) {share
       intro h hR
       have h1 : ¬ Refuted K δ t (Fin.init h) := fun ⟨s, hs, h2⟩ =>
         hR ⟨s, hs.trans t.le_succ, h2⟩
-      rw [held, ih _ h1, ite_eq_left ⟨h1, hnever _ _⟩]
+      rw [held, times, ← held, ih _ h1, ite_eq_left ⟨h1, hnever _ _⟩]
   have h1 := truth_survives (hr θ) (jointEvidence_evidence hr hs hs1 θ) hδ T
   rw [hsame, ← hK] at h1
   have h2 := Finset.sum_filter_add_sum_filter_not Finset.univ

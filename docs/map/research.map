@@ -304,11 +304,20 @@ claim: Clears.growth_le | broad | general | In any market whose prices never cre
 claim: Clears.growth_from_le | broad | general | With a tax of 1 / (t + 2)^2 that is handed out again, the same holds from every round m on, at the price of a factor (m + 1)(m + 2).
 claim: weighing_clears | broad | general | Every rule that multiplies weights and divides by their average is a market that clears, so Bayes' rule and multiplicative weights share one regret bound.
 claim: Instances.isLogicalInductorStream_of_clears | broad | general | Prices at which finitely many budgeted traders cannot win together in any plausible world are a logical inductor for those traders.
-claim: Exploitation.guarded_profit_le | broad | general | For finitely many smooth exploiters some forecaster limits what each can ever gain, in terms of its own trading volume and the logarithm of its share.
+claim: Exploitation.guarded_profit_le | broad | general | For smooth exploiters that may join over time some forecaster limits what each can ever gain, in terms of its own trading volume and the logarithm of its share.
+claim: EveryArea.exists_unbiased_in_every_area | broad | general | One forecaster is unbiased in every area on an infinite list, at all scales. An area pays the logarithm of its share, so its description length if shares follow a language.
+claim: EveryArea.discovered_profit_le | broad | general | Whatever procedure proposes new exploiters while the forecaster is at work, the one proposed in round j gains little from then on, at the price of log((j + 1)(j + 2)).
 claim: Exploitation.exists_unbiased_everywhere | broad | general | Some forecaster is nowhere badly biased on a given finite list of areas. The bound for each area depends on its own size.
 claim: Exploitation.unwatched_wins | broad | general | For every forecaster there is a smooth exploiter that wins 1/2 in every round for some payoffs, so what is not watched is not protected. One fixed threshold rule does this to all forecasters.
 claim: Caution.never_very_bad | broad | general | Acting only when every unrefuted hypothesis approves avoids every bad act, including the first, with probability at least 1 - delta.
 claim: Caution.price_of_caution | broad | general | A false hypothesis holds such an agent back in only about log(1 / delta) rounds on average, if the outcomes meanwhile tell it from the truth.
+claim: Beliefs.clearing_is_bayes | broad | general | If traders make fair bets and no outcome creates wealth, then prices are the average belief and wealth changes by Bayes' rule. The beliefs may depend on the prices.
+claim: Beliefs.area_loss_le | broad | general | Hypotheses may be silent. All together predict about as well as each one in the rounds in which it speaks, whatever happens in the others.
+claim: Beliefs.mixture_sacrifices | broad | finite | A Bayesian mixture of two complete hypotheses forecasts worse and worse in every third round although one of them is right there. If each speaks only where it is good, this does not happen.
+claim: Thinking.exists_steady_pricer | broad | general | For any list of smooth plans some prices, kept over many days without any observation, change so that no plan earns more than about the square root of the number of questions, however many days are spent on them.
+claim: Thinking.exists_thinking_pricer | broad | general | For some such prices also the price of every question that is never answered converges.
+claim: Veto.expected_harm_le | broad | general | With weights by Bayes' rule and choice by geometric average, the expected logarithmic loss under the true hypothesis is in every round at most that of a safe act divided by the starting weight of the truth.
+claim: Veto.price_of_veto | broad | general | A false warning stops such an agent for a number of rounds that grows only with the logarithm of the size of the disaster it warns of, if outcomes tell it from the truth.
 claim: Caution.hidden_danger | broad | general | A danger that leaves no trace in what is observed while holding back can hold the cautious agent back for ever.
 
 [area logical-induction/core-and-existence]
@@ -322,8 +331,8 @@ gap: Existence relies on noncomputable Classical.choose + FiniteProjectionStream
 title: Markets in general, exploitation & caution
 coverage: thin
 priority: P1
-have: One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), and acting on unrefuted hypotheses with its price (Market/Caution).
-gap: Countably many traders and many claims at once, prices from fixed points, areas that are discovered instead of listed, exploiters who influence payoffs, and caution built into prices (bid-ask).
+have: One notion of a market that clears (Market/Basic) covering weighings, trackers and finite logical inductors (Market/Instances), bounds on watched exploiters and areas and limits of any protection (Market/Exploitation), infinite lists and discovered areas (Market/EveryArea), fair bets as beliefs and silent hypotheses (Market/Beliefs), prices that change by thinking (Market/Thinking), acting on unrefuted hypotheses with its price (Market/Caution), and geometric choice as a veto (Market/Veto).
+gap: Many open questions at once with prices from fixed points, computable prices for infinite lists, a good procedure for discovering areas, exploiters who influence payoffs, acts that change what is observed, and caution built into prices (bid-ask).
 
 [area logical-induction/online-and-infra]
 title: Executable online markets, omniprediction & Infra-RL

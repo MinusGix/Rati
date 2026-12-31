@@ -570,6 +570,8 @@ unasked: Leaving a model out is a strong claim. Who makes it?
 result: never_very_bad = If we act only when every belief that has not been refuted approves, then we almost surely never do anything very bad, not even once.
 result: price_of_caution = This holds us back only for a short time, if the danger shows in what we can see while we wait.
 result: hidden_danger = If it does not show, we may wait for ever.
+result: expected_harm_le = An agent that multiplies what its beliefs say about an act, instead of adding it up, is cautious by itself.
+result: price_of_veto = Then a warning of something twice as bad holds it back only slightly longer.
 result: infraLIDT_catastrophe_avoidance = It never falls much below a known safe option.
 result: pure_pessimism_gets_stuck_linear_regret = Taken alone it may never learn that something better exists.
 result: credal_bayes_vs_infraUpdate_for_learning = Updating each model separately can reverse the plan. The infra-Bayesian update does not.
@@ -1923,6 +1925,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   safe_amplification_two_delta_sharp
   running_average_lags
   following_beats_averaging overlap_miss_ge change_after_calm
+  mixture_sacrifices
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -2043,6 +2046,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
       stretch_error_le stretch_mean_error_le follows_changing_speeds
   Clears.growth_le weighing_clears isLogicalInductorStream_of_clears guarded_profit_le
   exists_unbiased_everywhere unwatched_wins never_very_bad price_of_caution hidden_danger
+  exists_unbiased_in_every_area discovered_profit_le clearing_is_bayes area_loss_le
+  exists_steady_pricer exists_thinking_pricer expected_harm_le price_of_veto
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2123,14 +2128,21 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances}
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,Veto}
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
 result: isLogicalInductorStream_of_clears = So is a logical inductor, for finitely many traders.
 result: guarded_profit_le = Anyone we watch gains little from us, however rarely they trade.
 result: exists_unbiased_everywhere = No area on a list is sacrificed for a good average.
+result: exists_unbiased_in_every_area = The list may have no end. An area then pays for its protection by the length of its description.
+result: discovered_profit_le = An area may also be discovered on the way. From then on it is protected.
 result: unwatched_wins = Somebody we do not watch can always take advantage of us.
+result: clearing_is_bayes = Whenever a market clears, wealth follows Bayes' rule, for beliefs that may depend on the prices.
+result: area_loss_le = A belief that is silent about most things is still followed where it speaks.
+result: mixture_sacrifices = If every belief must be about everything, some area can be sacrificed for ever.
+result: exists_steady_pricer = Beliefs may change by thinking alone. Then nobody gains more from us if we think for longer.
+result: exists_thinking_pricer = Thinking about a question that is never answered comes to an end.
 
 [topic Forecasts that survive feedback]
 joined: no

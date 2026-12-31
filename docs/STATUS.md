@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **868 core** (275,550 L) · **255 sprawl** (22.7%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **872 core** (277,295 L) · **255 sprawl** (22.6%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 30 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **10** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 298
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 307
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -28,7 +28,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Partial alignment, near-miss tolerance & extra ("foreign") values** | Still lacks multi-step compounding leaks across dynamic successors and continuous/high-dimensional feature-level indifferent ha... |
 | `◐ thin` | **P1** | [`human-values`](map/pillars/human-values.md) / **Open-ended reflection & legitimate value change** | Needs multi-step interactive concept-teaching dialogues, dynamic equilibrium ontology co-evolution, and physical-record persist... |
 | `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Concept formation & feature discovery for LI efficiency** | Still operates on pre-fixed finite partitions/tables rather than discovering compressed ExpressibleFeatures dynamically |
-| `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Markets in general, exploitation & caution** | Countably many traders and many claims at once, prices from fixed points, areas that are discovered instead of listed, exploite... |
+| `◐ thin` | **P1** | [`logical-induction`](map/pillars/logical-induction.md) / **Markets in general, exploitation & caution** | Many open questions at once with prices from fixed points, computable prices for infinite lists, a good procedure for discoveri... |
 | `◐ thin` | **P1** | [`patterns-physics`](map/pillars/patterns-physics.md) / **Spatial local worlds & exact operational factorization** | The two halves are completely disconnected |
 | `◐ thin` | **P1** | [`slt`](map/pillars/slt.md) / **Blackwell, batching & deterministic Gibbs <-> LI bridge** | Induction* still uses deterministic population Gibbs weights. Transfer the empirical evidence comparisons to belief formation i... |
 | `◐ thin` | **P2** | [`math-shared`](map/pillars/math-shared.md) / **Probability-zero conditioning & pointfree / localic probability** | No localic/sublocale valuation bridge (LocaleLean) uniting Simpson randomness sublocales with Walley/Infra-Bayesian lower previ... |
@@ -38,7 +38,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 85 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
-| [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 136 / 0/0 | ● 2 · ◐ 2 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
+| [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 140 / 0/0 | ● 2 · ◐ 2 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 50 / 11/11 | ● 2 · ◐ 1 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ◐ 1 · ○ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |

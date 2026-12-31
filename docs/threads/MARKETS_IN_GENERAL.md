@@ -24,9 +24,11 @@ A forecaster that is good on average can be wrong again and again in one place, 
 
 | Harm | Protection | Theorem |
 |---|---|---|
-| It repeats in an area we watch | Cheap: a logarithm of the area's share. The bound depends on the size of this area only | `guarded_profit_le`, `exists_unbiased_everywhere` |
+| It repeats in an area we watch | Cheap: a logarithm of the area's share. The bound depends on the size of this area only | `guarded_profit_le`, `exists_unbiased_in_every_area` |
 | It repeats in an area nobody watches | None. For every forecaster there is an exploiter that wins in every round | `unwatched_wins`, `contrarian_wins` |
 | Once is too often | None from any record of good forecasts | `first_time` |
+
+The list of areas may have no end (`EveryArea.lean`). If an area whose description has `l` bits gets the share `2 ^ (-l)`, its protection costs `l * log 2`, so harm is prevented in proportion to how simply its area can be described. The list may also be written on the way. If any procedure proposes an area in round `j`, the area is protected from then on, and the delay costs `log ((j + 1) * (j + 2))` (`discovered_profit_le`). What is lost before is not bounded.
 
 For the third kind an agent has to be **cautious**: act only if every hypothesis that has not been refuted approves (`Caution.lean`).
 
@@ -34,16 +36,38 @@ For the third kind an agent has to be **cautious**: act only if every hypothesis
 - This costs only about `log (1 / δ)` rounds of holding back, if the danger shows in what can be seen meanwhile (`price_of_caution`).
 - If it does not show, the agent can be held back for ever (`hidden_danger`). So it matters most whether there are safe ways to look.
 
-## 3. What this says about concepts
+## 3. What goes beyond Bayes' rule
+
+In [Radical Probabilism](https://www.lesswrong.com/posts/xJyY5QkQvNJpZLJRo/radical-probabilism-1) Abram Demski argues that a rational change of belief need not follow Bayes' rule, since beliefs also change by thinking. What remains is that nobody can predict the changes, and that they come to an end. The post also says that every update is a Bayesian update for the right virtual evidence. In a market both statements become precise.
+
+- **Wealth always follows Bayes' rule.** If traders make fair bets and no outcome creates wealth, then prices are the average belief and wealth changes by Bayes' rule (`clearing_is_bayes`). Here `p o * F o` is the belief of a trader whose bet multiplies its wealth by `F o`. But the belief may depend on the prices, and no belief needs to be fixed in advance.
+- **Hypotheses may be silent.** Whoever has nothing to say believes the prices (`silent_belief`). A market follows each hypothesis where it speaks (`area_loss_le`). A Bayesian whose hypotheses all have to be complete can sacrifice an area for ever: in `mixture_sacrifices` the forecast for every third round gets worse and worse although one hypothesis is right there. If each of the two speaks only where it is good, all rounds are fine (`silence_protects`).
+- **Beliefs may change by thinking.** A bet can pay the market's own price of the next day. Prices that clear are safe against every payoff, so also against this one (`Thinking.lean`). With some wealth that leans against the price, all squared changes add up to at most `1 / 2` for each question plus a constant (`exists_steady_pricer`). So nobody gains more from us if we think for longer. The price of a question that is never answered converges (`exists_thinking_pricer`).
+
+Bayes' rule by itself excludes no change of mind (`any_change_is_bayes`). What excludes some changes is that others can bet on them.
+
+## 4. Multiplying instead of adding
+
+Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) takes expectations of logarithms. For beliefs this is what the market already does: the bet with the highest expected logarithm is one's own belief, and no other (`best_bet`). For acts it adds something (`Veto.lean`).
+
+Let each hypothesis say which part of what matters is left after an act. On arithmetic average a hypothesis with a small weight is outvoted, even if it warns of ruin (`average_accepts_ruin`). On geometric average it has a veto, as strong as its weight times the logarithm of the loss. With weights that follow Bayes' rule:
+
+- In every round, including the first, the expected logarithmic loss under the truth is at most that of a safe act divided by the starting weight of the truth (`expected_harm_le`).
+- A false warning of a disaster of logarithmic size `M` holds the agent back for a number of rounds of the order of `log M`, if the outcomes tell it from the truth (`price_of_veto`). A threat that is exaggerated twice as much gains only a constant.
+
+This is the cautious rule of Section 2 without a fixed level `δ`: the worse the disaster, the longer a hypothesis is listened to.
+
+## 5. What this says about concepts
 
 An area can be watched only if it can be named. When a learner splits a concept (`Values/AsymmetricSharedOntologies.lean`), the parts become areas that can be protected. Before the split, a loss in one part can be hidden by a gain in another, since only the average over the concept is kept.
 
 Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, while learning the values of all of them takes `k` times as many questions (`Values/SplitCost.lean`). The first keeps the errors in a part from adding up in one direction, and the second finds out what the part is worth.
 
-## 4. Questions
+## 6. Questions
 
-1. **Countably many traders.** With shares `2 ^ (- length of description)` the price for an area would be the length of its description, so harm would be prevented in proportion to how simply it can be described. The finite case is proved here. For squared errors `Values/BayesianTeam.lean` has an infinite list of methods that join over time (`everyone_error_le`), and logical induction has the countable case for its own construction.
-2. **Who proposes new areas?** An exploiter that starts to win points to an area that is missing from the list. Can a market be built that adds it, with a bound on what is lost before?
+1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do.
+2. **Who proposes new areas?** Any procedure may, and its proposals are then protected. Which procedure finds an area soon after somebody starts to win in it? For areas in a language one can list them all. For a new concept one cannot.
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
-4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices. `PerformativeOmniprediction.lean` treats such reactions for calibration.
-5. **Many claims at once.** The search for a clearing price here is for one payoff at a time.
+4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
+5. **Many open questions at once.** In `Thinking.lean` one question is open at a time. For several, prices that clear have to be found together, as in logical induction.
+6. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

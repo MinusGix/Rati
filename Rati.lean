@@ -182,6 +182,10 @@ import Rati.Market.Basic
 import Rati.Market.Exploitation
 import Rati.Market.Caution
 import Rati.Market.Instances
+import Rati.Market.EveryArea
+import Rati.Market.Beliefs
+import Rati.Market.Thinking
+import Rati.Market.Veto
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
 import Rati.Bridge.Control

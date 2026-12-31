@@ -8,6 +8,8 @@ The idea of combining values this way comes from Scott Garrabrant's [geometric r
 
 [How much is a doubling worth to it?](PULL.md) finds the general condition behind these results. The product is one of many structures that satisfy it.
 
+If the parts are hypotheses about the world instead of values, the same rule makes an agent cautious. [Markets in general](threads/MARKETS_IN_GENERAL.md) explains how.
+
 [GeometricChoice.lean](../Rati/Irrationality/GeometricChoice.lean) proves the results cited by theorem name. The simulation figures and the section on training are separate and marked as such.
 
 ## 1. Where the textbook rule rewards harm
