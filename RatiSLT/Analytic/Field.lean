@@ -141,6 +141,33 @@ def evaluate (z : C(Domain (fun i => (R i).block), ℝ)) (i : I) :=
 theorem continuous_evaluate : Continuous (evaluate R) :=
   continuous_pi fun i => (R i).continuous_out.comp (continuous_restrict _ _)
 
+/-- Joint convergence retaining the whole input field alongside
+the observed responses. Additional continuous functionals of that
+field can be taken even after a random selection among responses. -/
+theorem joint_input [Finite I] [IsProbabilityMeasure q] (hiid : IsIIDSample q Xs P) :
+    ∃ (Q : Measure C(Domain (fun i => (R i).block), ℝ)) (_ : IsProbabilityMeasure Q)
+      (E : EmpiricalProcessLimit q (observations (fun i => (R i).block)) Xs P Q),
+        TendstoInDistribution (fun n ω => ((fun i => Y i n ω), E.Ψ n ω)) atTop
+          (fun ω => (evaluate R (E.Ψlim ω), E.Ψlim ω)) (fun _ => P) Q := by
+  let := Fintype.ofFinite I
+  let A i := (R i).block
+  obtain ⟨Q,hQ,⟨E⟩⟩ := process A hiid
+  refine ⟨Q,hQ,E,tendstoInDistribution_of_tendstoInMeasure_sub _ _
+    (E.tendsto.continuous_comp ((continuous_evaluate R).prodMk continuous_id)) ?_
+    (fun n => (AEMeasurable.of_eval fun i => (R i).measurable n).prodMk
+      (E.tendsto.forall_aemeasurable n))⟩
+  let err (x : ℕ × Ω) := (fun i => Y i x.1 x.2) - evaluate R (E.Ψ x.1 x.2)
+  have he : Tendsto err (inProbability P) (𝓝 0) := by
+    refine tendsto_pi_nhds.mpr fun i => ?_
+    refine (R i).error (fun n ω => restrict A i (E.Ψ n ω)) ?_
+    intro n
+    filter_upwards [E.Ψ_ae_eq n] with ω h u
+    exact h ⟨i,u⟩
+  let e := fun x => (err x, (0 : C(Domain A, ℝ)))
+  have hp : Tendsto e (inProbability P) (𝓝 0) := he.prodMk_nhds tendsto_const_nhds
+  convert! (tendsto_inProbability_iff (f := e) (a := 0)).mp hp with n ω
+  simp only [Pi.sub_apply, Function.comp_apply, id_eq, Prod.mk_sub_mk, sub_self, e, err]
+
 /-- Joint convergence with an explicit common Gaussian field, including
 all mixed covariances. No independence between the responses is required. -/
 theorem joint [Finite I] [IsProbabilityMeasure q] (hiid : IsIIDSample q Xs P) :
@@ -148,18 +175,8 @@ theorem joint [Finite I] [IsProbabilityMeasure q] (hiid : IsIIDSample q Xs P) :
       (E : EmpiricalProcessLimit q (observations (fun i => (R i).block)) Xs P Q),
         TendstoInDistribution (fun n ω i => Y i n ω) atTop
           (evaluate R ∘ E.Ψlim) (fun _ => P) Q := by
-  let := Fintype.ofFinite I
-  let A i := (R i).block
-  obtain ⟨Q,hQ,⟨E⟩⟩ := process A hiid
-  refine ⟨Q,hQ,E,tendstoInDistribution_of_tendstoInMeasure_sub _ _
-    (E.tendsto.continuous_comp (continuous_evaluate R)) ?_
-    (fun n => AEMeasurable.of_eval fun i => (R i).measurable n)⟩
-  let err (x : ℕ × Ω) := (fun i => Y i x.1 x.2) - evaluate R (E.Ψ x.1 x.2)
-  refine (tendsto_inProbability_iff (f := err) (a := 0)).mp (tendsto_pi_nhds.mpr fun i => ?_)
-  refine (R i).error (fun n ω => restrict A i (E.Ψ n ω)) ?_
-  intro n
-  filter_upwards [E.Ψ_ae_eq n] with ω h u
-  exact h ⟨i,u⟩
+  obtain ⟨Q,hQ,E,h⟩ := joint_input R hiid
+  exact ⟨Q,hQ,E,h.continuous_comp continuous_fst⟩
 
 /-- Multivariate CLT on arbitrary observation spaces in a form with
 a canonical target space and explicit covariance, including singular

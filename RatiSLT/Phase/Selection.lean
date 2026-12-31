@@ -290,15 +290,21 @@ def ExactTies (L : List (Layer E I)) (P : Measure Ω) (Y : ℕ → Ω → E)
   ∀ᵐ ω ∂Q, ∀ a ∈ L, ∀ i j, a.score (Z ω) i = a.score (Z ω) j →
     ∀ n, ∀ᵐ ψ ∂P, a.score (Y n ψ) i = a.score (Y n ψ) j
 
-/-- Joint posterior and free energy law for an arbitrary hierarchy
-of random competing scores. Limiting ties and singular input laws
-are allowed, including perfectly dependent terminal corrections. -/
-theorem selection (h : TendstoInDistribution Y atTop Z (fun _ => P) Q)
+/-- Retain any jointly convergent side statistic through the random
+selection of a face. It can be singularly dependent on every score. -/
+theorem selection_joint {F : Type*} [MeasurableSpace F] [PseudoMetricSpace F]
+    [BorelSpace F] [SecondCountableTopology F] {U : ℕ → Ω → F} {V : Ω' → F}
+    (h : TendstoInDistribution (fun n ω => (Y n ω, U n ω)) atTop
+      (fun ω => (Z ω, V ω)) (fun _ => P) Q)
     (hs : Separated L) (hr : Continuous r) (ht : ExactTies L P Y Q Z) :
-    TendstoInDistribution (fun m => output L r m ∘ Y m) atTop
-      (limit L r ∘ Z) (fun _ => P) Q := by
-  have hm (m) := (continuous_output L hr m).measurable
-  refine moving_map (C := constraints L P Y) h ?_ hm ?_ ?_
+    TendstoInDistribution (fun n ω => (output L r n (Y n ω), U n ω)) atTop
+      (fun ω => (limit L r (Z ω), V ω)) (fun _ => P) Q := by
+  let g (n : ℕ) (x : E × F) := (output L r n x.1, x.2)
+  have hm (n) : Measurable (g n) :=
+    (((continuous_output L hr n).comp continuous_fst).prodMk continuous_snd).measurable
+  refine moving_map (Y := fun n ω => (Y n ω, U n ω)) (Z := fun ω => (Z ω, V ω))
+    (C := Prod.fst ⁻¹' constraints L P Y) (g := g)
+    (G := fun x => (limit L r x.1, x.2)) h ?_ hm ?_ ?_
   · intro m
     change ∀ᵐ ω ∂P, ∀ a ∈ {k | k ∈ L}, ∀ i j, _ → _
     rw [ae_ball_iff (List.finite_toSet L).countable]
@@ -306,13 +312,29 @@ theorem selection (h : TendstoInDistribution Y atTop Z (fun _ => P) Q)
     refine ae_all_iff.mpr fun i => ae_all_iff.mpr fun j => ae_all_iff.mpr fun he => he m
   · refine aemeasurable_of_tendsto_metrizable_ae atTop
       (fun n => (hm n).comp_aemeasurable h.aemeasurable_limit) ?_
-    exact ae_of_all _ fun ω => tendsto_output hs hr tendsto_id tendsto_const_nhds
-      (fun _ _ _ _ he => Eventually.of_forall fun _ => he)
+    filter_upwards with ω
+    have hd := tendsto_output hs hr (tendsto_id (x := atTop))
+      (tendsto_const_nhds (x := Z ω)) (fun _ _ _ _ he => Eventually.of_forall fun _ => he)
+    exact hd.prodMk_nhds (tendsto_const_nhds (x := V ω))
   filter_upwards [ht] with ω hw
-  refine tendsto_output hs hr tendsto_fst (tendsto_snd.mono_right nhdsWithin_le_nhds) ?_
+  have hy : Tendsto Prod.snd (atTop (α := ℕ) ×ˢ
+      𝓝[Prod.fst ⁻¹' constraints L P Y] (Z ω, V ω)) (𝓝 (Z ω, V ω)) :=
+    tendsto_snd.mono_right nhdsWithin_le_nhds
+  refine (tendsto_output hs hr tendsto_fst hy.fst_nhds ?_).prodMk_nhds hy.snd_nhds
   intro a ha i j he
   filter_upwards [tendsto_snd.eventually eventually_mem_nhdsWithin] with x hx
   exact hx a ha i j (hw a ha i j he)
+
+/-- Joint posterior and free energy law for an arbitrary hierarchy
+of random competing scores. Limiting ties and singular input laws
+are allowed, including perfectly dependent terminal corrections. -/
+theorem selection (h : TendstoInDistribution Y atTop Z (fun _ => P) Q)
+    (hs : Separated L) (hr : Continuous r) (ht : ExactTies L P Y Q Z) :
+    TendstoInDistribution (fun m => output L r m ∘ Y m) atTop
+      (limit L r ∘ Z) (fun _ => P) Q := by
+  have hu := h.continuous_comp (continuous_id.prodMk (continuous_const (y := ())))
+  exact (selection_joint (U := fun _ _ => ()) (V := fun _ => ()) hu hs hr ht).continuous_comp
+    continuous_fst
 
 end Layer
 end Gibbs

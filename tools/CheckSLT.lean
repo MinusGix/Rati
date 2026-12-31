@@ -135,6 +135,7 @@ import RatiSLT.Analytic.SlowCost
 import RatiSLT.Analytic.LossSplit
 import RatiSLT.Analytic.MixturePaths
 import RatiSLT.Analytic.ParameterLaw
+import RatiSLT.Analytic.PosteriorMixture
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1612,6 +1613,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.kernel_zero_unique,
     ``Rati.SLT.Phase.Basin.Atlas.kernel_support,
     ``Rati.SLT.Phase.Basin.ChartLaw.parameters,
+    ``Rati.SLT.Phase.Gibbs.Layer.selection_joint,
+    ``Rati.SLT.Phase.Response.joint_input,
+    ``Rati.SLT.Phase.Basin.coupled_fields,
+    ``Rati.SLT.Phase.Basin.TiltProfile.select_locations,
+    ``Rati.SLT.Phase.Basin.TiltProfile.spatial_unique,
+    ``Rati.SLT.Phase.Basin.full_parameter_limit,
+    ``Rati.SLT.Phase.Basin.cooling_joint,
+    ``Rati.SLT.Phase.Basin.controlled_parameters,
+    ``Rati.SLT.Phase.Basin.TiltProfile.pooled_integral,
+    ``Rati.SLT.Phase.Basin.TiltProfile.pooled_law,
+    ``Rati.SLT.Phase.Basin.TiltProfile.pooled_support,
+    ``Rati.SLT.Phase.Basin.observed_cooling,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

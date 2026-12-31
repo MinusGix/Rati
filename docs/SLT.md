@@ -2404,6 +2404,24 @@ The extra coordinate may retain correlated measurements. `ChartLaw.parameters` g
 
 **Exactly which local singularities remain?** Every $D(x)$ is strictly positive. The projected measures for all fields have the same null sets. Testing the cooling limit by bounded continuous distances and using §99 proves that their common support is precisely the set where the local pair equals the global $(\lambda,m)$. This identifies the support even for fields outside the Gaussian support. It gives no deterministic division of mass at positive limiting temperature. The regularity here is that of the original Watanabe basin. Continuous prior splittings as in §103 need not converge.
 
+### 106. The law of a draw from competing singular basins
+
+[SpatialSelection](../RatiSLT/Analytic/SpatialSelection.lean) combines §24 and §105. Give each label $i$ its own parameter space, likelihood, prior and resolution. Assume integrable reference scores and square-integrable contrasts to one anchor. At adaptive $\beta_n\to\beta>0$ in probability we have joint convergence in distribution
+$$
+ \left((p_{n,i})_i,\ F_n^{\rm centered},\ (P_{n,i})_i\right)
+ \ \Rightarrow\
+ \left((p_i)_i,\ F^{\rm terminal},\ (\Pi_i(\sqrt\beta\,Z_i))_i\right).
+$$
+Here $p_{n,i}$ is the posterior weight of basin $i$, while $P_{n,i}$ is the conditional probability measure over its parameters. The Gaussian score, the terminal integrals deciding relative weights and all the chart fields $Z_i$ come from **one** empirical process. The selection keeps the dependences, including at ties. The same process works for each choice of §24's tilt profile. The joint outcome law is independent of the anchor, the resolution atlases and the realization of the limiting process. At the feedback-controlled square-root transition of §19 the analogous joint result has random weights and deterministic conditional laws $\Pi_i(0)$.
+
+For continuous observations $f_i$ in any common second countable σ-compact metric space, [PosteriorMixture](../RatiSLT/Analytic/PosteriorMixture.lean) gives the whole conditional observation law. Integrating a bounded continuous test against it equals the ratio of the two tilted sums of **raw empirical evidences**, with the test inserted in the numerator. In particular labels with different parameter dimensions may produce the same observation. The limit at positive power is
+$$
+ \sum_i p_i\,(f_i)_*\Pi_i(\sqrt\beta\, Z_i),
+ \qquad
+ \mathrm{supp} = \bigcup_{i\ \mathrm{survives}} f_i(S_i),
+$$
+where $S_i$ is the leading local locus in basin $i$. The support formula is pointwise in the limit field. It follows from positivity exactly on the final face and compactness of the local loci. An observable can lose all trace of a switch when the pushforwards coincide.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

@@ -189,7 +189,9 @@ namespace TiltProfile
 
 variable (u : TiltProfile I)
 
-private theorem stable [Fintype I] (hiid : IsIIDSample q Xs P)
+/-- Under square-integrable reference contrasts the empirical ties
+are exact on every surviving simultaneous face. -/
+theorem exact_ties [Fintype I] (hiid : IsIIDSample q Xs P)
     (hint : ∀ i, Integrable (D i).reference q) (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q)
     (h : TendstoInDistribution (readings D a b Xs) atTop Z (fun _ => P) Q) (hβ : 0 < β) :
     Layer.ExactTies (u.layers D) P (fun n ψ => (readings D a b Xs n ψ,b (n, ψ)))
@@ -263,7 +265,7 @@ theorem selection (hiid : IsIIDSample q Xs P)
   have h' := h.prodMk_of_tendstoInMeasure_const _ _ _ (tendsto_inProbability_iff.mp hb) hm
   have hr : Continuous u.terminal :=
     continuous_pi fun _ => continuous_const.sub ((continuous_apply _).comp continuous_fst)
-  have hs := Layer.selection h' (u.separated D) hr (u.stable D a hiid hint h₂ h hβ)
+  have hs := Layer.selection h' (u.separated D) hr (u.exact_ties D a hiid hint h₂ h hβ)
   exact hs.congr (fun n => ae_of_all _ (u.result_eq D a hint b Xs n)) EventuallyEq.rfl
 
 end TiltProfile
