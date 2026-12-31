@@ -20,19 +20,21 @@ fraction towards every answer and so forgets old ones.
   value, and constants for starting out and for confidence. A move may depend on earlier answers
   and forecasts. Steady drift and sudden jumps are charged differently, whichever is cheaper.
 * **`speed_limit`**: to follow a value to within about `ε`, it is enough that it moves at most
-  `ε ^ 3 / (8 * gain ^ 2)` between consecutive askings.
-* **`expected_lag_le`**: for one question asked every round, the expected squared error at any given
-  moment, not only on average over the run.
+  `ε ^ 3 / gain ^ 2` between consecutive askings.
+* **`error_at_any_moment`**: when the questions follow a schedule fixed in advance, a bound on the
+  expected squared error of every question at every moment, asked or not.
 * **`following_beats_averaging`**: when a value jumps, the errors of a running average grow with the
   length of the run, and those of a tracker do not.
-* **`no_method_follows_faster`**: if a value drifts by `v` per answer, every method has errors of
-  order `v ^ (1 / 3)`. So a speed of order `ε ^ 3` is the most that following to within `ε` allows.
+
+One inequality for a single round, `exp_round_le`, is behind `tracking_error_le` here and behind the
+market in `TrackerMarket`. `QuestionBudget` shows that a speed of order `ε ^ 3` is the most that
+following to within `ε` allows.
 
 ## What is not covered
 
-The step has to be chosen with the speed of change in mind. With several adaptively chosen questions
-the bounds concern the sum of a question's squared errors, not its error at one chosen moment. The
-constants are not tight.
+The step has to be chosen with the speed of change in mind. `TrackerMarket` removes this for values
+that are single numbers. When the questions are chosen from the answers, the bounds concern the sum
+of a question's squared errors, not its error at one chosen moment.
 -/
 
 namespace Rati.Values.DriftingValues
@@ -107,9 +109,10 @@ def shift (q : (t : ℕ) → (Fin t → Bool) → ι) (lo hi : (t : ℕ) → (Fi
   if asked (one q) (q t h₀) t h₀ = 0 then 0 else
     max |lo t h₀ - lastSeen q lo t h₀ (q t h₀)| |hi t h₀ - lastSeen q hi t h₀ (q t h₀)|
 
-/-- What a move of size `w` costs with step `a` and gain `g`. Steady small moves cost
-`4 * g ^ 2 * w ^ 2 / a ^ 2` each, and a sudden large one at most `6 * g * w / a`. -/
-def toll (a g w : ℚ) : ℚ := min (6 * g * w / a) (4 * g ^ 2 * w ^ 2 / a ^ 2)
+/-- What a move of size `w` costs with step `a` and gain `g`. The tracker follows a value that moves
+by `w` per asking at a distance of about `r = g * w / a`, and pays `2 * r ^ 2` for each such move. A
+sudden large move costs at most `2 * r`. -/
+def toll (a g w : ℚ) : ℚ := 2 * min (g * w / a) ((g * w / a) ^ 2)
 
 /-- The response is anchored to an interval that may change from round to round: at round `t` a yes
 has chance `(1 - α) * u + α * p` for some `u` in `[lo t h₀, hi t h₀]`, where `p` is the forecast and
@@ -163,78 +166,152 @@ theorem lastSeen_meets_unit {q : (t : ℕ) → (Fin t → Bool) → ι}
     · exact hv T h₀
     · exact ih h₀
 
+private theorem round_quadratic {g β κ A B y : ℝ} (hβ : 0 < β) (hβg : β * g ≤ 1 / 8) (hg : 1 ≤ g)
+    (hκ : 1 ≤ κ) (hκg : κ ≤ 2 * g) :
+    3 / 4 * A ^ 2 + 4 / 5 * B ^ 2 + β * ((κ - 1) * A - B) ^ 2 +
+      1 / 20 * (2 * (A * (1 - β * (κ - 1)) + β * B) - β * y) ^ 2 ≤
+        (2 * κ - 1) * A ^ 2 + B ^ 2 + β * y ^ 2 / 4 := by
+  set r := κ - 1 with hr
+  have hr0 : 0 ≤ r := by linarith
+  have hβ1 : β ≤ 1 / 8 := by nlinarith
+  have hβr : β * r ≤ 1 / 4 := by nlinarith
+  have hβr0 : 0 ≤ β * r := by positivity
+  set P := A * (1 - β * r) + β * B with hP
+  have h1 : (2 * P - β * y) ^ 2 ≤ 160 / 39 * P ^ 2 + 40 * β ^ 2 * y ^ 2 := by
+    nlinarith [sq_nonneg (2 * P + 39 * (β * y))]
+  have h2 : β ^ 2 * y ^ 2 ≤ β * y ^ 2 / 8 := by
+    nlinarith [mul_nonneg hβ.le (sq_nonneg y)]
+  have h3 : P ^ 2 ≤ (1 + β) * (A ^ 2 + β * B ^ 2) := by
+    have h4 : (A * (1 - β * r)) ^ 2 ≤ A ^ 2 := by
+      rw [mul_pow]
+      exact mul_le_of_le_one_right (sq_nonneg A) (pow_le_one₀ (by linarith) (by linarith))
+    have h5 : P ^ 2 = (1 + β) * ((A * (1 - β * r)) ^ 2 + β * B ^ 2) -
+        β * (A * (1 - β * r) - B) ^ 2 := by rw [hP]; ring
+    have h6 : 0 ≤ β * (A * (1 - β * r) - B) ^ 2 := by positivity
+    nlinarith
+  have h4 : (1 + β) * (A ^ 2 + β * B ^ 2) ≤ 9 / 8 * (A ^ 2 + B ^ 2 / 8) := by
+    have h5 : A ^ 2 + β * B ^ 2 ≤ A ^ 2 + B ^ 2 / 8 := by nlinarith [sq_nonneg B]
+    have h6 : 0 ≤ A ^ 2 + β * B ^ 2 := by positivity
+    nlinarith
+  have h5 : β * (r * A - B) ^ 2 ≤ 2 * r * A ^ 2 + B ^ 2 / 7 := by
+    have h6 : (r * A - B) ^ 2 ≤ 8 * r ^ 2 * A ^ 2 + 8 / 7 * B ^ 2 := by
+      nlinarith [sq_nonneg (7 * (r * A) + B)]
+    have h7 := mul_le_mul_of_nonneg_left h6 hβ.le
+    have h8 : β * (8 * r ^ 2 * A ^ 2) ≤ 2 * r * A ^ 2 := by
+      have : 8 * (β * r) * (r * A ^ 2) ≤ 2 * (r * A ^ 2) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      linarith
+    have h9 : β * (8 / 7 * B ^ 2) ≤ B ^ 2 / 7 := by nlinarith [sq_nonneg B]
+    linarith
+  have hκr : κ = r + 1 := by rw [hr]; ring
+  rw [hκr]
+  nlinarith [sq_nonneg A, sq_nonneg B]
+
+/-- **One Round of Betting on a Surprise**: a yes has chance `ρ`, the forecast is `p`, and the value
+lies `A` above the forecast, so `ρ - p = κ * A / g`. Another estimate lies `B` above the value and
+takes a step `β`. The quantity `V` is what the round brings it, in lower errors and in winnings
+against the forecast. On average, in the exponential sense, this pays for `3 / 4 * A ^ 2` and
+`4 / 5 * B ^ 2`, up to a noise term `β * g ^ 2 / 4`.
+
+A single tracker is the case `A = -B`. The market of trackers in `TrackerMarket` uses all of it. -/
+theorem exp_round_le {g β κ A B p ρ : ℝ} (hβ : 0 < β) (hβg : β * g ≤ 1 / 8) (hg : 1 ≤ g)
+    (hκ : 1 ≤ κ ∧ κ ≤ 2 * g) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (hp : ρ - p = κ * A / g) (K : ℝ) :
+    let V : ℝ → ℝ := fun b => 2 * g * A * (b - p) - A ^ 2 + B ^ 2 - β * (g * (b - p) - (A + B)) ^ 2
+    ρ * Real.exp (K - 2 / (5 * g ^ 2) * V 1) + (1 - ρ) * Real.exp (K - 2 / (5 * g ^ 2) * V 0) ≤
+      Real.exp (K - 2 / (5 * g ^ 2) * (3 / 4 * A ^ 2 + 4 / 5 * B ^ 2 - β * g ^ 2 / 4)) := by
+  intro V
+  have hg0 : 0 < g := by linarith
+  have hpρ : p = ρ - κ * A / g := by linarith
+  set P := A * (1 - β * (κ - 1)) + β * B with hP
+  let D := g * (2 * P - β * (g * (1 - 2 * ρ)))
+  set m := (2 * κ - 1) * A ^ 2 + B ^ 2 - β * (g ^ 2 * (ρ * (1 - ρ)) + ((κ - 1) * A - B) ^ 2) with hm
+  have hV : ∀ b, b ^ 2 = b → V b = m + D * (b - ρ) := fun b hb => by
+    simp only [V, D, hm, hP, hpρ]
+    field_simp
+    linear_combination (-β * g ^ 2) * hb
+  have h := yes_no_mgf_add_le hρ.1 hρ.2 (K - 2 / (5 * g ^ 2) * m) (-(2 / (5 * g ^ 2) * D))
+  rw [hV 1 (by norm_num), hV 0 (by norm_num)]
+  refine le_trans (le_of_eq ?_) (h.trans (Real.exp_le_exp.mpr ?_))
+  · congr 3 <;> ring
+  · have hq := round_quadratic (A := A) (B := B) (y := g * (1 - 2 * ρ)) hβ hβg hg hκ.1 hκ.2
+    have hs : (-(2 / (5 * g ^ 2) * D)) ^ 2 / 8 =
+        2 / (5 * g ^ 2) * (1 / 20 * (2 * P - β * (g * (1 - 2 * ρ))) ^ 2) := by
+      simp only [D]
+      field_simp
+      ring
+    rw [hs]
+    have hc : 0 ≤ 2 / (5 * g ^ 2) := by positivity
+    have := mul_le_mul_of_nonneg_left hq hc
+    rw [hm]
+    nlinarith [this]
+
 /-- What the exponential argument controls for question `i`: the errors of all its forecasts, less
 an allowance for the moves of its value and for noise. -/
 def overrun (q : (t : ℕ) → (Fin t → Bool) → ι) (step gain : ι → ℚ)
     (lo hi : (t : ℕ) → (Fin t → Bool) → ℚ) (i : ι) (T : ℕ) (h : Fin T → Bool) : ℚ :=
-  (if asked (one q) i T h = 0 then 1 / 4 else
-    distToInterval (lastSeen q lo T h i) (lastSeen q hi T h i) (tracked q step T h i) ^ 2) /
-      (2 * step i * gain i) +
-    (total (one q) i (fun t h₀ _ => lag q step lo hi t h₀) T h -
-      total (one q) i (fun t h₀ _ => toll (step i) (gain i) (shift q lo hi t h₀)) T h -
-        gain i / (2 * step i) - step i * gain i * asked (one q) i T h / 2) / (4 * gain i ^ 2)
+  2 / (5 * gain i ^ 2) * (total (one q) i (fun t h₀ _ => lag q step lo hi t h₀) T h -
+    total (one q) i (fun t h₀ _ => toll (step i) (gain i) (shift q lo hi t h₀)) T h -
+      step i * gain i / 4 * asked (one q) i T h - gain i / (4 * step i) +
+        gain i / step i * if asked (one q) i T h = 0 then 1 / 4 else
+          distToInterval (lastSeen q lo T h i) (lastSeen q hi T h i) (tracked q step T h i) ^ 2)
 
-private theorem shrink_le {β : ℚ} (h0 : 0 < β) (h1 : β ≤ 1) :
-    ((1 + β / 2) * (1 - β) ^ 2 + β / 2) * (1 + β / 2) ≤ 1 := by
-  nlinarith [mul_nonneg h0.le (sub_nonneg.mpr h1), mul_nonneg (mul_nonneg h0.le h0.le)
-    (sub_nonneg.mpr h1), pow_pos h0 3, pow_pos h0 4]
-
-/-- One round of bookkeeping: `d` is the distance to the new interval, `D` the distance to the old
-one and `w` the move. The answer shrinks the error enough to pay for a share of `d ^ 2`, and the
-move costs the smaller of two prices. -/
-private theorem budget_le {β d D w : ℚ} (h0 : 0 < β) (h1 : β ≤ 1) (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
-    (hD1 : D ≤ 1) (hw : 0 ≤ w) (hd : d ≤ D + w) :
-    ((1 + β / 2) * (1 - β) ^ 2 + β / 2) * d ^ 2 ≤ D ^ 2 + min (3 * w) (2 / β * w ^ 2) := by
-  have hf0 : 0 ≤ (1 + β / 2) * (1 - β) ^ 2 + β / 2 := by positivity
-  have hf := shrink_le h0 h1
-  have h2 : d ^ 2 ≤ (D + w) ^ 2 := pow_le_pow_left₀ hd0 hd 2
-  rcases min_choice (3 * w) (2 / β * w ^ 2) with h | h <;> rw [h]
-  · have hsq : d ^ 2 ≤ D ^ 2 + 3 * w := by
-      rcases le_total w 1 with hw1 | hw1
-      · nlinarith [mul_nonneg hw (sub_nonneg.mpr hD1), mul_nonneg hw (sub_nonneg.mpr hw1)]
-      · nlinarith [sq_nonneg D]
-    have hf1 : (1 + β / 2) * (1 - β) ^ 2 + β / 2 ≤ 1 := by nlinarith
-    exact (mul_le_of_le_one_left (sq_nonneg d) hf1).trans hsq
-  · have hsq : d ^ 2 ≤ (1 + β / 2) * (D ^ 2 + 2 / β * w ^ 2) := by
-      have h3 : (1 + β / 2) * (D ^ 2 + 2 / β * w ^ 2) - (D + w) ^ 2 =
-          β / 2 * (D - 2 / β * w) ^ 2 := by
-        field_simp
-        ring
-      have h4 : 0 ≤ β / 2 * (D - 2 / β * w) ^ 2 := by positivity
-      linarith
-    have hR : 0 ≤ D ^ 2 + 2 / β * w ^ 2 := by positivity
-    calc _ ≤ ((1 + β / 2) * (1 - β) ^ 2 + β / 2) * ((1 + β / 2) * (D ^ 2 + 2 / β * w ^ 2)) :=
-          mul_le_mul_of_nonneg_left hsq hf0
-      _ = ((1 + β / 2) * (1 - β) ^ 2 + β / 2) * (1 + β / 2) * (D ^ 2 + 2 / β * w ^ 2) := by ring
-      _ ≤ 1 * (D ^ 2 + 2 / β * w ^ 2) := mul_le_mul_of_nonneg_right hf hR
-      _ = _ := one_mul _
+/-- One move: `d` is the distance to the new interval, `D` the distance to the old one and `w` the
+move. Its price is paid from half of `d ^ 2` and a toll. -/
+theorem move_le {a g d D w : ℚ} (ha : 0 < a) (hg : 0 < g) (hd0 : 0 ≤ d) (hd1 : d ≤ 1)
+    (hw : 0 ≤ w) (hd : d ≤ D + w) :
+    g / a * d ^ 2 ≤ g / a * D ^ 2 + (1 / 2 * d ^ 2 + toll a g w) := by
+  have h1 : d ^ 2 ≤ D ^ 2 + 2 * d * w := by
+    rcases le_total d w with h | h
+    · nlinarith [mul_nonneg hd0 (sub_nonneg.mpr h), sq_nonneg D]
+    · nlinarith [pow_le_pow_left₀ (sub_nonneg.mpr h) (by linarith : d - w ≤ D) 2, sq_nonneg w]
+  have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ g / a)
+  set r := g * w / a with hr
+  have hr0 : 0 ≤ r := by positivity
+  have h3 : g / a * (2 * d * w) = 2 * d * r := by
+    rw [hr]
+    ring
+  have h4 : 2 * d * r ≤ 1 / 2 * d ^ 2 + 2 * min r (r ^ 2) := by
+    rcases min_choice r (r ^ 2) with h | h <;> rw [h]
+    · nlinarith [mul_nonneg hr0 (sub_nonneg.mpr hd1), sq_nonneg d]
+    · nlinarith [sq_nonneg (d - 2 * r)]
+  rw [toll]
+  linarith
 
 /-- Forecasts and values share the unit interval, so no distance exceeds `1`. -/
-private theorem dist_le_one {lo hi x : ℚ} (hx : 0 ≤ x ∧ x ≤ 1) (hv : lo ≤ 1 ∧ 0 ≤ hi) :
+theorem dist_le_one {lo hi x : ℚ} (hx : 0 ≤ x ∧ x ≤ 1) (hv : lo ≤ 1 ∧ 0 ≤ hi) :
     distToInterval lo hi x ≤ 1 :=
   max_le zero_le_one (max_le (by linarith [hx.1]) (by linarith [hx.2]))
+
+theorem shift_nonneg (q : (t : ℕ) → (Fin t → Bool) → ι) (lo hi : (t : ℕ) → (Fin t → Bool) → ℚ)
+    (t : ℕ) (h₀ : Fin t → Bool) : 0 ≤ shift q lo hi t h₀ := by
+  rw [shift]
+  split_ifs
+  · exact le_rfl
+  · exact (abs_nonneg _).trans (le_max_left _ _)
 
 /-- **Tracking Errors Have Bounded Exponential Moments** against the question's own moves and count,
 however the questions are chosen and whatever makes the values move. -/
 theorem exp_overrun_le_one {q : (t : ℕ) → (Fin t → Bool) → ι} {step gain α : ι → ℚ}
     {lo hi : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
-    (ha : ∀ i, 0 < step i ∧ step i ≤ 1 / 2) (hg : ∀ i, 1 ≤ gain i)
+    (ha : ∀ i, 0 < step i ∧ step i ≤ 1 / 8) (hg : ∀ i, 1 ≤ gain i)
     (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     (hanch : AnchoredNow q lo hi α Y) (hv : ∀ t h₀, lo t h₀ ≤ 1 ∧ 0 ≤ hi t h₀) (i : ι) (T : ℕ) :
     ∑ h, (law (fun t h₀ => Y t h₀ (follow q step t h₀)) T h : ℝ) *
       Real.exp (overrun q step gain lo hi i T h) ≤ 1 := by
-  have hF := fun t h₀ => tracked_in_unit q ha t h₀ (q t h₀)
+  have ha' : ∀ i, 0 < step i ∧ step i ≤ 1 / 2 := fun i => ⟨(ha i).1, by linarith [(ha i).2]⟩
+  have hF := fun t h₀ => tracked_in_unit q ha' t h₀ (q t h₀)
   have hr : ∀ t h₀, 0 ≤ Y t h₀ (follow q step t h₀) ∧ Y t h₀ (follow q step t h₀) ≤ 1 :=
     fun t h₀ => hY t h₀ _ (hF t h₀).1 (hF t h₀).2
   obtain ⟨ha0, ha1⟩ := ha i
   have hgi := hg i
+  have hg0 : 0 < gain i := by linarith
   induction T with
   | zero =>
     rw [Fintype.sum_unique]
     have h0 : ∀ h : Fin 0 → Bool, overrun q step gain lo hi i 0 h = 0 := fun h => by
       simp only [overrun, asked, total, adaptQueryMartSum, Finset.univ_eq_empty, Finset.sum_empty,
-        ↓reduceIte, Nat.cast_zero, mul_zero, zero_div, sub_zero, zero_sub]
+        ↓reduceIte, Nat.cast_zero, mul_zero, sub_zero, zero_sub]
       field_simp
       ring
     simp [h0, law]
@@ -244,33 +321,30 @@ theorem exp_overrun_le_one {q : (t : ℕ) → (Fin t → Bool) → ι} {step gai
       (Rat.cast_nonneg.mpr (law_nonneg hr T h₀))).trans ih
     by_cases hq : i = q T h₀
     · set p := tracked q step T h₀ i with hp
-      have hpu := tracked_in_unit q ha T h₀ i
+      have hpu := tracked_in_unit q ha' T h₀ i
       have hfol : follow q step T h₀ = p := by rw [follow, ← hq]
       obtain ⟨u, hu, hYu⟩ := hanch T h₀ p hpu.1 hpu.2
       rw [← hq] at hYu
       set ρ := Y T h₀ (follow q step T h₀) with hρdef
       have hρ : ρ = (1 - α i) * u + α i * p := by rw [hρdef, hfol, hYu]
-      have hα0 : 0 ≤ 1 - α i := (by positivity : 0 ≤ 1 / gain i).trans (hα i).1
-      have haα : step i * (1 - α i) ≤ 1 := by nlinarith [(hα i).2]
-      obtain ⟨e, he, hmove⟩ := answer_moves (p := p) hu hα0 ha0.le haα
+      set δ := 1 - α i with hδ
+      have hδ0 : 0 < δ := (by positivity : 0 < 1 / gain i).trans_le (hα i).1
+      have hδ1 : 1 ≤ gain i * δ := by
+        have := mul_le_mul_of_nonneg_left (hα i).1 hg0.le
+        rwa [mul_one_div_cancel hg0.ne'] at this
+      have hδ2 : δ ≤ 2 := (hα i).2
+      have haα : step i * δ ≤ 1 := by nlinarith
+      obtain ⟨e, he, hmove⟩ := answer_moves (p := p) hu hδ0.le ha0.le haα
       rw [← hρ] at hmove
       set d := distToInterval (lo T h₀) (hi T h₀) p with hd
       set w := shift q lo hi T h₀ with hw
       have hd0 : 0 ≤ d := distToInterval_nonneg _ _ _
       have hd1 : d ≤ 1 := dist_le_one hpu (hv T h₀)
-      set β : ℚ := step i / gain i with hβ
-      have hβ0 : 0 < β := by positivity
-      have hβ1 : β ≤ 1 := by
-        rw [hβ, div_le_one (by linarith)]
-        linarith
-      have hshrink : 1 - step i * (1 - α i) ≤ 1 - β := by
-        have := mul_le_mul_of_nonneg_left (hα i).1 ha0.le
-        rw [mul_one_div] at this
-        linarith
-      have he2 : e ^ 2 ≤ (1 - β) ^ 2 * d ^ 2 := by
-        rw [← sq_abs, he, ← mul_pow]
-        exact pow_le_pow_left₀ (mul_nonneg (by linarith) hd0)
-          (mul_le_mul_of_nonneg_right hshrink hd0) 2
+      -- The error `B` as a signed number.
+      obtain ⟨B, hB, heB⟩ : ∃ B, B ^ 2 = d ^ 2 ∧ e = (1 - step i * δ) * B := by
+        rcases (abs_eq (mul_nonneg (by linarith) hd0)).mp he with h | h
+        · exact ⟨d, rfl, h⟩
+        · exact ⟨-d, by ring, by rw [h]; ring⟩
       set n : ℕ := asked (one q) i T h₀ with hndef
       set P := total (one q) i (fun t h₀ _ => lag q step lo hi t h₀) T h₀ with hP
       set W := total (one q) i (fun t h₀ _ => toll (step i) (gain i) (shift q lo hi t h₀)) T h₀
@@ -278,8 +352,8 @@ theorem exp_overrun_le_one {q : (t : ℕ) → (Fin t → Bool) → ι} {step gai
       -- The squared distance before this round, or its allowance before the first asking.
       set X : ℚ := if n = 0 then 1 / 4 else
         distToInterval (lastSeen q lo T h₀ i) (lastSeen q hi T h₀ i) p ^ 2 with hX
-      have hpay : ((1 + β / 2) * (1 - β) ^ 2 + β / 2) * d ^ 2 ≤
-          X + min (3 * w) (2 / β * w ^ 2) := by
+      have hpay : gain i / step i * d ^ 2 ≤
+          gain i / step i * X + (1 / 2 * d ^ 2 + toll (step i) (gain i) w) := by
         by_cases h0 : n = 0
         · have hw0 : w = 0 := by rw [hw, shift, ← hq, ← hndef, ite_eq_left h0]
           have hp0 : p = 1 / 2 := tracked_of_not_asked q step h0
@@ -287,100 +361,81 @@ theorem exp_overrun_le_one {q : (t : ℕ) → (Fin t → Bool) → ι} {step gai
             rw [hd, hp0]
             exact max_le (by norm_num)
               (max_le (by linarith [(hv T h₀).1]) (by linarith [(hv T h₀).2]))
-          have hf1 : (1 + β / 2) * (1 - β) ^ 2 + β / 2 ≤ 1 := by
-            nlinarith [shrink_le hβ0 hβ1]
           rw [hX, ite_eq_left h0, hw0]
           have h2 := pow_le_pow_left₀ hd0 hhalf 2
-          have h3 := mul_le_of_le_one_left (sq_nonneg d) hf1
-          norm_num at h2 ⊢
-          linarith
+          have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ gain i / step i)
+          have h4 : toll (step i) (gain i) 0 = 0 := by simp [toll]
+          rw [h4]
+          norm_num at h3 ⊢
+          nlinarith [sq_nonneg d]
         · have hw' : w = max |lo T h₀ - lastSeen q lo T h₀ i| |hi T h₀ - lastSeen q hi T h₀ i| := by
             rw [hw, shift, ← hq, ← hndef, ite_eq_right h0]
           rw [hX, ite_eq_right h0]
-          exact budget_le hβ0 hβ1 hd0 hd1
-            (dist_le_one hpu (lastSeen_meets_unit hv i T h₀))
-            (hw' ▸ (abs_nonneg _).trans (le_max_left _ _)) (hw' ▸ dist_shift _ _ _ _ _)
-      set M : ℚ := e / step i with hM
+          exact move_le ha0 hg0 hd0 hd1 (shift_nonneg _ _ _ _ _)
+            (hw' ▸ dist_shift _ _ _ _ _)
       have hmem : i ∈ one q T h₀ := Finset.mem_singleton.mpr hq
       -- The part of the exponent that the answer does not change.
-      set K : ℚ := (P + d ^ 2 - (W + toll (step i) (gain i) w) - gain i / (2 * step i) -
-        step i * gain i * (n + 1) / 2) / (4 * gain i ^ 2) with hK
-      have h2ag : 0 < 2 * step i * gain i := by positivity
+      set K : ℚ := 2 / (5 * gain i ^ 2) * (P + d ^ 2 - (W + toll (step i) (gain i) w) -
+        step i * gain i / 4 * (n + 1) - gain i / (4 * step i) + gain i / step i * B ^ 2) with hK
+      set β : ℚ := step i / gain i with hβ
+      have hβ0 : 0 < β := by positivity
+      have hβg : β * gain i = step i := div_mul_cancel₀ _ hg0.ne'
+      set V : ℚ → ℚ := fun b => 2 * gain i * (-B) * (b - (ρ + δ * B)) - (-B) ^ 2 + B ^ 2 -
+        β * (gain i * (b - (ρ + δ * B)) - (-B + B)) ^ 2 with hV
       have hbound : ∀ b, overrun q step gain lo hi i (T + 1) (Fin.snoc h₀ b) ≤
-          K + β / 2 * (M + (boolToRat b - ρ)) ^ 2 := fun b => by
+          K - 2 / (5 * gain i ^ 2) * V (boolToRat b) := fun b => by
         have h1 : distToInterval (lo T h₀) (hi T h₀) (p + step i * (boolToRat b - p)) ^ 2 ≤
-            (e + step i * (boolToRat b - ρ)) ^ 2 := by
-          rw [← sq_abs (e + _)]
+            (B + step i * (boolToRat b - (ρ + δ * B))) ^ 2 := by
+          rw [show B + step i * (boolToRat b - (ρ + δ * B)) = e + step i * (boolToRat b - ρ) by
+            rw [heB]; ring, ← sq_abs (e + _)]
           exact pow_le_pow_left₀ (distToInterval_nonneg _ _ _) (hmove _) 2
-        have hscale : (e + step i * (boolToRat b - ρ)) ^ 2 / (2 * step i * gain i) =
-            β / 2 * (M + (boolToRat b - ρ)) ^ 2 := by
-          rw [hM, hβ]
+        have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ gain i / step i)
+        have h3 : gain i / step i * (B + step i * (boolToRat b - (ρ + δ * B))) ^ 2 =
+            gain i / step i * B ^ 2 - V (boolToRat b) := by
+          simp only [hV, hβ]
           field_simp
-        have h2 := div_le_div_of_nonneg_right h1 h2ag.le
-        rw [hscale] at h2
+          ring
         rw [overrun, asked_snoc, total_snoc, total_snoc, lastSeen_snoc, lastSeen_snoc,
           tracked_snoc, ite_eq_left hq, ite_eq_left hq, ite_eq_left hq, ite_eq_left hmem,
           ite_eq_left hmem, ite_eq_left hmem, ite_eq_right (Nat.succ_ne_zero _), ← hp, ← hP, ← hW,
-          ← hndef, ← hw, lag, hfol, ← hd, hK]
+          ← hndef, ← hw, lag, hfol, ← hd, hK, ← mul_sub]
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         push_cast
         linarith
-      have hstep := exp_answer_step (M := M) (ρ := ρ) (u := β)
-        (Rat.cast_nonneg.mpr (hr T h₀).1) (by exact_mod_cast (hr T h₀).2)
-        (Rat.cast_nonneg.mpr hβ0.le) (by exact_mod_cast hβ1)
-      have hfinal : K + (β / 2 * (1 + β / 2) * M ^ 2 + β / 8) ≤
-          overrun q step gain lo hi i T h₀ := by
-        have h2 := mul_le_mul_of_nonneg_left he2 (by positivity : 0 ≤ 1 + β / 2)
-        have h3 : (1 + β / 2) * e ^ 2 + β / 2 * d ^ 2 - min (3 * w) (2 / β * w ^ 2) ≤ X := by
-          linarith
-        have h4 := div_le_div_of_nonneg_right h3 h2ag.le
-        have htoll : min (3 * w) (2 / β * w ^ 2) / (2 * step i * gain i) =
-            toll (step i) (gain i) w / (4 * gain i ^ 2) := by
-          rw [toll, ← min_div_div_right h2ag.le, ← min_div_div_right (by positivity), hβ]
-          congr 1
-          · field_simp
-            ring
-          · field_simp
-        have h5 : (1 + β / 2) * e ^ 2 / (2 * step i * gain i) = β / 2 * (1 + β / 2) * M ^ 2 := by
-          rw [hM, hβ]
+      have hstep := exp_round_le (g := gain i) (β := β) (κ := gain i * δ) (A := -B) (B := B)
+        (p := ρ + δ * B) (ρ := ρ) (by exact_mod_cast hβ0) (by
+          have := (Rat.cast_le (K := ℝ)).mpr (hβg.le.trans ha1)
+          push_cast at this
+          linarith)
+        (by exact_mod_cast hgi) ⟨by exact_mod_cast hδ1, by
+          have : gain i * δ ≤ 2 * gain i := by nlinarith
+          exact_mod_cast this⟩ ⟨by exact_mod_cast (hr T h₀).1, by exact_mod_cast (hr T h₀).2⟩ (by
+          have : (gain i : ℝ) ≠ 0 := by exact_mod_cast hg0.ne'
           field_simp
-        have h6 : β / 2 * d ^ 2 / (2 * step i * gain i) = d ^ 2 / (4 * gain i ^ 2) := by
-          rw [hβ]
-          field_simp
-          ring
-        have h7 : β / 8 = step i * gain i / 2 / (4 * gain i ^ 2) := by
-          rw [hβ]
-          field_simp
-          ring
-        rw [sub_div, add_div, h5, h6, htoll] at h4
-        rw [overrun, ← hp, ← hndef, ← hX, ← hP, ← hW, hK, h7]
-        have h8 : (P + d ^ 2 - (W + toll (step i) (gain i) w) - gain i / (2 * step i) -
-            step i * gain i * (n + 1) / 2) / (4 * gain i ^ 2) +
-              step i * gain i / 2 / (4 * gain i ^ 2) =
-            (P - W - gain i / (2 * step i) - step i * gain i * n / 2) / (4 * gain i ^ 2) +
-              d ^ 2 / (4 * gain i ^ 2) - toll (step i) (gain i) w / (4 * gain i ^ 2) := by ring
+          ring) K
+      have hfinal : K - 2 / (5 * gain i ^ 2) *
+          (3 / 4 * (-B) ^ 2 + 4 / 5 * B ^ 2 - β * gain i ^ 2 / 4) ≤
+            overrun q step gain lo hi i T h₀ := by
+        rw [overrun, ← hp, ← hndef, ← hX, ← hP, ← hW, hK, ← mul_sub]
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        have h1 : β * gain i ^ 2 = step i * gain i := by rw [pow_two, ← mul_assoc, hβg]
+        rw [h1, neg_sq, hB]
+        have h2 := sq_nonneg d
         linarith
-      calc _ ≤ (ρ : ℝ) * Real.exp (K + β / 2 * (M + (1 - ρ)) ^ 2) +
-            (1 - ρ) * Real.exp (K + β / 2 * (M + (0 - ρ)) ^ 2) := by
-            refine add_le_add (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
-              (Rat.cast_nonneg.mpr (hr T h₀).1)) (mul_le_mul_of_nonneg_left
-                (Real.exp_le_exp.mpr ?_) (by
-                  have : (ρ : ℝ) ≤ 1 := by exact_mod_cast (hr T h₀).2
-                  linarith))
-            · have := hbound true
-              simp only [boolToRat, ↓reduceIte] at this
-              exact_mod_cast this
-            · have := hbound false
-              simp only [boolToRat, Bool.false_eq_true, ↓reduceIte] at this
-              exact_mod_cast this
-        _ = Real.exp K * (ρ * Real.exp (β / 2 * (M + (1 - ρ)) ^ 2) +
-              (1 - ρ) * Real.exp (β / 2 * (M + (0 - ρ)) ^ 2)) := by
-            rw [Real.exp_add, Real.exp_add]
-            ring
-        _ ≤ Real.exp K * Real.exp (β / 2 * (1 + β / 2) * M ^ 2 + β / 8) :=
-            mul_le_mul_of_nonneg_left hstep (Real.exp_pos _).le
-        _ ≤ _ := by
-            rw [← Real.exp_add]
-            exact Real.exp_le_exp.mpr (by exact_mod_cast hfinal)
+      refine le_trans (add_le_add (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
+        (Rat.cast_nonneg.mpr (hr T h₀).1)) (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
+          (by exact_mod_cast sub_nonneg.mpr (hr T h₀).2))) (hstep.trans (Real.exp_le_exp.mpr ?_))
+      · have := (Rat.cast_le (K := ℝ)).mpr (hbound true)
+        simp only [boolToRat, ↓reduceIte, hV] at this
+        push_cast at this ⊢
+        exact this
+      · have := (Rat.cast_le (K := ℝ)).mpr (hbound false)
+        simp only [boolToRat, Bool.false_eq_true, ↓reduceIte, hV] at this
+        push_cast at this ⊢
+        exact this
+      · have := (Rat.cast_le (K := ℝ)).mpr hfinal
+        push_cast at this ⊢
+        exact this
     · have hne : i ∉ one q T h₀ := fun h => hq (Finset.mem_singleton.mp h)
       have hsame : ∀ b, overrun q step gain lo hi i (T + 1) (Fin.snoc h₀ b) =
           overrun q step gain lo hi i T h₀ := fun b => by
@@ -396,7 +451,7 @@ variable [Fintype ι]
 for question `i`. -/
 def kept (q : (t : ℕ) → (Fin t → Bool) → ι) (step gain : ι → ℚ)
     (lo hi : (t : ℕ) → (Fin t → Bool) → ℚ) (ℓ : ι → ℕ) (T : ℕ) : Finset (Fin T → Bool) :=
-  Finset.univ.filter fun h => ∀ i, overrun q step gain lo hi i T h ≤ ℓ i
+  Finset.univ.filter fun h => ∀ i, overrun q step gain lo hi i T h ≤ 7 / 10 * ℓ i
 
 /-- **Following Values That Move**: one question is asked per round, possibly chosen from the
 answers so far, and its value interval may have moved since it was last asked, for any reason,
@@ -404,12 +459,12 @@ including the asking itself. Forecast each question by a fixed-step average with
 and let `g = gain i`. With probability at least `1 - ∑ i, (1 / 2) ^ ℓ i`, for every question `i`,
 asked `n` times, the squared distances of its forecasts to the interval current at the time add up
 to at most the sum of
-1. `a * g * n / 2` for noise, which small steps reduce,
+1. `a * g * n / 4` for noise, which small steps reduce,
 2. a `toll` for each move, which large steps reduce,
-3. `g / (2 * a)` for starting out, and `4 * g ^ 2 * ℓ i` for confidence. -/
+3. `g / (4 * a)` for starting out, and `7 / 4 * g ^ 2 * ℓ i` for confidence. -/
 theorem tracking_error_le {q : (t : ℕ) → (Fin t → Bool) → ι} {step gain α : ι → ℚ}
     {lo hi : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
-    (ha : ∀ i, 0 < step i ∧ step i ≤ 1 / 2) (hg : ∀ i, 1 ≤ gain i)
+    (ha : ∀ i, 0 < step i ∧ step i ≤ 1 / 8) (hg : ∀ i, 1 ≤ gain i)
     (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     (hanch : AnchoredNow q lo hi α Y) (hv : ∀ t h₀, lo t h₀ ≤ 1 ∧ 0 ≤ hi t h₀) (ℓ : ι → ℕ)
@@ -420,56 +475,60 @@ theorem tracking_error_le {q : (t : ℕ) → (Fin t → Bool) → ι} {step gain
     ∀ h ∈ good, ∀ i,
       ∑ t ∈ rounds (one q) i T h,
           distToInterval (lo t (before h t)) (hi t (before h t)) (F t (before h t)) ^ 2 ≤
-        step i * gain i * asked (one q) i T h / 2 +
+        step i * gain i * asked (one q) i T h / 4 +
           ∑ t ∈ rounds (one q) i T h, toll (step i) (gain i) (shift q lo hi t (before h t)) +
-            gain i / (2 * step i) + 4 * gain i ^ 2 * ℓ i := by
+            gain i / (4 * step i) + 7 / 4 * gain i ^ 2 * ℓ i := by
   intro F good
-  have hF := fun t h₀ => tracked_in_unit q ha t h₀ (q t h₀)
-  refine ⟨all_le_of_exp_le_bits (fun t h₀ => hY t h₀ _ (hF t h₀).1 (hF t h₀).2)
+  have hF := fun t h₀ => tracked_in_unit q
+    (fun i => ⟨(ha i).1, by linarith [(ha i).2]⟩ : ∀ i, 0 < step i ∧ step i ≤ 1 / 2) t h₀ (q t h₀)
+  have hgood : good = Finset.univ.filter fun h => ∀ i,
+      (overrun q step gain lo hi i T h : ℝ) ≤ 7 / 10 * ℓ i :=
+    Finset.filter_congr fun h _ => forall_congr' fun i => by
+      rw [← Rat.cast_le (K := ℝ)]
+      push_cast
+      rfl
+  refine ⟨hgood ▸ all_le_of_exp_le_log_two (fun t h₀ => hY t h₀ _ (hF t h₀).1 (hF t h₀).2)
     (fun i => exp_overrun_le_one ha hg hα hY hanch hv i T) ℓ, fun h hh i => ?_⟩
   obtain ⟨ha0, ha1⟩ := ha i
-  have hgi := hg i
+  have hg0 : 0 < gain i := by linarith [hg i]
   have h1 := (Finset.mem_filter.mp hh).2 i
-  rw [overrun, total_eq_sum_rounds, total_eq_sum_rounds] at h1
-  have h2 : 0 ≤ (if asked (one q) i T h = 0 then 1 / 4 else
-      distToInterval (lastSeen q lo T h i) (lastSeen q hi T h i) (tracked q step T h i) ^ 2) /
-        (2 * step i * gain i) := by
-    refine div_nonneg ?_ (by positivity)
+  rw [overrun, total_eq_sum_rounds, total_eq_sum_rounds, div_mul_eq_mul_div,
+    div_le_iff₀ (by positivity)] at h1
+  have h2 : 0 ≤ gain i / step i * if asked (one q) i T h = 0 then 1 / 4 else
+      distToInterval (lastSeen q lo T h i) (lastSeen q hi T h i) (tracked q step T h i) ^ 2 := by
+    refine mul_nonneg (by positivity) ?_
     split_ifs <;> positivity
-  have h3 := (le_add_of_nonneg_left h2).trans h1
-  rw [div_le_iff₀ (by positivity)] at h3
   change ∑ t ∈ rounds (one q) i T h, lag q step lo hi t (before h t) ≤ _
   linarith
 
 /-- **A Speed Limit for Changing Values**: to follow every question to within a root mean square
-error of about `ε`, take steps of `ε ^ 2 / (2 * gain i)`. This works as long as the value of
-question `i` moves at most `ε ^ 3 / (8 * gain i ^ 2)` between consecutive askings. Then the squared
-errors of its forecasts add up to at most `ε ^ 2 * n / 2`, plus a constant for starting out and for
-confidence.
+error of about `ε`, take steps of `2 * ε ^ 2 / gain i`. This works as long as the value of question
+`i` moves at most `ε ^ 3 / gain i ^ 2` between consecutive askings. Then the squared errors of its
+forecasts add up to at most `ε ^ 2 * n`, plus a constant for starting out and for confidence.
 
-`no_method_follows_faster` shows that a speed of order `ε ^ 3` is the most any method allows. -/
+`QuestionBudget.drifting_parts_limit` shows that no method allows more than `8 * ε ^ 3`. -/
 theorem speed_limit {q : (t : ℕ) → (Fin t → Bool) → ι} {gain α : ι → ℚ}
     {lo hi : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ} {ε : ℚ}
-    (hε : 0 < ε ∧ ε ≤ 1) (hg : ∀ i, 1 ≤ gain i)
+    (hε : 0 < ε ∧ ε ≤ 1 / 4) (hg : ∀ i, 1 ≤ gain i)
     (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     (hanch : AnchoredNow q lo hi α Y) (hv : ∀ t h₀, lo t h₀ ≤ 1 ∧ 0 ≤ hi t h₀)
-    (hslow : ∀ t h₀, shift q lo hi t h₀ ≤ ε ^ 3 / (8 * gain (q t h₀) ^ 2)) (ℓ : ι → ℕ) (T : ℕ) :
-    let step : ι → ℚ := fun i => ε ^ 2 / (2 * gain i)
+    (hslow : ∀ t h₀, shift q lo hi t h₀ ≤ ε ^ 3 / gain (q t h₀) ^ 2) (ℓ : ι → ℕ) (T : ℕ) :
+    let step : ι → ℚ := fun i => 2 * ε ^ 2 / gain i
     let F := follow q step
     let good := kept q step gain lo hi ℓ T
     1 - ∑ i, (1 / 2) ^ ℓ i ≤ ∑ h ∈ good, law (fun t h₀ => Y t h₀ (F t h₀)) T h ∧
     ∀ h ∈ good, ∀ i,
       ∑ t ∈ rounds (one q) i T h,
           distToInterval (lo t (before h t)) (hi t (before h t)) (F t (before h t)) ^ 2 ≤
-        ε ^ 2 * asked (one q) i T h / 2 + gain i ^ 2 / ε ^ 2 + 4 * gain i ^ 2 * ℓ i := by
+        ε ^ 2 * asked (one q) i T h + gain i ^ 2 / (8 * ε ^ 2) + 7 / 4 * gain i ^ 2 * ℓ i := by
   intro step F good
   have hε0 := hε.1
-  have hstep : ∀ i, 0 < step i ∧ step i ≤ 1 / 2 := fun i => by
+  have hstep : ∀ i, 0 < step i ∧ step i ≤ 1 / 8 := fun i => by
     have hgi := hg i
     refine ⟨by positivity, ?_⟩
     simp only [step]
-    rw [div_le_div_iff₀ (by linarith) two_pos]
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
     nlinarith [hε.2]
   obtain ⟨hprob, hgood⟩ := tracking_error_le hstep hg hα hY hanch hv ℓ T
   refine ⟨hprob, fun h hh i => (hgood h hh i).trans ?_⟩
@@ -477,147 +536,219 @@ theorem speed_limit {q : (t : ℕ) → (Fin t → Bool) → ι} {gain α : ι �
   have hstepi := (hstep i).1
   set n : ℚ := (asked (one q) i T h : ℚ) with hn
   have h1 : ∑ t ∈ rounds (one q) i T h, toll (step i) (gain i) (shift q lo hi t (before h t)) ≤
-      ε ^ 2 * n / 4 := by
-    calc _ ≤ ∑ _t ∈ rounds (one q) i T h, ε ^ 2 / 4 := Finset.sum_le_sum fun t ht => by
+      ε ^ 2 * n / 2 := by
+    calc _ ≤ ∑ _t ∈ rounds (one q) i T h, ε ^ 2 / 2 := Finset.sum_le_sum fun t ht => by
           have hqt : i = q t (before h t) := Finset.mem_singleton.mp (Finset.mem_filter.mp ht).2
           have h2 := hslow t (before h t)
           rw [← hqt] at h2
-          have h3 : 0 ≤ shift q lo hi t (before h t) := by
-            rw [shift]
-            split_ifs
-            · exact le_rfl
-            · exact (abs_nonneg _).trans (le_max_left _ _)
-          refine (min_le_right _ _).trans ?_
-          refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
-            (pow_le_pow_left₀ h3 h2 2) (by positivity : 0 ≤ 4 * gain i ^ 2))
-              (sq_nonneg (step i))).trans (le_of_eq ?_)
-          simp only [step]
-          field_simp
-          ring
+          have h3 : gain i * shift q lo hi t (before h t) / step i ≤ ε / 2 := by
+            rw [div_le_iff₀ hstepi]
+            calc _ ≤ gain i * (ε ^ 3 / gain i ^ 2) := mul_le_mul_of_nonneg_left h2 hgi.le
+              _ = ε / 2 * step i := by
+                  simp only [step]
+                  field_simp
+          have h4 : 0 ≤ gain i * shift q lo hi t (before h t) / step i :=
+            div_nonneg (mul_nonneg hgi.le (shift_nonneg _ _ _ _ _)) hstepi.le
+          have h5 := (min_le_right (gain i * shift q lo hi t (before h t) / step i) _).trans
+            (pow_le_pow_left₀ h4 h3 2)
+          rw [toll]
+          linarith
       _ = _ := by rw [Finset.sum_const, card_rounds, nsmul_eq_mul, ← hn]; ring
-  have h4 : step i * gain i * n / 2 = ε ^ 2 * n / 4 := by
+  have h4 : step i * gain i * n / 4 = ε ^ 2 * n / 2 := by
     simp only [step]
     field_simp
     ring
-  have h5 : gain i / (2 * step i) = gain i ^ 2 / ε ^ 2 := by
+  have h5 : gain i / (4 * step i) = gain i ^ 2 / (8 * ε ^ 2) := by
     simp only [step]
     field_simp
+    ring
   linarith
 
 end Track
 
-section Single
+section Schedule
 
-/-- **The Error at One Moment**: a single question is asked every round, and its value interval
-moves at most `v` between rounds. After `T` answers the expected squared distance of the next
-forecast to the then current interval is at most
-`(1 - a / g) ^ T / 4 + 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2)` with step `a` and gain `g`. The
-first part forgets the start. The rest is noise and lag. -/
-theorem expected_lag_le {a g α v : ℚ} {lo hi : (t : ℕ) → (Fin t → Bool) → ℚ}
-    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ} (ha : 0 < a ∧ a ≤ 1 / 2) (hg : 1 ≤ g)
-    (hα : 1 / g ≤ 1 - α ∧ 1 - α ≤ 2) (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
-    (hanch : AnchoredNow (fun _ _ => ()) lo hi (fun _ => α) Y)
-    (hv : ∀ t h₀, lo t h₀ ≤ 1 ∧ 0 ≤ hi t h₀)
-    (hmove : ∀ t h₀ b, |lo (t + 1) (Fin.snoc h₀ b) - lo t h₀| ≤ v ∧
-      |hi (t + 1) (Fin.snoc h₀ b) - hi t h₀| ≤ v) (T : ℕ) :
-    let F := follow (fun _ _ => ()) fun _ => a
-    ∑ h, law (fun t h₀ => Y t h₀ (F t h₀)) T h * lag (fun _ _ => ()) (fun _ => a) lo hi T h ≤
-      (1 - a / g) ^ T / 4 + 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2) := by
-  intro F
-  obtain ⟨ha0, ha1⟩ := ha
-  have hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1 := fun t h₀ =>
-    tracked_in_unit _ (fun _ => ⟨ha0, ha1⟩) t h₀ ()
-  have hr : ∀ t h₀, 0 ≤ Y t h₀ (F t h₀) ∧ Y t h₀ (F t h₀) ≤ 1 := fun t h₀ =>
-    hY t h₀ _ (hF t h₀).1 (hF t h₀).2
-  set β : ℚ := a / g with hβ
+variable {ι : Type*} [DecidableEq ι]
+
+/-- Values of all questions, each moving at most `v` per round, whether asked or not. They may
+depend on the answers. -/
+def Slow (val : ι → (t : ℕ) → (Fin t → Bool) → ℚ) (v : ℚ) : Prop :=
+  ∀ i t h₀ b, |val i (t + 1) (Fin.snoc h₀ b) - val i t h₀| ≤ v
+
+/-- Rounds since question `i` was last asked, or since the start, when round `t` asks `s t`. -/
+def wait (s : ℕ → ι) (i : ι) : ℕ → ℕ
+  | 0 => 0
+  | t + 1 => if s t = i then 1 else wait s i t + 1
+
+/-- Moving by at most `w` raises a root mean square by at most `w`. -/
+private theorem mean_sq_add_le {T : ℕ} {P D D' : (Fin T → Bool) → ℚ} (hP : ∀ h, 0 ≤ P h)
+    (hP1 : ∑ h, P h = 1) {c w : ℚ} (hc : 0 ≤ c) (hw : 0 ≤ w)
+    (hD' : ∀ h, 0 ≤ D' h ∧ D' h ≤ D h + w) (h : ∑ h, P h * D h ^ 2 ≤ c ^ 2) :
+    ∑ h, P h * D' h ^ 2 ≤ (c + w) ^ 2 := by
+  set μ := ∑ h, P h * D h with hμ
+  have hvar : ∑ h, P h * (D h - μ) ^ 2 = ∑ h, P h * D h ^ 2 - μ ^ 2 := by
+    calc _ = ∑ h, (P h * D h ^ 2 - 2 * μ * (P h * D h) + μ ^ 2 * P h) :=
+          Finset.sum_congr rfl fun h _ => by ring
+      _ = ∑ h, P h * D h ^ 2 - 2 * μ * μ + μ ^ 2 * 1 := by
+          rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+            hP1]
+      _ = _ := by ring
+  have h0 : 0 ≤ ∑ h, P h * (D h - μ) ^ 2 :=
+    Finset.sum_nonneg fun h _ => mul_nonneg (hP h) (sq_nonneg _)
+  have hμc : μ ≤ c := le_of_sq_le_sq (by linarith) hc
+  calc _ ≤ ∑ h, P h * (D h + w) ^ 2 := Finset.sum_le_sum fun h _ =>
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hD' h).1 (hD' h).2 2) (hP h)
+    _ = ∑ h, P h * D h ^ 2 + 2 * w * μ + w ^ 2 := by
+        rw [hμ, Finset.mul_sum, ← Finset.sum_add_distrib, ← mul_one (w ^ 2), ← hP1, Finset.mul_sum,
+          ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun h _ => by ring
+    _ ≤ (c + w) ^ 2 := by nlinarith [mul_le_mul_of_nonneg_left hμc hw]
+
+/-- **The Error at Any Given Moment**: the questions follow a schedule fixed in advance, and every
+value interval moves at most `v` per round, whether its question is asked or not. Then at every
+round `T` the root mean square distance of the estimate of question `i` to its current value is at
+most `y + v * w + (1 - a / g) ^ n / 2`, where `w` is the number of rounds since `i` was last asked
+and `n` how often it was asked. The last term forgets the start.
+
+The conditions say that `ε` is an error that one asking reduces to `y` and that the moves between
+two askings raise back to at most `ε`. -/
+theorem error_at_any_moment {s : ℕ → ι} {step gain α : ι → ℚ}
+    {lo hi : ι → (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+    {v ε y : ℚ} {i : ι} (ha : ∀ i, 0 < step i ∧ step i ≤ 1 / 2) (hg : ∀ i, 1 ≤ gain i)
+    (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
+    (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
+    (hanch : AnchoredNow (fun t _ => s t) (fun t => lo (s t) t) (fun t => hi (s t) t) α Y)
+    (hunit : ∀ i t h₀, lo i t h₀ ≤ 1 ∧ 0 ≤ hi i t h₀) (hv : 0 ≤ v) (hlo : Slow lo v)
+    (hhi : Slow hi v) (hy : 0 ≤ y)
+    (hask : ((1 - step i / gain i) * ε) ^ 2 + step i ^ 2 / 4 ≤ y ^ 2)
+    (hwait : ∀ t, s t = i → y + v * wait s i t ≤ ε) (T : ℕ) :
+    let q : (t : ℕ) → (Fin t → Bool) → ι := fun t _ => s t
+    ∑ h, law (fun t h₀ => Y t h₀ (follow q step t h₀)) T h *
+        distToInterval (lo i T h) (hi i T h) (tracked q step T h i) ^ 2 ≤
+      (y + v * wait s i T + (1 - step i / gain i) ^ (T.count fun t => s t = i) / 2) ^ 2 := by
+  intro q
+  have hF := fun t h₀ => tracked_in_unit q ha t h₀
+  have hr : ∀ t h₀, 0 ≤ Y t h₀ (follow q step t h₀) ∧ Y t h₀ (follow q step t h₀) ≤ 1 :=
+    fun t h₀ => hY t h₀ _ (hF t h₀ _).1 (hF t h₀ _).2
+  obtain ⟨ha0, ha1⟩ := ha i
+  have hgi := hg i
+  have hg0 : 0 < gain i := by linarith
+  set β := step i / gain i with hβ
   have hβ0 : 0 < β := by positivity
   have hβ1 : β ≤ 1 / 2 := by
-    rw [hβ, div_le_iff₀ (by linarith)]
+    rw [hβ, div_le_iff₀ hg0]
     nlinarith
-  set K : ℚ := 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2) with hK
-  have hK0 : 0 ≤ K := by positivity
-  have hKβ : (1 + β) * (a ^ 2 / 4 + v ^ 2 / β) ≤ β * K := by
-    have h1 : β * K = 3 / 2 * (a ^ 2 / 4 + v ^ 2 / β) := by
-      rw [hK, hβ]
-      field_simp
-    rw [h1]
-    exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  -- One round, for each past.
-  have hround : ∀ t h₀, Y t h₀ (F t h₀) * lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1)
-        (Fin.snoc h₀ true) + (1 - Y t h₀ (F t h₀)) *
-          lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1) (Fin.snoc h₀ false) ≤
-        (1 - β) * lag (fun _ _ => ()) (fun _ => a) lo hi t h₀ + β * K := fun t h₀ => by
-    set p := F t h₀ with hp
-    obtain ⟨u, hu, hYu⟩ := hanch t h₀ p (hF t h₀).1 (hF t h₀).2
-    set d := distToInterval (lo t h₀) (hi t h₀) p with hd
-    have hd0 : 0 ≤ d := distToInterval_nonneg _ _ _
-    have hα0 : 0 ≤ 1 - α := (by positivity : 0 ≤ 1 / g).trans hα.1
-    have haα : a * (1 - α) ≤ 1 := by nlinarith [hα.2]
-    have hstep := answer_step hu (hYu ▸ hY t h₀ p (hF t h₀).1 (hF t h₀).2) hα0 ha0.le haα
-    rw [← hYu] at hstep
-    have hshrink : ((1 - a * (1 - α)) * d) ^ 2 ≤ (1 - β) ^ 2 * d ^ 2 := by
-      have := mul_le_mul_of_nonneg_left hα.1 ha0.le
-      rw [mul_one_div] at this
-      rw [mul_pow]
-      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) (by linarith) 2)
-        (sq_nonneg d)
-    -- The interval then moves by at most `v`.
-    have hafter : ∀ b : Bool, lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1) (Fin.snoc h₀ b) ≤
-        (1 + β) * distToInterval (lo t h₀) (hi t h₀) (p + a * (boolToRat b - p)) ^ 2 +
-          (1 + β) * (v ^ 2 / β) := fun b => by
-      have hest : F (t + 1) (Fin.snoc h₀ b) = p + a * (boolToRat b - p) := by
-        simp only [F, follow, tracked_snoc, ↓reduceIte, hp]
-      set x := distToInterval (lo t h₀) (hi t h₀) (p + a * (boolToRat b - p))
-      have hx0 : 0 ≤ x := distToInterval_nonneg _ _ _
-      have h1 : distToInterval (lo (t + 1) (Fin.snoc h₀ b)) (hi (t + 1) (Fin.snoc h₀ b))
-          (F (t + 1) (Fin.snoc h₀ b)) ≤ x + v := by
-        rw [hest]
-        exact (dist_shift _ _ _ _ _).trans
-          (add_le_add_right (max_le (hmove t h₀ b).1 (hmove t h₀ b).2) _)
-      have h2 := pow_le_pow_left₀ (distToInterval_nonneg _ _ _) h1 2
-      have h3 : (1 + β) * x ^ 2 + (1 + β) * (v ^ 2 / β) - (x + v) ^ 2 = (β * x - v) ^ 2 / β := by
-        field_simp
-        ring
-      have h4 : 0 ≤ (β * x - v) ^ 2 / β := by positivity
-      exact h2.trans (by linarith)
-    have h1 := mul_le_mul_of_nonneg_left (hafter true) (hr t h₀).1
-    have h2 := mul_le_mul_of_nonneg_left (hafter false) (sub_nonneg.mpr (hr t h₀).2)
-    simp only [boolToRat, ↓reduceIte, Bool.false_eq_true] at h1 h2
-    have h3 := mul_le_mul_of_nonneg_left (hstep.trans (add_le_add_left hshrink _))
-      (by linarith : 0 ≤ 1 + β)
-    have h4 : (1 + β) * ((1 - β) ^ 2 * d ^ 2) ≤ (1 - β) * d ^ 2 := by
-      have : (1 + β) * (1 - β) ^ 2 ≤ 1 - β := by nlinarith [mul_nonneg hβ0.le hβ0.le]
-      nlinarith [mul_le_mul_of_nonneg_right this (sq_nonneg d)]
-    change _ ≤ (1 - β) * d ^ 2 + β * K
-    linarith
   induction T with
   | zero =>
     rw [Fintype.sum_unique]
-    have h1 : ∀ h : Fin 0 → Bool, lag (fun _ _ => ()) (fun _ => a) lo hi 0 h ≤ 1 / 4 := fun h => by
-      have h2 : distToInterval (lo 0 h) (hi 0 h) (1 / 2) ≤ 1 / 2 :=
-        max_le (by norm_num) (max_le (by linarith [(hv 0 h).1]) (by linarith [(hv 0 h).2]))
-      have := pow_le_pow_left₀ (distToInterval_nonneg _ _ _) h2 2
-      simp only [lag, follow, tracked]
-      norm_num at this ⊢
-      exact this
-    simp only [law, one_mul, pow_zero]
-    have h2 : (1 : ℚ) / 4 ≤ 1 / 4 + K := by linarith
-    exact (h1 _).trans h2
+    have h1 : ∀ h : Fin 0 → Bool,
+        distToInterval (lo i 0 h) (hi i 0 h) (tracked q step 0 h i) ≤ 1 / 2 := fun h => by
+      simp only [tracked]
+      exact max_le (by norm_num)
+        (max_le (by linarith [(hunit i 0 h).1]) (by linarith [(hunit i 0 h).2]))
+    have h2 := pow_le_pow_left₀ (distToInterval_nonneg _ _ _) (h1 default) 2
+    simp only [law, one_mul, wait, Nat.cast_zero, mul_zero, add_zero, Nat.count_zero, pow_zero]
+    refine le_trans ?_ (pow_le_pow_left₀ (by norm_num) (by linarith : 1 / 2 ≤ y + 1 / 2) 2)
+    convert h2
   | succ T ih =>
-    rw [sum_law_succ]
-    calc _ ≤ ∑ h₀, law (fun t h₀ => Y t h₀ (F t h₀)) T h₀ *
-          ((1 - β) * lag (fun _ _ => ()) (fun _ => a) lo hi T h₀ + β * K) :=
-          Finset.sum_le_sum fun h₀ _ => mul_le_mul_of_nonneg_left (hround T h₀)
-            (law_nonneg hr T h₀)
-      _ = (1 - β) * ∑ h₀, law (fun t h₀ => Y t h₀ (F t h₀)) T h₀ *
-            lag (fun _ _ => ()) (fun _ => a) lo hi T h₀ + β * K := by
-          simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, law_sum_one, one_mul,
-            Finset.mul_sum]
-          congr 1
-          exact Finset.sum_congr rfl fun h₀ _ => by ring
-      _ ≤ (1 - β) * ((1 - β) ^ T / 4 + K) + β * K :=
-          add_le_add_left (mul_le_mul_of_nonneg_left ih (by linarith)) _
-      _ = _ := by rw [pow_succ]; ring
+    set n := T.count fun t => s t = i with hn
+    have hdec : 0 ≤ (1 - β) ^ n := pow_nonneg (by linarith) n
+    -- First the answer moves the estimate, then the value moves.
+    let D : (Fin (T + 1) → Bool) → ℚ := fun h =>
+      distToInterval (lo i T (Fin.init h)) (hi i T (Fin.init h)) (tracked q step (T + 1) h i)
+    have hmove : ∀ h, 0 ≤ distToInterval (lo i (T + 1) h) (hi i (T + 1) h)
+        (tracked q step (T + 1) h i) ∧ distToInterval (lo i (T + 1) h) (hi i (T + 1) h)
+          (tracked q step (T + 1) h i) ≤ D h + v := fun h => by
+      obtain ⟨h₀, b, rfl⟩ : ∃ h₀ b, h = Fin.snoc h₀ b :=
+        ⟨Fin.init h, h (Fin.last T), (Fin.snoc_init_self h).symm⟩
+      refine ⟨distToInterval_nonneg _ _ _, ?_⟩
+      simp only [D, Fin.init_snoc]
+      exact (dist_shift _ _ _ _ _).trans
+        (add_le_add_right (max_le (hlo i T h₀ b) (hhi i T h₀ b)) _)
+    have hall : ∀ {c : ℚ}, 0 ≤ c → ∑ h, law (fun t h₀ => Y t h₀ (follow q step t h₀)) (T + 1) h *
+        D h ^ 2 ≤ c ^ 2 → ∑ h, law (fun t h₀ => Y t h₀ (follow q step t h₀)) (T + 1) h *
+          distToInterval (lo i (T + 1) h) (hi i (T + 1) h) (tracked q step (T + 1) h i) ^ 2 ≤
+            (c + v) ^ 2 := fun hc h =>
+      mean_sq_add_le (law_nonneg hr _) (law_sum_one _ _) hc hv hmove h
+    by_cases hq : s T = i
+    · have hc : 0 ≤ y + (1 - β) ^ (n + 1) / 2 := by
+        have : 0 ≤ (1 - β) ^ (n + 1) := pow_nonneg (by linarith) _
+        linarith
+      have hw : wait s i (T + 1) = 1 := by simp [wait, hq]
+      have hcount : (T + 1).count (fun t => s t = i) = n + 1 := by simp [Nat.count_succ, hq, hn]
+      rw [hw, hcount, show y + v * ((1 : ℕ) : ℚ) + (1 - β) ^ (n + 1) / 2 =
+        y + (1 - β) ^ (n + 1) / 2 + v by push_cast; ring]
+      refine hall hc ?_
+      rw [sum_law_succ]
+      set c := y + v * wait s i T + (1 - β) ^ n / 2 with hcdef
+      have hround : ∀ h₀, Y T h₀ (follow q step T h₀) * D (Fin.snoc h₀ true) ^ 2 +
+          (1 - Y T h₀ (follow q step T h₀)) * D (Fin.snoc h₀ false) ^ 2 ≤
+            (1 - β) ^ 2 * distToInterval (lo i T h₀) (hi i T h₀) (tracked q step T h₀ i) ^ 2 +
+              step i ^ 2 / 4 := fun h₀ => by
+        set p := tracked q step T h₀ i with hp
+        have hfol : follow q step T h₀ = p := by rw [follow, show q T h₀ = i from hq]
+        obtain ⟨u, hu, hYu⟩ := hanch T h₀ p (hF T h₀ i).1 (hF T h₀ i).2
+        simp only [hq] at hu hYu
+        have hα0 : 0 ≤ 1 - α i := (by positivity : 0 ≤ 1 / gain i).trans (hα i).1
+        have haα : step i * (1 - α i) ≤ 1 := by nlinarith [(hα i).2]
+        have hstep := answer_step hu (hYu ▸ hY T h₀ p (hF T h₀ i).1 (hF T h₀ i).2) hα0 ha0.le haα
+        rw [← hYu] at hstep
+        have hD : ∀ b, D (Fin.snoc h₀ b) =
+            distToInterval (lo i T h₀) (hi i T h₀) (p + step i * (boolToRat b - p)) := fun b => by
+          simp only [D, Fin.init_snoc]
+          rw [tracked_snoc, ite_eq_left (show i = q T h₀ from hq.symm), ← hp]
+        rw [hD, hD, hfol]
+        simp only [boolToRat, ↓reduceIte, Bool.false_eq_true]
+        refine hstep.trans (add_le_add_left ?_ _)
+        have h1 := mul_le_mul_of_nonneg_left (hα i).1 ha0.le
+        rw [mul_one_div] at h1
+        rw [mul_pow]
+        exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) (by linarith) 2)
+          (sq_nonneg _)
+      calc _ ≤ ∑ h₀, law (fun t h₀ => Y t h₀ (follow q step t h₀)) T h₀ * ((1 - β) ^ 2 *
+            distToInterval (lo i T h₀) (hi i T h₀) (tracked q step T h₀ i) ^ 2 +
+              step i ^ 2 / 4) := Finset.sum_le_sum fun h₀ _ =>
+            mul_le_mul_of_nonneg_left (hround h₀) (law_nonneg hr T h₀)
+        _ = (1 - β) ^ 2 * ∑ h₀, law (fun t h₀ => Y t h₀ (follow q step t h₀)) T h₀ *
+              distToInterval (lo i T h₀) (hi i T h₀) (tracked q step T h₀ i) ^ 2 +
+                step i ^ 2 / 4 := by
+            simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, law_sum_one, one_mul]
+            rw [Finset.mul_sum]
+            congr 1
+            exact Finset.sum_congr rfl fun h₀ _ => by ring
+        _ ≤ (1 - β) ^ 2 * (ε + (1 - β) ^ n / 2) ^ 2 + step i ^ 2 / 4 := by
+            have hc0 : 0 ≤ c := by
+              rw [hcdef]
+              positivity
+            have hcε : c ≤ ε + (1 - β) ^ n / 2 := by linarith [hwait T hq]
+            exact add_le_add_left (mul_le_mul_of_nonneg_left
+              (ih.trans (pow_le_pow_left₀ hc0 hcε 2)) (sq_nonneg _)) _
+        _ ≤ (y + (1 - β) ^ (n + 1) / 2) ^ 2 := by
+            have h1 : (1 - β) * ε ≤ y := by
+              refine le_of_sq_le_sq ?_ hy
+              linarith [sq_nonneg (step i)]
+            have h2 := mul_le_mul_of_nonneg_right h1
+              (mul_nonneg (by linarith : 0 ≤ 1 - β) hdec)
+            rw [show (1 - β) ^ (n + 1) = (1 - β) * (1 - β) ^ n by rw [pow_succ, mul_comm]]
+            linarith
+    · have hw : wait s i (T + 1) = wait s i T + 1 := by simp [wait, hq]
+      have hcount : (T + 1).count (fun t => s t = i) = n := by simp [Nat.count_succ, hq, hn]
+      rw [hw, hcount, show y + v * ((wait s i T + 1 : ℕ) : ℚ) + (1 - β) ^ n / 2 =
+        y + v * wait s i T + (1 - β) ^ n / 2 + v by push_cast; ring]
+      refine hall (by positivity) (le_trans (le_of_eq ?_) ih)
+      rw [sum_law_succ]
+      refine Finset.sum_congr rfl fun h₀ _ => ?_
+      have hD : ∀ b, D (Fin.snoc h₀ b) =
+          distToInterval (lo i T h₀) (hi i T h₀) (tracked q step T h₀ i) := fun b => by
+        simp only [D, Fin.init_snoc]
+        rw [tracked_snoc, ite_eq_right (show ¬ i = q T h₀ from fun h => hq h.symm), add_zero]
+      rw [hD, hD]
+      ring
+
+end Schedule
+
+section Single
+
 
 /-- **Following Beats Averaging When a Value Jumps**: a value is `1` for `n` rounds and then `0`
 for `n` rounds, so the answers are certain. Over the second half the squared errors of the running
@@ -681,35 +812,5 @@ theorem following_beats_averaging (n : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 
           linarith
 
 end Single
-
-/-! ## §2. No method follows faster -/
-
-section Limit
-
-/-- **Drift Cannot Be Followed Much Better**: suppose a value either stays at `1 / 2` or rises from
-there by `v` with every answer. After `n` answers with `40 * v ^ 2 * n ^ 3 ≤ 1`, no estimate of the
-current value, however computed, is reliable. In one of the two cases it is off by at least
-`v * n / 2` with probability at least `1 / 3`.
-
-The largest such `n` is about `(40 * v ^ 2) ^ (-1 / 3)`, so the unavoidable error is of order
-`v ^ (1 / 3)`. `tracking_error_le` achieves this order when `step` is of order `v ^ (2 / 3)`. -/
-theorem no_method_follows_faster (n : ℕ) (hn0 : 0 < n) {v : ℚ} (hv : 0 < v) (hvn : v * n ≤ 1 / 2)
-    (hn : 40 * v ^ 2 * n ^ 3 ≤ 1) (f : (Fin n → Bool) → ℚ) :
-    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => v * n / 2 ≤ |f h - 1 / 2|),
-      law (fun _ _ => 1 / 2) n h ∨
-    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => v * n / 2 ≤ |f h - (1 / 2 + v * n)|),
-      law (fun t _ => 1 / 2 + v * (t + 1)) n h := by
-  have hnq : (0 : ℚ) < n := by exact_mod_cast hn0
-  have hle : ∀ k < n, (k : ℚ) + 1 ≤ n := fun k hk => by exact_mod_cast hk
-  refine no_estimate_spots_change n (fun t => v * (t + 1)) (fun k hk => ⟨by positivity, ?_⟩) ?_ f
-  · exact (mul_le_mul_of_nonneg_left (hle k hk) hv.le).trans hvn
-  · have h1 : ∑ k ∈ Finset.range n, (v * ((k : ℚ) + 1)) ^ 2 ≤ n * (v * n) ^ 2 := by
-      calc _ ≤ ∑ _k ∈ Finset.range n, (v * n) ^ 2 := Finset.sum_le_sum fun k hk =>
-            pow_le_pow_left₀ (by positivity)
-              (mul_le_mul_of_nonneg_left (hle k (Finset.mem_range.mp hk)) hv.le) 2
-        _ = _ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    nlinarith
-
-end Limit
 
 end Rati.Values.DriftingValues
