@@ -99,6 +99,7 @@ import RatiSLT.ProbeRisk
 import RatiSLT.RescaledVolumes
 import RatiSLT.Stability
 import RatiSLT.Sublevel
+import RatiSLT.SublevelClosure
 import RatiSLT.SublevelMarket
 import RatiSLT.Tauberian
 import RatiSLT.Uniform

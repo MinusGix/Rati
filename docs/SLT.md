@@ -2300,6 +2300,26 @@ $$
 $$
 `Basin.intrinsic_zero_iff` requires no second volume law for $g$. Compactness reduces every positive superlevel of $g$ disjoint from $S$ to finitely many negligible neighborhoods. Away from the minimizers the excess loss itself controls the mass. Its prior tilt raises the coefficient by one. This identifies the attracting set, leaving the relative weights inside $S$ free to fluctuate.
 
+### 100. Detecting the logarithmic filtration without choosing charts
+
+[SublevelClosure](../RatiSLT/SublevelClosure.lean) treats finite mass on compact regions of arbitrary Hausdorff spaces. Fix budget $(s,t)$ from §97. Keep a point if every neighborhood of it has unbounded unweighted bills. This defines a compact set. The **compact-open closure** of the observable ideal is precisely the continuous functions vanishing there. The approximants converge uniformly even on a noncompact ambient space. Subtract from $f$ its clipping to $[-a,a]$ and let $a\downarrow0$. The part of the parameter region carrying each approximant has a finite subcover by neighborhoods of bounded bill.
+
+In a metric space with local laws at the supported minima, the obstruction set consists of points with $l<s$ or $l=s$ and $k\ge t$, where $(l,k)$ denotes local type. In particular, at the global pair it is exactly the minimal attracting set in §99. Hence `Modification.posterior_ideal` identifies the closed critical ideal with the continuous observables of vanishing empirical posterior mean square.
+
+[IntrinsicLoci](../RatiSLT/Analytic/IntrinsicLoci.lean) takes this further at the leading coefficient. Write
+$$
+S_j=\{w:\lambda(w)=\lambda,\ m(w)\ge j\}.
+$$
+These are nested compact sets. For **every** globally real analytic $f$,
+$$
+ f\in I_{\lambda,t}\quad\Longleftrightarrow\quad
+ f\in\overline{I_{\lambda,t}}\quad\Longleftrightarrow\quad
+ f|_{S_{\max(1,\lceil t\rceil)}}=0 .
+$$
+This includes the ordinary inverse-moment test at $t=0$ and the empirical mean-square test at $t=m$. A single collection of intrinsic sets works for all such observables, also after real reweightings. The proof can use different auxiliary resolutions.
+
+For the costs in §98 the exact surviving count is the largest $j$ with positive cost somewhere on $S_j$, or zero if there is none. To see necessity, observe that after one cost insertion preserving the coefficient, a second insertion preserves the entire new multiplicity. The first tilted posterior must therefore detect a point of positive cost at its leading local type. The original type at that point is the same by local comparison with a positive unit. This proves equivalence of the two vanishing tests without identifying every chart image with a point of the same local type.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
