@@ -102,6 +102,7 @@ import RatiSLT.Analytic.Universal
 import RatiSLTExamples.SingularPrior
 import RatiSLT.Analytic.Predictive
 import RatiSLT.Analytic.PredictiveBounds
+import RatiSLT.Analytic.Ensemble
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1346,6 +1347,14 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.predictive_L1,
     ``Rati.SLT.Phase.Basin.cooling_L1,
     ``Rati.SLT.Phase.Basin.predictive_budget,
+    ``Rati.SLT.Phase.Basin.Ensemble.forecast_update,
+    ``Rati.SLT.Phase.Basin.Ensemble.conditional_change,
+    ``Rati.SLT.Phase.Basin.Ensemble.cumulative,
+    ``Rati.SLT.Phase.Basin.Ensemble.excluded_mean,
+    ``Rati.SLT.Phase.Basin.Ensemble.regret_sublog,
+    ``Rati.SLT.Phase.Basin.Ensemble.sampled_budget,
+    ``Rati.SLT.Phase.Basin.Joint.change_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.gain_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -2068,6 +2068,27 @@ At **matched powers** $\gamma=b$, the gap after scaling by $n$ is $O(b(1+bD))$. 
 
 For fixed $b>0$ the sum of **mean absolute** one-step losses is $O(\log n)$, so any history-dependent weighting in $[0,1]$ preserves this budget. The harmonic averaging lemma upgrades the cumulative law in §85 to $L^1$ convergence (`predictive_L1`) for predictable powers confined to a positive compact interval with the same variation condition. This includes ordinary Bayes prediction at $b=1$.
 
+### 87. How much does switching basins save in prediction?
+
+[Ensemble](../RatiSLT/Analytic/Ensemble.lean) uses the [learning pillar's KL divergence](../Rati/Learning/Information.lean) on the actual posterior over an arbitrary finite family. Let $p_k$ denote these weights, $F_k$ the pooled free energy, $\ell_i$ the reference log likelihood, $L_i=-E_q\ell_i$, and $D_{i,k}$ the local error in §85. The pooled next likelihood factor is
+
+$$
+\sum_i p_k(i)e^{\beta\ell_i(X_k)}R_{i,k}(\beta,X_k)=\exp(F_k-F_{k+1}).
+$$
+
+At unit power with normalized likelihoods this is the Bayesian predictive density. For general powers it is a score factor. Sampling a basin under the old weights instead and using its forecast costs exactly $\mathrm{KL}(p_k\Vert p_{k+1})$ more in log loss, averaging over that choice for the same new datum. `conditional_change` proves the identity given the first $k$ observations. The sampled strategy's conditional expected loss is $\sum_i p_k(i)(\beta L_i+D_{i,k}(\beta))$.
+
+Fix $\beta>0$ and a loss minimizer $a$. Assume integrable reference log likelihoods and square-integrable contrasts from $a$. A strictly inferior basin has mass smaller than every inverse polynomial almost surely. Its **mean** mass is $o(1/k)$ (`excluded_mean`). The proof charges large reference excursions to their squared normalized scores and large local remainders to their absolute values, two uniformly integrable bounds. Thus cumulative expected population regret is $o(\log n)$. By §86 the within-basin cost contributes $O(\log n)$ even in absolute value.
+
+With $Z$ the centered joint Gaussian of the reference contrasts from $a$, `Joint.change_limit` proves
+
+$$
+\frac{\sum_{k<n} E\,\mathrm{KL}(p_k\Vert p_{k+1})}{\beta\sqrt n}
+\longrightarrow E\max_{i:L_i=L_a} Z_i .
+$$
+
+The Gaussian maximum comes from the mean free energy of the union. `Ensemble.gain_iff` says this limit is positive exactly when a loss minimizer disagrees with $a$ on a set of positive observation probability. Equal learning coefficients are unnecessary. KL measures the size of weight changes, so this is distinct from counting changes of the most likely label.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2143,6 +2164,7 @@ lake build RatiSLT.Analytic.Universal
 lake build RatiSLTExamples.SingularPrior
 lake build RatiSLT.Analytic.Predictive
 lake build RatiSLT.Analytic.PredictiveBounds
+lake build RatiSLT.Analytic.Ensemble
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
