@@ -1210,12 +1210,37 @@ $$
 $$
 The second result is `Anchor.novel_width`. It applies to actual posterior shares and bounded tilted costs through the gate identities in §21. Here the width is chosen before the hidden row is sampled.
 
+## 44. When two signals share rare reports
+
+[GaussianWindow](../RatiSLT/Analytic/GaussianWindow.lean) resolves the two widths in §21, including their constants. Let the same random posterior gate have $G_n/s_n\to c>0$ in probability, $s_n\to0$ with positive $s_n$, and let $\nu$ be the ordinary background. A gate success reports from one of two distinct finite laws $p,q$. Set $p^\circ(y)=p(y)1_{\{\nu(y)=0\}}$ and similarly for $q$. For **all integer widths** $m$, `Anchor.comparison_curve` and `Curve.uniform` give
+$$
+  \sup_{m\ge0}|\operatorname{TV}_n(m)-F(m h_n)|\longrightarrow0.
+$$
+The deterministic $s_n,c$ for empirical evidence are those in §43. The finite panel law integrates over the shared hidden draw *after* drawing all reports.
+
+| Condition | $h_n$ | Limiting TV $F(t)$ |
+|---|---|---|
+| $p^\circ\ne q^\circ$ | $s_n$ | TV of two marked Poisson processes at time $t$ with rates $c p^\circ,c q^\circ$ |
+| $p^\circ=q^\circ$ | $s_n^2$ | $\Phi(d/2)-\Phi(-d/2)$ for $d=\sqrt t\,c\sqrt{\sum_{\nu(y)>0}(p(y)-q(y))^2/\nu(y)}$ |
+
+Both curves increase strictly and continuously from 0 to a limit of 1. For every $0<\delta<1$, `Anchor.comparison_width` gives the unique positive solution $a$ of $F(a)=\delta$ as the limit of $h_n$ times the **least** panel width achieving advantage $\delta$. `Curve.limit_iff` and `Curve.full_iff` also handle arbitrary oscillating schedules. Observing a novel symbol is informative at the first scale exactly when its rates differ.
+
+**Strictness with overlapping marks.** [MarkCounts](../RatiSLT/Phase/MarkCounts.lean) sums the smaller of the two word probabilities from §43, including the empty word. For distinct rates $a,b$,
+$$
+  0<1-F(t)\le \exp\left(-\tfrac t2\sum_y(\sqrt{a_y}-\sqrt{b_y})^2\right).
+$$
+Split time into two intervals. If the first list is empty, favor the law with lower total rate. The other law has at least one higher individual rate. A sufficiently long run of that symbol in the increment reverses the decision with positive probability, giving strict improvement even if the supports coincide.
+
+**Common marks.** At the second scale the number of marks may diverge. [Mask](../RatiSLT/Phase/Mask.lean) records their types and positions and fills each position with a fresh background draw. [SharedMarks](../RatiSLT/Analytic/SharedMarks.lean) assumes the total mark probability tends to zero in probability and the resulting ordinary shift $\sqrt N(\mathrm{clear}(\nu,r_n)-\nu)$ tends in probability to a fixed vector per state. Here $\mathrm{clear}(\nu,r)=r-r^\circ+(\sum r^\circ)\nu$. `Mask.factorization` shows two-way simulation with vanishing error by the actual mark record and an independent ordinary local experiment of size $N$, conditional on the state. The proof controls the squared Hellinger errors on ordinary cells and marked positions separately. Any finite limit experiment of the record can be substituted in this product. If the records merge in TV one can discard them altogether. The ordinary shifts retain their difference. `NormalTest.weighted` computes the optimal Gaussian testing risk at arbitrary positive weights using a scalar likelihood threshold.
+
+**All states at once.** Let label $f(i)$ identify the rare-rate vector $p_i^\circ$, with duplicates sharing a label. At $N s_n\to\infty$, $N s_n^2\to t<\infty$, `Anchor.classified_reports` gives all limiting finite decision values, hence the comparison errors of §41. The observer learns $f(i)$ exactly in the limit and gets a Gaussian observation with shift $\sqrt t\, c(\mathrm{clear}(\nu,p_i)-\nu)$ within the class. At $t=0$ this leaves exactly the intermediate learnable part of §21.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, recovering the absolute quadratic correction when the reference is unknown and critical experiments when new symbols appear at the detection scale.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, recovering the absolute quadratic correction when the reference is unknown and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1244,6 +1269,7 @@ lake build RatiSLT.Analytic.Detection
 lake build RatiSLT.Analytic.PanelOrder
 lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
 lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel
+lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

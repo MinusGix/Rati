@@ -29,6 +29,8 @@ import RatiSLT.Analytic.WBICRecovery
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
+import RatiSLT.Analytic.SharedMarks
+import RatiSLT.Analytic.GaussianWindow
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -645,6 +647,29 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Panel.Curve.least,
     ``Rati.SLT.Phase.Basin.Anchor.novel_curve,
     ``Rati.SLT.Phase.Basin.Anchor.novel_width,
+    ``Rati.SLT.Phase.Panel.Marks.Counts.strict,
+    ``Rati.SLT.Phase.Panel.Marks.Counts.tail_bound,
+    ``Rati.SLT.Phase.Panel.Marks.Counts.inverse,
+    ``Rati.SLT.Phase.Panel.Mask.clear_diff,
+    ``Rati.SLT.Phase.Panel.Mask.factor_equiv,
+    ``Rati.SLT.Phase.Panel.Mask.same_law,
+    ``Rati.SLT.Phase.Panel.Mask.factorization,
+    ``Rati.SLT.Phase.Panel.Mask.reduction,
+    ``Rati.SLT.Phase.Panel.Mask.decisions,
+    ``Rati.SLT.Phase.Panel.Mask.combine,
+    ``Rati.SLT.Phase.Panel.Mask.combined_values,
+    ``Rati.SLT.Phase.Panel.Mask.distance,
+    ``Rati.SLT.Phase.Panel.NormalTest.quantile,
+    ``Rati.SLT.Phase.Panel.NormalTest.weighted,
+    ``Rati.SLT.Phase.Panel.NormalTest.optimal,
+    ``Rati.SLT.Phase.Panel.Gate.Tracks.ordinary_curve,
+    ``Rati.SLT.Phase.Panel.Gate.Tracks.marked_curve,
+    ``Rati.SLT.Phase.Panel.Gate.Tracks.class_limit,
+    ``Rati.SLT.Phase.Panel.Gate.Tracks.classified,
+    ``Rati.SLT.Phase.Basin.Anchor.ordinary_width,
+    ``Rati.SLT.Phase.Basin.Anchor.comparison_curve,
+    ``Rati.SLT.Phase.Basin.Anchor.comparison_width,
+    ``Rati.SLT.Phase.Basin.Anchor.classified_reports,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
