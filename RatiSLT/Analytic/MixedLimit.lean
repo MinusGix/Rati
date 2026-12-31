@@ -90,24 +90,49 @@ theorem tight_band (c : I → ℝ) (g : I → ℕ) (a w ρ : ℝ) :
     Tight P (fun x => band A c g a w ρ (fields A Xs x.1 x.2)) :=
   Tight.of_law (Z := band A c g a w ρ) (h.map_regular hiid (regular_band A c g a w ρ))
 
-include hb
+omit h hiid [Fintype I] [IsProbabilityMeasure q] in
+theorem tight_sum {J : Type*} (s : Finset J) (u : J → ℕ × Ω → ℝ)
+    (ht : ∀ j, Tight P (u j)) : Tight P (fun x => ∑ j ∈ s, u j x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact Tight.bounded (K := 0) (.of_forall fun _ => by simp)
+  | @insert i s hi ih => simpa only [Finset.sum_insert hi] using (ht i).add ih
+
+section Control
+
+variable {U : ℕ × Ω → ℝ} (hU : LogControl P b a U)
+
+include hU
+
+theorem tight_curve (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
+    Tight P (fun x => band A c g a (U x) ρ (fields A Xs x.1 x.2)) := by
+  unfold band
+  refine tight_sum (Finset.range (depth a ρ + 1)) (fun j x => ∑ r ∈ Finset.range (width D g),
+    (if a * j + r = ρ then U x ^ j else 0) * entry A c g j r (fields A Xs x.1 x.2)) ?_
+  intro j
+  refine tight_sum (Finset.range (width D g)) (fun r x =>
+    (if a * j + r = ρ then U x ^ j else 0) * entry A c g j r (fields A Xs x.1 x.2)) ?_
+  intro r
+  refine Tight.mul ?_ (Tight.of_law (Z := entry A c g j r)
+    (h.map_regular hiid (regular_entry A c g j r)))
+  split_ifs
+  · exact hU.tight.pow j
+  · exact Tight.bounded (K := 0) (.of_forall fun _ => by simp)
 
 private theorem term (hv : Below A c g a ρ) (j r : ℕ) :
     Tendsto (fun x => (L x)^ρ * ((√(b x))^j * (1/L x)^r *
       entry A c g j r (fields A Xs x.1 x.2)) -
-      (if a * j + r = ρ then w^j else 0) * entry A c g j r (fields A Xs x.1 x.2))
+      (if a * j + r = ρ then U x ^ j else 0) * entry A c g j r (fields A Xs x.1 x.2))
       (inProbability P) (𝓝 0) := by
   by_cases hj : a * j + r < ρ
   · refine tendsto_const_nhds.congr' ?_
     filter_upwards [exact_entry h hiid (hv j r hj)] with x hx
     rw [hx, mul_zero, mul_zero, mul_zero, sub_zero]
-  have ht : Tendsto (fun x => (L x)^ρ * ((√(b x))^j * (1/L x)^r)) (inProbability P)
-      (𝓝 (if a * j + r = ρ then w^j else 0)) := by
+  have hd : Tendsto (fun x => (L x)^ρ * ((√(b x))^j * (1/L x)^r) -
+      (if a * j + r = ρ then U x ^ j else 0)) (inProbability P) (𝓝 0) := by
     split_ifs with he
-    · exact hb.coefficient j r he.symm
-    · exact hb.negligible j r (lt_of_le_of_ne (le_of_not_gt hj) (Ne.symm he))
-  have hd := ht.sub_const (if a * j + r = ρ then w^j else 0)
-  rw [sub_self] at hd
+    · exact hU.coefficient j r he.symm
+    · simpa only [sub_zero] using hU.negligible j r (lt_of_le_of_ne (le_of_not_gt hj) (Ne.symm he))
   have hh : Tight P (fun x => entry A c g j r (fields A Xs x.1 x.2)) :=
     Tight.of_law (Z := entry A c g j r) (h.map_regular hiid (regular_entry A c g j r))
   exact (hh.mul_vanishing hd).congr' (.of_forall fun _ => by ring)
@@ -117,9 +142,9 @@ private theorem remainder (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
     Tendsto (fun x => (L x)^ρ * (signed D Xs b c g x -
       ∑ i, c i * (1/L x)^(g i) * (A i).jointSeries (depth a ρ)
         (fields A Xs x.1 x.2 i) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) := by
-  have ht (i : I) := ((A i).empirical_poles hiid hb (next _ ρ hb.order)).mul
+  have ht (i : I) := ((A i).controlled_poles hiid hU (next _ ρ hU.order)).mul
     ((tendsto_const_nhds (x := c i)).mul
-      ((tendsto_const_nhds (x := (1:ℝ))).div_atTop hb.top |>.pow (g i)))
+      ((tendsto_const_nhds (x := (1:ℝ))).div_atTop hU.top |>.pow (g i)))
   have hh := tendsto_finsetSum Finset.univ (fun i _ => ht i)
   simp only [zero_mul, Finset.sum_const_zero] at hh
   refine hh.congr' ?_
@@ -132,17 +157,26 @@ private theorem remainder (c : I → ℝ) (g : I → ℕ) (ρ : ℝ) :
 /-- An expansion at any real log order. In particular, the temperature
 must converge at its own scale only. No higher-order expansion of the
 temperature is needed because cancellation holds term by term. -/
-theorem track (hv : Below A c g a ρ) :
+theorem track_adaptive (hv : Below A c g a ρ) :
     Tendsto (fun x => (L x)^ρ * signed D Xs b c g x -
-      band A c g a w ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
+      band A c g a (U x) ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
   have ht := tendsto_finsetSum (Finset.range (depth a ρ + 1)) (fun j _ =>
-    tendsto_finsetSum (Finset.range (width D g)) fun r _ => term h hiid hb hv j r)
+    tendsto_finsetSum (Finset.range (width D g)) fun r _ => term h hiid hU hv j r)
   simp only [Finset.sum_const_zero, Finset.sum_sub_distrib, ← Finset.mul_sum] at ht
-  have hh := (remainder (A := A) hiid hb c g ρ).add ht
+  have hh := (remainder (A := A) hiid hU c g ρ).add ht
   rw [add_zero] at hh
   refine hh.congr' ?_
   filter_upwards [] with x
   rw [joint, mul_sub, band, sub_add_sub_cancel]
+
+end Control
+
+include hb
+
+theorem track (hv : Below A c g a ρ) :
+    Tendsto (fun x => (L x)^ρ * signed D Xs b c g x -
+      band A c g a w ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) :=
+  track_adaptive h hiid hb.control hv
 
 omit h hiid hb [Fintype I] [IsProbabilityMeasure q] in
 theorem decrease {F : ℕ × Ω → ℝ} (ht : Tight P (fun x => (L x) ^ ρ * F x))

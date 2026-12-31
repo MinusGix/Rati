@@ -206,29 +206,102 @@ theorem monomial (a ρ : ℝ) (j r : ℕ) {u L : ℝ} (hl : 0 < L) :
   rw [one_div, inv_pow]
   field_simp
 
-/-- The leading terms at the requested precision. -/
-theorem coefficient (j r : ℕ) (he : ρ = a * j + r) :
-    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^j * (1/logTime b x)^r)) l (𝓝 (w^j)) := by
-  refine (h.rate.pow j).congr' ?_
-  filter_upwards [h.top.eventually_gt_atTop 0] with x hx
-  rw [monomial a _ _ _ hx, he, sub_self, rpow_zero, mul_one]
-
-theorem negligible (j r : ℕ) (he : ρ < a * j + r) :
-    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^j * (1/logTime b x)^r)) l (𝓝 0) := by
-  have ht := (h.rate.pow j).mul ((tendsto_rpow_neg_atTop (sub_pos.mpr he)).comp h.top)
-  rw [mul_zero] at ht
-  refine ht.congr' ?_
-  filter_upwards [h.top.eventually_gt_atTop 0] with x hx
-  rw [monomial a _ _ _ hx, comp_apply, neg_sub]
-
-theorem remainder {k : ℕ} (hk : ρ < a * (k + 1)) {δ : ℝ} (hd : 0 < δ) :
-    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^(k+1) + 1/(x.1*b x)^δ)) l (𝓝 0) := by
-  have ht := h.negligible (ρ := ρ) (k+1) 0 (by simpa using hk)
-  have hu := (isLittleO_log_rpow_rpow_atTop ρ hd).tendsto_div_nhds_zero.comp h.time
-  simpa only [comp_def, pow_zero, mul_one, add_zero, mul_add, mul_one_div, logTime]
-    using ht.add hu
+theorem basic : MomentWindow l b 1 := MomentWindow.linear h.zero h.time
 
 end LogWindow
+
+theorem MomentWindow.log_top {l : Filter (ℕ × Ω)} {k : ℕ} (h : MomentWindow l b k) :
+    Tendsto (logTime b) l atTop := tendsto_log_atTop.comp h.scale
+
+end Rati.SLT.Phase.Basin
+
+namespace Rati.SLT.Phase
+
+open Filter MeasureTheory Topology Real
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+  {U V : ℕ × Ω → ℝ}
+
+theorem Tight.pow (h : Tight P U) (j : ℕ) : Tight P (fun x => (U x)^j) := by
+  induction j with
+  | zero => exact Tight.bounded (K := 1) (.of_forall fun x => by simp)
+  | succ j ih => simpa only [pow_succ] using ih.mul h
+
+theorem Tight.pow_sub (h : Tight P U) (hv : Tight P V)
+    (he : Tendsto (fun x => U x - V x) (inProbability P) (𝓝 0)) (j : ℕ) :
+    Tendsto (fun x => U x ^ j - V x ^ j) (inProbability P) (𝓝 0) := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have ht := ((h.pow j).mul_vanishing he).add (hv.mul_vanishing ih)
+    rw [zero_add] at ht
+    exact ht.congr fun _ => by ring
+
+namespace Basin
+
+variable {b : ℕ × Ω → ℝ} {a w ρ : ℝ}
+
+/-- The temperature multiplier U can be random and need not have a
+limit law or even be measurable. The estimate of the polynomial at
+U is on the very same data set that determined the temperature. -/
+structure LogControl (P : Measure Ω) [IsProbabilityMeasure P]
+    (b : ℕ × Ω → ℝ) (a : ℝ) (U : ℕ × Ω → ℝ) : Prop where
+  order : 0 < a
+  basic : MomentWindow (inProbability P) b 1
+  tight : Tight P U
+  approx : Tendsto (fun x => √(b x) * (logTime b x)^a - U x) (inProbability P) (𝓝 0)
+
+theorem LogWindow.control (h : LogWindow (inProbability P) b a w) :
+    LogControl P b a (fun _ => w) :=
+  ⟨h.order, h.basic, Tight.bounded (K := |w|) (.of_forall fun _ => le_rfl),
+    by simpa only [sub_self] using h.rate.sub_const w⟩
+
+namespace LogControl
+
+variable (h : LogControl P b a U)
+
+include h
+
+theorem top : Tendsto (logTime b) (inProbability P) atTop := h.basic.log_top
+
+theorem actual : Tight P (fun x => √(b x) * (logTime b x)^a) :=
+  ((Tight.of_tendsto_zero h.approx).add h.tight).congr (.of_forall fun _ => sub_add_cancel _ _)
+
+theorem coefficient (j r : ℕ) (he : ρ = a * j + r) :
+    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^j * (1/logTime b x)^r) - (U x)^j)
+      (inProbability P) (𝓝 0) := by
+  refine (h.actual.pow_sub h.tight h.approx j).congr' ?_
+  filter_upwards [h.top.eventually_gt_atTop 0] with x hx
+  rw [LogWindow.monomial a _ _ _ hx, he, sub_self, rpow_zero, mul_one]
+
+theorem negligible (j r : ℕ) (he : ρ < a * j + r) :
+    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^j * (1/logTime b x)^r))
+      (inProbability P) (𝓝 0) := by
+  refine ((h.actual.pow j).mul_vanishing
+    ((tendsto_rpow_neg_atTop (sub_pos.mpr he)).comp h.top)).congr' ?_
+  filter_upwards [h.top.eventually_gt_atTop 0] with x hx
+  rw [LogWindow.monomial a _ _ _ hx, Function.comp_apply, neg_sub]
+
+theorem remainder {k : ℕ} (hk : ρ < a * (k + 1)) {δ : ℝ} (hd : 0 < δ) :
+    Tendsto (fun x => (logTime b x)^ρ * ((√(b x))^(k+1) + 1/(x.1*b x)^δ))
+      (inProbability P) (𝓝 0) := by
+  have ht := h.negligible (ρ := ρ) (k+1) 0 (by simpa using hk)
+  have hu := (isLittleO_log_rpow_rpow_atTop ρ hd).tendsto_div_nhds_zero.comp h.basic.scale
+  simpa only [Function.comp_def, pow_zero, mul_one, add_zero, mul_add, mul_one_div, logTime]
+    using ht.add hu
+
+end LogControl
+
+end Basin
+end Rati.SLT.Phase
+
+namespace Rati.SLT.Phase.Basin
+
+open MeasureTheory ProbabilityTheory Filter Topology Real Set SingularLearningTheory Function
+open Radial Perturbation
+
+variable {Ω X : Type*} [MeasurableSpace X] {q : Measure X} {B : Basin q}
+  {Xs : ℕ → Ω → X} {b U : ℕ × Ω → ℝ}
 
 namespace Atlas
 
@@ -259,7 +332,7 @@ theorem on_regular (hiid : IsIIDSample q Xs P) {p : ℕ × Ω → Prop}
 /-- The error after any Taylor depth is negligible at every log
 precision strictly below the next Taylor power. This includes all
 orders at ordinary WBIC by taking a sufficiently large depth. -/
-theorem empirical_poles (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbability P) b a w)
+theorem controlled_poles (hiid : IsIIDSample q Xs P) (hb : LogControl P b a U)
     (hk : ρ < a * (k + 1)) :
     Tendsto (fun x => (L x)^ρ * (B.normalized Xs b x -
       A.jointSeries k (A.field Xs x) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) := by
@@ -268,13 +341,20 @@ theorem empirical_poles (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbabili
   obtain ⟨δ, hδ, C, hc, he⟩ := A.uniform_poles (Ω := Ω) (N := N) k hm hd
   have hh := (hb.remainder hk hδ).const_mul C
   rw [mul_zero] at hh
-  filter_upwards [hb.time.eventually he, hb.top.eventually_gt_atTop 0, hb.pos,
-    hb.zero.eventually_le_const zero_lt_one, hh.eventually_lt_const hε] with x ht hl hp hu hh hx hz
+  filter_upwards [hb.basic.scale.eventually he, hb.top.eventually_gt_atTop 0, hb.basic.pos,
+    hb.basic.zero.eventually_le_const zero_lt_one, hh.eventually_lt_const hε]
+    with x ht hl hp hu hh hx hz
   have hv := rpow_pos_of_pos hl ρ
   rw [Real.dist_eq, sub_zero, abs_mul, abs_of_pos hv]
   refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (ht Xs x _ hx hz _ rfl hp.le hu) hv.le) ?_
   rw [mul_left_comm]
   exact hh
+
+theorem empirical_poles (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbability P) b a w)
+    (hk : ρ < a * (k + 1)) :
+    Tendsto (fun x => (L x)^ρ * (B.normalized Xs b x -
+      A.jointSeries k (A.field Xs x) (√(b x)) (1/L x))) (inProbability P) (𝓝 0) :=
+  A.controlled_poles hiid hb.control hk
 
 /-- The chart formula for an empirical coefficient agrees with the
 intrinsic coefficient with probability tending to one. The rate

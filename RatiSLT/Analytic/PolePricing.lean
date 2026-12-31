@@ -29,7 +29,7 @@ open Coexistence (weight referenceWeight total)
 
 variable {X I Ω : Type*} [MeasurableSpace X] {q : Measure X} {B C : Basin q}
   {Xs : ℕ → Ω → X} {b H : ℕ × Ω → ℝ} {d : ℕ × Ω → I → ℝ}
-  {D : I → Basin q} {p δ : I → ℝ} {g : I → ℕ} {a w ρ : ℝ}
+  {D : I → Basin q} {p δ : I → ℝ} {g : I → ℕ} {ρ : ℝ}
 
 local notation "L" => logTime b
 
@@ -86,7 +86,7 @@ theorem ratio (B C : Basin q) (Xs : ℕ → Ω → X) {x : ℕ × Ω} (ht : 1 < 
   field_simp
 
 omit [Fintype I] in
-theorem worse_fit (B C : Basin q) (hb : LogWindow (inProbability P) b a w)
+theorem worse_fit (B C : Basin q) (hb : MomentWindow (inProbability P) b 1)
     {d : ℝ} (hd : 0 < d)
     (hf : Tendsto (fun x => C.fit Xs x - B.fit Xs x) (inProbability P) (𝓝 d))
     (v ρ : ℝ) :
@@ -94,13 +94,13 @@ theorem worse_fit (B C : Basin q) (hb : LogWindow (inProbability P) b a w)
       (inProbability P) (𝓝 0) := by
   let θ := 1 - (ρ + ((C.m:ℝ)-B.m))
   have hu := ((tendsto_exp_neg_mul_div_laplaceScale (lam := B.lam-C.lam)
-    (theta := θ) (half_pos hd)).comp hb.time).const_mul (exp (-v))
+    (theta := θ) (half_pos hd)).comp hb.scale).const_mul (exp (-v))
   rw [mul_zero] at hu
   refine squeeze_zero' ?_ ?_ hu
-  · filter_upwards [hb.time.eventually_gt_atTop 1] with x hx
+  · filter_upwards [hb.scale.eventually_gt_atTop 1] with x hx
     exact mul_nonneg (rpow_pos_of_pos (log_pos hx) ρ).le
       (mul_pos (exp_pos _) (laplaceScale_pos hx)).le
-  filter_upwards [hb.time.eventually_gt_atTop 1, hf.eventually_const_lt (half_lt_self hd)]
+  filter_upwards [hb.scale.eventually_gt_atTop 1, hf.eventually_const_lt (half_lt_self hd)]
     with x hx he
   have hp := zero_lt_one.trans hx
   have hl := log_pos hx
@@ -114,15 +114,15 @@ theorem worse_fit (B C : Basin q) (hb : LogWindow (inProbability P) b a w)
       (rpow_pos_of_pos hl _).le).trans_eq (by ring)
 
 omit [Fintype I] in
-theorem higher_rlct (B C : Basin q) (hb : LogWindow (inProbability P) b a w)
+theorem higher_rlct (B C : Basin q) (hb : MomentWindow (inProbability P) b 1)
     (hf : B.fit Xs =ᶠ[inProbability P] C.fit Xs) (hl : B.lam < C.lam) (v ρ : ℝ) :
     Tendsto (fun x => (L x)^ρ * price C Xs b (fitScale B Xs b) x v)
       (inProbability P) (𝓝 0) := by
   have hh := isLittleO_log_rpow_rpow_atTop (ρ+((C.m:ℝ)-B.m)) (sub_pos.mpr hl)
-  have he := (hh.tendsto_div_nhds_zero.comp hb.time).const_mul (exp (-v))
+  have he := (hh.tendsto_div_nhds_zero.comp hb.scale).const_mul (exp (-v))
   rw [mul_zero] at he
   refine he.congr' ?_
-  filter_upwards [hb.time.eventually_gt_atTop 1, hf] with x hx hh
+  filter_upwards [hb.scale.eventually_gt_atTop 1, hf] with x hx hh
   rw [ratio _ _ _ hx, hh, sub_self, mul_zero, neg_zero, exp_zero, mul_one, logTime,
     comp_apply, rpow_add (log_pos hx), ← neg_sub C.lam,
     rpow_neg (zero_lt_one.trans hx).le]
@@ -162,7 +162,7 @@ theorem measurable_charge (D : I → Basin q) (v : I → ℝ) (g : I → ℕ)
     ((((hm n).const_mul (n:ℝ)).log.log).const_mul _)
 
 variable [IsProbabilityMeasure q]
-  (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbability P) b a w)
+  (hiid : IsIIDSample q Xs P) (hb : MomentWindow (inProbability P) b 1)
 
 private theorem mass_pos {j : I} (hj : g j = 0) (hp : 0 < p j) (h : ∀ i, 0 ≤ p i) :
     0 < ∑ i, anchor D p g i := by
@@ -199,7 +199,7 @@ theorem fixed (j : I) (v : I → ℝ) (hj : ∀ i, Ahead (D j) (D i)) (ρ : ℝ)
         using higher_rlct _ _ hb hf hl (v i) ρ
     have he : (D j).loss = (D i).loss := congrArg Neg.neg (integral_congr_ae hr)
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hb.time.eventually_gt_atTop 1, hf] with x hx hx'
+    filter_upwards [hb.scale.eventually_gt_atTop 1, hf] with x hx hx'
     rw [multiplicity hx hx' hl hm, active, ite_eq_left (And.intro he hl), delay,
       sub_self, mul_zero, Pi.zero_apply]
 
@@ -213,7 +213,7 @@ theorem delayed (j : I) (v : I → ℝ) (g : I → ℕ) (hj : g j = 0)
   mass := mass_pos hj (exp_pos _) (fun _ => (exp_pos _).le)
   rate i := by
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hb.time.eventually_gt_atTop 1,
+    filter_upwards [hb.scale.eventually_gt_atTop 1,
       eventually_of_ae (p := fun x => (D j).fit Xs x = (D i).fit Xs x)
         (.of_forall fun n => (Coexistence.Window.fit_agrees hiid (hr i)).mono fun _ h => h n)]
       with x ht hf
@@ -251,8 +251,8 @@ theorem weight_error (i : I) :
     Tendsto (fun x => (L x)^ρ * (weight D Xs b H d x i -
       p i * (1/L x)^(g i) * (D i).normalized Xs b x)) (inProbability P)
       (𝓝 (δ i * (D i).amplitude)) := by
-  refine ((hp.rate i).mul ((D i).tempering hiid hb.zero hb.time).relative_limit).congr' ?_
-  filter_upwards [hb.time.eventually_gt_atTop 1] with x hx
+  refine ((hp.rate i).mul ((D i).tempering hiid hb.zero hb.scale).relative_limit).congr' ?_
+  filter_upwards [hb.scale.eventually_gt_atTop 1] with x hx
   rw [weight_eq hx, normalized, mul_assoc, sub_mul]
 
 include hr
@@ -261,13 +261,13 @@ omit hiid in
 theorem price_limit (i : I) :
     Tendsto (fun x => price (D i) Xs b H x (d x i)) (inProbability P)
       (𝓝 (if g i = 0 then p i else 0)) := by
-  have hv := (hp.rate i).div_atTop ((tendsto_rpow_atTop hr).comp hb.top)
+  have hv := (hp.rate i).div_atTop ((tendsto_rpow_atTop hr).comp hb.log_top)
   have hv' : Tendsto (fun x => price (D i) Xs b H x (d x i) - p i * (1/L x)^(g i))
       (inProbability P) (𝓝 0) := by
     refine hv.congr' ?_
-    filter_upwards [hb.top.eventually_gt_atTop 0] with x hx
+    filter_upwards [hb.log_top.eventually_gt_atTop 0] with x hx
     exact mul_div_cancel_left₀ _ (rpow_pos_of_pos hx _).ne'
-  have ht := ((tendsto_const_nhds (x := (1:ℝ))).div_atTop hb.top |>.pow (g i)).const_mul (p i)
+  have ht := ((tendsto_const_nhds (x := (1:ℝ))).div_atTop hb.log_top |>.pow (g i)).const_mul (p i)
   by_cases hi : g i = 0
   · simpa only [sub_add_cancel, hi, pow_zero, mul_one, ite_true, zero_add] using hv'.add ht
   simpa only [sub_add_cancel, zero_pow hi, mul_zero, ite_eq_right hi, zero_add] using hv'.add ht
@@ -275,9 +275,9 @@ theorem price_limit (i : I) :
 theorem weight_limit (i : I) :
     Tendsto (fun x => weight D Xs b H d x i) (inProbability P)
       (𝓝 (anchor D p g i)) := by
-  have ht := (hp.price_limit hb hr i).mul ((D i).tempering hiid hb.zero hb.time).relative_limit
+  have ht := (hp.price_limit hb hr i).mul ((D i).tempering hiid hb.zero hb.scale).relative_limit
   rw [ite_mul, zero_mul] at ht
-  exact ht.congr' ((hb.time.eventually_gt_atTop 1).mono fun _ hx => (weight_eq hx i).symm)
+  exact ht.congr' ((hb.scale.eventually_gt_atTop 1).mono fun _ hx => (weight_eq hx i).symm)
 
 theorem total_limit :
     Tendsto (total D Xs b H d) (inProbability P) (𝓝 (∑ i, anchor D p g i)) :=

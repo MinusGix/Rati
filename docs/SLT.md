@@ -1515,6 +1515,23 @@ This yields the law $R(G)$, an exact criterion for convergence to a constant, an
 
 **Decision.** Tilt the prior weights by $e^{\theta v_i}$ with the crossing conditions of §50. The unique threshold $\widehat\theta$ has exactly the same tightness tests. Its scaled limit is $-R(G)/\sigma$, where $\sigma=\sum_i h_i(u_i-y)v_i/H>0$. When a positive degree survives, the probability of $U_n\ge y$ at tilt $\theta=t_0/L^\rho$ converges to the threshold CDF at $t_0$ uniformly over the entire real line.
 
+### 58. A fixed prior and an entire temperature curve
+
+Vary $\beta_n(w)=w^2/(\log n)^{2a}$ on $0<l\le w\le r$. Use the **same sample** and fixed charges from §57 throughout. The lower-order cancellations in §56 imply a functional limit in the uniform topology,
+$$
+  w\longmapsto (\log n)^\rho (U_n(w)-y)
+  \ \Rightarrow\
+  w\longmapsto H^{-1}\sum_{aj+d=\rho} w^j D_{jd}(G).
+$$
+Here $D_{jd}$ is the signed coefficient including multiplicity delays, and all terms use one Gaussian field $G$. [LogCurve](../RatiSLT/Analytic/LogCurve.lean) proves the stronger approximation by the polynomial evaluated on the empirical fields. The key estimate tracks any tight multiplier approximating $\sqrt{\beta}(\log(n\beta))^a$ in probability. A choice of a point violating a bound would itself be an admissible multiplier. This gives simultaneous control even for a choice made after seeing the data. If contact without a sign change has probability zero in the limit, ties and switches have the same limiting probability.
+
+**Two terms.** Suppose the only possible contributions at the first order $m>0$ are $D_{0m}=-b<0$ and $D_{k0}=J$ with $ak=m$. The integer $m$ here counts inverse log powers. For $m=1$ only $D_{j0}$ for $j<k$ need to cancel. [LogCrossing](../RatiSLT/Analytic/LogCrossing.lean) gives
+$$
+ \lim_n P\{\text{the posterior decision takes both signs on }[l,r]\}
+ =P\{b/r^k<J(G)<b/l^k\}.
+$$
+At a single $w$ the upper decision has limiting probability $P\{J(G)>b/w^k\}$. For every $l<r$ the switch probability in the display is positive precisely when a finite sample can produce a positive $J$ with positive probability. The proof uses homogeneous scaling in Gaussian support and the absence of atoms at positive levels. The gain can vanish identically. For each $\varepsilon>0$, with probability tending to one **every** empirical tie in the interval has $J(\xi_n)>0$ and $|w^k-b/J(\xi_n)|<\varepsilon$. This controls even multiple nearby roots.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1562,6 +1579,7 @@ lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
 lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
 lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.Analytic.MixedLimit
 lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
+lake build RatiSLT.Analytic.LogCrossing
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

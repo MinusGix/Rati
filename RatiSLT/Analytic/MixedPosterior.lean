@@ -95,20 +95,20 @@ variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   (hiid : IsIIDSample q Xs P) (hb : LogWindow (inProbability P) b a w)
   (hr : 0 < ρ) (h : ChartLaw A Xs P μ)
 
-include hp hiid hb
+include hp hiid
 
 omit [Nonempty I] in
-theorem correction (u : I → ℝ) (y : ℝ) :
+theorem correction (hc : MomentWindow (inProbability P) b 1) (u : I → ℝ) (y : ℝ) :
     Tendsto (adjustment D Xs b H d p g u y ρ) (inProbability P) (𝓝 (drift D δ u y)) :=
-  tendsto_finsetSum _ fun i _ => (hp.weight_error hiid hb i).const_mul _
+  tendsto_finsetSum _ fun i _ => (hp.weight_error hiid hc i).const_mul _
 
-include hr h
+include hr
 
-theorem readout_tight_iff :
-    Tight P (change D Xs b d u y ρ) ↔ Below A c g a ρ := by
-  have ht := hp.total_limit hiid hb hr
-  have he := bounded (hp.correction hiid hb u y)
-  rw [← tight_iff h hiid hb]
+theorem change_tight (hc : MomentWindow (inProbability P) b 1) :
+    Tight P (change D Xs b d u y ρ) ↔
+      Tight P (fun x => (L x)^ρ * signed D Xs b c g x) := by
+  have ht := hp.total_limit hiid hc hr
+  have he := bounded (hp.correction hiid hc u y)
   constructor
   · intro hv
     refine ((hv.mul (bounded ht)).sub he).congr ?_
@@ -119,14 +119,21 @@ theorem readout_tight_iff :
   filter_upwards [Coexistence.Balance.valid hiid D] with x hx
   rw [← accounting hx, mul_inv_cancel_right₀ (Coexistence.total_pos hx b H d).ne']
 
-theorem readout_track (hc : Below A c g a ρ) :
+include h
+
+/-- The leading response polynomial follows arbitrary tight multipliers
+on the same data. This also gives uniformity over compact ranges. -/
+theorem readout_adaptive {U : ℕ × Ω → ℝ} (hU : LogControl P b a U) (hc : Below A c g a ρ) :
     Tendsto (fun x => change D Xs b d u y ρ x -
-      response A p g δ u y a w ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
-  have ht := (hp.readout_tight_iff hiid hb hr h).mpr hc
-  have hz := (hp.total_limit hiid hb hr).sub_const (∑ i, G i)
-  have he := (hp.correction hiid hb u y).sub_const (drift D δ u y)
+      response A p g δ u y a (U x) ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) := by
+  have ha := track_adaptive h hiid hU hc
+  have ht : Tight P (change D Xs b d u y ρ) := (hp.change_tight hiid hr hU.basic).mpr
+    (((Tight.of_tendsto_zero ha).add (tight_curve h hiid hU c g ρ)).congr
+      (.of_forall fun _ => sub_add_cancel _ _))
+  have hz := (hp.total_limit hiid hU.basic hr).sub_const (∑ i, G i)
+  have he := (hp.correction hiid hU.basic u y).sub_const (drift D δ u y)
   rw [sub_self] at he hz
-  have hs := (((track h hiid hb hc).add he).sub (ht.mul_vanishing hz)).div_const (∑ i, G i)
+  have hs := ((ha.add he).sub (ht.mul_vanishing hz)).div_const (∑ i, G i)
   rw [add_zero, sub_zero, zero_div] at hs
   refine hs.congr' ?_
   filter_upwards [Coexistence.Balance.valid hiid D] with x hx
@@ -134,6 +141,17 @@ theorem readout_track (hc : Below A c g a ρ) :
   have := hp.mass
   field_simp
   ring
+
+include hb
+
+theorem readout_tight_iff :
+    Tight P (change D Xs b d u y ρ) ↔ Below A c g a ρ :=
+  (hp.change_tight hiid hr hb.basic).trans (tight_iff h hiid hb)
+
+theorem readout_track (hc : Below A c g a ρ) :
+    Tendsto (fun x => change D Xs b d u y ρ x -
+      response A p g δ u y a w ρ (fields A Xs x.1 x.2)) (inProbability P) (𝓝 0) :=
+  hp.readout_adaptive hiid hr h hb.control hc
 
 omit hr [Nonempty I] in
 theorem response_density :
@@ -235,7 +253,7 @@ omit h in
 theorem boundary_zero (hc : Below A c g a ρ) :
     Tendsto (boundary D Xs b d u v y) (inProbability P) (𝓝 0) := by
   have hv' := hv.rescale (inv_pos.mpr hp.mass)
-  have ht := hv'.cut_tendsto (hp.probabilities hiid hb hr)
+  have ht := hv'.cut_tendsto (hp.probabilities hiid hb.basic hr)
     (.of_forall fun _ => hv.positive (posterior_pos _))
   rw [← hv'.eq.mp (by rw [score_smul, Coexistence.score_at_zero, centered hr hc,
     mul_zero] : ReadoutThreshold.score _ _ _ 0 = 0)] at ht
@@ -245,7 +263,7 @@ omit h hv in
 theorem sensitivity_limit (ht : Tendsto (boundary D Xs b d u v y) (inProbability P) (𝓝 0)) :
     Tendsto (fun x => secant (empirical D Xs b d x.1 x.2) (offset u y) v
       (boundary D Xs b d u v y x)) (inProbability P) (𝓝 (slope G u v y)) :=
-  secant_tendsto (hp.probabilities hiid hb hr) ht _ _
+  secant_tendsto (hp.probabilities hiid hb.basic hr) ht _ _
 
 /-- The threshold and the readout require exactly the same tests.
 In particular, no centering assumption is needed in this equivalence. -/

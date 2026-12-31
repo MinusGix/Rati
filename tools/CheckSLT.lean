@@ -50,6 +50,8 @@ import RatiSLT.Analytic.MixedOrder
 import RatiSLT.Analytic.MixedLimit
 import RatiSLT.Analytic.PolePricing
 import RatiSLT.Analytic.MixedPosterior
+import RatiSLT.Analytic.LogCurve
+import RatiSLT.Analytic.LogCrossing
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -916,6 +918,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.Pricing.boundary_tight_iff,
     ``Rati.SLT.Phase.Basin.Mixed.Pricing.boundary_law,
     ``Rati.SLT.Phase.Basin.Mixed.Pricing.decision_uniform,
+    ``Rati.SLT.Phase.Basin.Atlas.controlled_poles,
+    ``Rati.SLT.Phase.Basin.Mixed.track_adaptive,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.readout_adaptive,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.uniform,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.functional_limit,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.crossing_limit,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.feasible,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.formula,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.transition,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.switch_probability,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.tie_probability,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.location,
+    ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.decision,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
