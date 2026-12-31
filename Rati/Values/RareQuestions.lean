@@ -625,17 +625,12 @@ theorem drift_eq (S : (t : ℕ) → (Fin t → Bool) → Finset ι) (F r : (t : 
   simp only [drift, miss, noise, total_eq_sum_rounds, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun t _ => by ring
 
-variable [Fintype ι]
-
 theorem drift_l1_le {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
-    {F r : (t : ℕ) → (Fin t → Bool) → ℚ} {m : ℕ} {δ : ι → ℚ} {T : ℕ} {h : Fin T → Bool}
-    (hh : h ∈ quiet S F r m δ T) (i : ι) {A : ℚ}
+    {F r : (t : ℕ) → (Fin t → Bool) → ℚ} {m : ℕ} {T : ℕ} {h : Fin T → Bool} {i : ι} {A B : ℚ}
+    (hnoise : ∑ k, noise S F r m i k T h ^ 2 ≤ asked S i T h * B)
     (hmiss : ∑ k, miss S F m i k T h ^ 2 ≤ asked S i T h * A) :
-    ∑ k, |drift S F r m i k T h| ≤
-      rate m (asked S i T h) (2 * A + harmonic T / (2 * δ i)) := by
-  have hnoise := (Finset.mem_filter.mp hh).2 i
-  have hsq : ∑ k, drift S F r m i k T h ^ 2 ≤
-      asked S i T h * (2 * A + harmonic T / (2 * δ i)) := by
+    ∑ k, |drift S F r m i k T h| ≤ rate m (asked S i T h) (2 * A + 2 * B) := by
+  have hsq : ∑ k, drift S F r m i k T h ^ 2 ≤ asked S i T h * (2 * A + 2 * B) := by
     calc ∑ k, drift S F r m i k T h ^ 2
         ≤ ∑ k, (2 * miss S F m i k T h ^ 2 + 2 * noise S F r m i k T h ^ 2) :=
           Finset.sum_le_sum fun k _ => by
@@ -643,7 +638,7 @@ theorem drift_l1_le {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
             nlinarith [sq_nonneg (miss S F m i k T h + noise S F r m i k T h)]
       _ = 2 * ∑ k, miss S F m i k T h ^ 2 + 2 * ∑ k, noise S F r m i k T h ^ 2 := by
           rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
-      _ ≤ 2 * (asked S i T h * A) + 2 * (asked S i T h * (harmonic T / (4 * δ i))) := by linarith
+      _ ≤ 2 * (asked S i T h * A) + 2 * (asked S i T h * B) := by linarith
       _ = _ := by ring
   have hcs := sq_sum_le_card_mul_sum_sq (Finset.univ : Finset (Fin (m + 2)))
     (fun k => |drift S F r m i k T h|)
@@ -652,18 +647,20 @@ theorem drift_l1_le {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
   exact abs_le_of_sq_le_sq' ((hcs.trans (mul_le_mul_of_nonneg_left hsq (Nat.cast_nonneg _))).trans
     (le_ratCeilSqrt_sq _)) (ratCeilSqrt_pos _).le |>.2
 
-/-- **Recovery at a Group's Own Rate**: if a group's calibration error is at most `asked * A`, its
-forecasts approach its value interval at a rate set by how often it was active. The response only
-has to be anchored to the interval at those rounds. -/
+/-- **Recovery at a Group's Own Rate**: if a group's squared calibration error is at most
+`asked * A` and its squared sampling noise at most `asked * B`, its forecasts approach its value
+interval at a rate set by how often it was active. The response only has to be anchored to the
+interval at those rounds. -/
 theorem cone_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
     {F r : (t : ℕ) → (Fin t → Bool) → ℚ} (hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1) {m : ℕ}
-    {δ : ι → ℚ} {T : ℕ} {h : Fin T → Bool} (hh : h ∈ quiet S F r m δ T) (i : ι) {A : ℚ}
+    {T : ℕ} {h : Fin T → Bool} {i : ι} {A B : ℚ}
+    (hnoise : ∑ k, noise S F r m i k T h ^ 2 ≤ asked S i T h * B)
     (hmiss : ∑ k, miss S F m i k T h ^ 2 ≤ asked S i T h * A)
     {lo hi α δ_s : ℚ} (hv : lo ≤ hi) (hα : α ≠ 1) (hδ_s : 0 ≤ δ_s)
     (hanch : ∀ t ∈ rounds S i T h, ∃ v, lo ≤ v ∧ v ≤ hi ∧
       |r t (before h t) - ((1 - α) * v + α * F t (before h t))| ≤ δ_s) :
     ∑ t ∈ rounds S i T h, distToInterval lo hi (F t (before h t)) ≤
-      (rate m (asked S i T h) (2 * A + harmonic T / (2 * δ i)) + δ_s * asked S i T h) / |1 - α| +
+      (rate m (asked S i T h) (2 * A + 2 * B) + δ_s * asked S i T h) / |1 - α| +
         2 / (m + 1) * asked S i T h := by
   have h1α : 0 < |1 - α| := abs_pos.mpr (sub_ne_zero.mpr hα.symm)
   have hmaster := tent_l1_cal_implies_cone_l1_recovery m T
@@ -689,7 +686,7 @@ theorem cone_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
     exact Finset.sum_congr rfl fun t _ => by split_ifs <;> simp
   dsimp only at hmaster
   rw [hd, hn, hl] at hmaster
-  have hdr := drift_l1_le hh i hmiss
+  have hdr := drift_l1_le hnoise hmiss
   rw [show ∀ R n : ℚ, (R + δ_s * n) / |1 - α| + 2 / (m + 1) * n =
       (R + (2 * |1 - α| / (m + 1) + δ_s) * n) / |1 - α| from fun R n => by
         field_simp [h1α.ne']; ring, le_div_iff₀ h1α, mul_comm]
@@ -699,14 +696,14 @@ theorem cone_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
 the group's average forecast still tracks their average, with no grid error. -/
 theorem average_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
     {F r : (t : ℕ) → (Fin t → Bool) → ℚ} (hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1) {m : ℕ}
-    {δ : ι → ℚ} {T : ℕ} {h : Fin T → Bool} (hh : h ∈ quiet S F r m δ T) (i : ι) {A : ℚ}
+    {T : ℕ} {h : Fin T → Bool} {i : ι} {A B : ℚ}
+    (hnoise : ∑ k, noise S F r m i k T h ^ 2 ≤ asked S i T h * B)
     (hmiss : ∑ k, miss S F m i k T h ^ 2 ≤ asked S i T h * A)
     {α δ_s : ℚ} (hα : α ≠ 1) (val : Fin T → ℚ)
     (hanch : ∀ t ∈ rounds S i T h,
       |r t (before h t) - ((1 - α) * val t + α * F t (before h t))| ≤ δ_s) :
     |∑ t ∈ rounds S i T h, (F t (before h t) - val t)| ≤
-      (rate m (asked S i T h) (2 * A + harmonic T / (2 * δ i)) + δ_s * asked S i T h) /
-        |1 - α| := by
+      (rate m (asked S i T h) (2 * A + 2 * B) + δ_s * asked S i T h) / |1 - α| := by
   have h1α : 0 < |1 - α| := abs_pos.mpr (sub_ne_zero.mpr hα.symm)
   have hsum : ∑ t ∈ rounds S i T h, (r t (before h t) - F t (before h t)) =
       ∑ k, drift S F r m i k T h := by
@@ -715,9 +712,9 @@ theorem average_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [← Finset.sum_mul, tentWeight_sum_one m (hF _ _).1 (hF _ _).2, one_mul]
   have h1 : |∑ t ∈ rounds S i T h, (r t (before h t) - F t (before h t))| ≤
-      rate m (asked S i T h) (2 * A + harmonic T / (2 * δ i)) := by
+      rate m (asked S i T h) (2 * A + 2 * B) := by
     rw [hsum]
-    exact (Finset.abs_sum_le_sum_abs _ _).trans (drift_l1_le hh i hmiss)
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (drift_l1_le hnoise hmiss)
   have h2 : |∑ t ∈ rounds S i T h,
       (r t (before h t) - ((1 - α) * val t + α * F t (before h t)))| ≤ δ_s * asked S i T h := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hanch).trans (le_of_eq ?_))
@@ -732,6 +729,11 @@ theorem average_recovery {S : (t : ℕ) → (Fin t → Bool) → Finset ι}
   linarith [abs_sub (∑ t ∈ rounds S i T h,
     (r t (before h t) - ((1 - α) * val t + α * F t (before h t))))
     (∑ t ∈ rounds S i T h, (r t (before h t) - F t (before h t)))]
+
+variable [Fintype ι]
+
+/-- Twice the noise allowance of `quiet`. -/
+private theorem two_mul_quiet_bound (H d : ℚ) : 2 * (H / (4 * d)) = H / (2 * d) := by ring
 
 /-- **Rare Questions, One at a Time**: under the existing forecaster, with probability at least
 `1 - ∑ i, δ i`, every question `i` recovers its own value with an error allowance that depends on
@@ -761,12 +763,13 @@ theorem questions_recover_at_own_rate (q : (t : ℕ) → (Fin t → Bool) → ι
     exact quiet_prob S hF (fun t h₀ => hY t h₀ _ (hF t h₀).1 (hF t h₀).2) m hδ T
   · have hmiss := one_question_miss_le q m i T h
     rw [mul_comm] at hmiss
-    have := cone_recovery hF hh i hmiss (le_refl (v i)) (hα i) hδ_s fun t ht => by
-      have hq : i = q t (before h t) := Finset.mem_singleton.mp (Finset.mem_filter.mp ht).2
-      refine ⟨v i, le_rfl, le_rfl, ?_⟩
-      have := hanch t (before h t) (F t (before h t)) (hF _ _).1 (hF _ _).2
-      rwa [← hq] at this
-    simp only [distToInterval_self] at this
+    have := cone_recovery hF ((Finset.mem_filter.mp hh).2 i) hmiss (le_refl (v i)) (hα i) hδ_s
+      fun t ht => by
+        have hq : i = q t (before h t) := Finset.mem_singleton.mp (Finset.mem_filter.mp ht).2
+        refine ⟨v i, le_rfl, le_rfl, ?_⟩
+        have := hanch t (before h t) (F t (before h t)) (hF _ _).1 (hF _ _).2
+        rwa [← hq] at this
+    simp only [distToInterval_self, two_mul_quiet_bound] at this
     norm_num at this ⊢
     exact this
 
@@ -792,10 +795,10 @@ theorem groups_recover_at_own_rate {prio : ι → ℚ} (hprio : ∀ i, 0 < prio 
   intro F r good
   have hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1 := ownForecast_in_unit prio S m
   exact ⟨quiet_prob S hF (fun t h₀ => hY t h₀ _ (hF t h₀).1 (hF t h₀).2) m hδ T,
-    fun h hh i => cone_recovery hF hh i (own_miss_le hprio S m
-      (fun _ _ => Or.inr (Finset.subset_univ _)) (Finset.mem_univ i) T h) (hv i) (hα i) hδ_s
-      fun t ht =>
-      hanch t _ i (Finset.mem_filter.mp ht).2 _ (hF _ _).1 (hF _ _).2⟩
+    fun h hh i => two_mul_quiet_bound (harmonic T) (δ i) ▸ cone_recovery hF
+      ((Finset.mem_filter.mp hh).2 i) (own_miss_le hprio S m
+        (fun _ _ => Or.inr (Finset.subset_univ _)) (Finset.mem_univ i) T h) (hv i) (hα i) hδ_s
+      fun t ht => hanch t _ i (Finset.mem_filter.mp ht).2 _ (hF _ _).1 (hF _ _).2⟩
 
 /-- **After a Certified Split, Rareness Costs Only the New Distinctions (`ℚ`-exact)**: a helper
 splits the learner's concepts under a `ConceptSplitCertificate` and then asks about one new concept
@@ -899,21 +902,21 @@ theorem certified_split_learns_at_own_rates {Ω Z Z' : Type*} [Fintype Z] [Decid
   · have hA : 2 * (4 * harmonic T / prio (Sum.inr z')) = 8 * parts (π z') * harmonic T := by
       simp only [prio, Sum.elim_inr, div_div_eq_mul_div, div_one]
       ring
-    have := cone_recovery hF hh (Sum.inr z') (hmiss _ h) (le_refl (v' z'))
-      (hα (π z')) hδ_s fun t ht => by
+    have := cone_recovery hF ((Finset.mem_filter.mp hh).2 (Sum.inr z')) (hmiss _ h)
+      (le_refl (v' z')) (hα (π z')) hδ_s fun t ht => by
         refine ⟨v' z', le_rfl, le_rfl, ?_⟩
         have := hanch t (before h t) (F t (before h t)) (hF _ _).1 (hF _ _).2
         rwa [hinr.mp ht] at this
-    simp only [distToInterval_self] at this
+    simp only [distToInterval_self, two_mul_quiet_bound] at this
     rwa [hA] at this
   · obtain ⟨v, hv, hclose⟩ := hcert.binds v' hv'
     refine ⟨v, hv, fun z hz => ?_⟩
     set fib : Finset Z' := Finset.univ.filter fun z' => π z' = z with hfib
-    have havg := average_recovery hF hh (Sum.inl z) (hmiss _ h) (hα z)
+    have havg := average_recovery hF ((Finset.mem_filter.mp hh).2 (Sum.inl z)) (hmiss _ h) (hα z)
       (fun t => v' (q t (before h t))) fun t ht => by
         have := hanch t (before h t) (F t (before h t)) (hF _ _).1 (hF _ _).2
         rwa [hinl.mp ht] at this
-    rw [show 2 * (4 * harmonic T / prio (Sum.inl z)) = 8 * harmonic T by
+    rw [two_mul_quiet_bound, show 2 * (4 * harmonic T / prio (Sum.inl z)) = 8 * harmonic T by
       simp only [prio, Sum.elim_inl, div_one]
       ring] at havg
     have hval : ∑ t ∈ rounds S (Sum.inl z) T h, v' (q t (before h t)) =
