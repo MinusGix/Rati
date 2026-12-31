@@ -31,6 +31,9 @@ change where there is none, and the longer the calm the more often.
   is a moment at which a change costs it errors that grow with the logarithm of the calm.
 * **`noticing_costs_log`**: if they add up to at most `D` over a calm of `32 * 2 ^ D * D` rounds,
   then some change to certain answers costs at least `D / 16` within `D` rounds.
+
+`NoticingCost` finds the exact factor of the logarithm, for chances that stay constant before and
+after the change.
 -/
 
 namespace Rati.Values.TrackerMarket

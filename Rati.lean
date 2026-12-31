@@ -175,6 +175,9 @@ import Rati.Values.TrackerMarket
 import Rati.Values.MarketGuarantee
 import Rati.Values.ChangingSpeeds
 import Rati.Values.CalmThenChange
+import Rati.Values.BayesianTeam
+import Rati.Values.NoticingCost
+
 import Rati.Market.Basic
 import Rati.Market.Exploitation
 import Rati.Market.Caution

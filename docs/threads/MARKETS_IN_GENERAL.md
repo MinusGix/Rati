@@ -15,7 +15,7 @@ There are two ways to make prices clear.
 
 | Way | Examples | Theorem |
 |---|---|---|
-| Take the average, weighted by wealth | Bayes' rule, multiplicative weights, trackers | `weighing_clears`, `trackerRun_wealth` |
+| Take the average, weighted by wealth | Bayes' rule, multiplicative weights, trackers, `Values/BayesianTeam.lean` | `weighing_clears`, `trackerRun_wealth` |
 | Search for a price at which demand cannot win | logical induction, defensive forecasting | `exists_clearing_price`, `isLogicalInductorStream_of_clears` |
 
 ## 2. Averages can hide something very bad
@@ -42,7 +42,7 @@ Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, wh
 
 ## 4. Questions
 
-1. **Countably many traders.** With shares `2 ^ (- length of description)` the price for an area would be the length of its description, so harm would be prevented in proportion to how simply it can be described. The finite case is proved here. Logical induction has the countable case for its own construction.
+1. **Countably many traders.** With shares `2 ^ (- length of description)` the price for an area would be the length of its description, so harm would be prevented in proportion to how simply it can be described. The finite case is proved here. For squared errors `Values/BayesianTeam.lean` has an infinite list of methods that join over time (`everyone_error_le`), and logical induction has the countable case for its own construction.
 2. **Who proposes new areas?** An exploiter that starts to win points to an area that is missing from the list. Can a market be built that adds it, with a bound on what is lost before?
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices. `PerformativeOmniprediction.lean` treats such reactions for calibration.

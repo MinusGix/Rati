@@ -2044,6 +2044,7 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   Clears.growth_le weighing_clears isLogicalInductorStream_of_clears guarded_profit_le
   exists_unbiased_everywhere unwatched_wins never_very_bad price_of_caution hidden_danger
   follows_changing_speeds_on_average noticing_costs
+  isLeast_datePrice isLeast_half everyone_error_le
 
 
   split_question_cost learning_parts_needs drifting_parts_limit rotation_follows
@@ -2394,6 +2395,9 @@ result: follows_changing_speeds = One way of learning keeps up through calm and 
 result: stretch_mean_error_le = The same on average, for a third of the price.
 result: follows_changing_speeds_on_average = On average we do this at the full speed limit, as if we had been told how fast each value changes.
 result: noticing_costs = No way of learning is both steady through a long calm and quick to notice its end. The price grows with the logarithm of the calm.
+result: isLeast_datePrice = We know this price exactly. It is what one answer costs us before we notice, divided by what it tells us.
+result: isLeast_half = If we have to be ready for every change, it is half the logarithm of the calm.
+result: everyone_error_le = Many ways of forecasting can share one voice that soon sounds like whichever of them is right, even if the list never ends.
 result: change_after_calm = Without the sharing, a long calm makes us slow to notice a change.
 result: following_beats_averaging = When a value jumps, averaging all answers stays wrong for as long as it was right. Following does not.
 result: overlap_miss_ge = A large group can drown out a small one inside it, unless each is weighed by its own count.
