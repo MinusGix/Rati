@@ -1919,7 +1919,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   cautious_vs_proxy_regret_exact_factor_two_separation
   safe_amplification_two_delta_sharp
   running_average_lags
-  following_beats_averaging overlap_miss_ge
+  following_beats_averaging overlap_miss_ge change_after_calm
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -2037,7 +2037,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
   tracking_error_le speed_limit error_at_any_moment
-  market_error_le follows_every_speed
+    stretch_error_le follows_changing_speeds
+
   split_question_cost learning_parts_needs drifting_parts_limit rotation_follows
   exact_comparison_forces_ties
   certified_split_without_grid
@@ -2370,8 +2371,9 @@ result: running_average_lags = Averaging fails when the answers drift without be
 result: tracking_error_le = We can keep up with values that change while we ask about them, even if our asking changes them, at a price for each change.
 result: speed_limit = To stay within a given error, values may change only so fast between questions. Halving the error allows an eighth of the speed.
 result: error_at_any_moment = How far off we are at a given moment about values that keep moving, when we ask on a fixed schedule.
-result: market_error_le = We need not know how fast values change. Let slow and fast learners bet against each other, and the common forecast is about as good as the best of them.
-result: follows_every_speed = One way of learning keeps up with slow and fast values alike, close to the speed limit for each.
+result: stretch_error_le = We need not know how fast values change, or when that changes. Let slow and fast learners bet against each other and share a little of their winnings. Then the common forecast is about as good as the best of them at any time.
+result: follows_changing_speeds = One way of learning keeps up through calm and busy times alike, close to the speed limit for each.
+result: change_after_calm = Without the sharing, a long calm makes us slow to notice a change.
 result: following_beats_averaging = When a value jumps, averaging all answers stays wrong for as long as it was right. Following does not.
 result: overlap_miss_ge = A large group can drown out a small one inside it, unless each is weighed by its own count.
 result: split_question_cost = Splitting a concept into k parts takes k times as many questions to learn. For high accuracy that factor is exact.
