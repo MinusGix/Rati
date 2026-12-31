@@ -103,6 +103,9 @@ import RatiSLTExamples.SingularPrior
 import RatiSLT.Analytic.Predictive
 import RatiSLT.Analytic.PredictiveBounds
 import RatiSLT.Analytic.Ensemble
+import RatiSLT.Analytic.Tracking
+import RatiSLT.Analytic.Turnover
+import RatiSLT.Analytic.RevisionLaw
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1355,6 +1358,28 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.sampled_budget,
     ``Rati.SLT.Phase.Basin.Joint.change_limit,
     ``Rati.SLT.Phase.Basin.Ensemble.gain_iff,
+    ``Rati.SLT.Phase.Sequential.LogAverage.isometry,
+    ``Rati.SLT.Phase.Sequential.Reflection.signed_clt,
+    ``Rati.SLT.Phase.Sequential.Reflection.passage,
+    ``Rati.SLT.Phase.Sequential.Reflection.record_limit,
+    ``Rati.SLT.Phase.Sequential.Reflection.localTime_step,
+    ``Rati.SLT.Phase.Sequential.Reflection.localTime_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.Stake.forecast,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.disagreement,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.difference,
+    ``Rati.SLT.Phase.Basin.Ensemble.endpoint,
+    ``Rati.SLT.Phase.Basin.Ensemble.path_tracking,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.tracking,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.budget,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.mean_tracking,
+    ``Rati.SLT.Phase.Basin.Ensemble.temperatures,
+    ``Rati.SLT.Phase.Basin.Ensemble.segment_of_line,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.regret,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.local_tracking,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.half_normal,
+    ``Rati.SLT.Phase.Basin.Ensemble.surprise_gap,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.centered_normal,
+    ``Rati.SLT.Phase.Basin.Ensemble.Segment.joint_tail,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

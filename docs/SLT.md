@@ -2089,6 +2089,41 @@ $$
 
 The Gaussian maximum comes from the mean free energy of the union. `Ensemble.gain_iff` says this limit is positive exactly when a loss minimizer disagrees with $a$ on a set of positive observation probability. Equal learning coefficients are unnecessary. KL measures the size of weight changes, so this is distinct from counting changes of the most likely label.
 
+### 88. From posterior motion to the crossings of empirical leaders
+
+Keep the assumptions and notation of §87. Put $S_i(n)=\sum_{k<n}\ell_i(X_k)$ and $A=\{i:L_i=L_a\}$. A predictable allocation $b_k$ may split its mass arbitrarily among maximizers of $S_i(k)$ on $A$. It is a comparison strategy with access to $A$. Define
+
+$$
+T_n=\frac{\sum_{k<n}\mathrm{KL}(p_k\Vert p_{k+1})}{\beta\sqrt n},\qquad
+H_n=\frac{\max_{i\in A} S_i(n)-\sum_{k<n}\sum_i b_k(i)\ell_i(X_k)}{\sqrt n}.
+$$
+
+[Tracking](../RatiSLT/Analytic/Tracking.lean) and [Turnover](../RatiSLT/Analytic/Turnover.lean) prove `Follows.mean_tracking`, $E|T_n-H_n|\to0$. This compares variables on the **same stream**. As a consequence, the $T_n$ for any two fixed positive powers differ by $o_{L^1}(1)$. Neither the leading posterior weights nor the order of their switches need be the same at the two powers.
+
+The proof works in three steps.
+
+1. With $p_k$ in place of $b_k$ the comparison holds almost surely. The final pooled energy follows the leading empirical fit up to $o(\sqrt n)$. The local log forecast errors weighted by any predictable fractions are negligible by the fresh-draw envelope and logarithmic martingale law.
+2. Distinct optimal reference functions separate at a typical date. The weight $p_k(i)b_k(j)$ vanishes in probability when the reference functions differ. A predictable variance identity handles the cumulative difference, and the contribution of strictly worse fits vanishes on the same scale. This allows infinitely many late recrossings.
+3. $H_n$ has uniformly bounded second moment and its expectation converges to the Gaussian maximum in §87. Since $T_n\ge0$, the negative part of $T_n-H_n$ is uniformly integrable. Equality of limiting means controls the positive part as well.
+
+**Optimal segments.** [RevisionLaw](../RatiSLT/Analytic/RevisionLaw.lean) assumes every optimal reference log density is a convex combination of two distinct optimal endpoints $\ell_a,\ell_d$ almost everywhere. This includes any two-way tie and the extreme slopes of `OnLine`. Strictly inferior competitors can lie off this segment. Write $\sigma=\mathrm{sd}_q(\ell_d-\ell_a)/2>0$, $g=(\ell_d-\ell_a)/(2\sigma)$ and $S_n=\sum_{k<n}g(X_k)$. Choose $d$ if $S_k>0$ and $a$ otherwise. At every date the exact regret identity is
+
+$$
+\sqrt n H_n=\sigma\left(|S_n|+\sum_{k<n}(1-2\mathbf 1_{S_k>0})g(X_k)\right).
+$$
+
+The bracket is a discrete local time. Each crossing contributes twice the distance beyond zero, counting a departure from zero to the positive side. [Reflection](../RatiSLT/Phase/Reflection.lean) proves its discrepancy from the running maximum of the signed walk is at most the largest jump. A predictable-sign CLT and reflection after first passage give the joint law with the terminal signed walk, at just two moments and without assuming symmetric increments.
+
+Set $C_n=T_n+(\log p_n(a)+\log p_n(d))/(2\beta\sqrt n)$. For $Z$ standard normal, `Segment.half_normal`, `Segment.centered_normal` and `Segment.joint_tail` give
+
+$$
+T_n\Rightarrow\sigma |Z|,\qquad C_n\Rightarrow\sigma Z,\qquad
+\Pr(T_n>\sigma r,\ C_n\le\sigma s)\longrightarrow \Pr(Z>2r-s)
+\quad (r\ge0,\ s\le r).
+$$
+
+These are statistics of posterior weights. The formula identifies a dependence that cannot be read from the marginals. For example, at $s=0$ and $r>0$ independence would give $\Pr(Z>r)$. This law concerns cumulative KL and terminal weights under i.i.d. sampling with fixed power. It does not assert a diffusion model for optimizer trajectories.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2165,6 +2200,7 @@ lake build RatiSLTExamples.SingularPrior
 lake build RatiSLT.Analytic.Predictive
 lake build RatiSLT.Analytic.PredictiveBounds
 lake build RatiSLT.Analytic.Ensemble
+lake build RatiSLT.Analytic.RevisionLaw
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

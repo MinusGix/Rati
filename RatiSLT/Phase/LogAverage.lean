@@ -85,14 +85,14 @@ variable {Ω X : Type*} {m : MeasurableSpace Ω} [mx : MeasurableSpace X]
   {ℱ : Filtration ℕ m} {Xs : ℕ → Ω → X}
 
 private theorem energy {U V : Ω → ℝ} {n : ℕ} (hU : MemLp U 2 P)
-    (hV : MemLp V 2 P) (hm : StronglyMeasurable[ℱ n] U)
+    (hV : MemLp V 2 P) (hm : AEStronglyMeasurable[ℱ n] U P)
     (hz : P[V | ℱ n] =ᵐ[P] 0) :
     ∫ ω, (U ω + V ω)^2 ∂P = (∫ ω, U ω ^ 2 ∂P) + ∫ ω, V ω ^ 2 ∂P := by
   have hi := hU.integrable_mul hV
   have he : (∫ ω, (U * V) ω ∂P) = 0 := by
     rw [← integral_condExp (ℱ.le n)]
     apply integral_eq_zero_of_ae
-    filter_upwards [condExp_mul_of_stronglyMeasurable_left hm hi
+    filter_upwards [condExp_mul_of_aestronglyMeasurable_left hm hi
       (hV.integrable (by norm_num)), hz] with ω hh hh'
     rw [hh, Pi.mul_apply, hh', Pi.zero_apply, mul_zero]
   have h (ω : Ω) : (U ω + V ω)^2 = U ω^2 + V ω^2 + 2 * (U * V) ω := by
@@ -126,7 +126,7 @@ private theorem convergent {V : ℕ → Ω → ℝ}
     | zero => simp [S]
     | succ n ih =>
       rw [he, Finset.sum_range_succ, ← ih]
-      exact energy (hs n) (hi n) (ha n) (hz n)
+      exact energy (hs n) (hi n) (ha n).aestronglyMeasurable (hz n)
   apply hM.submartingale.exists_ae_tendsto_of_bdd
   refine lt_of_le_of_lt (iSup_le (fun n => ?_))
     (ENNReal.ofReal_lt_top (r := 1 + ∑' i, ∫ ω, V i ω ^ 2 ∂P))
@@ -171,7 +171,7 @@ theorem weighted {Y : ℕ → Ω → ℝ} {w : ℕ → ℝ}
   have hs : Summable (fun i => ∫ ω, V i ω ^ 2 ∂P) := by
     refine Summable.of_nonneg_of_le (fun i => integral_nonneg fun _ => sq_nonneg _) ?_ hb
     intro i
-    have he := energy (ha i) (hu i) stronglyMeasurable_condExp (hz i)
+    have he := energy (ha i) (hu i) stronglyMeasurable_condExp.aestronglyMeasurable (hz i)
     have ht : (∫ ω, U i ω ^ 2 ∂P) ≤ ∫ ω, Y i ω ^ 2 ∂P := by
       simp only [U, Pi.sub_apply, add_sub_cancel] at he ⊢
       rw [he]
@@ -491,5 +491,69 @@ theorem law (hiid : IsIIDSample q Xs P)
   apply unshift
   refine hl.congr fun n => ?_
   simp only [d, Finset.sum_sub_distrib, sub_div, sub_add_cancel]
+
+section Transform
+
+variable {w : ℕ → Ω → ℝ} {g : X → ℝ}
+
+/-- Predictable weights may use completed histories, as occurs for
+evidence integrals over priors specified only almost everywhere. -/
+theorem isometry (hiid : IsIIDSample q Xs P)
+    (hm : ∀ k, AEStronglyMeasurable[past hiid k] (w k) P)
+    (hw : ∀ k ω, |w k ω| ≤ 1) (hg : Measurable g) (h₂ : MemLp g 2 q)
+    (h₀ : ∫ x, g x ∂q = 0) (n : ℕ) :
+    let S ω := ∑ k ∈ Finset.range n, w k ω * g (Xs k ω)
+    MemLp S 2 P ∧ (∫ ω, S ω ^ 2 ∂P) =
+      (∑ k ∈ Finset.range n, ∫ ω, w k ω ^ 2 ∂P) * ∫ x, g x ^ 2 ∂q := by
+  let U (k : ℕ) ω := w k ω * g (Xs k ω)
+  let S (n : ℕ) ω := ∑ k ∈ Finset.range n, U k ω
+  have ha (k) : AEStronglyMeasurable[past hiid (k+1)] (U k) P :=
+    ((hm k).mono ((past hiid).mono (Nat.le_succ k))).mul
+      (hg.comp (observed hiid (Nat.lt_succ_self k))).aestronglyMeasurable
+  have hv (k) := h₂.comp_measurePreserving (hiid.measurePreserving k)
+  have hu (k) : MemLp (U k) 2 P := by
+    refine (hv k).norm.mono' ((ha k).mono ((past hiid).le _)) (.of_forall fun ω => ?_)
+    simp only [U, Real.norm_eq_abs, abs_mul, comp_apply]
+    exact mul_le_of_le_one_left (abs_nonneg _) (hw k ω)
+  have hs (k) : MemLp (S k) 2 P := memLp_finsetSum _ fun i _ => hu i
+  have ht (k) : AEStronglyMeasurable[past hiid k] (S k) P := by
+    induction k with
+    | zero => simp only [S, Finset.range_zero, Finset.sum_empty]; exact aestronglyMeasurable_const
+    | succ k ih =>
+      rw [show S (k+1) = S k + U k from funext fun _ => Finset.sum_range_succ _ _]
+      exact (ih.mono ((past hiid).mono (Nat.le_succ k))).add (ha k)
+  refine ⟨hs n, ?_⟩
+  change (∫ ω, S n ω ^ 2 ∂P) = _
+  induction n with
+  | zero => simp [S]
+  | succ k ih =>
+    have hz : P[U k | past hiid k] =ᵐ[P] 0 := by
+      have hi := (hv k).integrable (by norm_num)
+      have hh := fresh_mean hiid k (f := fun _ => g) (hg.comp measurable_snd) hi
+      refine (condExp_mul_of_aestronglyMeasurable_left (hm k)
+        ((hu k).integrable (by norm_num)) hi).trans ?_
+      filter_upwards [hh] with ω he
+      rw [Pi.mul_apply,he,h₀,mul_zero,Pi.zero_apply]
+    have hh : ∫ ω, U k ω ^ 2 ∂P = (∫ ω, w k ω ^ 2 ∂P) * ∫ x, g x ^ 2 ∂q := by
+      let f (ω) := w k ω ^ 2
+      let G (ω) := g (Xs k ω) ^ 2
+      have hf : AEStronglyMeasurable[past hiid k] f P := by
+        simp only [f, sq]
+        exact (hm k).mul (hm k)
+      have he : (fun ω => U k ω ^ 2) = f * G :=
+        funext fun ω => mul_pow _ _ _
+      have hi : Integrable G P := (hv k).integrable_sq
+      have hh := fresh_mean hiid k (f := fun _ x => g x ^ 2)
+        ((hg.pow_const (2:ℕ)).comp measurable_snd) hi
+      have hfG : Integrable (f * G) P := he ▸ (hu k).integrable_sq
+      rw [he, ← integral_condExp ((past hiid).le k), ← integral_mul_const]
+      apply integral_congr_ae
+      filter_upwards [hh,condExp_mul_of_aestronglyMeasurable_left hf hfG hi] with ω hω hω'
+      rw [hω',Pi.mul_apply,hω]
+    have he : S (k+1) = S k + U k := funext fun _ => Finset.sum_range_succ _ _
+    rw [he,Finset.sum_range_succ,add_mul,← ih,← hh]
+    exact energy (hs k) (hu k) (ht k) hz
+
+end Transform
 
 end Rati.SLT.Phase.Sequential.LogAverage

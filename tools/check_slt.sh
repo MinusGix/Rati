@@ -83,6 +83,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.Predictive \
   RatiSLT.Analytic.PredictiveBounds \
   RatiSLT.Analytic.Ensemble \
+  RatiSLT.Analytic.Tracking RatiSLT.Analytic.Turnover RatiSLT.Analytic.RevisionLaw \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \
