@@ -36,11 +36,12 @@ count is controlled by the harmonic number of that count.
 
 ## What is not sharp
 
-The factor `m + 2` charges a rare question for the whole forecast grid. The failure probability
-enters as `1 / δ` rather than its logarithm, because the argument uses second moments. After a split
-into `k` parts, the allowance for a part carries an extra factor `√k` beyond its own count. The
-priorities in that theorem are chosen for the proof. In simulation, equal priorities serve the parts
-better and the old concept just as well.
+The factor `m + 2` charges a rare question for the whole forecast grid. `RunningAverage` avoids the
+grid when responses are anchored. The failure probability enters as `1 / δ` because the argument
+uses second moments. `SharpNoise` replaces it by a logarithm. After a split into `k` parts, the
+allowance for a part carries an extra factor `√k` beyond its own count. The priorities in that
+theorem are chosen for the proof. In simulation, equal priorities serve the parts better and the
+old concept just as well.
 -/
 
 namespace Rati.Values.RareQuestions

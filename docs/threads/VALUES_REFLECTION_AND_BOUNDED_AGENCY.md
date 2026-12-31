@@ -128,10 +128,18 @@ Once Track A (`BoundedReflectiveValues.lean`) and Track B are both in place, the
    - **Overlapping groups:** here the algorithm is at fault. The accumulated error of a large group steers the forecast at the few rounds a small one gets. In simulation, a sub-concept asked 40 times ended with calibration error 0.65, 1.68 and 1.73 times `√40` after 400, 4,000 and 40,000 rounds. Dividing each group's error by its count first gave 0.32, 0.26 and 0.29. `ownForecast` does this, and `groups_recover_at_own_rate` proves the bound. That the existing forecaster fails is simulated, not proved.
    - **After a certified split:** the old concept is learned at the rate of all questions about its parts, whatever the number of parts. Only the new distinctions pay for being rare (`certified_split_learns_at_own_rates`).
    - **Limit:** no method can beat a constant times `1 / √n` from `n` yes/no answers (`no_estimate_beats_own_count`). A split into `k` equally asked parts therefore needs about `k` times as many questions to learn every part as well as the whole.
-   - **Open:** the allowance depends on the failure probability as `1 / δ`, and has a spare factor `√k` for the parts of a `k`-way split. The split theorem gives the parts priority `1 / k`, which the proof needs and practice does not: in simulations with 1,500 rounds, equal priorities learned the parts about 1.5 times more accurately and the old concept equally well.
+   - **Failure probability (`Rati/Values/SharpNoise.lean`):** it now costs a logarithm. Squared noise divided by a group's own random count has bounded exponential moments (`exp_surprise_sq_le_one`), so a failure probability `2 ^ (-ℓ)` costs `2 * ℓ` (`questions_recover_in_bits`, `groups_recover_in_bits`, `certified_split_learns_in_bits`). With one question a round the run length also drops out.
+   - **Open:** the allowance has a spare factor `√k` for the parts of a `k`-way split. The split theorem gives the parts priority `1 / k`, which the proof needs and practice does not: in simulations with 1,500 rounds, equal priorities learned the parts about 1.5 times more accurately and the old concept equally well.
 8. **No forecast grid (`Rati/Values/RunningAverage.lean`):** calibrating on a grid of `m + 2` points costs a rare question an error of `2 / (m + 1)` per asking and a factor `m + 2` inside the square root. If responses are anchored, as every recovery theorem assumes, the running average of a question's own answers does better without any grid.
    - **Optimal rate:** expected squared error at most `gain ^ 2 / (4 * (T + 2 * gain - 1))` after `T` answers (`repeated_question_error_le`), against the lower bound `no_estimate_beats_own_count`. It covers intervals of values, shocks (`shock_widens`), and an unknown influence of forecasts on answers, given only `1 - α ≥ 1 / gain`.
-   - **How much sooner it helps:** to guarantee an average error of 0.2 per asking with failure probability 0.1 and `gain = 1`, the bound needs about 1,100 askings. The grid bound needs about 103,000 with the best choice of `m`.
+   - **High probability:** the same exponential argument gives every question's final and past errors at once (`rare_questions_without_grid`), with failure probability `2 ^ (-ℓ)` at a cost of `2 * ℓ` and no run length.
+   - **How much sooner it helps:** askings needed to guarantee an average error of 0.2 per asking with `gain = 1`, using the best `m` for the grid:
+
+     | Failure probability | Grid, second moments | Grid, `SharpNoise` | Running average |
+     |---|---:|---:|---:|
+     | `2 ^ (-4)` | 187,886 | 34,020 | 754 |
+     | `2 ^ (-7)` | 1,673,765 | 44,718 | 1,213 |
+     | `2 ^ (-20)` | 2.2 × 10¹⁰ | 90,661 | 3,181 |
    - **Couplings `α > 1` do not occur without shocks** (`coupling_range`): a chance stays between 0 and 1, so it cannot overreact to every forecast. The parts of earlier results about hyper-confirming `α > 1` are therefore empty in that case.
    - **What the grid is still for:** answers that drift without an anchor (`running_average_lags`), and groups that overlap.
 

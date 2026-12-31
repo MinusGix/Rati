@@ -22,6 +22,8 @@ failure probability `δ` costs `1 / δ`. Here it costs `log (1 / δ)`.
   squared coefficients add up to at most `1` at each round, the exponential of
   `(∑ k, X k ^ 2) / n - harmonic n / 4` has mean at most `1`, where `n` is the random count. The
   proof is an induction on the run, with no union bound over counts or over the sums.
+* **`all_le_of_exp_le`**: quantities with bounded exponential moments are all small at once, and a
+  failure probability `δ` costs `log (1 / δ)`. `all_le_of_exp_le_bits` states it over `ℚ`.
 * **`surprise_sq_prob`**: so `∑ k, X k ^ 2 ≤ n * (harmonic n / 4 + log (1 / δ))` with probability
   at least `1 - δ`. `abs_surprise_prob` is the case of one sum, and `calm_prob` the case of the
   forecast bins of every group at once.
@@ -69,7 +71,7 @@ theorem yes_no_mgf_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (x : ℝ) :
   ring
 
 /-- `yes_no_mgf_le` with a constant `A` added to the exponent. -/
-private theorem yes_no_mgf_add_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (A x : ℝ) :
+theorem yes_no_mgf_add_le {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (A x : ℝ) :
     ρ * Real.exp (A + x * (1 - ρ)) + (1 - ρ) * Real.exp (A + x * (0 - ρ)) ≤
       Real.exp (A + x ^ 2 / 8) := by
   rw [Real.exp_add, Real.exp_add, Real.exp_add, mul_left_comm ρ, mul_left_comm (1 - ρ), ← mul_add]
@@ -225,7 +227,80 @@ end Exponential
 
 section Events
 
+/-- **Exponential Moments Give Confidence at a Logarithmic Price**: if `exp (Ψ j)` has mean at most
+`1` for each of finitely many quantities `Ψ j` of the answers, then `Ψ j ≤ L j` for all `j` at once
+with probability at least `1 - ∑ j, exp (- L j)`. -/
+theorem all_le_of_exp_le {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}
+    (hr : ∀ t h₀, 0 ≤ r t h₀ ∧ r t h₀ ≤ 1) {T : ℕ} {Ψ : J → (Fin T → Bool) → ℝ}
+    (hΨ : ∀ j, ∑ h, (law r T h : ℝ) * Real.exp (Ψ j h) ≤ 1) (L : J → ℝ) :
+    1 - ∑ j, Real.exp (-L j) ≤
+      ∑ h ∈ Finset.univ.filter (fun h => ∀ j, Ψ j h ≤ L j), (law r T h : ℝ) := by
+  have hlaw : ∀ h, (0 : ℝ) ≤ law r T h := fun h => Rat.cast_nonneg.mpr (law_nonneg hr T h)
+  have hbad : ∀ h, ¬ (∀ j, Ψ j h ≤ L j) → 1 ≤ ∑ j, Real.exp (-L j) * Real.exp (Ψ j h) :=
+    fun h hh => by
+      obtain ⟨j, hj⟩ := not_forall.mp hh
+      push Not at hj
+      calc (1 : ℝ) ≤ Real.exp (-L j) * Real.exp (Ψ j h) := by
+            rw [← Real.exp_add, Real.one_le_exp_iff]
+            linarith
+        _ ≤ _ := Finset.single_le_sum (f := fun j => Real.exp (-L j) * Real.exp (Ψ j h))
+            (fun j _ => by positivity) (Finset.mem_univ j)
+  have hsplit := Finset.sum_filter_add_sum_filter_not Finset.univ (fun h => ∀ j, Ψ j h ≤ L j)
+    fun h => (law r T h : ℝ)
+  rw [law_sum_one_real] at hsplit
+  have hsmall : ∑ h ∈ Finset.univ.filter (fun h => ¬ ∀ j, Ψ j h ≤ L j), (law r T h : ℝ) ≤
+      ∑ j, Real.exp (-L j) := by
+    calc _ ≤ ∑ h ∈ Finset.univ.filter (fun h => ¬ ∀ j, Ψ j h ≤ L j),
+            (law r T h : ℝ) * ∑ j, Real.exp (-L j) * Real.exp (Ψ j h) :=
+          Finset.sum_le_sum fun h hh =>
+            le_mul_of_one_le_right (hlaw h) (hbad h (Finset.mem_filter.mp hh).2)
+      _ ≤ ∑ h, (law r T h : ℝ) * ∑ j, Real.exp (-L j) * Real.exp (Ψ j h) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun h _ _ =>
+            mul_nonneg (hlaw h) (Finset.sum_nonneg fun j _ => by positivity)
+      _ = ∑ j, Real.exp (-L j) * ∑ h, (law r T h : ℝ) * Real.exp (Ψ j h) := by
+          simp only [Finset.mul_sum]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun h _ => by ring
+      _ ≤ ∑ j, Real.exp (-L j) := Finset.sum_le_sum fun j _ =>
+          mul_le_of_le_one_right (Real.exp_pos _).le (hΨ j)
+  linarith
+
+/-- `all_le_of_exp_le` in exact rational arithmetic, with failure probabilities given in bits. -/
+theorem all_le_of_exp_le_bits {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}
+    (hr : ∀ t h₀, 0 ≤ r t h₀ ∧ r t h₀ ≤ 1) {T : ℕ} {Ψ : J → (Fin T → Bool) → ℚ}
+    (hΨ : ∀ j, ∑ h, (law r T h : ℝ) * Real.exp (Ψ j h) ≤ 1) (ℓ : J → ℕ) :
+    1 - ∑ j, (1 / 2) ^ ℓ j ≤ ∑ h ∈ Finset.univ.filter (fun h => ∀ j, Ψ j h ≤ ℓ j), law r T h := by
+  have h := all_le_of_exp_le hr hΨ fun j => (ℓ j : ℝ)
+  have hexp : ∑ j, Real.exp (-(ℓ j : ℝ)) ≤ ∑ j, (1 / 2 : ℝ) ^ ℓ j :=
+    Finset.sum_le_sum fun j _ => by
+      rw [← mul_neg_one, Real.exp_nat_mul]
+      refine pow_le_pow_left₀ (Real.exp_pos _).le ?_ _
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ two_pos (by linarith [Real.exp_one_gt_d9])
+  rw [← Rat.cast_le (K := ℝ)]
+  push_cast
+  refine ((sub_le_sub_left hexp 1).trans h).trans (le_of_eq (Finset.sum_congr ?_ fun _ _ => rfl))
+  ext h
+  simp only [Finset.mem_filter]
+  norm_cast
+
 variable {ι : Type*} [DecidableEq ι]
+
+private theorem sum_sq_le_of_div_le {J κ : Type*} [Fintype κ]
+    (S : (t : ℕ) → (Fin t → Bool) → Finset ι) {r : (t : ℕ) → (Fin t → Bool) → ℚ} (i : J → ι)
+    (c : J → κ → (t : ℕ) → (Fin t → Bool) → ℚ) (j : J) {T : ℕ} (h : Fin T → Bool) {L : ℝ}
+    (hj : (∑ k, (surprise S r (i j) (c j k) T h : ℝ) ^ 2) / asked S (i j) T h -
+      harmonic (asked S (i j) T h) / 4 ≤ L) :
+    ∑ k, (surprise S r (i j) (c j k) T h : ℝ) ^ 2 ≤
+      asked S (i j) T h * (harmonic (asked S (i j) T h) / 4 + L) := by
+  rcases Nat.eq_zero_or_pos (asked S (i j) T h) with h0 | hpos
+  · have hz : ∑ k, (surprise S r (i j) (c j k) T h : ℝ) ^ 2 = 0 := Finset.sum_eq_zero fun k _ => by
+      rw [surprise, total_eq_zero S (i j) _ h0]
+      simp
+    simp [hz, h0]
+  · have hn : 0 < (asked S (i j) T h : ℝ) := by exact_mod_cast hpos
+    rw [← div_le_iff₀' hn]
+    linarith
 
 /-- **Noise Is Small Against Its Own Count, With High Probability**: finitely many families of sums
 of answers minus chances, each family over the active rounds of its own group `i j` and with
@@ -240,49 +315,13 @@ theorem surprise_sq_prob {J κ : Type*} [Fintype J] [Fintype κ]
     1 - ∑ j, Real.exp (-L j) ≤ ∑ h ∈ Finset.univ.filter (fun h => ∀ j,
       ((∑ k, surprise S r (i j) (c j k) T h ^ 2 : ℚ) : ℝ) ≤
         asked S (i j) T h * (harmonic (asked S (i j) T h) / 4 + L j)), (law r T h : ℝ) := by
-  set G : (Fin T → Bool) → Prop := fun h => ∀ j,
-    ((∑ k, surprise S r (i j) (c j k) T h ^ 2 : ℚ) : ℝ) ≤
-      asked S (i j) T h * (harmonic (asked S (i j) T h) / 4 + L j)
-  set W : J → (Fin T → Bool) → ℝ := fun j h =>
-    Real.exp (((∑ k, surprise S r (i j) (c j k) T h ^ 2) / asked S (i j) T h -
-      harmonic (asked S (i j) T h) / 4 : ℚ))
-  have hlaw : ∀ h, (0 : ℝ) ≤ law r T h := fun h => Rat.cast_nonneg.mpr (law_nonneg hr T h)
-  have hbad : ∀ h, ¬ G h → 1 ≤ ∑ j, Real.exp (-L j) * W j h := fun h hh => by
-    obtain ⟨j, hj⟩ := not_forall.mp hh
-    push Not at hj
-    have hn : 0 < (asked S (i j) T h : ℝ) := by
-      rcases Nat.eq_zero_or_pos (asked S (i j) T h) with h0 | hpos
-      · have hz : ∑ k, surprise S r (i j) (c j k) T h ^ 2 = 0 := Finset.sum_eq_zero fun k _ => by
-          rw [surprise, total_eq_zero S (i j) _ h0]
-          simp
-        rw [hz, h0] at hj
-        simp at hj
-      · exact_mod_cast hpos
-    rw [mul_comm, ← lt_div_iff₀ hn] at hj
-    calc (1 : ℝ) ≤ Real.exp (-L j) * W j h := by
-          rw [← Real.exp_add, Real.one_le_exp_iff]
-          push_cast at hj ⊢
-          linarith
-      _ ≤ _ := Finset.single_le_sum (f := fun j => Real.exp (-L j) * W j h)
-          (fun j _ => by positivity) (Finset.mem_univ j)
-  have hsplit := Finset.sum_filter_add_sum_filter_not Finset.univ G fun h => (law r T h : ℝ)
-  rw [law_sum_one_real] at hsplit
-  have hsmall : ∑ h ∈ Finset.univ.filter (fun h => ¬ G h), (law r T h : ℝ) ≤
-      ∑ j, Real.exp (-L j) := by
-    calc _ ≤ ∑ h ∈ Finset.univ.filter (fun h => ¬ G h),
-            (law r T h : ℝ) * ∑ j, Real.exp (-L j) * W j h :=
-          Finset.sum_le_sum fun h hh =>
-            le_mul_of_one_le_right (hlaw h) (hbad h (Finset.mem_filter.mp hh).2)
-      _ ≤ ∑ h, (law r T h : ℝ) * ∑ j, Real.exp (-L j) * W j h :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun h _ _ =>
-            mul_nonneg (hlaw h) (Finset.sum_nonneg fun j _ => by positivity)
-      _ = ∑ j, Real.exp (-L j) * ∑ h, (law r T h : ℝ) * W j h := by
-          simp only [Finset.mul_sum]
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun h _ => by ring
-      _ ≤ ∑ j, Real.exp (-L j) := Finset.sum_le_sum fun j _ =>
-          mul_le_of_le_one_right (Real.exp_pos _).le (exp_surprise_sq_le_one S hr (i j) (hc j) T)
-  linarith
+  refine (all_le_of_exp_le hr (fun j => exp_surprise_sq_le_one S hr (i j) (hc j) T) L).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ =>
+      Rat.cast_nonneg.mpr (law_nonneg hr T h))
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun j => ?_⟩
+  have hj := (Finset.mem_filter.mp hh).2 j
+  push_cast at hj ⊢
+  exact sum_sq_le_of_div_le S i c j h hj
 
 /-- **One Sum Against a Random Count**: let `X` be the sum of answers minus chances over the active
 rounds of group `i`, with coefficients of size at most `1` that may depend on earlier answers. With
@@ -314,19 +353,11 @@ theorem surprise_sq_prob_bits {J κ : Type*} [Fintype J] [Fintype κ]
     1 - ∑ j, (1 / 2) ^ ℓ j ≤ ∑ h ∈ Finset.univ.filter (fun h => ∀ j,
       ∑ k, surprise S r (i j) (c j k) T h ^ 2 ≤
         asked S (i j) T h * (harmonic (asked S (i j) T h) / 4 + ℓ j)), law r T h := by
-  have h := surprise_sq_prob S hr i hc (fun j => (ℓ j : ℝ)) T
-  have hexp : ∑ j, Real.exp (-(ℓ j : ℝ)) ≤ ∑ j, (1 / 2 : ℝ) ^ ℓ j :=
-    Finset.sum_le_sum fun j _ => by
-      rw [← mul_neg_one, Real.exp_nat_mul]
-      refine pow_le_pow_left₀ (Real.exp_pos _).le ?_ _
-      rw [Real.exp_neg, one_div]
-      exact inv_anti₀ two_pos (by linarith [Real.exp_one_gt_d9])
-  rw [← Rat.cast_le (K := ℝ)]
-  push_cast
-  refine ((sub_le_sub_left hexp 1).trans h).trans (le_of_eq (Finset.sum_congr ?_ fun _ _ => rfl))
-  ext h
-  simp only [Finset.mem_filter]
-  norm_cast
+  refine (all_le_of_exp_le_bits hr (fun j => exp_surprise_sq_le_one S hr (i j) (hc j) T) ℓ).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ => law_nonneg hr T h)
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun j => ?_⟩
+  have hj := (Finset.mem_filter.mp hh).2 j
+  exact_mod_cast sum_sq_le_of_div_le (L := (ℓ j : ℝ)) S i c j h (by exact_mod_cast hj)
 
 variable [Fintype ι]
 
