@@ -2037,7 +2037,9 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
   tracking_error_le speed_limit error_at_any_moment
-    stretch_error_le follows_changing_speeds
+      stretch_error_le stretch_mean_error_le follows_changing_speeds
+  follows_changing_speeds_on_average noticing_costs
+
 
   split_question_cost learning_parts_needs drifting_parts_limit rotation_follows
   exact_comparison_forces_ties
@@ -2373,6 +2375,9 @@ result: speed_limit = To stay within a given error, values may change only so fa
 result: error_at_any_moment = How far off we are at a given moment about values that keep moving, when we ask on a fixed schedule.
 result: stretch_error_le = We need not know how fast values change, or when that changes. Let slow and fast learners bet against each other and share a little of their winnings. Then the common forecast is about as good as the best of them at any time.
 result: follows_changing_speeds = One way of learning keeps up through calm and busy times alike, close to the speed limit for each.
+result: stretch_mean_error_le = The same on average, for a third of the price.
+result: follows_changing_speeds_on_average = On average we do this at the full speed limit, as if we had been told how fast each value changes.
+result: noticing_costs = No way of learning is both steady through a long calm and quick to notice its end. The price grows with the logarithm of the calm.
 result: change_after_calm = Without the sharing, a long calm makes us slow to notice a change.
 result: following_beats_averaging = When a value jumps, averaging all answers stays wrong for as long as it was right. Following does not.
 result: overlap_miss_ge = A large group can drown out a small one inside it, unless each is weighed by its own count.

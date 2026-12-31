@@ -962,14 +962,14 @@ end Recovery
 
 section LowerBound
 
-private theorem law_half (n : ℕ) (h : Fin n → Bool) : law (fun _ _ => 1 / 2) n h = (1 / 2) ^ n := by
+theorem law_half (n : ℕ) (h : Fin n → Bool) : law (fun _ _ => 1 / 2) n h = (1 / 2) ^ n := by
   induction n with
   | zero => simp [law]
   | succ n ih =>
     simp only [law, ih, pow_succ]
     split_ifs <;> norm_num
 
-private theorem sum_law_sq (v : ℕ → ℚ) (n : ℕ) :
+theorem sum_law_sq (v : ℕ → ℚ) (n : ℕ) :
     ∑ h, law (fun t _ => v t) n h ^ 2 = ∏ t ∈ Finset.range n, (v t ^ 2 + (1 - v t) ^ 2) := by
   induction n with
   | zero => simp [law]

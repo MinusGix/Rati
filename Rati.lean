@@ -172,6 +172,8 @@ import Rati.Values.SharpNoise
 import Rati.Values.RunningAverage
 import Rati.Values.DriftingValues
 import Rati.Values.TrackerMarket
+import Rati.Values.MarketGuarantee
+import Rati.Values.ChangingSpeeds
 import Rati.Values.CalmThenChange
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
