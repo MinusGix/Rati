@@ -26,6 +26,9 @@ is needed. Forecasting each question by the running average of its own answers i
 * **`rare_questions_without_grid`**: with adaptively chosen questions, every question's final error
   and the errors of all its forecasts are controlled by its own count. A failure probability of
   `(1 / 2) ^ ℓ` costs `2 * ℓ`, and the run length does not enter.
+* **`average_promise_of_grid`**: whenever a grid of any size promises an average error of at most
+  `ε`, the running average already promises it. A grid cannot promise it before `12 / ε ^ 3`
+  askings.
 * **`certified_split_without_grid`**: after a certified split a rarely asked part affects an old
   concept only in proportion to its weight.
 
@@ -37,7 +40,8 @@ are shocks, and `shock_widens` absorbs shocks into the value intervals.
 
 Anchoring is essential. If answers can change over time without any anchor, a running average lags
 behind (`running_average_lags`), while a forecaster calibrated on a grid keeps its guarantee. The
-grid also supports groups that overlap, which are not treated here.
+grid also supports groups that overlap, which are not treated here. Values that are anchored at
+every moment but change slowly are followed in `DriftingValues`.
 -/
 
 namespace Rati.Values.RunningAverage
@@ -604,6 +608,66 @@ theorem shock_widens {y v p α lo hi δ_s gain : ℚ} (hg : 0 < gain) (hα : 1 /
   refine ⟨v + e / (1 - α), ⟨by linarith [hv.1], by linarith [hv.2]⟩, ?_⟩
   rw [mul_add, mul_div_cancel₀ _ hα0.ne', he]
   ring
+
+/-- A response that follows two values exactly, at every forecast, follows only one. This is why the
+recovery theorems anchor a question only at the rounds that ask it. -/
+theorem anchor_unique {y : ℚ → ℚ} {v v' α α' : ℚ} (hα : α ≠ 1)
+    (h : ∀ p, 0 ≤ p → p ≤ 1 → y p = (1 - α) * v + α * p)
+    (h' : ∀ p, 0 ≤ p → p ≤ 1 → y p = (1 - α') * v' + α' * p) : v = v' ∧ α = α' := by
+  have a0 := h 0 le_rfl zero_le_one
+  have a1 := h 1 zero_le_one le_rfl
+  have b0 := h' 0 le_rfl zero_le_one
+  have b1 := h' 1 zero_le_one le_rfl
+  have hαα : α = α' := by linarith
+  subst hαα
+  refine ⟨mul_left_cancel₀ (sub_ne_zero.mpr hα.symm) ?_, rfl⟩
+  linarith
+
+/-- What `questions_recover_in_bits` promises per asking for a question asked `n` times, without
+shocks and with coupling `0`, on a grid of size `m`. -/
+def gridPromise (m n ℓ : ℕ) : ℚ :=
+  rate m n (6 + harmonic n / 2 + 2 * ℓ) / n + 2 / (m + 1)
+
+/-- **The Grid Never Promises More**: whenever some grid size promises an average error of at most
+`ε ≤ 1` per asking, `rare_questions_without_grid` with `gain = 1` already promises it:
+`3 * B ≤ n * ε ^ 2` for its constant `B`. -/
+theorem average_promise_of_grid {m n ℓ : ℕ} {ε : ℚ} (hn : 0 < n) (hε : 0 < ε ∧ ε ≤ 1)
+    (h : gridPromise m n ℓ ≤ ε) :
+    3 * ((1 + harmonic n) / 4 + 2 * ℓ) ≤ n * ε ^ 2 ∧ 12 ≤ ε ^ 3 * n := by
+  have hnq : (0 : ℚ) < n := by exact_mod_cast hn
+  have hH : 0 ≤ harmonic n := Finset.sum_nonneg fun _ _ => by positivity
+  set A : ℚ := 6 + harmonic n / 2 + 2 * ℓ with hA
+  have hA6 : 6 ≤ A := by
+    have : (0 : ℚ) ≤ ℓ := Nat.cast_nonneg _
+    linarith
+  have hr0 : 0 < rate m n A := ratCeilSqrt_pos _
+  have hgrid0 : (0 : ℚ) < 2 / (m + 1) := by positivity
+  have h1 : rate m n A / n ≤ ε := by
+    have : rate m n A / n + 2 / (m + 1) ≤ ε := h
+    linarith
+  have h2 : 2 / ((m : ℚ) + 1) ≤ ε := by
+    have : rate m n A / n + 2 / (m + 1) ≤ ε := h
+    linarith [div_pos hr0 hnq]
+  have hm : 2 ≤ ε * (m + 1) := (div_le_iff₀ (by positivity)).mp h2
+  have hsq : ((m : ℚ) + 2) * A ≤ n * ε ^ 2 := by
+    have h3 : ((m + 2 : ℕ) : ℚ) * (n * A) ≤ rate m n A ^ 2 := le_ratCeilSqrt_sq _
+    have h4 : rate m n A ^ 2 ≤ (ε * n) ^ 2 := pow_le_pow_left₀ hr0.le ((div_le_iff₀ hnq).mp h1) 2
+    have h5 : n * (((m : ℚ) + 2) * A) ≤ n * (n * ε ^ 2) := by
+      push_cast at h3
+      calc _ = ((m : ℚ) + 2) * (n * A) := by ring
+        _ ≤ (ε * n) ^ 2 := h3.trans h4
+        _ = _ := by ring
+    exact le_of_mul_le_mul_left h5 hnq
+  constructor
+  · have hm1 : (3 : ℚ) ≤ m + 2 := by nlinarith [hε.2]
+    have := mul_le_mul_of_nonneg_right hm1 (by linarith : 0 ≤ A)
+    linarith
+  · have h6 : 2 * 6 ≤ ε * ((m : ℚ) + 2) * A := by nlinarith [hε.1]
+    have h7 := mul_le_mul_of_nonneg_left hsq hε.1.le
+    calc (12 : ℚ) = 2 * 6 := by norm_num
+      _ ≤ ε * (((m : ℚ) + 2) * A) := by linarith
+      _ ≤ ε * (n * ε ^ 2) := h7
+      _ = _ := by ring
 
 /-- `n` answers of yes followed by answers of no. -/
 def turn (n t : ℕ) : Fin t → Bool := fun j => decide (j.1 < n)
