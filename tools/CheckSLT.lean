@@ -98,6 +98,7 @@ import RatiSLT.Analytic.ReferenceDesign
 import RatiSLTExamples.ContactRanks
 import RatiSLT.Analytic.PanelTrace
 import RatiSLT.Analytic.GroupLearning
+import RatiSLT.Analytic.Universal
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1291,6 +1292,22 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Stream.LIL.Scheme.levels,
     ``Rati.SLT.NormalCrossing.ContactRanks.Spec.decoding,
     ``Rati.SLT.NormalCrossing.ContactRanks.panels,
+    ``Rati.SLT.Phase.Sequential.Capital.anytime,
+    ``Rati.SLT.Phase.Sequential.Portfolio.anytime,
+    ``Rati.SLT.Phase.Sequential.Portfolio.total,
+    ``Rati.SLT.Phase.Sequential.Portfolio.dominated,
+    ``Rati.SLT.Phase.Sequential.integrated_likelihood,
+    ``Rati.SLT.BinaryEvidence.Coherent.fair_game,
+    ``Rati.SLT.Disclosure.score_barrier,
+    ``Rati.SLT.Phase.Basin.likelihoodBound_of_density,
+    ``Rati.SLT.Phase.Basin.LikelihoodBound.capital,
+    ``Rati.SLT.Phase.Basin.ratio_rate,
+    ``Rati.SLT.Phase.Basin.LikelihoodBound.power_decay,
+    ``Rati.SLT.Phase.Basin.Catalogue.anytime,
+    ``Rati.SLT.Phase.Basin.Catalogue.selection,
+    ``Rati.SLT.Phase.Basin.Catalogue.escape,
+    ``Rati.SLT.Phase.Basin.Catalogue.sublog,
+    ``Rati.SLT.Phase.Basin.Catalogue.share_rate,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

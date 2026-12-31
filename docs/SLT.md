@@ -1978,6 +1978,23 @@ Failure makes **every** testing distance in $[0,1]$ recur. More generally `panel
 
 [ContactRanks.panels](../RatiSLTExamples/ContactRanks.lean) realizes this distinction with the matched experiments of §80. Set the common shortfall to $\rho>0$ and choose any two nested finite labels. The background is uniform on the fine alphabet. A successful draw reports either the fine or the coarse label with equal probability, using disjoint alphabets. At $a=\rho$ the persistent partitions are trivial and coarse for ranks four and five respectively. At $a=2\rho$ they are coarse and fine. Off these two endpoints the partitions agree.
 
+### 82. Countably many rivals on a single stream
+
+Take a summable budget $a_i>0$ and nonnegative test supermartingales with initial means $a_i$, all observed through one filtration. [Sequential](../RatiSLT/Phase/Sequential.lean) bounds the probability that **any** finite subset ever reaches $b>0$ by $\sum_i a_i/b$. The same non-strict bound applies to the entire sum. Almost surely, for each $\epsilon>0$ one finite subset leaves out less than $\epsilon$ at every date. This gives pathwise dominated convergence for signed payoffs bounded by these changing capitals. It does not require an integrable supremum over time.
+
+[BinaryEvidence](../RatiSLT/BinaryEvidence.lean) puts coherent binary records on the filtration of the first $n$ draws, starting with the empty word. The induction imports now use the uniform Boolean law directly. For **any** countable library of history-dependent proper forecasters and total stake at most one, [score_barrier](../RatiSLT/InductionScore.lean) bounds by $e^{-b}$ the chance that any forecaster $i$ ever saves at least $b-\log a_i$ nats over the fair law on a prefix to which it assigned positive probability.
+
+[Universal](../RatiSLT/Analytic/Universal.lean) takes a benchmark log score $g$ and the one-step condition $\int \exp(\log p_w-g)\,dq\le1$ with explicit integrability. `likelihoodBound_of_density` proves this for dominated (sub)probability models with $g$ the true log density, including support mismatch. The restricted prior mass is $M_i$. For each fixed $0<\beta_i\le1$ use
+
+$$
+R_{i,n}=M_i^{-1}\exp\left(-F_{i,n}(\beta_i)-\beta_i\sum_{t<n}g(X_t)\right),
+\qquad Z_n=\sum_i a_i R_{i,n}.
+$$
+
+With common temperature the normalized shares are exactly the empirical Bayesian shares for the specified model weights and normalized within-model priors. Different temperatures compare benchmark-relative bets. The ratio is a test process by independence, convexity and integration over parameters. Its factor at the optimum is also a test. The almost sure Wat09 remainder from §69 makes the log of the remaining factor $-\lambda_i\log n+o(\log n)$. Thus $n^u R_{i,n}\to0$ for every $u<\lambda_i$, even without a finite mean reference log score. The total $Z_n\to0$ almost surely, so a positive benchmark atom wins.
+
+Without that atom, suppose for every $v>l$ some basin has benchmark reference almost everywhere and $\lambda_i<v$. Then $n^v Z_n\to\infty$ for every $v>l$, and every fixed finite group with all $\lambda_i>l+u$ has share $o(n^{-u})$. If $l=0$, the relative code length $-\log Z_n$ diverges but divided by $\log n$ tends to zero. Every fixed share vanishes although the shares sum to one at every date. The argument takes a countable intersection of path events and never interchanges a nonuniform Wat09 expansion with the sum.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2049,6 +2066,7 @@ lake build RatiSLT.Analytic.JointExclusion
 lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
 lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
+lake build RatiSLT.Analytic.Universal
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

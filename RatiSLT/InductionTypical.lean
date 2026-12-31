@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import RatiSLT.BinaryEvidence
 import Rati.LogicalInduction.ForecastHierarchy
@@ -51,7 +52,7 @@ theorem relative_eq (d : Rule) (n : ℕ) (ω : Ω) :
   rw [relative, weightOf, word_history]
   field_simp
 
-variable (hiid : IsIIDSample (DiscountProbe.choice 0).toPMF.toMeasure X P)
+variable (hiid : IsIIDSample BinaryEvidence.fair X P)
 include hiid
 
 theorem ae_bounded {d : Rule} (hd : Forecast.Martingale coin d) :

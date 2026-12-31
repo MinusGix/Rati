@@ -77,6 +77,7 @@ import RatiSLT.Phase.Robustness
 import RatiSLT.Phase.Sampling
 import RatiSLT.Phase.ScaleChain
 import RatiSLT.Phase.Selection
+import RatiSLT.Phase.Sequential
 import RatiSLT.Phase.Settlement
 import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Stages
