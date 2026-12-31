@@ -1782,6 +1782,24 @@ for every rival $j$. Only reference contrasts against $i$ need moments. At any p
 
 [Moderate](../RatiSLT/Analytic/Moderate.lean) transfers the overshoot to the moving boundary. The third moment also controls the one-observation change in the walk. The tempered Watanabe remainder after subtracting its amplitude tends to zero on the same path. The posterior therefore takes arbitrarily small steps at late dates. Its visits near zero and one force visits to every intermediate probability.
 
+### 73. The critical inverse temperatures in closed form
+
+[PathThreshold](../RatiSLT/Analytic/PathThreshold.lean) reduces §72 to two comparisons with no asymptotic remainder hypotheses on the user’s side. Use $c>0$ and $R_n=\sqrt{2n\log\log n}$. The favored label $i$ must beat each rival in the lexicographic order in the table. For each listed rival take the indicated cutoff.
+
+| Order, best first | Inverse temperature | Rivals contributing a cutoff | Cutoff $c_j$ |
+| --- | --- | --- | --- |
+| Lower loss, smaller RLCT | $c\log n/R_n$ | Equal loss, $\sigma_{ji}>0$ | $(\lambda_j-\lambda_i)/(2\sigma_{ji})$ |
+| Lower loss, smaller RLCT, larger multiplicity | $c\log\log n/R_n$ | Equal loss and RLCT, $\sigma_{ji}>0$ | $(m_i-m_j)/\sigma_{ji}$ |
+
+A loss comparison can always be read as the sign of the mean log likelihood ratio. Let $c_*$ be the smallest listed cutoff or $+\infty$ if there are no such rivals. With finite third absolute moments of the reference contrasts, almost surely
+
+* $0<c<c_*$ gives posterior mass on $i$ tending to one.
+* $c_*\le c$ gives every mass in $[0,1]$ along subsequences.
+
+`Penalty.simultaneous` uses a single event over **all** $c$ and all charges converging to finite limits. Thus the pathwise conclusion also holds for a coefficient picked after inspecting the data. At deterministic dates with prescribed $c$ and convergent charges, `Penalty.dated` gives concentration in probability on both sides under second moments alone.
+
+The factor of two follows from $\log(n\beta_n)/\log n\to1/2$. The multiplicity coefficient is unchanged because $\log\log(n\beta_n)-\log\log n\to-\log2$. Even the finer correction at equality is covered by §72. `FamilyPath.recross` discards larger gaps only after proving that their full posterior contribution vanishes. Its subsequence with all centered reference fluctuations close to zero comes from the joint covariance ellipsoid in §70.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1845,6 +1863,7 @@ lake build RatiSLT.Analytic.LogDeviation RatiSLT.Analytic.BoundedLaw RatiSLT.Ana
 lake build RatiSLT.Analytic.CovarianceBall RatiSLT.Analytic.PathSelection
 lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
 lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
+lake build RatiSLT.Analytic.PathThreshold
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

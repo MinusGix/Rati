@@ -79,6 +79,7 @@ import RatiSLT.Analytic.GaussianComparison
 import RatiSLT.Analytic.Overshoot
 import RatiSLT.Analytic.Moderate
 import RatiSLT.Analytic.Recrossing
+import RatiSLT.Analytic.PathThreshold
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1133,6 +1134,14 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.odds_limit,
     ``Rati.SLT.Phase.Basin.dated_selection,
     ``Rati.SLT.Phase.Basin.recrossing,
+    ``Rati.SLT.Phase.Basin.FaceDrift.dated,
+    ``Rati.SLT.Phase.Basin.family_path,
+    ``Rati.SLT.Phase.Basin.FamilyPath.recross,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.drift,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.first_threshold,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.threshold,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.simultaneous,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.dated,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -171,17 +171,15 @@ end PairPath
 
 variable [IsProbabilityMeasure P]
 
-/-- At deterministic dates only the deterministic drift survives.
-An L² reference contrast suffices for this half of the comparison. -/
-theorem odds_limit (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
-    (hb : Moderate b) (hg : Drift b (B.pairCenter C b v) d) :
-    Tendsto (fun x : ℕ × Ω => B.pairOdds C Xs x.2 b v x.1 / (b x.1 * radius x.1))
-      (inProbability P) (𝓝 d) := by
+private theorem odds_error (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
+    (hb : Moderate b) (v : ℕ → ℝ) :
+    Tendsto (fun x : ℕ × Ω => B.pairOdds C Xs x.2 b v x.1 / (b x.1 * radius x.1) -
+        B.pairCenter C b v x.1 / (b x.1 * radius x.1)) (inProbability P) (𝓝 0) := by
   have he (D : Basin q) := (D.tempering hiid (b := fun x => b x.1) (hb.zero.comp horizon)
     (hb.effective.comp horizon)).energy_limit.add_const (log D.amplitude)
   have ht := ((he B).sub (he C)).div_atTop (hb.grows.comp horizon)
-  have hu := ((hg.limit.comp horizon).sub (reading_zero hiid (B.refScore_score C h₂))).add ht
-  rw [sub_zero, add_zero] at hu
+  have hu := ht.sub (reading_zero hiid (B.refScore_score C h₂))
+  rw [sub_zero] at hu
   refine hu.congr' ?_
   filter_upwards [horizon.eventually hb.positive, horizon.eventually (eventually_gt_atTop 0),
     horizon.eventually (time_top.eventually_gt_atTop 0)] with ⟨n,ω⟩ hp hn hl
@@ -192,6 +190,43 @@ theorem odds_limit (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
   have hr := radius_pos hn hl
   field_simp
   ring
+
+/-- At deterministic dates only the deterministic drift survives.
+An L² reference contrast suffices for this half of the comparison. -/
+theorem odds_limit (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
+    (hb : Moderate b) (hg : Drift b (B.pairCenter C b v) d) :
+    Tendsto (fun x : ℕ × Ω => B.pairOdds C Xs x.2 b v x.1 / (b x.1 * radius x.1))
+      (inProbability P) (𝓝 d) := by
+  have h := (B.odds_error C hiid h₂ hb v).add (hg.limit.comp horizon)
+  simpa only [comp_apply, sub_add_cancel, zero_add] using h
+
+/-- A gap on a strictly larger scale goes to infinity in probability
+and along every path with the iterated-logarithm bound. -/
+theorem odds_far (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
+    (hb : Moderate b)
+    (hg : Tendsto (fun n => B.pairCenter C b v n / (b n * radius n)) atTop atTop) :
+    Tendsto (fun x : ℕ × Ω => B.pairOdds C Xs x.2 b v x.1) (inProbability P) atTop := by
+  have h := (hg.comp horizon).atTop_add (B.odds_error C hiid h₂ hb v)
+  have he := hb.grows.comp (horizon (P := P))
+  refine (he.atTop_mul_atTop₀ h).congr' ?_
+  filter_upwards [he.eventually_gt_atTop 0] with x hx
+  simp only [comp_apply, add_sub_cancel]
+  exact mul_div_cancel₀ _ hx.ne'
+
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+theorem PairPath.far {B C : Basin q} (H : B.PairPath C Xs ω) (hb : Moderate b)
+    (hg : Tendsto (fun n => B.pairCenter C b v n / (b n * radius n)) atTop atTop) :
+    Tendsto (B.pairOdds C Xs ω b v) atTop atTop := by
+  let y n := reading (B.refScore C) n (fun i => Xs i ω)
+  let K := B.width C + 1
+  have hh := hb.grows.atTop_mul_atTop₀ (tendsto_atTop_add_const_right _ (-K) hg)
+  have ht : Tendsto (fun n => B.pairCenter C b v n - b n * radius n * y n) atTop atTop := by
+    refine tendsto_atTop_mono' _ ?_ hh
+    filter_upwards [hb.grows.eventually_gt_atTop 0, H.sharp.upper K (lt_add_one _)]
+      with n hn hy
+    rw [mul_add, mul_div_cancel₀ _ hn.ne', mul_neg, ← sub_eq_add_neg]
+    exact sub_le_sub_left (mul_le_mul_of_nonneg_left (abs_lt.mp hy).2.le hn.le) _
+  exact (ht.atTop_add (H.follow b v hb)).congr fun _ => by ring
 
 theorem odds_positive (hiid : IsIIDSample q Xs P) (h₂ : MemLp (B.contrast C) 2 q)
     (hb : Moderate b) (hg : Drift b (B.pairCenter C b v) d) (hd : 0 < d) :
@@ -212,26 +247,34 @@ theorem charged_gap (Xs : ℕ → Ω → X) (ω : Ω) (b : ℕ → ℝ) (w : ℕ
   ring
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] [MeasurableSpace Ω] in
-/-- Pairwise control relative to i implies small one-date changes of the
-whole normalized posterior. No posterior lower bound is required. -/
-theorem slow_posterior (F : ℕ → I → ℝ) (i : I)
-    (hs : ∀ j, j ≠ i → Slow (fun n => F n j - F n i)) :
+/-- Slow odds within the surviving family suffice for vanishing steps
+of the whole posterior. There is no step bound on vanishing labels. -/
+theorem slow_posterior (F : ℕ → I → ℝ) (i : I) {S : Set I} (hi : i ∈ S)
+    (hs : ∀ j ∈ S, j ≠ i → Slow (fun n => F n j - F n i))
+    (ho : ∀ j ∉ S, Tendsto (fun n => F n j - F n i) atTop atTop) :
     ∀ j, Slow (fun n => posterior (F n) j) := by
-  have he (j : I) : Slow (fun n => F n j - F n i) := by
-    by_cases hj : j = i
-    · simp [hj, Slow]
-    exact hs j hj
-  have ht : Tendsto (fun n => (posterior (F (n+1))).prob - (posterior (F n)).prob)
-      atTop (𝓝 0) := by
-    simp only [Gibbs.posterior_eq]
+  have he (j : I) (hj : j ∈ S) : Slow (fun n => F n j - F n i) := by
+    by_cases h : j = i
+    · simp [h, Slow]
+    exact hs j hj h
+  have ht : Tendsto (fun n => Gibbs.law S (-F (n+1)) - Gibbs.law S (-F n)) atTop (𝓝 0) := by
     apply Gibbs.tracks (u := fun n => -F (n+1)) (v := fun n => -F n)
-      univ_nonempty (Subset.refl _)
-    · exact fun _ h => (h (mem_univ _)).elim
-    intro j _ k _
-    have hh := (he k).sub (he j)
+      ⟨i,hi⟩ (Subset.refl _)
+    · intro j hj
+      exact tendsto_const_nhds.congr fun _ => (Gibbs.zero hj _).symm
+    intro j hj k hk
+    have hh := (he k hk).sub (he j hj)
     unfold Slow at hh
     exact hh.congr fun _ => by simp only [Pi.neg_apply]; ring
-  exact tendsto_pi_nhds.mp ht
+  have hu : Tendsto (fun n => (posterior (F n)).prob - Gibbs.law S (-F n)) atTop (𝓝 0) := by
+    apply Gibbs.posterior_tracks (v := fun n => -F n) ⟨i,hi⟩
+    · exact fun j hj => ⟨i, ho j hj⟩
+    intro j _ k _
+    simp
+  intro j
+  have hv : Slow (fun n => Gibbs.law S (-F n) j) := tendsto_pi_nhds.mp ht j
+  have ha := (Slow.of_limit (tendsto_pi_nhds.mp hu j)).add hv
+  simpa only [Pi.sub_apply, sub_add_cancel] using ha
 
 omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] [MeasurableSpace Ω] in
 private theorem full_interval {F : ℕ → I → ℝ} {i j : I}
@@ -276,6 +319,109 @@ theorem dated_selection (hiid : IsIIDSample q Xs P) (i : I) (hb : Moderate b)
   simp_rw [charged_gap]
   exact (D j).odds_positive (D i) hiid (h₂ j hj) hb (hg j hj) (hd j hj)
 
+/-! ## A single event for all comparison schedules -/
+
+/-- The face is the set of labels with a finite normalized drift.
+All other rivals pay a diverging normalized gap. -/
+structure FaceDrift (D : I → Basin q) (i : I) (b : ℕ → ℝ) (w : ℕ → I → ℝ) (S : Set I)
+    (δ : I → ℝ) : Prop where
+  member : i ∈ S
+  drift : ∀ j ∈ S, j ≠ i → Drift b ((D j).pairCenter (D i) b (fun n => w n j - w n i)) (δ j)
+  pos : ∀ j ∈ S, j ≠ i → 0 < δ j
+  far : ∀ j ∉ S, Tendsto (fun n => (D j).pairCenter (D i) b
+    (fun k => w k j - w k i) n / (b n * radius n)) atTop atTop
+
+/-- The second-moment assertion is valid even with faster separated labels. -/
+theorem FaceDrift.dated {D : I → Basin q} {i : I} {S : Set I}
+    (H : FaceDrift D i b w S δ) (hiid : IsIIDSample q Xs P) (hb : Moderate b)
+    (h₂ : ∀ j, j ≠ i → MemLp ((D j).contrast (D i)) 2 q) :
+    Tendsto (fun x : ℕ × Ω => posterior (chargedEnergy D Xs x.2 b w x.1) i)
+      (inProbability P) (𝓝 1) := by
+  rw [posterior_tendsto_one_iff]
+  intro j hj
+  simp_rw [charged_gap]
+  by_cases he : j ∈ S
+  · exact (D j).odds_positive (D i) hiid (h₂ j hj) hb (H.drift j he hj) (H.pos j he hj)
+  exact (D j).odds_far (D i) hiid (h₂ j hj) hb (H.far j he)
+
+/-- All reference fluctuations return close to zero together. -/
+structure FamilyPath (D : I → Basin q) (i : I) (Xs : ℕ → Ω → X) (ω : Ω) : Prop where
+  pair : ∀ j, j ≠ i → (D j).PairPath (D i) Xs ω
+  quiet : ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ j,
+    Tendsto (fun l => reading ((D j).refScore (D i)) (φ l) (fun k => Xs k ω)) atTop (𝓝 0)
+
+omit [IsProbabilityMeasure P] [Fintype I] [Nonempty I] in
+theorem family_path [Finite I] (hiid : IsIIDSample q Xs P) (i : I)
+    (h₃ : ∀ j, j ≠ i → MemLp ((D j).contrast (D i)) 3 q) :
+    ∀ᵐ ω ∂P, FamilyPath D i Xs ω := by
+  let _ := Fintype.ofFinite I
+  have h₂ (j : I) : MemLp ((D j).contrast (D i)) 2 q := by
+    by_cases h : j = i
+    · simp [h, contrast]
+    exact (h₃ j h).mono_exponent (by norm_num)
+  have hz : (0:I → ℝ) ∈ refEllipsoid (D i) D := by
+    intro u
+    simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero, zero_pow (by decide : 2 ≠ 0)]
+    exact cross_nonneg _ _
+  filter_upwards [sample_law (D i) D hiid h₂, ae_all_iff.mpr fun j => ae_all_iff.mpr fun hj =>
+    (D j).pair_path (D i) hiid (h₃ j hj)] with ω hω h
+  obtain ⟨φ,hφ,ht⟩ := hω.trace.reach _ hz
+  exact ⟨h,φ,hφ,tendsto_pi_nhds.mp ht⟩
+
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+/-- A pathwise version with a universal quantifier over schedules. The
+quiet subsequence is independent of the temperature and the charges. -/
+theorem FamilyPath.recross {D : I → Basin q} {i : I} {S : Set I}
+    (H : FamilyPath D i Xs ω) (hb : Moderate b) (hD : FaceDrift D i b w S δ) :
+    (Tendsto (fun n => posterior (chargedEnergy D Xs ω b w n) i) atTop (𝓝 1) ↔
+      ∀ j ∈ S, j ≠ i → (D j).width (D i) < δ j) ∧
+    ((∃ j ∈ S, j ≠ i ∧ δ j ≤ (D j).width (D i)) → ∀ p : ℝ,
+      MapClusterPt p atTop (fun n => posterior (chargedEnergy D Xs ω b w n) i) ↔
+        p ∈ Icc (0:ℝ) 1) := by
+  obtain ⟨hi,hg,hd,ho⟩ := hD
+  obtain ⟨h, φ, hφ, hc⟩ := H
+  have hf (j : I) (hj : j ∉ S) : Tendsto (fun n =>
+      chargedEnergy D Xs ω b w n j - chargedEnergy D Xs ω b w n i) atTop atTop := by
+    simp_rw [charged_gap]
+    exact (h j (fun he => hj (he.symm ▸ hi))).far hb (ho j hj)
+  constructor
+  · rw [posterior_tendsto_one_iff]
+    constructor
+    · intro hu j he hj
+      have hh := hu j hj
+      simp_rw [charged_gap] at hh
+      exact ((h j hj).permanent_iff hb (hg j he hj) (Or.inr (hd j he hj))).mp hh
+    intro hu j hj
+    by_cases he : j ∈ S
+    · simp_rw [charged_gap]
+      exact (h j hj).permanent hb (hg j he hj) (hu j he hj)
+    exact hf j he
+  rintro ⟨j,hm,hj,he⟩
+  have hs := slow_posterior (chargedEnergy D Xs ω b w) i hi (fun l hl hli => by
+    simp_rw [charged_gap]
+    exact (h l hli).steps _ _ hb (hg l hl hli).slow) hf
+  have hω : Tendsto (fun l => posterior (chargedEnergy D Xs ω b w (φ l)) i)
+      atTop (𝓝 1) := by
+    rw [posterior_tendsto_one_iff]
+    intro k hk
+    by_cases hm : k ∈ S
+    swap
+    · exact (hf k hm).comp hφ.tendsto_atTop
+    simp_rw [charged_gap]
+    have h₁ := ((hg k hm hk).limit.comp hφ.tendsto_atTop).sub (hc k)
+    rw [sub_zero] at h₁
+    have h₂ := (hb.grows.comp hφ.tendsto_atTop).atTop_mul_pos (hd k hm hk) h₁
+    have h₃ := h k hk |>.follow b (fun n => w n k - w n i) hb
+    unfold Follows at h₃
+    refine (h₂.atTop_add (h₃.comp hφ.tendsto_atTop)).congr' ?_
+    filter_upwards [(hb.grows.comp hφ.tendsto_atTop).eventually_gt_atTop 0] with l hl
+    change 0 < b (φ l) * radius (φ l) at hl
+    simp only [comp_apply, mul_sub, mul_div_cancel₀ _ hl.ne', add_sub_cancel]
+  refine full_interval (j := j) (hs i)
+    (MapClusterPt.of_comp hφ.tendsto_atTop hω.mapClusterPt) ?_
+  simp_rw [charged_gap]
+  exact (h j hj).reversal hb (hg j hm hj) ((hd j hm hj).trans_le he) he
+
 /-- Finite-family criterion with arbitrary dependence between the
 competing reference predictions. A single challenger at the critical
 threshold makes *every* probability recur for the leading label. -/
@@ -292,24 +438,10 @@ theorem recrossing (hiid : IsIIDSample q Xs P) (i : I) (hb : Moderate b)
       ((∃ j, j ≠ i ∧ δ j ≤ (D j).width (D i)) → ∀ p : ℝ,
         MapClusterPt p atTop (fun n => posterior (chargedEnergy D Xs ω b w n) i) ↔
           p ∈ Icc (0:ℝ) 1) := by
-  have ht := dated_selection D hiid i hb
-    (fun j hj => (h₃ j hj).mono_exponent (by norm_num)) hg hd
-  obtain ⟨φ,hφ,hc⟩ := (tendsto_inProbability_iff.mp ht).exists_seq_tendsto_ae
-  refine ⟨ht, ?_⟩
-  filter_upwards [hc, ae_all_iff.mpr fun j => ae_all_iff.mpr fun hj =>
-    (D j).pair_path (D i) hiid (h₃ j hj)] with ω hω h
-  constructor
-  · rw [posterior_tendsto_one_iff]
-    refine forall_congr' fun j => forall_congr' fun hj => ?_
-    simp_rw [charged_gap]
-    exact (h j hj).permanent_iff hb (hg j hj) (Or.inr (hd j hj))
-  rintro ⟨j,hj,he⟩
-  have hs := slow_posterior (chargedEnergy D Xs ω b w) i (fun l hl => by
-    simp_rw [charged_gap]
-    exact (h l hl).steps _ _ hb (hg l hl).slow)
-  refine full_interval (j := j) (hs i)
-    (MapClusterPt.of_comp hφ.tendsto_atTop hω.mapClusterPt) ?_
-  simp_rw [charged_gap]
-  exact (h j hj).reversal hb (hg j hj) ((hd j hj).trans_le he) he
+  have hD : FaceDrift D i b w univ δ := ⟨mem_univ i, fun j _ => hg j, fun j _ => hd j,
+    fun j hj => (hj (mem_univ _)).elim⟩
+  refine ⟨hD.dated hiid hb (fun j hj => (h₃ j hj).mono_exponent (by norm_num)), ?_⟩
+  filter_upwards [family_path D hiid i h₃] with ω h
+  simpa only [mem_univ, forall_const, true_and] using h.recross hb hD
 
 end Rati.SLT.Phase.Basin
