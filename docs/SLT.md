@@ -16,6 +16,7 @@ At fixed positive inverse temperature the remainder is tight. The posterior assi
 | --- | --- |
 | Which local hypotheses discharge the full empirical theorem? | [Foundation](#1-vendored-watanabe-wat09-foundation-vendorsltslt), [local evidence](#4-local-evidence-and-posterior-selection), [normal crossings](#7-unconditional-singular-witnesses) |
 | Which phase wins, and when? | [Incompatible references](#5-when-equal-expected-losses-lead-to-random-selection), [exact thresholds](#6-exact-thresholds-sample-sizes-and-inverse-temperatures), [full limiting law](#24-what-decides-a-complete-tie-at-positive-temperature), [first and permanent crossings](#67-first-and-permanent-sample-size-crossings) |
+| Does concentration last along one data stream? | [Joint excursions](#70-which-reference-deviations-recur-on-one-path), [robustness at ties](#71-which-tied-mixtures-are-attainable), [reversals at equality](#72-can-concentration-in-probability-coexist-with-recurrent-reversals) |
 | What can different readers or decision makers learn? | [Shared observables](#8-slt-and-the-emergence-of-a-shared-observable), [posterior risk](#9-which-basins-determine-posterior-risk), [value and bias](#10-which-aspects-of-a-value-are-learned), [recovery times](#68-first-and-permanent-recovery-by-several-readers) |
 | When are posterior discounts exploitable? | [Market test](#13-from-empirical-posterior-risk-to-a-market-test), [sublevel ideals](#16-which-observables-admit-a-finite-budget), [dated disclosure](#17-trading-across-disclosure-dates) |
 | How can the parameters and fluctuations be measured? | [WBIC and estimation](#14-learning-the-phase-diagram-from-tempered-data), [Gaussian correction](#25-which-singularities-have-a-gaussian-wbic-correction), [quadratic correction](#36-what-remains-at-order-one-in-wbic), [almost-sure bounds](#69-what-one-infinite-data-stream-guarantees) |
@@ -1762,6 +1763,25 @@ $$
 
 Equality is enough to lose robustness. For a fixed prior, lower-order terms at that boundary can still matter.
 
+### 72. Can concentration in probability coexist with recurrent reversals?
+
+Yes, even for fixed prior weights. Let $h_n=\log\log n$, $R_n=\sqrt{2nh_n}$, $u_n=\beta_n R_n$. Suppose $c h_n\le u_n\le C\log n$ eventually for positive constants, with $u_{n+1}-u_n\to0$. The deterministic gap $G_{ji,n}=D_{n,j}-D_{n,i}$ from §70 favors $i$ when positive. Require vanishing one-date changes in this gap and
+
+$$
+G_{ji,n}/u_n=d_j+O(1/h_n),\qquad d_j>0
+$$
+
+for every rival $j$. Only reference contrasts against $i$ need moments. At any prescribed late date, the log odds of $i$ against $j$ divided by $u_n$ tend to $d_j$ in probability under second moments. Thus $P_n(i)\to1$ in probability, where $P_n$ denotes the posterior. Under third absolute moments, [Recrossing](../RatiSLT/Analytic/Recrossing.lean) proves the following alternatives on almost every iid stream.
+
+* If $\sigma_{ji}<d_j$ for all rivals, then $P_n(i)\to1$.
+* If **any** rival satisfies $\sigma_{ji}\ge d_j$, the set of subsequential limits of $P_n(i)$ is **all of** $[0,1]$. In particular, equality already permits arbitrarily confident reversals.
+
+`Basin.recrossing` allows an arbitrary finite family, dependent score fluctuations and moving deterministic charges. Its conclusion concerns one marginal. The possible *joint* limiting posterior vectors must respect common directions as in §71.
+
+**Why equality counts.** For a centered iid sum $S_n$ of variance $n\sigma^2>0$, [Overshoot](../RatiSLT/Analytic/Overshoot.lean) proves $h_n(\pm S_n/R_n-\sigma)$ is unbounded above in both directions, almost surely. This is a specific lower-class result in the sense of [Erdős (1942)](https://www.renyi.hu/~p_erdos/1942-04.pdf). [GaussianComparison](../RatiSLT/Analytic/GaussianComparison.lean) replaces one observation at a time inside a cubic spline. For a variance-one summand with finite third absolute moment, testing beyond $u+K/u$ standard deviations gives a positive multiple of $e^{-u^2/2}/u$ less an error of order $u^3/\sqrt n$ for fixed $K\ge0$. Taking $u=\sqrt{2h_n}$ on disjoint blocks of length $(2+\lceil\log j\rceil)^{6j}$ gives a divergent probability sum and makes the old prefix negligible at this precision.
+
+[Moderate](../RatiSLT/Analytic/Moderate.lean) transfers the overshoot to the moving boundary. The third moment also controls the one-observation change in the walk. The tempered Watanabe remainder after subtracting its amplitude tends to zero on the same path. The posterior therefore takes arbitrarily small steps at late dates. Its visits near zero and one force visits to every intermediate probability.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1823,6 +1843,8 @@ lake build RatiSLT.Analytic.SharedPassage
 lake build RatiSLT.Analytic.Excursions RatiSLT.Analytic.IteratedLog
 lake build RatiSLT.Analytic.LogDeviation RatiSLT.Analytic.BoundedLaw RatiSLT.Analytic.SquareLaw
 lake build RatiSLT.Analytic.CovarianceBall RatiSLT.Analytic.PathSelection
+lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
+lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

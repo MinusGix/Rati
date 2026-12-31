@@ -75,6 +75,10 @@ import RatiSLT.Analytic.BoundedLaw
 import RatiSLT.Analytic.SquareLaw
 import RatiSLT.Analytic.CovarianceBall
 import RatiSLT.Analytic.PathSelection
+import RatiSLT.Analytic.GaussianComparison
+import RatiSLT.Analytic.Overshoot
+import RatiSLT.Analytic.Moderate
+import RatiSLT.Analytic.Recrossing
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1115,6 +1119,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.SampleLaw.ratio_trace,
     ``Rati.SLT.Phase.Basin.SampleLaw.attainable,
     ``Rati.SLT.Phase.Basin.SampleLaw.robust_iff,
+    ``Rati.SLT.Phase.Stream.LIL.Spline.compare,
+    ``Rati.SLT.Phase.Stream.LIL.Spline.excursion,
+    ``Rati.SLT.Phase.Stream.LIL.Overshoot.blocks,
+    ``Rati.SLT.Phase.Stream.LIL.Score.overshoot,
+    ``Rati.SLT.Phase.Stream.LIL.iid_overshoot,
+    ``Rati.SLT.Phase.Stream.LIL.iid_extremes,
+    ``Rati.SLT.Phase.Stream.LIL.Extremes.permanent_iff,
+    ``Rati.SLT.Phase.Stream.LIL.Slow.recurrent,
+    ``Rati.SLT.Phase.Basin.pair_path,
+    ``Rati.SLT.Phase.Basin.PairPath.permanent_iff,
+    ``Rati.SLT.Phase.Basin.PairPath.recurrent,
+    ``Rati.SLT.Phase.Basin.odds_limit,
+    ``Rati.SLT.Phase.Basin.dated_selection,
+    ``Rati.SLT.Phase.Basin.recrossing,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
