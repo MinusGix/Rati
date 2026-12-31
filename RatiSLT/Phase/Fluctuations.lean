@@ -32,12 +32,11 @@ variable {X Ω I : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
   {q : Measure X} {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} {β : ℝ}
 
-private theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
-    (gaussianReal 0 v).real (Ioi 0) = 1 / 2 := by
-  let μ := gaussianReal 0 v
-  have h₀ : μ {0} = 0 := gaussianReal_absolutelyContinuous _ hv (measure_singleton _)
+/-- Symmetry and no atom at the tie suffice for equal winning chances. -/
+theorem symmetric_half {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (h : μ.map (fun x => -x) = μ) (h₀ : μ {0} = 0) :
+    μ.real (Ioi 0) = 1 / 2 := by
   have hs : μ (Iio 0) = μ (Ioi 0) := by
-    have h : μ.map (fun x => -x) = μ := by simp only [μ, gaussianReal_map_neg, neg_zero]
     have he := congrArg (fun ν : Measure ℝ => ν (Ioi 0)) h
     simp only [Measure.map_apply measurable_neg measurableSet_Ioi] at he
     rwa [show (fun x : ℝ => -x) ⁻¹' Ioi 0 = Iio 0 by ext; simp] at he
@@ -50,30 +49,59 @@ private theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
   change (μ (Ioi 0)).toReal = 1 / 2
   linarith
 
-/-- A positive half-space is a continuity set of a nondegenerate
-Gaussian. This converts the weak limit to an operational test. -/
-private theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
-    (h : TendstoInDistribution Y atTop id (fun _ => P) (gaussianReal 0 v)) :
-    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (1 / 2)) := by
-  have hz : ((gaussianReal 0 v).map id) (frontier (Ioi 0)) = 0 := by
-    rw [Measure.map_id, frontier_Ioi]
-    exact gaussianReal_absolutelyContinuous _ hv (measure_singleton _)
+/-- A centered nondegenerate Gaussian lies above zero with probability one half. -/
+theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
+    (gaussianReal 0 v).real (Ioi 0) = 1 / 2 :=
+  symmetric_half (by simp only [gaussianReal_map_neg, neg_zero])
+    (gaussianReal_absolutelyContinuous _ hv (measure_singleton _))
+
+/-- Convert a weak limit to an operational test of a strict win. -/
+theorem probability_win {Y : ℕ → Ω → ℝ} {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (h₀ : μ {0} = 0) (h : TendstoInDistribution Y atTop id (fun _ => P) μ) :
+    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (μ.real (Ioi 0))) := by
+  have hz : (μ.map id) (frontier (Ioi 0)) = 0 := by
+    rwa [Measure.map_id, frontier_Ioi]
   have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto
     (E := Ioi 0) hz
   change Tendsto (fun n => (P.map (Y n)) (Ioi 0)) atTop
-    (𝓝 (((gaussianReal 0 v).map id) (Ioi 0))) at ht
+    (𝓝 ((μ.map id) (Ioi 0))) at ht
   rw [Measure.map_id] at ht
-  rw [← gaussian_half hv]
   refine ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp ht).congr fun n => ?_
   simp only [Function.comp_apply, Measure.map_apply_of_aemeasurable
     (h.forall_aemeasurable n) measurableSet_Ioi]
   rfl
+
+/-- The Gaussian sign test for a nonzero linear influence. -/
+theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+    (h : TendstoInDistribution Y atTop id (fun _ => P) (gaussianReal 0 v)) :
+    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (1 / 2)) := by
+  rw [← gaussian_half hv]
+  exact probability_win (gaussianReal_absolutelyContinuous _ hv (measure_singleton _)) h
 
 theorem log_div_sqrt :
     Tendsto (fun n : ℕ => log n / √n) atTop (𝓝 0) := by
   simp_rw [sqrt_eq_rpow]
   exact (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).tendsto_div_nhds_zero.comp
     tendsto_natCast_atTop_atTop
+
+/-- Scalar iid CLT on the original probability space. -/
+theorem centered_clt {f : X → ℝ} (hm : Measurable f) (h₂ : MemLp f 2 q)
+    (hiid : IsIIDSample q Xs P) :
+    TendstoInDistribution
+      (fun n : ℕ => fun ω => (√n)⁻¹ * (∑ k ∈ Finset.range n, f (Xs k ω) -
+        n * ∫ x, f x ∂q)) atTop id (fun _ => P)
+      (gaussianReal 0 Var[f; q].toNNReal) := by
+  have hi (k) : IdentDistrib (f ∘ Xs k) f P q := by
+    have h : IdentDistrib (Xs k) id P q :=
+      ⟨(hiid.measurePreserving k).measurable.aemeasurable, measurable_id.aemeasurable,
+        (hiid.measurePreserving k).map_eq.trans Measure.map_id.symm⟩
+    exact h.comp hm
+  have hd (k) : IdentDistrib (f ∘ Xs k) (f ∘ Xs 0) P P := (hi k).trans (hi 0).symm
+  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub
+    (X := fun k => f ∘ Xs k) HasLaw.id (h₂.comp_measurePreserving (hiid.measurePreserving 0))
+    (hiid.indep.comp (fun _ => f) (fun _ => hm)) hd
+  rw [(hi 0).variance_eq, (hi 0).integral_eq] at h
+  exact h
 
 namespace Basin
 
@@ -123,19 +151,8 @@ private theorem contrast_clt (hb : Integrable B.reference q) (hc : Integrable C.
       (fun n : ℕ => fun ω => (√n)⁻¹ * (∑ k ∈ Finset.range n, B.contrast C (Xs k ω) -
         n * (C.loss - B.loss))) atTop id (fun _ => P)
       (gaussianReal 0 Var[B.contrast C; q].toNNReal) := by
-  let f := B.contrast C
-  have hm : Measurable f := B.measurable_reference.sub C.measurable_reference
-  have hi (k) : IdentDistrib (f ∘ Xs k) f P q := by
-    have h : IdentDistrib (Xs k) id P q :=
-      ⟨(hiid.measurePreserving k).measurable.aemeasurable, measurable_id.aemeasurable,
-        (hiid.measurePreserving k).map_eq.trans Measure.map_id.symm⟩
-    exact h.comp hm
-  have hd (k) : IdentDistrib (f ∘ Xs k) (f ∘ Xs 0) P P := (hi k).trans (hi 0).symm
-  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub
-    (X := fun k => f ∘ Xs k) HasLaw.id (h₂.comp_measurePreserving (hiid.measurePreserving 0))
-    (hiid.indep.comp (fun _ => f) (fun _ => hm)) hd
-  rw [(hi 0).variance_eq, (hi 0).integral_eq, B.contrast_mean C hb hc] at h
-  exact h
+  rw [← B.contrast_mean C hb hc]
+  exact centered_clt (B.measurable_reference.sub C.measurable_reference) h₂ hiid
 
 omit [IsProbabilityMeasure P] in
 theorem measurable_deviation (hiid : IsIIDSample q Xs P) (β : ℝ) (r : ℕ → ℝ) (n : ℕ) :

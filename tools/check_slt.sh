@@ -29,9 +29,17 @@ if [[ -r $cg/memory.current && -r $cg/memory.stat && -r $cg/memory.events ]]; th
   trap 'kill "$sampler" 2>/dev/null || true; sample_memory' EXIT
 fi
 
+# Keep the explicit imports of the combined audit as the single list
+# of SLT targets. The fast umbrellas leave full resolution optional.
+targets=(Rati.Learning Rati.Irrationality.Influence SLT)
+while read -r directive name _; do
+  if [[ $directive == import && $name == RatiSLT* ]]; then
+    targets+=("$name")
+  fi
+done < tools/CheckSLT.lean
+
 # Keep replayed upstream warnings in the log without flooding the terminal.
-lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic \
-  RatiSLTExamples.PhaseTransition SLT 2>&1 |
+lake build "${targets[@]}" 2>&1 |
   tee "$out/build.log" |
   awk '/ Built |^✖|^error|^Build completed/ {print; fflush()}'
 lake env lean tools/CheckSLT.lean 2>&1 | tee "$out/axioms.log"

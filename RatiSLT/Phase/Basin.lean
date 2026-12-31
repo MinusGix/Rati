@@ -26,7 +26,17 @@ tight local remainders from [Wat09], lives in `RatiSLT.Analytic`.
 
 noncomputable section
 
-namespace Rati.SLT.Phase
+namespace Rati.SLT
+
+open SingularLearningTheory
+
+/-- Posterior mean cost at inverse temperature β using SLT's actual sample
+likelihood. The two evidence integrals differ only by the factor g. -/
+def temperedCost {d : ℕ} {X Ω : Type*} (p : (Fin d → ℝ) → X → ℝ) (W : Set (Fin d → ℝ))
+    (φ g : (Fin d → ℝ) → ℝ) (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) : ℝ :=
+  evidence p W (g * φ) β Xs n ω / evidence p W φ β Xs n ω
+
+namespace Phase
 
 open Filter MeasureTheory Topology Real ProbabilityTheory SingularLearningTheory
 open scoped ENNReal
@@ -43,6 +53,62 @@ variable {d : ℕ} {p : (Fin d → ℝ) → X → ℝ} {W : Set (Fin d → ℝ)}
 def integrand (p : (Fin d → ℝ) → X → ℝ) (φ : (Fin d → ℝ) → ℝ)
     (β : ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) (w : Fin d → ℝ) :=
   exp (-(n * β * empiricalNegativeLogLikelihood p Xs n ω w)) * φ w
+
+section Symmetry
+
+variable {g u : (Fin d → ℝ) → ℝ} {n : ℕ} {ω : Ω}
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+theorem temperedCost_integral :
+    temperedCost p W φ g β Xs n ω =
+      (∫ w in W, g w * integrand p φ β Xs n ω w) / evidence p W φ β Xs n ω := by
+  unfold temperedCost
+  congr 1
+  exact integral_congr_ae (Eventually.of_forall fun _ => by
+    simp only [Pi.mul_apply, integrand]
+    ring)
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+/-- A measure-preserving symmetry of a posterior allows a cost to be
+replaced by its average over each pair. Only the sum of the two costs
+is needed almost everywhere. This includes discontinuous decisions. -/
+theorem temperedCost_symmetry {f : (Fin d → ℝ) → Fin d → ℝ}
+    (hW : MeasurableSet W) (hp : MeasurePreserving f) (he : MeasurableEmbedding f)
+    (hw : f ⁻¹' W = W)
+    (hf : ∀ w, integrand p φ β Xs n ω (f w) = integrand p φ β Xs n ω w)
+    (hg : IntegrableOn (fun w => g w * integrand p φ β Xs n ω w) W)
+    (hu : ∀ᵐ w ∂volume.restrict W, g w + g (f w) = 2 * u w) :
+    temperedCost p W φ g β Xs n ω = temperedCost p W φ u β Xs n ω := by
+  let L := integrand p φ β Xs n ω
+  let G := fun w => g w * L w
+  have hπ := hp.restrict_preimage hW
+  rw [hw] at hπ
+  change Integrable G (volume.restrict W) at hg
+  have hi : Integrable (fun w => G (f w)) (volume.restrict W) :=
+    (hπ.integrable_comp_emb he (g := G)).mpr hg
+  have ha : 2 * (∫ w in W, G w) = 2 * (∫ w in W, u w * L w) := by
+    rw [two_mul]
+    conv_lhs => rhs; rw [← hπ.integral_comp he G]
+    rw [← integral_add hg hi, ← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [hu] with w h
+    change g w * L w + g (f w) * L (f w) = 2 * (u w * L w)
+    rw [show L (f w) = L w from hf _, ← add_mul, h, mul_assoc]
+  rw [temperedCost_integral, temperedCost_integral, mul_left_cancel₀ two_ne_zero ha]
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
+theorem temperedCost_add_const (a : ℝ)
+    (hz : 0 < evidence p W φ β Xs n ω)
+    (hi : IntegrableOn (integrand p φ β Xs n ω) W)
+    (hg : IntegrableOn (fun w => g w * integrand p φ β Xs n ω w) W) :
+    temperedCost p W φ (fun w => g w + a) β Xs n ω =
+      temperedCost p W φ g β Xs n ω + a := by
+  rw [temperedCost_integral, temperedCost_integral]
+  simp only [add_mul]
+  rw [integral_add hg (hi.const_mul a), integral_const_mul, add_div]
+  exact congrArg (_ + ·) (mul_div_cancel_right₀ a hz.ne')
+
+end Symmetry
 
 private theorem ae_continuous_integrand (hA : StandingAssumptions 2 q p W w₀)
     (hφ : FundamentalConditionII φ W) (hiid : IsIIDSample q Xs P) (n : ℕ) :
@@ -94,11 +160,12 @@ theorem ae_positive_evidence (hA : StandingAssumptions 2 q p W w₀)
     ∀ᵐ ω ∂P, 0 < evidence p W φ β Xs n ω :=
   (ae_regular hA hφ hZ hiid n).mono fun _ h => (h β).2
 
-/-- Joint measurability of the likelihood suffices for a measurable
-posterior experiment. The prior need only be integrable on this region. -/
-theorem energy_measurable (hp : Measurable (Function.uncurry p))
-    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) (β : ℝ) (n : ℕ) :
-    AEMeasurable (freeEnergy p W φ β Xs n) P := by
+/-- Measurability even for a temperature estimated from the same
+data. The prior need only be integrable on this region. -/
+theorem adaptive_energy_measurable (hp : Measurable (Function.uncurry p))
+    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) {b : Ω → ℝ}
+    (hb : AEMeasurable b P) (n : ℕ) :
+    AEMeasurable (fun ω => freeEnergy p W φ (b ω) Xs n ω) P := by
   have hN : Measurable (Function.uncurry (empiricalNegativeLogLikelihood p Xs n)) := by
     change Measurable (fun v : Ω × (Fin d → ℝ) =>
       -(∑ i ∈ Finset.range n, log (p v.2 (Xs i v.1))) / (n : ℝ))
@@ -107,10 +174,16 @@ theorem energy_measurable (hp : Measurable (Function.uncurry p))
     exact measurable_log.comp
       (hp.comp (measurable_snd.prodMk ((hiid.measurePreserving i).measurable.comp measurable_fst)))
   have hprod : AEStronglyMeasurable
-      (fun v : Ω × (Fin d → ℝ) => integrand p φ β Xs n v.1 v.2) (P.prod (volume.restrict W)) :=
-    (measurable_exp.comp (measurable_const.mul hN).neg).aestronglyMeasurable.mul
+      (fun v : Ω × (Fin d → ℝ) => integrand p φ (b v.1) Xs n v.1 v.2)
+      (P.prod (volume.restrict W)) :=
+    ((aemeasurable_const.mul hb.comp_fst).mul hN.aemeasurable).neg.exp.aestronglyMeasurable.mul
       hφ.aestronglyMeasurable.comp_snd
   exact hprod.integral_prod_right'.aemeasurable.log.neg
+
+theorem energy_measurable (hp : Measurable (Function.uncurry p))
+    (hφ : IntegrableOn φ W) (hiid : IsIIDSample q Xs P) (β : ℝ) (n : ℕ) :
+    AEMeasurable (freeEnergy p W φ β Xs n) P :=
+  adaptive_energy_measurable hp hφ hiid aemeasurable_const n
 
 /-- Free energy is concave as a function of inverse temperature. Apply
 convexity of exp to the two *normalized* log likelihoods and integrate.
@@ -152,27 +225,35 @@ theorem ae_concave_energy (hA : StandingAssumptions 2 q p W w₀)
   exact h
 
 omit [MeasurableSpace X] [MeasurableSpace Ω] in
+/-- Factoring out a constant log loss works also for a cost-weighted
+integral, without a positivity or integrability hypothesis on the cost. -/
+theorem evidence_shift {p' : (Fin d → ℝ) → X → ℝ} {n : ℕ} {ω : Ω} {c : ℝ}
+    (hW : MeasurableSet W) (hn : 0 < n)
+    (he : ∀ w ∈ W, ∀ i ∈ Finset.range n, log (p' w (Xs i ω)) = log (p w (Xs i ω)) - c) :
+    evidence p' W φ β Xs n ω = exp (-(n * β * c)) * evidence p W φ β Xs n ω := by
+  unfold evidence
+  rw [← integral_const_mul]
+  refine setIntegral_congr_fun hW fun w hw => ?_
+  have hfit : empiricalNegativeLogLikelihood p' Xs n ω w =
+      empiricalNegativeLogLikelihood p Xs n ω w + c := by
+    have : (n : ℝ) ≠ 0 := by positivity
+    rw [empiricalNegativeLogLikelihood, empiricalNegativeLogLikelihood,
+      Finset.sum_congr rfl (he w hw), Finset.sum_sub_distrib,
+      Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp
+    ring
+  rw [hfit, ← mul_assoc, ← exp_add]
+  congr 2
+  ring
+
+omit [MeasurableSpace X] [MeasurableSpace Ω] in
 /-- An exact change of free energy when the likelihood has a constant
 log penalty on the observed support. No asymptotic expansion is used. -/
 theorem energy_shift {p' : (Fin d → ℝ) → X → ℝ} {n : ℕ} {ω : Ω} {c : ℝ}
     (hW : MeasurableSet W) (hn : 0 < n) (hz : 0 < evidence p W φ β Xs n ω)
     (he : ∀ w ∈ W, ∀ i ∈ Finset.range n, log (p' w (Xs i ω)) = log (p w (Xs i ω)) - c) :
     freeEnergy p' W φ β Xs n ω = freeEnergy p W φ β Xs n ω + n * β * c := by
-  have h : evidence p' W φ β Xs n ω = exp (-(n * β * c)) * evidence p W φ β Xs n ω := by
-    unfold evidence
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun hW fun w hw => ?_
-    have hfit : empiricalNegativeLogLikelihood p' Xs n ω w =
-        empiricalNegativeLogLikelihood p Xs n ω w + c := by
-      have : (n : ℝ) ≠ 0 := by positivity
-      rw [empiricalNegativeLogLikelihood, empiricalNegativeLogLikelihood,
-        Finset.sum_congr rfl (he w hw), Finset.sum_sub_distrib,
-        Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      field_simp
-      ring
-    rw [hfit, ← mul_assoc, ← exp_add]
-    congr 2
-    ring
+  have h := evidence_shift (β := β) (φ := φ) hW hn he
   rw [freeEnergy, freeEnergy, h, log_mul (exp_ne_zero _) hz.ne', log_exp]
   ring
 
@@ -297,8 +378,9 @@ theorem noise_eq (hiid : IsIIDSample q Xs P) (he : B.reference =ᵐ[q] C.referen
 
 variable [IsProbabilityMeasure P]
 
-theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
-    Tendsto (B.fit Xs) (inProbability P) (𝓝 B.loss) := by
+omit [IsProbabilityMeasure P] in
+theorem fit_ae_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => B.fit Xs (n, ω)) atTop (𝓝 B.loss) := by
   have h₀ := hiid.measurePreserving 0
   have hm := B.measurable_reference
   have hd : ∀ i, IdentDistrib (B.reference ∘ Xs i) (B.reference ∘ Xs 0) P P :=
@@ -311,12 +393,15 @@ theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q
   have he : (∫ ω, B.reference (Xs 0 ω) ∂P) = ∫ x, B.reference x ∂q := by
     exact (integral_map h₀.measurable.aemeasurable hm.aestronglyMeasurable).symm.trans
       (congrArg (fun μ => ∫ x, B.reference x ∂μ) h₀.map_eq)
-  refine tendsto_inProbability_iff.mpr
-    (tendstoInMeasure_of_tendsto_ae (fun n => (B.measurable_fit hiid n).aestronglyMeasurable) ?_)
   filter_upwards [hs] with ω hω
   dsimp only [Function.comp_def] at hω
   rw [he] at hω
   exact hω.neg.congr fun _ => (neg_div _ _).symm
+
+theorem fit_tendsto (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q) :
+    Tendsto (B.fit Xs) (inProbability P) (𝓝 B.loss) :=
+  tendsto_inProbability_iff.mpr (tendstoInMeasure_of_tendsto_ae
+    (fun n => (B.measurable_fit hiid n).aestronglyMeasurable) (B.fit_ae_tendsto hiid hint))
 
 theorem energy_div (hiid : IsIIDSample q Xs P) (hint : Integrable B.reference q)
     (hr : Tight P (B.residual β Xs)) :
@@ -395,4 +480,6 @@ theorem phaseLaw_of_tight (hβ : 0 < β) (hiid : IsIIDSample q Xs P)
 
 end Basin
 
-end Rati.SLT.Phase
+end Phase
+
+end Rati.SLT

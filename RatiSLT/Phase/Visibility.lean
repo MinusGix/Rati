@@ -160,7 +160,7 @@ theorem convex_orthant : Convex ℝ (orthant J) := by
     simpa [he] using hy j
   exact add_pos_of_pos_of_nonneg (mul_pos h (hx j)) (mul_nonneg hb (hy j).le)
 
-private theorem dual_sum [DecidableEq J] (f : StrongDual ℝ (J → ℝ)) (x : J → ℝ) :
+theorem dual_sum [DecidableEq J] (f : StrongDual ℝ (J → ℝ)) (x : J → ℝ) :
     f x = ∑ j, x j * f (Pi.single j 1) := by
   have he : (∑ j : J, x j • (Pi.single j 1 : J → ℝ)) = x := by
     ext i
@@ -179,6 +179,25 @@ private theorem centered [Finite J] (hc : ∀ j, ∫ x, x j ∂μ = 0)
   · simp only [integral_mul_const, hc, zero_mul, Finset.sum_const_zero]
   · intro i _
     exact (IsGaussian.integrable_dual μ (ContinuousLinearMap.proj i)).mul_const _
+
+omit [Fintype J] in
+/-- If a centered Gaussian hits a cone with positive probability,
+it also hits any open convex set reached by scaling every vector of
+that cone far enough. No nonsingularity of the covariance is needed. -/
+theorem positive_of_scaling [Finite J] (hc : ∀ j, ∫ x, x j ∂μ = 0)
+    {A B : Set (J → ℝ)} (hp : μ A ≠ 0) (ho : IsOpen B) (hv : Convex ℝ B)
+    (hs : ∀ x ∈ A, ∃ c : ℝ, c • x ∈ B) : μ B ≠ 0 := by
+  intro hz
+  let := Fintype.ofFinite J
+  obtain ⟨f, hf, he⟩ := separate (centered hc) ho hv hz
+  apply hp
+  refine measure_mono_null ?_ (ae_iff.mp he)
+  intro x hx h
+  obtain ⟨c, ht⟩ := hs x hx
+  have hn := hf _ ht
+  change f x = 0 at h
+  rw [map_smul, h, smul_zero] at hn
+  exact lt_irrefl _ hn
 
 /-- **A Gaussian alternative.** A strictly positive vector occurs with
 positive probability unless some nonnegative nonzero combination of
@@ -249,6 +268,48 @@ private theorem variance_sum_zero {Ω : Type*} [MeasurableSpace Ω]
     exact (variance_congr (X := fun ω => ∑ i, A i ω) (Y := 0) h).trans (variance_zero P)
   · intro h
     simpa only [he] using ae_eq_integral_of_variance_eq_zero hs h
+
+/-- Exact support of a centered Gaussian in terms of the linear
+relations of *any* centered vector with its covariance. Degenerate
+coordinates and null observations are allowed. -/
+theorem support_iff {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} [IsProbabilityMeasure P] {q : Measure X} [IsProbabilityMeasure q]
+    {Y : Ω → J → ℝ} {f : J → X → ℝ}
+    (hg : IsGaussian (P.map Y)) (hm : AEMeasurable Y P)
+    (hc : ∀ i, ∫ ω, Y ω i ∂P = 0) (hf : ∀ i, MemLp (f i) 2 q)
+    (hf₀ : ∀ i, ∫ x, f i x ∂q = 0)
+    (hv : ∀ i j, cov[fun ω => Y ω i, fun ω => Y ω j; P] = cov[f i, f j; q]) (z : J → ℝ) :
+    z ∈ (P.map Y).support ↔ ∀ w : J → ℝ, (∀ᵐ x ∂q, ∑ i, w i * f i x = 0) →
+      ∑ i, w i * z i = 0 := by
+  classical
+  have he (j : J) : ∫ y, y j ∂P.map Y = 0 := by
+    rw [integral_map hm (measurable_pi_apply j).aestronglyMeasurable]
+    exact hc j
+  have ht (w : J → ℝ) :
+      (∀ᵐ y ∂P.map Y, ∑ i, w i * y i = 0) ↔ ∀ᵐ x ∂q, ∑ i, w i * f i x = 0 := by
+    have hm' : MeasurableSet {x : J → ℝ | ∑ i, w i * x i = 0} :=
+      measurableSet_eq_fun (by fun_prop) measurable_const
+    rw [ae_map_iff hm hm', variance_sum_zero (memLp_coordinate hg hm) hc,
+      variance_sum_zero hf hf₀]
+    simp only [hv]
+  constructor
+  · intro hz w hw
+    exact Measure.support_subset_of_isClosed
+      (t := {y : J → ℝ | ∑ i, w i * y i = 0})
+      (isClosed_eq (by fun_prop) continuous_const) ((ht w).mpr hw) hz
+  rw [Measure.mem_support_iff_forall]
+  intro hz U hu
+  obtain ⟨ε,hε,hh⟩ := Metric.mem_nhds_iff.mp hu
+  refine lt_of_lt_of_le ?_ (measure_mono hh)
+  by_contra! hn
+  obtain ⟨g,hg',hu'⟩ := separate (centered he) Metric.isOpen_ball
+    (convex_ball z ε) (nonpos_iff_eq_zero.mp hn)
+  let w (j : J) := g (Pi.single j 1)
+  have hd (y : J → ℝ) : ∑ j, w j * y j = g y := by
+    rw [dual_sum g y]
+    exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+  have hx := hz w ((ht w).mp (hu'.mono fun y hy => (hd y).trans hy))
+  exact (hg' z (Metric.mem_ball_self hε)).ne ((hd z).symm.trans hx)
 
 /-- The orthant test only uses linear relations. Hence the Gaussian can
 be replaced in the test by any centered data vector of the same covariance. -/

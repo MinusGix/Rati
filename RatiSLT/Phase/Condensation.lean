@@ -155,6 +155,13 @@ def report (n : ℕ) : ProbDist Y ℝ := (E.draw n).bind K
 /-- A report has some source in the active set. -/
 def Possible (y : Y) : Prop := ∃ i, E.active i ∧ 0 < K i y
 
+theorem possible_id [DecidableEq I] (k : I) :
+    E.Possible Channel.id k ↔ E.active k := by
+  have he (j : I) : 0 < Channel.id (R := ℝ) j k ↔ k = j := by
+    rw [Channel.id, Channel.ofDet_apply, id_eq]
+    split <;> simp_all
+  simp only [Experiment.Possible, he, exists_eq_right']
+
 theorem report_lower {y : Y} (h : E.Possible K y) :
     ∃ c > (0 : ℝ), ∀ᶠ n in atTop, c ≤ E.report K n y := by
   obtain ⟨i, hi, hy⟩ := h
@@ -507,19 +514,12 @@ variable {J Θ R A : Type} [Fintype J] [Nonempty J] [DecidableEq J]
 def reports (r : R) (n : ℕ) : Channel Θ J ℝ :=
   reader (Y := fun _ => J) E (fun _ => Channel.id) r n
 
-private theorem possible_id (e : Experiment Ω J) (k : J) :
-    e.Possible Channel.id k ↔ e.active k := by
-  have he (j : J) : 0 < Channel.id (R := ℝ) j k ↔ k = j := by
-    rw [Channel.id, Channel.ofDet_apply, id_eq]
-    split <;> simp_all
-  simp only [Experiment.Possible, he, exists_eq_right']
-
 theorem shared_iff (hβ : 0 < β)
     (h : ∀ r ∈ S, ∀ x, (E r x).active = Optimal ((D r).adjusted β (z r x)))
     (r : R) (hr : r ∈ S) (x y : Θ) :
     shared (Y := fun _ => J) E (fun _ => Channel.id) r x y ↔
       (D r).observation β (z r x) = (D r).observation β (z r y) := by
-  simp only [shared, possible_id, h r hr]
+  simp only [shared, Experiment.possible_id, h r hr]
   exact (D r).shared_optimum_iff hβ _ _
 
 /-- The entire shared observable, also for infinite state spaces.

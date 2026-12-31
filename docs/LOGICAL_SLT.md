@@ -10,7 +10,27 @@ $$
 Z(s)=\int_S e^{-sK(w)}\,d\mu(w).
 $$
 
-The SLT volume law says the prior mass with $K\le\varepsilon$ has order $\varepsilon^\lambda |\log\varepsilon|^{m-1}$. It allows singular sets of optimal parameters. The statements below use deterministic population Gibbs weights. A bound in probability at each sample size alone would not justify a pathwise trading claim.
+The SLT volume law says the prior mass with $K\le\varepsilon$ has order $\varepsilon^\lambda |\log\varepsilon|^{m-1}$. It allows singular sets of optimal parameters. The population calculations below use deterministic Gibbs weights. Empirical free energies give a separate pathwise criterion.
+
+## Empirical prices on a single stream
+
+Observe the first $n$ iid draws and set $d_n$ to a posterior basin probability or posterior mean cost. A cost in $[0,1]$ gives a probability price. [Disclosure.quotes](../RatiSLT/Phase/Exchangeability.lean) prices every outstanding claim at $1-d_n$ and every disclosed claim at one. All entries use just the observed prefix. The first criterion allows orders in the next claim. The iid data set prices, while the disclosure process determines payouts.
+
+For each nonnegative discount path, `Disclosure.criterion_iff` proves that `IsLogicalInductorStream` holds for the efficient next-claim traders with a uniform bound on short positions exactly when $\sum_n d_n<\infty$. The same series test decides whether any funded trader, even with advance knowledge, can earn unbounded **settled** profit. One share each day witnesses divergence. [`Dated.sharp_iff`](../RatiSLT/Disclosure/Schedule.lean) extends the sharp quote criterion to all portfolios with uniformly bounded outstanding net short exposure.
+
+[Empirical settlement](SLT.md#13-from-empirical-posterior-risk-to-a-market-test) proves when this happens almost surely on the same growing data stream. A nonsummable lower order in probability already suffices for divergence. A summable upper order in probability can fail even for symmetric prices converging on every path. The finite-alphabet theorem controls the whole empirical process to obtain the converse under explicit conditions on the references and critical moments.
+
+[Recurrence on one stream](SLT.md#15-which-phases-return-on-a-single-stream) shows why even a genuine empirical Bayes discount can violate the converse without the vertex hypothesis. In `Excursion.hidden_market` the discount has order $n^{-k}$ in probability for any chosen integer $k>1$. A third singular basin, invisible in probability at fixed dates, repeatedly regains almost all the posterior mass. On almost every path the discount returns near one for arbitrarily long intervals, and the same efficient one-share order earns unbounded settled profit.
+
+The [normal-crossing experiments](../RatiSLTExamples/EmpiricalMarket.lean) separate three questions. Which basin makes the prediction? Can a trader keep accumulating gains? Where is the remaining expected cost incurred? Each can change at a different inverse temperature.
+
+[Sublevel budgets](SLT.md#16-which-observables-admit-a-finite-budget) give a test even when a cost has no learning coefficient. At effective sample size comparable to $n^r$, $0<r<1$, choose a minimum-loss basin by smallest learning coefficient and then largest multiplicity. Inspect each tied-loss basin at precisions $e^{-k}$. Charge its cost-weighted sublevel mass at $e^{(\lambda+1/r)k} k^{1-m}$ using the winner's exponents. All these bills must stay bounded, and together they suffice. Through $r=1/2$ the references may disagree. At the endpoint [the maximal comparison](../RatiSLT/Disclosure/Critical.lean) uses one probability-one event for each family and cost, uniform over positive prior weights and schedules. At larger sublinear powers this test assumes the tied references agree almost surely. For continuous squared costs the accepted observables form ideals.
+
+## Portfolios and settlement policy
+
+[Trading across disclosure dates](SLT.md#17-trading-across-disclosure-dates) classifies the full bid-ask logical-inductor criterion for arbitrary finite portfolios. Once closed quotes straddle the known payout, buyers require one summable sequence that covers all ask discounts across their holding periods. Sellers require a uniform gap between open bids and one. The two tests together suffice for all portfolios.
+
+If an empirical discount applies at issue, delaying settlement can prevent trading gains exactly when the discount tends to zero and the bid reserve stays positive uniformly at late dates. For a prescribed schedule with $e^{xk} k^{-y}$ reviews up to constant factors per block $e^k\le n^r<e^{k+1}$, replace the shifts $(1/r,0)$ in the daily sublevel bill by $(x,y)$. All wider interval markets inherit safety by [InfraLI](../Rati/LogicalInduction/InfraLI.lean). In particular, a vanishing but nonsummable discount can pass a batched test. A recurrent positive posterior share fails for every delay, even for buyers only.
 
 ## When the price predicts an actual observation
 

@@ -6,10 +6,13 @@ on:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
       - 'tools/check_slt.sh'
-      - 'RatiSLT/Analytic.lean'
-      - 'RatiSLT/Phase/**'
-      - 'RatiSLTExamples/NormalCrossing.lean'
-      - 'RatiSLTExamples/PhaseTransition.lean'
+      - 'RatiSLT.lean'
+      - 'RatiSLT/**'
+      - 'RatiSLTExamples.lean'
+      - 'RatiSLTExamples/**'
+      - 'Rati/Learning/LabelLimit.lean'
+      - 'Rati/Learning/LimitExperiment.lean'
+      - 'Rati/Values/DecisionSplitting.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -19,10 +22,13 @@ on:
       - 'vendor/**'
       - 'tools/CheckSLT.lean'
       - 'tools/check_slt.sh'
-      - 'RatiSLT/Analytic.lean'
-      - 'RatiSLT/Phase/**'
-      - 'RatiSLTExamples/NormalCrossing.lean'
-      - 'RatiSLTExamples/PhaseTransition.lean'
+      - 'RatiSLT.lean'
+      - 'RatiSLT/**'
+      - 'RatiSLTExamples.lean'
+      - 'RatiSLTExamples/**'
+      - 'Rati/Learning/LabelLimit.lean'
+      - 'Rati/Learning/LimitExperiment.lean'
+      - 'Rati/Values/DecisionSplitting.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -41,11 +47,6 @@ jobs:
         with:
           auto-config: 'false'
           use-mathlib-cache: 'true'
-          build: 'true'
-          # Keep the targets in sync with tools/check_slt.sh. The audit
-          # imports learning modules outside the SLT bridge dependency tree.
-          build-args: >-
-            Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic
-            RatiSLTExamples.PhaseTransition SLT
-      - name: Audit the combined theory
-        run: lake env lean tools/CheckSLT.lean
+          build: 'false'
+      - name: Build and audit the combined theory
+        run: bash tools/check_slt.sh

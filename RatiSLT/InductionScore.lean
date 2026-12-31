@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import RatiSLT.InductionTypical
 
@@ -73,5 +74,52 @@ theorem safe_iff_score : Safe x ↔ ∀ g : Rule, Fast g → Proper g → ¬ Bea
   rw [safe_iff_prediction]
   exact forall_congr' fun _ => forall_congr' fun _ => forall_congr' fun hg =>
     not_congr (beats_iff hg).symm
+
+open MeasureTheory SingularLearningTheory
+
+variable {I Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+  {X : ℕ → Ω → Bool} (hiid : IsIIDSample BinaryEvidence.fair X P)
+  {F : I → Rule} (hF : ∀ i, Proper (F i)) {a : I → ℝ} (ha : ∀ i, 0 ≤ a i)
+  (hs : Summable a)
+
+include hiid hF ha hs
+
+/-- Forecasts may be history-dependent and need not be efficient.
+Every model pays its initial stake and bets through the same history. -/
+theorem forecast_portfolio :
+    Phase.Sequential.Portfolio (Phase.Sequential.past hiid) P
+      (fun i n ω => a i * (capital coin (F i) (past (fun k => X k ω) n) : ℝ)) := by
+  have h (i : I) := coherent (capital_game coin_interior (hF i))
+  have hb : Summable (fun i => a i * weightOf (capital coin (F i)) 0 Fin.elim0) := by
+    simpa [weightOf] using hs
+  have hd := BinaryEvidence.portfolio hiid h ha hb
+  simpa only [BinaryEvidence.balance, Function.comp_apply, relative_eq] using hd
+
+variable [Countable I]
+
+omit ha in
+/-- An anytime score guarantee, simultaneously for a countable library.
+Bankrupt forecasts have no logarithmic score at that date. For a subprobability
+budget the cost of selection is at most minus log initial weight. -/
+theorem score_barrier (hpos : ∀ i, 0 < a i) (hb : (∑' i, a i) ≤ 1) (b : ℝ) :
+    P.real {ω | ∃ (i : I) (n : ℕ), (∀ j < n, 0 < assigned (F i) (fun k => X k ω) j) ∧
+      b - Real.log (a i) ≤ saving (F i) (fun k => X k ω) n} ≤ Real.exp (-b) := by
+  have he := forecast_portfolio hiid hF (fun i => (hpos i).le) hs
+  have ht := he.anytime (Real.exp_pos b)
+  have hz (ω : Ω) : past (fun k => X k ω) 0 = [] := rfl
+  simp only [hz, capital_nil, Rat.cast_one, mul_one, integral_const, probReal_univ,
+    smul_eq_mul, one_mul] at ht
+  rw [Real.exp_neg, ← one_div, le_div_iff₀ (Real.exp_pos _), mul_comm]
+  refine le_trans ?_ (ht.trans hb)
+  refine mul_le_mul_of_nonneg_left (measureReal_mono ?_) (Real.exp_pos b).le
+  rintro ω ⟨i, n, hp, hv⟩
+  refine ⟨{i}, n, ?_⟩
+  rw [Finset.sum_singleton]
+  have hc : (0 : ℝ) < capital coin (F i) (past (fun k => X k ω) n) := by
+    rw [wealth_real]
+    exact mul_pos (by positivity) (prod_pos fun _ hj => hp _ (mem_range.mp hj))
+  rw [← Real.le_log_iff_exp_le (mul_pos (hpos i) hc),
+    Real.log_mul (hpos i).ne' hc.ne', log_wealth hp]
+  linarith
 
 end Rati.SLT.Disclosure

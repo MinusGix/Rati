@@ -156,6 +156,7 @@ import Rati.Values.PreferenceFoundations
 import Rati.Values.DynamicCommitment
 import Rati.Values.OntologySplitting
 import Rati.Values.QuantitativeSplitting
+import Rati.Values.DecisionSplitting
 import Rati.Values.IncompleteBargaining
 import Rati.Values.ConeROSE
 import Rati.Values.DynamicConeBargaining

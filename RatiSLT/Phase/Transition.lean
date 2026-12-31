@@ -172,7 +172,7 @@ def center (a b t : ℝ) : ℝ :=
 /-- A horizon displaced by `x` units from the deterministic center. -/
 def index (a b x t : ℝ) : ℕ := ⌊t * (center a b t + x)⌋₊
 
-private theorem center_div (a b : ℝ) :
+theorem center_div (a b : ℝ) :
     Tendsto (fun t => center a b t / log t) atTop (𝓝 a) := by
   have h := ((tendsto_const_nhds (x := a)).add
     ((Profile.log_div.comp tendsto_log_atTop).const_mul (a + b))).add
@@ -196,7 +196,7 @@ theorem index_top (h : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
   tendsto_nat_floor_atTop.comp
     (tendsto_id.atTop_mul_atTop₀ ((center_top h).atTop_add (tendsto_const_nhds (x := x))))
 
-private theorem rounded (h : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
+theorem rounded (h : 0 < a ∨ a = 0 ∧ 0 < b) (x : ℝ) :
     Tendsto (fun t => index a b x t / t - center a b t) atTop (𝓝 x) := by
   have hl := (tendsto_const_nhds (x := x)).sub (tendsto_id.const_div_atTop 1)
   rw [sub_zero] at hl

@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
 -/
 import RatiSLT.InductionSeries
 import RatiSLT.InductionGibbs
@@ -26,6 +27,19 @@ variable {W : Type*} [MeasurableSpace W] {μ : Measure W} {S : Set W} {K g : W �
 
 def Pays (r l m l' m' : ℝ) : Prop := r * (l'-l) < 1 ∨ r * (l'-l) = 1 ∧ -1 ≤ m'-m
 
+/-- A power-log series test shared by soft costs and exact sublevel tests. -/
+theorem profile_pays_iff (r l m l' m' : ℝ) :
+    ¬ Summable (profile (r * (l-l')) (m'-m)) ↔ Pays r l m l' m' := by
+  rw [profile_iff, Pays,
+    show r * (l-l') = -(r * (l'-l)) by ring]
+  constructor
+  · intro hn
+    rcases lt_trichotomy (r * (l'-l)) 1 with h1|h1|h1
+    · exact .inl h1
+    · exact .inr ⟨h1, le_of_not_gt fun hm => hn (.inr ⟨by linarith, hm⟩)⟩
+    · exact (hn (.inl (by linarith))).elim
+  · rintro (e|⟨e,f⟩) (a|⟨a,b⟩) <;> linarith
+
 namespace Volume
 
 variable (h : Volume μ S K l m)
@@ -49,15 +63,7 @@ theorem rate (c : Cost μ S g) (w : HasLLCExponentsOn (weightedPrior μ g) S K l
 
 theorem boundary (c : Cost μ S g) (w : HasLLCExponentsOn (weightedPrior μ g) S K l' m')
     (hr : 0 < r) : ¬ Summable (curve μ S g K r) ↔ Pays r l m l' m' := by
-  rw [(h.rate c w hr).summable_iff_nat, profile_iff, Pays,
-    show r * (l-l') = -(r * (l'-l)) by ring]
-  constructor
-  · intro hn
-    rcases lt_trichotomy (r * (l'-l)) 1 with h1|h1|h1
-    · exact .inl h1
-    · exact .inr ⟨h1, le_of_not_gt fun hm => hn (.inr ⟨by linarith, hm⟩)⟩
-    · exact (hn (.inl (by linarith))).elim
-  · rintro (e|⟨e,f⟩) (a|⟨a,b⟩) <;> linarith
+  rw [(h.rate c w hr).summable_iff_nat, profile_pays_iff]
 
 /-- All three equivalences hold for the full region, including the
 critical exponent and arbitrary real multiplicities. -/

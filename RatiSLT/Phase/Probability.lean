@@ -170,6 +170,27 @@ theorem exp_rate (h : Tight P R) (s : ℕ → ℝ) :
   simp only [← exp_add, exp_le_exp]
   constructor <;> linarith [he.1, he.2]
 
+/-- Simultaneous high-probability bounds for a finite family of
+arbitrarily dependent tight errors. -/
+theorem uniform {K : Type*} [Finite K] [Nonempty K]
+    {L : K → ℕ × Ω → ℝ} (h : ∀ k, Tight P (L k)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ b : ℝ, ∀ᶠ n in atTop, P.real {ω | ¬ ∀ k, |L k (n, ω)| ≤ b} ≤ ε := by
+  let := Fintype.ofFinite K
+  have hc : 0 < (Fintype.card K : ℝ) := by exact_mod_cast Fintype.card_pos
+  let δ := ε / Fintype.card K
+  choose b hb using fun k => h k δ (div_pos hε hc)
+  obtain ⟨k, _, hk⟩ := Finset.exists_max_image Finset.univ b Finset.univ_nonempty
+  refine ⟨b k, ?_⟩
+  filter_upwards [eventually_all.mpr hb] with n hn
+  let bad (j) := {ω | b j < |L j (n, ω)|}
+  refine (measureReal_mono (μ := P) (s₂ := ⋃ j, bad j) ?_).trans
+    ((measureReal_iUnion_fintype_le bad).trans
+      ((Finset.sum_le_sum (g := fun _ => δ) fun j _ => hn j).trans_eq
+        (by simp [δ, mul_div_cancel₀ _ hc.ne'])))
+  intro ω hω
+  obtain ⟨i, hi⟩ := not_forall.mp hω
+  exact Set.mem_iUnion.mpr ⟨i, (hk i (Finset.mem_univ i)).trans_lt (lt_of_not_ge hi)⟩
+
 end Tight
 
 /-- The two conclusions about pairwise gaps used for phase selection.
