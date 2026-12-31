@@ -125,43 +125,59 @@ theorem transport (hr : 0 ≤ r) :
 
 variable [IsProbabilityMeasure q]
 
+/-- Chart contribution from a measurable restriction. -/
+def portion (E : Set (Fin B.d → ℝ)) (a : A.base.ι) : ℝ → ℝ :=
+  sublevelVol (A.measure r a) (cube B.d (A.base.b a) ∩ A.base.g a ⁻¹' E)
+    (A.base.cubeMonomial a)
+
 /-- Below the common localization threshold the decomposition is
-exact. Adapted from Rohan Hitchcock's
-`ResolutionAtlas.priorMeasure_sublevel_eq_sum` (Apache 2.0)
+exact for every measurable restriction. Adapted from Rohan Hitchcock's
+`ResolutionAtlas.priorMeasure_inter_sublevel_eq_sum` (Apache 2.0)
 with the real densities above. -/
-theorem decompose (hr : 0 ≤ r) {ε : ℝ} (hε : ε < A.base.δ) :
-    sublevelVol (priorMeasure (charge u r * B.φ) univ) B.W B.excess ε =
-      ∑ a, A.mass r a ε := by
+theorem decompose_on (hr : 0 ≤ r) {E : Set (Fin B.d → ℝ)} (hE : MeasurableSet E)
+    {ε : ℝ} (hε : ε < A.base.δ) :
+    sublevelVol (priorMeasure (charge u r * B.φ) univ) (B.W ∩ E) B.excess ε =
+      ∑ a, A.portion r E a ε := by
   have hW := B.standing.compact.measurableSet
-  have hs : MeasurableSet {w | B.excess w ≤ ε} :=
-    measurableSet_le B.excess_measurable measurable_const
-  have he : priorMeasure (charge u r * B.φ) univ (B.W ∩ {w | B.excess w ≤ ε}) =
+  let S := E ∩ {w | B.excess w ≤ ε}
+  have hs : MeasurableSet S :=
+    hE.inter (measurableSet_le B.excess_measurable measurable_const)
+  have he : priorMeasure (charge u r * B.φ) univ (B.W ∩ E ∩ {w | B.excess w ≤ ε}) =
       ((volume.restrict B.W).withDensity
-        fun w => ENNReal.ofReal (A.base.χ w * (charge u r * B.φ) w)) {w | B.excess w ≤ ε} := by
+        fun w => ENNReal.ofReal (A.base.χ w * (charge u r * B.φ) w)) S := by
     rw [priorMeasure,Measure.restrict_univ,withDensity_apply _ hs,Measure.restrict_restrict hs,
-      inter_comm B.W,withDensity_apply _ (hs.inter hW)]
+      inter_assoc,inter_comm B.W,withDensity_apply _ (hs.inter hW)]
     refine setLIntegral_congr_fun (hs.inter hW) fun w hw => ?_
-    rw [A.base.χ_eq_one w hw.2 (lt_of_le_of_lt hw.1 hε),one_mul]
-  have hm : priorMeasure (charge u r * B.φ) univ (B.W ∩ {w | B.excess w ≤ ε}) =
-      ∑ a, A.measure r a (cube B.d (A.base.b a) ∩ {x | A.base.cubeMonomial a x ≤ ε}) := by
+    rw [A.base.χ_eq_one w hw.2 (lt_of_le_of_lt hw.1.2 hε),one_mul]
+  have hm : priorMeasure (charge u r * B.φ) univ (B.W ∩ E ∩ {w | B.excess w ≤ ε}) =
+      ∑ a, A.measure r a (cube B.d (A.base.b a) ∩ A.base.g a ⁻¹' E ∩
+        {x | A.base.cubeMonomial a x ≤ ε}) := by
     rw [he,A.transport r hr,sum_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
-    have hp : A.base.g a ⁻¹' {w | B.excess w ≤ ε} ∩ cube B.d (A.base.b a)
-        = cube B.d (A.base.b a) ∩ {x | A.base.cubeMonomial a x ≤ ε} := by
+    have hp : A.base.g a ⁻¹' S ∩ cube B.d (A.base.b a)
+        = cube B.d (A.base.b a) ∩ A.base.g a ⁻¹' E ∩ {x | A.base.cubeMonomial a x ≤ ε} := by
       ext x
       constructor
-      · rintro ⟨h,hx⟩
-        exact ⟨hx,(A.base.monomial a x hx).symm.trans_le h⟩
-      · rintro ⟨hx,h⟩
-        exact ⟨(A.base.monomial a x hx).trans_le h,hx⟩
+      · rintro ⟨⟨hw,h⟩,hx⟩
+        exact ⟨⟨hx,hw⟩,(A.base.monomial a x hx).symm.trans_le h⟩
+      · rintro ⟨⟨hx,hw⟩,h⟩
+        exact ⟨⟨hw,(A.base.monomial a x hx).trans_le h⟩,hx⟩
     rw [Measure.map_apply (A.base.g_measurable a) hs,
       withDensity_apply _ ((A.base.g_measurable a) hs),
       Measure.restrict_restrict ((A.base.g_measurable a) hs),hp,measure,
-      withDensity_apply _ ((A.base.measurableSet_cube a).inter
+      withDensity_apply _ (((A.base.measurableSet_cube a).inter
+        ((A.base.g_measurable a) hE)).inter
         (measurableSet_le (A.base.measurable_cubeMonomial a) measurable_const))]
   rw [sublevelVol,hm,ENNReal.toReal_sum fun a _ =>
-    ne_top_of_le_ne_top (A.finite r hr a) (measure_mono inter_subset_left)]
+    ne_top_of_le_ne_top (A.finite r hr a)
+      (measure_mono (inter_subset_left.trans inter_subset_left))]
   rfl
+
+theorem decompose (hr : 0 ≤ r) {ε : ℝ} (hε : ε < A.base.δ) :
+    sublevelVol (priorMeasure (charge u r * B.φ) univ) B.W B.excess ε =
+      ∑ a, A.mass r a ε := by
+  simpa only [portion,mass,preimage_univ,inter_univ] using
+    A.decompose_on r hr MeasurableSet.univ hε
 
 /-- Global learning coefficient and multiplicity for *all* real,
 nonnegative powers. No analytic extension of those powers is used. -/

@@ -128,6 +128,8 @@ import RatiSLT.Analytic.RealCube
 import RatiSLT.Analytic.EmpiricalIdeals
 import RatiSLT.Analytic.MarkedMoments
 import RatiSLT.Analytic.Reweight
+import RatiSLT.Analytic.LocalBasins
+import RatiSLT.Analytic.LocalPosterior
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1529,6 +1531,19 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Reviews.Controlled.ideal,
     ``Rati.SLT.Phase.Basin.Reviews.Controlled.analytic,
     ``Rati.SLT.Phase.Basin.Reviews.Controlled.real_powers,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.neighborhoods,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.point,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.marked_type_iff,
+    ``Rati.SLT.Phase.Basin.local_type_iff,
+    ``Rati.SLT.Phase.Basin.Modification.vanishes,
+    ``Rati.SLT.Phase.Basin.Modification.mass_rate,
+    ``Rati.SLT.Phase.Basin.Modification.local_mass,
+    ``Rati.SLT.Phase.Basin.Modification.posterior_event,
+    ``Rati.SLT.Phase.Basin.Modification.peak_iff,
+    ``Rati.SLT.Phase.Basin.Modification.test_zero_iff,
+    ``Rati.SLT.Phase.Basin.Modification.peak_geometry,
+    ``Rati.SLT.Phase.Basin.Modification.minimal,
+    ``Rati.SLT.Phase.Basin.intrinsic_zero_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

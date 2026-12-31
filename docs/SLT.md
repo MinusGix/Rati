@@ -2281,6 +2281,25 @@ For each minimizing row at $r$ retain it exactly when $v_{iaj}=0$ for every $i$ 
 
 [EmpiricalIdeals](../RatiSLT/Analytic/EmpiricalIdeals.lean) removes the finite alphabet hypothesis for a fixed basin or any countable catalogue. On **one** probability-one event choose a basin, a nonnegative measurable integrable cost, a power calendar $n\beta_n\asymp n^r$ with $0<r<1$, and nonnegative review weights with block exposure $(x,y)$. The realized weighted discounts are summable exactly at sublevel budget $(\lambda+x,m-1+y)$. This is the precise logical-inductor criterion for the single-claim desks with a uniform short limit. Failure gives an exploit by buying one unit each day. For a squared observable the criterion is ideal membership, and for products of analytic costs it is the finite row test in §97. The comparison of empirical and deterministic kernels uses only the original volume law and works even for irregular cost-weighted sublevels.
 
+### 99. From local types to the support of the empirical posterior
+
+[LocalBasins](../RatiSLT/Analytic/LocalBasins.lean) proves existence for the [vendored local type](../vendor/slt/SLT/SingularIntegrals/LocalType.lean). A point $x$ admits a type precisely if $K(x)=0$ and $x$ belongs to the support of the prior **restricted to** $W$. This permits zero density at $x$ and excludes isolated null components. The criterion is unchanged by any of the real reweightings in §97.
+
+For a supported optimum add $\sum_j(w_j-x_j)^2$ to the resolved functions. If a chart meets $x$, some coordinate in the extra monomial vanishes, so its origin also maps to $x$. The other finitely many compact images miss a whole neighborhood. Compare every contributing integral from above by the whole cube, and the leading contribution from below by a smaller cube. This gives one radius within which **all** measurable neighborhoods have the same type, simultaneously for all mark powers. The same argument works for the zero set of an admissible mark meeting a supported minimizer.
+
+[LocalPosterior](../RatiSLT/Analytic/LocalPosterior.lean) restricts the actual empirical evidence to these regions. At deterministic effective scale $t$ as in §98, the posterior mass of a sufficiently small fixed neighborhood with local exponents $(l,k)$ has two-sided order
+$$
+t^{\lambda-l}(\log t)^{k-m}.
+$$
+The extensive empirical fit cancels. Even for adaptive diverging $t$ on the same window, this mass vanishes in probability exactly if $l>\lambda$, or $l=\lambda$ and $k<m$. These are fixed neighborhoods. The constants need not be uniform for shrinking radii.
+
+Let $S$ consist of points with local pair $(\lambda,m)$. Then $S$ is a nonempty compact set of minimizers. It is the smallest closed set whose every open neighborhood receives posterior mass tending to one in probability. For **every** continuous nonnegative $g$ on $W$,
+$$
+\mathbb E_{\Pi_{n,\beta}}[g]\longrightarrow 0\ \text{in probability}
+\quad\Longleftrightarrow\quad g|_S=0 .
+$$
+`Basin.intrinsic_zero_iff` requires no second volume law for $g$. Compactness reduces every positive superlevel of $g$ disjoint from $S$ to finitely many negligible neighborhoods. Away from the minimizers the excess loss itself controls the mass. Its prior tilt raises the coefficient by one. This identifies the attracting set, leaving the relative weights inside $S$ free to fluctuate.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
