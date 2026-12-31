@@ -26,7 +26,7 @@ chance from the earlier answers, and they may join over time.
   errors add up to at most half that logarithm. **`blend_error_le_near`** covers members that are
   only nearly right.
 * **`log_slowly_le`**: with the prior `slowly`, naming the date `n` costs `log n` and a doubly
-  logarithmic term. The share `1 / (n + 2) ^ 2` of `TrackerMarket` costs twice `log n`.
+  logarithmic term. `TrackerMarket` uses the same prior.
 * **`everyone_error_le`**: one team keeps up with every method on an infinite list. Whenever one of
   them becomes right, at round `m` say, this costs about `log m / 2`, plus a constant that depends
   on the method.

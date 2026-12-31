@@ -26,9 +26,9 @@ fraction towards every answer and so forgets old ones.
 * **`following_beats_averaging`**: when a value jumps, the errors of a running average grow with the
   length of the run, and those of a tracker do not.
 
-One inequality for a single round, `exp_round_le`, is behind `tracking_error_le` here and behind the
-market in `TrackerMarket`. `QuestionBudget` shows that a speed of order `ε ^ 3` is the most that
-following to within `ε` allows.
+One inequality for a single round, `exp_round_le`, is behind `tracking_error_le`. The market in
+`TrackerMarket` needs a finer one, in `BetsAndMoves`. `QuestionBudget` shows that a speed of order
+`ε ^ 3` is the most that following to within `ε` allows.
 
 ## What is not covered
 
@@ -214,7 +214,7 @@ takes a step `β`. The quantity `V` is what the round brings it, in lower errors
 against the forecast. On average, in the exponential sense, this pays for `3 / 4 * A ^ 2` and
 `4 / 5 * B ^ 2`, up to a noise term `β * g ^ 2 / 4`.
 
-A single tracker is the case `A = -B`. The market of trackers in `TrackerMarket` uses all of it. -/
+A single tracker is the case `A = -B`. -/
 theorem exp_round_le {g β κ A B p ρ : ℝ} (hβ : 0 < β) (hβg : β * g ≤ 1 / 8) (hg : 1 ≤ g)
     (hκ : 1 ≤ κ ∧ κ ≤ 2 * g) (hρ : 0 ≤ ρ ∧ ρ ≤ 1) (hp : ρ - p = κ * A / g) (K : ℝ) :
     let V : ℝ → ℝ := fun b => 2 * g * A * (b - p) - A ^ 2 + B ^ 2 - β * (g * (b - p) - (A + B)) ^ 2

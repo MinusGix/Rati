@@ -8,8 +8,9 @@ import Rati.Values.MarketGuarantee
 /-!
 # One Method for All Speeds
 
-The market of `TrackerMarket` with steps `1 / 8, 1 / 16, …` keeps up through calm and busy times. It
-is told neither the accuracy `ε` to aim for, nor how fast values change, nor when that changes.
+The market of `TrackerMarket` with steps `1 / 8, 1 / 16, …` keeps up through calm and busy times,
+with wealth shared out by any prior on dates, such as `slowPrior`. It is told neither the accuracy
+`ε` to aim for, nor how fast values change, nor when that changes.
 
 * **`follows_changing_speeds`**: with high probability, every value is followed to within about `ε`
   during every stretch of askings in which it moves at most `2 * ε ^ 3 / (3 * gain ^ 2)` between
@@ -100,35 +101,37 @@ private theorem exists_halving {M : ℕ} {g y : ℚ} (hg : 0 < g) (hy : 0 < y) (
     nlinarith
   exact_mod_cast h1.trans (Nat.le_ceil _)
 
-/-- **Changing Speeds**: forecast by the market of trackers with steps `1 / 8, 1 / 16, …` and
-`sharing`, without any knowledge of how fast values change, or when that changes. With probability
-at least `1 - ∑ i, (1 / 2) ^ ℓ i`, the following holds for all questions `i`, all stretches of
-askings of `i` and all `ε` together. If during the stretch the value moves at most
-`2 * ε ^ 3 / (3 * gain i ^ 2)` between consecutive askings, then the squared errors of the forecasts
-in it add up to at most `ε ^ 2` for each asking, plus a term that depends on the length of the
-stretch not at all, and on its starting point `m` only through `dateBits m`.
+/-- **Changing Speeds**: forecast by the market of trackers with steps `1 / 8, 1 / 16, …`, sharing
+wealth by any prior `D` on starting points, without any knowledge of how fast values change, or when
+that changes. With probability at least `1 - ∑ i, (1 / 2) ^ ℓ i`, the following holds for all
+questions `i`, all stretches of askings of `i` and all `ε` together. If during the stretch the value
+moves at most `2 * ε ^ 3 / (3 * gain i ^ 2)` between consecutive askings, then the squared errors of
+the forecasts in it add up to at most `ε ^ 2` for each asking, plus a term that depends on the
+length of the stretch not at all, and on its starting point `m` only through `D.bits m`.
 
 So every calm or busy stretch is followed at the accuracy that its own speed allows. The speed
 `speed_limit` allows a tracker that is told `ε` in advance is `ε ^ 3 / gain i ^ 2`. The condition
 `gain i ≤ 20 * 2 ^ M * ε ^ 2` says that the slowest tracker is slow enough for `ε`. -/
 theorem follows_changing_speeds {q : (t : ℕ) → (Fin t → Bool) → ι} {gain α : ι → ℚ} (M : ℕ)
-    {val : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+    (D : DatePrior) {val : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
     (hg : ∀ i, 1 ≤ gain i) (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     (hanch : AnchoredNow q val val α Y) (hval : ∀ t h₀, 0 ≤ val t h₀ ∧ val t h₀ ≤ 1) (ℓ : ι → ℕ)
     (T : ℕ) :
-    let F := quote q gain (halving M) (headStart M) sharing
-    let good := orderly q gain (halving M) (headStart M) val ℓ T
+    let F := quote q gain (halving M) (headStart M) D.sharing
+    let good := orderly q gain (halving M) (headStart M) D val ℓ T
     1 - ∑ i, (1 / 2) ^ ℓ i ≤ ∑ h ∈ good, law (fun t h₀ => Y t h₀ (F t h₀)) T h ∧
     ∀ h ∈ good, ∀ i m e (ε : ℚ), e ≤ T → 0 < ε → 10 * ε ^ 2 ≤ gain i →
       gain i ≤ 20 * 2 ^ M * ε ^ 2 →
       (∀ t ∈ window q i (m + 1) e h,
         shift q val val t (before h t) ≤ 2 * ε ^ 3 / (3 * gain i ^ 2)) →
       ∑ t ∈ window q i m e h, (F t (before h t) - val t (before h t)) ^ 2 ≤
-        ε ^ 2 * (window q i m e h).card + 16 * gain i ^ 2 / (15 * ε ^ 2) + 5 / 2 * gain i ^ 2 *
-          (ℓ i + 17 / 10 * (Nat.log 2 ⌈gain i / (5 * ε ^ 2)⌉₊ + dateBits m)) := by
+        ε ^ 2 * (window q i m e h).card + 16 * gain i ^ 2 / (15 * ε ^ 2) +
+          2 * gain i ^ 2 * (ℓ i + Nat.log 2 ⌈gain i / (5 * ε ^ 2)⌉₊ + D.bits m) +
+            2 / 3 * gain i * max 2 (gain i) *
+              (Nat.log 2 ⌈gain i / (5 * ε ^ 2)⌉₊ + D.bits m) := by
   intro F good
-  obtain ⟨hprob, hgood⟩ := stretch_error_le (halving_bounds M) (headStart_sum_le M) hg hα hY
+  obtain ⟨hprob, hgood⟩ := stretch_error_le D (halving_bounds M) (headStart_sum_le M) hg hα hY
     hanch hval ℓ T
   refine ⟨hprob, fun h hh i m e ε he hε hfast hslow hmove => ?_⟩
   have hg0 : 0 < gain i := by linarith [hg i]
@@ -184,10 +187,10 @@ theorem follows_changing_speeds {q : (t : ℕ) → (Fin t → Bool) → ι} {gai
         mul_nonneg (sub_nonneg.mpr hz1) (sub_nonneg.mpr hz2)]
     rw [h1, hz]
     nlinarith
-  have hstart : 4 * gain i / (3 * a) * entry q gain (halving M) (headStart M) val i j m e
+  have hstart : 4 * gain i / (3 * a) * entry q gain (halving M) (headStart M) D val i j m e
       (pathPrefix he h) ≤ 16 * gain i ^ 2 / (15 * ε ^ 2) := by
-    have h1 : entry q gain (halving M) (headStart M) val i j m e (pathPrefix he h) ≤ 1 :=
-      (entry_le q hg _ _ hval i j m e _).trans (by split_ifs <;> norm_num)
+    have h1 : entry q gain (halving M) (headStart M) D val i j m e (pathPrefix he h) ≤ 1 :=
+      (entry_le q hg _ _ D hval i j m e _).trans (by split_ifs <;> norm_num)
     refine (mul_le_of_le_one_right (by positivity) h1).trans ?_
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
@@ -195,7 +198,8 @@ theorem follows_changing_speeds {q : (t : ℕ) → (Fin t → Bool) → ι} {gai
     rw [show 5 * ε ^ 2 = 4 * (5 / 4 * ε ^ 2) by ring]
     exact_mod_cast hbit'
   have h1 := mul_le_mul_of_nonneg_left hmain hn0
-  have h2 := mul_le_mul_of_nonneg_left hbit (by positivity : 0 ≤ 17 / 4 * gain i ^ 2)
+  have h2 := mul_le_mul_of_nonneg_left hbit
+    (by positivity : 0 ≤ 2 * gain i ^ 2 + 2 / 3 * gain i * max 2 (gain i))
   linarith
 
 omit [Fintype ι] in
@@ -207,7 +211,8 @@ Take the askings of question `i` from number `m` on. If between them the value m
 This is the speed that `speed_limit` allows a tracker that is told `ε` in advance. The term for the
 start is much smaller than in `follows_changing_speeds`, since nothing is paid for confidence. -/
 theorem follows_changing_speeds_on_average {q : (t : ℕ) → (Fin t → Bool) → ι} {gain α : ι → ℚ}
-    (M : ℕ) {val : (t : ℕ) → (Fin t → Bool) → ℚ} {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
+    (M : ℕ) (D : DatePrior) {val : (t : ℕ) → (Fin t → Bool) → ℚ}
+    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ}
     (hg : ∀ i, 1 ≤ gain i) (hα : ∀ i, 1 / gain i ≤ 1 - α i ∧ 1 - α i ≤ 2)
     (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
     (hanch : AnchoredNow q val val α Y) (hval : ∀ t h₀, 0 ≤ val t h₀ ∧ val t h₀ ≤ 1) (i : ι)
@@ -215,19 +220,21 @@ theorem follows_changing_speeds_on_average {q : (t : ℕ) → (Fin t → Bool) �
     (hslow : gain i ≤ 128 / 5 * 2 ^ M * ε ^ 2)
     (hmove : ∀ h : Fin T → Bool, ∀ t ∈ window q i (m + 1) T h,
       shift q val val t (before h t) ≤ ε ^ 3 / gain i ^ 2) :
-    let F := quote q gain (halving M) (headStart M) sharing
+    let F := quote q gain (halving M) (headStart M) D.sharing
     let P := law (fun t h₀ => Y t h₀ (F t h₀)) T
     ∑ h, P h * ∑ t ∈ window q i m T h, (F t (before h t) - val t (before h t)) ^ 2 ≤
       ε ^ 2 * ∑ h, P h * (window q i m T h).card + 5 * gain i ^ 2 / (8 * ε ^ 2) +
-        7 / 5 * gain i ^ 2 * (Nat.log 2 ⌈5 * gain i / (32 * ε ^ 2)⌉₊ + dateBits m) := by
+        1 / 2 * gain i * max 2 (gain i) *
+          (Nat.log 2 ⌈5 * gain i / (32 * ε ^ 2)⌉₊ + D.bits m) := by
   intro F P
   have hg0 : 0 < gain i := by linarith [hg i]
   obtain ⟨j, hlow, hhigh, hbit⟩ := exists_halving (M := M) hg0 (by positivity : 0 < 8 / 5 * ε ^ 2)
     (by linarith) (by linarith)
-  have hmain := stretch_mean_error_le (halving_bounds M) (headStart_sum_le M) hg hα hY hanch hval
+  have hmain := stretch_mean_error_le D (halving_bounds M) (headStart_sum_le M) hg hα hY hanch hval
     i j m T
   have hr : ∀ t h₀, 0 ≤ Y t h₀ (F t h₀) ∧ Y t h₀ (F t h₀) ≤ 1 := fun t h₀ => by
-    have := price_in_unit (market_sound q hg (halving M) (headStart M) sharing_bounds t h₀ (q t h₀))
+    have := price_in_unit (market_sound q hg (halving M) (headStart M) D.sharing_bounds t h₀
+      (q t h₀))
     exact hY t h₀ _ this.1 this.2
   have hP0 : ∀ h, 0 ≤ P h := law_nonneg hr T
   have hP1 : ∑ h, P h = 1 := law_sum_one _ T
@@ -255,14 +262,14 @@ theorem follows_changing_speeds_on_average {q : (t : ℕ) → (Fin t → Bool) �
     rw [h1, hz]
     nlinarith
   have hentry0 : ∀ h : Fin T → Bool,
-      entry q gain (halving M) (headStart M) val i j m T h ≤ 1 := fun h =>
-    (entry_le q hg _ _ hval i j m T h).trans (by split_ifs <;> norm_num)
+      entry q gain (halving M) (headStart M) D val i j m T h ≤ 1 := fun h =>
+    (entry_le q hg _ _ D hval i j m T h).trans (by split_ifs <;> norm_num)
   have hstart : gain i / a ≤ 5 * gain i ^ 2 / (8 * ε ^ 2) := by
     rw [div_le_div_iff₀ ha0 (by positivity)]
     nlinarith
   have hpoint : ∀ h : Fin T → Bool, y * (window q i m T h).card / 4 +
       3 / 4 * ∑ t ∈ window q i (m + 1) T h, fee a (gain i) (shift q val val t (before h t)) +
-        gain i / a * entry q gain (halving M) (headStart M) val i j m T h ≤
+        gain i / a * entry q gain (halving M) (headStart M) D val i j m T h ≤
           ε ^ 2 * (window q i m T h).card + 5 * gain i ^ 2 / (8 * ε ^ 2) := fun h => by
     have hfee : ∑ t ∈ window q i (m + 1) T h, fee a (gain i) (shift q val val t (before h t)) ≤
         (window q i m T h).card * (5 / 3 * ε ^ 6 / y ^ 2) := by

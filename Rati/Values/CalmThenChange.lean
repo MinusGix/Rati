@@ -62,7 +62,7 @@ private theorem price_two {s : Holdings Bool} (h : (s true).2 + (s false).2 = 1)
 private theorem trade_two {a b : ℚ} (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b ∧ b ≤ 1) {s : Holdings Bool}
     (hs : ∀ j, 0 ≤ (s j).1 ∧ (s j).1 ≤ 1) (j : Bool) :
     trade 1 (fastSlow a) (fun _ => 1) 0 s b j = ((s j).1 + fastSlow a j * (b - (s j).1),
-      (s j).2 * (1 + ((s j).1 - price s) * (b - price s))) := by
+      (s j).2 * (1 + 7 / 5 * (((s j).1 - price s) * (b - price s)))) := by
   have hstep : 0 ≤ fastSlow a j ∧ fastSlow a j ≤ 1 := by
     cases j <;> simp only [fastSlow, Bool.false_eq_true, ↓reduceIte] <;>
       constructor <;> linarith [ha.1, ha.2]
@@ -72,7 +72,7 @@ private theorem trade_two {a b : ℚ} (ha : 0 ≤ a ∧ a ≤ 1) (hb : 0 ≤ b �
   refine Prod.ext ?_ ?_
   · simp only [trade, moved]
     rw [h1, min_eq_right (by nlinarith), max_eq_right (by nlinarith)]
-  · simp only [trade, bet]
+  · simp only [trade, bet, show stake 1 = 7 / 5 by norm_num [stake]]
     ring
 
 private theorem pair_succ {a : ℚ} (n t : ℕ) : pair a (fun _ => 0) n (t + 1) =
@@ -92,7 +92,7 @@ private theorem after_yes {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) {s : Holdi
     let s' := trade 1 (fastSlow a) (fun _ => 1) 0 s 1
     (8 / 15 ≤ (s' true).1 ∧ (s' true).1 ≤ 9 / 16) ∧
       (s' false).1 = (s false).1 + a * (1 - (s false).1) ∧
-        (0 ≤ (s' true).2 ∧ (s' true).2 ≤ (s true).2 * (1 + a)) ∧
+        (0 ≤ (s' true).2 ∧ (s' true).2 ≤ (s true).2 * (1 + 7 / 5 * a)) ∧
           (s' true).2 + (s' false).2 = 1 := by
   obtain ⟨ha0, ha1⟩ := ha
   have hin : ∀ j, 0 ≤ (s j).1 ∧ (s j).1 ≤ 1 := fun j => by
@@ -128,7 +128,7 @@ private theorem after_no {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) {s : Holdin
     let s' := trade 1 (fastSlow a) (fun _ => 1) 0 s 0
     (7 / 15 ≤ (s' true).1 ∧ (s' true).1 ≤ 1 / 2) ∧
       (s' false).1 = (1 - a) * (s false).1 ∧
-        (0 ≤ (s' true).2 ∧ (s' true).2 ≤ (s true).2 * (124 / 125)) ∧
+        (0 ≤ (s' true).2 ∧ (s' true).2 ≤ (s true).2 * (618 / 625)) ∧
           (s' true).2 + (s' false).2 = 1 := by
   obtain ⟨ha0, ha1⟩ := ha
   have hin : ∀ j, 0 ≤ (s j).1 ∧ (s j).1 ≤ 1 := fun j => by
@@ -147,14 +147,14 @@ private theorem after_no {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) {s : Holdin
   have h1 : x - (w * x + (1 - w) * y) = (1 - w) * (x - y) := by ring
   have h2 : 499 / 1000 * (49 / 1500) ≤ (1 - w) * (x - y) :=
     mul_le_mul (by linarith [hw.2]) (by linarith [hx.1, hy.2]) (by norm_num) (by linarith [hw.2])
-  have h3 : (1 - w) * (x - y) ≤ 1 := by nlinarith [hx.1, hx.2, hy.1, hw.1, hw.2]
+  have h3 : (1 - w) * (x - y) ≤ 1 / 2 := by nlinarith [hx.1, hx.2, hy.1, hw.1, hw.2]
   have h4 : 499 / 1000 ≤ w * x + (1 - w) * y ∧ w * x + (1 - w) * y ≤ 1 := by
     constructor <;> nlinarith [hx.1, hx.2, hy.1, hy.2, hw.1, hw.2]
   have h5 : 1 / 125 ≤ (1 - w) * (x - y) * (w * x + (1 - w) * y) := by
     have := mul_le_mul h2 h4.1 (by norm_num) ((by norm_num : (0 : ℚ) ≤ _).trans h2)
     norm_num at this
     linarith
-  have h6 : (1 - w) * (x - y) * (w * x + (1 - w) * y) ≤ 1 :=
+  have h6 : (1 - w) * (x - y) * (w * x + (1 - w) * y) ≤ 1 / 2 :=
     (mul_le_of_le_one_right ((by norm_num : (0 : ℚ) ≤ _).trans h2) h4.2).trans h3
   refine ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, by ring, ⟨mul_nonneg hw.1 ?_,
     mul_le_mul_of_nonneg_left ?_ hw.1⟩, by ring⟩
@@ -167,7 +167,7 @@ private theorem after_no {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) {s : Holdin
 private theorem calm_loses {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n r : ℕ) (hr : r ≤ n) :
     let s := pair a (fun _ => 0) n (2 * r)
     (7 / 15 ≤ (s true).1 ∧ (s true).1 ≤ 1 / 2) ∧ (1 / 2 - a ≤ (s false).1 ∧ (s false).1 ≤ 1 / 2) ∧
-      (0 ≤ (s true).2 ∧ (s true).2 ≤ 1 / 2 * (149 / 150) ^ r) ∧ (s true).2 + (s false).2 = 1 := by
+      (0 ≤ (s true).2 ∧ (s true).2 ≤ 1 / 2 * (109 / 110) ^ r) ∧ (s true).2 + (s false).2 = 1 := by
   induction r with
   | zero =>
     simp only [pair, market, pow_zero, pow_one]
@@ -175,7 +175,7 @@ private theorem calm_loses {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n r : �
     exact ha.1
   | succ r ih =>
     obtain ⟨hx, hy, ⟨hw0, hw1⟩, hsum⟩ := ih (by omega)
-    have hpow : (149 / 150 : ℚ) ^ r ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    have hpow : (109 / 110 : ℚ) ^ r ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
     have hs1 : pair a (fun _ => 0) n (2 * r + 1) =
         trade 1 (fastSlow a) (fun _ => 1) 0 (pair a (fun _ => 0) n (2 * r)) 1 := by
       rw [pair_succ, ite_eq_left ⟨by omega, by omega⟩]
@@ -197,27 +197,27 @@ private theorem calm_loses {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n r : �
       constructor
       · nlinarith [mul_nonneg ha0 ha0, mul_le_mul_of_nonneg_left hy.1 (sq_nonneg (1 - a))]
       · nlinarith [hy.2, mul_nonneg ha0 ha0, mul_le_mul_of_nonneg_left hy.2 (sq_nonneg (1 - a))]
-    · calc _ ≤ (pair a (fun _ => 0) n (2 * r) true).2 * (1 + a) * (124 / 125) :=
+    · calc _ ≤ (pair a (fun _ => 0) n (2 * r) true).2 * (1 + 7 / 5 * a) * (618 / 625) :=
             hw12.trans (mul_le_mul_of_nonneg_right hw1' (by norm_num))
-        _ ≤ (pair a (fun _ => 0) n (2 * r) true).2 * (149 / 150) := by
+        _ ≤ (pair a (fun _ => 0) n (2 * r) true).2 * (109 / 110) := by
             rw [mul_assoc]
             exact mul_le_mul_of_nonneg_left (by linarith) hw0
-        _ ≤ 1 / 2 * (149 / 150) ^ r * (149 / 150) :=
+        _ ≤ 1 / 2 * (109 / 110) ^ r * (109 / 110) :=
             mul_le_mul_of_nonneg_right hw1 (by norm_num)
         _ = _ := by rw [pow_succ]; ring
 
-/-- After the change the fast tracker gains at most a factor `5 / 4` with each answer. -/
+/-- After the change the fast tracker gains at most a factor `27 / 20` with each answer. -/
 private theorem change_gains {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n k : ℕ)
     (hk : a * (k + 1) ≤ 1 / 2) :
     let s := pair a (fun _ => 0) n (2 * n + k)
     (0 ≤ (s true).1 ∧ (s true).1 ≤ 1 / 2) ∧
       (1 / 2 - a * (k + 1) ≤ (s false).1 ∧ (s false).1 ≤ 1 / 2) ∧
-        (0 ≤ (s true).2 ∧ (s true).2 ≤ 1 / 2 * (149 / 150) ^ n * (5 / 4) ^ k) ∧
+        (0 ≤ (s true).2 ∧ (s true).2 ≤ 1 / 2 * (109 / 110) ^ n * (27 / 20) ^ k) ∧
           (s true).2 + (s false).2 = 1 ∧ 0 ≤ (s false).2 := by
   induction k with
   | zero =>
     obtain ⟨hx, hy, hw, hsum⟩ := calm_loses ha n n le_rfl
-    have hpow : (149 / 150 : ℚ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    have hpow : (109 / 110 : ℚ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
     simp only [add_zero, Nat.cast_zero, zero_add, mul_one, pow_zero]
     exact ⟨⟨by linarith [hx.1], hx.2⟩, hy, hw, hsum, by linarith [hw.2]⟩
   | succ k ih =>
@@ -241,8 +241,8 @@ private theorem change_gains {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n k : 
     have hv : (pair a (fun _ => 0) n (2 * n + k) false).2 =
         1 - (pair a (fun _ => 0) n (2 * n + k) true).2 := by linarith
     rw [hv] at hv0 ⊢
-    rw [pow_succ, ← mul_assoc]
-    generalize 1 / 2 * (149 / 150 : ℚ) ^ n * (5 / 4) ^ k = W at *
+    rw [pow_succ, ← mul_assoc (1 / 2 * (109 / 110 : ℚ) ^ n)]
+    generalize 1 / 2 * (109 / 110 : ℚ) ^ n * (27 / 20) ^ k = W at *
     generalize (pair a (fun _ => 0) n (2 * n + k) true).1 = x at *
     generalize (pair a (fun _ => 0) n (2 * n + k) false).1 = y at *
     generalize (pair a (fun _ => 0) n (2 * n + k) true).2 = w at *
@@ -250,12 +250,14 @@ private theorem change_gains {a : ℚ} (ha : 0 ≤ a ∧ a ≤ 1 / 1000) (n k : 
       constructor
       · exact add_nonneg (mul_nonneg hw0 hx.1) (mul_nonneg hv0 hy0)
       · nlinarith [mul_le_mul_of_nonneg_left hx.2 hw0, mul_le_mul_of_nonneg_left hy.2 hv0]
-    have hsum' : w * (1 + (x - (w * x + (1 - w) * y)) * (0 - (w * x + (1 - w) * y))) +
-        (1 - w) * (1 + (y - (w * x + (1 - w) * y)) * (0 - (w * x + (1 - w) * y))) = 1 := by
+    have hsum' : w * (1 + 7 / 5 * ((x - (w * x + (1 - w) * y)) * (0 - (w * x + (1 - w) * y)))) +
+        (1 - w) * (1 + 7 / 5 * ((y - (w * x + (1 - w) * y)) * (0 - (w * x + (1 - w) * y)))) =
+          1 := by
       ring
     generalize w * x + (1 - w) * y = p at *
     have hbet : ∀ z : ℚ, 0 ≤ z ∧ z ≤ 1 / 2 →
-        0 ≤ 1 + (z - p) * (0 - p) ∧ 1 + (z - p) * (0 - p) ≤ 5 / 4 := fun z hz => by
+        0 ≤ 1 + 7 / 5 * ((z - p) * (0 - p)) ∧
+          1 + 7 / 5 * ((z - p) * (0 - p)) ≤ 27 / 20 := fun z hz => by
       constructor <;> nlinarith [mul_nonneg hz.1 hp.1, mul_nonneg hp.1 hp.1]
     refine ⟨⟨by linarith [hx.1], by linarith [hx.2]⟩, ⟨?_, ?_⟩, ⟨mul_nonneg hw0 (hbet x hx).1,
       mul_le_mul hw1 (hbet x hx).2 (hbet x hx).1 (hw0.trans hw1)⟩, hsum',
@@ -289,19 +291,19 @@ theorem change_after_calm (K : ℕ) {a : ℚ} (ha : 0 ≤ a) (haK : a * (K + 20)
           rw [show 80 * (K + 20) + k = 2 * (40 * (K + 20)) + k by ring]
           rfl
         rw [hquote, price_two hsum, sub_zero]
-        have hshare : 1 / 2 * (149 / 150 : ℚ) ^ (40 * (K + 20)) * (5 / 4) ^ k ≤ 1 / 20 := by
-          have h0 : (149 / 150 : ℚ) ^ 40 ≤ 4 / 5 := by norm_num
-          have h1 : (149 / 150 : ℚ) ^ (40 * (K + 20)) ≤ (4 / 5) ^ (K + 20) :=
+        have hshare : 1 / 2 * (109 / 110 : ℚ) ^ (40 * (K + 20)) * (27 / 20) ^ k ≤ 1 / 20 := by
+          have h0 : (109 / 110 : ℚ) ^ 40 ≤ 20 / 27 := by norm_num
+          have h1 : (109 / 110 : ℚ) ^ (40 * (K + 20)) ≤ (20 / 27) ^ (K + 20) :=
             (pow_mul _ _ _).le.trans (pow_le_pow_left₀ (by positivity) h0 _)
-          have h2 : (5 / 4 : ℚ) ^ k ≤ (5 / 4) ^ K :=
+          have h2 : (27 / 20 : ℚ) ^ k ≤ (27 / 20) ^ K :=
             pow_le_pow_right₀ (by norm_num) (Finset.mem_range.mp hk).le
-          have h3 : (4 / 5 : ℚ) ^ (K + 20) * (5 / 4) ^ K = (4 / 5) ^ 20 := by
+          have h3 : (20 / 27 : ℚ) ^ (K + 20) * (27 / 20) ^ K = (20 / 27) ^ 20 := by
             rw [pow_add, mul_right_comm, ← mul_pow]
             norm_num
           have h4 := mul_le_mul h1 h2 (by positivity) (by positivity)
           rw [h3] at h4
-          have h5 : (4 / 5 : ℚ) ^ 20 ≤ 1 / 10 := by norm_num
-          calc _ = 1 / 2 * ((149 / 150 : ℚ) ^ (40 * (K + 20)) * (5 / 4) ^ k) := mul_assoc _ _ _
+          have h5 : (20 / 27 : ℚ) ^ 20 ≤ 1 / 10 := by norm_num
+          calc _ = 1 / 2 * ((109 / 110 : ℚ) ^ (40 * (K + 20)) * (27 / 20) ^ k) := mul_assoc _ _ _
             _ ≤ 1 / 2 * (1 / 10) := mul_le_mul_of_nonneg_left (h4.trans h5) (by norm_num)
             _ = _ := by norm_num
         have hw2 := hw1.trans hshare
@@ -343,20 +345,19 @@ private theorem certain_in_unit (n t : ℕ) (h₀ : Fin t → Bool) :
 
 private theorem shared_after (n K : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 8) :
     ∑ k ∈ Finset.range K, (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a)
-      (fun _ => 1) sharing (2 * n + k) (calm n (2 * n + k)) - 0) ^ 2 ≤
-        (K : ℚ) / 24 + 32 / 3 + 5 / 2 * (1 + 17 / 10 * (1 + dateBits (2 * n))) := by
-  obtain ⟨hprob, hgood⟩ := stretch_error_le (q := fun _ _ => ()) (gain := fun _ => 1)
+      (fun _ => 1) slowPrior.sharing (2 * n + k) (calm n (2 * n + k)) - 0) ^ 2 ≤
+        (K : ℚ) / 24 + 38 / 3 + 10 / 3 * (1 + slowPrior.bits (2 * n)) := by
+  obtain ⟨hprob, hgood⟩ := stretch_error_le slowPrior (q := fun _ _ => ()) (gain := fun _ => 1)
     (α := fun _ => 0) (step := fastSlow a) (bits := fun _ => 1) (val := certain n)
     (Y := fun t h₀ _ => certain n t h₀) (fun j => by
       cases j <;> simp only [fastSlow, Bool.false_eq_true, ↓reduceIte]
       · exact ha
       · norm_num) (by norm_num) (fun _ => le_rfl) (fun _ => by norm_num)
-    (fun t h₀ _ _ _ => certain_in_unit n t h₀) 
+    (fun t h₀ _ _ _ => certain_in_unit n t h₀)
     (fun t h₀ p _ _ => ⟨certain n t h₀, ⟨le_rfl, le_rfl⟩, by ring⟩) (certain_in_unit n)
     (fun _ => 1) (2 * n + K)
-  set good := orderly (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1) (certain n)
-    (fun _ => 1)
-    (2 * n + K) with hgooddef
+  set good := orderly (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1) slowPrior
+    (certain n) (fun _ => 1) (2 * n + K) with hgooddef
   -- The answers are certain, so they are among the good ones.
   have hlaw : ∀ t, law (certain n) t (calm n t) = 1 := fun t => by
     induction t with
@@ -378,7 +379,7 @@ private theorem shared_after (n K : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 8) 
     norm_num at h3
   have h := hgood _ hmem () true (2 * n) (2 * n + K) le_rfl
   have hleft := sum_window_unit (2 * n) K (calm n (2 * n + K)) fun t =>
-    (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1) sharing t (calm n t) -
+    (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1) slowPrior.sharing t (calm n t) -
       certain n t (calm n t)) ^ 2
   have hcard := sum_window_unit (2 * n) K (calm n (2 * n + K)) fun _ => 1
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_range] at hcard
@@ -404,15 +405,16 @@ private theorem shared_after (n K : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 8) 
     rw [h2]
     simp [fee]
   have hentry := (entry_le (fun _ _ => ()) (fun _ => le_refl (1 : ℚ)) (fastSlow a) (fun _ => 1)
-    (certain_in_unit n) () true (2 * n) (2 * n + K) (pathPrefix le_rfl (calm n (2 * n + K)))).trans
-      (show (if 2 * n = 0 then 1 / 4 else 1 : ℚ) ≤ 1 by split_ifs <;> norm_num)
+    slowPrior (certain_in_unit n) () true (2 * n) (2 * n + K) (pathPrefix le_rfl
+      (calm n (2 * n + K)))).trans
+        (show (if 2 * n = 0 then 1 / 4 else 1 : ℚ) ≤ 1 by split_ifs <;> norm_num)
   rw [hfee, hcard] at h
   have hfast : fastSlow a true = 1 / 8 := rfl
   rw [hfast] at h
   have hsum : ∑ k ∈ Finset.range K, (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1)
-      sharing (2 * n + k) (calm n (2 * n + k)) - 0) ^ 2 =
+      slowPrior.sharing (2 * n + k) (calm n (2 * n + k)) - 0) ^ 2 =
         ∑ k ∈ Finset.range K, (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a) (fun _ => 1)
-          sharing (2 * n + k) (calm n (2 * n + k)) -
+          slowPrior.sharing (2 * n + k) (calm n (2 * n + k)) -
             certain n (2 * n + k) (calm n (2 * n + k))) ^ 2 :=
     Finset.sum_congr rfl fun k _ => by rw [hzero _ (Nat.le_add_right _ _) _]
   rw [hsum, ← hleft]
@@ -423,14 +425,14 @@ private theorem shared_after (n K : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 8) 
     linarith
 
 /-- **With Sharing the Same Change Is Noticed Soon**: the same two trackers, answers and change, but
-with `sharing`. During the `K` rounds after the change the squared errors of the forecasts add up to
-at most `K / 24`, plus a term that grows only with the logarithm of the length of the calm. Here
-`K / 24` is what `stretch_error_le` allows the fast tracker for noise. -/
+with sharing by `slowPrior`. During the `K` rounds after the change the squared errors of the
+forecasts add up to at most `K / 24`, plus a term that grows only with the logarithm of the length
+of the calm. Here `K / 24` is what `stretch_error_le` allows the fast tracker for noise. -/
 theorem change_after_calm_shared (K : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 8) :
     ∑ k ∈ Finset.range K, (quote (fun _ _ => ()) (fun _ => 1) (fastSlow a)
-      (fun _ => 1) sharing (80 * (K + 20) + k)
+      (fun _ => 1) slowPrior.sharing (80 * (K + 20) + k)
         (calm (40 * (K + 20)) (80 * (K + 20) + k)) - 0) ^ 2 ≤
-      (K : ℚ) / 24 + 32 / 3 + 5 / 2 * (1 + 17 / 10 * (1 + dateBits (80 * (K + 20)))) := by
+      (K : ℚ) / 24 + 38 / 3 + 10 / 3 * (1 + slowPrior.bits (80 * (K + 20))) := by
   have h := shared_after (40 * (K + 20)) K ha
   rwa [show 2 * (40 * (K + 20)) = 80 * (K + 20) by ring] at h
 
@@ -551,8 +553,8 @@ theorem noticing_costs {Δ : ℚ} (hΔ : 0 < Δ ∧ Δ ≤ 1 / 2) (f : (t : ℕ)
 /-- **A Long Calm, in Numbers**: if the expected squared errors of a method during a calm of
 `32 * 2 ^ D * D` rounds add up to at most `D`, then there is a moment in it at which all answers can
 become yes such that its errors in the next `D` rounds add up to at least `D / 16`. Here `D` is
-about the logarithm of the length of the calm. `follows_changing_speeds_on_average` pays about
-`14 / 5` for each doubling of the length. -/
+about the logarithm of the length of the calm. With `slowPrior` and gain `1`,
+`follows_changing_speeds_on_average` pays about `1` for each doubling of the length. -/
 theorem noticing_costs_log (f : (t : ℕ) → (Fin t → Bool) → ℚ) (D : ℕ)
     (hcalm : ∑ t ∈ Finset.range (32 * 2 ^ D * D),
       ∑ h, law (fun _ _ => 1 / 2) t h * (f t h - 1 / 2) ^ 2 ≤ (D : ℚ)) :
