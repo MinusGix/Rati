@@ -48,6 +48,7 @@ import RatiSLT.Phase.Diagram
 import RatiSLT.Phase.Dominance
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
+import RatiSLT.Phase.GaussianProducts
 import RatiSLT.Phase.GibbsFamily
 import RatiSLT.Phase.Hidden
 import RatiSLT.Phase.Hierarchy

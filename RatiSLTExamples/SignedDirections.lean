@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.PoleTransport
+import RatiSLT.Analytic.Pooling
 import RatiSLTExamples.RadialCompetition
 
 /-!
@@ -27,7 +28,7 @@ namespace Rati.SLT.Signal.Directions
 
 open Phase Phase.Basin Phase.Basin.Atlas Phase.Basin.Mixed
 open Filter Topology Real Set MeasureTheory ProbabilityTheory Function SingularLearningTheory
-open scoped ENNReal
+open scoped ENNReal ProbabilityTheory
 
 def sign (b : Bool) : ℝ := if b then 1 else -1
 
@@ -343,6 +344,46 @@ theorem crossing_pos (d i : ℕ) (c : ℝ) (j : ℕ) :
   obtain ⟨A⟩ := ((Competition.crossing d i true).basin c).has_atlas
   exact primary_pos A (Competition.crossing_positive d i A) j
 
+/-- A single observation contributes to exactly one coordinate. -/
+def feature (i : Fin K) (x : Data K) : ℝ := if i = x.1 then sign x.2.2 else 0
+
+theorem feature_mean (i : Fin K) : ∫ x, feature i x ∂source K = 0 := by
+  rw [source, integral_prod _ ((Walk.finite_lp _ 2).integrable (by norm_num))]
+  have hz (l : Fin K) : ∫ x, feature i (l, x) ∂q = 0 := by
+    rw [integral_q]
+    by_cases h : i = l <;> simp [feature, sign, h]
+    ring
+  simp only [hz, integral_zero]
+
+theorem uncorrelated (i j : Fin K) (h : i ≠ j) :
+    cov[feature i, feature j; source K] = 0 := by
+  have he : feature i * feature j = 0 := by
+    funext x
+    by_cases hi : i = x.1
+    · simp [feature, show j ≠ x.1 from hi ▸ h.symm]
+    simp [feature, hi]
+  rw [covariance_eq_sub (Walk.finite_lp _ _) (Walk.finite_lp _ _), he, feature_mean]
+  simp
+
+theorem variance (i : Fin K) : Var[feature i; source K] = (K : ℝ)⁻¹ := by
+  rw [variance_of_integral_eq_zero (measurable_of_countable _).aemeasurable (feature_mean i),
+    source, integral_prod _ ((Walk.finite_lp _ 2).integrable (by norm_num))]
+  have hv (l : Fin K) : ∫ x, feature i (l, x) ^ 2 ∂q = if i = l then (1 : ℝ) else 0 := by
+    rw [integral_q]
+    by_cases h : i = l <;> simp [feature, sign, h]
+    ring
+  simp [hv, uniform, integral_smul_measure]
+
+abbrev normal (K : ℕ) := gaussianReal 0 ((K : ℝ)⁻¹).toNNReal
+
+abbrev normals (K : ℕ) := Measure.pi fun _ : Fin K => normal K
+
+theorem joint_counts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Xs : ℕ → Ω → Data K} (hiid : IsIIDSample (source K) Xs P) :
+    TendstoInDistribution (Pool.fluctuation feature Xs) atTop id (fun _ => P) (normals K) := by
+  simpa only [variance] using Pool.independent_limit hiid (fun _ => measurable_of_countable _)
+    (fun _ => Walk.finite_lp _ _) feature_mean uncorrelated
+
 section Family
 
 variable {I : Type*} {L : I → Model} {a : I → ℝ} {g : I → ℕ} {S : I → Finset (Fin K)}
@@ -509,6 +550,42 @@ theorem direction_value (A : ∀ i, (family L c K i).Atlas)
     entry A (vote a S) (g ∘ Prod.fst) (S i).card (g i) (direction A v) =
       a i * (Fintype.card (Orientation K) * atom (L i) c (S i).card 0) * ∏ l ∈ S i, v l := by
   rw [direction_eq, isolated hd]
+
+omit hd in
+/-- Recovery at every signed pole from a single finite count vector,
+including all subleading logarithmic coefficients. -/
+theorem represents (A : ∀ i, (family L c K i).Atlas) (a : I → ℝ)
+    (S : I → Finset (Fin K)) (g : I → ℕ) :
+    Represents A (vote a S) (g ∘ Prod.fst) feature (direction A) := by
+  have he (j r : ℕ) (v : Fin K → ℝ) :
+      entry A (vote a S) (g ∘ Prod.fst) j r (direction A v) =
+        ∑ i, term (L i) c (a i) (S i) (g i) j r v := by
+    rw [direction_eq, evaluate _ _ _ _ _ _ _ (fun _ => rfl), counts_basis]
+  constructor
+  · intro j r
+    change Continuous (fun v => entry A (vote a S) (g ∘ Prod.fst) j r (direction A v))
+    simp only [he]
+    refine continuous_finsetSum _ fun i _ => ?_
+    unfold term
+    split_ifs
+    · unfold coefficient value
+      fun_prop
+    exact continuous_const
+  refine ⟨{x | x.2.1 = true}, ae_support K, fun n x hx v j r => ?_⟩
+  have hv : (fun k => ∑ l, v l * feature k (x l)) = counts x v := by
+    funext k
+    simp only [feature, counts, mul_ite, mul_zero]
+  rw [hv, he, evaluate _ _ _ _ _ _ _ hx]
+
+omit hd in
+theorem score_law {Ω J : Type*} [MeasurableSpace Ω] [Finite J] {P : Measure Ω}
+    [IsProbabilityMeasure P] {Xs : ℕ → Ω → Data K}
+    {μ : Measure (ChartSpace A)} [IsProbabilityMeasure μ] (h : ChartLaw A Xs P μ)
+    (hiid : IsIIDSample (source K) Xs P) (a : I → ℝ) (S : I → Finset (Fin K))
+    (g : I → ℕ) (α w ϱ σ : J → ℝ) :
+    let F := Newton.scores A (vote a S) (g ∘ Prod.fst) α w ϱ σ
+    μ.map F = (normals K).map (F ∘ direction A) :=
+  (represents A a S g).joint_law hiid h (joint_counts hiid) α w ϱ σ
 
 end Family
 

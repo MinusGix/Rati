@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Newton
 import RatiSLT.Analytic.Refinement
+import RatiSLT.Phase.Pooling
 
 /-!
 # Logarithmic coefficients in observation coordinates
@@ -287,6 +288,71 @@ theorem common_corners (R : Refinement q ν) (F : ∀ i, (R.basin (D i)).Atlas)
     ext p
     exact not_congr (common_iff R F hiid)
   simp only [Newton.corners, Newton.face, he]
+
+section Coordinates
+
+variable {K J : Type*} {f : K → X → ℝ} {T : (K → ℝ) → ChartSpace A}
+
+/-- A family of coordinate statistics suffices for the signed evidence
+if it recovers the coefficient array on all finite data directions.
+Continuity is required only of the recovered real coefficients. -/
+structure Represents (A : ∀ i, (D i).Atlas) (c : I → ℝ) (g : I → ℕ)
+    (f : K → X → ℝ) (T : (K → ℝ) → ChartSpace A) : Prop where
+  continuous : ∀ j r, Continuous (entry A c g j r ∘ T)
+  recover : ∃ V ∈ ae q, ∀ n (x : Fin n → X), (∀ l, x l ∈ V) → ∀ v : Fin n → ℝ,
+    ∀ j r, observed D c g j r x v =
+      entry A c g j r (T fun k => ∑ l, v l * f k (x l))
+
+namespace Represents
+
+variable (hr : Represents A c g f T)
+
+include hr
+
+omit [IsProbabilityMeasure P] in
+theorem coefficients (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ n j r, entry A c g j r (fields A Xs n ω) =
+      entry A c g j r (T (Pool.fluctuation f Xs n ω)) := by
+  obtain ⟨V, hv, hr⟩ := hr.recover
+  have hx : ∀ᵐ ω ∂P, ∀ i, Xs i ω ∈ V := ae_all_iff.mpr fun i =>
+    (hiid.measurePreserving i).quasiMeasurePreserving.ae hv
+  filter_upwards [hx, empirical_coefficients A hiid] with ω hω he n j r
+  rw [← he, statistic, hr n _ (fun i => hω i)]
+  congr 2
+  funext k
+  rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range (fun i => f k (Xs i ω))]
+  rfl
+
+omit [IsProbabilityMeasure q] in
+theorem continuous_scores (α w ϱ σ : J → ℝ) :
+    Continuous (Newton.scores A c g α w ϱ σ ∘ T) := by
+  exact continuous_pi fun t =>
+    (continuous_finsetSum (Finset.range (depth (α t) (ϱ t) + 1)) fun j _ =>
+      continuous_finsetSum (Finset.range (width D g)) fun r _ =>
+        (hr.continuous j r).const_mul
+          (if α t * j + r = ϱ t then w t ^ j else 0)).const_mul (σ t)
+
+/-- Transfer *the joint law*, including signs and amplitudes, through
+any coordinate representation and any identified weak limit of its
+scaled sums. No regularity of T outside the coefficients is used. -/
+theorem joint_law [Finite K] [Finite J] (hiid : IsIIDSample q Xs P)
+    {μ : Measure (ChartSpace A)} [IsProbabilityMeasure μ] (h : ChartLaw A Xs P μ)
+    {Q : Measure (K → ℝ)} [IsProbabilityMeasure Q]
+    (ht : TendstoInDistribution (Pool.fluctuation f Xs) atTop id (fun _ => P) Q)
+    (α w ϱ σ : J → ℝ) :
+    μ.map (Newton.scores A c g α w ϱ σ) = Q.map (Newton.scores A c g α w ϱ σ ∘ T) := by
+  let := Fintype.ofFinite K
+  let := Fintype.ofFinite J
+  have hc := h.map_regular hiid (Newton.regular_scores A c g α w ϱ σ)
+  have hp := ht.continuous_comp (hr.continuous_scores α w ϱ σ)
+  refine tendstoInDistribution_unique _ hc (hp.congr (fun n => ?_) EventuallyEq.rfl)
+  filter_upwards [hr.coefficients hiid] with ω hω
+  funext t
+  simp only [comp_apply, Newton.scores, band, hω]
+
+end Represents
+
+end Coordinates
 
 end Mixed
 

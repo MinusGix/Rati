@@ -14,6 +14,8 @@ positive rational exponents. Each scale has an independently specified
 open interval of positive multipliers. The probability of the requested
 simultaneous sign changes on one training sample converges to a strictly
 positive number. Off these scales the decision is asymptotically stable.
+The switch indicators converge jointly to independent Bernoulli draws
+with explicit probabilities given by disjoint products of Gaussians.
 
 The models are normalized singular normal crossings. They share a
 reference prediction, learning coefficient and underlying data. Their
@@ -260,7 +262,6 @@ theorem brackets (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
   · exact (hv k).1
   exact (hv k).2
 
-
 variable {Ω : Type*}
 
 /-- Posterior mass of a single fixed set of basins. -/
@@ -286,28 +287,110 @@ def trials (Xs : ℕ → Ω → Data C.size) (l r : Fin n → ℝ) (N : ℕ) :=
   {ω | ∀ t : Tests n, 0 < signAt t * (2 * positive C i c Xs (N, ω)
     (Axis.power (C.scale t.1) (multiplier l r t) N) - 1)}
 
+/-- Centered posterior masses at the two endpoints of every interval. -/
+def readings (Xs : ℕ → Ω → Data C.size) (l r : Fin n → ℝ)
+    (N : ℕ) (ω : Ω) (t : Tests n) :=
+  2 * positive C i c Xs (N, ω) (Axis.power (C.scale t.1) (multiplier l r t) N) - 1
+
+/-- The corresponding leading monomials after cancellation. -/
+def leading (l r : Fin n → ℝ) (z : Fin C.size → ℝ) (t : Tests n) :=
+  C.pairValue (amplitude C i c) z t.1 (multiplier l r t)
+
 variable [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν]
   {Xs : ℕ → Ω → Data C.size} (hiid : IsIIDSample (source C.size) Xs ν)
 include hiid
 
-theorem joint_switch (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
-    ∃ p : ℝ, 0 < p ∧ Tendsto (fun N => ν.real (trials C i c Xs l r N)) atTop (𝓝 p) := by
+theorem sign_law (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k)
+    {σ : Tests n → ℝ} (hs : ∀ t, σ t ≠ 0) {U : Set (Tests n → ℝ)} (hu : Newton.SignEvent U) :
+    Tendsto (fun N => ν.real {ω | (fun t => σ t * readings C i c Xs l r N ω t) ∈ U}) atTop
+      (𝓝 ((normals C.size).real {z | (fun t => σ t * leading C i c l r z t) ∈ U})) := by
   let A t := Classical.choice (D t).has_atlas
   obtain ⟨μ,_,h⟩ := chart_law A hiid
   have hf (t : Tests n) : First A (Coexistence.contrast (active D (leader C) 0) (side C) 0)
       (delay D (leader C)) ((C.scale ∘ Prod.fst) t) ((order C ∘ Prod.fst) t) := by
     rw [weights, delays]
     exact first C i c A t.1
-  have ht := Newton.pattern (α := C.scale ∘ Prod.fst) (ϱ := order C ∘ Prod.fst)
-    (w := multiplier l r) (σ := signAt) h hiid (ahead C i c) (fun t => C.scale_pos t.1)
-    (multiplier_pos hl hr) (fun t => order_pos C t.1) hf signAt_ne
+  have ht := Newton.sign_law (α := C.scale ∘ Prod.fst) (ϱ := order C ∘ Prod.fst)
+    (w := multiplier l r) h hiid (ahead C i c) (fun t => C.scale_pos t.1)
+    (multiplier_pos hl hr) (fun t => order_pos C t.1) hf hs hu
   simp only [weights, delays, sub_zero, reading_eq, comp_apply] at ht
-  refine ⟨_, ?_, ht⟩
-  apply (Newton.feasible h hiid _ _ _ _ _ _).mpr
-  intro V hV
-  obtain ⟨v,hv⟩ := brackets C i c A hl hr
-  exact ⟨C.size, basis, basis_mem hV, v, hv⟩
+  have he := score_law h hiid ScaleChain.label C.block C.delay (C.scale ∘ Prod.fst)
+    (multiplier l r) (order C ∘ Prod.fst) σ
+  have hm := (represents A ScaleChain.label C.block C.delay).continuous_scores
+    (C.scale ∘ Prod.fst) (multiplier l r) (order C ∘ Prod.fst) σ
+  dsimp only at he
+  unfold side at ht
+  rw [he, measureReal_def, Measure.map_apply hm.measurable hu.measurable] at ht
+  have eq : (Newton.scores A (side C) G (C.scale ∘ Prod.fst) (multiplier l r)
+      (order C ∘ Prod.fst) σ ∘ direction A) =
+      (fun z t => σ t * leading C i c l r z t) := by
+    funext z t
+    simp only [comp_apply, Newton.scores, exposed, leading]
+  unfold side at eq
+  rw [eq] at ht
+  exact ht
 
+omit hiid
+
+open GaussianProducts (chance factor)
+
+def spread (_ : Fin C.size) := ((C.size : ℝ)⁻¹).toNNReal
+
+theorem spread_ne (k : Fin C.size) : spread C k ≠ 0 :=
+  (toNNReal_pos.mpr (inv_pos.mpr (Nat.cast_pos.mpr (NeZero.pos C.size)))).ne'
+
+/-- The window of values of the Gaussian product corresponding to
+a bracket on multipliers. The endpoints reverse. -/
+def window (l r : Fin n → ℝ) (k : Fin n) :=
+  Ioo (C.threshold (amplitude C i c) k (r k)) (C.threshold (amplitude C i c) k (l k))
+
+def switchChance (l r : Fin n → ℝ) (k : Fin n) :=
+  chance (spread C) (C.layer k) (window C i c l r k)
+
+theorem sign_half (k : Fin n) : chance (spread C) (C.layer k) (Ioi 0) = 1 / 2 := by
+  let M := normals C.size
+  let f := factor (C.layer k)
+  have hm := (GaussianProducts.continuous (C.layer k)).measurable
+  have : IsProbabilityMeasure (M.map f) :=
+    (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
+  have he := symmetric_half (μ := M.map f)
+    (GaussianProducts.symmetric (spread C) (C.layer_nonempty k))
+    ((GaussianProducts.equivalent (spread_ne C) (C.layer_nonempty k)).1 (measure_singleton _))
+  rw [measureReal_def, Measure.map_apply hm measurableSet_Ioi] at he
+  exact he
+
+theorem chance_bounds (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) (k : Fin n) :
+    switchChance C i c l r k ∈ Ioo 0 (1/2) := by
+  have he := C.threshold_strict (amplitude_pos C i c) k
+    (show l k ∈ Ioi 0 from hl k) ((hl k).trans (hr k)) (hr k)
+  refine ⟨GaussianProducts.positive (spread_ne C) (C.layer_nonempty k) he, ?_⟩
+  rw [← sign_half C k]
+  exact GaussianProducts.interval_lt (spread_ne C) (C.layer_nonempty k)
+    (C.threshold_pos (amplitude_pos C i c) k ((hl k).trans (hr k)))
+
+include hiid
+
+/-- Exact limiting probability of the prescribed alternating pattern. -/
+theorem product_limit (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
+    Tendsto (fun N => ν.real (trials C i c Xs l r N)) atTop
+      (𝓝 (∏ k, switchChance C i c l r k)) := by
+  have ht := sign_law C i c hiid hl hr signAt_ne Newton.SignEvent.positive
+  have he : {z | ∀ t : Tests n, 0 < signAt t * leading C i c l r z t} =
+      {z | ∀ k, factor (C.layer k) z ∈ window C i c l r k} := by
+    ext z
+    simp only [mem_ofPred_eq, Prod.forall, Bool.forall_bool]
+    exact C.all_oriented (amplitude_pos C i c) z hl (fun k => (hl k).trans (hr k))
+  change Tendsto _ _ (𝓝 ((normals C.size).real
+    {z | ∀ t : Tests n, 0 < signAt t * leading C i c l r z t})) at ht
+  rw [he] at ht
+  have hj := GaussianProducts.joint (spread C) C.layers (U := window C i c l r)
+    (fun _ => measurableSet_Ioo)
+  exact ht.mono_right (le_of_eq (congrArg (𝓝 ·) hj))
+
+theorem joint_switch (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
+    ∃ p : ℝ, 0 < p ∧ Tendsto (fun N => ν.real (trials C i c Xs l r N)) atTop (𝓝 p) :=
+  ⟨_, Finset.prod_pos (fun k _ => (chance_bounds C i c hl hr k).1),
+    product_limit C i c hiid hl hr⟩
 
 omit [IsProbabilityMeasure ν] in
 theorem measurable (l r : Fin n → ℝ) (N : ℕ) :
@@ -439,5 +522,151 @@ theorem transitions (hn : 0 < n) (a : ℝ) :
   rcases crossed C i c hω k with h | h
   · exact ⟨1, left_mem_Icc.mpr one_le_two, 2, right_mem_Icc.mpr one_le_two, h⟩
   exact ⟨2, right_mem_Icc.mpr one_le_two, 1, left_mem_Icc.mpr one_le_two, h⟩
+
+omit hiid
+
+/-- On each sample, record the subset of scales showing opposite
+majorities at the specified endpoints. Ignore the orientation. -/
+def switches (y : Tests n → ℝ) (k : Fin n) : Bool :=
+  if y (k,false) * y (k,true) < 0 then true else false
+
+theorem switch_event (U : Set (Fin n → Bool)) : Newton.SignEvent (switches ⁻¹' U) := by
+  have hm : Measurable (switches (n := n)) :=
+    Measurable.of_eval fun k =>
+      Measurable.ite (measurableSet_lt ((measurable_pi_apply (k,false)).mul
+        (measurable_pi_apply (k,true))) measurable_const) measurable_const measurable_const
+  refine ⟨hm (Set.toFinite U).measurableSet, fun x d hd => ?_⟩
+  have he : switches (fun j => d j * x j) = switches x := by
+    funext k
+    have h := mul_pos (hd (k,false)) (hd (k,true))
+    have hr {s : ℝ} : d (k,false) * d (k,true) * s < 0 ↔ s < 0 := by
+      simpa using (mul_lt_mul_iff_right₀ h (b := s) (c := 0))
+    rw [switches, switches, mul_mul_mul_comm]
+    simp only [hr]
+  simp only [mem_preimage, he]
+
+open scoped Classical in
+def inWindow (l r : Fin n → ℝ) (k : Fin n) (x : ℝ) : Bool :=
+  if x ∈ window C i c l r k then true else false
+
+theorem window_measurable (l r : Fin n → ℝ) (k : Fin n) :
+    Measurable (inWindow C i c l r k) :=
+  Measurable.ite measurableSet_Ioo measurable_const measurable_const
+
+def hits (l r : Fin n → ℝ) (k : Fin n) (z : Fin C.size → ℝ) :=
+  inWindow C i c l r k (factor (C.layer k) z)
+
+theorem hits_measurable (l r : Fin n → ℝ) (k : Fin n) : Measurable (hits C i c l r k) :=
+  (window_measurable C i c l r k).comp (GaussianProducts.continuous _).measurable
+
+theorem independent (l r : Fin n → ℝ) :
+    iIndepFun (hits C i c l r) (normals C.size) :=
+  (GaussianProducts.independent (spread C) C.layers).comp (inWindow C i c l r)
+    (window_measurable C i c l r)
+
+abbrev bitLaw (l r : Fin n → ℝ) (k : Fin n) := (normals C.size).map (hits C i c l r k)
+
+instance (l r : Fin n → ℝ) (k : Fin n) : IsProbabilityMeasure (bitLaw C i c l r k) :=
+  (Measure.isProbabilityMeasure_map_iff
+    (hits_measurable C i c l r k).aemeasurable).mpr inferInstance
+
+theorem bit_probability (l r : Fin n → ℝ) (k : Fin n) :
+    (bitLaw C i c l r k).real {true} = switchChance C i c l r k := by
+  rw [measureReal_def, bitLaw, Measure.map_apply (hits_measurable C i c l r k)
+    (measurableSet_singleton _)]
+  have he : hits C i c l r k ⁻¹' {true} = factor (C.layer k) ⁻¹' window C i c l r k := by
+    ext z
+    simp [hits, inWindow]
+  rw [he]
+  rfl
+
+theorem switch_ae (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
+    ∀ᵐ z ∂normals C.size, switches (leading C i c l r z) =
+      fun k => hits C i c l r k z := by
+  filter_upwards [GaussianProducts.all_nonzero (spread_ne C)] with z hz
+  funext k
+  change (if C.pairValue (amplitude C i c) z k (l k) *
+      C.pairValue (amplitude C i c) z k (r k) < 0 then true else false) = _
+  apply Bool.eq_iff_iff.mpr
+  simp only [hits, inWindow, Bool.ite_false_right, Bool.and_true, decide_eq_true_eq]
+  exact C.opposite_iff (amplitude_pos C i c) k (hl k) (hr k)
+    (Finset.prod_ne_zero_iff.mpr fun s _ => hz s)
+
+include hiid in
+/-- The empirical switch indicators are asymptotically independent.
+This identifies the limit for *every* event on the vector of indicators,
+including the event of switching at precisely a specified subset. -/
+theorem subset_law (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) (U : Set (Fin n → Bool)) :
+    Tendsto (fun N => ν.real {ω | switches (readings C i c Xs l r N ω) ∈ U}) atTop
+      (𝓝 ((Measure.pi (bitLaw C i c l r)).real U)) := by
+  have ht := sign_law C i c hiid hl hr (σ := fun _ => 1) (fun _ => one_ne_zero) (switch_event U)
+  simp only [one_mul, mem_preimage] at ht
+  have hm : Measurable (fun z k => hits C i c l r k z) :=
+    Measurable.of_eval (hits_measurable C i c l r)
+  have he := (independent C i c l r).map_fun_eq_pi_map
+    (fun k => (hits_measurable C i c l r k).aemeasurable)
+  unfold bitLaw
+  rw [← he, measureReal_def, Measure.map_apply hm (Set.toFinite U).measurableSet]
+  refine ht.mono_right (le_of_eq (congrArg (𝓝 ·) (measureReal_congr ?_)))
+  filter_upwards [switch_ae C i c hl hr] with z hz
+  simp [hz]
+
+theorem joint_bounds (hn : 0 < n) (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) :
+    (∏ k, switchChance C i c l r k) ∈ Ioo 0 ((1/2 : ℝ)^n) := by
+  have hp := chance_bounds C i c hl hr
+  refine ⟨Finset.prod_pos fun k _ => (hp k).1, ?_⟩
+  have he : ∏ _k : Fin n, (1/2 : ℝ) = (1/2 : ℝ)^n := by simp
+  rw [← he]
+  exact Finset.prod_lt_prod_of_nonempty₀ (fun k _ => (hp k).1) (fun k _ => (hp k).2)
+    ⟨⟨0,hn⟩, Finset.mem_univ _⟩
+
+/-- Positive multiplier ranges may grow at different rates. The limit
+here is taken *after* the large-sample limit for each fixed range. -/
+theorem widen {t : ℕ → Fin n → ℝ} (hp : ∀ N k, 0 < t N k)
+    (hm : ∀ k, Monotone fun N => t N k) (ht : ∀ k, Tendsto (fun N => t N k) atTop atTop) :
+    Tendsto (fun N => ∏ k, switchChance C i c (fun j => (t N j)⁻¹) (t N) k)
+      atTop (𝓝 ((1/2 : ℝ)^n)) := by
+  have he : ∏ _k : Fin n, (1/2 : ℝ) = (1/2 : ℝ)^n := by simp
+  rw [← he]
+  refine tendsto_finsetProd _ fun k _ => ?_
+  rw [← sign_half C k]
+  let B := amplitude C i c
+  have hb : ∀ j, 0 < B j := amplitude_pos C i c
+  have hd := (tendsto_pow_atTop (C.decrease k).ne').comp (ht k)
+  have hs := (C.threshold_strict hb k).antitoneOn
+  refine GaussianProducts.exhaust (v := spread C)
+    (l := fun N => C.threshold B k (t N k)) (r := fun N => C.threshold B k (t N k)⁻¹)
+    (fun a b h => hs (hp a k) (hp b k) (hm k h))
+    (fun a b h => hs (inv_pos.mpr (hp b k)) (inv_pos.mpr (hp a k))
+      ((inv_le_inv₀ (hp b k) (hp a k)).mpr (hm k h)))
+    (fun N => C.threshold_pos hb k (hp N k)) ?_ ?_ (C.layer k)
+  · exact (hd.atTop_mul_const (hb k.castSucc)).const_div_atTop (B k.succ)
+  refine (hd.const_mul_atTop (div_pos (hb k.succ) (hb k.castSucc))).congr fun N => ?_
+  simp only [comp_apply, ScaleChain.threshold, inv_pow, div_eq_mul_inv, mul_inv, inv_inv]
+  ring
+
+include hiid in
+/-- Exact supremum of limiting probabilities of simultaneous switches
+in fixed positive brackets. Every finite bracket lies strictly below
+this value when the chain is nonempty. -/
+theorem supremum (hn : 0 < n) :
+    IsLUB {p : ℝ | ∃ l r : Fin n → ℝ, (∀ k, 0 < l k) ∧ (∀ k, l k < r k) ∧
+      Tendsto (fun N => ν.real (trials C i c Xs l r N)) atTop (𝓝 p)} ((1/2 : ℝ)^n) := by
+  constructor
+  · rintro p ⟨l,r,hl,hr,ht⟩
+    rw [tendsto_nhds_unique ht (product_limit C i c hiid hl hr)]
+    exact (joint_bounds C i c hn hl hr).2.le
+  intro b hb
+  let t := fun (N : ℕ) (_ : Fin n) => (N:ℝ) + 2
+  have hp (N k) : 1 < t N k := by unfold t; linarith [Nat.cast_nonneg (α := ℝ) N]
+  have ht (k) : Tendsto (fun N => t N k) atTop atTop :=
+    tendsto_atTop_mono (fun N => le_add_of_nonneg_right (by norm_num)) tendsto_natCast_atTop_atTop
+  have hm (k) : Monotone fun N => t N k :=
+    fun _ _ h => add_le_add_left (Nat.cast_le.mpr h) _
+  refine le_of_tendsto (widen C i c (t := t) (fun N k => zero_lt_one.trans (hp N k)) hm ht)
+    (Eventually.of_forall fun N => ?_)
+  have hl (k) := inv_pos.mpr (zero_lt_one.trans (hp N k))
+  have hr (k) := (inv_lt_one_of_one_lt₀ (hp N k)).trans (hp N k)
+  exact hb ⟨_, _, hl, hr, product_limit C i c hiid hl hr⟩
 
 end Rati.SLT.Signal.Cascade

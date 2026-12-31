@@ -319,6 +319,125 @@ theorem brackets (hb : ∀ i, 0 < b i) {l r : Fin n → ℝ}
     mul_pos (mul_pos (pow_pos (hk.trans (hr' k)) _)
       (sub_pos.mpr (pow_lt_pow_left₀ (hr' k) hk.le hd))) hm⟩
 
+
+section Intervals
+
+/-- Exactly the factors lost on passing to the next term. -/
+def layer (k : Fin n) := C.block k.castSucc \ C.block k.succ
+
+theorem nested (h : i ≤ j) : C.block j ⊆ C.block i :=
+  Finset.Iio_subset_Iio (show C.cut j ≤ C.cut i from C.degree_strict.antitone h)
+
+theorem layers : Pairwise (onFun Disjoint C.layer) := by
+  have hd (s t : Fin n) (h : s < t) : Disjoint (C.layer s) (C.layer t) := by
+    refine Finset.disjoint_left.mpr fun _ hs ht => (Finset.mem_sdiff.mp hs).2 ?_
+    exact C.nested (Fin.succ_le_castSucc_iff.mpr h) (Finset.mem_sdiff.mp ht).1
+  intro s t hst
+  exact (lt_or_gt_of_ne hst).elim (hd _ _) (fun h => (hd _ _ h).symm)
+
+theorem layer_card (k : Fin n) : (C.layer k).card = C.fall k := by
+  rw [layer, Finset.card_sdiff_of_subset (C.nested Fin.castSucc_lt_succ.le),
+    block_card, block_card, degree_step, Nat.add_sub_cancel]
+
+theorem layer_nonempty (k : Fin n) : (C.layer k).Nonempty :=
+  Finset.card_pos.mp ((C.layer_card k).symm ▸ C.decrease k)
+
+theorem split_block (v : Fin C.size → ℝ) (k : Fin n) :
+    ∏ i ∈ C.block k.castSucc, v i =
+      (∏ i ∈ C.layer k, v i) * ∏ i ∈ C.block k.succ, v i :=
+  (Finset.prod_sdiff (C.nested Fin.castSucc_lt_succ.le)).symm
+
+/-- The value of the product in one layer at a tie. -/
+def threshold (b : Fin (n + 1) → ℝ) (k : Fin n) (w : ℝ) :=
+  b k.succ / (w^(C.fall k) * b k.castSucc)
+
+variable {l r : ℝ} (hb : ∀ i, 0 < b i)
+
+private theorem negative {a t : ℝ} (ha : 0 < a) : a * t < 0 ↔ t < 0 := by
+  simpa using (mul_lt_mul_iff_right₀ ha (b := t) (c := 0))
+
+include hb
+
+theorem threshold_pos (k : Fin n) (hl : 0 < l) : 0 < C.threshold b k l :=
+  div_pos (hb _) (mul_pos (pow_pos hl _) (hb _))
+
+theorem threshold_strict (k : Fin n) : StrictAntiOn (C.threshold b k) (Ioi 0) :=
+  fun _ hl _ _ h => div_lt_div_of_pos_left (hb _) (mul_pos (pow_pos hl _) (hb _))
+    (mul_lt_mul_of_pos_right (pow_lt_pow_left₀ h (le_of_lt hl) (C.decrease k).ne') (hb _))
+
+/-- Factor each comparison into a positive scale, its shared product
+and the difference of a disjoint product from its threshold. -/
+theorem comparison (v : Fin C.size → ℝ) (k : Fin n) (hl : 0 < l) :
+    label k.castSucc * C.pairValue b v k l =
+      (l^(C.degree k.succ) * (l^(C.fall k) * b k.castSucc)) *
+        (∏ i ∈ C.block k.succ, v i) * ((∏ i ∈ C.layer k, v i) - C.threshold b k l) := by
+  have hm : l^(C.fall k) * b k.castSucc ≠ 0 := (mul_pos (pow_pos hl _) (hb _)).ne'
+  have he := label_sq k.castSucc
+  have hd : l^C.degree k.succ * (l^C.fall k * b k.castSucc) *
+      (∏ i ∈ C.block k.succ, v i) * C.threshold b k l =
+      l^C.degree k.succ * (∏ i ∈ C.block k.succ, v i) * b k.succ := by
+    rw [threshold, mul_right_comm _ (l^C.fall k * b k.castSucc),
+      mul_assoc, mul_div_cancel₀ _ hm]
+  rw [pairValue, term, term, label_succ, degree_step, pow_add, magnitude, magnitude,
+    C.split_block v k, mul_sub, hd]
+  linear_combination
+    (l^(C.degree k.succ) * (∏ i ∈ C.block k.succ, v i) *
+      (l^(C.fall k) * b k.castSucc * (∏ i ∈ C.layer k, v i) - b k.succ)) * he
+
+theorem oriented {v : Fin C.size → ℝ} (k : Fin n) (hl : 0 < l) (hr : 0 < r)
+    (hp : 0 < ∏ i ∈ C.block k.succ, v i) :
+    (0 < label k.succ * C.pairValue b v k l ∧
+      0 < label k.castSucc * C.pairValue b v k r) ↔
+      (∏ i ∈ C.layer k, v i) ∈ Ioo (C.threshold b k r) (C.threshold b k l) := by
+  have hh {s : ℝ} (hs : 0 < s) :
+      0 < s^(C.degree k.succ) * (s^(C.fall k) * b k.castSucc) * ∏ i ∈ C.block k.succ, v i :=
+    mul_pos (mul_pos (pow_pos hs _) (mul_pos (pow_pos hs _) (hb _))) hp
+  rw [label_succ, neg_mul, neg_pos, C.comparison hb v k hl, C.comparison hb v k hr,
+    negative (hh hl), mul_pos_iff_of_pos_left (hh hr), sub_neg, sub_pos, mem_Ioo, and_comm]
+
+/-- When only one switch is requested the shared product may be
+negative. It cannot affect whether a switch occurs. -/
+theorem opposite_iff {v : Fin C.size → ℝ} (k : Fin n) (hl : 0 < l) (hr : l < r)
+    (hp : (∏ i ∈ C.block k.succ, v i) ≠ 0) :
+    C.pairValue b v k l * C.pairValue b v k r < 0 ↔
+      (∏ i ∈ C.layer k, v i) ∈ Ioo (C.threshold b k r) (C.threshold b k l) := by
+  have he (x y : ℝ) : x * y = label k.castSucc * x * (label k.castSucc * y) := by
+    rw [mul_mul_mul_comm, label_sq, one_mul]
+  rw [he, C.comparison hb v k hl, C.comparison hb v k (hl.trans hr), mul_mul_mul_comm]
+  have hh {s : ℝ} (hs : 0 < s) : 0 < s^C.degree k.succ * (s^C.fall k * b k.castSucc) :=
+    mul_pos (pow_pos hs _) (mul_pos (pow_pos hs _) (hb _))
+  rw [mul_mul_mul_comm (l^C.degree k.succ * _), negative (mul_pos
+    (mul_pos (hh hl) (hh (hl.trans hr))) (mul_self_pos.mpr hp)), mul_neg_iff,
+    sub_pos, sub_neg, sub_neg, sub_pos, mem_Ioo]
+  have ht := C.threshold_strict hb k (show l ∈ Ioi 0 from hl) (hl.trans hr) hr
+  exact or_iff_right (fun h => ht.not_ge (h.1.trans h.2).le) |>.trans and_comm
+
+theorem all_oriented (v : Fin C.size → ℝ) {L R : Fin n → ℝ}
+    (hl : ∀ k, 0 < L k) (hr : ∀ k, 0 < R k) :
+    (∀ k : Fin n, 0 < label k.succ * C.pairValue b v k (L k) ∧
+      0 < label k.castSucc * C.pairValue b v k (R k)) ↔
+      ∀ k, (∏ i ∈ C.layer k, v i) ∈ Ioo (C.threshold b k (R k)) (C.threshold b k (L k)) := by
+  let U := fun k => (∏ i ∈ C.layer k, v i) ∈ Ioo (C.threshold b k (R k)) (C.threshold b k (L k))
+  have hp (h : ∀ k : Fin n, 0 < (∏ i ∈ C.block k.succ, v i) → U k)
+      (j : Fin (n + 1)) : 0 < ∏ i ∈ C.block j, v i := by
+    induction j using Fin.reverseInduction with
+    | last =>
+      have he : C.block (Fin.last n) = ∅ := Finset.card_eq_zero.mp
+        ((C.block_card _).trans (tail_last _))
+      simp [he]
+    | cast k ih =>
+      rw [split_block]
+      exact mul_pos ((C.threshold_pos hb k (hr k)).trans (h k ih).1) ih
+  constructor
+  · intro h k
+    have hh (j : Fin n) (hj : 0 < ∏ i ∈ C.block j.succ, v i) : U j :=
+      (C.oriented hb j (hl j) (hr j) hj).mp (h j)
+    exact hh k (hp hh _)
+  intro h k
+  exact (C.oriented hb k (hl k) (hr k) (hp (fun i _ => h i) _)).mpr (h k)
+
+end Intervals
+
 /-- The canonical chain for an arbitrary increasing list of positive
 rational exponents. -/
 def ofRat (α : Fin n → ℚ) (ha : ∀ k, 0 < α k) (hs : StrictMono α) : ScaleChain n where

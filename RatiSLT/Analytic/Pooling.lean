@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Margins
 import RatiSLT.Phase.Pooling
+import RatiSLT.Phase.GaussianProducts
 
 /-!
 # Exact comparison of arbitrary singular evidence pools
@@ -55,14 +56,16 @@ private theorem atomless [Finite J] {Ω' : Type*} [MeasurableSpace Ω'] {Q : Mea
   exact hz
 
 open Coordinates in
-/-- Exact criterion for arbitrary margins and one common temperature
-schedule, using the joint Wat09 empirical process of square-integrable
-centered statistics. The right side contains no random sample. -/
-theorem empirical_iff [Fintype J] (hiid : IsIIDSample q Xs P)
+/-- A simultaneous finite-dimensional limit. Coordinates may coincide,
+be deterministic, or have singular covariance. -/
+theorem gaussian_limit [Finite J] (hiid : IsIIDSample q Xs P)
     (hm : ∀ j, Measurable (f j)) (h₂ : ∀ j, MemLp (f j) 2 q)
-    (hc : ∀ j, ∫ x, f j x ∂q = 0) (a : ℕ → J → ℝ) (b : ℕ → ℝ) :
-    Wins P (fun x j => a x.1 j + loading q f b x.1 j * fluctuation f Xs x.1 x.2 j) ↔
-    Covers (directions q f) a (loading q f b) := by
+    (hc : ∀ j, ∫ x, f j x ∂q = 0) :
+    ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (Q : Measure Ω') (_ : IsProbabilityMeasure Q)
+      (Z : Ω' → J → ℝ), TendstoInDistribution (fluctuation f Xs) atTop Z (fun _ => P) Q ∧
+      HasGaussianLaw Z Q ∧ (∀ j, ∫ ω, Z ω j ∂Q = 0) ∧
+      ∀ i j, cov[fun ω => Z ω i, fun ω => Z ω j; Q] = cov[f i, f j; q] := by
+  let := Fintype.ofFinite J
   obtain ⟨Ω',mΩ',Q,hQ,⟨E⟩⟩ := convergence_of_empirical_process q
     (range (point (I := J))) (finite_range _).isCompact 2 ⟨0,by norm_num⟩ (linear f)
     (Coordinates.measurable hm) (ae_of_all _ fun x => (Coordinates.continuous f x).continuousOn)
@@ -79,8 +82,43 @@ theorem empirical_iff [Fintype J] (hiid : IsIIDSample q Xs P)
     exact E.gaussian _ (atIndex ∘ e.symm)
   have hv (i j) : cov[fun ω => Z ω i, fun ω => Z ω j; Q] = cov[f i,f j; q] := by
     simpa only [Z,atIndex_apply] using E.cov (atIndex i) (atIndex j)
+  exact ⟨Ω', mΩ', Q, hQ, Z, ht, ⟨ht.aemeasurable_limit, hg⟩,
+    fun j => E.mean_zero (atIndex j), hv⟩
+
+/-- Orthogonal centered statistics have a product Gaussian limit.
+The observations inside a single draw need not be independent. -/
+theorem independent_limit [Fintype J] (hiid : IsIIDSample q Xs P)
+    (hm : ∀ j, Measurable (f j)) (h₂ : ∀ j, MemLp (f j) 2 q)
+    (hc : ∀ j, ∫ x, f j x ∂q = 0) (ho : ∀ i j, i ≠ j → cov[f i, f j; q] = 0) :
+    TendstoInDistribution (fluctuation f Xs) atTop id (fun _ => P)
+      (Measure.pi fun j => gaussianReal 0 Var[f j; q].toNNReal) := by
+  obtain ⟨Ω',_,Q,_,Z,ht,hg,_,hv⟩ := gaussian_limit hiid hm h₂ hc
+  have hi : iIndepFun (fun j ω => Z ω j) Q :=
+    hg.iIndepFun_of_covariance_eq_zero fun i j h => (hv i j).trans (ho i j h)
+  have he : Q.map Z = Measure.pi (fun j => gaussianReal 0 Var[f j; q].toNNReal) := by
+    refine (hi.map_fun_eq_pi_map (fun j => (ht.continuous_comp
+      (continuous_apply j)).aemeasurable_limit)).trans ?_
+    congr 1
+    funext j
+    have h := centered_clt (hm j) (h₂ j) hiid
+    simp only [hc j, mul_zero, sub_zero] at h
+    exact (tendstoInDistribution_unique _ (ht.continuous_comp (continuous_apply j)) h).trans
+      Measure.map_id
+  refine ⟨ht.forall_aemeasurable, aemeasurable_id, ?_⟩
+  exact ht.tendsto.mono_right (le_of_eq (congrArg _ (Subtype.ext
+    (he.trans Measure.map_id.symm))))
+
+/-- Exact criterion for arbitrary margins and one common temperature
+schedule, using the joint Wat09 empirical process of square-integrable
+centered statistics. The right side contains no random sample. -/
+theorem empirical_iff [Fintype J] (hiid : IsIIDSample q Xs P)
+    (hm : ∀ j, Measurable (f j)) (h₂ : ∀ j, MemLp (f j) 2 q)
+    (hc : ∀ j, ∫ x, f j x ∂q = 0) (a : ℕ → J → ℝ) (b : ℕ → ℝ) :
+    Wins P (fun x j => a x.1 j + loading q f b x.1 j * fluctuation f Xs x.1 x.2 j) ↔
+    Covers (directions q f) a (loading q f b) := by
+  obtain ⟨Ω',_,Q,_,Z,ht,hg,hz,hv⟩ := gaussian_limit hiid hm h₂ hc
   have hs : (Q.map Z).support = directions q f := Set.ext fun z =>
-    Gaussian.support_iff hg ht.aemeasurable_limit (fun j => E.mean_zero (atIndex j)) h₂ hc hv z
+    Gaussian.support_iff hg.isGaussian_map ht.aemeasurable_limit hz h₂ hc hv z
   rw [← hs]
   refine wins_iff ht (loading_nonneg b) fun j => ?_
   by_cases he : f j =ᵐ[q] 0

@@ -576,6 +576,36 @@ theorem feasible (c : I → ℝ) (g : I → ℕ) (α w ϱ σ : J → ℝ) :
   simpa only [ae_iff, mem_preimage, mem_compl_iff, mem_ofPred_eq, not_not, U,
     not_forall, not_exists, not_and, not_imp, exists_prop] using not_congr he
 
+/-- An event that reads only the signs of the coordinates, including
+any convention for an exact zero. -/
+structure SignEvent (U : Set (J → ℝ)) : Prop where
+  measurable : MeasurableSet U
+  scale : ∀ x d : J → ℝ, (∀ j, 0 < d j) → ((fun j => d j * x j) ∈ U ↔ x ∈ U)
+
+omit h hiid in
+theorem SignEvent.positive : SignEvent {x : J → ℝ | ∀ j, 0 < x j} := by
+  constructor
+  · simp only [ofPred_forall]
+    exact MeasurableSet.iInter fun j => measurableSet_lt measurable_const (measurable_pi_apply j)
+  intro x d hd
+  exact forall_congr' fun j => mul_pos_iff_of_pos_left (hd j)
+
+omit h hiid in
+theorem SignEvent.off_frontier {U : Set (J → ℝ)} (hu : SignEvent U)
+    {z : J → ℝ} (hz : ∀ j, z j ≠ 0) : z ∉ frontier U := by
+  have he : ∀ᶠ x in 𝓝 z, ∀ j, 0 < x j / z j := by
+    refine eventually_all.mpr fun j => ?_
+    have ht : Continuous (fun x : J → ℝ => x j / z j) := by fun_prop
+    exact (isOpen_lt continuous_const ht).mem_nhds (show 0 < z j / z j by
+      rw [div_self (hz j)]
+      exact one_pos)
+  have hi : ∀ᶠ x in 𝓝 z, x ∈ U ↔ z ∈ U := by
+    filter_upwards [he] with x hx
+    simpa only [div_mul_cancel₀ _ (hz _)] using hu.scale z (fun j => x j / z j) hx
+  rintro ⟨hc,hn⟩
+  obtain ⟨_,hx,he⟩ := ((mem_closure_iff_frequently.mp hc).and_eventually hi).exists
+  exact hn (mem_interior_iff_mem_nhds.mpr (hi.mono fun _ ha => ha.mpr (he.mp hx)))
+
 variable (hi : ∀ j, Ahead (D i) (D j)) (ha : ∀ j, 0 < α j) (hw : ∀ j, 0 < w j)
   (hr : ∀ j, 0 < ϱ j)
 
@@ -613,6 +643,36 @@ theorem joint (hf : ∀ j, Below A C₀ G (α j) (ϱ j)) (σ : J → ℝ) :
   exact (((((Coexistence.continuous_read u).measurable.comp_aemeasurable hp).sub_const y).const_mul
     ((log n)^(ϱ j))).const_mul _).const_mul _
 
+/-- Any Boolean sign test or choice of tie convention on finitely
+many scales and multipliers has the probability prescribed by the
+joint field. Common fixed priors throughout. -/
+theorem sign_law (hf : ∀ j, First A C₀ G (α j) (ϱ j)) (hs : ∀ j, σ j ≠ 0)
+    {U : Set (J → ℝ)} (hu : SignEvent U) :
+    Tendsto (fun n => P.real {ω | (fun j =>
+      σ j * (Axis.reading D Xs v u (α j) (n, ω) (w j) - y)) ∈ U}) atTop
+      (𝓝 ((μ.map (scores A C₀ G α w ϱ σ)).real U)) := by
+  let := Fintype.ofFinite J
+  let f := scores A C₀ G α w ϱ σ
+  have ht := joint h hiid hi ha hw hr (fun j => (hf j).below) σ
+  have hz : μ.map f (frontier U) = 0 := by
+    rw [Measure.map_apply_of_aemeasurable ht.aemeasurable_limit isClosed_frontier.measurableSet]
+    suffices ∀ᵐ z ∂μ, f z ∉ frontier U by simpa [ae_iff, Set.preimage] using this
+    filter_upwards [ae_all_iff.mpr fun j => nonzero h hiid (ha j) (hw j) (hf j)] with z hz
+    exact hu.off_frontier (fun j => mul_ne_zero (hs j) (hz j))
+  have hm := (Pricing.fixed hiid (LogWindow.wbic horizon).basic i v hi 1).mass
+  have he := Axis.event_limit ht hu.measurable hz
+  rw [measureReal_def, Measure.map_apply_of_aemeasurable ht.aemeasurable_limit hu.measurable]
+  refine he.congr' ?_
+  filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
+  congr 1
+  ext ω
+  rw [mem_preimage, mem_ofPred_eq]
+  convert! hu.scale (fun j => σ j * (Axis.reading D Xs v u (α j) (n, ω) (w j) - y))
+    (fun j => (∑ t, anchor D W G t) * (log n)^(ϱ j))
+    (fun j => mul_pos hm (rpow_pos_of_pos hn (ϱ j))) using 2
+  funext j
+  ring
+
 /-- A finite pattern of strict decisions across different scales has
 a limiting probability. The signs in the limit are computed jointly. -/
 theorem pattern (hf : ∀ j, First A C₀ G (α j) (ϱ j)) (hs : ∀ j, σ j ≠ 0) :
@@ -620,36 +680,10 @@ theorem pattern (hf : ∀ j, First A C₀ G (α j) (ϱ j)) (hs : ∀ j, σ j ≠
       0 < σ j * (Axis.reading D Xs v u (α j) (n, ω) (w j) - y)}) atTop
       (𝓝 (μ.real {z | ∀ j, 0 < scores A C₀ G α w ϱ σ z j})) := by
   let := Fintype.ofFinite J
-  let U := {y : J → ℝ | ∀ j, 0 < y j}
-  let f := scores A C₀ G α w ϱ σ
-  have ht := joint h hiid hi ha hw hr (fun j => (hf j).below) σ
-  have ho : IsOpen U := by
-    simp only [U, ofPred_forall]
-    exact isOpen_iInter_of_finite fun j => isOpen_lt continuous_const (continuous_apply j)
-  have hz : μ.map f (frontier U) = 0 := by
-    rw [Measure.map_apply_of_aemeasurable ht.aemeasurable_limit isClosed_frontier.measurableSet]
-    suffices ∀ᵐ z ∂μ, f z ∉ frontier U by simpa [ae_iff, Set.preimage] using this
-    filter_upwards [ae_all_iff.mpr fun j => nonzero h hiid (ha j) (hw j) (hf j)] with z hz
-    rw [frontier, ho.interior_eq]
-    intro hx
-    apply hx.2
-    intro j
-    have hl : closure U ⊆ {y | 0 ≤ y j} := closure_minimal
-      (fun _ hy => (hy j).le) (isClosed_le continuous_const (continuous_apply j))
-    exact lt_of_le_of_ne (hl hx.1) (mul_ne_zero (hs j) (hz j)).symm
-  have hm := (Pricing.fixed hiid (LogWindow.wbic horizon).basic i v hi 1).mass
-  have he := Axis.event_limit ht ho.measurableSet hz
-  change Tendsto _ _ (𝓝 (μ.real (f ⁻¹' U)))
-  refine he.congr' ?_
-  filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
-  congr 1
-  ext ω
-  apply forall_congr'
-  intro j
-  have hl := rpow_pos_of_pos hn (ϱ j)
-  dsimp
-  rw [mul_left_comm (σ j), mul_left_comm (σ j), mul_pos_iff_of_pos_left hm,
-    mul_pos_iff_of_pos_left hl]
+  have ht := sign_law h hiid hi ha hw hr hf hs SignEvent.positive
+  have hm := (h.map_regular hiid (regular_scores A C₀ G α w ϱ σ)).aemeasurable_limit
+  rw [measureReal_def, Measure.map_apply_of_aemeasurable hm SignEvent.positive.measurable] at ht
+  exact ht
 
 end Joint
 
