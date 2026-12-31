@@ -23,6 +23,10 @@ At fixed positive inverse temperature the remainder is tight. The posterior assi
 | What changes with temperature? | [Recurrent phases](#15-which-phases-return-on-a-single-stream), [critical cooling](#19-what-happens-at-the-square-root-scale), [fixed priors](#30-the-whole-temperature-diagram-for-fixed-models-and-priors), [repeated switches](#34-which-crossings-can-the-same-local-singularities-produce) |
 | How many reports reveal a switch? | [Hidden samples](#40-detecting-selection-when-the-winning-side-is-random), [rare symbols](#43-what-survives-when-a-new-symbol-first-appears), [high-order decisions](#50-how-far-does-a-posterior-decision-move-under-annealing), [ordered alternatives](#52-which-alternatives-become-distinguishable-first), [recovery through reversals](#81-how-many-reports-preserve-a-label-through-reversals) |
 | Which logarithmic scales can support switches? | [Leading-pole polynomial](#53-beyond-the-leading-logarithm), [bound on scales](#61-a-finite-bound-on-transition-scales), [sharp constructions](#63-every-finite-list-of-positive-rational-scales-is-possible), [probabilities](#64-how-likely-are-the-switches), [counts](#66-can-two-nearby-ties-survive) |
+| What happens with infinitely many rivals or sequential prediction? | [Countable mixtures](#82-countably-many-rivals-on-a-single-stream), [Bayes error](#85-cumulative-wat09-bayes-error-on-a-single-stream), [switching gains](#87-how-much-does-switching-basins-save-in-prediction) |
+| How often does the posterior change its mind? | [Revision cost](#88-from-posterior-motion-to-the-crossings-of-empirical-leaders), [budget passage](#91-how-long-until-a-posterior-spends-its-revision-budget), [duration tails](#96-how-heavy-are-the-duration-tails) |
+| What survives inside each basin? | [Analytic costs](#97-a-common-resolution-for-analytic-costs-and-the-jumping-loci-of-observables), [local support](#99-from-local-types-to-the-support-of-the-empirical-posterior), [random parameter laws](#105-where-does-the-empirical-posterior-go-inside-a-singular-basin) |
+| Can observations identify the limiting posterior? | [Coexistence](#104-the-groups-of-labels-that-can-coexist), [cooling](#107-what-if-the-cooling-schedule-never-settles-into-a-single-regime), [calibration](#108-can-a-single-posterior-draw-identify-the-law-of-the-weights), [entropy](#109-what-if-the-noise-scale-is-unknown) |
 
 See also the [literature and open questions](#mathematical-context-and-open-questions) and [build commands](#build-and-audit).
 
@@ -2478,8 +2482,7 @@ recurrence and adaptive temperature rules require separate arguments.
 
 Let $m_i=E[\pi_i]$ be the unconditional chance of drawing label $i$.
 The probability averages over fresh training samples as well as over
-the posterior draw. It is a population statistic, not an estimate
-from a single realized label.
+the posterior draw. Estimating it requires repeated samples.
 
 [Calibration](../RatiSLT/Phase/Calibration.lean) first solves the inverse
 problem for arbitrary random finite scores $Z$. There is exactly one
@@ -2517,6 +2520,31 @@ convergence of the means is sufficient and necessary for convergence
 in law whenever $s_n$ has an extended limit. For oscillating $s_n$
 one must also require the limiting mean to be supported in a single
 class.
+
+### 109. What if the noise scale is unknown?
+
+[Information](../RatiSLT/Phase/Information.lean) connects the cooling
+classification to Shannon entropy in [Learning](../Rati/Learning/Information.lean).
+Use the mean $m=E[\pi]$ and one more number, the expected conditional
+entropy $h=E[-\sum_i \pi_i\log\pi_i]$ of a label given the data. At
+fixed $m$, increasing the noise scale strictly reduces $h$ unless
+all positive labels share their centered reference score. Equivalently,
+the label reveals more about the sample because $H(m)$ stays fixed.
+
+The proof compares two entropy-regularized maximizations on their
+positive supports. A weighted sum of the two inequalities cancels
+the noise before integration. The terms in the deterministic log
+priors cancel because the means agree. At infinite scale, equality
+requires both allocations to select the same maximizing class.
+`RegularLaw.recover` shows that equal $(m,h)$ forces almost sure
+agreement on the **same** score vector, even when the scale is unknown.
+
+For the empirical posteriors of §107, `Experiment.joint_iff` gives
+a test of any proposed valid limit in the same contrast experiment.
+Convergence of the means and expected conditional entropies to its
+two summaries is equivalent to joint weak convergence of the
+standardized contrast scores and posterior weights. These are
+ensemble summaries over repeated samples.
 
 ## Mathematical context and open questions
 

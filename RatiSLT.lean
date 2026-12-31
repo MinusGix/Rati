@@ -57,6 +57,7 @@ import RatiSLT.Phase.GaussianProducts
 import RatiSLT.Phase.GibbsFamily
 import RatiSLT.Phase.Hidden
 import RatiSLT.Phase.Hierarchy
+import RatiSLT.Phase.Information
 import RatiSLT.Phase.LogPolynomial
 import RatiSLT.Phase.MarkedPanels
 import RatiSLT.Phase.MarkCounts

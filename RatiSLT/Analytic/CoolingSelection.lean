@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Phase.Calibration
+import RatiSLT.Phase.Information
 import RatiSLT.Analytic.PathSelection
 import RatiSLT.Analytic.PosteriorMixture
 
@@ -848,6 +848,43 @@ theorem diverging_iff (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
   refine ⟨u,hu,hvalid,hsupp,ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => ?_⟩
   rw [integral_map u.measurable.aemeasurable f.continuous.aestronglyMeasurable,
     hr.integral hvalid hu, heq, h]
+
+/-- Unknown noise scale. The mean weights and expected entropy
+test convergence of the joint law with the reference scores to
+any valid pattern in the same contrast experiment. -/
+theorem joint_iff (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q)
+    (hb : Tendsto b atTop (𝓝 0)) (ht : Tendsto (time b) atTop atTop)
+    (w : ℕ → I → ℝ) (hu : u.Valid (twins D a)) :
+    TendstoInDistribution (fun n ω => (scores D a Xs n ω,mass D b w Xs n ω))
+      atTop (fun z => (z,u.resolve z)) (fun _ => P) Q ↔
+    Tendsto (fun n => Calibration.average P (mass D b w Xs n)) atTop
+      (𝓝 (Calibration.center Q u)) ∧
+    Tendsto (fun n => remaining P (mass D b w Xs n)) atTop (𝓝 (remaining Q u.resolve)) := by
+  have hr := H.calibration hiid h₂
+  have hm (n) := ae_of_all P (mass_mem D b w Xs n)
+  have hy := hr.output hu (subset_univ _)
+  constructor
+  · intro h
+    have hw : TendstoInDistribution (mass D b w Xs) atTop u.resolve (fun _ => P) Q :=
+      h.continuous_comp continuous_snd
+    exact ⟨average_limit hm hy hw, remaining_limit hm hy hw⟩
+  rintro ⟨h₁,h₂'⟩
+  refine ⟨fun n => (H.limit.forall_aemeasurable n).prodMk (measurable_mass D hiid b w n),
+    (measurable_id.prodMk u.measurable).aemeasurable,tendsto_of_subseq_tendsto fun φ hφ => ?_⟩
+  obtain ⟨v,ψ,hψ,ha⟩ := Pattern.extract (twins D a) (drift D a b w ∘ φ)
+    (hφ.eventually (width_nonneg ht))
+  have hk := hφ.comp hψ.tendsto_atTop
+  have hv := Pattern.valid ha (hk.eventually (width_nonneg ht))
+  have hx := hr.output hv (subset_univ _)
+  have hw := H.weights hiid h₂ hb ht w v (φ ∘ ψ) hk ha
+  have he := hr.recover hv hu
+    (tendsto_nhds_unique (average_limit (fun n => hm (φ (ψ n))) hx hw) (h₁.comp hk))
+    (tendsto_nhds_unique (remaining_limit (fun n => hm (φ (ψ n))) hx hw) (h₂'.comp hk))
+  have he' : (fun z => (z,v.resolve z)) =ᵐ[Q] (fun z => (z,u.resolve z)) :=
+    he.mono fun z hz => Prod.ext rfl hz
+  exact ⟨ψ,((H.select hiid h₂ hb ht hk ha).congr
+    (fun _ => EventuallyEq.rfl) he').tendsto⟩
 
 end Experiment
 
