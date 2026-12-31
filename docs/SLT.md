@@ -1572,6 +1572,16 @@ For any finite list of scales and multipliers, `Newton.pattern` computes the lim
 
 The zero test is equivalent to vanishing almost surely at every finite sample size with the ordinary empirical weights $1/\sqrt n$. This equivalence includes repeated observations. Adding observations with a parameter-independent conditional density preserves the entire diagram if all basins use the same sufficient statistic. For different statistics the formula projects each insertion separately, retaining their coupling on the data.
 
+### 63. Every finite list of positive rational scales is possible
+
+[ScaleChain](../RatiSLT/Phase/ScaleChain.lean), [SignedDirections](../RatiSLTExamples/SignedDirections.lean) and [NewtonSharp](../RatiSLTExamples/NewtonSharp.lean) give a converse to §61 for one binary posterior decision under **fixed equal priors**. Given $a_1<\cdots<a_s$ with $a_k=p_k/q_k>0$ rational, take $s+1$ groups. From group $k$ to the next the degree falls by $q_k$ and the multiplicity falls by $p_k$, ending at degree zero and multiplicity one. The winning multiplicity is $1+\sum_k p_k$. Taking successive exponents $1/s,1/(s-1),\ldots,1$ attains the bound $m-1$.
+
+Each group consists of normalized normal crossings with common $\lambda=1/(4i+8)$. A draw selects a uniform coordinate out of $K$ and a fair sign. Each orientation $\sigma\in\{\pm1\}^K$ sends the sign through the corresponding oriented signal model. The loss is $\log K+\log 2+c$ throughout. An offset $c=0$ gives exact realization and $c>0$ makes every basin misspecified.
+
+The readout labels each basin by a fixed sign. In group $j$ it uses the parity on a nested block of $d_j$ coordinates, with alternating group sign. Summing over orientations cancels every degree below $d_j$ at **all** log orders. At degree $d_j$ the leading coefficient on empirical directions is a signed positive constant times the product of those coordinates. The pairs of minimizing points are exactly the neighbors at the requested exponents. The products on successive block differences can be independently assigned to place every sign change in any prescribed interval of positive multipliers.
+
+For each $k$ choose $0<l_k<r_k$. At sample size $N$ use the two inverse temperatures $\beta_k(w)=w^2/(\log N)^{2a_k}$ with $w=l_k,r_k$. `Cascade.simultaneous` gives a **positive limiting probability** of opposite strict majorities at all pairs of endpoints on the same sample. On that event, almost surely for sufficiently large $N$, there is an actual half-mass tie inside each interval. These intervals are disjoint and ordered. For a nonempty list, `Cascade.off_scale` gives uniform stability on any compact positive multiplier interval at every other fixed positive exponent. No uniqueness of the finite-sample roots is assumed.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1624,6 +1634,7 @@ lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
 lake build RatiSLT.Analytic.Cooling
 lake build RatiSLT.Analytic.Newton
 lake build RatiSLT.Analytic.PoleTransport
+lake build RatiSLTExamples.NewtonSharp
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

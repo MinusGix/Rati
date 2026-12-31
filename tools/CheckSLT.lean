@@ -57,6 +57,8 @@ import RatiSLTExamples.WBICTransition
 import RatiSLT.Analytic.Cooling
 import RatiSLT.Analytic.Newton
 import RatiSLT.Analytic.PoleTransport
+import RatiSLTExamples.SignedDirections
+import RatiSLTExamples.NewtonSharp
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -983,6 +985,21 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.empirical_coefficients,
     ``Rati.SLT.Phase.Basin.Mixed.vanishes_statistic,
     ``Rati.SLT.Phase.Basin.Mixed.common_corners,
+    ``Rati.SLT.Phase.ScaleChain.pair,
+    ``Rati.SLT.Phase.ScaleChain.necessary,
+    ``Rati.SLT.Phase.ScaleChain.brackets,
+    ``Rati.SLT.Phase.ScaleChain.separate,
+    ``Rati.SLT.Signal.Directions.statistical,
+    ``Rati.SLT.Signal.Directions.oriented_score,
+    ``Rati.SLT.Signal.Directions.test,
+    ``Rati.SLT.Signal.Directions.face_iff,
+    ``Rati.SLT.Signal.Cascade.geometry,
+    ``Rati.SLT.Signal.Cascade.loss,
+    ``Rati.SLT.Signal.Cascade.corners,
+    ``Rati.SLT.Signal.Cascade.sharp,
+    ``Rati.SLT.Signal.Cascade.exposed,
+    ``Rati.SLT.Signal.Cascade.simultaneous,
+    ``Rati.SLT.Signal.Cascade.off_scale,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

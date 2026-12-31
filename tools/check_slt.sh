@@ -54,6 +54,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.Cooling \
   RatiSLT.Analytic.Newton \
   RatiSLT.Analytic.PoleTransport \
+  RatiSLTExamples.SignedDirections RatiSLTExamples.NewtonSharp \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \

@@ -72,6 +72,7 @@ import RatiSLT.Phase.ReadoutThreshold
 import RatiSLT.Phase.Recurrence
 import RatiSLT.Phase.Risk
 import RatiSLT.Phase.Sampling
+import RatiSLT.Phase.ScaleChain
 import RatiSLT.Phase.Selection
 import RatiSLT.Phase.Settlement
 import RatiSLT.Phase.Signal
