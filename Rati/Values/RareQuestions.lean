@@ -22,9 +22,9 @@ creates concepts that are asked about less often.
   question's own count (`one_question_miss_le`), and the allowance for recovering its value is about
   `√(m * n)` for a question asked `n` times. The run length enters only through a harmonic number.
 * **`groups_recover_at_own_rate`**: when groups overlap, the errors of a large group can steer the
-  forecast at the few rounds a small one gets. `ownForecast` divides each group's error by its count
-  first, and then every group is again charged for its own rounds (`own_potential_le`). Priorities
-  decide which groups get the smaller allowance.
+  forecast at the few rounds a small one gets (`overlap_miss_ge` in `OverlapFailure`). `ownForecast`
+  divides each group's error by its count first, and then every group is again charged for its own
+  rounds (`own_potential_le`). Priorities decide which groups get the smaller allowance.
 * **`certified_split_learns_at_own_rates`**: after a certified split, tracking the old concepts as
   overlapping groups keeps them accurate at a rate set by how often any of their parts was asked,
   whatever the number of parts. Rareness costs only the new distinctions.
@@ -40,9 +40,8 @@ count is controlled by the harmonic number of that count.
 The factor `m + 2` charges a rare question for the whole forecast grid. `RunningAverage` avoids the
 grid when responses are anchored. The failure probability enters as `1 / δ` because the argument
 uses second moments. `SharpNoise` replaces it by a logarithm. After a split into `k` parts, the
-allowance for a part carries an extra factor `√k` beyond its own count. The priorities in that
-theorem are chosen for the proof. In simulation, equal priorities serve the parts better and the
-old concept just as well.
+allowance for a part carries an extra factor `√k` beyond its own count.
+`certified_split_without_grid` in `RunningAverage` has no such factor.
 -/
 
 namespace Rati.Values.RareQuestions

@@ -369,6 +369,16 @@ def calm (S : (t : ℕ) → (Fin t → Bool) → Finset ι) (F r : (t : ℕ) →
   Finset.univ.filter fun h => ∀ i, ∑ k, noise S F r m i k T h ^ 2 ≤
     asked S i T h * (harmonic (asked S i T h) / 4 + ℓ i)
 
+/-- The noise allowance of `calm` is at most that of `quiet` at the same failure probability, as
+soon as `harmonic T ≥ 4`. -/
+theorem calm_allowance_le {n T : ℕ} (hn : n ≤ T) (hT : 4 ≤ harmonic T) (ℓ : ℕ) :
+    harmonic n / 4 + ℓ ≤ harmonic T / (4 * (1 / 2) ^ ℓ) := by
+  have hmono : harmonic n ≤ harmonic T :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hn) fun _ _ _ => by positivity
+  have hpow : (ℓ : ℚ) + 1 ≤ 2 ^ ℓ := by exact_mod_cast Nat.lt_two_pow_self
+  rw [one_div, inv_pow, ← div_div, div_inv_eq_mul]
+  nlinarith
+
 /-- The answers are calm except with probability `∑ i, (1 / 2) ^ ℓ i`. -/
 theorem calm_prob (S : (t : ℕ) → (Fin t → Bool) → Finset ι)
     {F r : (t : ℕ) → (Fin t → Bool) → ℚ} (hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1)

@@ -860,8 +860,8 @@ near-miss alignment (`∀ ω, |u_A ω - u_H ω| ≤ δ`, e.g., `u_A = u_H + f` w
 2. **Exact Strict Amplification Threshold:** Whenever **`2 * δ < fiberOptGain ψ φ u_H`**,
    delegating fine optimization to the smarter near-miss AI **STRICTLY DOMINATES** coarse
    human cautious autonomy (`cautiousBest φ u_H < u_H ω_A`)!
-3. **Monotone Safe Capability Scaling:** Further refining the AI's ontology `ψ → ψ'` strictly or
-   weakly increases the guaranteed human welfare floor `cautiousBest ψ u_H - 2 * δ`! -/
+Refining the AI's ontology further never lowers the floor `cautiousBest ψ u_H - 2 * δ`, by
+`cautiousBest_mono_of_refines`. -/
 theorem safe_intelligence_amplification_threshold [DecidableEq Z] [DecidableEq W]
     {φ : Ω → Z} {ψ : Ω → W} (_href : Function.FactorsThrough φ ψ)
     (u_H u_A : Ω → R) {δ : R} (hnear : ∀ ω : Ω, |u_A ω - u_H ω| ≤ δ)
@@ -1382,6 +1382,111 @@ theorem conceptSplitCertificate_admits_new_distinction :
   · fin_cases x <;> fin_cases y <;> simp [C'] <;> norm_num
   · obtain ⟨⟨_, h2⟩, _, h4⟩ := hbd v' h
     constructor <;> linarith
+
+/-- If no part of `a` exceeds `c` and their average is `c`, every part equals `c`. -/
+theorem eq_of_fiberAvg_eq [Fintype Z'] [DecidableEq Z] {π : Z' → Z} {w' f : Z' → R} {a : Z} {c : R}
+    (hw : ∀ x, π x = a → 0 < w' x) (hpos : 0 < ∑ x ∈ Finset.univ.filter (fun x => π x = a), w' x)
+    (hle : ∀ x, π x = a → f x ≤ c) (havg : fiberAvg π w' f a = c) :
+    ∀ x, π x = a → f x = c := by
+  have hsum : ∑ x ∈ Finset.univ.filter (fun x => π x = a), w' x * f x =
+      ∑ x ∈ Finset.univ.filter (fun x => π x = a), w' x * c := by
+    rw [fiberAvg, div_eq_iff hpos.ne'] at havg
+    rw [havg, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun x _ => mul_comm _ _
+  have hterm := (Finset.sum_eq_sum_iff_of_le fun x hx =>
+    mul_le_mul_of_nonneg_left (hle x (Finset.mem_filter.mp hx).2)
+      (hw x (Finset.mem_filter.mp hx).2).le).mp hsum
+  exact fun x hx => mul_left_cancel₀ (hw x hx).ne'
+    (hterm x (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩))
+
+/-- **An Exact Comparison Is Not Split for Free (`ℝ`-free)**: suppose the old commitments fix
+exactly how much `a` exceeds `b`, that `b` stays whole, and that `a` is split at zero tolerance.
+Then every judgment the new commitments permit gives all parts of `a` the same value. So a real
+distinction inside `a` needs some tolerance, or some room in the old comparison, or a split of `b`
+as well (`paired_split_opens_distinction`). -/
+theorem exact_comparison_forces_ties [Fintype Z] [Fintype Z'] [DecidableEq Z]
+    {φ : Ω → Z} {φ' : Ω → Z'} {π : Z' → Z} {C : DiffBounds Z R} {C' : DiffBounds Z' R}
+    {w : Z → R} {w' : Z' → R} (hcert : ConceptSplitCertificate φ φ' π C C' 0 w w') {a b : Z}
+    (hexact : C.cap a b + C.cap b a = 0) {b' : Z'} (hb : ∀ x, π x = b ↔ x = b')
+    (hw : ∀ x, 0 < w' x) {v' : Z' → R} (hv' : C'.Allows v') :
+    ∀ x, π x = a → v' x = v' b' + C.cap b a := by
+  have hne : Nonempty Z' := ⟨b'⟩
+  have hpos : 0 < ∑ x ∈ Finset.univ.filter (fun x => π x = a), w' x := by
+    rw [hcert.conserves a]
+    exact hcert.weight_pos a
+  -- On average the parts of `a` exceed `b` by exactly the old amount, for every permitted judgment.
+  have havg : ∀ u, C'.Allows u → fiberAvg π w' u a = u b' + C.cap b a := fun u hu => by
+    obtain ⟨v, hv, hclose⟩ := hcert.binds u hu
+    have h1 := abs_nonpos_iff.mp (hclose a)
+    have h2 := abs_nonpos_iff.mp (hclose b)
+    rw [fiberAvg_unsplit hb (hw b').ne'] at h2
+    have h3 := hv a b
+    have h4 := hv b a
+    linarith
+  have hret : ∀ x, π x = a → C.cap b a ≤ C'.cap b' x := fun x hx => by
+    have := (DiffBounds.retains_iff _ _ _ _).mp hcert.retains b' x
+    simp only [DiffBounds.pullback, id_eq, hx, (hb b').mpr rfl] at this
+    linarith
+  -- The largest permitted excess of each part has the same average, so it is never larger.
+  have hcap : ∀ x, π x = a → C'.cap b' x = C.cap b a := fun x hx => by
+    have h1 := havg _ (C'.row_allows b')
+    rw [C'.diag, zero_add] at h1
+    have h2 : fiberAvg π w' (fun x => -C'.cap b' x) a = -C.cap b a := by
+      rw [← h1]
+      simp only [fiberAvg, mul_neg, Finset.sum_neg_distrib, neg_div]
+    have h3 := eq_of_fiberAvg_eq (fun x _ => hw x) hpos (fun x hx => neg_le_neg (hret x hx)) h2 x hx
+    exact neg_injective h3
+  refine eq_of_fiberAvg_eq (fun x _ => hw x) hpos (fun x hx => ?_) (havg v' hv')
+  have h1 := hv' b' x
+  rw [hcap x hx] at h1
+  linarith
+
+/-- **Splitting Both Sides in Parallel Is Free**: `true` is better than `false` by exactly `1`, and
+both split into two kinds. Requiring the exact difference within each kind keeps the certificate at
+zero tolerance, while the two kinds may now have different values. -/
+theorem paired_split_opens_distinction :
+    let C : DiffBounds Bool R := DiffBounds.pinned fun b => if b then 1 else 0
+    let C' : DiffBounds (Bool × Bool) R :=
+      { cap := fun x y => ((if y.1 then 1 else 0) - if x.1 then 1 else 0) +
+          if x.2 = y.2 then 0 else 1
+        diag := fun x => by simp
+        triangle := fun x y z => by
+          have : (if x.2 = z.2 then (0 : R) else 1) ≤
+              (if x.2 = y.2 then 0 else 1) + if y.2 = z.2 then 0 else 1 := by
+            by_cases h1 : x.2 = y.2 <;> by_cases h2 : y.2 = z.2 <;> by_cases h3 : x.2 = z.2 <;>
+              simp_all
+          linarith }
+    ConceptSplitCertificate (Prod.fst : Bool × Bool → Bool) id Prod.fst C C' 0 (fun _ => 1)
+      (fun _ => 1 / 2) ∧
+    ∃ v', C'.Allows v' ∧ v' (true, true) ≠ v' (true, false) := by
+  intro C C'
+  have hfib : ∀ z : Bool, Finset.univ.filter (fun x : Bool × Bool => x.1 = z) =
+      {(z, true), (z, false)} := fun z => by cases z <;> decide
+  have havg : ∀ (v : Bool × Bool → R) z, fiberAvg Prod.fst (fun _ => (1 / 2 : R)) v z =
+      (v (z, true) + v (z, false)) / 2 := fun v z => by
+    rw [fiberAvg, hfib, Finset.sum_pair (by simp), Finset.sum_pair (by simp)]
+    ring
+  refine ⟨⟨fun _ => rfl, fun v hv => ⟨v, fun x y => ?_, fun x => by simp⟩,
+    (DiffBounds.binds_iff _ _ _ _ _).mpr fun v' hv' x y => ?_, fun _ => by norm_num,
+    fun _ => zero_lt_one, fun z => ?_⟩, fun x => (if x.1 then 1 else 0) + if x.2 then 1 else 0,
+    fun x y => ?_, by norm_num⟩
+  · have h := hv x y
+    simp only [DiffBounds.pullback, C, DiffBounds.pinned] at h
+    change v y - v x ≤ _ + _
+    have : (0 : R) ≤ if x.2 = y.2 then 0 else 1 := by split_ifs <;> norm_num
+    linarith
+  · have h1 : v' (y, true) - v' (x, true) ≤ _ := hv' (x, true) (y, true)
+    have h2 : v' (y, false) - v' (x, false) ≤ _ := hv' (x, false) (y, false)
+    simp only [C', ↓reduceIte, add_zero] at h1 h2
+    rw [havg, havg]
+    simp only [C, DiffBounds.pinned, mul_zero, add_zero]
+    linarith
+  · rw [hfib, Finset.sum_pair (by simp)]
+    norm_num
+  · obtain ⟨x1, x2⟩ := x
+    obtain ⟨y1, y2⟩ := y
+    simp only [C']
+    cases x2 <;> cases y2 <;> simp <;> linarith
 
 /-- Composed concept-splitting projection `π_0 ∘ ... ∘ π_{T-1} : Z T → Z 0` across `T` sequential
 refinement steps. -/

@@ -19,6 +19,8 @@ if all `n` answers are yes, the forecast misses by about `1 / 2` each time.
 
 * **`overlap_miss_ge`**: the squared calibration error of group 1 is at least `n ^ 2 / 10`, after
   a run whose length is at most quadratic in `n`.
+* **`overlap_repaired`**: with the reweighted forecaster the same group pays at most `4 * n` times a
+  harmonic number.
 * **`no_overlap_miss_le`**: so no constant times the group's own count bounds it.
 
 The forecaster is the one with the coarsest grid, `m = 0`, which has the two bins `0` and `1`.
@@ -366,8 +368,7 @@ the existing forecaster has squared calibration error at least `n ^ 2 / 10` on g
 `T₀` of group 1 can be taken at most quadratic in `n`.
 
 The error and the count are those of `one_question_miss_le`, where the bound is `3 * n`. For the
-reweighted forecaster, `own_miss_le` applies to these groups and answers, with `Θ` both groups and
-equal priorities, and gives `4 * n` times the harmonic number of the run length `T₀ + n`. -/
+reweighted forecaster see `overlap_repaired`. -/
 theorem overlap_miss_ge (n : ℕ) :
     ∃ (T₀ : ℕ) (h : Fin (T₀ + n) → Bool), T₀ ≤ 3000 * (n + 1) ^ 2 ∧
       asked (late T₀) 1 (T₀ + n) h = n ∧
@@ -387,6 +388,17 @@ theorem overlap_miss_ge (n : ℕ) :
   rw [perfStochState_active] at h3 h4
   rw [Fin.sum_univ_two, h3, h4]
   nlinarith [mul_self_le_mul_self (by positivity) hu, mul_self_le_mul_self (by positivity) hv]
+
+/-- **The Reweighted Forecaster Does Not Fail Here**: for the same two groups and any answers,
+group 1 pays at most `4 * n` times the harmonic number of the run length. In `overlap_miss_ge` that
+length is at most quadratic in `n`, so this is far below `n ^ 2 / 10`. -/
+theorem overlap_repaired (T₀ T : ℕ) (h : Fin T → Bool) :
+    ∑ k, miss (late T₀) (ownForecast (fun _ => 1) (late T₀) 0) 0 1 k T h ^ 2 ≤
+      4 * asked (late T₀) 1 T h * harmonic T := by
+  refine (own_miss_le (fun _ => one_pos) (late T₀) 0 (fun _ _ => Or.inr (Finset.subset_univ _))
+    (Finset.mem_univ 1) T h).trans (le_of_eq ?_)
+  norm_num
+  ring
 
 /-- **No Bound in Terms of the Group's Own Count**: for overlapping groups the existing forecaster
 has no bound of the form of `one_question_miss_le`, whatever the constant. Two groups are enough,

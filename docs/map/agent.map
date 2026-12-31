@@ -1919,6 +1919,7 @@ results: Copies.probe_sensitive adaptive_strictly_beats_all_static_pairs apart_v
   cautious_vs_proxy_regret_exact_factor_two_separation
   safe_amplification_two_delta_sharp
   running_average_lags
+  following_beats_averaging overlap_miss_ge
 
 [reach model]
 results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divides.share_with_push aggregate_iff
@@ -2036,6 +2037,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
   tracking_error_le speed_limit no_method_follows_faster
+  expected_lag_le learning_parts_needs drifting_parts_limit rotation_follows
+  exact_comparison_forces_ties
   certified_split_without_grid
 
 # ================================================================ the library
@@ -2366,3 +2369,10 @@ result: running_average_lags = Averaging fails when the answers drift without be
 result: tracking_error_le = We can keep up with values that change while we ask about them, even if our asking changes them, at a price for each change.
 result: speed_limit = To stay within a given error, values may change only so fast between questions. Halving the error allows an eighth of the speed.
 result: no_method_follows_faster = No method escapes that speed limit by more than a constant factor.
+result: expected_lag_le = How far off we are at a given moment about a value that keeps moving.
+result: following_beats_averaging = When a value jumps, averaging all answers stays wrong for as long as it was right. Following does not.
+result: overlap_miss_ge = A large group can drown out a small one inside it, unless each is weighed by its own count.
+result: learning_parts_needs = Splitting a concept into k parts takes k times as many questions to learn, however cleverly we ask.
+result: drifting_parts_limit = If values change while we teach, there is a limit to how finely we can split them and still follow them.
+result: rotation_follows = Below that limit, asking about the parts in turn is enough.
+result: exact_comparison_forces_ties = A comparison that was settled exactly leaves no room to split one side for free.

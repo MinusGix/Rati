@@ -21,13 +21,18 @@ fraction towards every answer and so forgets old ones.
   and forecasts. Steady drift and sudden jumps are charged differently, whichever is cheaper.
 * **`speed_limit`**: to follow a value to within about `ε`, it is enough that it moves at most
   `ε ^ 3 / (8 * gain ^ 2)` between consecutive askings.
+* **`expected_lag_le`**: for one question asked every round, the expected squared error at any given
+  moment, not only on average over the run.
+* **`following_beats_averaging`**: when a value jumps, the errors of a running average grow with the
+  length of the run, and those of a tracker do not.
 * **`no_method_follows_faster`**: if a value drifts by `v` per answer, every method has errors of
   order `v ^ (1 / 3)`. So a speed of order `ε ^ 3` is the most that following to within `ε` allows.
 
 ## What is not covered
 
-The step has to be chosen with the speed of change in mind. The bounds concern the sum of a
-question's squared errors, not its error at one chosen moment. The constants are not tight.
+The step has to be chosen with the speed of change in mind. With several adaptively chosen questions
+the bounds concern the sum of a question's squared errors, not its error at one chosen moment. The
+constants are not tight.
 -/
 
 namespace Rati.Values.DriftingValues
@@ -500,6 +505,182 @@ theorem speed_limit {q : (t : ℕ) → (Fin t → Bool) → ι} {gain α : ι �
   linarith
 
 end Track
+
+section Single
+
+/-- **The Error at One Moment**: a single question is asked every round, and its value interval
+moves at most `v` between rounds. After `T` answers the expected squared distance of the next
+forecast to the then current interval is at most
+`(1 - a / g) ^ T / 4 + 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2)` with step `a` and gain `g`. The
+first part forgets the start. The rest is noise and lag. -/
+theorem expected_lag_le {a g α v : ℚ} {lo hi : (t : ℕ) → (Fin t → Bool) → ℚ}
+    {Y : (t : ℕ) → (Fin t → Bool) → ℚ → ℚ} (ha : 0 < a ∧ a ≤ 1 / 2) (hg : 1 ≤ g)
+    (hα : 1 / g ≤ 1 - α ∧ 1 - α ≤ 2) (hY : ∀ t h₀ p, 0 ≤ p → p ≤ 1 → 0 ≤ Y t h₀ p ∧ Y t h₀ p ≤ 1)
+    (hanch : AnchoredNow (fun _ _ => ()) lo hi (fun _ => α) Y)
+    (hv : ∀ t h₀, lo t h₀ ≤ 1 ∧ 0 ≤ hi t h₀)
+    (hmove : ∀ t h₀ b, |lo (t + 1) (Fin.snoc h₀ b) - lo t h₀| ≤ v ∧
+      |hi (t + 1) (Fin.snoc h₀ b) - hi t h₀| ≤ v) (T : ℕ) :
+    let F := follow (fun _ _ => ()) fun _ => a
+    ∑ h, law (fun t h₀ => Y t h₀ (F t h₀)) T h * lag (fun _ _ => ()) (fun _ => a) lo hi T h ≤
+      (1 - a / g) ^ T / 4 + 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2) := by
+  intro F
+  obtain ⟨ha0, ha1⟩ := ha
+  have hF : ∀ t h₀, 0 ≤ F t h₀ ∧ F t h₀ ≤ 1 := fun t h₀ =>
+    tracked_in_unit _ (fun _ => ⟨ha0, ha1⟩) t h₀ ()
+  have hr : ∀ t h₀, 0 ≤ Y t h₀ (F t h₀) ∧ Y t h₀ (F t h₀) ≤ 1 := fun t h₀ =>
+    hY t h₀ _ (hF t h₀).1 (hF t h₀).2
+  set β : ℚ := a / g with hβ
+  have hβ0 : 0 < β := by positivity
+  have hβ1 : β ≤ 1 / 2 := by
+    rw [hβ, div_le_iff₀ (by linarith)]
+    nlinarith
+  set K : ℚ := 3 / 2 * (a * g / 4 + g ^ 2 * v ^ 2 / a ^ 2) with hK
+  have hK0 : 0 ≤ K := by positivity
+  have hKβ : (1 + β) * (a ^ 2 / 4 + v ^ 2 / β) ≤ β * K := by
+    have h1 : β * K = 3 / 2 * (a ^ 2 / 4 + v ^ 2 / β) := by
+      rw [hK, hβ]
+      field_simp
+    rw [h1]
+    exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  -- One round, for each past.
+  have hround : ∀ t h₀, Y t h₀ (F t h₀) * lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1)
+        (Fin.snoc h₀ true) + (1 - Y t h₀ (F t h₀)) *
+          lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1) (Fin.snoc h₀ false) ≤
+        (1 - β) * lag (fun _ _ => ()) (fun _ => a) lo hi t h₀ + β * K := fun t h₀ => by
+    set p := F t h₀ with hp
+    obtain ⟨u, hu, hYu⟩ := hanch t h₀ p (hF t h₀).1 (hF t h₀).2
+    set d := distToInterval (lo t h₀) (hi t h₀) p with hd
+    have hd0 : 0 ≤ d := distToInterval_nonneg _ _ _
+    have hα0 : 0 ≤ 1 - α := (by positivity : 0 ≤ 1 / g).trans hα.1
+    have haα : a * (1 - α) ≤ 1 := by nlinarith [hα.2]
+    have hstep := answer_step hu (hYu ▸ hY t h₀ p (hF t h₀).1 (hF t h₀).2) hα0 ha0.le haα
+    rw [← hYu] at hstep
+    have hshrink : ((1 - a * (1 - α)) * d) ^ 2 ≤ (1 - β) ^ 2 * d ^ 2 := by
+      have := mul_le_mul_of_nonneg_left hα.1 ha0.le
+      rw [mul_one_div] at this
+      rw [mul_pow]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) (by linarith) 2)
+        (sq_nonneg d)
+    -- The interval then moves by at most `v`.
+    have hafter : ∀ b : Bool, lag (fun _ _ => ()) (fun _ => a) lo hi (t + 1) (Fin.snoc h₀ b) ≤
+        (1 + β) * distToInterval (lo t h₀) (hi t h₀) (p + a * (boolToRat b - p)) ^ 2 +
+          (1 + β) * (v ^ 2 / β) := fun b => by
+      have hest : F (t + 1) (Fin.snoc h₀ b) = p + a * (boolToRat b - p) := by
+        simp only [F, follow, tracked_snoc, ↓reduceIte, hp]
+      set x := distToInterval (lo t h₀) (hi t h₀) (p + a * (boolToRat b - p))
+      have hx0 : 0 ≤ x := distToInterval_nonneg _ _ _
+      have h1 : distToInterval (lo (t + 1) (Fin.snoc h₀ b)) (hi (t + 1) (Fin.snoc h₀ b))
+          (F (t + 1) (Fin.snoc h₀ b)) ≤ x + v := by
+        rw [hest]
+        exact (dist_shift _ _ _ _ _).trans
+          (add_le_add_right (max_le (hmove t h₀ b).1 (hmove t h₀ b).2) _)
+      have h2 := pow_le_pow_left₀ (distToInterval_nonneg _ _ _) h1 2
+      have h3 : (1 + β) * x ^ 2 + (1 + β) * (v ^ 2 / β) - (x + v) ^ 2 = (β * x - v) ^ 2 / β := by
+        field_simp
+        ring
+      have h4 : 0 ≤ (β * x - v) ^ 2 / β := by positivity
+      exact h2.trans (by linarith)
+    have h1 := mul_le_mul_of_nonneg_left (hafter true) (hr t h₀).1
+    have h2 := mul_le_mul_of_nonneg_left (hafter false) (sub_nonneg.mpr (hr t h₀).2)
+    simp only [boolToRat, ↓reduceIte, Bool.false_eq_true] at h1 h2
+    have h3 := mul_le_mul_of_nonneg_left (hstep.trans (add_le_add_left hshrink _))
+      (by linarith : 0 ≤ 1 + β)
+    have h4 : (1 + β) * ((1 - β) ^ 2 * d ^ 2) ≤ (1 - β) * d ^ 2 := by
+      have : (1 + β) * (1 - β) ^ 2 ≤ 1 - β := by nlinarith [mul_nonneg hβ0.le hβ0.le]
+      nlinarith [mul_le_mul_of_nonneg_right this (sq_nonneg d)]
+    change _ ≤ (1 - β) * d ^ 2 + β * K
+    linarith
+  induction T with
+  | zero =>
+    rw [Fintype.sum_unique]
+    have h1 : ∀ h : Fin 0 → Bool, lag (fun _ _ => ()) (fun _ => a) lo hi 0 h ≤ 1 / 4 := fun h => by
+      have h2 : distToInterval (lo 0 h) (hi 0 h) (1 / 2) ≤ 1 / 2 :=
+        max_le (by norm_num) (max_le (by linarith [(hv 0 h).1]) (by linarith [(hv 0 h).2]))
+      have := pow_le_pow_left₀ (distToInterval_nonneg _ _ _) h2 2
+      simp only [lag, follow, tracked]
+      norm_num at this ⊢
+      exact this
+    simp only [law, one_mul, pow_zero]
+    have h2 : (1 : ℚ) / 4 ≤ 1 / 4 + K := by linarith
+    exact (h1 _).trans h2
+  | succ T ih =>
+    rw [sum_law_succ]
+    calc _ ≤ ∑ h₀, law (fun t h₀ => Y t h₀ (F t h₀)) T h₀ *
+          ((1 - β) * lag (fun _ _ => ()) (fun _ => a) lo hi T h₀ + β * K) :=
+          Finset.sum_le_sum fun h₀ _ => mul_le_mul_of_nonneg_left (hround T h₀)
+            (law_nonneg hr T h₀)
+      _ = (1 - β) * ∑ h₀, law (fun t h₀ => Y t h₀ (F t h₀)) T h₀ *
+            lag (fun _ _ => ()) (fun _ => a) lo hi T h₀ + β * K := by
+          simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, law_sum_one, one_mul,
+            Finset.mul_sum]
+          congr 1
+          exact Finset.sum_congr rfl fun h₀ _ => by ring
+      _ ≤ (1 - β) * ((1 - β) ^ T / 4 + K) + β * K :=
+          add_le_add_left (mul_le_mul_of_nonneg_left ih (by linarith)) _
+      _ = _ := by rw [pow_succ]; ring
+
+/-- **Following Beats Averaging When a Value Jumps**: a value is `1` for `n` rounds and then `0`
+for `n` rounds, so the answers are certain. Over the second half the squared errors of the running
+average add up to at least `n / 4`, while those of a tracker with step `a` add up to at most
+`1 / a`,
+however large `n` is. -/
+theorem following_beats_averaging (n : ℕ) {a : ℚ} (ha : 0 < a ∧ a ≤ 1 / 2) :
+    law (fun t _ => if t < n then 1 else 0) (n + n) (turn n (n + n)) = 1 ∧
+    (n : ℚ) / 4 ≤ ∑ k ∈ Finset.range n,
+      (estimate (fun _ _ => ()) (fun _ => 1) (n + k) (turn n (n + k)) () - 0) ^ 2 ∧
+    ∑ k ∈ Finset.range n,
+      (follow (fun _ _ => ()) (fun _ => a) (n + k) (turn n (n + k)) - 0) ^ 2 ≤ 1 / a := by
+  obtain ⟨ha0, ha1⟩ := ha
+  refine ⟨?_, ?_, ?_⟩
+  · have : ∀ T, law (fun t _ => if t < n then 1 else 0) T (turn n T) = 1 := fun T => by
+      induction T with
+      | zero => rfl
+      | succ T ih =>
+        have hinit : Fin.init (turn n (T + 1)) = turn n T := rfl
+        rw [law, hinit, ih, one_mul]
+        by_cases h : T < n <;> simp [turn, h]
+    exact this _
+  · calc (n : ℚ) / 4 = ∑ _k ∈ Finset.range n, (1 / 2 : ℚ) ^ 2 := by
+          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+          ring
+      _ ≤ _ := Finset.sum_le_sum fun k hk => by
+          rw [sub_zero]
+          exact pow_le_pow_left₀ (by norm_num)
+            (running_average_lags n k (Finset.mem_range.mp hk).le) 2
+  · have hunit := fun t => tracked_in_unit (fun _ _ => ()) (step := fun _ : Unit => a)
+      (fun _ => ⟨ha0, ha1⟩) t (turn n t) ()
+    have hdecay : ∀ k, follow (fun _ _ => ()) (fun _ => a) (n + k) (turn n (n + k)) ≤
+        (1 - a) ^ k := fun k => by
+      induction k with
+      | zero =>
+        rw [pow_zero]
+        exact (hunit n).2
+      | succ k ih =>
+        have hinit : Fin.init (turn n (n + k + 1)) = turn n (n + k) := rfl
+        have hno : ¬ n + k < n := by omega
+        change tracked _ _ (n + k + 1) (turn n (n + k + 1)) () ≤ _
+        simp only [tracked, hinit, ↓reduceIte, turn, Fin.val_last, hno, decide_false, boolToRat,
+          Bool.false_eq_true]
+        have h1 := mul_le_mul_of_nonneg_left ih (by linarith : 0 ≤ 1 - a)
+        simp only [follow] at h1
+        rw [pow_succ]
+        linarith
+    have hgeom : a * ∑ k ∈ Finset.range n, (1 - a) ^ k ≤ 1 := by
+      have := geom_sum_mul (1 - a) n
+      have h0 : 0 ≤ (1 - a) ^ n := pow_nonneg (by linarith) n
+      nlinarith
+    calc _ ≤ ∑ k ∈ Finset.range n, (1 - a) ^ k := Finset.sum_le_sum fun k _ => by
+          rw [sub_zero]
+          have h0 : 0 ≤ follow (fun _ _ => ()) (fun _ => a) (n + k) (turn n (n + k)) :=
+            (hunit (n + k)).1
+          have h1 : (1 - a) ^ k ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+          have h2 := hdecay k
+          nlinarith
+      _ ≤ 1 / a := by
+          rw [le_div_iff₀ ha0]
+          linarith
+
+end Single
 
 /-! ## §2. No method follows faster -/
 

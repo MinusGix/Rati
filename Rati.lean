@@ -167,9 +167,11 @@ import Rati.Values.ReflectiveExtrapolation
 import Rati.Values.StochasticReflectiveEquilibria
 import Rati.Values.AsymmetricSharedOntologies
 import Rati.Values.RareQuestions
+import Rati.Values.OverlapFailure
 import Rati.Values.SharpNoise
 import Rati.Values.RunningAverage
 import Rati.Values.DriftingValues
+import Rati.Values.QuestionBudget
 import Rati.Bridge.Control
 import Rati.Bridge.ProgramChoice
 import Rati.Bridge.TimingMemory
