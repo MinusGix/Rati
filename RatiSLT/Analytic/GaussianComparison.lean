@@ -322,7 +322,7 @@ private theorem pdf {u K x : ℝ} (hu : 1 ≤ u) (hK : 0 ≤ K)
   rw [mass, gaussianPDFReal, NNReal.coe_one, mul_one, mul_one, sub_zero, mul_assoc, ← exp_add]
   exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [h₃])) (by positivity)
 
-private theorem normal_lower {u K : ℝ} (hu : 1 ≤ u) (hK : 0 ≤ K) :
+theorem normal_lower {u K : ℝ} (hu : 1 ≤ u) (hK : 0 ≤ K) :
     (mass K * exp (-(u^2/2))) / u ≤
       ∫ x, bump (-(u^2+K) + u*x) ∂gaussianReal 0 1 := by
   let s := Icc ((u ^ 2 + K + 1) / u) ((u ^ 2 + K + 2) / u)
@@ -347,7 +347,7 @@ private theorem normal_lower {u K : ℝ} (hu : 1 ≤ u) (hK : 0 ≤ K) :
     setIntegral_mono_on (integrable_const (μ := gaussianReal 0 1) 1).integrableOn
       hi.integrableOn measurableSet_Icc hm
 
-private theorem normal_change (hn : 0 < n) (a u : ℝ) :
+theorem normal_change (hn : 0 < n) (a u : ℝ) :
     (∫ x, bump (a + u*x) ∂gaussianReal 0 1) =
       ∫ x, bump (a + u / √n * x) ∂gaussianReal 0 n := by
   have hm : (gaussianReal 0 1).map (fun x => √(n:ℝ)*x) = gaussianReal 0 n := by

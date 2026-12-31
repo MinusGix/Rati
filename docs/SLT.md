@@ -1875,6 +1875,28 @@ The larger recurrent set contains no mixture assigning positive mass to both Hom
 
 `Gibbs.closure_simplex_iff` gives the general principle behind the segments. The closure fills the whole simplex exactly when the score map realizes arbitrary log odds. `Line.ActiveSets.layers` applies it to an accessible collection of supports. `Design.hierarchy` computes the common part of the reports in the last column for arbitrary finite groups of readers, bounded positive panel sizes and state-dependent converging log charges. Readers’ training histories can be coupled. The sensor reads the labels by construction, so the conclusion concerns preservation of information transmitted by that sensor.
 
+### 78. How many displacements can recur at a critical contact?
+
+A first-order cluster set says which scores approach an endpoint. At the cutoff in §75, selection depends on **how closely they approach it together**. Write $T_n=\log\log n$, $H_n=\sqrt{2T_n}$ and $Y_n(f)=\sum_{k<n}f(X_k)/(H_n\sqrt n)$. For a finite orthonormal family of centered scores in $L^2(q)$ with finite third absolute moments, designate one score $i$ as radial. Put $u_n=T_n(Y_n(i)-1)$. [JointExclusion](../RatiSLT/Analytic/JointExclusion.lean), `Joint.dimension_iff`, gives the almost-sure equivalence
+
+$$
+\exists C<\infty,\quad
+u_n\ge -C,\qquad
+\max_{j\ne i}|T_nY_n(j)|\le C(1+|u_n|)
+\quad\text{infinitely often}
+\quad\Longleftrightarrow\quad
+\#\{\text{scores}\}\le4.
+$$
+
+The side condition is vacuous for a single score. No independence between coordinates within an observation is needed.
+
+* Through four constrained scores, [JointRecurrence](../RatiSLT/Analytic/JointRecurrence.lean), `Joint.recurrence`, allows every integer $k\ge0$ as a target. Infinitely often $k<u_n<k+30$ and each constrained tangent satisfies $|T_nY_n(j)|\le14$. Any number of additional orthonormal coordinates may simultaneously satisfy $|H_nY_n(j)-b_j|\le30$ for prescribed centers $b$. The constants are proof bounds.
+* Starting at five scores, `Joint.exclusion` rules out every fixed allowance eventually, even one chosen after seeing the sample path.
+
+**Why the boundary is four.** [VectorComparison](../RatiSLT/Analytic/VectorComparison.lean) matches the first two moments of one observation at a time against a smooth product test. [BoxBounds](../RatiSLT/Analytic/BoxBounds.lean) uses this to bound the probability of a short radial interval with $r-1$ confined tangents. At a fixed date near $m$ the Gaussian contribution has scale $1/(\log m\,H_m^r)$. The comparison error is $O(H_m^3/\sqrt m)$ uniformly in the centers. The radial bands in the upper estimate have an exponentially decreasing factor that absorbs the wider tangential intervals.
+
+Testing the whole block $[m,2m]$ gains order $H_m^2$ opportunities. For the lower bound, keep a disjoint part of each success on a spaced grid by restricting future increments. At $r=4$ the resulting probabilities on independent blocks of lengths $2(2+\lceil\log j\rceil)^{6j}$ dominate a positive multiple of $1/(j\log j\log\log j)$. Restoring the old prefix costs only a bounded displacement. For the upper bound [ExcursionCover](../RatiSLT/Analytic/ExcursionCover.lean) conditions on the first visit in each short interval. Each such visit has at least half a chance to leave a trace in an enlarged box at its right endpoint. At $r=5$ the resulting bound $O(1/(\log m\,H_m^3))$ is summable over $m=2^\ell$. This is a directional question with shrinking transverse allowances. For background on upper and lower classes of Euclidean norms see [Einmahl](https://arxiv.org/abs/2107.13229).
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1943,6 +1965,7 @@ lake build RatiSLT.Analytic.SharedReversal
 lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.TiltWindows
 lake build RatiSLTExamples.Reversals
+lake build RatiSLT.Analytic.JointExclusion
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

@@ -86,6 +86,27 @@ theorem Score.sum_variance (hf : Score q f) (n : ℕ) :
   simp only [fun i => (hh i).variance_eq, hf.variance, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul]
 
+theorem Score.chebyshev (hf : Score q f) (n : ℕ) (ha : 0 < a) :
+    (law q).real {z | ¬ |total f n z| ≤ a} ≤ n * cross q f f / a ^ 2 := by
+  have h := hf.total_score n
+  have he := meas_ge_le_variance_div_sq h.second ha
+  rw [h.zero, hf.sum_variance] at he
+  have hs : {z | ¬ |total f n z| ≤ a} ⊆ {z | a ≤ |total f n z - 0|} :=
+    fun _ hz => by simpa using (lt_of_not_ge hz).le
+  exact (measureReal_mono hs).trans (ENNReal.toReal_le_of_le_ofReal
+    (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (cross_nonneg ..)) (sq_nonneg _)) he)
+
+/-- Ottaviani's inequality at the variance scale. The bound applies to
+one whole stretch of increments starting at a deterministic date. -/
+theorem Score.maximal (hf : Score q f) (ha : 0 < a) (hn : n * cross q f f / a ^ 2 ≤ 1 / 2) :
+    (law q).real {z | ¬ ∀ k ≤ n, |total f k z| ≤ 2 * a} ≤ 2 * (n * cross q f f / a ^ 2) := by
+  have h (k) (hk : k ≤ n) : (law q).real ((gauge hf.measurable).good k a)ᶜ ≤ 1 / 2 := by
+    refine (hf.chebyshev k ha).trans (le_trans ?_ hn)
+    have := cross_nonneg q f
+    gcongr
+  exact ((gauge hf.measurable).maximal h).trans
+    (mul_le_mul_of_nonneg_left (hf.chebyshev n ha) zero_le_two)
+
 private theorem quantile (hf : Score q f) (hv : cross q f f < 1) (n : ℕ) :
     (law q).real ((gauge hf.measurable).good n (4 * √n))ᶜ ≤ 1/8 := by
   by_cases hn : n = 0

@@ -86,6 +86,11 @@ import RatiSLT.Analytic.GroupContact
 import RatiSLT.Analytic.GroupThreshold
 import RatiSLT.Analytic.TiltWindows
 import RatiSLTExamples.Reversals
+import RatiSLT.Analytic.VectorComparison
+import RatiSLT.Analytic.BoxBounds
+import RatiSLT.Analytic.JointRecurrence
+import RatiSLT.Analytic.ExcursionCover
+import RatiSLT.Analytic.JointExclusion
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1220,6 +1225,17 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.Reversals.Design.never_together,
     ``Rati.SLT.NormalCrossing.Reversals.Design.hierarchy,
     ``Rati.SLT.NormalCrossing.Reversals.Design.panels,
+    ``Rati.SLT.Phase.Stream.LIL.Spline.Test.compare,
+    ``Rati.SLT.Phase.Stream.LIL.OrthonormalScores.compare,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.lower,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.upper,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.visit_lower,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.fresh_visits,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.recurrence,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.first_hit,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.search_bound,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.exclusion,
+    ``Rati.SLT.Phase.Stream.LIL.Joint.dimension_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
