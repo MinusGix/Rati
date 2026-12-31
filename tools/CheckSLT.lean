@@ -19,6 +19,11 @@ import RatiSLT.Analytic.QuadraticOrder
 import RatiSLT.Analytic.Refinement
 import RatiSLT.Analytic.Readout
 import RatiSLT.Analytic.Detection
+import RatiSLT.Analytic.PanelLikelihood
+import RatiSLT.Analytic.PanelRisk
+import RatiSLT.Analytic.PanelShift
+import RatiSLT.Analytic.PanelExperiment
+import RatiSLT.Analytic.PanelOrder
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -569,6 +574,30 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Balanced.visible_two,
     ``Rati.SLT.Phase.Basin.Copies.window,
     ``Rati.SLT.NormalCrossing.Monomial.panel_window,
+    ``Rati.Learning.Channel.ValueLimit.uniform,
+    ``Rati.Learning.Channel.ValueLimit.deficiency,
+    ``Rati.Learning.Channel.ValueLimit.cauchy_iff,
+    ``Rati.Learning.Channel.ValueLimit.future,
+    ``Rati.SLT.Phase.Panel.Local.finite_likelihood,
+    ``Rati.SLT.Phase.Panel.Local.joint,
+    ``Rati.SLT.Phase.Panel.Local.LocalLaw.mean,
+    ``Rati.SLT.Phase.Panel.Local.statistic,
+    ``Rati.SLT.Phase.Panel.Local.values,
+    ``Rati.SLT.Phase.Panel.Local.information_limit,
+    ``Rati.SLT.Phase.Panel.Local.risks,
+    ``Rati.SLT.Phase.Panel.Local.LocalLaw.convolution,
+    ``Rati.SLT.Phase.Panel.Local.LocalLaw.observed,
+    ``Rati.SLT.Phase.Panel.Local.identifies,
+    ``Rati.SLT.Phase.Panel.Local.of_joint,
+    ``Rati.SLT.Phase.Panel.Local.of_field,
+    ``Rati.SLT.Phase.Basin.Balanced.adaptive,
+    ``Rati.SLT.Phase.Basin.Balanced.critical,
+    ``Rati.SLT.Phase.Basin.Balanced.critical_error,
+    ``Rati.SLT.Phase.Basin.Balanced.adaptive_risks,
+    ``Rati.SLT.Phase.Panel.Local.smooth_best,
+    ``Rati.SLT.Phase.Panel.Local.decision_order,
+    ``Rati.SLT.Phase.Panel.Local.simulate,
+    ``Rati.SLT.Phase.Basin.Balanced.strict_comparison,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
@@ -587,7 +616,7 @@ run_cmd do
   let mut results : Array Name := #[]
   for name in env.header.moduleNames, data in env.header.moduleData do
     unless (`RatiSLT).isPrefixOf name || (`RatiSLTExamples).isPrefixOf name ||
-        name == `Rati.Values.DecisionSplitting do continue
+        name == `Rati.Values.DecisionSplitting || name == `Rati.Learning.LimitExperiment do continue
     modules := modules + 1
     for info in data.constants do
       if info.isTheorem then thms := thms + 1

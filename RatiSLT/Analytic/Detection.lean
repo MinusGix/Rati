@@ -267,8 +267,9 @@ private theorem response {s : ℕ × Ω → ℝ} (hs : ∀ᶠ x in inProbability
     (L : ChartSpace A → Y → ℝ) (hc : Continuous L)
     (he : ∀ y, Tendsto (fun x => (∑ i, contrast a K y i * (((D i).factor Xs b x - 1) / s x)) -
       L (fields A Xs x.1 x.2) y) (inProbability P) (𝓝 0)) :
-    Panel.Response (E.report K) (baseline a K) s μ L := by
-  refine ⟨hs, hz, hm, fun y hy => .of_forall (E.support K y hy), ?_⟩
+    Panel.Response (E.report K) (baseline a K) s μ L ∧
+      Tendsto (fun x => change (E.report K) (baseline a K) s x - L (fields A Xs x.1 x.2))
+        (inProbability P) (𝓝 0) := by
   have ht : TendstoInDistribution (fun n ω => L (fields A Xs n ω)) atTop L (fun _ => P) μ :=
     h.limit.continuous_comp hc
   let u := change (E.report K) (baseline a K) s
@@ -288,6 +289,7 @@ private theorem response {s : ℕ × Ω → ℝ} (hs : ∀ᶠ x in inProbability
     rw [he' hx]
     field_simp
     ring
+  refine ⟨⟨hs, hz, hm, fun y hy => .of_forall (E.support K y hy), ?_⟩, hu⟩
   refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ ht
     ((tendsto_inProbability_iff (f := fun x => u x - Z x)).mp hu) ?_
   intro n
@@ -298,9 +300,11 @@ include hm
 
 /-- Joint stochastic first derivatives for every symbol, including
 those whose derivative is identically zero. -/
-theorem linear_response :
+theorem linear_coupling :
     Panel.Response (E.report K) (baseline a K) (fun x => √(b x)) μ
-      (fun z y => 2 * first A a K y z) := by
+      (fun z y => 2 * first A a K y z) ∧
+      Tendsto (fun x => change (E.report K) (baseline a K) (fun x => √(b x)) x -
+        (fun y => 2 * first A a K y (fields A Xs x.1 x.2))) (inProbability P) (𝓝 0) := by
   have hs := hb.zero.sqrt
   rw [sqrt_zero] at hs
   refine E.response K h hiid hb (hb.pos.mono fun _ hx => sqrt_pos.mpr hx) hs
@@ -315,11 +319,19 @@ theorem linear_response :
   congr 1
   exact Finset.sum_congr rfl fun i _ => mul_left_comm _ _ _
 
+theorem linear_response :
+    Panel.Response (E.report K) (baseline a K) (fun x => √(b x)) μ
+      (fun z y => 2 * first A a K y z) :=
+  (E.linear_coupling K h hiid hb hm).1
+
 /-- Cancellation occurs before taking the limit. Individual basins
 can have nonzero, different linear effects that cancel at the sensor. -/
-theorem quadratic_response (hc : ∀ y, linear A a K y =ᵐ[q] 0) :
+theorem quadratic_coupling (hc : ∀ y, linear A a K y =ᵐ[q] 0) :
     Panel.Response (E.report K) (baseline a K) b μ
-      (fun z y => second A a K y z z) := by
+      (fun z y => second A a K y z z) ∧
+      Tendsto (fun x => change (E.report K) (baseline a K) b x -
+        (fun y => second A a K y (fields A Xs x.1 x.2) (fields A Xs x.1 x.2)))
+        (inProbability P) (𝓝 0) := by
   refine E.response K h hiid hb hb.pos hb.zero hm _
     (continuous_pi fun y => ChartLaw.quadratic_continuous _) ?_
   intro y
@@ -335,6 +347,11 @@ theorem quadratic_response (hc : ∀ y, linear A a K y =ᵐ[q] 0) :
     simp_rw [← mul_div_assoc, mul_left_comm (contrast a K y _) (2 * √(b x)),
       ← Finset.sum_div, ← Finset.mul_sum, hx, mul_zero, zero_div]
   rw [he, sub_zero]
+
+theorem quadratic_response (hc : ∀ y, linear A a K y =ᵐ[q] 0) :
+    Panel.Response (E.report K) (baseline a K) b μ
+      (fun z y => second A a K y z z) :=
+  (E.quadratic_coupling K h hiid hb hm hc).1
 
 omit hiid hb hm in
 theorem linear_detected {y : Y} (hy : ¬ linear A a K y =ᵐ[q] 0) :

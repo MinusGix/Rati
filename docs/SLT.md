@@ -1119,12 +1119,45 @@ The outer product comes from going back to evidence before averaging. The tests 
 
 For two basins, any sensor with distinct rows preserves the order. On the independent-coordinate witnesses in §39, the budget is $N\beta$ for all-even effective powers and $N\beta^2$ as soon as one effective power is odd. Thus at WBIC temperature the threshold rises from $\log n$ to $(\log n)^2$, even when changing a noncritical coordinate preserves the prior, RLCT and multiplicity.
 
+## 41. The critical experiment for a hidden panel
+
+A finite information budget in §40 determines an entire experiment. Fix a finite report alphabet and baseline $p$. For each hypothesis $i$ suppose the latent row $p_{i,n}$ has exactly the support of $p$ almost surely for all sufficiently large $n$. Let $N_n\to\infty$ and
+$$
+  \sqrt{N_n}\,(p_{i,n}-p)\ \Rightarrow\ V_i .
+$$
+The signal laws may live on unrelated spaces and need no moment bounds. Center the report counts at $N_np$ and divide by $\sqrt{N_n}$. Under hypothesis $i$ the result converges in law to
+$$
+  G + V_i,\qquad G\sim\mathcal N(0,\operatorname{diag}(p)-pp^\top),\qquad G\perp V_i .
+$$
+All sums below omit symbols with $p_y=0$. On this same Gaussian reference the likelihood is
+$$
+  L_i(g)=\mathbb E\exp\!\left(\sum_y \frac{g_y V_{i,y}-V_{i,y}^2/2}{p_y}\right).
+$$
+[PanelLikelihood](../RatiSLT/Analytic/PanelLikelihood.lean) uses $Z=2G$ to match the normalization of the count bridge. It proves an exact finite likelihood identity and bounds the ratio by the likelihood maximized over all rows at the observed histogram. This yields joint weak convergence under the baseline, even when a rare signal can be very large. Every limiting likelihood integrates to one. [PanelShift](../RatiSLT/Analytic/PanelShift.lean) proves the additive representation by tilting on the tangent space, allowing singular covariance. Gaussian characteristic functions never vanish. Thus the total variation between two panel laws tends to zero **iff the two shifts have the same distribution**. Their limiting overlap is always positive at this scale.
+
+**What can the reader do?** [PanelRisk](../RatiSLT/Analytic/PanelRisk.lean) computes the limit of every column sum with a continuous positively homogeneous summand. Examples include mutual information, the optimal weighted error $\mathbb E\min(tL_i(G),(1-t)L_j(G))$ and the optimal reward
+$$
+  \mathbb E\max_{a}\sum_i u(i,a)L_i(G).
+$$
+Here $u$ includes the prior weight. The general [experiment comparison theorem](../Rati/Learning/LimitExperiment.lean) upgrades pointwise convergence to uniform convergence over all priors, utilities in $[0,1]$ and finite action sets. The limiting directed deficiency, measured in worst-state total variation, is the supremum of the limiting decision gains of the target over the source. The proof constructs one finite set of approximate decision problems for any tolerance. This also characterizes Cauchy sequences in Le Cam distance and gives the simultaneous limiting cost of simulating all stages of a refining target.
+
+**Stochastic phase selection.** [PanelExperiment](../RatiSLT/Analytic/PanelExperiment.lean) takes the empirical posterior of §40. Write $\Xi$ for the joint limiting chart field and $H_i,Q_i$ for the limiting linear and quadratic scores. For $k$ the first visible order and $N_n\beta_n^k\to d$ in probability, the signals against the null $V=0$ are
+$$
+  V_y=\sqrt d\begin{cases}
+     2\sum_i c_i(y)H_i(\Xi) & k=1,\\
+     \sum_i c_i(y)(Q_i(\Xi)+2 H_i(\Xi)^2) & k=2 .
+  \end{cases}
+$$
+The same formula holds for a continuous budget $d(\Xi)$ if the difference between the actual budget and that function of the empirical field tends to zero in probability. This retains their dependence. The equal-prior optimal error for a visible signal at $0<d<\infty$ is strictly between zero and one half.
+
+[PanelOrder](../RatiSLT/Analytic/PanelOrder.lean) proves strict comparison. Multiply **every** shift by a common factor of absolute value less than one. The stronger experiment can simulate the weaker one asymptotically. Reverse simulation has vanishing cost iff all the original shift laws agree. For any individual decision, equality holds precisely when a constant action was already optimal in the stronger experiment. The proof smooths the likelihoods using a rotation of independent Gaussian copies. Equality forces a conditional optimizer to work throughout the tangent space. In particular increasing the budget from $d'$ to $d$, with $0\le d'<d<\infty$, strictly improves the experiment of detecting a visible empirical response. This compares different panel sizes and temperature schedules without requiring the experiments to be nested.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifiability of the quadratic correction from data and the testing risk at the critical width of a hidden panel.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifiability of the quadratic correction from data and critical experiments when new symbols appear at the detection scale.
 
 ## Build and audit
 
@@ -1150,9 +1183,10 @@ lake build RatiSLT.Analytic.PairInfluence
 lake build RatiSLT.Analytic.QuadraticOrder
 lake build RatiSLT.Analytic.Refinement
 lake build RatiSLT.Analytic.Detection
+lake build RatiSLT.Analytic.PanelOrder
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
 ```
 
-[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and every declaration of the two integration libraries, the optional examples and the decision-splitting module. It permits only `propext`, `Classical.choice` and `Quot.sound`.
+[CheckSLT.lean](../tools/CheckSLT.lean) checks the named interfaces and every declaration of the two integration libraries, the optional examples and the decision-splitting and limit-experiment modules. It permits only `propext`, `Classical.choice` and `Quot.sound`.

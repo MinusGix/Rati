@@ -15,18 +15,30 @@ flowchart LR
     P["Statistical Learning Foundations"]
     A0["● solid: Statistical channels, minimax & non-realizable BMA"]
     P --> A0
+    B0["Singular Learning Theory (proved)"]
+    P --> B0
 ```
 
 ## 2. Sub-Area Coverage Breakdown
 
 | Sub-Area | Coverage | Pri | What We Have | What Is Missing / Understudied |
 |---|---|---|---|---|
-| **Statistical channels, minimax & non-realizable BMA** (`channels-and-minimax`) | `● solid` | **P2** | Core 8 cohesive Pillar I modules + 87 live helper deps covering Blackwell deficiency, Le Cam/Fano, NFL, BMA, 2-step BOED. | Depth-T adaptive probing trees and consolidating the 87 small helper files. |
+| **Statistical channels, minimax & non-realizable BMA** (`channels-and-minimax`) | `● solid` | **P2** | Core 8 cohesive Pillar I modules + 87 live helper deps covering Blackwell deficiency, Le Cam/Fano, NFL, BMA, 2-step BOED. LimitExperiment now compares arbitrary finite-state sequences by limiting decision values, including uniform simulation of refining targets. | Depth-T adaptive probing trees and consolidating the 87 small helper files. |
+
+## 3. Cross-Pillar Bridges
+
+- **↔ [`slt`](slt.md)** (`P1` · `proved`) — Anchors: [LimitExperiment.lean](../../../Rati/Learning/LimitExperiment.lean), [PanelLikelihood.lean](../../../RatiSLT/Analytic/PanelLikelihood.lean), [PanelRisk.lean](../../../RatiSLT/Analytic/PanelRisk.lean), [PanelShift.lean](../../../RatiSLT/Analytic/PanelShift.lean), [PanelExperiment.lean](../../../RatiSLT/Analytic/PanelExperiment.lean), [PanelOrder.lean](../../../RatiSLT/Analytic/PanelOrder.lean)
+  - *Question:* What finite decision values and directed simulation errors arise at the critical width for hidden empirical selection on a common support?
+  - *Next:* The Gaussian mixture likelihood determines the complete limiting decision profile and deficiency. Increasing the budget strictly improves the comparison with the baseline for both visible orders. Classify comparison of signals related by transformations beyond common scalar attenuation.
 
 ## 4. Verified Headline Theorems
 
 - [`nfl_posterior_eq_prior`](../../../Rati/Learning/RobustInference.lean#L149) (`reach: broad`, `scope: finite`) — Armstrong-Mindermann NFL: without planning assumptions, behavior reveals zero information about reward.
 - [`bma_nonrealizable_oracle_projection`](../../../Rati/Learning/NonRealizable.lean#L273) (`reach: broad`, `scope: finite`) — Out-of-support BMA achieves near-best oracle performance plus a channel-KL misspecification penalty.
+- [`LimitExperiment.uniform`](../../../Rati/Learning/LimitExperiment.lean#L265) (`reach: broad`, `scope: finite`) — Pointwise convergence of finite decision values gives uniform convergence over all priors, bounded payoffs and action counts.
+- [`LimitExperiment.deficiency`](../../../Rati/Learning/LimitExperiment.lean#L298) (`reach: broad`, `scope: finite`) — Directed simulation cost converges to the supremum of limiting decision gains, even for limits with no finite observation table.
+- [`ValueLimit.cauchy_iff`](../../../Rati/Learning/LimitExperiment.lean#L375) (`reach: broad`, `scope: finite`) — A sequence of finite experiments is Cauchy in Le Cam distance exactly when every fixed decision value converges.
+- [`ValueLimit.future`](../../../Rati/Learning/LimitExperiment.lean#L422) (`reach: broad`, `scope: finite`) — For refining targets the uniform cost of simulating every future observation has the same limit as the cost at the current stage.
 - [`adaptive_mutualInfo_eq`](../../../Rati/Learning/ActiveProbing.lean#L237) (`reach: broad`, `scope: finite`) — Exact Lindley BOED chain rule for two-step adaptive sequential probing.
 
 ## 6. Pruning History & Queue

@@ -36,6 +36,8 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.QuadraticSwitch RatiSLT.Analytic.Rotation \
   RatiSLT.Analytic.WBICLaw RatiSLT.Analytic.QuadraticOrder RatiSLT.Analytic.Refinement \
   RatiSLT.Analytic.Readout RatiSLT.Analytic.Detection \
+  RatiSLT.Analytic.PanelLikelihood RatiSLT.Analytic.PanelRisk RatiSLT.Analytic.PanelShift \
+  RatiSLT.Analytic.PanelExperiment RatiSLT.Analytic.PanelOrder \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \
   RatiSLT.Analytic.Diagram RatiSLT.Analytic.LevelTrace RatiSLT.Analytic.Sublevels \
   RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity \

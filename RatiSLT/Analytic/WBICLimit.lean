@@ -121,7 +121,8 @@ theorem ratio {l c : ℝ}
   exact he _ _ _ _ _ _
 
 omit h in
-private theorem log_error :
+/-- Second-order logarithm error, including exact equality at one. -/
+theorem log_error :
     Tendsto (fun z : ℝ => (log z - (z-1) + (z-1)^2/2) / (z-1)^2) (𝓝 1) (𝓝 0) := by
   have he := ((tendsto_id : Tendsto id (𝓝 (1:ℝ)) (𝓝 1)).const_sub 1).abs
   simp only [sub_self, abs_zero, id_eq] at he
