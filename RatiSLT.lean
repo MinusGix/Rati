@@ -56,6 +56,7 @@ import RatiSLT.Phase.Mask
 import RatiSLT.Phase.Interpolation
 import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Margins
+import RatiSLT.Phase.MomentRecurrence
 import RatiSLT.Phase.Observable
 import RatiSLT.Phase.PairKernel
 import RatiSLT.Phase.Panels

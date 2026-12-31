@@ -1348,12 +1348,37 @@ The constant must be $\bar u$. This is a moment test because the posterior combi
 
 Otherwise the limiting readout has a density, positive almost everywhere between any two attained support values. `Window.uniform` gives convergence of cutoff probabilities uniformly over the real line. By `Window.quantile` each $0<p<1$ has a unique limiting quantile $t$, and a deterministic cutoff sequence $s_n$ satisfies $\Pr(\sum_i u_i p_{n,i}\le s_n)\to p$ **if and only if** $s_n\to t$. The finite-sample laws may have atoms.
 
+## 49. How many moments does a binary observation need?
+
+[MomentOrder](../RatiSLT/Analytic/MomentOrder.lean) calls the first nonvanishing order in §48 `First`. It exists uniquely whenever the limiting readout is random. The lower signed sums vanish **exactly** on the empirical fields almost surely at every horizon. The first surviving sum is a homogeneous polynomial of the Gaussian field with a density. At odd order it has either sign with probability one half. The Taylor bound for its signed transform holds uniformly on bounded field sets.
+
+**Exact test for analytic signal models.** The class of §§7 and 27 uses an arbitrary analytic signal of the parameters and one fair sign on the support. In [RadialCompetition](../RatiSLTExamples/RadialCompetition.lean), write $M_i(k)$ for the radial moment in the direction of one positive vote and $h_i$ for that vote's influence. Every innovation combination is a common scalar times this direction. On the essential faces the signed quotient has square two. Hence
+$$
+   M_i(0)=1,\qquad M_i(1)=2h_i,\qquad
+   M_i(k+2)=(2\lambda_i+k)M_i(k).
+$$
+Let $e_i=(u_i-\bar u)a_i$ as in §48. The readout is deterministic in the limit precisely if, for every distinct learning coefficient $\ell$,
+$$
+   \sum_{\lambda_i=\ell} e_i=0,\qquad
+   \sum_{\lambda_i=\ell} e_i h_i=0 .
+$$
+With distinct active learning coefficients this requires $u$ to be constant on the active set. For a pair, equality of all radial laws amounts to equality of $(\lambda,h)$. The multiplicity already enters the comparison of the leading costs.
+
+**Sharp depth.** With $r$ distinct coefficients, orders $0,\ldots,2r-1$ suffice. [MomentRecurrence](../RatiSLT/Phase/MomentRecurrence.lean) proves the underlying finite identification result over any field. At the last possible order, the required contrasts are reciprocal Vandermonde weights after adjusting for the initial moments. A zero-sum contrast with no zero entries becomes a binary readout at any baseline $0<p<1$ by choosing positive local prior weights $a_i=e_i/(1-p)$ for $e_i>0$ and $a_i=-e_i/p$ otherwise.
+
+The upper bound is attained. For any $d\ge0$, use the cube in dimension $d+2$ with uniform prior. For each $i=0,\dots,r-1$ take
+$$
+        u_{i,b}(w)=w_0^{1+b}\prod_{j=1}^{d+1}w_j^{2i+4},
+        \qquad b\in\{0,1\}.
+$$
+Both components have $\lambda_i=1/(4i+8)$ and $m=d+1$. The first has zero influence and the second has positive influence on a positive vote. Using only the first components realizes order $2r-2$ for $r\ge2$. Using both realizes order $2r-1$. Thus **every positive order** $k$ occurs with at most $k+1$ basins. The geometry and the readout calculation hold for every resolution. The offset may be zero or strictly positive. `Attains.law` applies the explicit sample-size prior correction of §48 to obtain the empirical cutoff law at any positive limiting inverse temperature.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the depth of the moment test needed for coarse observations and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the relation between the first surviving moment and empirical fluctuations under annealing and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1387,6 +1412,7 @@ lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
 lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
 lake build RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral
 lake build RatiSLT.Analytic.Coexistence RatiSLT.Analytic.EmpiricalFace
+lake build RatiSLT.Analytic.MomentOrder RatiSLTExamples.RadialCompetition
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

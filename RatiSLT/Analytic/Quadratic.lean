@@ -24,7 +24,7 @@ open Filter Topology MeasureTheory Real Set SingularLearningTheory ProbabilityTh
 
 namespace Perturbation
 
-private theorem exp_error (y : ℝ) (n : ℕ) :
+theorem exp_error (y : ℝ) (n : ℕ) :
     |exp y - ∑ m ∈ Finset.range n, y^m / m.factorial| ≤ |y|^n * exp |y| := by
   have h := Complex.norm_exp_sub_sum_le_norm_mul_exp y n
   rw [← Real.norm_eq_abs, ← Complex.norm_real]

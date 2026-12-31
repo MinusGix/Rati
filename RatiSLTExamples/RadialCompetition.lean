@@ -1,0 +1,440 @@
+/-
+Copyright (c) 2026 Rati Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Rati Contributors
+-/
+import RatiSLT.Phase.MomentRecurrence
+import RatiSLT.Analytic.MomentOrder
+import RatiSLT.Analytic.EmpiricalFace
+import RatiSLTExamples.SignalParity
+
+/-!
+# Sharp moment depth for competing singular signals
+
+Analytic signal models can have arbitrary parameter dimension, prior
+zeros and singularity geometry. Their common observation law is one
+fair sign on its support. Both remaining coordinates of the essential
+face law are identifiable. They are the learning coefficient and the
+signed mean. They need not be determined by each other.
+
+With r distinct learning coefficients the first 2r moments, counting
+from zero, decide constancy of every posterior readout. Both the even
+and the odd limits of this test are attained by singular normal
+crossings of arbitrary dimension, using binary readouts and positive
+prior weights. All samples, prior schedules and moment tests use the
+same models.
+-/
+
+noncomputable section
+namespace Rati.SLT.Signal.Competition
+
+open Phase Basin Basin.Atlas Basin.Coexistence Phase.Radial
+open SingularLearningTheory Filter MeasureTheory ProbabilityTheory Topology Real Set Function
+
+variable {I : Type*}
+
+/-- A common sample space, with potentially different offsets. -/
+def basins (M : I → Model) (c : I → ℝ) (i : I) := (M i).basin (c i)
+
+section Family
+
+variable {M : I → Model} {c : I → ℝ} (A : ∀ i, (basins M c i).Atlas)
+
+/-- The moments in the direction of a single positive vote. -/
+def moments (i : I) (k : ℕ) := (A i).radialMoment ((A i).innovation (true, true)) k
+
+theorem initial (i : I) : moments A i 0 = 1 := (A i).radial_zero _
+
+theorem first (i : I) : moments A i 1 = 2 * (A i).influence (true, true) :=
+  (A i).radial_one _
+
+def parameter (M : I → Model) (i : I) := 2 * (M i).lam
+
+/-- The face quotient squared is exactly two, so all higher moments
+satisfy the Gamma recurrence of the radial factor. -/
+theorem recurrence : ParityRecurrence (parameter M) (fun k => (k : ℝ)) (moments A) := by
+  intro i k
+  let E := A i
+  let z := E.innovation (true, true)
+  have he (α : E.R.ι) (v : Fin (basins M c i).d → ℝ) :
+      (z ^ (k+2)) α (E.R.primaryZero α v) =
+        ((2 : ℝ) • z ^ k) α (E.R.primaryZero α v) := by
+    have hv : E.R.chartMonomial α (E.R.primaryZero α v) = 0 :=
+      E.R.monomial_primaryZero_eq_zero α v
+    simp only [Pi.pow_apply, ContinuousMap.pow_apply, Pi.smul_apply, ContinuousMap.smul_apply,
+      smul_eq_mul, pow_add, ContinuousMap.mul_apply]
+    have hz : (z α (E.R.primaryZero α v))^2 = 2 := by
+      simp only [z, innovation, ContinuousMap.sub_apply, hv, zero_sub, neg_sq]
+      exact face_square (M := M i) (c := c i) E α _ hv
+    rw [hz, mul_comm]
+  have hT : projection E.R.toResolutionAtlas (z ^ (k+2)) =
+      projection E.R.toResolutionAtlas ((2 : ℝ) • z^k) :=
+    le_antisymm (projection_mono _ fun α v => (he α v).le)
+      (projection_mono _ fun α v => (he α v).ge)
+  have hp := (basins M c i).positive_type.1
+  change E.radialMoment z (k+2) = (2 * (basins M c i).lam + k) * E.radialMoment z k
+  rw [radialMoment, radialMoment, hT, map_smul, smul_eq_mul,
+    show (basins M c i).lam + (↑(k+2 : ℕ) : ℝ)/2 = (basins M c i).lam + k/2 + 1 by
+      push_cast; ring, Gamma_add_one (by positivity)]
+  ring
+
+variable [Fintype I] {e : I → ℝ} {k : ℕ} {S : Set I} {β : ℝ} {v u : I → ℝ}
+
+omit [Fintype I] in
+theorem direction {n : ℕ} {x : Fin n → Observation} (hx : ∀ j, (x j).1 = true)
+    (w : Fin n → ℝ) :
+    ∑ j, w j • innovations A (x j) =
+      (∑ j, w j * Reentry.vote true (x j)) • innovations A (true, true) := by
+  rw [Finset.sum_smul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [mul_smul]
+  have he : x j = (true, (x j).2) := Prod.ext (hx j) rfl
+  rw [he]
+  congr 1
+  funext i
+  exact single_direction (M := M i) (c := c i) (A i) _
+
+theorem vanishes :
+    Vanishes A e k ↔ MomentRecurrence.response (moments A) e k = 0 := by
+  constructor
+  · rintro ⟨V, hv, hh⟩
+    have ht := hh 1 (fun _ => (true, true))
+      (fun _ => at_support (show ∀ᵐ x ∂q, x ∈ V from hv) true) (fun _ => 1)
+    simp only [Fin.sum_univ_one, one_smul] at ht
+    exact ht
+  intro hh
+  refine ⟨{x | x.1 = true}, ae_first, fun n x hx w => ?_⟩
+  rw [direction A hx w, moment_smul]
+  exact mul_eq_zero_of_right _ hh
+
+/-- The full test needs at most twice the number of distinct poles.
+In this statement the zeroth moment is included. -/
+theorem finite_iff :
+    Invariant A S β v u ↔ ∀ k < 2 * (Finset.univ.image (parameter M)).card,
+      Vanishes A (centered (basins M c) S β v u) k := by
+  simp only [invariant_iff, vanishes]
+  exact (recurrence A).finite_iff
+
+/-- Within each RLCT class both the average and the correlation
+with the one-observation influence must balance. -/
+theorem classes_iff :
+    Invariant A S β v u ↔ ∀ r,
+      (∑ i with (M i).lam = r, centered (basins M c) S β v u i) = 0 ∧
+      (∑ i with (M i).lam = r,
+        centered (basins M c) S β v u i * (A i).influence (true, true)) = 0 := by
+  let a := centered (basins M c) S β v u
+  simp only [invariant_iff, vanishes]
+  rw [(recurrence A).classes_iff]
+  have he (r : ℝ) :
+      (∑ i with parameter M i = 2*r, a i * moments A i 0) = 0 ∧
+      (∑ i with parameter M i = 2*r, a i * moments A i 1) = 0 ↔
+      (∑ i with (M i).lam = r, a i) = 0 ∧
+      (∑ i with (M i).lam = r, a i * (A i).influence (true, true)) = 0 := by
+    simp only [parameter, mul_right_inj' (by norm_num : (2 : ℝ) ≠ 0), initial, first, mul_one]
+    rw [show (∑ i with (M i).lam = r, a i * (2 * (A i).influence (true, true))) =
+      2 * ∑ i with (M i).lam = r, a i * (A i).influence (true, true) by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ => by ring]
+    simp
+  constructor
+  · exact fun h r => (he r).mp (h _)
+  intro h r
+  obtain ⟨s, rfl⟩ : ∃ s, 2*s = r := ⟨r / 2, by ring⟩
+  exact (he s).mpr (h s)
+
+omit [Fintype I] in
+/-- No unobserved higher invariant remains for a pair. Multiplicity
+still enters the leading phase comparison. -/
+theorem pair_iff (i j : I) :
+    ChartLaw.EqualMoments A i j ↔
+      (M i).lam = (M j).lam ∧ (A i).influence (true, true) = (A j).influence (true, true) := by
+  constructor
+  · rintro ⟨V, hv, he⟩
+    have ht := he 1 (fun _ => (true, true))
+      (fun _ => at_support (show ∀ᵐ x ∂q, x ∈ V from hv) true) (fun _ => 1)
+    simp only [Fin.sum_univ_one, one_smul] at ht
+    have hh : moments A i = moments A j := ht
+    have h₁ := congrFun hh 1
+    have h₂ := congrFun hh (0+2)
+    rw [first, first] at h₁
+    rw [recurrence A, recurrence A, initial, initial, parameter, parameter] at h₂
+    exact ⟨by linarith, by linarith⟩
+  rintro ⟨he, hf⟩
+  refine ⟨{x | x.1 = true}, ae_first, fun n x hx w => ?_⟩
+  dsimp only
+  rw [direction A hx w]
+  ext k
+  rw [Pi.smul_apply, Pi.smul_apply, radial_smul, radial_smul]
+  have ht : parameter M i = parameter M j := by rw [parameter, parameter, he]
+  have hp : moments A i (k%2) = moments A j (k%2) := by
+    rcases (show k%2 = 0 ∨ k%2 = 1 by omega) with h|h
+    · rw [h, initial, initial]
+    rw [h, first, first, hf]
+  have hr := (recurrence A).same ht hp (k/2)
+  rw [show 2*(k/2)+k%2 = k by omega] at hr
+  exact congrArg (_ * ·) hr
+
+/-- If the active learning coefficients are distinct, a coarse readout
+has a density unless it takes the same value throughout the face. -/
+theorem distinct_iff (hinj : InjOn (fun i => (M i).lam) S) :
+    Invariant A S β v u ↔ ∀ i ∈ S, u i = center (basins M c) S β v u := by
+  let a := centered (basins M c) S β v u
+  have hz (i : I) (hi : i ∉ S) : a i = 0 := by
+    simp [a, Coexistence.centered, Coexistence.base, Gibbs.weight, hi]
+  rw [classes_iff]
+  constructor
+  · intro h i hi
+    have ht : ∑ j with (M j).lam = (M i).lam, a j = 0 := (h _).1
+    rw [Finset.sum_eq_single i] at ht
+    · have hb : base (basins M c) S β v i ≠ 0 := by
+        rw [Coexistence.base, Gibbs.weight, ite_eq_left hi]
+        exact (exp_pos _).ne'
+      exact sub_eq_zero.mp ((mul_eq_zero.mp ht).resolve_right hb)
+    · intro j hj hji
+      exact hz j (fun hj' => hji (hinj hj' hi (Finset.mem_filter.mp hj).2))
+    simp
+  intro he r
+  have hh (i : I) : centered (basins M c) S β v u i = 0 := by
+    by_cases hi : i ∈ S
+    · rw [Coexistence.centered, he i hi, sub_self, zero_mul]
+    exact hz _ hi
+  simp only [hh, zero_mul, Finset.sum_const_zero, and_self]
+
+/-- In the one-dimensional space of votes, the order-k polynomial is
+literally a signed multiple of the kth power of the standardized vote. -/
+theorem sample_moment (e : I → ℝ) (k n : ℕ) (ω : ℕ → Bool) :
+    Coexistence.moment A e k (fields A sample n ω) =
+      ((√n)⁻¹ * Reentry.balance true n ω)^k * MomentRecurrence.response (moments A) e k := by
+  have ht : fields A sample n ω =
+      ((√n)⁻¹ * Reentry.balance true n ω) • innovations A (true, true) :=
+    funext fun i => field_line (M := M i) (c := c i) (A i) _ _
+  rw [ht, moment_smul]
+  rfl
+
+/-- A binary readout at a prescribed baseline and first visible
+order. The surviving signed coefficient is normalized to one. -/
+def Attains (β p : ℝ) (k : ℕ) : Prop :=
+  ∃ v u : I → ℝ, (∀ i, u i = 0 ∨ u i = 1) ∧ center (basins M c) univ β v u = p ∧
+    First A (centered (basins M c) univ β v u) k ∧
+    MomentRecurrence.response (moments A) (centered (basins M c) univ β v u) k = 1
+
+variable [Nonempty I] {p : ℝ}
+
+theorem realizes_order (β : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (hk : 0 < k)
+    (he : ∀ i, e i ≠ 0) (hz : ∀ j < k, MomentRecurrence.response (moments A) e j = 0)
+    (hu : MomentRecurrence.response (moments A) e k = 1) : Attains A β p k := by
+  have hsum := hz _ hk
+  simp only [MomentRecurrence.response, initial, mul_one] at hsum
+  obtain ⟨v, u, hu', hv, hcv⟩ := binary (basins M c) univ_nonempty β
+    (fun i => iff_of_true (he i) (mem_univ _)) hsum hp
+  refine ⟨v, u, hu', hv, ?_⟩
+  rw [hcv]
+  exact ⟨⟨fun j hj => (vanishes A).mpr (hz j hj),
+    fun hc => zero_ne_one ((vanishes A).mp hc |>.symm.trans hu)⟩, hu⟩
+
+theorem even_orders (β : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (ha : Injective (parameter M))
+    (ho : ∀ i, (A i).influence (true, true) = 0)
+    {n : ℕ} (hn : Fintype.card I = n + 1) (hn' : 0 < n) :
+    Attains A β p (2*n) := by
+  obtain ⟨e, he, hz, hu⟩ := (recurrence A).last_even ha
+    (fun i => (initial A i).trans_ne one_ne_zero)
+    (fun i => by rw [first, ho i, mul_zero]) hn one_ne_zero
+  exact realizes_order A β hp (by omega) he hz hu
+
+end Family
+
+section Pairs
+variable [Fintype I] [Nonempty I] {M : I × Bool → Model} {c : I × Bool → ℝ}
+  (A : ∀ j, (basins M c j).Atlas)
+
+theorem odd_orders (β : ℝ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
+    {a : I → ℝ} (ha : Injective a) (hm : ∀ i b, parameter M (i, b) = a i)
+    (ho : ∀ i, (A (i, true)).influence (true, true) ≠ (A (i, false)).influence (true, true))
+    {n : ℕ} (hn : Fintype.card I = n + 1) : Attains A β p (2*n+1) := by
+  have hr := recurrence A
+  rw [show parameter M = a ∘ Prod.fst from funext fun i => hm i.1 i.2] at hr
+  obtain ⟨e, he, hz, hu⟩ := ParityRecurrence.last_odd hr ha
+    (fun i => by rw [initial, initial])
+    (fun i => by rw [first, first]; exact (mul_right_injective₀ two_ne_zero).ne (ho i))
+    hn one_ne_zero
+  exact realizes_order A β hp (by omega) he hz hu
+
+end Pairs
+
+section Crossings
+
+open NormalCrossing.Monomial
+
+/-- The first coordinate has power one or two. All other coordinates
+have a common even power at least four. -/
+def powers (d i : ℕ) (b : Bool) (j : Fin (d + 2)) : ℕ :=
+  if j = 0 then b.toNat else 2*i + 3
+
+def crossing (d i : ℕ) (b : Bool) : Model :=
+  model (powers d i b) 0
+
+def pole (i : ℕ) : ℝ := (1/2) / (2*i+4)
+
+theorem pole_antitone : StrictAnti pole := by
+  intro i j hij
+  unfold pole
+  gcongr
+
+theorem exponent_eq (d i : ℕ) (b : Bool) (j : Fin (d + 2)) (hj : j ≠ 0) :
+    exponent (powers d i b) 0 j = pole i := by
+  simp only [exponent, powers, ite_eq_right hj, Pi.zero_apply, Nat.cast_zero, add_zero,
+    pole, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+  ring
+
+theorem pole_lt (d i : ℕ) (b : Bool) :
+    pole i < exponent (powers d i b) 0 0 := by
+  simp only [exponent, powers, ite_true, Pi.zero_apply, Nat.cast_zero, add_zero, pole]
+  apply div_lt_div_of_pos_left (by norm_num) (by positivity)
+  cases b <;> norm_num <;> linarith [Nat.cast_nonneg (α := ℝ) i]
+
+theorem crossing_lam (d i : ℕ) (b : Bool) : (crossing d i b).lam = pole i := by
+  change lam (powers d i b) 0 = _
+  have h1 : (1 : Fin (d + 2)) ≠ 0 := one_ne_zero
+  refine le_antisymm ((lam_le _ _ 1).trans_eq (exponent_eq _ _ _ _ h1)) ?_
+  obtain ⟨j, hj⟩ := critical_nonempty (powers d i b) 0
+  rw [← (mem_critical _ _).mp hj]
+  by_cases h : j = 0
+  · subst j
+    exact (pole_lt _ _ _).le
+  exact (exponent_eq _ _ _ j h).ge
+
+/-- All components have the same multiplicity and uniform prior.
+Only the local monomial changes. -/
+theorem crossing_geometry (d i : ℕ) (b : Bool) :
+    (crossing d i b).m = d + 1 ∧ ∀ w, (crossing d i b).φ w = 1 := by
+  have he : critical (powers d i b) 0 = Finset.univ.erase 0 := by
+    ext j
+    rw [mem_critical, show lam (powers d i b) 0 = pole i from crossing_lam _ _ _,
+      Finset.mem_erase, and_iff_left (Finset.mem_univ _)]
+    by_cases h : j = 0
+    · subst j
+      exact iff_of_false (pole_lt _ _ _).ne' (by simp)
+    exact iff_of_true (exponent_eq _ _ _ _ h) h
+  constructor
+  · change (critical (powers d i b) 0).card = _
+    rw [he, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+    omega
+  intro w
+  change NormalCrossing.Monomial.density (d := d) 0 w = 1
+  simp [NormalCrossing.Monomial.density]
+
+theorem crossing_zero (d i : ℕ) {c : ℝ} (E : ((crossing d i false).basin c).Atlas) :
+    E.influence (true, true) = 0 := by
+  exact at_support (odd_cancellation (powers d i false) 0 E
+    (i := 0) (by simp [powers])) true
+
+theorem crossing_positive (d i : ℕ) {c : ℝ} (E : ((crossing d i true).basin c).Atlas) :
+    0 < E.influence (true, true) := by
+  have he (j : Fin (d + 2)) : Even (powers d i true j + 1) := by
+    unfold powers
+    split
+    · exact ⟨1, rfl⟩
+    exact ⟨i+2, by omega⟩
+  rw [influence_positive (M := crossing d i true) E (fun w _ => nonnegative_signal _ he w)]
+  exact mul_pos (gain_pos (lam_pos (powers d i true) 0)) (by positivity)
+
+/-- The n+1 distinct poles of an even-order example. -/
+def evenFamily (d n : ℕ) (i : Fin (n + 1)) := crossing d i false
+
+/-- Two equal-pole components with unequal signed influence at each pole. -/
+def oddFamily (d n : ℕ) (i : Fin (n + 1) × Bool) := crossing d i.1 i.2
+
+theorem separate (n : ℕ) : Injective (fun i : Fin (n + 1) => 2 * pole i) :=
+  fun _ _ h => Fin.ext (pole_antitone.injective (mul_left_cancel₀ two_ne_zero h))
+
+/-- Order 2n is attainable with just n+1 basins. -/
+theorem even_sharp (d n : ℕ) (hn : 0 < n) (c β : ℝ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
+    (A : ∀ i, (basins (evenFamily d n) (fun _ => c) i).Atlas) : Attains A β p (2*n) := by
+  refine even_orders A β hp ?_ (fun i => crossing_zero d i (A i)) (Fintype.card_fin _) hn
+  intro i j he
+  apply separate n
+  simpa only [parameter, evenFamily, crossing_lam] using he
+
+/-- The full bound 2r−1 is sharp, with r=n+1 distinct learning
+coefficients and two components at each. -/
+theorem odd_sharp (d n : ℕ) (c β : ℝ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
+    (A : ∀ i, (basins (oddFamily d n) (fun _ => c) i).Atlas) : Attains A β p (2*n+1) := by
+  refine odd_orders A β hp (separate n) ?_ ?_ (Fintype.card_fin _)
+  · intro i b
+    exact congrArg (2 * ·) (crossing_lam _ _ _)
+  intro i
+  exact fun he => (crossing_positive d i (A (i, true))).ne'
+    (he.trans (crossing_zero d i (A (i, false))))
+
+end Crossings
+
+/-- At a common loss offset the samples have identical reference fits,
+even in the misspecified regime. -/
+theorem common (M : I → Model) (c : ℝ) (i j : I) :
+    (basins M (fun _ => c) i).reference =ᵐ[q] (basins M (fun _ => c) j).reference := by
+  filter_upwards [ae_first] with x hx
+  have he : x = (true, x.2) := Prod.ext hx rfl
+  rw [he]
+  change log (p (M i).u c (M i).w₀ _) = log (p (M j).u c (M j).w₀ _)
+  rw [Signal.reference (M i).geometry.zero, Signal.reference (M j).geometry.zero]
+
+section Observed
+
+variable [Fintype I] [Nonempty I] {M : I → Model} {c β p : ℝ} {k : ℕ}
+  {A : ∀ i, (basins M (fun _ => c) i).Atlas}
+  {b : ℕ × (ℕ → Bool) → ℝ}
+
+/-- Use the critical log prior to keep the entire family alive. -/
+def charge (M : I → Model) (c : ℝ) (v : I → ℝ) (x : ℕ × (ℕ → Bool)) (i : I) :=
+  v i - (basins M (fun _ => c) i).penalty x.1
+
+/-- Every attained order yields an actual nonconstant empirical
+posterior limit with sharp quantiles. The temperature is allowed to
+be a statistic of the same votes. -/
+theorem Attains.law (ha : Attains A β p k) (hp : 0 < β)
+    (hb : Tendsto b (inProbability P) (𝓝 β))
+    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P) :
+    ∃ (v u : I → ℝ) (ν : Measure ℝ), (∀ i, u i = 0 ∨ u i = 1) ∧
+      center (basins M (fun _ => c)) univ β v u = p ∧
+      First A (centered (basins M (fun _ => c)) univ β v u) k ∧
+      IsProbabilityMeasure ν ∧ ν ≪ volume ∧
+      ∀ r ∈ Ioo (0 : ℝ) 1, ∃! t, cdf ν t = r ∧ ∀ s : ℕ → ℝ,
+        Tendsto (fun n => P.real {ω |
+          read u (empirical (basins M (fun _ => c)) sample b (charge M c v) n ω) ≤ s n})
+          atTop (𝓝 r) ↔ Tendsto s atTop (𝓝 t) := by
+  obtain ⟨v, u, hu, hv, hf, _⟩ := ha
+  obtain ⟨μ, hμ, h⟩ := chart_law A iid
+  have hw := Window.balanced iid (common M c) b v
+  have hn : ¬ Invariant A univ β v u := fun he => hf.visible ((invariant_iff A).mp he _)
+  refine ⟨v, u, μ.map (report A univ β v u), hu, hv, hf, ?_,
+    (report_density v u h iid univ_nonempty hp).mpr hn, ?_⟩
+  · exact (Measure.isProbabilityMeasure_map_iff
+      (continuous_report A v u univ_nonempty hp).measurable.aemeasurable).mpr hμ
+  exact fun _ hr => hw.quantile iid hp hb hm (fun _ _ => by dsimp; exact aemeasurable_const)
+    h hn hr
+
+end Observed
+
+/-- Every positive order occurs at every dimension at least two.
+All basins have the same loss offset, multiplicity and uniform prior.
+The finite family needs at most k+1 basins for order k. The conclusion
+holds in *every* choice of resolution. -/
+theorem all_orders (d : ℕ) {k : ℕ} (hk : 0 < k) :
+    ∃ (I : Type) (_ : Fintype I) (_ : Nonempty I) (M : I → Model),
+      Fintype.card I ≤ k+1 ∧
+      (∀ i, (M i).d = d + 2 ∧ (M i).m = d + 1 ∧ ∀ w, (M i).φ w = 1) ∧
+      ∀ c β : ℝ, ∀ p ∈ Ioo (0 : ℝ) 1, ∀ A : ∀ i, (basins M (fun _ => c) i).Atlas,
+        Attains A β p k := by
+  rcases Nat.even_or_odd k with ⟨n, hn⟩ | ⟨n, hn⟩
+  · rw [show k = 2*n by omega]
+    refine ⟨Fin (n + 1), inferInstance, inferInstance, evenFamily d n, ?_,
+      fun i => ⟨rfl, crossing_geometry d i false⟩, ?_⟩
+    · rw [Fintype.card_fin]; omega
+    exact fun c β _ hp A => even_sharp d n (by omega) c β hp A
+  rw [hn]
+  refine ⟨Fin (n + 1) × Bool, inferInstance, inferInstance, oddFamily d n, ?_,
+    fun i => ⟨rfl, crossing_geometry d i.1 i.2⟩, ?_⟩
+  · rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]; omega
+  exact fun c β _ hp A => odd_sharp d n c β hp A
+
+end Rati.SLT.Signal.Competition

@@ -35,6 +35,7 @@ import RatiSLT.Analytic.TerminalOrder
 import RatiSLT.Analytic.ArcIntegral
 import RatiSLT.Analytic.Coexistence
 import RatiSLT.Analytic.EmpiricalFace
+import RatiSLT.Analytic.MomentOrder
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -66,6 +67,7 @@ import RatiSLTExamples.ValueLearning
 import RatiSLTExamples.EmpiricalMarket
 import RatiSLTExamples.SignalParity
 import RatiSLTExamples.Reentry
+import RatiSLTExamples.RadialCompetition
 
 /-!
 # Axiom audit for core Singular Learning Theory bridges and examples
@@ -753,6 +755,28 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Coexistence.Window.constant_iff,
     ``Rati.SLT.Phase.Basin.Coexistence.Window.uniform,
     ``Rati.SLT.Phase.Basin.Coexistence.Window.quantile,
+    ``Rati.SLT.Phase.MomentRecurrence.classes_iff,
+    ``Rati.SLT.Phase.MomentRecurrence.bijective,
+    ``Rati.SLT.Phase.MomentRecurrence.last_formula,
+    ``Rati.SLT.Phase.ParityRecurrence.finite_iff,
+    ``Rati.SLT.Phase.ParityRecurrence.last_even,
+    ``Rati.SLT.Phase.ParityRecurrence.last_odd,
+    ``Rati.SLT.Phase.Basin.Atlas.mark_expansion,
+    ``Rati.SLT.Phase.Basin.Coexistence.binary,
+    ``Rati.SLT.Phase.Basin.Coexistence.exists_first,
+    ``Rati.SLT.Phase.Basin.Coexistence.Vanishes.sample,
+    ``Rati.SLT.Phase.Basin.Coexistence.density_iff,
+    ``Rati.SLT.Phase.Basin.Coexistence.odd_half,
+    ``Rati.SLT.Phase.Basin.Coexistence.leading_estimate,
+    ``Rati.SLT.Signal.Competition.recurrence,
+    ``Rati.SLT.Signal.Competition.finite_iff,
+    ``Rati.SLT.Signal.Competition.classes_iff,
+    ``Rati.SLT.Signal.Competition.pair_iff,
+    ``Rati.SLT.Signal.Competition.distinct_iff,
+    ``Rati.SLT.Signal.Competition.even_sharp,
+    ``Rati.SLT.Signal.Competition.odd_sharp,
+    ``Rati.SLT.Signal.Competition.Attains.law,
+    ``Rati.SLT.Signal.Competition.all_orders,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
