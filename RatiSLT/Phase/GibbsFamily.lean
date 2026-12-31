@@ -333,6 +333,74 @@ theorem closure_iff (ha : A.Nonempty) (b : I → ℝ) (T : E →ₗ[ℝ] (I → 
   refine mem_closure_iff_seq_limit.mpr ⟨_,fun n => ?_,expose ha (b + T z) (T y)⟩
   exact ⟨z + (n : ℝ) • y,by simp only [map_add,map_smul,add_assoc]⟩
 
+/-! ## When all mixtures can occur -/
+
+def simplex (A : Set I) :=
+  {p : I → ℝ | (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1 ∧ {i | 0 < p i} ⊆ A}
+
+/-- Every list of log odds on A is attainable. -/
+def Spans (A : Set I) (T : E →ₗ[ℝ] (I → ℝ)) :=
+  ∀ v : I → ℝ, ∃ z : E, ∃ c : ℝ, ∀ i ∈ A, T z i = v i + c
+
+theorem law_mem (ha : A.Nonempty) (v : I → ℝ) : law A v ∈ simplex A :=
+  ⟨nonneg _ _, total ha _, fun _ hi => (pos_iff ..).mp hi⟩
+
+/-- Arbitrary shifts of the base weights leave the criterion unchanged.
+The two interpolations expose the support and fit the log probabilities. -/
+theorem Spans.closure {T : E →ₗ[ℝ] (I → ℝ)} (h : Spans A T) (ha : A.Nonempty) (b : I → ℝ) :
+    closure (range fun z => law A (b + T z)) = simplex A := by
+  classical
+  ext p
+  rw [closure_iff ha]
+  constructor
+  · rintro ⟨y,z,rfl⟩
+    obtain ⟨h₀,h₁,hh⟩ := law_mem (face_nonempty ha (T y)) (b + T z)
+    exact ⟨h₀,h₁,fun j hj => (hh hj).1⟩
+  rintro ⟨h₀,h₁,hs⟩
+  let S := {i | 0 < p i}
+  have hne : S.Nonempty := by
+    by_contra hn
+    have hz : (∑ j, p j) ≤ 0 := Finset.sum_nonpos fun j _ => le_of_not_gt fun hj => hn ⟨j,hj⟩
+    rw [h₁] at hz
+    exact one_pos.not_ge hz
+  obtain ⟨i,hi⟩ := hne
+  obtain ⟨y,d,hy⟩ := h (fun j => if j ∈ S then 1 else 0)
+  obtain ⟨z,c,hz⟩ := h (fun j => log (p j) - b j)
+  have hf : face A (T y) = S := by
+    refine face_of_ties hi hs (fun j hj => ?_) (fun j hj hn => ?_)
+    · rw [hy j (hs hj), hy i (hs hi), ite_eq_left hj, ite_eq_left hi]
+    rw [hy j hj, hy i (hs hi), ite_eq_right hn, ite_eq_left hi]
+    exact add_lt_add_left zero_lt_one _
+  have hw (j) : weight S (b + T z) j = p j * exp c := by
+    by_cases hj : j ∈ S
+    · rw [weight, ite_eq_left hj, Pi.add_apply, hz j (hs hj),
+        ← add_assoc, add_sub_cancel, exp_add, exp_log (show 0 < p j from hj)]
+    have he := le_antisymm (le_of_not_gt (show ¬0 < p j from hj)) (h₀ j)
+    rw [weight, ite_eq_right hj, he, zero_mul]
+  refine ⟨y,z,?_⟩
+  rw [hf]
+  ext j
+  simp only [law, hw, ← Finset.sum_mul, h₁, one_mul, mul_div_cancel_right₀ _ (exp_ne_zero _)]
+
+/-- A Gibbs family fills the whole simplex exactly when the score map
+can interpolate every list of log odds, even for abstract parameter spaces. -/
+theorem closure_simplex_iff (ha : A.Nonempty) (b : I → ℝ) (T : E →ₗ[ℝ] (I → ℝ)) :
+    closure (range fun z => law A (b + T z)) = simplex A ↔ Spans A T := by
+  refine ⟨?_, fun h => h.closure ha b⟩
+  intro hc v
+  have hh := law_mem ha (b + v)
+  rw [← hc, closure_iff ha] at hh
+  obtain ⟨y,z,hz⟩ := hh
+  have hf (k) (hk : k ∈ A) : k ∈ face A (T y) := by
+    rw [← pos_iff _ (b + T z), ← hz]
+    exact pos hk _
+  obtain ⟨i,hi⟩ := ha
+  refine ⟨z,T z i - v i,fun j hj => ?_⟩
+  have he := log_odds hj hi (b + v)
+  rw [hz,log_odds (hf j hj) (hf i hi)] at he
+  simp only [Pi.add_apply] at he
+  linarith
+
 /-! ## Invariant observables -/
 
 /-- A finite report or utility averaged over a mixture. -/

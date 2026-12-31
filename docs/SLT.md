@@ -1851,6 +1851,30 @@ At each pair minimize $(L_i,\lambda_i-a_i x,1-m_i-a_i y)$ lexicographically. On 
 
 For bounded positive panels a reader confuses two states precisely when some common pair makes two sources optimal that can emit the same report. Separate accessibility in the two states is insufficient. `Basin.tilt_readers` computes the shared learnable partition by taking components of these links. Each reader can have a different law and schedule. Only the two states being compared by that reader need the same scalar fluctuation.
 
+### 77. Two independently chosen cutoffs in one normalized experiment
+
+[Reversals](../RatiSLTExamples/Reversals.lean) takes any $u,v>0$, a dimension index $d\ge0$ and any finite list of interior or endpoint positions $p_j\in[0,1]$. Each row is a normal crossing. The true data are fair signs $f=\pm1$ with the first bit always true. At the optimum the log likelihood is $-\log 2-(1+u+v)+a f$ for the listed slope $a$. The remaining probability on observations with first bit false normalizes the model. This mass is positive throughout each parameter region, so every basin is strictly misspecified. All basins have the same optimal expected loss.
+
+| Label | Slope | RLCT | Multiplicity |
+| --- | --- | --- | --- |
+| Home | $0$ | $1/4$ | $d+3$ |
+| Kin | $u$ | $1/4$ | $d+2$ |
+| Inside $j$ | $p_j u$ | $1/2$ | arbitrary $e_j+2$ |
+| Outer | $u+v$ | $1/2$ | $d+2$ |
+
+The distance in §75 from an inside rival to the leading group is zero. Only Outer can force a group reversal. On the same infinite sample, with any convergent log charges, `Design.reversals` and `Design.mixtures` give the following exact diagram. Each segment includes **all** mixtures of its endpoints. The report column uses a sensor reading a fine label on Home, its coarsening on Kin and silence elsewhere.
+
+| Schedule | Condition | Recurrent posterior vectors | Persistently recoverable report |
+| --- | --- | --- | --- |
+| Multiplicity | $c<1/u$ | Home alone | Fine |
+| Multiplicity | $c\ge1/u$ | Home–Kin | Coarse |
+| RLCT | $c<1/(8v)$ | Home–Kin | Coarse |
+| RLCT | $c\ge1/(8v)$ | Home–Kin and Kin–Outer | Silent |
+
+The larger recurrent set contains no mixture assigning positive mass to both Home and Outer. Their posterior product tends to zero even in the last row. At fixed late dates the leading group on the RLCT schedule and Home on the multiplicity schedule still have mass tending to one in probability.
+
+`Gibbs.closure_simplex_iff` gives the general principle behind the segments. The closure fills the whole simplex exactly when the score map realizes arbitrary log odds. `Line.ActiveSets.layers` applies it to an accessible collection of supports. `Design.hierarchy` computes the common part of the reports in the last column for arbitrary finite groups of readers, bounded positive panel sizes and state-dependent converging log charges. Readers’ training histories can be coupled. The sensor reads the labels by construction, so the conclusion concerns preservation of information transmitted by that sensor.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1918,6 +1942,7 @@ lake build RatiSLT.Analytic.PathThreshold
 lake build RatiSLT.Analytic.SharedReversal
 lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.TiltWindows
+lake build RatiSLTExamples.Reversals
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

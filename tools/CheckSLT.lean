@@ -85,6 +85,7 @@ import RatiSLT.Analytic.GroupDistance
 import RatiSLT.Analytic.GroupContact
 import RatiSLT.Analytic.GroupThreshold
 import RatiSLT.Analytic.TiltWindows
+import RatiSLTExamples.Reversals
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1207,6 +1208,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.OnLine.tilt_path,
     ``Rati.SLT.Phase.Basin.TiltPath.clusters,
     ``Rati.SLT.Phase.Basin.tilt_readers,
+    ``Rati.SLT.Phase.Gibbs.closure_simplex_iff,
+    ``Rati.SLT.Phase.Line.ActiveSets.layers,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.normalized,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.distance,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.prescribe,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.dated,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.observed,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.reversals,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.mixtures,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.never_together,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.hierarchy,
+    ``Rati.SLT.NormalCrossing.Reversals.Design.panels,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

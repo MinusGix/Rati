@@ -309,6 +309,71 @@ theorem layers_iff :
   exact exists_congr fun w => and_congr_right fun _ =>
     Gibbs.closure_iff (active_nonempty s a w) (-u) (tilt a) p
 
+/-! ## From the active sets to all recurrent distributions -/
+
+/-- A list of label sets with the same downward closure as the
+accessible optimal sets. This can be much smaller than the set of tilts. -/
+structure ActiveSets (W : Set Window) (s : I → Profile) (a : I → ℝ)
+    (C : Set (Set I)) : Prop where
+  covers : ∀ w ∈ W, ∃ A ∈ C, active s a w ⊆ A
+  realizes : ∀ A ∈ C, ∃ w ∈ W, A ⊆ active s a w
+
+omit [Fintype I] [Nonempty I] in
+theorem spans_singleton (a : I → ℝ) (i : I) : Gibbs.Spans {i} (tilt a) := by
+  intro v
+  refine ⟨0,-v i,fun j hj => ?_⟩
+  obtain rfl := mem_singleton_iff.mp hj
+  simp
+
+omit [Fintype I] [Nonempty I] in
+theorem spans_pair {i j : I} (h : a i ≠ a j) : Gibbs.Spans {i,j} (tilt a) := by
+  intro v
+  let t := (v i - v j) / (a i - a j)
+  have he : t * (a i - a j) = v i - v j := div_mul_cancel₀ _ (sub_ne_zero.mpr h)
+  refine ⟨t,t * a i - v i,fun k hk => ?_⟩
+  change t * a k = _
+  rcases hk with rfl|hk
+  · ring
+  rw [mem_singleton_iff.mp hk]
+  linarith
+
+variable {C : Set (Set I)}
+
+omit [Fintype I] [Nonempty I] in
+theorem ActiveSets.together (h : ActiveSets W s a C) (i j : I) :
+    (∃ w ∈ W, i ∈ active s a w ∧ j ∈ active s a w) ↔ ∃ A ∈ C, i ∈ A ∧ j ∈ A := by
+  constructor
+  · rintro ⟨w,hw,hi,hj⟩
+    obtain ⟨A,hA,hh⟩ := h.covers w hw
+    exact ⟨A,hA,hh hi,hh hj⟩
+  rintro ⟨A,hA,hi,hj⟩
+  obtain ⟨w,hw,hh⟩ := h.realizes A hA
+  exact ⟨w,hw,hh hi,hh hj⟩
+
+/-- If log odds can be interpolated on the listed sets, every
+probability vector they support occurs. The base weights disappear. -/
+theorem ActiveSets.layers (h : ActiveSets W s a C)
+    (hs : ∀ A ∈ C, Gibbs.Spans A (tilt a)) (u : I → ℝ) :
+    Layers W s a u = {p | ∃ A ∈ C, p ∈ Gibbs.simplex A} := by
+  have he (w : Window) (hw : w ∈ W) :
+      closure (range (curve s a u w)) = Gibbs.simplex (active s a w) := by
+    obtain ⟨A,hA,hc⟩ := h.covers w hw
+    rw [curve_eq]
+    refine Gibbs.Spans.closure ?_ (active_nonempty ..) _
+    intro v
+    obtain ⟨z,c,hv⟩ := hs A hA v
+    exact ⟨z,c,fun i hi => hv i (hc hi)⟩
+  ext p
+  constructor
+  · rintro ⟨w,hw,hp⟩
+    rw [he w hw] at hp
+    obtain ⟨A,hA,hh⟩ := h.covers w hw
+    exact ⟨A,hA,hp.1,hp.2.1,hp.2.2.trans hh⟩
+  rintro ⟨A,hA,hp⟩
+  obtain ⟨w,hw,hh⟩ := h.realizes A hA
+  exact ⟨w,hw,(he w hw).symm ▸ (show p ∈ Gibbs.simplex (active s a w) from
+    ⟨hp.1,hp.2.1,hp.2.2.trans hh⟩)⟩
+
 namespace Expansion
 
 variable (H : Expansion F s a u U V Y) (h : Scan U V Y W)
