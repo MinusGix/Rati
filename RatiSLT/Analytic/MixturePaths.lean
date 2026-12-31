@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.LossSplit
-import RatiSLT.Phase.ClusterPaths
+import RatiSLT.Phase.JointSupport
 
 /-!
 # Exact empirical itineraries and recurrent mixtures under fixed priors
@@ -133,11 +133,12 @@ def shares (β : ℝ) (Xs : ℕ → Ω → X) (x : ℕ × Ω) (i : I) :=
   M.share (A.curve i) β Xs x
 
 omit [MeasurableSpace Ω] in
-/-- Normalization is exact whenever the two base evidences are
-positive. Components may have zero evidence. -/
+/-- Normalization is exact at every valid sample, including at time
+zero. Individual components may have zero evidence. -/
 theorem normalized {x : ℕ × Ω} (hv : B.Valid Xs x) {β : ℝ}
-    (hp : 0 < M.value β Xs x) (h : 0 < M.lam) (hp' : 0 < (M.byLoss h).value β Xs x) :
-    A.shares M β Xs x ∈ Gibbs.simplex univ := by
+    (h : 0 < M.lam) : A.shares M β Xs x ∈ Gibbs.simplex univ := by
+  have hp := M.value_pos hv β
+  have hp' := (M.byLoss h).value_pos hv β
   let b := fun _ : ℕ × Ω => β
   let ν := M.post b Xs x
   let g i := (A.curve i).factor ∘ B.excess
@@ -163,7 +164,7 @@ theorem normalized {x : ℕ × Ω} (hv : B.Valid Xs x) {β : ℝ}
 
 /-- Shares along any temperature sequence on a single stream. -/
 def history (β : ℕ → ℝ) (Xs : ℕ → Ω → X) (ω : Ω) (n : ℕ) :=
-  A.shares M (β n) Xs (n,ω)
+  A.shares M (β n) Xs (n, ω)
 
 /-- The index type is fixed. A single full-measure set works for all
 splittings, base modifications and temperature schedules. -/
@@ -171,13 +172,11 @@ theorem stream (I : Type*) [Fintype I] (B : Basin q) (hiid : IsIIDSample q Xs P)
     ∀ᵐ ω ∂P, ∀ (M : B.Modification), 0 < M.lam → ∀ β : ℕ → ℝ,
       Tendsto (fun n => n * β n) atTop atTop →
       Tendsto (fun n => β n * log (log n) / log (n * β n)) atTop (𝓝 0) →
-      (∀ᶠ n in atTop, ∀ A : Allocation I, A.history M β Xs ω n ∈ Gibbs.simplex univ) ∧
+      (∀ n, ∀ A : Allocation I, A.history M β Xs ω n ∈ Gibbs.simplex univ) ∧
       ∀ A : Allocation I, Tendsto (fun n => dist (A.path (log (log (n * β n))))
         (A.history M β Xs ω n)) atTop (𝓝 0) := by
-  filter_upwards [B.ae_valid hiid,sublogarithmic B hiid,tracks B hiid] with ω hv hs hw M h β ht hb
-  constructor
-  · filter_upwards [(hs M β ht hb).1,(hs (M.byLoss h) β ht hb).1] with n h₁ h₂ A
-    exact A.normalized M (hv n) h₁ h h₂
+  filter_upwards [B.ae_valid hiid,tracks B hiid] with ω hv hw M h β ht hb
+  refine ⟨fun n A => A.normalized M (hv n) h,?_⟩
   intro A
   have h' : Tendsto (fun n => A.history M β Xs ω n - A.path (log (log (n * β n))))
       atTop (𝓝 0) := tendsto_pi_nhds.mpr fun i => hw M h β ht hb (A.curve i)
@@ -241,6 +240,8 @@ theorem exponents (h : 0 < M.lam) (i : I) :
       (M.lam + 1) M.mult ↔ ∀ p ∈ A.limits, 0 < p i :=
   (M.piece_law (A.curve i) h).trans (A.positive_iff i)
 
+section Ordinary
+
 variable [IsProbabilityMeasure P] {S : Set (I → ℝ)}
 
 /-- For any fixed split, recurrence of a prescribed set under the
@@ -288,6 +289,105 @@ theorem tied_iff (hiid : IsIIDSample q Xs P) (h : 0 < M.lam) :
   obtain ⟨s,_⟩ := Nodes.sample Profile.log_top
   obtain ⟨A,he⟩ := design s hc hs hm
   exact ⟨A,(A.common_iff M h).mpr (by rwa [he]),(A.trace_iff M hiid h).mpr he⟩
+
+end Ordinary
+
+/-! ## What is learnable from changing mixtures? -/
+
+open Rati.Learning Rati.Condensation Rati.Condensation.CommonRecovery
+open JointSupport
+
+open scoped Classical in
+/-- Ordinary posterior draw distribution. The default at invalid
+samples is immaterial on the common full-measure event. -/
+def draw (h : 0 < M.lam) (Xs : ℕ → Ω → X) (ω : Ω) (n : ℕ) : ProbDist I ℝ :=
+  if hv : B.Valid Xs (n, ω) then
+    let hp := A.normalized M (β := 1) hv h
+    ⟨_,hp.1,hp.2.1⟩
+  else ⟨_,(A.simplex 0).1,(A.simplex 0).2.1⟩
+
+omit [MeasurableSpace Ω] in
+theorem draw_eq (h : 0 < M.lam) {ω : Ω} {n : ℕ} (hv : B.Valid Xs (n, ω)) :
+    (A.draw M h Xs ω n).prob = A.history M (fun _ => 1) Xs ω n := by
+  rw [draw,dite_eq_left hv]
+  rfl
+
+theorem draws (I : Type*) [Fintype I] (B : Basin q) (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ (M : B.Modification) (h : 0 < M.lam) (A : Allocation I),
+      CompactTrace (fun n => (A.draw M h Xs ω n).prob) A.limits := by
+  filter_upwards [B.ae_valid hiid,fixed I B hiid] with ω hv hw M h A
+  simpa only [A.draw_eq M h (hv _)] using! hw M h A
+
+/-- Exact attainable families of groups recurrent with simultaneous
+positive mass, determined by fixed priors. -/
+theorem supports {L : Set (Set I)} :
+    (∃ A : Allocation I, faces A.limits = L) ↔ JointSupport.Connected L := by
+  constructor
+  · rintro ⟨A,rfl⟩
+    exact connected A.shape.2.1 A.shape.2.2
+  intro h
+  obtain ⟨s,_⟩ := Nodes.sample Profile.log_top
+  obtain ⟨A,he⟩ := design s (compact h) (path_connected h).isConnected (subset _)
+  exact ⟨A,by rw [he,realize h]⟩
+
+variable {R Θ : Type} {Z : R → Type} [∀ r, Fintype (Z r)]
+
+/-- The learnable part determined entirely by the deterministic
+phase profile, simultaneously for all readers on one stream. -/
+theorem learnable (I : Type*) [Fintype I] (B : Basin q) (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ (M : B.Modification) (h : 0 < M.lam) (A : Allocation I)
+      (D : Finset R) (K : ∀ r, Θ → Channel I (Z r) ℝ),
+      learnablePart D (JointSupport.reader (A.draw M h Xs ω) K) =
+        components D (overlapGraph K (faces A.limits)) := by
+  filter_upwards [draws I B hiid] with ω hw M h A D K
+  exact JointSupport.common _ _ _ (hw M h A)
+
+/-- A concrete hierarchy of allocations, all with the same
+underlying prior. The integer parameter bounds how many labels can
+coexist in a subsequential limit. -/
+theorem sparse [Nonempty I] {k : ℕ} (hk : 2 ≤ k) :
+    ∃ A : Allocation I, A.limits = JointSupport.region (skeleton I k) := by
+  have h := skeleton_connected I hk
+  obtain ⟨s,_⟩ := Nodes.sample Profile.log_top
+  exact design s (compact h) (path_connected h).isConnected (subset _)
+
+/-- A single family indexed by k ≥ 2. All one-label marginal traces
+are the closed unit interval, and every family of noisy one-draw
+readers has exactly the same learnable part across k. Nonetheless,
+a binary-output state exclusion experiment has vanishing error
+precisely when the size of the queried group exceeds k.
+
+The schedule, total prior, sample stream and statistical model are
+identical at every level. Only the fixed partition of prior mass
+among the labels changes. -/
+theorem hierarchy (I : Type*) [Fintype I] [Nontrivial I] [DecidableEq I]
+    (B : Basin q) (hiid : IsIIDSample q Xs P) :
+    ∃ A : ∀ k : ℕ, 2 ≤ k → Allocation I, ∀ᵐ ω ∂P,
+      ∀ (M : B.Modification) (h : 0 < M.lam) (k : ℕ) (hk : 2 ≤ k),
+        let w := (A k hk).draw M h Xs ω
+        (∀ i, CompactTrace (fun n => w n i) (Icc (0 : ℝ) 1)) ∧
+        (∀ (D : Finset R) (K : ∀ r, Θ → Channel I (Z r) ℝ),
+          learnablePart D (JointSupport.reader w K) = components D (overlapGraph K univ)) ∧
+        ∀ T : Set I, CanExclude (mixed w (query T)) ↔ k < T.ncard := by
+  have hA (k : ℕ) (hk : 2 ≤ k) := sparse (I := I) hk
+  choose A ha using hA
+  refine ⟨A,?_⟩
+  filter_upwards [draws I B hiid] with ω hw M h k hk
+  have ht := hw M h (A k hk)
+  rw [ha] at ht
+  have hh := realize (skeleton_connected I hk)
+  refine ⟨fun i => ?_,fun D K => ?_,fun T => ?_⟩
+  · rw [← skeleton_marginal hk i]
+    exact ht.image fun _ _ _ _ hp => tendsto_pi_nhds.mp hp i
+  · rw [JointSupport.common D _ K ht,hh]
+    refine CommonRecovery.congr _ fun _ _ _ _ => ?_
+    have he : JointSupport.edge (skeleton I k) = JointSupport.edge univ :=
+      funext fun i => funext fun j => propext
+        ⟨fun _ => mem_univ _,fun _ => skeleton_edge hk i j⟩
+    unfold overlapGraph link
+    rw [he]
+  rw [← not_iff_not,query_iff ht,hh,not_lt]
+  rfl
 
 end Allocation
 

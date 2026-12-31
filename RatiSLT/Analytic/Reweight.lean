@@ -102,6 +102,28 @@ theorem population_bounds {k : ℝ} (hk : 0 < k) :
     (measurable_const.mul B.excess_measurable)
     (fun w h => mul_nonneg hk.le (B.standing.rfv.excessLoss_nonneg w h))
 
+/-- The volume law ensures a nonzero prior. All empirical evidences
+are positive at every valid sample, including at time zero. -/
+theorem value_pos {x : ℕ × Ω} (hv : B.Valid Xs x) (β : ℝ) : 0 < M.value β Xs x := by
+  rw [value,evidence_eq_exp_mul_normalizedEvidence B.standing.compact.measurableSet
+    hv.pos B.standing.mem]
+  refine mul_pos (exp_pos _) ?_
+  let f := empiricalExcessLoss B.p B.w₀ Xs x.1 x.2
+  let G w := exp (-(x.1 * β * f w)) * M.density w
+  have hn : 0 ≤ᵐ[volume.restrict B.W] G := M.nonneg.mono fun w hw =>
+    mul_nonneg (exp_pos _).le hw
+  change 0 < ∫ w in B.W, G w
+  refine lt_of_le_of_ne (integral_nonneg_of_ae hn) fun he => ?_
+  have hh := (integral_eq_zero_iff_of_nonneg_ae hn
+    (M.integrable_exp hv.cont (x.1 * β))).mp he.symm
+  obtain ⟨a,ha,_,_,hb⟩ := M.population_bounds one_pos
+  have hp := (mul_pos ha (laplaceScale_pos (lam := M.lam) (theta := M.mult)
+    (by norm_num : (1 : ℝ) < 2))).trans_le (hb 2 le_rfl).1
+  exact hp.ne' (show M.population 1 2 = 0 from (integral_congr_ae (g := fun _ => 0) (by
+    filter_upwards [hh] with w hw
+    have hz : M.density w = 0 := (mul_eq_zero.mp hw).resolve_left (exp_pos _).ne'
+    simp [hz])).trans (integral_zero _ _))
+
 /-- Uniform nonasymptotic sandwich. Both the time and the powers
 in the conclusion may depend on the observations. -/
 theorem sandwich {l u : ℝ} (hl : 0 < l) (hu : 0 < u) :

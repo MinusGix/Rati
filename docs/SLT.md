@@ -2366,6 +2366,20 @@ In particular the possible recurrent sets under a full tie in those exponents ar
 
 For necessity, successive changes of the profile shrink to zero, so an eventual jump across a gap separating two compact limit sets is impossible. For sufficiency, start with a dense sequence visiting every neighborhood infinitely often. Within the target set insert finite chains of successively smaller mesh between visits. Linear interpolation can leave the target set but contributes no new limits. This works without path connectedness. A diverging clock with vanishing steps visits every prescribed sequence of late phases up to errors tending to zero, even if it sometimes goes backwards.
 
+### 104. The groups of labels that can coexist
+
+Suppose one posterior draw is passed through a noisy sensor. The sensor may depend on an unknown state. The reader is given the sensor output. Condition on one growing training sample as in §103, with the same posterior mixture in all states. For any compact trace $S$, let
+$$
+ \mathcal F(S)=\{T:\exists p\in S,\ \forall i\in T,\ p_i>0\}.
+$$
+[JointSupport](../RatiSLT/Phase/JointSupport.lean) and [MixturePaths](../RatiSLT/Analytic/MixturePaths.lean) prove that these families are exactly the downward closed families with a vertex and a connected graph on their active labels. The realization uses the union of closed simplex faces in the family. Any two active vertices can be joined along edges. Isolated inactive labels never occur in a limiting support.
+
+**What is shared?** For each reader join states $x,y$ if for some $\{i,j\}\in\mathcal F(S)$ a single report is possible both from $i$ in state $x$ and from $j$ in state $y$. Here $i=j$ is allowed. The components of all such links are exactly `CommonRecovery.learnablePart`. This follows by taking the whole trace of the total variation distance. The two label weights must stay positive in the *same* limit. Conversely a collection of two-state readers with one shared erasure symbol recovers every edge from their learnable partitions.
+
+**What does pairwise recovery miss?** Ask the reader to name a state to rule out. An error means ruling out the true state. At each report the optimal decision for the sum of statewise errors excludes a state of minimum likelihood. Vanishing error under every state is impossible precisely when one face can generate a common symbol in all states. Even binary outputs suffice to query an arbitrary face $T$. An extra state always sends false. For each $i\in T$, state $i$ sends false exactly when the label is $i$. Other states always send false. Thus false has persistent simultaneous overlap exactly when $T$ is a face.
+
+`Allocation.hierarchy` realizes every support-size bound $k\ge2$ on the same empirical stream with the same model and total prior. With at least two labels, every individual posterior share has the full recurrent interval $[0,1]$. Every family of one-draw sensors has the same learnable partition at all levels. Yet the exclusion query has vanishing error exactly when $|T|>k$. All these posterior channels use the actual evidence fractions at every valid sample, including the initial sample. The proof of positivity for arbitrary modified priors uses their population integral.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
