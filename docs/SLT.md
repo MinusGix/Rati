@@ -1532,6 +1532,18 @@ $$
 $$
 At a single $w$ the upper decision has limiting probability $P\{J(G)>b/w^k\}$. For every $l<r$ the switch probability in the display is positive precisely when a finite sample can produce a positive $J$ with positive probability. The proof uses homogeneous scaling in Gaussian support and the absence of atoms at positive levels. The gain can vanish identically. For each $\varepsilon>0$, with probability tending to one **every** empirical tie in the interval has $J(\xi_n)>0$ and $|w^k-b/J(\xi_n)|<\varepsilon$. This controls even multiple nearby roots.
 
+### 59. A vanishing basin can decide the majority
+
+[MultiplicityDuel](../RatiSLT/Analytic/MultiplicityDuel.lean) compares equally priced leaders $B,C$ and a third basin $E$ with prior odds $e^{-v}$ relative to either. The three share a reference and RLCT. The leaders have the same multiplicity, population excess integral at every power and linear influence. The third basin has multiplicity one lower. Write $b=e^{-v}A_E/A_B$. For $\beta\to0$ and $t=n\beta\to\infty$, $(\log t)p_E\to_P b/2$. In the critical window $\beta=w^2/\log n$, the signed majority $2p_B-1$ obeys
+$$
+  (\log n)(2p_B-1)=\tfrac12\big[w^2(Q_B-Q_C)-b\big]+o_P(1)
+$$
+uniformly over compact positive ranges of $w$. The $Q$'s are the empirical quadratic scores. Equality of the first influences allows the use of variance corrections, and the equal population integrals cancel all deterministic coefficients of the two leaders. A general refinement identity transports the quadratic scores on a common conull square including the diagonal.
+
+[WBICTransition](../RatiSLTExamples/WBICTransition.lean) realizes this law with two independent sign coordinates. The leaders use different coordinates and $E$ uses the first. For every $d,i\ge0$ the normal crossings have uniform local prior, common $\lambda=1/(4i+8)$ and multiplicities $d+2,d+2,d+1$. Every density is normalized for $c\ge0$, with reference loss $2(\log 2+c)$. At $c=0$ each reference realizes the source. At $c>0$ every parameter gives positive mass to a common source-null outcome.
+
+On the training sample $Q_B-Q_C=\lambda(S_1^2-S_2^2)$ exactly, with $S_j$ the signed count on coordinate $j$ divided by $\sqrt n$. Let $J=\lambda(Z_1^2-Z_2^2)$ for independent standard normals. The limiting majority probability $P\{J>b/w^2\}$ increases strictly, staying between zero and one half for finite $w>0$. On $[l,r]$ with $0<l<r$ the limiting switch probability $P\{b/r^2<J<b/l^2\}$ is strictly positive. Every tie is located by the same observed pair of counts. These results hold for every fixed real $v$ and any iid source implementing the product law.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1580,6 +1592,7 @@ lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
 lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.Analytic.MixedLimit
 lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
 lake build RatiSLT.Analytic.LogCrossing
+lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

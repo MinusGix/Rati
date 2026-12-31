@@ -11,6 +11,7 @@ The examples above include the geometry and stochasticity proofs for
 singular normal crossings and the value-bias symmetry. Build
 `RatiSLTExamples.PhaseTransition`, `RatiSLTExamples.ValueLearning`,
 `RatiSLTExamples.EmpiricalMarket`, `RatiSLTExamples.SignalParity`,
-`RatiSLTExamples.Reentry`, and `RatiSLTExamples.RadialCompetition`
+`RatiSLTExamples.Reentry`, `RatiSLTExamples.RadialCompetition`, and
+`RatiSLTExamples.WBICTransition`
 for applications importing full resolution via `RatiSLT.Analytic`.
 -/

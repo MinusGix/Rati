@@ -291,5 +291,40 @@ theorem probabilities [Nonempty I] (i : I) :
   filter_upwards [Coexistence.Balance.valid hiid D] with x hx
   exact (Coexistence.empirical_eq hx b H d i).symm
 
+/-- Resolve a component with vanishing posterior weight. At precision
+τ it can enter through its own multiplicity delay, through the price
+drift, or through both. This includes inactive components. -/
+theorem mass_scale [Nonempty I] (i : I) {τ : ℝ} (ht : τ ≤ g i) (hd : τ ≤ ρ) :
+    Tendsto (fun x => (L x)^τ * Coexistence.empirical D Xs b d x.1 x.2 i)
+      (inProbability P) (𝓝 (((if τ = g i then p i else 0) +
+        (if τ = ρ then δ i else 0)) * (D i).amplitude / ∑ j, anchor D p g j)) := by
+  have h₁ : Tendsto (fun x => (L x)^τ *
+      (price (D i) Xs b H x (d x i) - p i * (1/L x)^(g i))) (inProbability P)
+      (𝓝 (if τ = ρ then δ i else 0)) := by
+    split_ifs with he
+    · exact he.symm ▸ hp.rate i
+    exact decrease (bounded (hp.rate i)) hb.log_top (lt_of_le_of_ne hd he)
+  have h₂ : Tendsto (fun x => (L x)^τ * (p i * (1/L x)^(g i))) (inProbability P)
+      (𝓝 (if τ = g i then p i else 0)) := by
+    have hl : Tendsto (fun x => (L x)^(τ - g i)) (inProbability P)
+        (𝓝 (if τ = g i then 1 else 0)) := by
+      split_ifs with he
+      · simp [he]
+      simpa only [comp_def, neg_sub] using
+        (tendsto_rpow_neg_atTop (sub_pos.mpr (lt_of_le_of_ne ht he))).comp hb.log_top
+    have hv := hl.const_mul (p i)
+    simp only [mul_ite, mul_one, mul_zero] at hv
+    refine hv.congr' ?_
+    filter_upwards [hb.log_top.eventually_gt_atTop 0] with x hx
+    rw [rpow_sub hx, rpow_natCast, one_div, inv_pow]
+    ring
+  have he := (((h₂.add h₁).mul
+    ((D i).tempering hiid hb.zero hb.scale).relative_limit).div
+    (hp.total_limit hiid hb hr) hp.mass.ne')
+  refine he.congr' ?_
+  filter_upwards [Coexistence.Balance.valid hiid D, hb.scale.eventually_gt_atTop 1] with x hx hx'
+  rw [Coexistence.empirical_eq hx b H d, weight_eq hx', Pi.div_apply, normalized]
+  ring
+
 end Pricing
 end Rati.SLT.Phase.Basin.Mixed

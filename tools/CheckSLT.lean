@@ -52,6 +52,8 @@ import RatiSLT.Analytic.PolePricing
 import RatiSLT.Analytic.MixedPosterior
 import RatiSLT.Analytic.LogCurve
 import RatiSLT.Analytic.LogCrossing
+import RatiSLT.Analytic.MultiplicityDuel
+import RatiSLTExamples.WBICTransition
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -931,6 +933,25 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.tie_probability,
     ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.location,
     ``Rati.SLT.Phase.Basin.Mixed.Axis.TwoTerms.decision,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.mass_scale,
+    ``Rati.SLT.Phase.Basin.Refinement.quadratic,
+    ``Rati.SLT.Phase.Basin.Copies.matched,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.coefficients,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.two_terms,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.switches,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.location,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.uniform,
+    ``Rati.SLT.Phase.Basin.Duel.Matched.extra_rate,
+    ``Rati.SLT.Signal.Temperature.statistical,
+    ``Rati.SLT.Signal.Temperature.realized,
+    ``Rati.SLT.Signal.Temperature.misspecified,
+    ``Rati.SLT.Signal.Temperature.geometry,
+    ``Rati.SLT.Signal.Temperature.counts_law,
+    ``Rati.SLT.Signal.Temperature.sample_gap,
+    ``Rati.SLT.Signal.Temperature.decision_curve,
+    ``Rati.SLT.Signal.Temperature.count_prediction,
+    ``Rati.SLT.Signal.Temperature.switch_probability,
+    ``Rati.SLT.Signal.Temperature.root_location,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
