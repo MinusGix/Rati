@@ -2320,6 +2320,26 @@ This includes the ordinary inverse-moment test at $t=0$ and the empirical mean-s
 
 For the costs in §98 the exact surviving count is the largest $j$ with positive cost somewhere on $S_j$, or zero if there is none. To see necessity, observe that after one cost insertion preserving the coefficient, a second insertion preserves the entire new multiplicity. The first tilted posterior must therefore detect a point of positive cost at its leading local type. The original type at that point is the same by local comparison with a positive unit. This proves equivalence of the two vanishing tests without identifying every chart image with a point of the same local type.
 
+### 101. What continuous priors can hide beyond multiplicity
+
+The restriction to analytic observables in §100 matters. [LogWeight](../RatiSLT/LogWeight.lean) proves the strict inclusions
+$$
+ I_{s,t}\subsetneq\sqrt{I_{s,t}}\subsetneq\overline{I_{s,t}}
+$$
+for **every proper budget ideal** in the continuous ring, under a positive-coefficient volume law, continuous nonnegative loss on the compact region and the stated topological hypotheses. One continuous function belongs to *all* these closures while no positive power belongs to *any* proper ideal.
+
+For the endpoint calculation let $D(x)=\max(1,-\log x)$ for $x>0$. Weight the prior by
+$D(K)^{-p}\max(1,\log D(K))^{-r}$ off the optimum, with $p,r\ge0$. At $s=\lambda$, the new bill is bounded exactly if $m-p<t$, or $m-p=t$ and $r>1$. A shell carrying a fixed fraction of the mass transfers the volume law. The endpoint then reduces to the logarithmic series test. Halving the exponents $m-t,1$ gives a continuous observable whose square enters the ideal before the observable itself.
+
+[SlowCost](../RatiSLT/Analytic/SlowCost.lean) proves an empirical version for any modification in §98 with $\lambda>0$. If $T$ is a possibly data-dependent scale comparable to $n\beta$ in the window there and diverges in probability, the posterior mean of $f(K)$ has tight log ratio to $f(1/T)$ for every continuous nonnegative nondecreasing $f$ positive off zero with $f(x^2)\gtrsim f(x)$ near zero. Insertions of $K$ and $K^2$ control the first two moments of $TK$ from the same empirical integral.
+
+For the weights above, including the unit weight when both exponents vanish, the negative log evidence is
+$$
+ n\beta L_n+\lambda\log T-(m-1-p)\log\log T+
+ r\log\log\log T+O_P(1).
+$$
+Thus a **third** logarithm suffices to separate otherwise tied components with the same base prior. For arbitrary finite competitors, `marked_selection` adds the deterministic price $-\log f_i(1/(n\beta))$ to each prior offset in the necessary and sufficient reference-contrast test. Such prior factors can fall outside Watanabe's analytic hypotheses. The underlying model and its empirical fluctuation bound still come from the resolution theorem.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

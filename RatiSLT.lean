@@ -35,6 +35,7 @@ import RatiSLT.InductionStirling
 import RatiSLT.InductionThreshold
 import RatiSLT.InductionTypical
 import RatiSLT.LossWeight
+import RatiSLT.LogWeight
 import RatiSLT.MeanLoss
 import RatiSLT.Phase.Basin
 import RatiSLT.Phase.Competition

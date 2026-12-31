@@ -131,6 +131,7 @@ import RatiSLT.Analytic.Reweight
 import RatiSLT.Analytic.LocalBasins
 import RatiSLT.Analytic.LocalPosterior
 import RatiSLT.Analytic.IntrinsicLoci
+import RatiSLT.Analytic.SlowCost
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1557,6 +1558,17 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.posterior_analytic,
     ``Rati.SLT.Sublevel.Region.closure_iff,
     ``Rati.SLT.Sublevel.Region.local_closure,
+    ``Rati.SLT.shell_bounds,
+    ``Rati.SLT.LogWeight.Slow.transfer,
+    ``Rati.SLT.LogWeight.Slow.mean,
+    ``Rati.SLT.LogWeight.boundary,
+    ``Rati.SLT.LogWeight.strict_chain,
+    ``Rati.SLT.LogWeight.universal_witness,
+    ``Rati.SLT.Phase.Basin.Modification.loss_moments,
+    ``Rati.SLT.Phase.Basin.Modification.slow_rate,
+    ``Rati.SLT.Phase.Basin.Modification.triple_log,
+    ``Rati.SLT.Phase.Basin.Modification.third_order,
+    ``Rati.SLT.Phase.Basin.Modification.marked_selection,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

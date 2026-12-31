@@ -56,35 +56,38 @@ theorem sublevel_outer_shell (h : HasLLCExponentsOn μ S K l m) (hl : 0 < l) :
   apply (mul_le_mul_iff_left₀ hB).mp
   linarith only [mul_le_mul_of_nonneg_left h₁ hB.le, h₂, hr']
 
-private theorem weight_bounds (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
+/-- Any monotone weight of the loss can be estimated by retaining
+just the outer shell for the lower bound. -/
+theorem shell_bounds {g : ℝ → ℝ} (hS : MeasurableSet S) (hμ : μ S ≠ ⊤)
     (hK : Measurable K) (h₀ : ∀ w ∈ S, 0 ≤ K w)
-    (hr : 0 ≤ r) (hc : 1 ≤ c) {ε : ℝ} (hε : 0 < ε) :
+    (hp : ∀ x > 0, 0 ≤ g x) (hg : MonotoneOn g (Ici 0))
+    (hc : 1 ≤ c) {ε : ℝ} (hε : 0 < ε) :
     let V := sublevelVol μ S K
-    let U := sublevelVol (weightedPrior μ (fun w => K w ^ r)) S K
-    (ε / c) ^ r * (V ε - V (ε / c)) ≤ U ε ∧ U ε ≤ ε ^ r * V ε := by
+    let U := sublevelVol (weightedPrior μ (fun w => g (K w))) S K
+    g (ε / c) * (V ε - V (ε / c)) ≤ U ε ∧ U ε ≤ g ε * V ε := by
   let D (t : ℝ) := S ∩ {w | K w ≤ t}
-  let ν := weightedPrior μ (fun w => K w ^ r)
+  let ν := weightedPrior μ (fun w => g (K w))
   have hD (t) : MeasurableSet (D t) := hS.inter (measurableSet_le hK measurable_const)
   have hfin : μ (D ε) ≠ ⊤ := measure_ne_top_of_subset inter_subset_left hμ
   have hc' := zero_lt_one.trans_le hc
   have hsub : D (ε / c) ⊆ D ε := fun w hw =>
     ⟨hw.1, hw.2.trans (div_le_self hε.le hc)⟩
-  have hub : ν (D ε) ≤ ENNReal.ofReal (ε ^ r) * μ (D ε) :=
-    weightedPrior_le (hD ε) fun w hw => Real.rpow_le_rpow (h₀ w hw.1) hw.2 hr
-  have hnt := ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := ε ^ r)) hfin
-  have hlb : ENNReal.ofReal ((ε / c) ^ r) * μ (D ε \ D (ε/c)) ≤ ν (D ε) := by
+  have hub : ν (D ε) ≤ ENNReal.ofReal (g ε) * μ (D ε) :=
+    weightedPrior_le (hD ε) fun w hw => hg (h₀ w hw.1) hε.le hw.2
+  have hnt := ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := g ε)) hfin
+  have hlb : ENNReal.ofReal (g (ε / c)) * μ (D ε \ D (ε/c)) ≤ ν (D ε) := by
     refine le_trans ?_ (measure_mono (μ := ν) (sdiff_subset (t := D (ε/c))))
     have hm := (hD ε).diff (hD (ε/c))
     unfold ν weightedPrior
     rw [← setLIntegral_const, withDensity_apply _ hm]
     refine setLIntegral_mono' hm fun w hw => ENNReal.ofReal_le_ofReal
-      (Real.rpow_le_rpow (by positivity) ?_ hr)
+      (hg (div_pos hε hc').le (h₀ w hw.1.1) ?_)
     exact le_of_not_ge fun h => hw.2 ⟨hw.1.1, h⟩
   have h₁ := ENNReal.toReal_mono (ne_top_of_le_ne_top hnt hub) hlb
   have h₂ := ENNReal.toReal_mono hnt hub
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hp _ (div_pos hε hc')),
     ← measureReal_def, measureReal_sdiff hsub (hD _) hfin] at h₁
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)] at h₂
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hp _ hε)] at h₂
   exact ⟨h₁, h₂⟩
 
 /-- Weighting by K^r raises the exponent by r without a new geometric
@@ -111,7 +114,9 @@ theorem weightedPrior_loss_power (h : HasLLCExponentsOn μ S K l m) (hl : 0 < l)
     change ‖V ε‖ ≤ _ at hu'
     change _ ≤ B * ‖V ε‖ at hd'
     change V (ε/c) ≤ V ε / 2 at hs'
-    obtain ⟨h₁, h₂⟩ := weight_bounds hS hμ hK h₀ hr hc hp
+    obtain ⟨h₁, h₂⟩ := shell_bounds (g := fun x => x ^ r) hS hμ hK h₀
+      (fun _ hx => Real.rpow_nonneg hx.le _)
+      (fun _ hx _ _ h => Real.rpow_le_rpow hx h hr) hc hp
     have heq : llcScale (l + r) m ε = ε ^ r * llcScale l m ε := by
       rw [llcScale, llcScale, Real.rpow_add hp]
       ring
