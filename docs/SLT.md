@@ -2264,6 +2264,23 @@ For integer powers [AtlasTilt](../RatiSLT/Analytic/AtlasTilt.lean) constructs a 
 
 Take $u_i=f_i^2$ for globally analytic functions $f_i$ nonzero somewhere. For every integer multi-index $n$, `Family.analytic_ideals` decides membership of $\prod_i f_i^{n_i}$ in the sublevel ideal at $(s,t)$. Require $s\le L_{aj}(n)$ in every active row. In every chart with equality, the number of equalities must be strictly below $t$. At $t=0$ this is the strict halfspace test for the weighted inverse-loss moment, including the convention on the exact zero set. This computes the filtration on every prescribed finite family of products. Coherence of an analytic sheaf and a resolution independent of the observables are separate questions.
 
+### 98. Prior changes, surviving observables and empirical reviews
+
+[Reweight](../RatiSLT/Analytic/Reweight.lean) handles any integrable nonnegative density $\rho$ supported, up to null sets, by the original prior. Supply two-sided volume exponents $(l,m)$ for this density. For $t\ge2$ with $n\beta/t$ in a fixed compact positive interval, it gives
+$$
+\left|F_n(\rho)-n\beta L_n(w_0)-l\log t+(m-1)\log\log t\right|
+\le C_\rho + D_n\beta/2 .
+$$
+Here $D_n$ is the original resolution's deviation bound. There is a tight choice in probability, and one sample event giving an $O(\log\log n)$ choice simultaneously for every prior change. The result gives a tight error for tight, adaptive positive inverse temperatures on such a window. It does not assert a distributional limit for that error. `Modification.select_iff` gives the exact concentration test across different models with log prior offsets and bounded deterministic powers at diverging effective size. The modified population score gap must dominate the reference noise, of order one for constant contrasts and $1+\beta\sqrt n$ otherwise.
+
+[MarkedMoments](../RatiSLT/Analytic/MarkedMoments.lean) uses §97 to supply the volume law for every real $r\ge0$. Under $\varphi_r$, the empirical moment of $\prod u_i^{s_i}$, $s_i\ge0$, has two-sided order
+$$
+t^{\lambda(r)-\lambda(r+s)}(\log t)^{m(r+s)-m(r)}.
+$$
+For each minimizing row at $r$ retain it exactly when $v_{iaj}=0$ for every $i$ with $s_i>0$. Let $k$ be the largest count of retained rows on any one chart. If $k=0$ the moment decays polynomially. Otherwise its order is $(\log t)^{k-m(r)}$. At bounded positive temperatures on a compact interval it goes to zero in probability exactly when the cost vanishes on every image of an intersection of $m(r)$ minimizing coordinate divisors. Each such image lies in the optimum set. Changing the positive powers without changing their support preserves this trichotomy.
+
+[EmpiricalIdeals](../RatiSLT/Analytic/EmpiricalIdeals.lean) removes the finite alphabet hypothesis for a fixed basin or any countable catalogue. On **one** probability-one event choose a basin, a nonnegative measurable integrable cost, a power calendar $n\beta_n\asymp n^r$ with $0<r<1$, and nonnegative review weights with block exposure $(x,y)$. The realized weighted discounts are summable exactly at sublevel budget $(\lambda+x,m-1+y)$. This is the precise logical-inductor criterion for the single-claim desks with a uniform short limit. Failure gives an exploit by buying one unit each day. For a squared observable the criterion is ideal membership, and for products of analytic costs it is the finite row test in §97. The comparison of empirical and deterministic kernels uses only the original volume law and works even for irregular cost-weighted sublevels.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

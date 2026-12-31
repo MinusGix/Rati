@@ -125,6 +125,9 @@ import RatiSLT.Analytic.JumpingLocus
 import RatiSLT.Analytic.MarkedAtlas
 import RatiSLT.Analytic.MarkedVolume
 import RatiSLT.Analytic.RealCube
+import RatiSLT.Analytic.EmpiricalIdeals
+import RatiSLT.Analytic.MarkedMoments
+import RatiSLT.Analytic.Reweight
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1503,6 +1506,29 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.ideal_iff,
     ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.integrable_iff,
     ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.analytic_ideals,
+    ``Rati.SLT.Phase.Basin.Modification.sandwich,
+    ``Rati.SLT.Phase.Basin.Modification.simultaneous,
+    ``Rati.SLT.Phase.Basin.Modification.expansion,
+    ``Rati.SLT.Phase.Basin.Modification.ratio_rate,
+    ``Rati.SLT.Phase.Basin.Modification.gap_iff,
+    ``Rati.SLT.Phase.Basin.Modification.select_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.survivor_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.strict_increase,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.persistent_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.stratum_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.stratum_optimal,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.remaining_congr,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.empirical,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.rare_iff,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.logarithmic,
+    ``Rati.SLT.Phase.Basin.MarkedAtlas.Family.zero_iff,
+    ``Rati.SLT.Phase.Basin.Reviews.controlled,
+    ``Rati.SLT.Phase.Basin.Reviews.catalogue,
+    ``Rati.SLT.Phase.Basin.Reviews.Controlled.inductor,
+    ``Rati.SLT.Phase.Basin.Reviews.Controlled.exploit,
+    ``Rati.SLT.Phase.Basin.Reviews.Controlled.ideal,
+    ``Rati.SLT.Phase.Basin.Reviews.Controlled.analytic,
+    ``Rati.SLT.Phase.Basin.Reviews.Controlled.real_powers,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
