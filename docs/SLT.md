@@ -1055,6 +1055,28 @@ where $h_\epsilon$ is the hard sublevel score in §29. The quadratic correction 
 
 **Why both tests are necessary.** [PairKernel](../RatiSLT/Phase/PairKernel.lean) treats arbitrary integrable centered symmetric kernels with integrable diagonal. For bounded centered $u$ the product $\prod_i(1+\mathrm i u(X_i)/\sqrt n)$ has mean one and uniformly bounded modulus. The real part of its expectation against the pair statistic equals the diagonal mean minus $(1-1/n)E[J(X,Y)u(X)u(Y)]$ for independent $X,Y$. Uniform integrability makes these tests applicable at a constant limit. Polarization and rectangles force the difference kernel to vanish under the product law. Continuity in the resolved features upgrades equality to a conull square, so the statistics agree **exactly** at all dates, even with dependent draws of the same marginal.
 
+## 38. Which side of the fitted crossing wins?
+
+For the high switch in §31 let $s$ be the log prior advantage of the higher-loss basin, $d=L_B-L_C>0$ and $b=s/(nd)$. Under the response window $s\to\infty$, $s/n\to0$, $\sqrt{s/n}\log s\to\infty$ in probability, [QuadraticSwitch](../RatiSLT/Analytic/QuadraticSwitch.lean) gives
+
+$$
+ d(\widehat\tau-\tau_{\rm fit})=2\sqrt b\,(H_B-H_C)+b(Q_B-Q_C)+o_P(b).
+$$
+
+It holds with either the proposed $b$ or the measured $\widehat\tau/n$. Both times are in effective sample units. The expansion uses an estimate of the fitted chord slope and the root identity. The fitted root is accurate to $o_P(b)$ exactly when both kernels in §37 agree. No nonzero deterministic order-$b$ shift fixes a failed test.
+
+**Joint law.** [WBICLaw](../RatiSLT/Analytic/WBICLaw.lean) puts all resolved fields in a finite product, even for heterogeneous basins. A centered Gaussian $Z$ has the covariance of the one-observation innovation vector. Its support is specified by all almost-sure linear relations of that vector. At the limit $H_i$ and $Q_i$ are the linear and quadratic forms of §36 evaluated at $Z_i$. For simultaneous terminal powers converging in probability to positive constants, the same $Z$ drives every Wat09 remainder. A measurable rational cut of the empirical WBIC curve in the logarithmic window equals the unique calibrating temperature with probability tending to one. The order-one terms in its reciprocal converge jointly to the adjustments of §36 on this field.
+
+**Direction.** For $h_B=h_C$ the normalized displacement has limit $Q_B(Z_B)-Q_C(Z_C)$. [QuadraticOrder](../RatiSLT/Analytic/QuadraticOrder.lean) gives three cases.
+
+* Equal pair kernels give zero.
+* A nonzero positive semidefinite difference $J_B-J_C$ gives a strictly positive shift almost surely in the limit. Reverse the order for a negative shift. Positive semidefinite means that every finite Gram matrix on a single conull observation set is positive semidefinite.
+* If neither order holds, the limit law is equivalent to Lebesgue measure on every bounded interval.
+
+Every nonzero quadratic combination has a density. [Rotation](../RatiSLT/Analytic/Rotation.lean) proves the underlying dichotomy for statistics analytic along rotations of independent draws, allowing infinite rank and singular covariance. On each rotation arc the statistic is constant or pulls null sets back to null sets. Invariance and Fubini force any singular mass to imply a constant statistic almost surely.
+
+**Simultaneous comparisons.** Subtracting the fitted log odds from the empirical log odds and dividing by the power gives the same quadratic difference when the linear influences match. If the fitted log odds divided by the power tend to $r_{ij}$, use threshold $a_{ij}-r_{ij}$ on the limiting form for the empirical comparison at $a_{ij}$. The probability limit holds for any finite conjunction, excluding a zero adjusted threshold with zero difference kernel. Its positivity is an observation-space feasibility test. On **every** conull set there must be a finite list of observations and one real weight vector making all the corresponding Gram forms strictly exceed their thresholds together. The analogous switch test allows different prior advantages across pairs on the same training stream.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1083,6 +1105,7 @@ lake build RatiSLT.Analytic.Interpolation RatiSLTExamples.Reentry
 lake build RatiSLT.Analytic.Contact
 lake build RatiSLT.Analytic.WBICLimit
 lake build RatiSLT.Analytic.PairInfluence
+lake build RatiSLT.Analytic.QuadraticOrder
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

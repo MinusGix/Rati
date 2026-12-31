@@ -33,6 +33,8 @@ fi
 lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic \
   RatiSLT.Analytic.Risk RatiSLT.Analytic.WBIC RatiSLT.Analytic.Correction RatiSLT.Analytic.Crossing \
   RatiSLT.Analytic.WBICLimit RatiSLT.Analytic.PairInfluence \
+  RatiSLT.Analytic.QuadraticSwitch RatiSLT.Analytic.Rotation \
+  RatiSLT.Analytic.WBICLaw RatiSLT.Analytic.QuadraticOrder \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \
   RatiSLT.Analytic.Diagram RatiSLT.Analytic.LevelTrace RatiSLT.Analytic.Sublevels \
   RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity \

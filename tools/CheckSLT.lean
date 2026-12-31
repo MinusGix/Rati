@@ -12,6 +12,10 @@ import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.WBICLimit
 import RatiSLT.Analytic.PairInfluence
+import RatiSLT.Analytic.QuadraticSwitch
+import RatiSLT.Analytic.Rotation
+import RatiSLT.Analytic.WBICLaw
+import RatiSLT.Analytic.QuadraticOrder
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -504,6 +508,24 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.constant_gap_iff,
     ``Rati.SLT.Phase.Basin.Atlas.absolute_level_iff,
     ``Rati.SLT.Phase.Basin.log_odds_fitted,
+    ``Rati.SLT.Phase.Basin.Contest.fine_iff,
+    ``Rati.SLT.Phase.Basin.Contest.proposed_expansion,
+    ``Rati.SLT.Phase.Basin.Contest.root_expansion,
+    ``Rati.SLT.Phase.Rotation.field,
+    ``Rati.SLT.Phase.Rotation.Invariant.density,
+    ``Rati.SLT.Phase.Rotation.Matching.support_iff,
+    ``Rati.SLT.Phase.Basin.chart_law,
+    ``Rati.SLT.Phase.Basin.ChartLaw.joint,
+    ``Rati.SLT.Phase.Basin.ChartLaw.calibration_joint,
+    ``Rati.SLT.Phase.Basin.calibrated_ae,
+    ``Rati.SLT.Phase.Basin.ChartLaw.closed_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.density_iff_kernel,
+    ``Rati.SLT.Phase.Basin.ChartLaw.two_sided,
+    ``Rati.SLT.Phase.Basin.ChartLaw.feasible_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.odds_probability,
+    ``Rati.SLT.Phase.Basin.ChartLaw.switch_limit,
+    ``Rati.SLT.Phase.Basin.ChartLaw.switch_probability,
+    ``Rati.SLT.Phase.Basin.ChartLaw.wins_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
