@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.Ensemble
-import RatiSLT.Phase.Reflection
+import RatiSLT.Phase.Occupation
 import RatiSLT.Phase.Panels
 
 /-!
@@ -15,10 +15,11 @@ regret of following the current empirical leader among the optimal
 references. This reference strategy needs no data-dependent local
 integrals. We let it randomize arbitrarily across exact ties.
 
-Two different estimates matter. Weighted prediction within each basin
-is negligible at scale √n by the resolved fresh-draw envelope. Weighted
-differences of optimal references cancel as martingale transforms
-because distinct fits separate at a typical date.
+Weighted prediction within each basin is negligible at the
+quarter-power scale by the resolved fresh-draw envelope. Disagreement on
+distinct optimal references outside a logarithmic strip is summable.
+Inside the strip an occupation estimate gives a strong quarter-power
+rate up to logarithms, also comparing powers on the same history.
 -/
 
 noncomputable section
@@ -26,7 +27,7 @@ namespace Rati.SLT.Phase.Basin.Ensemble
 
 open MeasureTheory ProbabilityTheory Filter Topology Real Set SingularLearningTheory Function
 
-open Sequential LogAverage Learning
+open Sequential LogAverage Learning Occupation
 variable {I X Ω : Type*} [Fintype I] [Nonempty I] [mx : MeasurableSpace X]
   [m : MeasurableSpace Ω] {q : Measure X} [IsProbabilityMeasure q]
   {P : Measure Ω} [IsProbabilityMeasure P] {Xs : ℕ → Ω → X} {β : ℝ}
@@ -188,17 +189,14 @@ theorem root_sum {f : ℕ → ℝ} (h : Tendsto (fun n : ℕ => √n * |f n|) at
 omit [IsProbabilityMeasure P] in
 /-- Uniform over arbitrary allocations of mass in [0,1] along a
 typical path. No predictability is needed for conditional losses. -/
-theorem allocation_loss (B : Basin q) (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
+theorem allocation_loss_rate (p : ℝ) (B : Basin q) (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
     ∀ᵐ ω ∂P, ∀ v : ℕ → ℝ, (∀ n, |v n| ≤ 1) →
-      Tendsto (fun n => (∑ i ∈ Finset.range n, v i * B.predictiveLoss β Xs i ω) / √n)
+      Tendsto (fun n => (∑ i ∈ Finset.range n, v i * B.predictiveLoss β Xs i ω) / rate p n)
         atTop (𝓝 0) := by
   obtain ⟨K,hK,h⟩ := B.deviation_lil hiid
   obtain ⟨C,hc,T,_,he⟩ := B.error_bound Xs
-  have ht := (log_div_sqrt.const_mul (C*(1+β)*(1+K*β)))
-  rw [mul_zero] at ht
   filter_upwards [h, B.ae_valid hiid] with ω hw hv v hh
-  refine root_sum (squeeze_zero' (Eventually.of_forall fun n =>
-    mul_nonneg (sqrt_nonneg _) (abs_nonneg _)) ?_ ht)
+  refine harmonic_rate p (C := C*(1+β)*(1+K*β)) (by positivity) ?_
   filter_upwards [hw, (tendsto_natCast_atTop_atTop.atTop_mul_const hβ).eventually_ge_atTop T,
     Profile.log_top.eventually_ge_atTop 1, eventually_gt_atTop 0]
     with n hn ht hl hp
@@ -207,22 +205,29 @@ theorem allocation_loss (B : Basin q) (hiid : IsIIDSample q Xs P) (hβ : 0 < β)
   have h₁ : 1 + K*log (log n)*β ≤ (1+K*β)*log n := by
     have hg := Real.log_le_sub_one_of_pos (zero_lt_one.trans_le hl)
     linarith [mul_le_mul_of_nonneg_left hg (mul_nonneg hK.le hβ.le), mul_nonneg hK.le hβ.le]
-  rw [abs_mul,← mul_div_assoc, le_div_iff₀ (by positivity)]
+  rw [abs_mul]
   have hh' := mul_le_of_le_one_left (abs_nonneg (B.predictiveLoss β Xs n ω)) (hh n)
   rw [abs_mul,abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n)] at hu
   calc
     _ ≤ (n:ℝ) * |B.predictiveLoss β Xs n ω| := by
-      rw [mul_right_comm, ← sq, sq_sqrt (Nat.cast_nonneg _)]
       exact mul_le_mul_of_nonneg_left hh' (Nat.cast_nonneg _)
     _ ≤ _ := hu.trans (by
       rw [mul_right_comm C, mul_assoc (C * (1+β))]
       exact mul_le_mul_of_nonneg_left h₁ (by positivity))
 
+omit [IsProbabilityMeasure P] in
+theorem allocation_loss (B : Basin q) (hiid : IsIIDSample q Xs P) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, ∀ v : ℕ → ℝ, (∀ n, |v n| ≤ 1) →
+      Tendsto (fun n => (∑ i ∈ Finset.range n, v i * B.predictiveLoss β Xs i ω) / √n)
+        atTop (𝓝 0) := by
+  filter_upwards [allocation_loss_rate 2 B hiid hβ] with ω h v hv
+  exact to_root 2 (h v hv)
+
 /-- Local prediction terms in realized log scores, charged only
 according to a predictable weight. -/
-theorem Stake.forecast (h : Stake hiid w) (B : Basin q) (hβ : 0 < β) :
+theorem Stake.forecast_rate (p : ℝ) (h : Stake hiid w) (B : Basin q) (hβ : 0 < β) :
     ∀ᵐ ω ∂P, Tendsto (fun n => (∑ i ∈ Finset.range n, w i ω *
-      log (B.prediction β Xs i ω (Xs i ω))) / √n) atTop (𝓝 0) := by
+      log (B.prediction β Xs i ω (Xs i ω))) / rate p n) atTop (𝓝 0) := by
   obtain ⟨U,s,T,hU,hp,hi,hs,he⟩ := B.prediction_envelope hiid hβ
   let u (i) := (h.adapted i).mk _
   have hu : ∀ᵐ ω ∂P, ∀ i, w i ω = u i ω := ae_all_iff.mpr fun i => (h.adapted i).ae_eq_mk
@@ -241,14 +246,19 @@ theorem Stake.forecast (h : Stake hiid w) (B : Basin q) (hβ : 0 < β) :
     exact (mul_le_of_le_one_left (abs_nonneg _) (h.abs _ _)).trans
       (hn β ⟨hβ,le_rfl⟩ ht _ hxx)
   filter_upwards [hu,LogAverage.law hiid hm hU (fun x => (hp x).le) hi hs hx,
-    allocation_loss B hiid hβ] with ω hw ht ha
-  have hh := (ht.mul log_div_sqrt).sub (ha (fun k => w k ω) (fun k => h.abs k ω))
+    allocation_loss_rate p B hiid hβ] with ω hw ht ha
+  have hh := (ht.mul (log_rate p)).sub (ha (fun k => w k ω) (fun k => h.abs k ω))
   rw [zero_mul,sub_zero] at hh
   refine hh.congr' ?_
   filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
   rw [div_mul_div_cancel₀ hn.ne',← sub_div,← Finset.sum_sub_distrib]
   refine congrArg (· / _) (Finset.sum_congr rfl fun i _ => ?_)
   simp [f,predictiveLoss,integral_const_mul,hw]
+theorem Stake.forecast (h : Stake hiid w) (B : Basin q) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (∑ i ∈ Finset.range n, w i ω *
+      log (B.prediction β Xs i ω (Xs i ω))) / √n) atTop (𝓝 0) := by
+  filter_upwards [h.forecast_rate 2 B hβ] with ω hw
+  exact to_root 2 hw
 
 variable (D : I → Basin q) (a : I)
 
@@ -435,60 +445,116 @@ theorem Follows.disagreement (h : Follows D a hiid b)
     exact squeeze_zero (fun n => (hw.bound n ω).1)
       (fun n => mul_le_of_le_one_right ((law ..).nonneg i) ((b n ω).le_one j)) ht
 
-private theorem Follows.pair (h : Follows D a hiid b)
+omit [IsProbabilityMeasure P] in
+/-- Outside a logarithmic strip the product of a posterior and a
+leader weight is eventually at most n⁻³. The width is deterministic
+and depends on the local learning coefficients and temperature. -/
+theorem Follows.strip (h : Follows D a hiid b) (hβ : 0 < β) (i j : I)
+    (ht : i ∈ tied D a) :
+    ∃ C ≥ (0:ℝ), ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
+      ω ∉ Occupation.strip ((D j).contrast (D i)) Xs C n →
+      |law D β Xs n ω i * b n ω j| ≤ 1 / (n : ℝ) ^ 3 := by
+  let L := |(D i).lam| + |(D j).lam| + 5
+  have hL : 0 ≤ L := by unfold L; positivity
+  refine ⟨L / β,div_nonneg hL hβ.le,?_⟩
+  filter_upwards [h.support,(D i).ae_valid hiid,(D j).ae_valid hiid,
+    (D i).relative_rate hiid hβ,(D j).relative_rate hiid hβ] with ω hw vi vj hi hj
+  filter_upwards [hi.abs.eventually_le_const (lt_add_one _),hj.abs.eventually_le_const
+    (lt_add_one _),Profile.log_top.eventually_gt_atTop 0,eventually_gt_atTop 0]
+    with n hi' hj' hl hn hx
+  by_cases hb : b n ω j = 0
+  · rw [hb,mul_zero,abs_zero]; positivity
+  have hs : fitLog D Xs n ω i ≤ fitLog D Xs n ω j := by
+    rw [(hw n j hb).2]
+    exact Finset.le_sup' _ ht
+  have hu : L / β * clock n < fitLog D Xs n ω j - fitLog D Xs n ω i := by
+    apply lt_of_not_ge
+    intro hz
+    apply hx
+    change |∑ k ∈ Finset.range n, (D j).contrast (D i) (Xs k ω)| ≤ _
+    rw [contrast_fitLog,abs_of_nonneg (sub_nonneg.mpr hs)]
+    exact hz
+  have hlog : log n ≤ clock n :=
+    log_le_log (by positivity) (le_add_of_nonneg_right zero_le_two)
+  have hh := mul_le_mul_of_nonneg_left hlog (div_nonneg hL hβ.le)
+  have hh' := mul_lt_mul_of_pos_left (hh.trans_lt hu) hβ
+  rw [← mul_assoc,mul_div_cancel₀ _ hβ.ne'] at hh'
+  rw [abs_div,abs_neg,abs_of_pos hl,div_le_iff₀ hl] at hi' hj'
+  rw [abs_of_nonneg (mul_nonneg ((law ..).nonneg i) ((b ..).nonneg j))]
+  have hpow : 1 / (n:ℝ)^3 = exp (-(3 * log n)) := by
+    rw [Real.exp_neg,← Nat.cast_ofNat (R := ℝ) (n := 3),Real.exp_nat_mul,
+      Real.exp_log (by positivity),one_div]
+  rw [hpow]
+  refine (mul_le_of_le_one_right ((law ..).nonneg i) ((b ..).le_one j)).trans
+    ((posterior_le_odds (energies D β Xs (n,ω)) i j).trans (exp_le_exp.mpr ?_))
+  change (D j).energy β Xs (n,ω) - (D i).energy β Xs (n,ω) ≤ _
+  have e (k : I) (hv : (D k).Valid Xs (n,ω)) : (D k).energy β Xs (n,ω) =
+      -β * fitLog D Xs n ω k - log ((D k).relative β Xs (n,ω)) := hv.energy β
+  rw [e _ (vj n),e _ (vi n)]
+  unfold L at hh'
+  linarith only [hh',(le_abs_self _).trans hi',(neg_le_abs _).trans hj']
+
+private theorem Follows.pair_rate {p : ℝ} (hp : 1 < p) (h : Follows D a hiid b)
     (ha : ∀ i, (D a).loss ≤ (D i).loss) (hi : ∀ i, Integrable (D i).reference q)
     (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (hβ : 0 < β) (i j : I) :
-    Tendsto (fun x => (∑ k ∈ Finset.range x.1, law D β Xs k x.2 i * b k x.2 j *
-      (D j).contrast (D i) (Xs k x.2)) / √x.1) (inProbability P) (𝓝 0) := by
-  by_cases he : (D i).reference =ᵐ[q] (D j).reference
-  · have hz : ∀ᵐ ω ∂P, ∀ k, (D i).reference (Xs k ω) = (D j).reference (Xs k ω) :=
-      ae_all_iff.mpr fun k => (hiid.measurePreserving k).quasiMeasurePreserving.ae he
-    refine tendsto_const_nhds.congr' (eventually_of_ae (.of_forall fun n => ?_))
-    filter_upwards [hz] with ω hw
-    simp [contrast,hw]
+    ∀ᵐ ω ∂P, Tendsto (fun n => (∑ k ∈ Finset.range n, law D β Xs k ω i * b k ω j *
+      (D j).contrast (D i) (Xs k ω)) / rate p n) atTop (𝓝 0) := by
+  by_cases hj : j ∈ tied D a
+  swap
+  · filter_upwards [h.support] with ω hw
+    have hz (k) : b k ω j = 0 := by by_contra he; exact hj (hw k j he).1
+    simp [hz]
   let w k ω := law D β Xs k ω i * b k ω j
-  let c := (D i).loss - (D j).loss
   have hw : Stake hiid w := (law_stake D hiid β i).mul (h.past j)
-  let g x := (D j).contrast (D i) x - c
-  have hm : Measurable g :=
-    ((D j).measurable_reference.sub (D i).measurable_reference).sub measurable_const
-  have hL : MemLp g 2 q := (contrast_memLp D a j i h₂).sub (memLp_const c)
-  have h₀ : ∫ x, g x ∂q = 0 := by
-    unfold g
-    rw [integral_sub ((contrast_memLp D a j i h₂).integrable (by norm_num))
-      (integrable_const c), (D j).contrast_mean (D i) (hi j) (hi i)]
-    simp [c]
-  have ht := hw.centered hm hL h₀ (h.disagreement ha hi h₂ hβ i j he)
-  have hu : Tendsto (fun x => (∑ k ∈ Finset.range x.1, w k x.2 * c) / √x.1)
-      (inProbability P) (𝓝 0) := by
-    refine tendsto_inProbability_iff.mpr (tendstoInMeasure_of_tendsto_ae (fun n =>
-      ((Finset.aestronglyMeasurable_fun_sum (Finset.range n) fun k _ =>
-        (hw.meas k).mul (aestronglyMeasurable_const (b := c))).aemeasurable.div_const
-          (√(n:ℝ))).aestronglyMeasurable) ?_)
-    rcases (ha i).eq_or_lt with hi' | hg
-    · filter_upwards [h.support] with ω hω
-      have hf (k) : w k ω * c = 0 := by
-        by_cases hj : b k ω j = 0
-        · simp [w,hj]
-        simp [c,(mem_tied D a j).mp (hω k j hj).1,hi']
-      simpa only [hf,Finset.sum_const_zero,zero_div] using
-        (tendsto_const_nhds (x := (0:ℝ)) (f := (atTop : Filter ℕ)))
-    · filter_upwards [excluded_path D a i hiid hi hβ hg] with ω hω
-      apply root_sum
-      have hv := (hω (1/2)).mul_const |c|
-      rw [zero_mul] at hv
-      refine squeeze_zero (fun n => mul_nonneg (sqrt_nonneg _) (abs_nonneg _)) ?_ hv
-      intro n
-      rw [sqrt_eq_rpow,abs_mul,abs_of_nonneg (hw.bound n ω).1,← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-        (mul_le_of_le_one_right ((law ..).nonneg i) ((b n ω).le_one j)) (by positivity))
-        (abs_nonneg _)
-  have hs := ht.add hu
-  rw [add_zero] at hs
-  refine hs.congr fun x => ?_
-  rw [← add_div,← Finset.sum_add_distrib]
-  refine congrArg (· / _) (Finset.sum_congr rfl fun k _ => ?_)
-  simp [g,w,mul_sub]
+  let g := (D j).contrast (D i)
+  have hg : Measurable g := (D j).measurable_reference.sub (D i).measurable_reference
+  have hg' : MemLp g 2 q := contrast_memLp D a j i h₂
+  rcases (ha i).eq_or_lt with he|he
+  · by_cases hn : g =ᵐ[q] 0
+    · filter_upwards [ae_all_iff.mpr fun k =>
+        (hiid.measurePreserving k).quasiMeasurePreserving.ae hn] with ω hω
+      have hh (k) : (D j).contrast (D i) (Xs k ω) = 0 := hω k
+      simp [hh]
+    have hc : ∫ x, g x ∂q = 0 := by
+      unfold g
+      rw [contrast_mean _ _ (hi j) (hi i),
+        (mem_tied _ _ _).mp hj,he,sub_self]
+    obtain ⟨C,hC,hl⟩ := h.strip hβ i j ((mem_tied _ _ _).mpr he.symm)
+    exact localized hiid hg hg' hc hn hp hw.adapted hw.abs hC hl
+  filter_upwards [excluded_path D a i hiid hi hβ he, remainder hiid hg hg'] with ω hh hr
+  refine (hr (fun k => w k ω) ?_).hasSum.tendsto_sum_nat.div_atTop
+    (rate_top (zero_lt_one.trans hp))
+  have ht := hh (↑(3:ℕ))
+  simp only [Real.rpow_natCast] at ht
+  filter_upwards [ht.eventually_le_const zero_lt_one,eventually_gt_atTop 0] with n hn hn'
+  rw [abs_of_nonneg (hw.bound _ _).1,le_div_iff₀' (by positivity)]
+  exact le_trans (mul_le_mul_of_nonneg_left (mul_le_of_le_one_right
+    ((law ..).nonneg i) ((b ..).le_one j)) (by positivity)) hn
+
+/-- Almost-sure comparison at the quarter-power scale, up to logarithms. -/
+theorem Follows.difference_rate {p : ℝ} (hp : 1 < p) (h : Follows D a hiid b)
+    (ha : ∀ i, (D a).loss ≤ (D i).loss) (hi : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (∑ k ∈ Finset.range n,
+      ((∑ j, b k ω j * (D j).reference (Xs k ω)) -
+       ∑ i, law D β Xs k ω i * (D i).reference (Xs k ω))) / rate p n)
+      atTop (𝓝 0) := by
+  filter_upwards [ae_all_iff.mpr fun i => ae_all_iff.mpr fun j =>
+    h.pair_rate hp ha hi h₂ hβ i j] with ω hw
+  have ht := tendsto_finsetSum Finset.univ fun i _ =>
+    tendsto_finsetSum Finset.univ fun j _ => hw i j
+  simp only [Finset.sum_const_zero] at ht
+  refine ht.congr fun n => ?_
+  simp only [← Finset.sum_div]
+  congr 1
+  simp_rw [show ∀ i, (∑ j, ∑ k ∈ Finset.range n,
+      law D β Xs k ω i * b k ω j * (D j).contrast (D i) (Xs k ω)) =
+      ∑ k ∈ Finset.range n, ∑ j, law D β Xs k ω i * b k ω j *
+      (D j).contrast (D i) (Xs k ω) from fun i => Finset.sum_comm]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [contrast,Pi.sub_apply,mul_sub,mul_assoc,Finset.sum_sub_distrib,← Finset.mul_sum,
+    ← Finset.sum_mul,ProbDist.sum_eq_one,one_mul]
 
 /-- Following the empirical leader and allocating by posterior
 weight earn the same cumulative reference score up to oₚ(√n). -/
@@ -499,20 +565,17 @@ theorem Follows.difference (h : Follows D a hiid b)
       ((∑ j, b k x.2 j * (D j).reference (Xs k x.2)) -
        ∑ i, law D β Xs k x.2 i * (D i).reference (Xs k x.2))) / √x.1)
       (inProbability P) (𝓝 0) := by
-  have ht := tendsto_finsetSum Finset.univ fun i _ =>
-    tendsto_finsetSum Finset.univ fun j _ => h.pair ha hi h₂ hβ i j
-  simp only [Finset.sum_const_zero] at ht
-  refine ht.congr fun x => ?_
-  simp only [← Finset.sum_div]
-  congr 1
-  simp_rw [show ∀ i, (∑ j, ∑ k ∈ Finset.range x.1,
-      law D β Xs k x.2 i * b k x.2 j * (D j).contrast (D i) (Xs k x.2)) =
-      ∑ k ∈ Finset.range x.1, ∑ j, law D β Xs k x.2 i * b k x.2 j *
-      (D j).contrast (D i) (Xs k x.2) from fun i => Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [contrast,Pi.sub_apply,mul_sub,mul_assoc,Finset.sum_sub_distrib,← Finset.mul_sum,
-    ← Finset.sum_mul,ProbDist.sum_eq_one,one_mul]
+  refine tendsto_inProbability_iff.mpr (tendstoInMeasure_of_tendsto_ae (fun n => ?_) ?_)
+  · have hx (k) : Integrable (fun ω => (∑ j, b k ω j * (D j).reference (Xs k ω)) -
+        ∑ i, law D β Xs k ω i * (D i).reference (Xs k ω)) P :=
+      (integrable_finsetSum Finset.univ fun j _ => (h.past j).weighted
+        ((hiid.measurePreserving k).integrable_comp_of_integrable (hi j)) k).sub
+        (integrable_finsetSum Finset.univ fun i _ => (law_stake D hiid β i).weighted
+          ((hiid.measurePreserving k).integrable_comp_of_integrable (hi i)) k)
+    exact ((integrable_finsetSum (Finset.range n) fun k _ => hx k).div_const
+      (√(n:ℝ))).aestronglyMeasurable
+  · filter_upwards [h.difference_rate (by norm_num : (1:ℝ) < 2) ha hi h₂ hβ] with ω hw
+    exact to_root 2 hw
 
 omit [Nonempty I] [IsProbabilityMeasure P] in
 /-- Every minimizer of true empirical free energy eventually has
@@ -532,30 +595,31 @@ theorem optimal_eventually (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs 
 omit [IsProbabilityMeasure P] in
 /-- The evidence cost at the endpoint tracks the best optimal
 reference, pathwise. Both terms include the entire empirical fit. -/
-theorem endpoint (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
+theorem endpoint_rate {p : ℝ} (hp : 0 < p)
+    (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
     (ha : ∀ i, (D a).loss ≤ (D i).loss)
     (hi : ∀ i, Integrable (D i).reference q) (hβ : 0 < β) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => (pooled D β Xs n ω + β * bestLog D a Xs n ω) / √n)
+    ∀ᵐ ω ∂P, Tendsto (fun n => (pooled D β Xs n ω + β * bestLog D a Xs n ω) / rate p n)
       atTop (𝓝 0) := by
   filter_upwards [optimal_eventually D a hiid ha hi hβ,
     ae_all_iff.mpr fun i => (D i).ae_valid hiid,
     ae_all_iff.mpr fun i => (D i).relative_rate hiid hβ] with ω hr hv ht
   let d i n := log ((D i).relative β Xs (n,ω))
-  have hd (i) : Tendsto (fun n => |d i n| / √n) atTop (𝓝 0) := by
-    have hh := ((ht i).mul log_div_sqrt).abs
+  have hd (i) : Tendsto (fun n => |d i n| / rate p n) atTop (𝓝 0) := by
+    have hh := ((ht i).mul (log_rate p)).abs
     rw [mul_zero,abs_zero] at hh
     refine hh.congr' ?_
     filter_upwards [Profile.log_top.eventually_gt_atTop 0] with n hn
-    rw [div_mul_div_cancel₀ hn.ne',abs_div,abs_neg,abs_of_nonneg (sqrt_nonneg _)]
+    rw [div_mul_div_cancel₀ hn.ne',abs_div,abs_neg,abs_of_nonneg (rate_pos _ _).le]
   have hs := tendsto_finsetSum Finset.univ fun i _ => hd i
   simp only [Finset.sum_const_zero,← Finset.sum_div] at hs
   have hu := hs.add ((tendsto_const_nhds (x := |log (Fintype.card I)|)).div_atTop
-    (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop))
+    (rate_top hp))
   rw [add_zero] at hu
   refine squeeze_zero_norm' ?_ hu
   filter_upwards [hr] with n hn
-  rw [Real.norm_eq_abs,abs_div, abs_of_nonneg (sqrt_nonneg _), comp_apply,← add_div]
-  refine div_le_div_of_nonneg_right (abs_le.mpr ?_) (sqrt_nonneg _)
+  rw [Real.norm_eq_abs,abs_div, abs_of_nonneg (rate_pos _ _).le,← add_div]
+  refine div_le_div_of_nonneg_right (abs_le.mpr ?_) (rate_pos _ _).le
   have hh (i) : |d i n| ≤ ∑ j, |d j n| :=
     Finset.single_le_sum (f := fun j => |d j n|) (fun _ _ => abs_nonneg _) (Finset.mem_univ _)
   have he (i) : energies D β Xs (n,ω) i = -β * fitLog D Xs n ω i - d i n :=
@@ -573,6 +637,15 @@ theorem endpoint (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
     rw [he,hf] at hb
     unfold pooled
     linarith [(neg_le_abs _).trans (hh i),abs_nonneg (log (Fintype.card I))]
+
+omit [IsProbabilityMeasure P] in
+theorem endpoint (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
+    (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    (hi : ∀ i, Integrable (D i).reference q) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (pooled D β Xs n ω + β * bestLog D a Xs n ω) / √n)
+      atTop (𝓝 0) := by
+  filter_upwards [endpoint_rate (by norm_num : (0:ℝ) < 2) D a hiid ha hi hβ] with ω hw
+  exact to_root 2 hw
 
 theorem movement_integrable (D : I → Basin q)
     (hiid : IsIIDSample q Xs P) (hi : ∀ i, Integrable (D i).reference q)
@@ -629,20 +702,29 @@ end Pay
 
 /-- Before replacing posterior weights by the empirical leader, the
 comparison holds on almost every sample path. -/
+theorem path_tracking_rate {p : ℝ} (hp : 0 < p)
+    (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
+    (ha : ∀ i, (D a).loss ≤ (D i).loss)
+    (hi : ∀ i, Integrable (D i).reference q) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (movement D β Xs n ω -
+      β * switchingCost D a Xs (law D β Xs) n ω) / rate p n) atTop (𝓝 0) := by
+  filter_upwards [endpoint_rate hp D a hiid ha hi hβ, ae_all_iff.mpr fun i => (D i).ae_valid hiid,
+    ae_all_iff.mpr fun i => (law_stake D hiid β i).forecast_rate p (D i) hβ] with ω he hv hh
+  have ht := tendsto_finsetSum Finset.univ fun i _ => hh i
+  have hu := (tendsto_const_nhds (x := pooled D β Xs 0 ω)).div_atTop
+    (rate_top hp)
+  have hs := (hu.sub he).sub ht
+  simp only [Finset.sum_const_zero,sub_zero] at hs
+  refine hs.congr fun n => ?_
+  rw [accounting D a Xs β n ω hv,← Finset.sum_div,← sub_div,← sub_div]
+
 theorem path_tracking (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
     (ha : ∀ i, (D a).loss ≤ (D i).loss)
     (hi : ∀ i, Integrable (D i).reference q) (hβ : 0 < β) :
     ∀ᵐ ω ∂P, Tendsto (fun n => (movement D β Xs n ω -
       β * switchingCost D a Xs (law D β Xs) n ω) / √n) atTop (𝓝 0) := by
-  filter_upwards [endpoint D a hiid ha hi hβ, ae_all_iff.mpr fun i => (D i).ae_valid hiid,
-    ae_all_iff.mpr fun i => (law_stake D hiid β i).forecast (D i) hβ] with ω he hv hh
-  have ht := tendsto_finsetSum Finset.univ fun i _ => hh i
-  have hu := (tendsto_const_nhds (x := pooled D β Xs 0 ω)).div_atTop
-    (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
-  have hs := (hu.sub he).sub ht
-  simp only [Finset.sum_const_zero,sub_zero] at hs
-  refine hs.congr fun n => ?_
-  rw [accounting D a Xs β n ω hv,comp_apply,← Finset.sum_div,← sub_div,← sub_div]
+  filter_upwards [path_tracking_rate (by norm_num : (0:ℝ) < 2) D a hiid ha hi hβ] with ω hw
+  exact to_root 2 hw
 
 /-- The posterior's cumulative KL movement is asymptotically the
 regret of a predictable strategy that plays empirical leaders among the
@@ -667,5 +749,34 @@ theorem Follows.tracking (h : Follows D a hiid b)
   rw [div_right_comm,← add_div, Finset.sum_sub_distrib,switchingCost,switchingCost,
     sub_div, mul_div_cancel_left₀ _ hβ.ne']
   ring
+
+/-- On the original history, after division by inverse temperature,
+posterior movement tracks *any* predictable optimal leader's
+shortfall to within o(n^(1/4) log(n)^p) for every p > 1. -/
+theorem Follows.tracking_rate (h : Follows D a hiid b) {p : ℝ} (hp : 1 < p)
+    (ha : ∀ i, (D a).loss ≤ (D i).loss) (hi : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (hβ : 0 < β) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (movement D β Xs n ω / β - switchingCost D a Xs b n ω)
+      / rate p n) atTop (𝓝 0) := by
+  filter_upwards [path_tracking_rate (zero_lt_one.trans hp) D a hiid ha hi hβ,
+    h.difference_rate hp ha hi h₂ hβ] with ω ht hd
+  have hu := (ht.div_const β).add hd
+  rw [zero_div,add_zero] at hu
+  refine hu.congr fun n => ?_
+  rw [div_right_comm,← add_div,Finset.sum_sub_distrib,switchingCost,switchingCost,
+    sub_div,mul_div_cancel_left₀ _ hβ.ne']
+  ring
+
+/-- Pathwise comparison of two powers, with an explicit strong rate
+and no assumptions on uniqueness, covariance rank or higher moments. -/
+theorem temperature_path (D : I → Basin q) (a : I) (hiid : IsIIDSample q Xs P)
+    {p γ : ℝ} (hp : 1 < p)
+    (ha : ∀ i, (D a).loss ≤ (D i).loss) (hi : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (hβ : 0 < β) (hγ : 0 < γ) :
+    ∀ᵐ ω ∂P, Tendsto (fun n => (movement D β Xs n ω / β - movement D γ Xs n ω / γ)
+      / rate p n) atTop (𝓝 0) := by
+  have h := follows_leaders D a hiid
+  filter_upwards [h.tracking_rate hp ha hi h₂ hβ,h.tracking_rate hp ha hi h₂ hγ] with ω hb hg
+  simpa only [← sub_div,sub_sub_sub_cancel_right,sub_zero] using hb.sub hg
 
 end Rati.SLT.Phase.Basin.Ensemble

@@ -2198,6 +2198,23 @@ Fix a temperature and a deterministic sequence of inspection dates $r_n\to\infty
 
 The proof compares any two diverging deterministic calendars $r_n,t_n$. For $0\le a<b$, the event that normalized cost is below $b$ at the first and above $a$ at the second has probability bounded away from zero by the gap between the two limiting CDF values. A finite permutation changes all sufficiently late cumulative KL totals by a single constant. Shrinking the interval before applying Hewitt–Savage absorbs the vanishing normalized discrepancy and gives infinitely many joint visits. Taking $r_n=t_n$ handles costs. For durations, take $r_n=\lfloor x s_n^2\rfloor$ and $t_n=\lfloor y s_n^2\rfloor$ at rational $0<x<y$. Joint visits for thresholds $d/\sqrt y<a<b<d/\sqrt x$ place every admissible crossing inside this window. A countable choice of rational windows preserves the common event.
 
+### 94. Comparing temperatures on the same path
+
+For each fixed $p>1$, [Tracking](../RatiSLT/Analytic/Tracking.lean) sharpens §88 to the almost-sure estimate
+$$
+\frac{M_n(\beta)}{\beta}-\sqrt n H_n
+=o\!\left(n^{1/4}(\log n)^p\right).
+$$
+`Follows.tracking_rate` permits any predictable selection or mixture of tied empirical leaders. By using the same leader for both powers, `temperature_path` gives the identical rate for $M_n(\beta)/\beta-M_n(\gamma)/\gamma$. Both temperatures are fixed and positive. The estimates require only integrable references and square-integrable contrasts. They also apply to duplicate forecasts and a single optimal reference. The exponent here is an upper bound on approximation error.
+
+The new ingredient is a visit count for centered, nonconstant iid contrast walks $S_k$. Uniformly over translations $z$ and radii $R\ge0$, [Occupation](../RatiSLT/Phase/Occupation.lean) gives
+$$
+\sum_{k<n}\Pr(|S_k-z|\le R)\le C(R+1)\sqrt n.
+$$
+The potential $V(x)=\max_{|u|\le R+1}(2ux-u^2)$ has slope bounded by $2(R+1)$. Inside the interval, move the maximizing $u$ by the fresh increment clipped to $[-1,1]$. Beyond the linear term of mean zero, the expected gain is at least the second moment of the clipped increment. Outside the interval the expected gain is nonnegative. Telescoping and the second moment of $S_n$ give the bound without a local central limit theorem.
+
+For tied but distinct references, `Follows.strip` bounds the product of posterior and leader weights by $n^{-3}$ outside an interval of radius $C'\log(n+2)$, eventually almost surely. This uses the actual empirical relative-evidence rates. Inside the interval, the visit count bounds the sum of expected squared weights by $O(\sqrt n\log n)$. Summing over dyadic blocks and applying the weighted martingale law yields the stated rate. Within-basin prediction errors and the final evidence penalty are negligible on this scale.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

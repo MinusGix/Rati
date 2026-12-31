@@ -62,6 +62,7 @@ import RatiSLT.Phase.Joint
 import RatiSLT.Phase.Margins
 import RatiSLT.Phase.MomentRecurrence
 import RatiSLT.Phase.Observable
+import RatiSLT.Phase.Occupation
 import RatiSLT.Phase.PairKernel
 import RatiSLT.Phase.Panels
 import RatiSLT.Phase.PanelWidths
