@@ -30,6 +30,9 @@ import RatiSLT.Analytic.Blocks
 import RatiSLT.Analytic.BlockRecovery
 import RatiSLT.Analytic.Thermodynamics
 import RatiSLT.Analytic.Pilot
+import RatiSLT.Analytic.Rays
+import RatiSLT.Analytic.TerminalOrder
+import RatiSLT.Analytic.ArcIntegral
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -710,6 +713,30 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.ChartLaw.five_iff,
     ``Rati.SLT.Phase.Basin.pilot_consistent,
     ``Rati.SLT.Phase.Basin.Atlas.five_consistent,
+    ``Rati.SLT.Phase.Basin.Atlas.mark_moment,
+    ``Rati.SLT.Phase.Basin.Atlas.linear_cumulant,
+    ``Rati.SLT.Phase.Basin.Atlas.quadratic_cumulant,
+    ``Rati.SLT.Phase.Basin.Atlas.terminal_formula,
+    ``Rati.SLT.Phase.Basin.Atlas.thermal_formula,
+    ``Rati.SLT.Phase.Basin.Atlas.ray_law_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.flat_ray_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.moment_law_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.energy_mean_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.potential_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.thermal_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.gap_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.gap_mean_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.equal_leading,
+    ``Rati.SLT.Phase.Basin.ChartLaw.absolute_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.residual_contrast_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.training_contrast_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.pilotReading_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.fiveReading_iff,
+    ``Rati.SLT.Phase.Rotation.entire,
+    ``Rati.SLT.Phase.Basin.Atlas.arc_energy,
+    ``Rati.SLT.Phase.Basin.Atlas.arc_mean,
+    ``Rati.SLT.Phase.Basin.ChartLaw.potential_density,
+    ``Rati.SLT.Phase.Basin.ChartLaw.thermal_density,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

@@ -1292,12 +1292,45 @@ $$
 $$
 with independent copies of the joint field. For arbitrary growing block sizes `ChartLaw.pilot_iff` and `five_iff` give consistency of each estimate exactly if the pilot dominates or $G(Z)=G(0)$ almost surely. This exception concerns the full nonlinear response at the chosen temperatures. The nine-reading law in §45 remains useful even at equal block sizes.
 
+## 47. When is the fixed-temperature contrast random?
+
+[Rays](../RatiSLT/Analytic/Rays.lean) separates the two coordinates in §46. Draw $U$ from the normalized essential face measure and independently $T\sim\operatorname{Gamma}(\lambda,1)$. For a **fixed** field $z$, set
+$$
+   R_z=\sqrt{T}\,z(U),\qquad C_z(s)=\log\mathbb E e^{sR_z}.
+$$
+These auxiliary draws describe a deterministic integral at $z$. The random field in the sample limit still comes from the data. All real exponential moments exist. If $A$ denotes the basin's volume amplitude then its terminal response satisfies
+$$
+   F_b(z)=\lambda\log b-\log A-C_z(\sqrt b),\qquad
+   G_b(z)=\lambda/b-C_z'(\sqrt b)/(2\sqrt b).
+$$
+The radial cumulants start at $C_z'(0)=2H(z)$ and $C_z''(0)=2Q(z)$. Writing $T_0$ for the unnormalized chart trace of §36, the full moment sequence is
+$$
+  \mathbb E R_z^k = \frac{\Gamma(\lambda+k/2)}{\Gamma(\lambda)}
+       \frac{T_0(z^k)}{T_0(1)} .
+$$
+
+**Two basins.** [TerminalOrder](../RatiSLT/Analytic/TerminalOrder.lean) gives a test requiring no choice of a Gaussian realization. Take any finite linear combination of the joint one-observation innovations on a single conull observation set. Call the resulting component fields $z_i,z_j$. Require the laws of $R_{z_i}, R_{z_j}$ to coincide for every such combination. Equivalently, require the displayed moments to agree at every order. This is `ChartLaw.EqualMoments`. By `gap_iff` and `gap_mean_iff`, the following statements are equivalent.
+
+- The test passes.
+- The difference of the terminal free energies at one common positive temperature is constant almost surely.
+- The difference of terminal Gibbs training errors at one common positive temperature is constant almost surely.
+
+Either temperature can then be chosen arbitrarily. The constants are the differences of the values at zero field. The necessity proof rescales every direction in the Gaussian support. It probes the **whole** scalar transform even at one temperature. In particular the influences and pair kernels agree almost everywhere.
+
+**Signed contrasts and unequal temperatures.** For any finite family, evaluate at possibly adaptive powers tending to $b_i>0$ in probability. For a contrast with coefficients $c_i$, `residual_contrast_iff` says the weighted sum of empirical free energy residuals converges to a deterministic constant exactly if, on the same finite combinations as above,
+$$
+   \sum_i c_i\, b_i^{k/2} C_{z_i}^{(k)}(0) = 0\qquad(k\ge1).
+$$
+The constant is $\sum_i c_i(\lambda_i\log b_i-\log A_i)$. For total Gibbs training excess, replace $c_i$ in the test by $c_i/b_i$. Its constant is $\sum_i c_i\lambda_i/b_i$. The equivalence follows by differentiating in a common radial scale. For a single basin the entire test reduces to zero trace. Thus `Atlas.pilotReading_iff` and `fiveReading_iff` give exactly the same individual pilot threshold as §45.
+
+**No intermediate case.** If the relevant test fails, the contrast has an absolutely continuous limiting law. [ArcIntegral](../RatiSLT/Analytic/ArcIntegral.lean) complexifies the rotation of two independent field draws. Exponential domination gives analyticity of the denominator and its first insertion along every arc. The dichotomy of §38 then applies without requiring nonsingular field covariance. In particular a fixed threshold has zero tie probability in the nonconstant limit.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifying constant thermal contrasts from the resolved geometry and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, determining which coarse posterior summaries still fluctuate at a fixed temperature and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1329,6 +1362,7 @@ lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment R
 lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
 lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
 lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
+lake build RatiSLT.Analytic.Rays RatiSLT.Analytic.TerminalOrder RatiSLT.Analytic.ArcIntegral
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

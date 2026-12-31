@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **943 core** (302,921 L) · **255 sprawl** (21.3%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`18/150`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **946 core** (303,983 L) · **255 sprawl** (21.2%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`18/153`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 495
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 507
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -38,7 +38,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 63 / 0 | ● 3 · ◐ 4 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 2 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
-| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 151 / 11/11 | ● 3 · ○ 1 | Analytic jumping loci, tropical complexity and universal mixtures (Track B), parity tests fo... |
+| [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 154 / 11/11 | ● 3 · ○ 1 | Analytic jumping loci, tropical complexity and universal mixtures (Track B), parity tests fo... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ○ 1 · ◌ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |
 | [**Pattern Physics, Spatial Worlds & Embodied Control**](map/pillars/patterns-physics.md) (`patterns-physics`) | **P1** | 71 / 146/146 | ◐ 1 · ◌ 1 | Unifying Rati/Patterns with Physics/Control and Cartesian/Structure |
