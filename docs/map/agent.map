@@ -2031,6 +2031,8 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   certified_split_online_stoch_anti_steering endogenous_split_trigger_vs_logical_compute
   nonRefining_recarveCert_guarantees general_nPlayer_coalitional_refinement_bounds
   nonPredatory_refinement_preserves_bystander_core
+  questions_recover_at_own_rate groups_recover_at_own_rate certified_split_learns_at_own_rates
+  no_estimate_beats_own_count
 
 # ================================================================ the library
 
@@ -2346,3 +2348,7 @@ result: conceptSplitCertificate_chain = Over T certified splits the tolerance on
 result: certified_split_online_stoch_anti_steering = The same from online yes/no answers, with probability 1 - delta, once every new concept has been asked about enough.
 result: general_nPlayer_coalitional_refinement_bounds = General n-player selective private refinement bounds: exact alphaMaximin jump cap sum_{j in T} Delta j, frozen bystander outside options, bystander core-squeeze inequality, and heterogeneous roseVal distortion cap 2^n * sum_{j in S} Delta j.
 result: nonPredatory_refinement_preserves_bystander_core = Constitutional anti-gerrymandering theorem: any non-predatory refinement upgrades every pre-refinement alpha-core allocation pay to pay + bonus in InAlphaCore Gr with zero bystander expropriation.
+result: questions_recover_at_own_rate = Asked one question a round, every question is learned at a rate set by how often it was asked, not by the length of the run.
+result: groups_recover_at_own_rate = The same for overlapping groups, if each group's error is divided by its own count before it steers the forecast.
+result: certified_split_learns_at_own_rates = Splitting a concept makes the new parts slow to learn when they are rare. The old concept is learned as fast as before.
+result: no_estimate_beats_own_count = No method learns a value from n yes/no answers much better than 1 / sqrt n.
