@@ -38,12 +38,13 @@ import RatiSLT.LossWeight
 import RatiSLT.LogWeight
 import RatiSLT.MeanLoss
 import RatiSLT.Phase.Basin
+import RatiSLT.Phase.Calibration
 import RatiSLT.Phase.ClusterPaths
-import RatiSLT.Phase.Cooling
 import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Concentration
 import RatiSLT.Phase.Condensation
 import RatiSLT.Phase.Contact
+import RatiSLT.Phase.Cooling
 import RatiSLT.Phase.Crossing
 import RatiSLT.Phase.Decisions
 import RatiSLT.Phase.Detection

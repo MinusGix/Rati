@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Phase.Cooling
+import RatiSLT.Phase.Calibration
 import RatiSLT.Analytic.PathSelection
 import RatiSLT.Analytic.PosteriorMixture
 
@@ -326,6 +326,41 @@ theorem drift_rate (ht : Tendsto (time b) atTop atTop) (w : ℕ → I → ℝ) (
   intro h i
   simpa only [sub_neg_eq_add] using (h i).sub (hc i)
 
+/-- Convert a deterministic target with known limits on patterns
+into a design problem at prescribed prior rates. -/
+theorem design_target {E : Type*} [MetricSpace E] (hb : Tendsto b atTop (𝓝 0))
+    (ht : Tendsto (time b) atTop atTop) (Y : ℕ → (I → ℝ) → E) (y : E)
+    (target : Pattern I → Prop)
+    (h : ∀ (φ : ℕ → ℕ) (w : ℕ → I → ℝ) (u : Pattern I), Tendsto φ atTop atTop →
+      u.Approaches (twins D a) (width b ∘ φ) (drift D a b w ∘ φ) →
+        (Tendsto (fun k => Y (φ k) (w (φ k))) atTop (𝓝 y) ↔ target u)) (r : I → ℝ) :
+    (∃ w : ℕ → I → ℝ, (∀ i, Tendsto (fun n => w n i / time b n) atTop (𝓝 (r i))) ∧
+      Tendsto (fun n => Y n (w n)) atTop (𝓝 y)) ↔
+      ∀ c, Pattern.Visits (width b) c → ∃ u : Pattern I, u.regime = c ∧
+        u.Valid (twins D a) ∧ {i | 0 < u.base i} ⊆ face univ (reward D a r) ∧ target u := by
+  let prior (n : ℕ) (v : I → ℝ) (i : I) := v i + (D i).anchoredCost (D a) (time b n)
+  have hd (v : ℕ → I → ℝ) : drift D a b (fun n => prior n (v n)) = v := by
+    ext n i
+    simp only [drift,prior,add_sub_cancel_right]
+  have he (φ : ℕ → ℕ) (v : ℕ → I → ℝ) (u : Pattern I) (hφ : Tendsto φ atTop atTop)
+      (ha : u.Approaches (twins D a) (width b ∘ φ) (v ∘ φ)) :
+      Tendsto (fun k => Y (φ k) (prior (φ k) (v (φ k)))) atTop (𝓝 y) ↔ target u :=
+    h φ (fun n => prior n (v n)) u hφ (by rw [hd]; exact ha)
+  rw [← Pattern.design (twins D a) (reward D a r) (width_nonneg ht) ht
+    (rates hb ht).1 (rates hb ht).2 (fun n v => Y n (prior n v)) y target he]
+  constructor
+  · rintro ⟨w,hw,hY⟩
+    refine ⟨drift D a b w,(drift_rate D a ht w r).mpr hw,hY.congr ?_⟩
+    intro n
+    have he' : prior n (drift D a b w n) = w n := by
+      ext i
+      simp only [prior,drift,sub_add_cancel]
+    exact congrArg (Y n) he'.symm
+  rintro ⟨v,hv,hY⟩
+  refine ⟨fun n => prior n (v n),(drift_rate D a ht _ r).mp ?_,hY⟩
+  rw [hd]
+  exact hv
+
 section Design
 
 variable {E : Type*} [MetricSpace E] [MeasurableSpace E] [BorelSpace E]
@@ -346,43 +381,23 @@ theorem design_law (hb : Tendsto b atTop (𝓝 0)) (ht : Tendsto (time b) atTop 
         u.Valid (twins D a) ∧ {i | 0 < u.base i} ⊆ face univ (reward D a r) ∧
         Q.map (F u) = μ := by
   let := WeakLaws.weakMetric E
-  let prior (n : ℕ) (v : I → ℝ) (i : I) := v i + (D i).anchoredCost (D a) (time b n)
   let law (n : ℕ) (v : I → ℝ) : ProbabilityMeasure E :=
-    ⟨P.map (Y n (prior n v)),(Measure.isProbabilityMeasure_map_iff (hm _ _)).mpr inferInstance⟩
+    ⟨P.map (Y n v),(Measure.isProbabilityMeasure_map_iff (hm _ _)).mpr inferInstance⟩
   let m : ProbabilityMeasure E := ⟨μ,inferInstance⟩
-  have hd (v : ℕ → I → ℝ) : drift D a b (fun n => prior n (v n)) = v := by
-    ext n i
-    simp only [drift,prior,add_sub_cancel_right]
-  have he (φ : ℕ → ℕ) (v : ℕ → I → ℝ) (u : Pattern I) (hφ : Tendsto φ atTop atTop)
-      (ha : u.Approaches (twins D a) (width b ∘ φ) (v ∘ φ)) :
-      Tendsto (fun k => law (φ k) (v (φ k))) atTop (𝓝 m) ↔ Q.map (F u) = μ := by
-    have H := h (fun n => prior n (v n)) u φ hφ (by rw [hd]; exact ha)
+  have he (φ : ℕ → ℕ) (w : ℕ → I → ℝ) (u : Pattern I) (hφ : Tendsto φ atTop atTop)
+      (ha : u.Approaches (twins D a) (width b ∘ φ) (drift D a b w ∘ φ)) :
+      Tendsto (fun k => law (φ k) (w (φ k))) atTop (𝓝 m) ↔ Q.map (F u) = μ := by
+    have H := h w u φ hφ ha
     let ν : ProbabilityMeasure E := ⟨Q.map (F u),
       (Measure.isProbabilityMeasure_map_iff H.aemeasurable_limit).mpr inferInstance⟩
-    have hn : Tendsto (fun k => law (φ k) (v (φ k))) atTop (𝓝 ν) := H.tendsto
+    have hn : Tendsto (fun k => law (φ k) (w (φ k))) atTop (𝓝 ν) := H.tendsto
     exact ⟨fun ht => congrArg (fun ρ : ProbabilityMeasure E => (ρ : Measure E))
         (tendsto_nhds_unique hn ht),
       fun hh => (show ν = m from Subtype.ext hh) ▸ hn⟩
-  rw [← Pattern.design (twins D a) (reward D a r) (width_nonneg ht) ht
-    (rates hb ht).1 (rates hb ht).2 law m (fun u => Q.map (F u) = μ) he]
-  constructor
-  · rintro ⟨w,hw,hY⟩
-    refine ⟨drift D a b w,(drift_rate D a ht w r).mpr hw,?_⟩
-    have he' (n) : prior n (drift D a b w n) = w n := by
-      ext i
-      simp only [prior,drift,sub_add_cancel]
-    have hh : Tendsto (β := ProbabilityMeasure E) (fun n => (⟨P.map (Y n (w n)),
-        (Measure.isProbabilityMeasure_map_iff (hm _ _)).mpr inferInstance⟩ : ProbabilityMeasure E))
-        atTop (𝓝 m) := by simpa only [Measure.map_id,m] using hY.tendsto
-    refine hh.congr ?_
-    intro n
-    exact Subtype.ext (congrArg (fun u => P.map (Y n u)) (he' n).symm)
-  rintro ⟨v,hv,hY⟩
-  refine ⟨fun n => prior n (v n),(drift_rate D a ht _ r).mp ?_,
-    fun n => hm n _,aemeasurable_id,?_⟩
-  · rw [hd]
-    exact hv
-  simpa only [Measure.map_id,m] using hY
+  rw [← design_target D a hb ht law m (fun u => Q.map (F u) = μ) he r]
+  refine exists_congr fun w => and_congr_right fun _ => ?_
+  exact ⟨fun hY => by simpa only [Measure.map_id,m] using hY.tendsto,
+    fun hY => ⟨fun n => hm n _,aemeasurable_id,by simpa only [Measure.map_id,m] using hY⟩⟩
 
 /-- Complete inverse problem for temperatures with arbitrary
 oscillations. In particular at rate r = 0 every pattern is attainable
@@ -691,6 +706,174 @@ theorem Experiment.observed {D : I → Basin q} {a : I} (H : Experiment D a Xs P
   exact hj.continuous_comp (continuous_fst.prodMk ((observed_continuous D f).comp hc))
 
 end Observation
+
+/-! ## When one unconditional draw identifies the full limiting law -/
+
+open Calibration
+
+omit [IsProbabilityMeasure q] [MeasurableSpace Ω] in
+theorem mass_mem (b : ℕ → ℝ) (w : ℕ → I → ℝ) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :
+    mass D b w Xs n ω ∈ simplex univ := by
+  rw [mass,Gibbs.posterior_eq]
+  exact Gibbs.law_mem univ_nonempty _
+
+namespace Experiment
+variable {D a}
+
+omit [Fintype I] [Nonempty I] in
+theorem calibration [Finite I] (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) :
+    RegularLaw (twins D a) Q := H.regular hiid h₂
+
+/-- With a prescribed leading log-prior rate, the attainable
+unconditional frequencies of one posterior draw are exactly the
+simplex on the maximizing face, for *every* cooling calendar. -/
+theorem mean_design (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q)
+    (hb : Tendsto b atTop (𝓝 0)) (ht : Tendsto (time b) atTop atTop)
+    (r p : I → ℝ) :
+    (∃ w : ℕ → I → ℝ, (∀ i, Tendsto (fun n => w n i / time b n) atTop (𝓝 (r i))) ∧
+      Tendsto (fun n => Calibration.average P (mass D b w Xs n)) atTop (𝓝 p)) ↔
+      p ∈ simplex (face univ (reward D a r)) := by
+  have hr := H.calibration hiid h₂
+  let Y n c := Calibration.average P (mass D b (fun _ => c) Xs n)
+  have he (φ : ℕ → ℕ) (w : ℕ → I → ℝ) (u : Pattern I) (hφ : Tendsto φ atTop atTop)
+      (ha : u.Approaches (twins D a) (width b ∘ φ) (drift D a b w ∘ φ)) :
+      Tendsto (fun k => Y (φ k) (w (φ k))) atTop (𝓝 p) ↔ center Q u = p := by
+    have hu := Pattern.valid ha (hφ.eventually (width_nonneg ht))
+    have hh : Tendsto (fun k => Y (φ k) (w (φ k))) atTop (𝓝 (center Q u)) :=
+      average_limit (fun k => ae_of_all _ (mass_mem D b w Xs (φ k)))
+        (hr.output hu (subset_univ _)) (H.weights hiid h₂ hb ht w u φ hφ ha)
+    exact ⟨fun h => tendsto_nhds_unique hh h,fun h => h ▸ hh⟩
+  refine (design_target D a hb ht Y p (fun u => center Q u = p) he r).trans ?_
+  constructor
+  · intro h
+    obtain ⟨u,φ,hφ,ha⟩ := Pattern.extract (twins D a) 0 (width_nonneg ht)
+    have hh := Pattern.visits hφ.tendsto_atTop (Pattern.has_scale ha)
+    exact (hr.range_iff _ _ _ (hh.nonneg (width_nonneg ht))).mp (h _ hh)
+  exact fun h _ hc => hr.realize h (width_nonneg ht) hc
+
+/-- A fixed calendar and fixed prior sequence. There is weak
+convergence exactly when the mean posterior converges and, in case
+of oscillating scale, its support is a single class of twins. -/
+theorem converges_iff (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q)
+    (hb : Tendsto b atTop (𝓝 0)) (ht : Tendsto (time b) atTop atTop) (w : ℕ → I → ℝ) :
+    (∃ (μ : Measure (I → ℝ)) (_ : IsProbabilityMeasure μ),
+      TendstoInDistribution (mass D b w Xs) atTop id (fun _ => P) μ) ↔
+      ∃ p : I → ℝ, Tendsto (fun n => Calibration.average P (mass D b w Xs n)) atTop (𝓝 p) ∧
+        (Oscillates (width b) → OneClass (twins D a) p) := by
+  have hr := H.calibration hiid h₂
+  have hw := H.weights hiid h₂ hb ht w
+  have hs := width_nonneg ht
+  have hm (n : ℕ) := ae_of_all P (mass_mem D b w Xs n)
+  obtain ⟨u,φ,hφ,ha⟩ := Pattern.extract (twins D a) (drift D a b w) hs
+  have hu := Pattern.valid ha (hφ.tendsto_atTop.eventually hs)
+  have hc := Pattern.visits hφ.tendsto_atTop (Pattern.has_scale ha)
+  have hrec : u.Recurrent (twins D a) (width b) (drift D a b w) :=
+    ⟨φ,hφ.tendsto_atTop,ha⟩
+  have hy := measurable_mass D hiid b w
+  constructor
+  · rintro ⟨μ,hμ,hl⟩
+    have he := (hw.limit_iff hs hy μ).mp hl u hrec
+    have hl' : TendstoInDistribution (mass D b w Xs) atTop u.resolve (fun _ => P) Q := by
+      refine ⟨hl.forall_aemeasurable,u.measurable.aemeasurable,?_⟩
+      simpa only [Measure.map_id,he] using hl.tendsto
+    have h := average_limit hm (hr.output hu (subset_univ _)) hl'
+    refine ⟨center Q u,h,fun ho => ?_⟩
+    obtain ⟨p,hp,hclass,hμ'⟩ := H.rigidity hiid h₂ hb ht ho hl
+    have hh : ∀ᵐ x ∂Q.map u.resolve, x = p := by rw [he,hμ']; simp
+    have hz := ae_of_ae_map u.measurable.aemeasurable hh
+    have hce : center Q u = p := by
+      ext i
+      have hf := integral_congr_ae (μ := Q) (f := fun z => u.resolve z i) (g := fun _ => p i)
+        (hz.mono fun z he => congrFun he i)
+      simpa [Calibration.center,Calibration.average] using hf
+    rwa [hce]
+  rintro ⟨p,hp,ho⟩
+  have he := (hr.average_iff hs hw hm p).mp hp
+  have hμ : IsProbabilityMeasure (Q.map u.resolve) :=
+    (Measure.isProbabilityMeasure_map_iff u.measurable.aemeasurable).mpr inferInstance
+  refine ⟨Q.map u.resolve,hμ,(hw.limit_iff hs hy _).mpr fun v hv => ?_⟩
+  have hmean := (he v hv).trans (he u hrec).symm
+  obtain ⟨ψ,hψ,hv⟩ := hv
+  have hv' := Pattern.valid hv (hψ.eventually hs)
+  by_cases h : Oscillates (width b)
+  · have h₁ := hr.oneClass hu ((he u hrec).symm ▸ ho h)
+    have h₂' := hr.oneClass hv' ((he v ⟨ψ,hψ,hv⟩).symm ▸ ho h)
+    rw [Measure.map_congr h₁, Measure.map_congr h₂',hmean]
+  refine hr.identify hv' hu ?_ hmean
+  have hd := Pattern.visits hψ (Pattern.has_scale hv)
+  by_contra hn
+  cases he₁ : u.regime using WithTop.recTopCoe with
+  | coe c => exact h ⟨c,v.regime,he₁ ▸ hc,hd,he₁ ▸ hn⟩
+  | top =>
+    cases he₂ : v.regime using WithTop.recTopCoe with
+    | coe d => exact h ⟨d,⊤,he₂ ▸ hd,he₁ ▸ hc,WithTop.top_ne_coe⟩
+    | top => exact hn (he₂.trans he₁.symm)
+
+/-- When the standardized fluctuations diverge, the entire range
+of limiting laws is explicit. Draw a label with law p, then return
+p conditioned on that label's class of identical reference scores.
+The maximizing face is the only constraint on p. -/
+theorem diverging_iff (H : Experiment D a Xs P Q) (hiid : IsIIDSample q Xs P)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q)
+    (hb : Tendsto b atTop (𝓝 0)) (ht : Tendsto (time b) atTop atTop)
+    (hs : Tendsto (width b) atTop atTop)
+    (r : I → ℝ) (μ : Measure (I → ℝ)) [IsProbabilityMeasure μ] :
+    (∃ w : ℕ → I → ℝ, (∀ i, Tendsto (fun n => w n i / time b n) atTop (𝓝 (r i))) ∧
+      TendstoInDistribution (mass D b w Xs) atTop id (fun _ => P) μ) ↔
+      ∃ p ∈ simplex (face univ (reward D a r)),
+        ∀ f : BoundedContinuousFunction (I → ℝ) ℝ,
+          ∫ x, f x ∂μ = ∑ i, p i * f (within (twins D a) p i) := by
+  rw [H.design hiid h₂ hb ht]
+  have hr := H.calibration hiid h₂
+  constructor
+  · intro h
+    obtain ⟨u,hu,hvalid,hsupp,hmap⟩ := h ⊤ ⟨id,tendsto_id,hs⟩
+    refine ⟨Calibration.center Q u,hr.mean hvalid hsupp,fun f => ?_⟩
+    rw [← hmap,integral_map u.measurable.aemeasurable f.continuous.aestronglyMeasurable,
+      hr.integral hvalid hu]
+  rintro ⟨p,hp,h⟩ c ⟨φ,hφ,hc⟩
+  have hc' : c = ⊤ := by
+    cases c using WithTop.recTopCoe with
+    | top => rfl
+    | coe d =>
+      change Tendsto (width b ∘ φ) atTop (𝓝 d) at hc
+      exact (not_tendsto_atTop_of_tendsto_nhds hc (hs.comp hφ)).elim
+  subst c
+  obtain ⟨u,hu,hvalid,hsupp,heq⟩ := (hr.range_iff _ _ ⊤ le_top).mpr hp
+  have : IsProbabilityMeasure (Q.map u.resolve) :=
+    (Measure.isProbabilityMeasure_map_iff u.measurable.aemeasurable).mpr inferInstance
+  refine ⟨u,hu,hvalid,hsupp,ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => ?_⟩
+  rw [integral_map u.measurable.aemeasurable f.continuous.aestronglyMeasurable,
+    hr.integral hvalid hu, heq, h]
+
+end Experiment
+
+omit [IsProbabilityMeasure q] in
+/-- At any single sample size, deterministic log prior weights can
+attain any strictly positive mean vector under the *actual* empirical
+free energies. They are unique up to a common additive constant.
+No contrast moments or asymptotic schedule are required. -/
+theorem calibrate_mass (hiid : IsIIDSample q Xs P) (b : ℕ → ℝ) (n : ℕ)
+    {p : I → ℝ} (hp : p ∈ simplex univ) (hpos : ∀ i, 0 < p i) :
+    ∃ c : I → ℝ, Calibration.average P (mass D b (fun _ => c) Xs n) = p ∧
+      ∀ d : I → ℝ, Calibration.average P (mass D b (fun _ => d) Xs n) = p →
+        ∃ a, ∀ i, d i = c i + a := by
+  let Z ω := -energies D (b n) Xs (n,ω)
+  have hZ : AEMeasurable Z P :=
+    aemeasurable_pi_iff.mpr fun i => ((D i).measurable_energy hiid _ _).neg
+  have he (c : I → ℝ) :
+      Calibration.average P (mass D b (fun _ => c) Xs n) = shares univ Z P c := by
+    ext i
+    simp only [Calibration.average,mass,Gibbs.posterior_eq,shares,Z,sub_eq_add_neg,
+      neg_add_rev,neg_neg,add_comm c]
+  obtain ⟨c,hc⟩ := Calibration.prescribe hZ hp (fun i _ => hpos i)
+  refine ⟨c,(he c).trans hc,fun d hd => ?_⟩
+  obtain ⟨a,ha⟩ := Calibration.identify univ_nonempty hZ
+    (hc.trans (hd.symm.trans (he d)))
+  exact ⟨a,fun i => ha i (mem_univ _)⟩
 
 end Posterior
 

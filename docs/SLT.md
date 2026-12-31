@@ -2474,6 +2474,50 @@ maximizing face is attainable (`Experiment.oscillating_iff`). This is a
 statement about convergence in law over repeated samples. Single-stream
 recurrence and adaptive temperature rules require separate arguments.
 
+### 108. Can a single posterior draw identify the law of the weights?
+
+Let $m_i=E[\pi_i]$ be the unconditional chance of drawing label $i$.
+The probability averages over fresh training samples as well as over
+the posterior draw. It is a population statistic, not an estimate
+from a single realized label.
+
+[Calibration](../RatiSLT/Phase/Calibration.lean) first solves the inverse
+problem for arbitrary random finite scores $Z$. There is exactly one
+choice of shifts $v$ modulo common translation on a nonempty face $A$
+such that $E[\operatorname{softmax}_A(Z+v)]=m$, for each $m$ positive on
+$A$ and zero elsewhere. The proof minimizes
+
+$$
+E\left[\log\frac{\sum_{i\in A}e^{Z_i+v_i}}
+                    {\sum_{i\in A}e^{Z_i}}\right]-\sum_i m_i v_i .
+$$
+
+The log ratio is bounded by $\|v\|_\infty$. The argument needs no
+integrability of $Z$. Coordinate descent inequalities and a uniform
+lower boundary estimate locate a minimizer in a compact box.
+`Cooling.calibrate_mass` applies this directly to the empirical
+Watanabe energies at every fixed sample size.
+
+In §107, fix the leading log-prior rates $r_i$ and let
+$A=\arg\max_i(r_i+E_q g_i)$. The limits of the mean posterior
+range over the **closed** simplex on $A$ for every admissible
+calendar, including an oscillating one (`Experiment.mean_design`).
+At any one limiting scale the mean uniquely determines the entire
+limiting law for the given contrast experiment.
+
+* At finite scale the inverse calculation determines the base weights
+  on the positive support of $m$.
+* At infinite scale draw $i$ with probabilities $m_i$ and return
+  $m$ conditioned on the class of $i$ under equality of centered
+  contrasts. This describes every attainable weak limit, even at
+  singular covariance (`Experiment.diverging_iff`).
+
+For a fixed prior sequence, `Experiment.converges_iff` says that
+convergence of the means is sufficient and necessary for convergence
+in law whenever $s_n$ has an extended limit. For oscillating $s_n$
+one must also require the limiting mean to be supported in a single
+class.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
