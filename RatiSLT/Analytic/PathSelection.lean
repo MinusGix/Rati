@@ -174,6 +174,54 @@ omit [MeasurableSpace Ω]
 def chargedEnergy (Xs : ℕ → Ω → X) (ω : Ω) (b : ℕ → ℝ) (v : ℕ → I → ℝ)
     (n : ℕ) (i : I) := (D i).energy (b n) Xs (n, ω) + v n i
 
+/-- The anchor cancels. Even with an arbitrary number of competitors
+or duplicated labels, a projected excursion fills the whole interval. -/
+theorem ref_projection (h : ∀ i, MemLp ((D i).contrast C) 2 q) (j i : I) {s : ℝ} :
+    (∃ z ∈ refEllipsoid C D, z j - z i = s) ↔ |s| ≤ √Var[(D j).contrast (D i); q] := by
+  classical
+  let f k := (D k).refScore C
+  let u : I → ℝ := fun k => (if k = j then 1 else 0) - (if k = i then 1 else 0)
+  have hf (k) : Score q (f k) := (D k).refScore_score C (h k)
+  have hu (y : I → ℝ) : ∑ k, u k * y k = y j - y i := by
+    simp [u, sub_mul, Finset.sum_sub_distrib]
+  have he : combination f u = f j - f i := funext fun x => hu (fun k => f k x)
+  have hp := project (r := s) hf u
+  simp_rw [hu, he, ← ((hf j).sub (hf i)).variance] at hp
+  have hdiff : f j - f i = fun x => (D j).contrast (D i) x -
+      ((D j).meanContrast C - (D i).meanContrast C) := by
+    ext x
+    simp only [f, refScore, contrast, Pi.sub_apply]
+    ring
+  rw [hdiff, variance_sub_const (X := (D j).contrast (D i)) (μ := q)
+    ((D j).measurable_reference.sub (D i).measurable_reference).aestronglyMeasurable] at hp
+  exact hp
+
+/-- The full range of stochastic offsets in a pairwise comparison.
+Absolute value permits either orientation of the projection. -/
+theorem ref_interval (h : ∀ i, MemLp ((D i).contrast C) 2 q) (j i : I) {s : ℝ} :
+    (∃ z ∈ refEllipsoid C D, a * (z j - z i) = s) ↔
+      |s| ≤ |a| * √Var[(D j).contrast (D i); q] := by
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left ((ref_projection C D h j i).mp ⟨z, hz, rfl⟩) (abs_nonneg _)
+  intro hs
+  by_cases ha : a = 0
+  · obtain ⟨z, hz, _⟩ := (ref_projection C D h j i (s := 0)).mpr (by rw [abs_zero]; positivity)
+    simp only [ha, abs_zero, zero_mul, abs_nonpos_iff] at hs
+    exact ⟨z, hz, by rw [ha, zero_mul, hs]⟩
+  have hd : |s/a| ≤ √Var[(D j).contrast (D i); q] := by
+    rw [abs_div, div_le_iff₀ (abs_pos.mpr ha), mul_comm]
+    exact hs
+  obtain ⟨z, hz, he⟩ := (ref_projection C D h j i).mpr hd
+  exact ⟨z, hz, by rw [he, mul_div_cancel₀ _ ha]⟩
+
+omit [IsProbabilityMeasure q] [Fintype I] in
+theorem chargedEnergy_add (Xs : ℕ → Ω → X) (ω : Ω) (b : ℕ → ℝ) (v V : ℕ → I → ℝ) :
+    chargedEnergy D Xs ω b (v+V) = chargedEnergy D Xs ω b v + V := by
+  ext n i
+  simp only [chargedEnergy, Pi.add_apply, add_assoc]
+
 namespace SampleLaw
 
 variable {C D} {φ : ℕ → ℕ} {z : I → ℝ} {r : ℕ → ℝ} {v : ℕ → I → ℝ}
@@ -312,6 +360,71 @@ theorem permanent_winner (i : I) (h : Scale b w 0 a) (hp : ∀ᶠ n in atTop, 0 
   refine (posterior_tendsto_one_iff _ _).mpr fun j hj => tendsto_atTop.mpr fun t =>
     H.trace.eventually ?_
   exact fun z hz φ hφ ht => (H.gap_at h hp hφ ht (hd z hz j hj)).eventually_ge_atTop t
+
+open Rati.Learning Robustness
+
+/-- Exact interval of scaled, centered log odds under fixed or adaptive
+temperature and charges. Includes L² contrasts with zero variance. -/
+theorem ratio_trace (h : Scale b w c a) (h₂ : ∀ i, MemLp ((D i).contrast C) 2 q)
+    (r : ℕ → ℝ) (v : ℕ → I → ℝ) (i j : I) :
+    CompactTrace (fun n => w n * log (posterior (chargedEnergy D Xs ω b v n) i /
+      posterior (chargedEnergy D Xs ω b v n) j) -
+        (scaledCenter C D b w r v n j - scaledCenter C D b w r v n i))
+      {s | |s| ≤ |a| * √Var[(D i).contrast (D j); q]} := by
+  have he : {s | |s| ≤ |a| * √Var[(D i).contrast (D j); q]} =
+      (fun z : I → ℝ => a * (z i - z j)) '' refEllipsoid C D := by
+    ext s
+    exact (ref_interval C D h₂ i j).symm
+  rw [he]
+  exact H.trace.image fun _ _ _ hφ hz => H.log_ratio h r v hφ hz i j
+
+variable {d : I → ℝ} (h : Scale b w 0 a) (hp : ∀ᶠ n in atTop, 0 < w n)
+  (hd : Tendsto (scaledCenter C D b w r v) atTop (𝓝 d))
+
+include h hd
+
+omit [Nonempty I] in
+theorem centered :
+    CompactTrace (scaled (chargedEnergy D Xs ω b v) w
+      (fun n => b n * (n * C.fit Xs (n, ω)) + r n))
+      ((fun (z : I → ℝ) i => d i - a * z i) '' refEllipsoid C D) := by
+  have he : scaled (chargedEnergy D Xs ω b v) w
+      (fun n => b n * (n * C.fit Xs (n, ω)) + r n) = scaledEnergy C D Xs ω b w r v := by
+    ext n i
+    simp only [scaled, scaledEnergy, chargedEnergy, sub_add_eq_sub_sub]
+  rw [he]
+  exact H.scaled_trace h hd
+
+include hp
+
+/-- All recurrent mixtures allowed by subleading changes of negative
+log prior, on the same sample path and at the same temperatures. -/
+theorem attainable (p : ProbDist I ℝ) :
+    (∃ V : ℕ → I → ℝ, Small w V ∧
+      MapClusterPt p.prob atTop (fun n => (posterior (chargedEnergy D Xs ω b (v+V) n)).prob)) ↔
+      ∃ z ∈ refEllipsoid C D, Supported p (fun i => d i - a * z i) := by
+  simp_rw [chargedEnergy_add]
+  rw [reachable_iff h.weight hp (H.centered h hd)]
+  exact exists_mem_image
+
+/-- A strict margin against the full LIL radius is necessary as well
+as sufficient for stability under *every* subleading perturbation.
+In particular equality falls on the unstable side. -/
+theorem robust_iff (h₂ : ∀ i, MemLp ((D i).contrast C) 2 q) (i : I) :
+    (∀ V : ℕ → I → ℝ, Small w V →
+      Tendsto (fun n => posterior (chargedEnergy D Xs ω b (v+V) n) i) atTop (𝓝 1)) ↔
+      ∀ j, j ≠ i → |a| * √Var[(D j).contrast (D i); q] < d j - d i := by
+  simp_rw [chargedEnergy_add]
+  rw [Robustness.robust_iff h.weight hp (H.centered h hd) i]
+  constructor
+  · intro hh j hj
+    obtain ⟨z, hz, he⟩ := (ref_interval C D h₂ j i (a := a)
+      (s := |a| * √Var[(D j).contrast (D i); q])).mpr (by rw [abs_of_nonneg (by positivity)])
+    have hb := hh _ (mem_image_of_mem _ hz) j hj
+    linarith only [hb, he]
+  rintro hh _ ⟨z, hz, rfl⟩ j hj
+  have hu := (le_abs_self _).trans ((ref_interval C D h₂ j i (a := a)).mp ⟨z, hz, rfl⟩)
+  linarith only [hu, hh j hj]
 
 end SampleLaw
 

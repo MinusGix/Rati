@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.SquareLaw
+import RatiSLT.Phase.Robustness
 
 /-!
 # The covariance ellipsoid of an entire family of likelihood contrasts
@@ -15,75 +16,6 @@ as the image of centered unit L² directions, and it suffices to use the
 span of the original scores. This treatment includes exact affine
 dependencies among competing reference predictions.
 -/
-
-noncomputable section
-namespace Rati.SLT.Phase
-
-open Filter Topology Set Function
-
-/-- A relatively compact sequence together with its exact cluster set.
-The extraction form allows a second, possibly data-dependent, sequence
-to be studied along the very same indices. -/
-structure CompactTrace {E : Type*} [TopologicalSpace E] (u : ℕ → E) (S : Set E) : Prop where
-  select : ∀ φ : ℕ → ℕ, StrictMono φ → ∃ z ∈ S, ∃ ψ : ℕ → ℕ, StrictMono ψ ∧
-    Tendsto (u ∘ φ ∘ ψ) atTop (𝓝 z)
-  reach : ∀ z ∈ S, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (u ∘ φ) atTop (𝓝 z)
-
-namespace CompactTrace
-
-variable {E Y : Type*} [TopologicalSpace E] [TopologicalSpace Y]
-  {u : ℕ → E} {S : Set E} (H : CompactTrace u S)
-include H
-
-theorem nonempty : S.Nonempty := by
-  obtain ⟨z, hz, _⟩ := H.select id strictMono_id
-  exact ⟨z,hz⟩
-
-theorem cluster_iff [FirstCountableTopology E] [T2Space E] {z : E} :
-    MapClusterPt z atTop u ↔ z ∈ S := by
-  constructor
-  · intro h
-    obtain ⟨φ, hφ, ht⟩ := h.tendsto_subseq
-    obtain ⟨w, hw, ψ, hψ, hu⟩ := H.select φ hφ
-    rwa [tendsto_nhds_unique (ht.comp hψ.tendsto_atTop) hu]
-  intro h
-  obtain ⟨φ, hφ, ht⟩ := H.reach z h
-  exact MapClusterPt.of_comp hφ.tendsto_atTop ht.mapClusterPt
-
-theorem image {v : ℕ → Y} {f : E → Y}
-    (h : ∀ z ∈ S, ∀ φ : ℕ → ℕ, StrictMono φ →
-      Tendsto (u ∘ φ) atTop (𝓝 z) → Tendsto (v ∘ φ) atTop (𝓝 (f z))) :
-    CompactTrace v (f '' S) := by
-  constructor
-  · intro φ hφ
-    obtain ⟨z, hz, ψ, hψ, hu⟩ := H.select φ hφ
-    exact ⟨f z, mem_image_of_mem f hz, ψ, hψ, h _ hz _ (hφ.comp hψ) hu⟩
-  rintro _ ⟨z, hz, rfl⟩
-  obtain ⟨φ, hφ, ht⟩ := H.reach z hz
-  exact ⟨φ, hφ, h _ hz _ hφ ht⟩
-
-theorem eventually {p : ℕ → Prop}
-    (h : ∀ z ∈ S, ∀ φ : ℕ → ℕ, StrictMono φ →
-      Tendsto (u ∘ φ) atTop (𝓝 z) → ∀ᶠ n in atTop, p (φ n)) :
-    ∀ᶠ n in atTop, p n := by
-  by_contra hh
-  obtain ⟨φ, hφ, he⟩ := extraction_of_frequently_atTop (not_eventually.mp hh)
-  obtain ⟨z, hz, ψ, hψ, hu⟩ := H.select φ hφ
-  obtain ⟨k, hk⟩ := (h _ hz _ (hφ.comp hψ) hu).exists
-  exact he _ hk
-
-theorem limit_iff [T2Space E] {z : E} :
-    Tendsto u atTop (𝓝 z) ↔ ∀ w ∈ S, w = z := by
-  constructor
-  · intro ht w hw
-    obtain ⟨φ, hφ, hu⟩ := H.reach w hw
-    exact tendsto_nhds_unique hu (ht.comp hφ.tendsto_atTop)
-  intro h
-  exact tendsto_def.mpr fun _ hs =>
-    H.eventually fun w hw _ _ ht => (h w hw ▸ ht : Tendsto _ _ (𝓝 z)).eventually hs
-
-end CompactTrace
-end Rati.SLT.Phase
 
 noncomputable section
 namespace Rati.SLT.Phase.Stream.LIL
@@ -311,5 +243,39 @@ theorem iid_trace {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Xs : ℕ �
     (hiid : IsIIDSample q Xs P) (hF : ∀ i, Score q (F i)) :
     ∀ᵐ ω ∂P, CompactTrace (vector F (fun i => Xs i ω)) (ellipsoid q F) :=
   (preserving hiid).quasiMeasurePreserving.ae (compact_law hF)
+
+omit [IsProbabilityMeasure q] in
+/-- Every contraction through zero stays in the same covariance ellipsoid,
+even if its interior is empty. -/
+theorem contract {t : ℝ} (hy : y ∈ ellipsoid q F) (ht : |t| ≤ 1) :
+    (fun i => t * y i) ∈ ellipsoid q F := by
+  intro u
+  simp_rw [mul_left_comm (u _) t, ← Finset.mul_sum, mul_pow]
+  refine le_trans ?_ (hy u)
+  exact mul_le_of_le_one_left (sq_nonneg _) (by
+    simpa only [sq_abs, one_pow] using pow_le_pow_left₀ (abs_nonneg _) ht 2)
+
+/-- Projecting onto any one linear combination gives a closed interval,
+including the degenerate case where both endpoints are zero. -/
+theorem project (hF : ∀ i, Score q (F i)) (u : I → ℝ) {r : ℝ} :
+    (∃ y ∈ ellipsoid q F, ∑ i, u i * y i = r) ↔
+      |r| ≤ √(cross q (combination F u) (combination F u)) := by
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    rw [← Real.sqrt_sq_eq_abs]
+    exact sqrt_le_sqrt (hy u)
+  intro hr
+  obtain ⟨y, hy, he⟩ := extreme hF u
+  rw [← he] at hr
+  by_cases h : 0 < ∑ i, u i * y i
+  · let t := r / ∑ i, u i * y i
+    have ht : |t| ≤ 1 := by
+      unfold t
+      rw [abs_div, abs_of_pos h]
+      exact (div_le_one h).mpr hr
+    refine ⟨_, contract hy ht, ?_⟩
+    simp_rw [mul_left_comm (u _) t, ← Finset.mul_sum]
+    exact div_mul_cancel₀ _ h.ne'
+  exact ⟨y, hy, by linarith [abs_le.mp hr]⟩
 
 end Rati.SLT.Phase.Stream.LIL

@@ -1741,6 +1741,27 @@ $$
 
 When $w_n=1$, allow also $D_{n,i}-r_n\to+\infty$ off a nonempty set $S$ of finite limits. The exact posterior cluster set consists of the weights $\mathbf1_{i\in S}\exp(a z_i-d_i)$ normalized over the family, for $z\in\mathcal E$. At fixed priors this places the first nonconstant recurrent mixtures at $\beta_n$ of order $1/R_n$ when there are different predictions among the champions. For a vanishing positive multiplier, strict victory in one feasible direction implies a subsequence with posterior mass tending to one. Strict victory in every direction gives convergence to one along the entire stream. The comparison allows diverging scaled gaps against other basins.
 
+### 71. Which tied mixtures are attainable?
+
+Suppose $w_n>0$ tends to zero and the scaled centers in §70 tend to $d$. A perturbation $V_n$ of the charges is **subleading** if $w_n V_{n,i}\to0$ for all $i$. It can still have an arbitrarily large effect on the unscaled odds.
+
+[Robustness](../RatiSLT/Phase/Robustness.lean) characterizes the mixtures that can recur under some such perturbation. In the empirical setting, `SampleLaw.attainable` says that $p$ can occur along a subsequence exactly when
+
+$$
+\exists z\in\mathcal E,\qquad
+\operatorname{supp}(p)\subseteq\arg\min_i(d_i-a z_i).
+$$
+
+All supported labels need **one common direction**. The construction `steer` only inspects present and past charges and energies. Given $p$, propose moving its positive coordinates to energies $\min_j(F_{n,j}+v_{n,j})-\log p_i-1/\sqrt{w_n}$, leaving all other coordinates alone. Accept the proposal only if its scaled cost in every coordinate is at most $1/(k+1)$ after $k$ earlier acceptances. The adjustment is subleading on every input path. Whenever the displayed condition holds, the rule accepts infinitely often and the posterior tends to $p$ along the accepted dates. This is a sensitivity result for adaptive reweighting. It makes no claim that one fixed prior realizes arbitrary mixing proportions.
+
+Write $\sigma_{ji}^2=\operatorname{Var}_q(\ell_j-\ell_i)$. The scaled log odds of $i$ against $j$, less their deterministic center, fill the exact interval $[-|a|\sigma_{ji},|a|\sigma_{ji}]$ in the limit. By `SampleLaw.robust_iff` the posterior on $i$ tends to one under **every** subleading perturbation precisely when
+
+$$
+\forall j\ne i,\qquad d_j-d_i>|a|\sigma_{ji}.
+$$
+
+Equality is enough to lose robustness. For a fixed prior, lower-order terms at that boundary can still matter.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
