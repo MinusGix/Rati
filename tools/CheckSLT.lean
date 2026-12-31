@@ -17,6 +17,8 @@ import RatiSLT.Analytic.Rotation
 import RatiSLT.Analytic.WBICLaw
 import RatiSLT.Analytic.QuadraticOrder
 import RatiSLT.Analytic.Refinement
+import RatiSLT.Analytic.Readout
+import RatiSLT.Analytic.Detection
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -545,6 +547,28 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.NormalCrossing.Monomial.fitted_exact,
     ``Rati.SLT.NormalCrossing.Monomial.quadratic_crossing,
     ``Rati.SLT.NormalCrossing.Monomial.independent_half,
+    ``Rati.SLT.Phase.Panel.Histogram.bound,
+    ``Rati.SLT.Phase.Panel.separates_iff_uniform,
+    ``Rati.SLT.Phase.Panel.separates_iff_gap,
+    ``Rati.SLT.Phase.Panel.Hidden.common,
+    ``Rati.SLT.Phase.Panel.Hidden.learns_iff,
+    ``Rati.SLT.Phase.Panel.Hidden.binary,
+    ``Rati.SLT.Phase.Panel.Response.information_law,
+    ``Rati.SLT.Phase.Panel.Response.separates_iff,
+    ``Rati.SLT.Phase.Panel.Split.block_limit,
+    ``Rati.SLT.Phase.Panel.vanishing_iff,
+    ``Rati.SLT.Phase.Panel.Response.invisible_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.factor_expansion,
+    ``Rati.SLT.Phase.Basin.Balanced.tied,
+    ``Rati.SLT.Phase.Basin.Balanced.calibrated,
+    ``Rati.SLT.Phase.Basin.Balanced.linear_response,
+    ``Rati.SLT.Phase.Basin.Balanced.quadratic_response,
+    ``Rati.SLT.Phase.Basin.Balanced.detection_iff,
+    ``Rati.SLT.Phase.Basin.Balanced.invisible_iff,
+    ``Rati.SLT.Phase.Basin.Balanced.learns_iff,
+    ``Rati.SLT.Phase.Basin.Balanced.visible_two,
+    ``Rati.SLT.Phase.Basin.Copies.window,
+    ``Rati.SLT.NormalCrossing.Monomial.panel_window,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

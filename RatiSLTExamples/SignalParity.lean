@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Refinement
+import RatiSLT.Analytic.Detection
 import RatiSLTExamples.ValueBias
 
 /-!
@@ -706,6 +706,40 @@ theorem independent_half {i : Fin (d + 2)} (hi : Odd (k i + 1))
   exact ⟨Copies.statistical B fun w hw =>
     ⟨Signal.nonneg hc ((model k r).geometry.bounded w hw), normalized _ _ _⟩,
     Copies.tied B, Copies.wins_half L (odd_cancellation k r L hi) (pair_nonzero L) hiid hu hm⟩
+
+open Panel Rati.Learning
+
+/-- The number of reports needed by a hidden observer is decided
+by parity, even with arbitrary noise and unequal fixed priors. A
+change away from the critical coordinates can square this budget. -/
+theorem panel_window (c : ℝ) (a : Bool → ℝ)
+    {Y : Type*} [Fintype Y] {K : Channel Bool Y ℝ} (hK : K false ≠ K true)
+    {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν]
+    {Z : ℕ → Ω → Observation × Observation} (hiid : IsIIDSample (q.prod q) Z ν)
+    {u : ℕ × Ω → ℝ} (hu : ResponseWindow (inProbability ν) u)
+    (hm : ∀ n, AEMeasurable (fun ω => u (n, ω)) ν) (N : ℕ → ℕ) :
+    let B := (model k r).basin c
+    let E := Balanced.tied a hiid hm (Copies.population B)
+    let v (n : ℕ) := tvDist (observations (E.report K) N n)
+      (observations (fixed ν (fun _ => Balanced.baseline a K)) N n)
+    let l : ℕ := if ∀ i, Even (k i + 1) then 1 else 2
+    (Tendsto v atTop (𝓝 0) ↔
+      Tendsto (fun x => N x.1 * u x ^ l) (inProbability ν) (𝓝 0)) ∧
+    (Tendsto v atTop (𝓝 1) ↔
+      Tendsto (fun x => N x.1 * u x ^ l) (inProbability ν) atTop) := by
+  intro B E v l
+  obtain ⟨F⟩ := B.has_atlas
+  refine Copies.window F a hK hiid hu hm (k := l) ?_ N
+  unfold l
+  split
+  · next he =>
+    refine .inl ⟨rfl, fun eq => ?_⟩
+    obtain ⟨i, hi⟩ := (wbic_variance_zero_iff k r F).mp (F.zero_iff.mpr eq)
+    exact Nat.not_even_iff_odd.mpr hi (he i)
+  · next he =>
+    push Not at he
+    obtain ⟨i, hi⟩ := he
+    exact .inr ⟨rfl, odd_cancellation k r F hi, pair_nonzero F⟩
 
 end NormalCrossing.Monomial
 end Rati.SLT

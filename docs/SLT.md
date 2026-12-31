@@ -1094,12 +1094,37 @@ $$
 $$
 where $Z_n$ is the standardized sum of the observed signs. The multiplier is strictly positive. In the high crossing of §38, for two signals on the **same** coordinate with unequal offsets and equal linear influence, the fitted time equals the population time and $d(\widehat\tau-\tau_{\rm fit})/(\widehat\tau/n)$ converges in law to $(\lambda_B-\lambda_C)Z^2$ with $Z$ standard normal.
 
+## 40. Detecting selection when the winning side is random
+
+[Hidden](../RatiSLT/Phase/Hidden.lean) gives the full common learnable partition for **arbitrary** mixtures of iid panels on a fixed finite alphabet. Write $p_n(\omega)$ and $q_n(\eta)$ for the conditional report laws in two states and $N_n$ for the number of reports. Each panel uses one unobserved training environment throughout. The two averaged panel laws have total variation tending to one exactly when there are sets of environments of probability tending to one on which
+$$
+ \left(\sum_y\sqrt{p_n(\omega)_y q_n(\eta)_y}\right)^{N_n}\to0
+$$
+**uniformly over every pair** $(\omega,\eta)$ of good environments. Only the one-report laws enter the test. It covers bounded and oscillating panel sizes. For $N_n\to\infty$ this is equivalent to uniform divergence of $N_n H^2(p_n,q_n)$, with $H^2=\sum_y(\sqrt p_y-\sqrt q_y)^2$. The proof extracts good sets from a test on the averaged experiments. In reverse, the empirical histogram has expected squared Hellinger error at most the alphabet size divided by $N_n$, including cells at zero. The common part consists of the components formed by joining states failing the criterion for any required reader.
+
+**Two boundaries.** Consider a fixed baseline $p$, with no new symbols in the perturbed row $p_n$ with high probability. Suppose $(p_n-p)/s_n\Rightarrow Z$ for a possibly sample-dependent positive scale tending to zero. [Readout](../RatiSLT/Analytic/Readout.lean) proves
+$$
+ H^2(p_n,p)/s_n^2 \Rightarrow \sum_{p_y>0} Z_y^2/(4p_y).
+$$
+If this limit is positive almost surely, the averaged panel distance tends to **one** iff $N_n s_n^2\to\infty$ in probability and to **zero** iff $N_n s_n^2\to0$ in probability. For necessity at zero the proof splits the panel into halves, multiplies two bounded centered statistics and recovers a square of the conditional bias. A random sign can disappear from a single averaged draw but cannot escape this test. A positive finite limiting budget precludes both endpoint limits.
+
+**Actual singular posterior.** [Detection](../RatiSLT/Analytic/Detection.lean) takes any finite family with a common reference and identical population excess integrals at all effective sizes. Use fixed prior weights $\pi_i>0$, normalized to sum to one, and a sensor $K_i(y)$, with baseline $p=\sum_i\pi_i K_i$. For a heterogeneous family the result also holds after subtracting each fitted energy. This second experiment requires sample-dependent calibration. Let $c_i(y)=\pi_i(K_i(y)-p_y)$. In the response window of §36 test the following contrasts in order.
+
+| First visible term | Test for at least one symbol $y$ | Information budget |
+|---|---|---|
+| Linear | $\sum_i c_i(y)h_i$ nonzero on a set of positive sampling probability | $N\beta$ |
+| Quadratic, after all linear contrasts vanish | $\sum_i c_i(y)(J_i+2 h_i\otimes h_i)$ nonzero on pairs of positive product probability | $N\beta^2$ |
+
+The outer product comes from going back to evidence before averaging. The tests apply to adaptive temperatures. For each visible order, both boundaries above are sharp. The bit distinguishing empirical selection from the baseline can be decoded by every reader exactly when **each** reader's own budget diverges in probability. If both contrasts vanish, these orders give no decision at finer scales.
+
+For two basins, any sensor with distinct rows preserves the order. On the independent-coordinate witnesses in §39, the budget is $N\beta$ for all-even effective powers and $N\beta^2$ as soon as one effective power is odd. Thus at WBIC temperature the threshold rises from $\log n$ to $(\log n)^2$, even when changing a noncritical coordinate preserves the prior, RLCT and multiplicity.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifiability of the quadratic correction from data and tests between arbitrary signals sharing an unobserved random amplitude.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifiability of the quadratic correction from data and the testing risk at the critical width of a hidden panel.
 
 ## Build and audit
 
@@ -1124,6 +1149,7 @@ lake build RatiSLT.Analytic.WBICLimit
 lake build RatiSLT.Analytic.PairInfluence
 lake build RatiSLT.Analytic.QuadraticOrder
 lake build RatiSLT.Analytic.Refinement
+lake build RatiSLT.Analytic.Detection
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
