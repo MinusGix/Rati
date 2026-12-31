@@ -565,8 +565,8 @@ theorem order_bit (hp : p ∈ Ioo (0 : ℝ) 1) :
     MomentWindow.all horizon _
   have h := pole_weights iid (common M c) hs (Classical.arbitrary I) v
   have hv := h.crosses (hs.down (Nat.le_succ k)) hk e.order
-  exact e.order.binary e.bounded hp (hv.high.imp fun _ hi => sub_pos.mp hi.2.1)
-    (hv.low.imp fun _ hi => sub_neg.mp hi.2.1) _
+  exact e.order.binary e.bounded hp (hv.high.imp fun _ hi => hp.1.trans (sub_pos.mp hi.2.1))
+    (hv.low.imp fun _ hi => (sub_neg.mp hi.2.1).trans hp.2) _
 
 /-- Exact number-of-reports scale for these binary experiments.
 The training votes are never revealed to the observer. -/
@@ -586,4 +586,196 @@ theorem reports (hp : p ∈ Ioo (0 : ℝ) 1) (N : ℕ → ℕ) :
 end Design
 end Annealed
 
+/-! ## One family for all orders, with fixed design weights -/
+
+namespace Suite
+
+open Panel Rati.Learning MomentRecurrence
+
+/-- The even and odd blocks have sizes differing by at most one.
+Only a single component is needed at the last pole when n is even. -/
+abbrev Index (n : ℕ) := Fin (n / 2 + 1) ⊕ Fin ((n + 1) / 2)
+
+theorem size (n : ℕ) : Fintype.card (Index n) = n + 1 := by
+  rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+  omega
+
+def models (d n : ℕ) : Index n → Model :=
+  Sum.elim (fun i => crossing d i false) (fun j => crossing d j true)
+
+theorem geometry (d n : ℕ) (i : Index n) :
+    (models d n i).d = d + 2 ∧ (models d n i).m = d + 1 ∧ ∀ w, (models d n i).φ w = 1 := by
+  cases i with
+  | inl i => exact ⟨rfl, crossing_geometry d i false⟩
+  | inr j => exact ⟨rfl, crossing_geometry d j true⟩
+
+def family (d n : ℕ) (c : ℝ) := basins (models d n) (fun _ => c)
+
+variable {d n k : ℕ} {c p : ℝ} (A : ∀ i, (family d n c i).Atlas)
+
+local notation "B" => family d n c
+
+/-- Even and odd initial data can be specified independently, even
+for the family containing one unpaired component. -/
+theorem bijective : Bijective (tests (moments A) (n + 1)) := by
+  have he := size n
+  rw [Fintype.card_sum] at he
+  apply (congrArg (fun m => Bijective (tests (moments A) m)) he).mp
+  refine ParityRecurrence.interleaved (recurrence A) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · intro i j hij
+    change 2 * (crossing d i false).lam = 2 * (crossing d j false).lam at hij
+    rw [crossing_lam, crossing_lam] at hij
+    exact Fin.ext (pole_antitone.injective (mul_left_cancel₀ two_ne_zero hij))
+  · intro i j hij
+    change 2 * (crossing d i true).lam = 2 * (crossing d j true).lam at hij
+    rw [crossing_lam, crossing_lam] at hij
+    exact Fin.ext (pole_antitone.injective (mul_left_cancel₀ two_ne_zero hij))
+  · exact fun i => (initial A _).trans_ne one_ne_zero
+  · intro i
+    exact (first A (.inl i)).trans (mul_eq_zero_of_right _ (crossing_zero d i (A (.inl i))))
+  · intro j
+    exact (first A (.inr j)).trans_ne (mul_pos two_pos
+      (crossing_positive d j (A (.inr j)))).ne'
+  · simp only [Fintype.card_fin]
+    omega
+  simp only [Fintype.card_fin]
+  omega
+
+/-- Every order up to n is available on the *same* n+1 basins.
+This matches the dimension bound in First.card. -/
+theorem order (hk : k ≤ n) :
+    ∃ e : Index n → ℝ, First A e k := by
+  obtain ⟨e, he⟩ := (bijective A).2 (fun j => if j.val = k then 1 else 0)
+  have ht (j : ℕ) (hj : j ≤ n) :
+      response (moments A) e j = if j = k then 1 else 0 :=
+    congrFun he ⟨j, Nat.lt_succ_of_le hj⟩
+  refine ⟨e, fun j hj => (vanishes A).mpr ?_, fun hh => ?_⟩
+  · rw [ht _ (hj.le.trans hk), ite_eq_right hj.ne]
+  have hv := (vanishes A).mp hh
+  rw [ht k hk, ite_eq_left rfl] at hv
+  exact one_ne_zero hv
+
+/-- No adjustment to the priors or to the pole charges is needed
+when moving between readers. -/
+theorem channel (v : Index n → ℝ) (hk : k ≤ n) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    ∃ K : Channel (Index n) Bool ℝ, (∀ i y, 0 < K i y) ∧
+      ChannelOrder A (base B univ 1 v) 0 K (bit p (Ioo_subset_Icc_self hp)) k := by
+  obtain ⟨e, he⟩ := order A hk
+  refine he.full_channel (fun i => ?_) hp 0
+  rw [Balance.price]
+  exact mul_pos (exp_pos _) (B i).amplitude_pos
+
+variable {Θ : Type*}
+
+/-- The null uses the same channel in every basin. -/
+def null (n : ℕ) (hp : p ∈ Ioo (0 : ℝ) 1) : Channel (Index n) Bool ℝ :=
+  ⟨fun _ => bit p (Ioo_subset_Icc_self hp)⟩
+
+theorem slow_measurable (l : ℕ) :
+    AEMeasurable (fun ω => MomentWindow.slow (l, ω)) P := by
+  change AEMeasurable (fun _ => (log (log l))⁻¹ ^ 2) P
+  exact aemeasurable_const
+
+/-- One binary report, redrawn from a fixed empirical posterior. -/
+def draw (d : ℕ) (c : ℝ) (v : Index n → ℝ) (K : Channel (Index n) Bool ℝ) :=
+  ChannelOrder.source (b := MomentWindow.slow) iid slow_measurable
+    (Balance.poleCharge_measurable (b := MomentWindow.slow) (family d n c) v slow_measurable)
+    (family d n c) K
+
+theorem draw_null (d : ℕ) (c : ℝ) (v : Index n → ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    draw d c v (null n hp) = fixed P (fun _ => bit p (Ioo_subset_Icc_self hp)) := by
+  funext l
+  have he : (draw d c v (null n hp) l).row =
+      (fixed P (fun _ => bit p (Ioo_subset_Icc_self hp)) l).row := by
+    funext ω
+    ext y
+    simp only [draw, ChannelOrder.source, ProbDist.bind_apply, null, fixed, ← Finset.sum_mul,
+      ProbDist.sum_eq_one, one_mul]
+  have ext (D E : Source P Bool) (h : D.row = E.row) : D = E := by
+    cases D
+    cases E
+    congr
+  exact ext _ _ he
+
+/-- Any ordering with levels in 1 through n, plus a null state,
+is realized by changing only the noisy report. All alternatives
+share one empirical posterior and one deterministic charge schedule. -/
+theorem program (v : Index n → ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (e : Θ)
+    (j : Θ → ℕ) (hj : Injective j) (hl : ∀ θ, θ ≠ e → j θ < j e)
+    (hs : ∀ θ, θ ≠ e → j θ ∈ Icc 1 n) :
+    ∃ K : Θ → Channel (Index n) Bool ℝ, (∀ θ i y, 0 < K θ i y) ∧ K e = null n hp ∧
+      (∀ θ, θ ≠ e → ChannelOrder A (base B univ 1 v) 0 (K θ)
+        (bit p (Ioo_subset_Icc_self hp)) (j θ)) ∧
+      Panel.Ordered (fun θ => draw d c v (K θ)) e (bit p (Ioo_subset_Icc_self hp))
+        (fun θ x => MomentWindow.slow x ^ j θ) ChannelOrder.axis j := by
+  classical
+  have ht (θ) : ∃ K : Channel (Index n) Bool ℝ, (∀ i y, 0 < K i y) ∧
+      (θ = e → K = null n hp) ∧ (θ ≠ e → ChannelOrder A (base B univ 1 v) 0 K
+        (bit p (Ioo_subset_Icc_self hp)) (j θ)) := by
+    by_cases he : θ = e
+    · refine ⟨null n hp, ?_, fun _ => rfl, fun hne => (hne he).elim⟩
+      intro i y
+      cases y
+      · exact sub_pos.mpr hp.2
+      exact hp.1
+    obtain ⟨K, hK, ho⟩ := channel A v (hs θ he).2 hp
+    exact ⟨K, hK, fun h => (he h).elim, fun _ => ho⟩
+  choose K hK hnull ho using ht
+  refine ⟨K, hK, hnull e rfl, ho, ?_⟩
+  have hd := Balance.poleCharge_measurable B v (b := MomentWindow.slow) slow_measurable
+  have hw (l : ℕ) : MomentWindow (inProbability P) MomentWindow.slow l :=
+    MomentWindow.all horizon l
+  have h := ChannelOrder.hierarchy (ChannelOrder.slow_scale P) iid slow_measurable hd
+    e _ K j hj hl (fun θ hθ => (hs θ hθ).1) (fun θ _ => hw (j θ))
+    (fun θ _ => Balance.pole_weights iid (common (models d n) c) (hw (j θ + 1))
+      (Classical.arbitrary (Index n)) v) ho
+  have he : ChannelOrder.readers B iid slow_measurable hd e (bit p (Ioo_subset_Icc_self hp)) K =
+      fun θ => draw d c v (K θ) := by
+    funext θ
+    rw [ChannelOrder.readers]
+    split
+    · next hi => rw [hi, hnull e rfl, draw_null]
+    rfl
+  rw [← he]
+  exact h
+
+section Readers
+
+open Rati.Condensation.CommonRecovery
+
+variable {R T : Type}
+
+/-- The exposure threshold in this design is deterministic. -/
+theorem slow_budget (N : ℕ → ℕ) (k : ℕ) :
+    Tendsto (fun x : ℕ × (ℕ → Bool) => N x.1 * MomentWindow.slow x ^ k)
+      (inProbability P) atTop ↔
+    Tendsto (fun m => N m / (log (log m)) ^ (2 * k)) atTop atTop := by
+  rw [← horizon_top_iff P (fun m => N m / (log (log m)) ^ (2 * k))]
+  simp only [MomentWindow.slow, ← pow_mul, inv_pow, div_eq_mul_inv]
+
+/-- Exact joint realization for arbitrary readers. They can use
+different orders on the very same basins and need not have the same
+number of reports. The common observation groups all states missed
+by at least one reader together with the null. -/
+theorem common_part (v : Index n → ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (e : T)
+    (j : R → T → ℕ) (hj : ∀ r, Injective (j r))
+    (hl : ∀ r θ, θ ≠ e → j r θ < j r e)
+    (hs : ∀ r θ, θ ≠ e → j r θ ∈ Icc 1 n) :
+    ∃ K : R → T → Channel (Index n) Bool ℝ,
+      (∀ r θ i y, 0 < K r θ i y) ∧ (∀ r, K r e = null n hp) ∧
+      ∀ (N : R → ℕ → ℕ) (S : Finset R),
+        let E := fun r l => Panel.array (fun θ => draw d c v (K r θ)) l (N r l)
+        let high := fun θ => ∀ r ∈ S, θ ≠ e ∧ Tendsto
+          (fun l => N r l / (log (log l)) ^ (2 * j r θ)) atTop atTop
+        ∀ x y, learnablePart S E x = learnablePart S E y ↔
+          x = y ∨ ¬ high x ∧ ¬ high y := by
+  let E (i) := Classical.choice (B i).has_atlas
+  choose K hK hn _ h using fun r => program E v hp e (j r) (hj r) (hl r) (hs r)
+  refine ⟨K, hK, hn, fun N S x y => ?_⟩
+  have he := (Panel.Ordered.nested (S := S) N (fun r _ => h r)).common x y
+  simp only [Panel.Ordered.Revealed, slow_budget] at he
+  exact he
+
+end Readers
+end Suite
 end Rati.SLT.Signal.Competition

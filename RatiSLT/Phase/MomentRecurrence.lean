@@ -301,5 +301,52 @@ theorem last_odd {G : I × Bool → ℕ → 𝕜} (hh : ParityRecurrence (a ∘ 
   rw [show k = 2*(k/2)+0 by omega,
     hh.same (i := (i, true)) (j := (i, false)) rfl (hf i), sub_self, mul_zero]
 
+section Interleaved
+
+variable {J : Type*} [Fintype J] {a' : I ⊕ J → 𝕜} {G : I ⊕ J → ℕ → 𝕜}
+  (g : ParityRecurrence a' d G)
+
+omit h
+include g
+
+/-- Parameters must be distinct within each group only. On the
+left only even terms are present. The right has nonzero odd initial
+terms and can have arbitrary even terms. The first full set of
+tests determines the coefficients if the two groups are balanced. -/
+theorem interleaved
+    (ha : Injective (fun i => a' (.inl i))) (hb : Injective (fun j => a' (.inr j)))
+    (he : ∀ i, G (.inl i) 0 ≠ 0) (hz : ∀ i, G (.inl i) 1 = 0)
+    (ho : ∀ j, G (.inr j) 1 ≠ 0)
+    (hm : Fintype.card J ≤ Fintype.card I) (hn : Fintype.card I ≤ Fintype.card J + 1) :
+    Bijective (tests G (Fintype.card I + Fintype.card J)) := by
+  have h₁ : MomentRecurrence (fun j => a' (.inr j)) (fun k => d (2*k+1))
+      (fun j k => G (.inr j) (2*k+1)) := fun j => g.stride 1 (.inr j)
+  have h₀ : MomentRecurrence (fun i => a' (.inl i)) (fun k => d (2*k+0))
+      (fun i k => G (.inl i) (2*k+0)) := fun i => g.stride 0 (.inl i)
+  have hi : Injective (tests G (Fintype.card I + Fintype.card J)) := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro e hu
+    have ht (k : ℕ) (hk : k < Fintype.card I + Fintype.card J) :
+        (∑ i, e (.inl i) * G (.inl i) k) + ∑ j, e (.inr j) * G (.inr j) k = 0 := by
+      rw [← Fintype.sum_sum_type (fun i => e i * G i k)]
+      exact congrFun hu ⟨k, hk⟩
+    have hj : (fun j => e (.inr j)) = 0 := by
+      apply h₁.identify hb ho
+      intro k hk
+      simpa only [response, g.vanishing (hz _) k, mul_zero, Finset.sum_const_zero, zero_add]
+        using ht (2*k+1) (by omega)
+    have hl (j : J) : e (.inr j) = 0 := congrFun hj j
+    have hi : (fun i => e (.inl i)) = 0 := by
+      apply h₀.identify ha he
+      intro k hk
+      simpa only [response, hl, zero_mul, Finset.sum_const_zero, add_zero]
+        using ht (2*k+0) (by omega)
+    funext i
+    exact Sum.rec (motive := fun i => e i = (0 : I ⊕ J → 𝕜) i)
+      (fun i => congrFun hi i) (fun j => hl j) i
+  refine ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).mp hi⟩
+  rw [Module.finrank_pi, Module.finrank_pi, Fintype.card_sum, Fintype.card_fin]
+
+end Interleaved
 end ParityRecurrence
 end Rati.SLT.Phase

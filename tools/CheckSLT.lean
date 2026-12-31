@@ -596,6 +596,11 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Balanced.visible_two,
     ``Rati.SLT.Phase.Basin.Copies.window,
     ``Rati.SLT.NormalCrossing.Monomial.panel_window,
+    ``Rati.Learning.Channel.deficiency_withLabel,
+    ``Rati.Learning.Channel.withLabel_iff,
+    ``Rati.Learning.Channel.conditional_bounds,
+    ``Rati.Learning.Channel.replacement,
+    ``Rati.Learning.Channel.limit_iff_label,
     ``Rati.Learning.Channel.ValueLimit.uniform,
     ``Rati.Learning.Channel.ValueLimit.deficiency,
     ``Rati.Learning.Channel.ValueLimit.cauchy_iff,
@@ -814,6 +819,32 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Competition.Design.joint,
     ``Rati.SLT.Signal.Competition.Design.decision_limit,
     ``Rati.SLT.Signal.Competition.Design.reports,
+    ``Rati.SLT.Phase.Panel.Hierarchy.uniform,
+    ``Rati.SLT.Phase.Panel.Hierarchy.pair_iff,
+    ``Rati.SLT.Phase.Panel.Hierarchy.separates_iff,
+    ``Rati.SLT.Phase.Panel.Hierarchy.limit_iff,
+    ``Rati.SLT.Phase.Panel.Hierarchy.active_unique,
+    ``Rati.SLT.Phase.Panel.Hierarchy.bounds,
+    ``Rati.SLT.Phase.Panel.Hierarchy.reduction,
+    ``Rati.SLT.Phase.Panel.Hierarchy.Nested.learns_iff,
+    ``Rati.SLT.Phase.Panel.Hierarchy.Nested.common,
+    ``Rati.SLT.Phase.Panel.Ordered.hierarchy,
+    ``Rati.SLT.Phase.Panel.Ordered.pair,
+    ``Rati.SLT.Phase.Panel.Ordered.deterministic_iff,
+    ``Rati.SLT.Phase.Panel.Ordered.stage_limit,
+    ``Rati.SLT.Phase.Panel.Ordered.nested,
+    ``Rati.SLT.Phase.ParityRecurrence.interleaved,
+    ``Rati.SLT.Phase.Basin.Coexistence.First.independent,
+    ``Rati.SLT.Phase.Basin.Coexistence.First.card,
+    ``Rati.SLT.Phase.Basin.Coexistence.First.full_channel,
+    ``Rati.SLT.Phase.Basin.Coexistence.ChannelOrder.hierarchy,
+    ``Rati.SLT.Signal.Competition.Suite.bijective,
+    ``Rati.SLT.Signal.Competition.Suite.size,
+    ``Rati.SLT.Signal.Competition.Suite.geometry,
+    ``Rati.SLT.Signal.Competition.Suite.order,
+    ``Rati.SLT.Signal.Competition.Suite.channel,
+    ``Rati.SLT.Signal.Competition.Suite.program,
+    ``Rati.SLT.Signal.Competition.Suite.common_part,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
@@ -832,7 +863,8 @@ run_cmd do
   let mut results : Array Name := #[]
   for name in env.header.moduleNames, data in env.header.moduleData do
     unless (`RatiSLT).isPrefixOf name || (`RatiSLTExamples).isPrefixOf name ||
-        name == `Rati.Values.DecisionSplitting || name == `Rati.Learning.LimitExperiment do continue
+        name == `Rati.Values.DecisionSplitting || name == `Rati.Learning.LimitExperiment ||
+        name == `Rati.Learning.LabelLimit do continue
     modules := modules + 1
     for info in data.constants do
       if info.isTheorem then thms := thms + 1

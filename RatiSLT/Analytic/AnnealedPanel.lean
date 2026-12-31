@@ -5,6 +5,7 @@ Authors: Rati Contributors
 -/
 import RatiSLT.Analytic.AnnealedFace
 import RatiSLT.Analytic.PanelExperiment
+import RatiSLT.Phase.Hierarchy
 
 /-!
 # Observing a transition at arbitrary radial order
@@ -231,7 +232,7 @@ theorem Vanishes.neg {c : I → ℝ} (hc : Vanishes A c k) : Vanishes A (-c) k :
 order. Two symbols suffice to realize any one bounded readout. -/
 theorem First.binary (hc : First A (contrast a u r) k)
     (hu : ∀ i, u i ∈ Icc (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
-    (hi : ∃ i, r < u i) (hj : ∃ i, u i < r) (δ : I → ℝ) :
+    (hi : ∃ i, 0 < u i) (hj : ∃ i, u i < 1) (δ : I → ℝ) :
     ChannelOrder A a δ (binaryChannel u hu) (bit r (Ioo_subset_Icc_self hr)) k := by
   refine ⟨?_, ?_, ⟨true, Or.inl hc.visible⟩⟩
   · intro y
@@ -239,14 +240,203 @@ theorem First.binary (hc : First A (contrast a u r) k)
     · obtain ⟨j, hj⟩ := hj
       change 1 - r = 0 ↔ ∀ i, 1 - u i = 0
       exact iff_of_false (sub_pos.mpr hr.2).ne'
-        (fun he => (sub_pos.mpr (hj.trans hr.2)).ne' (he j))
+        (fun he => (sub_pos.mpr hj).ne' (he j))
     obtain ⟨i, hi⟩ := hi
     change r = 0 ↔ ∀ i, u i = 0
-    exact iff_of_false hr.1.ne' (fun he => (hr.1.trans hi).ne' (he i))
+    exact iff_of_false hr.1.ne' (fun he => hi.ne' (he i))
   intro y j hj
   cases y
   · rw [binary_complement]
     exact (hc.lower j hj).neg
   exact hc.lower j hj
 
+section Dimension
+
+variable {J : Type*} [Fintype J] {d : J → ℕ} {c : J → I → ℝ}
+
+/-- Test the contrast against a particular field, linearly in
+its coefficients. -/
+def functional (A : ∀ i, (D i).Atlas) (k : ℕ) (z : ChartSpace A) : (I → ℝ) →ₗ[ℝ] ℝ where
+  toFun w := moment A w k z
+  map_add' w v := by simp only [moment, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  map_smul' t w := by simp only [moment, Pi.smul_apply, RingHom.id_apply, smul_eq_mul,
+    Finset.mul_sum, mul_assoc]
+
+omit [Fintype J] in
+/-- Distinct orders on the same experiment are linearly independent.
+At the earliest order in a putative relation, each later contrast
+vanishes on a common conull observation set. -/
+theorem First.independent [Finite J] (hd : Injective d) (hc : ∀ j, First A (c j) (d j)) :
+    LinearIndependent ℝ c := by
+  classical
+  let _ := Fintype.ofFinite J
+  refine Fintype.linearIndependent_iff.mpr fun w hw j => ?_
+  by_contra hj
+  let S := Finset.univ.filter fun j => w j ≠ 0
+  have hs : S.Nonempty := ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩⟩
+  obtain ⟨i, hi, hmin⟩ := Finset.exists_min_image S d hs
+  have hwi := (Finset.mem_filter.mp hi).2
+  have he (l : J) : ∃ V ∈ ae q, ∀ (n : ℕ) (x : Fin n → X), (∀ r, x r ∈ V) →
+      ∀ u : Fin n → ℝ, l ≠ i → w l *
+        moment A (c l) (d i) (∑ r, u r • innovations A (x r)) = 0 := by
+    by_cases hl : l = i
+    · exact ⟨univ, univ_mem, fun _ _ _ _ hn => (hn hl).elim⟩
+    by_cases hz : w l = 0
+    · exact ⟨univ, univ_mem, fun _ _ _ _ _ => mul_eq_zero_of_left hz _⟩
+    have ht := hmin l (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hz⟩)
+    obtain ⟨V, hV, hv⟩ := (hc l).lower (d i) (ht.lt_of_ne (hd.ne (Ne.symm hl)))
+    exact ⟨V, hV, fun n x hx u _ => mul_eq_zero_of_right _ (hv n x hx u)⟩
+  choose V hV hv using he
+  refine (hc i).visible ⟨⋂ l, V l, (ae_all_iff.mpr hV).mono fun _ hp => mem_iInter.mpr hp,
+    fun n x hx u => ?_⟩
+  let z := ∑ r, u r • innovations A (x r)
+  have ht := congrArg (functional A (d i) z) hw
+  rw [map_sum, map_zero, Finset.sum_eq_single i] at ht
+  · rw [map_smul, smul_eq_mul] at ht
+    exact (mul_eq_zero.mp ht).resolve_left hwi
+  · intro l _ hl
+    rw [map_smul, smul_eq_mul]
+    exact hv l n x (fun r => mem_iInter.mp (hx r) l) u hl
+  simp
+
+/-- A single experiment with m components has at most m−1 different
+positive orders across *all* linear readers. The zeroth direction is
+reserved for normalization. -/
+theorem First.card [Nonempty I] (hd : Injective d) (hp : ∀ j, 0 < d j)
+    (hc : ∀ j, First A (c j) (d j)) : Fintype.card J + 1 ≤ Fintype.card I := by
+  let d' : Option J → ℕ := fun j => j.elim 0 d
+  let c' : Option J → I → ℝ := fun j => j.elim (fun _ => 1) c
+  have hi : Injective d' := by
+    rintro (_|i) (_|j) he
+    · rfl
+    · exact ((hp j).ne he).elim
+    · exact ((hp i).ne' he).elim
+    exact congrArg some (hd he)
+  have he : ∀ j, First A (c' j) (d' j) := by
+    rintro (_|j)
+    · refine ⟨fun l hl => (Nat.not_lt_zero _ hl).elim, ?_⟩
+      rintro ⟨V, _, hv⟩
+      have ht := hv 0 Fin.elim0 (fun r => r.elim0) 0
+      change moment A (fun _ => 1) 0 _ = 0 at ht
+      rw [moment_zero] at ht
+      exact (Finset.sum_pos (fun _ _ => one_pos) Finset.univ_nonempty).ne ht.symm
+    exact hc j
+  simpa only [Fintype.card_option, Module.finrank_pi] using
+    (First.independent hi he).fintype_card_le_finrank
+
+end Dimension
+
+/-! ## Channels at prescribed orders with the prior held fixed -/
+
+theorem vanishes_smul_iff {c : I → ℝ} {t : ℝ} (ht : t ≠ 0) :
+    Vanishes A (t • c) k ↔ Vanishes A c k := by
+  have he (z) : moment A (t • c) k z = t * moment A c k z :=
+    map_smul (functional A k z) t c
+  simp only [Vanishes, he, mul_eq_zero, or_iff_right ht]
+
+theorem First.smul {c : I → ℝ} {t : ℝ} (hc : First A c k) (ht : t ≠ 0) :
+    First A (t • c) k :=
+  ⟨fun _ hj => (vanishes_smul_iff ht).mpr (hc.lower _ hj),
+    fun he => hc.visible ((vanishes_smul_iff ht).mp he)⟩
+
+/-- Any signed contrast becomes the response of a fully noisy
+binary reader at any fixed positive weights. The scaling is common
+across the basins, so every earlier cancellation is preserved. -/
+theorem First.reader {c : I → ℝ} (hc : First A c k)
+    (ha : ∀ i, 0 < a i) (hr : r ∈ Ioo (0 : ℝ) 1) :
+    ∃ u : I → ℝ, (∀ i, u i ∈ Ioo (0 : ℝ) 1) ∧ First A (contrast a u r) k := by
+  let f (t : ℝ) (i : I) := r + t * c i / a i
+  have he : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ i, f t i ∈ Ioo (0 : ℝ) 1 := by
+    refine eventually_all.mpr fun i => ?_
+    have ht : Tendsto (fun t => f t i) (𝓝[>] 0) (𝓝 r) := by
+      have h₀ : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+      simpa only [f, zero_mul, zero_div, add_zero] using
+        ((h₀.mul_const (c i)).div_const (a i)).const_add r
+    exact ht.eventually (Ioo_mem_nhds hr.1 hr.2)
+  have hp : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
+  obtain ⟨t, ht, hu⟩ := (hp.and he).exists
+  refine ⟨f t, hu, ?_⟩
+  have hs : contrast a (f t) r = t • c := by
+    ext i
+    dsimp only [contrast, f]
+    rw [add_sub_cancel_left, div_mul_cancel₀ _ (ha i).ne']
+    rfl
+  rw [hs]
+  exact hc.smul (show 0 < t from ht).ne'
+
+theorem First.full_channel [Nonempty I] {c : I → ℝ} (hc : First A c k)
+    (ha : ∀ i, 0 < a i) (hr : r ∈ Ioo (0 : ℝ) 1) (δ : I → ℝ) :
+    ∃ K : Channel I Bool ℝ, (∀ i y, 0 < K i y) ∧
+      ChannelOrder A a δ K (bit r (Ioo_subset_Icc_self hr)) k := by
+  obtain ⟨u, hu, he⟩ := hc.reader ha hr
+  let i := Classical.arbitrary I
+  refine ⟨_, ?_, he.binary (fun j => Ioo_subset_Icc_self (hu j)) hr
+    ⟨i, (hu i).1⟩ ⟨i, (hu i).2⟩ δ⟩
+  intro j y
+  cases y
+  · exact sub_pos.mpr (hu j).2
+  exact (hu j).1
+
+/-! ## Exposure scales for an entire menu of readers -/
+
+variable [Nonempty I]
+
+theorem ChannelOrder.exposure (o : ChannelOrder A a δ K p k)
+    (h : Balance D Xs P b H d k a δ) (hiid : IsIIDSample q Xs P) (hk : 0 < k)
+    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P)
+    (hd : ∀ i n, AEMeasurable (fun ω => d (n, ω) i) P)
+    (hb : MomentWindow (inProbability P) b k) :
+    Exposure (ChannelOrder.source hiid hm hd D K) p (fun x => b x ^ k) :=
+  ⟨o.separation_iff h hiid hk hm hd hb, o.invisible_iff h hiid hk hm hd hb⟩
+
+namespace ChannelOrder
+
+variable {Θ : Type*} [DecidableEq Θ]
+
+/-- Several state-dependent channels on the very same posterior.
+The null returns the prescribed fixed distribution. -/
+def readers (D : I → Basin q) (hiid : IsIIDSample q Xs P)
+    (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P)
+    (hd : ∀ i n, AEMeasurable (fun ω => d (n, ω) i) P)
+    (e : Θ) (p : ProbDist Y ℝ) (K : Θ → Channel I Y ℝ) (θ : Θ) :=
+  if θ = e then fixed P (fun _ => p) else source hiid hm hd D (K θ)
+
+/-- A common deterministic leading log rate suffices. The order-k
+precision, finite-sample balance, and signed drift are checked
+separately for each alternative. -/
+theorem hierarchy {t : ℕ → ℝ} (ht : LogScale P b t 1)
+    (hiid : IsIIDSample q Xs P) (hm : ∀ n, AEMeasurable (fun ω => b (n, ω)) P)
+    (hd : ∀ i n, AEMeasurable (fun ω => d (n, ω) i) P)
+    (e : Θ) (p : ProbDist Y ℝ) (K : Θ → Channel I Y ℝ) (j : Θ → ℕ)
+    (hj : Injective j) (hl : ∀ θ, θ ≠ e → j θ < j e)
+    (hp : ∀ θ, θ ≠ e → 0 < j θ)
+    (hb : ∀ θ, θ ≠ e → MomentWindow (inProbability P) b (j θ))
+    (h : ∀ θ, θ ≠ e → Balance D Xs P b H d (j θ) a δ)
+    (o : ∀ θ, θ ≠ e → ChannelOrder A a δ (K θ) p (j θ)) :
+    Panel.Ordered (readers D hiid hm hd e p K) e p (fun θ x => b x ^ j θ) t j where
+  baseline := by simp [readers]
+  response θ hθ := by
+    rw [readers, ite_eq_right hθ]
+    exact (o θ hθ).exposure (h θ hθ) hiid (hp θ hθ) hm hd (hb θ hθ)
+  scale θ _ := by simpa only [mul_one] using ht.pow (j θ)
+  distinct := hj
+  last := hl
+
+/-- A slow deterministic choice usable at every order. -/
+def axis (n : ℕ) := 2 * log (log (log n))
+
+omit [Nonempty I] [Fintype I] [Fintype Y] [DecidableEq Θ] in
+theorem slow_scale (P : Measure Ω) [IsProbabilityMeasure P] :
+    LogScale P MomentWindow.slow axis 1 := by
+  have ht : Tendsto axis atTop atTop :=
+    (tendsto_log_atTop.comp (tendsto_log_atTop.comp (tendsto_log_atTop.comp
+      tendsto_natCast_atTop_atTop))).const_mul_atTop (by norm_num)
+  refine ⟨ht, (MomentWindow.all horizon 1).pos, ?_⟩
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [horizon.eventually (ht.eventually_gt_atTop 0)] with x hx
+  rw [MomentWindow.slow, log_pow, log_inv, Nat.cast_ofNat]
+  rw [eq_div_iff hx.ne', axis]
+  ring
+
+end ChannelOrder
 end Rati.SLT.Phase.Basin.Coexistence
