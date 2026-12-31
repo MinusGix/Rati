@@ -2422,6 +2422,58 @@ $$
 $$
 where $S_i$ is the leading local locus in basin $i$. The support formula is pointwise in the limit field. It follows from positivity exactly on the final face and compactness of the local loci. An observable can lose all trace of a switch when the pushforwards coincide.
 
+### 107. What if the cooling schedule never settles into a single regime?
+
+[Cooling](../RatiSLT/Phase/Cooling.lean) and [CoolingSelection](../RatiSLT/Analytic/CoolingSelection.lean)
+classify **every weak cluster law** for finitely many basins at deterministic
+$\beta_n\to0$, $t_n=n\beta_n\to\infty$ and arbitrary deterministic log prior
+multipliers $w_{i,n}$. Only log likelihood ratios to one anchor $a$ need second
+moments. Write $g_i$ for the reference log likelihood ratio of $i$ to $a$,
+$G$ for a centered Gaussian vector with covariance $\operatorname{Cov}_q(g)$
+and $s_n=\beta_n\sqrt n$. The deterministic scores are
+
+$$
+v_{i,n}=w_{i,n}+t_n E_q g_i-\lambda_i\log t_n+
+          (m_i-1)\log\log t_n+\log A_i .
+$$
+
+Here $A_i$ is the intrinsic Laplace amplitude. When the losses exist,
+$E_q g_i=L_a-L_i$. The empirical log evidence relative to the common
+anchor fit is $v_{i,n}+s_n Z_{i,n}+o_P(1)$ with $Z_n$ the centered
+sample sums divided by $\sqrt n$. The code uses the exact log of
+`laplaceScale`, equal to the displayed logarithmic terms for $t_n>1$.
+
+* If $s_n\to c<\infty$, take $p=\lim\operatorname{softmax}(v_n)$.
+  The limiting weights are proportional to $p_i e^{c G_i}$.
+* If $s_n\to\infty$, take $p=\lim\operatorname{softmax}(v_n/s_n)$.
+  Keep the maximizers of $p_i e^{G_i}$. Almost surely they make up
+  one block of labels with the same positive $p_i$ and identical
+  $g_i-E_q g_i$ almost everywhere. Split that block according to the
+  limit of the softmax of **unscaled** $v_n$ restricted to the block.
+
+Pass to subsequences for the indicated deterministic limits. Every sequence
+admits such an extraction. `Pattern.Describes.cluster_iff` gives exactly the
+resulting laws and `limit_iff` says when they agree. `Experiment.observed`
+retains the posterior distribution of any continuous observation and the
+pooled free energy centered at the best empirical benchmark. The latter
+converges to $\log\max_i P_i$ for the same limiting shares $P$.
+
+For log priors with $w_{i,n}/t_n\to r_i$, the base must be supported on
+maximizers of $r_i+E_q g_i$. At each fixed limiting noise scale, every
+such base and every conditional split is attainable. Even for an oscillating
+calendar a target law can be attained by one sequence of priors iff each
+recurring scale individually admits it (`Experiment.design`).
+
+There is a sharp simplification when $s_n$ has neither a finite limit
+nor limit $+\infty$. At finite $c$ the log odds of two positive labels
+have variance $c^2\operatorname{Var}_q(g_i-g_j)$. At an infinite scale
+two labels with distinct centered references never coexist. Consequently
+a common limiting law must be a point mass at a distribution on a single
+class of identical centered references. Every such distribution on the
+maximizing face is attainable (`Experiment.oscillating_iff`). This is a
+statement about convergence in law over repeated samples. Single-stream
+recurrence and adaptive temperature rules require separate arguments.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.

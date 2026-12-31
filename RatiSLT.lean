@@ -39,6 +39,7 @@ import RatiSLT.LogWeight
 import RatiSLT.MeanLoss
 import RatiSLT.Phase.Basin
 import RatiSLT.Phase.ClusterPaths
+import RatiSLT.Phase.Cooling
 import RatiSLT.Phase.Competition
 import RatiSLT.Phase.Concentration
 import RatiSLT.Phase.Condensation

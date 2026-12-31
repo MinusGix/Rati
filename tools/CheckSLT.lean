@@ -136,6 +136,7 @@ import RatiSLT.Analytic.LossSplit
 import RatiSLT.Analytic.MixturePaths
 import RatiSLT.Analytic.ParameterLaw
 import RatiSLT.Analytic.PosteriorMixture
+import RatiSLT.Analytic.CoolingSelection
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1625,6 +1626,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.TiltProfile.pooled_law,
     ``Rati.SLT.Phase.Basin.TiltProfile.pooled_support,
     ``Rati.SLT.Phase.Basin.observed_cooling,
+    ``Rati.SLT.Phase.Cooling.Pattern.selection,
+    ``Rati.SLT.Phase.Cooling.Pattern.exposed,
+    ``Rati.SLT.Phase.Cooling.Pattern.attainable,
+    ``Rati.SLT.Phase.Cooling.Pattern.Describes.cluster_iff,
+    ``Rati.SLT.Phase.Cooling.Pattern.Describes.limit_iff,
+    ``Rati.SLT.Phase.Cooling.Pattern.design,
+    ``Rati.SLT.Phase.Cooling.experiment,
+    ``Rati.SLT.Phase.Cooling.Experiment.select,
+    ``Rati.SLT.Phase.Cooling.Experiment.weights,
+    ``Rati.SLT.Phase.Cooling.Experiment.design,
+    ``Rati.SLT.Phase.Cooling.Experiment.free_energy,
+    ``Rati.SLT.Phase.Cooling.Experiment.rigidity,
+    ``Rati.SLT.Phase.Cooling.Experiment.oscillating_iff,
+    ``Rati.SLT.Phase.Cooling.Experiment.observed,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
