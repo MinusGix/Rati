@@ -1033,6 +1033,28 @@ $$
  \lambda(b^{-1}-\beta_*^{-1})=g_n+o_p(1).
 $$
 
+## 37. When do the random corrections agree?
+
+Write $v_x=z-a(x,\cdot)$. [PairInfluence](../RatiSLT/Analytic/PairInfluence.lean) polarizes §36 to obtain a centered symmetric kernel
+
+$$
+ J(x,y)=\frac{\lambda}{2}\frac{T(v_xv_y)}{T(1)}-2h(x)h(y),\qquad
+ Q_n=\frac1n\sum_{i,j=1}^n J(X_i,X_j).
+$$
+
+Its diagonal mean is $E\,Q_n$ for **every** $n>0$. Under the likelihood-ratio bound of §25 it is at most $\lambda-2\operatorname{Var}_q h$. Both $h$ and $J$ are intrinsic up to null sets. With $g_x=K-f(x,\cdot)$ and brackets denoting the prior mean on $K\le\epsilon$, recover $J$ by taking the limit of
+
+$$
+ \frac{\lambda+1}{2\epsilon}\langle g_xg_y\rangle_\epsilon
+   -2h_\epsilon(x)h_\epsilon(y),
+$$
+
+where $h_\epsilon$ is the hard sublevel score in §29. The quadratic correction tends to zero in probability exactly when $\langle |g_x|\rangle_\epsilon/\sqrt\epsilon\to0$ for almost every $x$.
+
+**Comparison.** Subtract each basin's deterministic pole terms from its extensive Gibbs training excess. In the WBIC window their difference converges in probability to a constant iff both $h_B=h_C$ almost surely and $J_B=J_C$ almost everywhere under $q\otimes q$. That constant is zero. At $\beta\log n\to a>0$, omitting the multiplicity adjustment changes the constant to $(m_C-m_B)/a$. The same two tests are necessary and sufficient for log posterior odds minus the fitted log odds of §31, divided by $\beta$, to have a deterministic limit in the wider response window of §36. This uses the exact population evidence in the fitted odds. Its first-order asymptotic alone need not be accurate to $o(\beta)$.
+
+**Why both tests are necessary.** [PairKernel](../RatiSLT/Phase/PairKernel.lean) treats arbitrary integrable centered symmetric kernels with integrable diagonal. For bounded centered $u$ the product $\prod_i(1+\mathrm i u(X_i)/\sqrt n)$ has mean one and uniformly bounded modulus. The real part of its expectation against the pair statistic equals the diagonal mean minus $(1-1/n)E[J(X,Y)u(X)u(Y)]$ for independent $X,Y$. Uniform integrability makes these tests applicable at a constant limit. Polarization and rectangles force the difference kernel to vanish under the product law. Continuity in the resolved features upgrades equality to a conull square, so the statistics agree **exactly** at all dates, even with dependent draws of the same marginal.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1060,6 +1082,7 @@ lake build RatiSLT.Analytic.Uniform RatiSLT.Analytic.Expectation
 lake build RatiSLT.Analytic.Interpolation RatiSLTExamples.Reentry
 lake build RatiSLT.Analytic.Contact
 lake build RatiSLT.Analytic.WBICLimit
+lake build RatiSLT.Analytic.PairInfluence
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

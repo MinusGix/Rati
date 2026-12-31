@@ -11,6 +11,7 @@ import RatiSLT.Analytic.Risk
 import RatiSLT.Analytic.WBIC
 import RatiSLT.Analytic.Correction
 import RatiSLT.Analytic.WBICLimit
+import RatiSLT.Analytic.PairInfluence
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -489,6 +490,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.precision_iff,
     ``Rati.SLT.Phase.Basin.Atlas.optimal_adjustment,
     ``Rati.SLT.Phase.Basin.Atlas.inverse_iff,
+    ``Rati.SLT.Phase.PairKernel.identify,
+    ``Rati.SLT.Phase.PairKernel.constant_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.quadraticScore_eq,
+    ``Rati.SLT.Phase.Basin.Atlas.trace_bound,
+    ``Rati.SLT.Phase.Basin.Atlas.mean_quadraticScore,
+    ``Rati.SLT.Phase.Basin.Atlas.quadratic_uniform,
+    ``Rati.SLT.Phase.Basin.Atlas.quadratic_difference_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.quadratic_exact,
+    ``Rati.SLT.Phase.Basin.Atlas.levelPair_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.centeredOdds_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.trainingRemainder_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.constant_gap_iff,
+    ``Rati.SLT.Phase.Basin.Atlas.absolute_level_iff,
+    ``Rati.SLT.Phase.Basin.log_odds_fitted,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

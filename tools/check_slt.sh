@@ -32,7 +32,7 @@ fi
 # Keep replayed upstream warnings in the log without flooding the terminal.
 lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples RatiSLT.Analytic \
   RatiSLT.Analytic.Risk RatiSLT.Analytic.WBIC RatiSLT.Analytic.Correction RatiSLT.Analytic.Crossing \
-  RatiSLT.Analytic.WBICLimit \
+  RatiSLT.Analytic.WBICLimit RatiSLT.Analytic.PairInfluence \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \
   RatiSLT.Analytic.Diagram RatiSLT.Analytic.LevelTrace RatiSLT.Analytic.Sublevels \
   RatiSLT.Analytic.PopulationScore RatiSLTExamples.SignalParity \
