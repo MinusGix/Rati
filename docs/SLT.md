@@ -1494,6 +1494,27 @@ A zero test on $D_{jr}$ means vanishing on the joint innovation span in §54. It
 
 These are finite tests at each given precision. If all entries vanish at every order, the contrast is smaller than every inverse log power. The expansion does not decide its first term on smaller scales.
 
+### 57. Ordinary priors and a random phase boundary
+
+[Practical charges](../RatiSLT/Analytic/PolePricing.lean) enter through a price multiplying $E_{ni}$,
+$$
+ R_{ni} = e^{H_n-t L_{ni}-d_{ni}} t^{-\lambda_i} L^{m_i-1}
+        = p_i L^{-g_i} + \delta_i L^{-\rho} + o_P(L^{-\rho}),
+$$
+where $L=\log t$, $\rho>0$ and $H_n$ cancels from the posterior. The empirical reference loss $L_{ni}$ may be different in each basin.
+
+**Fixed charges.** Choose a minimum-loss index $j$ with smallest RLCT there and largest multiplicity at those two values. Assume the other loss minimizers have the same reference prediction almost surely. For a strictly worse fit assume both reference log likelihoods are integrable. With fixed $d_i=v_i$, use $p_i=e^{-v_i}$ at the best loss and RLCT and zero elsewhere. The delay is $g_i=m_j-m_i$ on that tier. All drifts are zero. This works at **every** log precision. The proof uses the law of large numbers across different losses, exact empirical equality on the loss tie, and the actual ratio of Laplace scales. When loss minimizers make different predictions the empirical comparison can take place on a larger scale.
+
+**Balanced charges.** When all references agree almost surely, add the log of the Laplace scale and $g_i\log L$ to $v_i$. This realizes arbitrary nonnegative integer delays with at least one zero delay on arbitrary pole types. No amplitude or reference integrability assumption is needed.
+
+**Posterior.** Let $h_i=p_i A_i$ on zero-delay components and zero elsewhere, $H=\sum_i h_i>0$. For any readout $U_n=\sum_i u_i p_{ni}^{\mathrm{post}}$ and center $y$, use $c_i=(u_i-y)p_i$ in §56. [MixedPosterior](../RatiSLT/Analytic/MixedPosterior.lean) proves that $L^\rho(U_n-y)$ is tight exactly when all lower tests vanish. At order zero this checks $Hy=\sum_i h_i u_i$. Given the tests, the scaled answer tracks
+$$
+  R(\xi_n) = \frac{Y_\rho(\xi_n)+\sum_i (u_i-y)\delta_i A_i}{H}.
+$$
+This yields the law $R(G)$, an exact criterion for convergence to a constant, and consistent estimation of the first surviving order for zero signed drift.
+
+**Decision.** Tilt the prior weights by $e^{\theta v_i}$ with the crossing conditions of §50. The unique threshold $\widehat\theta$ has exactly the same tightness tests. Its scaled limit is $-R(G)/\sigma$, where $\sigma=\sum_i h_i(u_i-y)v_i/H>0$. When a positive degree survives, the probability of $U_n\ge y$ at tilt $\theta=t_0/L^\rho$ converges to the threshold CDF at $t_0$ uniformly over the entire real line.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1540,6 +1561,7 @@ lake build Rati.Learning.LabelLimit RatiSLT.Phase.Hierarchy
 lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
 lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
 lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.Analytic.MixedLimit
+lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

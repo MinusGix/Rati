@@ -48,6 +48,8 @@ import RatiSLT.Analytic.FieldSupport
 import RatiSLT.Analytic.EmpiricalPoles
 import RatiSLT.Analytic.MixedOrder
 import RatiSLT.Analytic.MixedLimit
+import RatiSLT.Analytic.PolePricing
+import RatiSLT.Analytic.MixedPosterior
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -902,6 +904,18 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.uniform,
     ``Rati.SLT.Phase.Basin.Mixed.order_limit,
     ``Rati.SLT.Phase.Basin.Mixed.escape,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.fixed,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.delayed,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.balanced,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.weight_error,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.probabilities,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.readout_tight_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.readout_constant,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.readout_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.readout_order,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.boundary_tight_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.boundary_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Pricing.decision_uniform,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
