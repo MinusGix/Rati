@@ -1602,6 +1602,22 @@ $$
 
 `Cascade.subset_law` gives the limiting probability of **every event on the switch indicators**. It is the product law of Bernoulli variables with probabilities $p_k$. When all comparisons switch the orientation is forced in the limit, since every block difference has positive product and the last block is empty. The prescribed alternating event itself has probability tending to $\prod_k p_k$. Over fixed brackets the supremum of these limits is $2^{-s}$, unattained for $s>0$. `Cascade.widen` lets the brackets grow after taking the sample-size limit. This is a theory of changing strict majorities. The deviations of the masses from one half shrink at the orders in §61.
 
+### 65. Detecting and locating every tie on a two-term face
+
+Suppose exactly two points $(k+d,h),(k,m)$ minimize $aj+r=\rho$, with $d>0$. Up to a positive constant, the limiting curve of §58 is $w^k(Uw^d+B)$. The joint field supplies both coefficients. They may be dependent and neither has to be deterministic.
+
+For any fixed $0<l<r$, let $x$ and $y$ be the empirical readouts at the two endpoints, centered at the decision threshold. [Edge](../RatiSLT/Analytic/Edge.lean) proves that, with probability tending to one, a tie occurs somewhere on the closed interval **if and only if** $xy<0$. On the same event every empirical tie lies within any prescribed positive error in $w^d$ of
+$$
+ \widehat{w^d}=\frac{(x/l^k)r^d-(y/r^k)l^d}{x/l^k-y/r^k}.
+$$
+`Edge.noisy` allows errors $o_P((\log n)^{-\rho})$ in both readings. The proof uses a closed bad event in the space of continuous curves together with the two errors. It permits several nearby finite-sample ties.
+
+The limiting probability of either a tie or opposite strict decisions anywhere on the interval is
+$$
+ \Pr\{UB<0,\ l^d<-B/U<r^d\}.
+$$
+It is positive for every such interval or zero for all of them. Scaling a direction in the support by $t>0$ multiplies $U$ by $t^{k+d}$ and $B$ by $t^k$, so any positive root can be moved into any prescribed interval. `Edge.transition_iff` gives a resolution-independent test once the face is known. At some finite sample size the two statistics of §62 must have opposite signs with positive probability. In §64, `Cascade.tie_subset_law` therefore gives the same product law for **which intervals contain any exact half-mass tie** as for the endpoint comparisons.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1655,6 +1671,7 @@ lake build RatiSLT.Analytic.Cooling
 lake build RatiSLT.Analytic.Newton
 lake build RatiSLT.Analytic.PoleTransport
 lake build RatiSLTExamples.NewtonSharp
+lake build RatiSLT.Analytic.Edge
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

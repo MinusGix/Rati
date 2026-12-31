@@ -3,6 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
+import RatiSLT.Analytic.Edge
 import RatiSLT.Phase.ScaleChain
 import RatiSLTExamples.SignedDirections
 
@@ -16,6 +17,8 @@ simultaneous sign changes on one training sample converges to a strictly
 positive number. Off these scales the decision is asymptotically stable.
 The switch indicators converge jointly to independent Bernoulli draws
 with explicit probabilities given by disjoint products of Gaussians.
+The same product law holds for the presence of a tie *anywhere* in
+each prescribed interval, including sample-dependent multipliers.
 
 The models are normalized singular normal crossings. They share a
 reference prediction, learning coefficient and underlying data. Their
@@ -668,5 +671,46 @@ theorem supremum (hn : 0 < n) :
   have hl (k) := inv_pos.mpr (zero_lt_one.trans (hp N k))
   have hr (k) := (inv_lt_one_of_one_lt₀ (hp N k)).trans (hp N k)
   exact hb ⟨_, _, hl, hr, product_limit C i c hiid hl hr⟩
+
+
+theorem edge (k : Fin n) :
+    Newton.Edge A (Coexistence.contrast (active D (leader C) 0) (side C) 0)
+      (delay D (leader C)) (C.scale k) (C.degree k.succ) (C.fall k) := by
+  rw [weights, delays]
+  refine ⟨C.scale_pos k, C.decrease k, C.delay k.castSucc, C.delay k.succ, ?_⟩
+  rw [pair_face]
+  simp only [point, C.degree_step, Nat.add_comm (C.fall k)]
+
+open scoped Classical in
+/-- Record a tie if the actual posterior is exactly balanced at
+*some* power in the interval. -/
+def ties (Xs : ℕ → Ω → Data C.size) (l r : Fin n → ℝ) (N : ℕ) (ω : Ω) (k : Fin n) : Bool :=
+  if ∃ w ∈ Icc (l k) (r k),
+    positive C i c Xs (N, ω) (Axis.power (C.scale k) w N) = 1/2 then true else false
+
+include hiid
+
+/-- One high-probability event recovers the entire tie set from two
+evaluations per scale. No interior search is required. -/
+theorem detect_all (hl : ∀ k, 0 < l k) (hr : ∀ k, l k ≤ r k) :
+    ∀ᶠ x in inProbability ν, switches (readings C i c Xs l r x.1 x.2) =
+      ties C i c Xs l r x.1 x.2 := by
+  let A t := Classical.choice (D t).has_atlas
+  have he (x : ℝ) : 2 * x - 1 = 0 ↔ x = 1/2 := by constructor <;> intro he <;> linarith
+  filter_upwards [eventually_all.mpr fun k =>
+    (edge C i c A k).endpoints hiid (ahead C i c) (hl k) (hr k)] with x hx
+  funext k
+  apply Bool.eq_iff_iff.mpr
+  simp only [switches, ties, Bool.ite_false_right, Bool.and_true, decide_eq_true_eq]
+  simpa [readings, multiplier, reading_eq, he] using (hx k).symm
+
+/-- Any Boolean event about the intervals containing ties has the
+same product limit as its two-endpoint test. -/
+theorem tie_subset_law (hl : ∀ k, 0 < l k) (hr : ∀ k, l k < r k) (U : Set (Fin n → Bool)) :
+    Tendsto (fun N => ν.real {ω | ties C i c Xs l r N ω ∈ U}) atTop
+      (𝓝 ((Measure.pi (bitLaw C i c l r)).real U)) := by
+  refine Contact.probability_transfer ?_ (subset_law C i c hiid hl hr U)
+  filter_upwards [detect_all C i c hiid hl fun k => (hr k).le] with x hx
+  simp only [hx]
 
 end Rati.SLT.Signal.Cascade

@@ -59,6 +59,7 @@ import RatiSLT.Analytic.Newton
 import RatiSLT.Analytic.PoleTransport
 import RatiSLTExamples.SignedDirections
 import RatiSLTExamples.NewtonSharp
+import RatiSLT.Analytic.Edge
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1028,6 +1029,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Signal.Cascade.subset_law,
     ``Rati.SLT.Signal.Cascade.widen,
     ``Rati.SLT.Signal.Cascade.supremum,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.noisy,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.locate,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.endpoints,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.tie_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.positive_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.flip_law,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.transition_iff,
+    ``Rati.SLT.Signal.Cascade.detect_all,
+    ``Rati.SLT.Signal.Cascade.tie_subset_law,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
