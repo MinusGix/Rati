@@ -2050,6 +2050,24 @@ The proof uses resolution twice. A one-draw bound gives $f(x,w)^2\le U(x)K(w)$ w
 
 [LogAverage](../RatiSLT/Phase/LogAverage.lean) then clips at $(\log(i+2))^{1/4}\sqrt{U/(i+2)}$. The centered clipped scores weighted by $1/\log(i+2)$ have summable second moments. Martingale convergence and summation by parts control their accumulated innovations. Clipping eventually changes no realized draws, and its conditional bias is $o(1/i)$ by the integrable tail of $U$. All these steps use arbitrary measurable observation spaces.
 
+### 86. One-step Bayes and Gibbs errors at different powers
+
+[PredictiveBounds](../RatiSLT/Analytic/PredictiveBounds.lean) allows a fresh likelihood power $\gamma$ different from the posterior power $b$. Write $D_n(b,\gamma)$ for its predictive loss and $G_n(b)$ for Wat09 Gibbs generalization error. For effective size $nb$ large enough, `error_bound` gives, simultaneously for every $\gamma\in\mathbb R$,
+
+$$
+0\le nb G_n(b)\le C(1+b D),\qquad
+0\le nb\bigl(\gamma G_n(b)-D_n(b,\gamma)\bigr)\le C(1+b D)\gamma^2 .
+$$
+
+Here $D$ bounds $n(K_n-K)^2/K$ as in §85. The posterior exponential moment of $nbK/(4A)$ is at most $e$ for $A=O(1+bD)$. A scalar estimate for $y^2\le ar$ gives $e^{-a+y}\le 1+y+3ae^r$. Together they bound the Jensen gap using only an integrable one-draw envelope. In particular $nb$ times the usual Bayes generalization error ($\gamma=1$) is uniformly integrable for bounded positive inverse temperatures at large effective size. This argument uses no exponential moment of the observation law.
+
+At **matched powers** $\gamma=b$, the gap after scaling by $n$ is $O(b(1+bD))$. Hence $nD_n(b,b)\to\lambda$ in probability when $b\to0$ and $nb\to\infty$ in probability. Two stronger versions are useful.
+
+- `cooling_L1` gives mean absolute convergence for bounded nonnegative predictable powers, even if occasionally zero. The direct bound $|D_n(b,b)|\le C b$ handles small effective sizes.
+- `predictive_path` works simultaneously on almost every path for all schedules with $nb\to\infty$ and $b\log\log n\to0$, including $b=c/\log n$ for $c>0$.
+
+For fixed $b>0$ the sum of **mean absolute** one-step losses is $O(\log n)$, so any history-dependent weighting in $[0,1]$ preserves this budget. The harmonic averaging lemma upgrades the cumulative law in §85 to $L^1$ convergence (`predictive_L1`) for predictable powers confined to a positive compact interval with the same variation condition. This includes ordinary Bayes prediction at $b=1$.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -2124,6 +2142,7 @@ lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
 lake build RatiSLT.Analytic.Universal
 lake build RatiSLTExamples.SingularPrior
 lake build RatiSLT.Analytic.Predictive
+lake build RatiSLT.Analytic.PredictiveBounds
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

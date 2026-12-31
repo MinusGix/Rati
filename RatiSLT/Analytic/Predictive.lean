@@ -212,10 +212,9 @@ theorem fresh_envelope :
   nlinarith [mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one (hu x)).le hk,
     mul_le_mul_of_nonneg_right hm' hk, sq_nonneg (Lx x w - 2*K w)]
 
-private lemma young {y k n u s a d z : ℝ} (hβ : 0 < β) (hs : 0 < s) (ha : 0 ≤ a)
-    (hn : 0 ≤ n) (hk : 0 ≤ k) (hy : y ^ 2 ≤ u * k) (hu : u ≤ a * n * s ^ 2)
-    (hd : n * k ≤ d - 2 * z) :
-    |-(β*y)| / s + β*z ≤ β*(a + d/4) + (β/2)*z := by
+private lemma young {y k n u s a : ℝ} (hβ : 0 < β) (hs : 0 < s) (ha : 0 ≤ a)
+    (hn : 0 ≤ n) (hk : 0 ≤ k) (hy : y ^ 2 ≤ u * k) (hu : u ≤ a * n * s ^ 2) :
+    |-(β*y)| / s ≤ β*(a + n*k/4) := by
   have hv : (|y| / s)^2 ≤ a*n*k := by
     rw [div_pow, sq_abs, div_le_iff₀ (by positivity)]
     exact hy.trans ((mul_le_mul_of_nonneg_right hu hk).trans_eq (by ring))
@@ -223,29 +222,25 @@ private lemma young {y k n u s a d z : ℝ} (hβ : 0 < β) (hs : 0 < s) (ha : 0 
     apply le_of_sq_le_sq _ (by positivity)
     nlinarith [sq_nonneg (a - n*k/4)]
   rw [abs_neg, abs_mul, abs_of_pos hβ, mul_div_assoc]
-  linarith [mul_le_mul_of_nonneg_left h hβ.le, mul_le_mul_of_nonneg_left hd hβ.le]
+  exact mul_le_mul_of_nonneg_left h hβ.le
 
 variable {B}
 
 omit [IsProbabilityMeasure q] in
 /-- Upper bound on a fresh exponential moment in terms of the
 partition function at half the power, on a single good history. -/
-theorem Valid.fresh_moment {n : ℕ} {ω : Ω} {x : X} {U D a s : ℝ}
-    (hv : B.Valid Xs (n, ω)) (hβ : 0 < β) (hs : 0 < s) (ha : 0 ≤ a)
+theorem Valid.exponential_bound {n : ℕ} {ω : Ω} {D a : ℝ}
+    (hv : B.Valid Xs (n, ω)) (hβ : 0 < β)
     (hd : B.Deviation Xs (n, ω) D) (hp : 0 ≤ D)
-    (hx : ContinuousOn (logDensityRatio B.p B.w₀ x) B.W)
-    (hb : ∀ᵐ w ∂priorMeasure B.φ B.W, logDensityRatio B.p B.w₀ x w ^ 2 ≤
-      U * excessLoss q B.p B.w₀ w) (hu : U ≤ a * n * s ^ 2) :
-    (∫ w, exp (|-(β * logDensityRatio B.p B.w₀ x w)| / s)
-      ∂posteriorMeasure B.p B.w₀ B.W B.φ β Xs n ω) ≤
+    {g : (Fin B.d → ℝ) → ℝ} (hg : ContinuousOn g B.W)
+    (hb : ∀ᵐ w ∂μ, g w ≤ β * (a + n * K w / 4)) :
+    (∫ w, exp (g w) ∂posteriorMeasure B.p B.w₀ B.W B.φ β Xs n ω) ≤
       exp (β * (a + D/4)) * B.relative (β / 2) Xs (n, ω) / B.relative β Xs (n, ω) := by
   rw [B.posterior_statistic]
   refine div_le_div_of_nonneg_right ?_ (hv.positive β).le
   rw [← B.mgf_relative, mgf, ← integral_const_mul]
-  have hi : Integrable (fun w => exp (|-(β * Lx x w)| / s) *
-      exp (β * B.statistic Xs (n, ω) w)) μ := B.integrable_prior
-    ((continuous_exp.comp_continuousOn
-      ((continuousOn_const (c := β) |>.mul hx).neg.abs.div_const s)).mul
+  have hi : Integrable (fun w => exp (g w) * exp (β * B.statistic Xs (n, ω) w)) μ :=
+    B.integrable_prior ((continuous_exp.comp_continuousOn hg).mul
       (continuous_exp.comp_continuousOn (continuousOn_const.mul
         (continuousOn_const.mul hv.cont).neg)))
   refine integral_mono_ae hi ((hv.integrable _).const_mul _) ?_
@@ -260,10 +255,27 @@ theorem Valid.fresh_moment {n : ℕ} {ω : Ω} {x : X} {U D a s : ℝ}
     exact ⟨hw, fun h => hh (by simp [h])⟩
   filter_upwards [he, ha', hb] with w hW hw hh
   rw [← exp_add, ← exp_add, exp_le_exp]
-  apply young hβ hs ha (Nat.cast_nonneg n) (B.standing.rfv.excessLoss_nonneg w hw.1) hh hu
   unfold statistic
   dsimp
-  linarith [(abs_le.mp (hW hw)).1]
+  linarith [mul_le_mul_of_nonneg_left (abs_le.mp (hW hw)).1 hβ.le]
+
+omit [IsProbabilityMeasure q] in
+theorem Valid.fresh_moment {n : ℕ} {ω : Ω} {x : X} {U D a s : ℝ}
+    (hv : B.Valid Xs (n, ω)) (hβ : 0 < β) (hs : 0 < s) (ha : 0 ≤ a)
+    (hd : B.Deviation Xs (n, ω) D) (hp : 0 ≤ D)
+    (hx : ContinuousOn (logDensityRatio B.p B.w₀ x) B.W)
+    (hb : ∀ᵐ w ∂priorMeasure B.φ B.W, logDensityRatio B.p B.w₀ x w ^ 2 ≤
+      U * excessLoss q B.p B.w₀ w) (hu : U ≤ a * n * s ^ 2) :
+    (∫ w, exp (|-(β * logDensityRatio B.p B.w₀ x w)| / s)
+      ∂posteriorMeasure B.p B.w₀ B.W B.φ β Xs n ω) ≤
+      exp (β * (a + D/4)) * B.relative (β / 2) Xs (n, ω) / B.relative β Xs (n, ω) := by
+  refine hv.exponential_bound hβ hd hp
+    ((continuousOn_const.mul hx).neg.abs.div_const _) ?_
+  have he : ∀ᵐ w ∂μ, w ∈ B.W :=
+    ae_iff.mpr (withDensity_absolutelyContinuous _ _
+      (ae_iff.mp (ae_restrict_mem B.standing.compact.measurableSet)))
+  filter_upwards [hb,he] with w h hw
+  exact young hβ hs ha (Nat.cast_nonneg _) (B.standing.rfv.excessLoss_nonneg w hw) h hu
 
 omit [IsProbabilityMeasure q] in
 theorem Valid.log_relative {x : ℕ × Ω} (hv : B.Valid Xs x) (β : ℝ) :
@@ -464,22 +476,23 @@ end Path
 /-- One integrable function controls the absolute log factor on every
 valid history. In particular all fresh-draw expectations above are
 actual integrals, even before the asymptotic estimates take effect. -/
-theorem prediction_domination (Xs : ℕ → Ω → X) (β : ℝ) :
-    ∃ H : X → ℝ, Integrable H q ∧ ∀ᵐ x ∂q, ∀ n ω, B.Valid Xs (n, ω) →
-      0 < B.prediction β Xs n ω x ∧ |log (B.prediction β Xs n ω x)| ≤ H x := by
+theorem prediction_domination_uniform (Xs : ℕ → Ω → X) :
+    ∃ H : X → ℝ, Integrable H q ∧ (∀ x, 0 ≤ H x) ∧
+      ∀ᵐ x ∂q, ∀ n ω, B.Valid Xs (n, ω) → ∀ β : ℝ,
+        0 < B.prediction β Xs n ω x ∧ |log (B.prediction β Xs n ω x)| ≤ |β| * H x := by
   obtain ⟨U,_,hu,hi,he⟩ := B.fresh_envelope
   obtain ⟨M,hM⟩ := B.standing.compact.exists_bound_of_continuousOn
     B.standing.conditionI.continuousOn_K
-  let H (x) := |β| * (U x + |M|)
-  refine ⟨H, (hi.add (integrable_const _)).const_mul _, ?_⟩
-  filter_upwards [he, B.standing.continuousOn] with x hx hc n ω hv
+  let H (x) := U x + |M|
+  refine ⟨H, hi.add (integrable_const _), fun x => add_nonneg (hu x).le (abs_nonneg _), ?_⟩
+  filter_upwards [he, B.standing.continuousOn] with x hx hc n ω hv β
   let ν := posteriorMeasure B.p B.w₀ B.W B.φ β Xs n ω
   let : IsProbabilityMeasure ν := hv.probability _
   let G (w) := exp (-(β * Lx x w))
   have ha : ∀ᵐ w ∂μ, w ∈ B.W :=
     ae_iff.mpr (withDensity_absolutelyContinuous _ _
       (ae_iff.mp (ae_restrict_mem B.standing.compact.measurableSet)))
-  have hb : ∀ᵐ w ∂ν, G w ∈ Icc (exp (-H x)) (exp (H x)) := by
+  have hb : ∀ᵐ w ∂ν, G w ∈ Icc (exp (-(|β| * H x))) (exp (|β| * H x)) := by
     unfold ν
     rw [B.tilt Xs (n, ω)]
     refine ae_expMeasure_of_ae ?_
@@ -499,6 +512,12 @@ theorem prediction_domination (Xs : ℕ → Ω → X) (β : ℝ) :
   simp only [integral_const, probReal_univ, one_smul] at hl hr
   have hp := (exp_pos _).trans_le hl
   exact ⟨hp, abs_le.mpr ⟨(le_log_iff_exp_le hp).mpr hl, (log_le_iff_le_exp hp).mpr hr⟩⟩
+
+theorem prediction_domination (Xs : ℕ → Ω → X) (β : ℝ) :
+    ∃ H : X → ℝ, Integrable H q ∧ ∀ᵐ x ∂q, ∀ n ω, B.Valid Xs (n, ω) →
+      0 < B.prediction β Xs n ω x ∧ |log (B.prediction β Xs n ω x)| ≤ H x := by
+  obtain ⟨H, hH, -, h⟩ := B.prediction_domination_uniform Xs
+  exact ⟨fun x => |β| * H x, hH.const_mul _, h.mono fun _ hx n ω hv => hx n ω hv β⟩
 
 section Mean
 
