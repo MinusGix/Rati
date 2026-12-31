@@ -32,13 +32,11 @@ variable {X Ω I : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
   {q : Measure X} {P : Measure Ω} [IsProbabilityMeasure P]
   {Xs : ℕ → Ω → X} {β : ℝ}
 
-/-- A centered nondegenerate Gaussian lies above zero with probability one half. -/
-theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
-    (gaussianReal 0 v).real (Ioi 0) = 1 / 2 := by
-  let μ := gaussianReal 0 v
-  have h₀ : μ {0} = 0 := gaussianReal_absolutelyContinuous _ hv (measure_singleton _)
+/-- Symmetry and no atom at the tie suffice for equal winning chances. -/
+theorem symmetric_half {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (h : μ.map (fun x => -x) = μ) (h₀ : μ {0} = 0) :
+    μ.real (Ioi 0) = 1 / 2 := by
   have hs : μ (Iio 0) = μ (Ioi 0) := by
-    have h : μ.map (fun x => -x) = μ := by simp only [μ, gaussianReal_map_neg, neg_zero]
     have he := congrArg (fun ν : Measure ℝ => ν (Ioi 0)) h
     simp only [Measure.map_apply measurable_neg measurableSet_Ioi] at he
     rwa [show (fun x : ℝ => -x) ⁻¹' Ioi 0 = Iio 0 by ext; simp] at he
@@ -51,24 +49,34 @@ theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
   change (μ (Ioi 0)).toReal = 1 / 2
   linarith
 
-/-- A positive half-space is a continuity set of a nondegenerate
-Gaussian. This converts the weak limit to an operational test. -/
-theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
-    (h : TendstoInDistribution Y atTop id (fun _ => P) (gaussianReal 0 v)) :
-    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (1 / 2)) := by
-  have hz : ((gaussianReal 0 v).map id) (frontier (Ioi 0)) = 0 := by
-    rw [Measure.map_id, frontier_Ioi]
-    exact gaussianReal_absolutelyContinuous _ hv (measure_singleton _)
+/-- A centered nondegenerate Gaussian lies above zero with probability one half. -/
+theorem gaussian_half {v : ℝ≥0} (hv : v ≠ 0) :
+    (gaussianReal 0 v).real (Ioi 0) = 1 / 2 :=
+  symmetric_half (by simp only [gaussianReal_map_neg, neg_zero])
+    (gaussianReal_absolutelyContinuous _ hv (measure_singleton _))
+
+/-- Convert a weak limit to an operational test of a strict win. -/
+theorem probability_win {Y : ℕ → Ω → ℝ} {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (h₀ : μ {0} = 0) (h : TendstoInDistribution Y atTop id (fun _ => P) μ) :
+    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (μ.real (Ioi 0))) := by
+  have hz : (μ.map id) (frontier (Ioi 0)) = 0 := by
+    rwa [Measure.map_id, frontier_Ioi]
   have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto
     (E := Ioi 0) hz
   change Tendsto (fun n => (P.map (Y n)) (Ioi 0)) atTop
-    (𝓝 (((gaussianReal 0 v).map id) (Ioi 0))) at ht
+    (𝓝 ((μ.map id) (Ioi 0))) at ht
   rw [Measure.map_id] at ht
-  rw [← gaussian_half hv]
   refine ((ENNReal.tendsto_toReal (measure_ne_top _ _)).comp ht).congr fun n => ?_
   simp only [Function.comp_apply, Measure.map_apply_of_aemeasurable
     (h.forall_aemeasurable n) measurableSet_Ioi]
   rfl
+
+/-- The Gaussian sign test for a nonzero linear influence. -/
+theorem probability_positive {Y : ℕ → Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+    (h : TendstoInDistribution Y atTop id (fun _ => P) (gaussianReal 0 v)) :
+    Tendsto (fun n => P.real {ω | 0 < Y n ω}) atTop (𝓝 (1 / 2)) := by
+  rw [← gaussian_half hv]
+  exact probability_win (gaussianReal_absolutelyContinuous _ hv (measure_singleton _)) h
 
 theorem log_div_sqrt :
     Tendsto (fun n : ℕ => log n / √n) atTop (𝓝 0) := by

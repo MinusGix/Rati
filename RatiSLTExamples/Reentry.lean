@@ -60,33 +60,6 @@ namespace Reentry
 
 variable {B C : Basin q} {b : Bool} {n : ℕ} {t : ℝ}
 
-/-- Sign of a vote in favor of b. -/
-def vote (b : Bool) (x : Observation) : ℝ := if x.2 = b then 1 else -1
-
-def balance (b : Bool) (n : ℕ) (ω : ℕ → Bool) :=
-  ∑ i ∈ Finset.range n, vote b (sample i ω)
-
-theorem balance_flip (b : Bool) (n : ℕ) (ω : ℕ → Bool) :
-    balance (!b) n ω = -balance b n ω := by
-  rw [balance, balance, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  unfold vote
-  cases b <;> cases (sample i ω).2 <;> norm_num
-
-theorem vote_mean (b : Bool) : ∫ x, vote b x ∂q = 0 := by
-  rw [integral_q]
-  cases b <;> norm_num [vote]
-
-theorem vote_clt (b : Bool) :
-    TendstoInDistribution (fun (n : ℕ) ω => (√n)⁻¹ * balance b n ω) atTop id (fun _ => P)
-      (gaussianReal 0 1) := by
-  have hv : Var[vote b; q] = 1 := by
-    rw [variance_of_integral_eq_zero (measurable_of_countable _).aemeasurable
-      (vote_mean b), integral_q]
-    cases b <;> norm_num [vote]
-  simpa only [vote_mean, hv, mul_zero, sub_zero, toNNReal_one, balance] using
-    centered_clt (measurable_of_countable _) (Signal.memLp (vote b) 2) iid
-
 theorem majority_half (b : Bool) :
     Tendsto (fun n => P.real {ω | 0 < balance b n ω}) atTop (𝓝 (1/2)) := by
   refine (probability_positive one_ne_zero (vote_clt b)).congr' ?_

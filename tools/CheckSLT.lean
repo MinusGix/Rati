@@ -16,6 +16,7 @@ import RatiSLT.Analytic.QuadraticSwitch
 import RatiSLT.Analytic.Rotation
 import RatiSLT.Analytic.WBICLaw
 import RatiSLT.Analytic.QuadraticOrder
+import RatiSLT.Analytic.Refinement
 import RatiSLT.Analytic.Crossing
 import RatiSLT.Analytic.PopulationScore
 import RatiSLT.Analytic.Diagram
@@ -526,6 +527,24 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.ChartLaw.switch_limit,
     ``Rati.SLT.Phase.Basin.ChartLaw.switch_probability,
     ``Rati.SLT.Phase.Basin.ChartLaw.wins_iff,
+    ``Rati.SLT.Phase.symmetric_half,
+    ``Rati.SLT.Phase.probability_win,
+    ``Rati.SLT.Phase.Basin.Refinement.standing,
+    ``Rati.SLT.Phase.Basin.Refinement.relative,
+    ``Rati.SLT.Phase.Basin.Refinement.amplitude,
+    ``Rati.SLT.Phase.Basin.Refinement.influence,
+    ``Rati.SLT.Phase.Basin.Refinement.pair,
+    ``Rati.SLT.Phase.Basin.PopulationTie.gap_density,
+    ``Rati.SLT.Phase.Basin.Copies.statistical,
+    ``Rati.SLT.Phase.Basin.Copies.kernel_iff,
+    ``Rati.SLT.Phase.Basin.Copies.symmetric_law,
+    ``Rati.SLT.Phase.Basin.Copies.wins_half,
+    ``Rati.SLT.Signal.trace_signal,
+    ``Rati.SLT.Signal.quadratic_law,
+    ``Rati.SLT.Signal.signal_crossing,
+    ``Rati.SLT.NormalCrossing.Monomial.fitted_exact,
+    ``Rati.SLT.NormalCrossing.Monomial.quadratic_crossing,
+    ``Rati.SLT.NormalCrossing.Monomial.independent_half,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

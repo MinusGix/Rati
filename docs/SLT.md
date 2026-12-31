@@ -1077,6 +1077,23 @@ Every nonzero quadratic combination has a density. [Rotation](../RatiSLT/Analyti
 
 **Simultaneous comparisons.** Subtracting the fitted log odds from the empirical log odds and dividing by the power gives the same quadratic difference when the linear influences match. If the fitted log odds divided by the power tend to $r_{ij}$, use threshold $a_{ij}-r_{ij}$ on the limiting form for the empirical comparison at $a_{ij}$. The probability limit holds for any finite conjunction, excluding a zero adjusted threshold with zero difference kernel. Its positivity is an observation-space feasibility test. On **every** conull set there must be a finite list of observations and one real weight vector making all the corresponding Gram forms strictly exceed their thresholds together. The analogous switch test allows different prior advantages across pairs on the same training stream.
 
+## 39. Sharing observations changes who wins
+
+[Refinement](../RatiSLT/Analytic/Refinement.lean) lifts a basin to observations $y$ by $p'(w,y)=a(y)p(w,T(y))$ where $T$ has the original sampling law and $a$ is measurable and positive on a set of full probability. Composition is an isometry of the $L^2$ spaces onto its range. This transports the analytic hypotheses, the full empirical excess-loss process, the sublevel volumes and both intrinsic kernels. Normalization of densities requires a suitable factor. On a product of two finite alphabets the reference density on the unused coordinate does this exactly.
+
+Take **two independent copies of the observations** and give one coordinate to each model, with the unused coordinate at reference. Their reference densities agree pointwise and their population integrals agree for every effective size. If $h=0$ and $J$ is nonzero under two independent observations, then
+$$
+ (F_C-F_B)/\beta \ \Rightarrow\ U,\qquad
+ \Pr(F_B<F_C)\to\tfrac12 .
+$$
+The law of $U$ is symmetric and absolutely continuous. This holds for **adaptive** powers in the response window of §36. Swapping the coordinates need not preserve the chosen power. The proof first swaps at a deterministic power, then transfers the limit using the temperature-independent quadratic correction. Giving both models the same coordinate instead produces an exact tie.
+
+[SignalParity](../RatiSLTExamples/SignalParity.lean) supplies normalized witnesses in every dimension of §10 with any odd effective power. In fact for all the analytic signals of §27 the exact quadratic statistic at each sample is
+$$
+ Q=(\lambda-2\operatorname{Var} h)\,Z_n^2,
+$$
+where $Z_n$ is the standardized sum of the observed signs. The multiplier is strictly positive. In the high crossing of §38, for two signals on the **same** coordinate with unequal offsets and equal linear influence, the fitted time equals the population time and $d(\widehat\tau-\tau_{\rm fit})/(\widehat\tau/n)$ converges in law to $(\lambda_B-\lambda_C)Z^2$ with $Z$ standard normal.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1106,6 +1123,7 @@ lake build RatiSLT.Analytic.Contact
 lake build RatiSLT.Analytic.WBICLimit
 lake build RatiSLT.Analytic.PairInfluence
 lake build RatiSLT.Analytic.QuadraticOrder
+lake build RatiSLT.Analytic.Refinement
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

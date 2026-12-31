@@ -3,8 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.Crossing
-import RatiSLT.Analytic.LevelTrace
+import RatiSLT.Analytic.Refinement
 import RatiSLTExamples.ValueBias
 
 /-!
@@ -19,7 +18,9 @@ an additional positive loss on the observed support.
 
 The distinction can be invisible to both the RLCT and pole order.
 A pair with the same type exhibits the second crossing scale by
-itself, with no reference fluctuation.
+itself, with no reference fluctuation. When the linear responses
+agree, the first random shift can instead be a signed chi-square
+at the third scale.
 -/
 
 noncomputable section
@@ -219,6 +220,173 @@ theorem sign_symmetry (T : (Fin M.d → ℝ) → Fin M.d → ℝ)
   rw [hk w h, he]
   cases b <;> simp only [ratio M.geometry.zero, hu w h, ite_true, Bool.false_eq_true, ite_false,
       neg_div, neg_neg] <;> ring
+
+namespace Reentry
+
+/-- Sign of a vote in favor of b. -/
+def vote (b : Bool) (x : Observation) : ℝ := if x.2 = b then 1 else -1
+
+def balance (b : Bool) (n : ℕ) (ω : ℕ → Bool) :=
+  ∑ i ∈ Finset.range n, vote b (sample i ω)
+
+theorem balance_flip (b : Bool) (n : ℕ) (ω : ℕ → Bool) :
+    balance (!b) n ω = -balance b n ω := by
+  rw [balance, balance, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  unfold vote
+  cases b <;> cases (sample i ω).2 <;> norm_num
+
+theorem vote_mean (b : Bool) : ∫ x, vote b x ∂q = 0 := by
+  rw [integral_q]
+  cases b <;> norm_num [vote]
+
+theorem vote_clt (b : Bool) :
+    TendstoInDistribution (fun (n : ℕ) ω => (√n)⁻¹ * balance b n ω) atTop id (fun _ => P)
+      (gaussianReal 0 1) := by
+  have hv : Var[vote b; q] = 1 := by
+    rw [variance_of_integral_eq_zero (measurable_of_countable _).aemeasurable
+      (vote_mean b), integral_q]
+    cases b <;> norm_num [vote]
+  simpa only [vote_mean, hv, mul_zero, sub_zero, toNNReal_one, balance] using
+    centered_clt (measurable_of_countable _) (Signal.memLp (vote b) 2) iid
+
+end Reentry
+
+open Reentry
+
+/-- The sampled chart field has only one direction. This holds
+even off the exceptional divisor, at every horizon. -/
+theorem single_direction (b : Bool) :
+    A.innovation (true, b) = vote true (true, b) • A.innovation (true, true) := by
+  cases b
+  · simp only [vote, Bool.false_eq_true, ite_false, neg_smul, one_smul]
+    funext α
+    ext u
+    simp only [innovation, Pi.neg_apply, ContinuousMap.neg_apply, ContinuousMap.sub_apply]
+    linarith [face_sum A α u]
+  simp [vote]
+
+theorem field_line (n : ℕ) (ω : ℕ → Bool) :
+    A.field sample (n, ω) = ((√n)⁻¹ * Reentry.balance true n ω) •
+      A.innovation (true, true) := by
+  rw [field_eq, Reentry.balance, mul_smul, Finset.sum_smul]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => single_direction A (ω i)
+
+private theorem variance_signal :
+    Var[A.influence; q] = A.influence (true, true) ^ 2 := by
+  have h := A.mean_influence
+  rw [integral_q] at h
+  have hh : A.influence (true, false) = -A.influence (true, true) := by linarith
+  rw [variance_of_integral_eq_zero A.measurable_influence.aemeasurable A.mean_influence,
+    integral_q, hh]
+  ring
+
+/-- Saturation of the trace bound for every analytic signed signal.
+The linear influence may be zero, but the quadratic response never is. -/
+theorem quadratic_coefficient :
+    A.pair.val (true, true) (true, true) = M.lam - 2 * Var[A.influence; q] := by
+  have he (α : A.R.ι) (v : Fin (M.basin c).d → ℝ) :
+      (A.innovation (true, true) ^ 2) α (A.R.primaryZero α v) =
+        ((2:ℝ) • (1 : A.R.ChartFunctions)) α (A.R.primaryZero α v) := by
+    have hv : A.R.chartMonomial α (A.R.primaryZero α v) = 0 :=
+      A.R.monomial_primaryZero_eq_zero α v
+    simp only [Pi.pow_apply, ContinuousMap.pow_apply, innovation, ContinuousMap.sub_apply,
+      hv, zero_sub, neg_sq, Pi.smul_apply, Pi.one_apply, ContinuousMap.smul_apply,
+      ContinuousMap.one_apply, smul_eq_mul, mul_one]
+    exact face_square A α _ hv
+  have hT : projection A.R.toResolutionAtlas (A.innovation (true, true) ^ 2) =
+      projection A.R.toResolutionAtlas ((2:ℝ) • (1 : A.R.ChartFunctions)) :=
+    le_antisymm (projection_mono _ fun α v => (he α v).le)
+      (projection_mono _ fun α v => (he α v).ge)
+  rw [A.pair_self, varianceForm, A.radialSquare_eq, hT, map_smul,
+    smul_eq_mul, mul_div_cancel_right₀ _ A.mass_pos.ne', variance_signal]
+  change M.lam / 2 * 2 - 2 * A.influence (true, true) ^ 2 = _
+  ring
+
+theorem coefficient_pos : 0 < M.lam - 2 * Var[A.influence; q] := by
+  have h : Var[A.influence; q] < M.lam / 2 :=
+    (A.variance_realizable (M.ratio_bound c)).1.trans_lt
+      (A.variance_realizable (M.ratio_bound c)).2
+  linarith
+
+/-- An exact kernel on the supported observations, fully determined
+by the linear variance and learning coefficient. -/
+theorem pair_signal (a b : Bool) :
+    A.pair.val (true, a) (true, b) =
+      vote true (true, a) * vote true (true, b) * (M.lam - 2 * Var[A.influence; q]) := by
+  change A.covarianceForm (A.innovation (true, a)) (A.innovation (true, b)) = _
+  rw [single_direction A a, single_direction A b, A.covarianceForm.map_smul, smul_apply,
+    map_smul, smul_eq_mul, smul_eq_mul, ← quadratic_coefficient A, mul_assoc]
+  rfl
+
+theorem trace_signal : A.pair.trace = M.lam - 2 * Var[A.influence; q] := by
+  rw [PairKernel.trace, integral_q, pair_signal, pair_signal]
+  norm_num [vote]
+
+theorem quadratic_signal (n : ℕ) (ω : ℕ → Bool) :
+    A.quadraticScore sample (n, ω) =
+      (M.lam - 2 * Var[A.influence; q]) * ((√n)⁻¹ * Reentry.balance true n ω) ^ 2 := by
+  rw [quadraticScore, ← A.covarianceForm_self, field_line, A.covarianceForm.map_smul,
+    smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← quadratic_coefficient A]
+  change _ * (_ * A.pair.val (true, true) (true, true)) = _
+  ring
+
+/-- The nondegenerate chi-squared fluctuation, without a sign
+or parity hypothesis and with any prior satisfying the signal conditions. -/
+theorem quadratic_law :
+    TendstoInDistribution (fun n ω => A.quadraticScore sample (n, ω)) atTop
+      (fun z => (M.lam - 2 * Var[A.influence; q]) * z^2) (fun _ => P) (gaussianReal 0 1) := by
+  exact ((vote_clt true).continuous_comp
+    (g := fun z => (M.lam - 2 * Var[A.influence; q]) * z^2) (by fun_prop)).congr
+    (fun n => .of_forall fun ω => (quadratic_signal A n ω).symm) .rfl
+
+/-- If the linear coefficients match, the same random sign balance
+determines the whole quadratic displacement. No monomial form or
+symmetry of either prior is required. -/
+theorem signal_crossing {N : Model} {a : ℝ} (F : (N.basin a).Atlas)
+    (ha : a < c) (he : A.influence =ᵐ[q] F.influence)
+    {s : ℕ × (ℕ → Bool) → ℝ}
+    (hs : ResponseWindow (inProbability P) (fun x => s x / x.1))
+    (hm : ∀ n, AEMeasurable (fun ω => s (n, ω)) P) :
+    let B := M.basin c
+    let C := N.basin a
+    (∀ᶠ x in inProbability P, Diagram.Global (B.sampleDiagram C sample x) (s x)
+      (B.empiricalRoot C sample s x)) ∧
+    TendstoInDistribution (fun n ω => B.fineMove C sample s (n, ω))
+      atTop (fun z => (M.lam - N.lam) * z^2) (fun _ => P) (gaussianReal 0 1) := by
+  intro B C
+  have hc : B.Contest C sample P := by
+    refine ⟨iid, ?_, Integrable.of_finite, Integrable.of_finite, Signal.memLp _ _⟩
+    dsimp only [B, C]
+    rw [Model.loss, Model.loss]
+    exact add_lt_add_right ha _
+  obtain ⟨u, hu⟩ := global_switch iid hc.left hc.right hc.gap
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hu, (hs.effective horizon).eventually_ge_atTop u] with x hx hu
+    exact hx _ hu
+  have ht := hc.pair_move A F hs he
+  have hQ (n : ℕ) (ω : ℕ → Bool) :
+      A.quadraticScore sample (n, ω) - F.quadraticScore sample (n, ω) =
+      (M.lam - N.lam) * ((√n)⁻¹ * Reentry.balance true n ω) ^ 2 := by
+    rw [quadratic_signal A, quadratic_signal F, variance_congr he]
+    ring
+  have hV : TendstoInDistribution
+      (fun n ω => A.quadraticScore sample (n, ω) - F.quadraticScore sample (n, ω))
+      atTop (fun z => (M.lam - N.lam) * z^2) (fun _ => P) (gaussianReal 0 1) :=
+    ((vote_clt true).continuous_comp (g := fun z => (M.lam - N.lam) * z^2)
+      (by fun_prop)).congr (fun n => .of_forall fun ω => (hQ n ω).symm) .rfl
+  exact tendstoInDistribution_of_tendstoInMeasure_sub _ _ hV
+    (tendsto_inProbability_iff.mp ht) (fun n => hc.measurable_fineMove (hm n))
+
+/-- Every analytic signal has a nontrivial quadratic kernel on two
+independent observations, even when the linear influence vanishes. -/
+theorem pair_nonzero : ¬ Function.uncurry A.pair.val =ᵐ[q.prod q] 0 := by
+  intro h
+  have hh := at_support (Measure.ae_ae_of_ae_prod h) true
+  have hz : A.pair.val (true, true) (true, true) = 0 := at_support hh true
+  rw [quadratic_coefficient A] at hz
+  exact (coefficient_pos A).ne' hz
 
 end Signal
 
@@ -482,6 +650,62 @@ theorem biased_crossing {e : ℕ} (l s : Fin (e + 2) → ℕ)
     ring
   have ht := h.crossing_clt L F (η := 0) hb hz hm (fun _ => aemeasurable_const) u v
   rwa [hv] at ht
+
+/-- Here the fitted and population predictions coincide identically,
+including the entire deterministic temperature correction. -/
+theorem fitted_exact (M N : Model) (c a : ℝ) (s : ℕ × (ℕ → Bool) → ℝ)
+    {n : ℕ} (hn : 0 < n) (ω : ℕ → Bool) :
+    (M.basin c).fittedRoot (N.basin a) sample s (n, ω) =
+      (M.basin c).populationRoot (N.basin a) (s (n, ω)) := by
+  have h (M : Model) (c : ℝ) :
+      (M.basin c).fitted sample (n, ω) = (M.basin c).profileEnergy := by
+    have he : (M.basin c).fit sample (n, ω) = log 2 + c :=
+      sample_loss M.geometry.zero c hn ω
+    funext t
+    rw [fitted, he, Model.loss, sub_self, mul_zero, add_zero]
+  rw [fittedRoot, populationRoot, fittedDiagram, diagram, h, h]
+
+/-- Neither the fit nor the linear score moves the root. The first
+random displacement is a signed chi-square with an explicit multiplier.
+The direction depends only on the two learning coefficients. -/
+theorem quadratic_crossing {i : Fin (d + 2)} (hi : Odd (k i + 1))
+    {e : ℕ} (l t : Fin (e + 2) → ℕ) {j : Fin (e + 2)} (hj : Odd (l j + 1))
+    {a c : ℝ} (ha : a < c) {s : ℕ × (ℕ → Bool) → ℝ}
+    (hs : ResponseWindow (inProbability P) (fun x => s x / x.1))
+    (hm : ∀ n, AEMeasurable (fun ω => s (n, ω)) P) :
+    let B := (model k r).basin c
+    let C := (model l t).basin a
+    (∀ᶠ x in inProbability P, Diagram.Global (B.sampleDiagram C sample x) (s x)
+      (B.empiricalRoot C sample s x)) ∧
+    TendstoInDistribution (fun n ω => B.fineMove C sample s (n, ω))
+      atTop (fun z => (lam k r - lam l t) * z^2) (fun _ => P) (gaussianReal 0 1) := by
+  intro B C
+  obtain ⟨E⟩ := B.has_atlas
+  obtain ⟨F⟩ := C.has_atlas
+  exact signal_crossing E F ha
+    ((odd_cancellation k r E hi).trans (odd_cancellation l t F hj).symm) hs hm
+
+/-- A genuine quadratic tie-breaker between normalized singular models.
+The same posterior experiment using the same coordinate twice ties exactly
+at all temperatures. Using separate coordinates gives a fair asymptotic
+race even after an adaptive temperature choice. -/
+theorem independent_half {i : Fin (d + 2)} (hi : Odd (k i + 1))
+    (hc : 0 ≤ c) {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν]
+    {Z : ℕ → Ω → Observation × Observation} (hiid : IsIIDSample (q.prod q) Z ν)
+    {u : ℕ × Ω → ℝ} (hu : ResponseWindow (inProbability ν) u)
+    (hm : ∀ n, AEMeasurable (fun ω => u (n, ω)) ν) :
+    let B := (model k r).basin c
+    let D := Copies.first B
+    let E := Copies.second B
+    (∀ w ∈ B.W, ((∀ x, 0 ≤ D.p w x) ∧ ∑ x, D.p w x = 1) ∧
+      ((∀ x, 0 ≤ E.p w x) ∧ ∑ x, E.p w x = 1)) ∧
+    D.PopulationTie E ∧ Tendsto (fun n => ν.real {ω | D.energy (u (n, ω)) Z (n, ω) <
+      E.energy (u (n, ω)) Z (n, ω)}) atTop (𝓝 (1 / 2)) := by
+  intro B D E
+  obtain ⟨L⟩ := B.has_atlas
+  exact ⟨Copies.statistical B fun w hw =>
+    ⟨Signal.nonneg hc ((model k r).geometry.bounded w hw), normalized _ _ _⟩,
+    Copies.tied B, Copies.wins_half L (odd_cancellation k r L hi) (pair_nonzero L) hiid hu hm⟩
 
 end NormalCrossing.Monomial
 end Rati.SLT
