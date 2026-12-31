@@ -182,7 +182,7 @@ theorem readout_constant (r : ℝ) :
 omit hr [Nonempty I] in
 theorem response_nonzero (hf : First A c g a ρ) (hd : drift D δ u y = 0) :
     ∀ᵐ z ∂μ, response A p g δ u y a w ρ z ≠ 0 := by
-  filter_upwards [nonzero h hiid hb hf] with z hz
+  filter_upwards [nonzero h hiid hb.order hb.weight hf] with z hz
   rw [response, hd, add_zero]
   exact div_ne_zero hz hp.mass.ne'
 

@@ -1556,6 +1556,16 @@ For the two terms of §58 the sign is controlled by $s^m J-(1-s)^m B$. If $\beta
 
 In §59, $a=1/2$. `WBICTransition.cooling_diagram` gives the full limit for $P\{p_B>1/2\}$. As $\beta\log n$ tends in probability to zero, a positive finite $u$, or infinity, the limits are respectively $0$, $P\{J>b/u\}$ and $1/2$. The interior probability is strictly increasing. The proof uses an outer probability estimate for the actual decision, allowing the cooling rule to depend on the same votes as the posterior.
 
+### 61. A finite bound on transition scales
+
+[Newton](../RatiSLT/Analytic/Newton.lean) gives a phase diagram in the exponent $a$ of $\beta=w^2/(\log n)^{2a}$. Place a point at $(j,r)$ if $D_{jr}$ in §56 survives the joint zero test. At fixed $r$, only the smallest such $j$ can minimize $aj+r$. If there is any point, the first order is a continuous, nondecreasing, concave lower envelope of finitely many affine functions. It is affine near every $a>0$ where there is only one minimizer.
+
+As $a$ increases, minimizing $j$ can only fall and minimizing $r$ can only rise. Every tie between different points spans at least one step in $r$. Different ties consume disjoint steps. At fixed prior odds under the hypotheses of §57, even a delayed active basin has $g_i+m_i=m$, the winning multiplicity. Every point thus has $r<m$. There are **at most $m-1$ candidate exponents**, all positive rational numbers.
+
+This constrains the empirical posterior itself. Center a decision at its limiting readout and assume some coefficient survives. Outside that finite set, on any compact positive multiplier interval, the posterior keeps one strict decision throughout with probability tending to one. The decision can vary from sample to sample. The bound counts exponents. A single exponent may have several roots in $w$, and a candidate may yield no sign change.
+
+For any finite list of scales and multipliers, `Newton.pattern` computes the limiting probability of a joint pattern of strict decisions from the same chart field. `Newton.feasible` tests positivity by simultaneous strict inequalities on a finite linear combination of innovations from every conull set. Marginal probabilities alone would not settle this question.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1606,6 +1616,7 @@ lake build RatiSLT.Analytic.PolePricing RatiSLT.Analytic.MixedPosterior
 lake build RatiSLT.Analytic.LogCrossing
 lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
 lake build RatiSLT.Analytic.Cooling
+lake build RatiSLT.Analytic.Newton
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

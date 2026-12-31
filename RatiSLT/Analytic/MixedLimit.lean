@@ -286,22 +286,23 @@ theorem uniform (hv : Below A c g a ρ) (hr : Random A c g a ρ) {ε : ℝ} (hε
   Coexistence.uniform_cdf (law h hiid hb hm hv)
     (fun y => (density_iff h hiid hb.order hb.weight).mpr hr (measure_singleton y)) hε
 
-omit hm in
-theorem nonzero (hf : First A c g a ρ) : ∀ᵐ z ∂μ, band A c g a w ρ z ≠ 0 := by
+omit hb hm in
+theorem nonzero (ha : 0 < a) (hw : 0 < w) (hf : First A c g a ρ) :
+    ∀ᵐ z ∂μ, band A c g a w ρ z ≠ 0 := by
   by_cases hr : Random A c g a ρ
-  · have hd := (density_iff h hiid hb.order hb.weight (c := c) (g := g) (ρ := ρ)).mpr hr
+  · have hd := (density_iff h hiid ha hw (c := c) (g := g) (ρ := ρ)).mpr hr
     have ht := hd (measure_singleton (0 : ℝ))
     rw [Measure.map_apply_of_aemeasurable
       (h.map_regular hiid (regular_band A c g a w ρ)).aemeasurable_limit
       (measurableSet_singleton _)] at ht
     simpa only [ae_iff, mem_preimage, mem_singleton_iff, not_not, Set.preimage, Ne] using ht
-  have he := (band_constant h hiid hb.order hb.weight (c := c) (g := g) (ρ := ρ)).mpr
+  have he := (band_constant h hiid ha hw (c := c) (g := g) (ρ := ρ)).mpr
     ⟨rfl, hr⟩
   have hn : band A c g a w ρ 0 ≠ 0 := by
     intro hz
     rw [hz] at he
     obtain ⟨j, r, hr, hv⟩ := hf.visible
-    exact hv ((band_zero h hiid hb.order hb.weight).mp he j r hr)
+    exact hv ((band_zero h hiid ha hw).mp he j r hr)
   exact he.mono fun _ hz => hz.trans_ne hn
 
 omit h hiid hm [Fintype I] [IsProbabilityMeasure q] in
@@ -332,13 +333,14 @@ theorem order_of_law {Ω' : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
 theorem order_limit (hf : First A c g a ρ) :
     Tendsto (fun x => -log |signed D Xs b c g x| / log (L x))
       (inProbability P) (𝓝 ρ) :=
-  order_of_law hb (F := signed D Xs b c g) (law h hiid hb hm hf.below) (nonzero h hiid hb hf)
+  order_of_law hb (F := signed D Xs b c g) (law h hiid hb hm hf.below)
+    (nonzero h hiid hb.order hb.weight hf)
 
 /-- Above a first order the magnitudes escape every bounded interval. -/
 theorem escape (hf : First A c g a ρ) (hs : ρ < σ) :
     Tendsto (fun x => |(L x)^σ * signed D Xs b c g x|) (inProbability P) atTop := by
   have ht := (law h hiid hb hm hf.below).continuous_comp (g := fun u : ℝ => |u|) continuous_abs
-  have hz := (nonzero h hiid hb hf).mono fun _ he => abs_pos.mpr he
+  have hz := (nonzero h hiid hb.order hb.weight hf).mono fun _ he => abs_pos.mpr he
   have hh : Tendsto (fun x => (L x)^(σ-ρ)) (inProbability P) atTop :=
     (tendsto_rpow_atTop (sub_pos.mpr hs)).comp hb.top
   have he := (Panel.amplifies_iff_law

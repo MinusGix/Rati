@@ -55,6 +55,7 @@ import RatiSLT.Analytic.LogCrossing
 import RatiSLT.Analytic.MultiplicityDuel
 import RatiSLTExamples.WBICTransition
 import RatiSLT.Analytic.Cooling
+import RatiSLT.Analytic.Newton
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -965,6 +966,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Duel.Matched.adaptive,
     ``Rati.SLT.Signal.Temperature.adaptive_prediction,
     ``Rati.SLT.Signal.Temperature.cooling_diagram,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.first,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.order_concave,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.affine,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.rational,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.fixed_bound,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.stable,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.diagram,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.pattern,
+    ``Rati.SLT.Phase.Basin.Mixed.Newton.feasible,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
