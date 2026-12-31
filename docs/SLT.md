@@ -1566,6 +1566,12 @@ This constrains the empirical posterior itself. Center a decision at its limitin
 
 For any finite list of scales and multipliers, `Newton.pattern` computes the limiting probability of a joint pattern of strict decisions from the same chart field. `Newton.feasible` tests positivity by simultaneous strict inequalities on a finite linear combination of innovations from every conull set. Marginal probabilities alone would not settle this question.
 
+### 62. Computing the diagram before resolution
+
+[PoleTransport](../RatiSLT/Analytic/PoleTransport.lean) replaces a chart direction $\sum_l v_l\xi(x_l)$ in each degree-$j$ test by the insertion $(\sum_l v_l\,\mathrm{centeredLog}(x_l))^j$ in the original parameter integral. A single conull set works for every finite list, every real weight, every degree and every logarithmic order. Thus the set of points in §61 and all its corners are intrinsic.
+
+The zero test is equivalent to vanishing almost surely at every finite sample size with the ordinary empirical weights $1/\sqrt n$. This equivalence includes repeated observations. Adding observations with a parameter-independent conditional density preserves the entire diagram if all basins use the same sufficient statistic. For different statistics the formula projects each insertion separately, retaining their coupling on the data.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1617,6 +1623,7 @@ lake build RatiSLT.Analytic.LogCrossing
 lake build RatiSLT.Analytic.MultiplicityDuel RatiSLTExamples.WBICTransition
 lake build RatiSLT.Analytic.Cooling
 lake build RatiSLT.Analytic.Newton
+lake build RatiSLT.Analytic.PoleTransport
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

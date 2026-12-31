@@ -56,6 +56,7 @@ import RatiSLT.Analytic.MultiplicityDuel
 import RatiSLTExamples.WBICTransition
 import RatiSLT.Analytic.Cooling
 import RatiSLT.Analytic.Newton
+import RatiSLT.Analytic.PoleTransport
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -975,6 +976,13 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.Newton.diagram,
     ``Rati.SLT.Phase.Basin.Mixed.Newton.pattern,
     ``Rati.SLT.Phase.Basin.Mixed.Newton.feasible,
+    ``Rati.SLT.Phase.Basin.Atlas.LinearMark.formula,
+    ``Rati.SLT.Phase.Basin.Refinement.scorePole,
+    ``Rati.SLT.Phase.Basin.Mixed.vanishes_observed,
+    ``Rati.SLT.Phase.Basin.Mixed.corners_intrinsic,
+    ``Rati.SLT.Phase.Basin.Mixed.empirical_coefficients,
+    ``Rati.SLT.Phase.Basin.Mixed.vanishes_statistic,
+    ``Rati.SLT.Phase.Basin.Mixed.common_corners,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
