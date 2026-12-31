@@ -1465,12 +1465,41 @@ The chart CLT in [WBICLaw](../RatiSLT/Analytic/WBICLaw.lean) uses the uniform no
 
 Consequently the empirical field converges jointly with every fixed finite vector of log coefficients evaluated on its powers. A strict inequality between these statistics has positive probability under the Gaussian law exactly when it occurs with positive probability at some finite sample size. For a statistic analytic on rotations of regular fields the law either has a density or equals its value at zero almost surely. For pole coefficients, linearity on Lipschitz insertions and a finite binomial expansion give this analyticity.
 
+### 55. Empirical log corrections at every order
+
+Let $t=n\beta$, $L=\log t$, $u=\sqrt\beta$. Write $E_{ni}$ for the local empirical integral relative to the reference likelihood, divided by $t^{-\lambda_i}L^{m_i-1}$. Each coefficient $C_{ijr}(z_i)$ below is the $r$th coefficient of §53 with $p=j/2$ and chart insertion $z_i^j$. In particular $C_{i00}=A_i$, $C_{ij0}=A_i M_{ij}$, and $C_{i0r}$ is the population coefficient. [EmpiricalPoles](../RatiSLT/Analytic/EmpiricalPoles.lean) proves
+$$
+ E_{ni}=\sum_{j=0}^k \sum_{r=0}^{m_i-1}
+   u^j L^{-r}\frac{C_{ijr}(\xi_{ni})}{j!}
+   + O_P(u^{k+1}+t^{-\delta}).
+$$
+For given bounds on the data the estimate is simultaneous for all $0<\beta\le1$ with $t$ large enough. With probability tending to one all empirical coefficients agree exactly with their intrinsic values computed before resolution. This follows by applying §53 to powers of the **actual** empirical perturbation, with the control from §54.
+
+Assume $t\to\infty$ and $uL^a\to w$ in probability for $a,w>0$. It suffices that $\beta(\log n)^{2a}\to w^2$ in probability. The power and its limiting constant can be arbitrary positive reals. At ordinary WBIC, $a=1/2$ and $w=1$. Any real order $\rho$ is accessible using a Taylor depth with $a(k+1)>\rho$. The error after multiplication by $L^\rho$ vanishes, resolving the precision boundary in §50.
+
+### 56. Which term wins when the powers tie?
+
+For fixed real contrasts $c_i$ and nonnegative integer delays $g_i$, consider $S_n=\sum_i c_i L^{-g_i}E_{ni}$. A smaller multiplicity can cause such a delay. Extend $C_{ijr}$ by zero outside $0\le r<m_i$. [MixedOrder](../RatiSLT/Analytic/MixedOrder.lean) defines
+$$
+ D_{jr}(z)=\sum_i c_i\,C_{ij,r-g_i}(z_i)/j!,\qquad
+ Y_\rho(z)=\sum_{aj+r=\rho} w^j D_{jr}(z).
+$$
+A zero test on $D_{jr}$ means vanishing on the joint innovation span in §54. It includes dependence across basins. For example, at WBIC order one the candidate is $D_{01}+D_{20}$, while at order $3/2$ it is $D_{11}+D_{30}$. On any ray, the tied terms have distinct degrees. Polynomial uniqueness separates them even at a tie. The positive value of $w$ can affect the winning probability while leaving all the zero tests unchanged.
+
+[MixedLimit](../RatiSLT/Analytic/MixedLimit.lean) proves the following exact criteria.
+
+* $L^\rho S_n$ is tight iff all tests with $aj+r<\rho$ vanish. Under this condition it equals $Y_\rho(\xi_n)+o_P(1)$ and converges in law to $Y_\rho(G)$ for measurable schedules.
+* Convergence to zero is equivalent to cancellation up to and including equality. Convergence to a constant requires all tied positive degrees to cancel. Only integer orders can then give a nonzero constant. If any tied positive degree survives, the limit has a density and the CDF approximation is uniform in the cutoff.
+* At the first surviving order the limit avoids zero almost surely. Every larger scaling exponent sends the absolute value to infinity in probability. The statistic $-\log |S_n|/\log L$ estimates this order consistently from the one realized contrast.
+
+These are finite tests at each given precision. If all entries vanish at every order, the contrast is smaller than every inverse log power. The expansion does not decide its first term on smaller scales.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, lower-order corrections at the annealing precision boundary, alternatives at the same disclosure order and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, terms beyond the leading pole after cancellation at every log order, alternatives at the same disclosure order and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1510,6 +1539,7 @@ lake build RatiSLT.Analytic.AnnealedSwitch RatiSLT.Analytic.AnnealedPanel
 lake build Rati.Learning.LabelLimit RatiSLT.Phase.Hierarchy
 lake build RatiSLT.Phase.LogPolynomial RatiSLT.Analytic.Poles
 lake build RatiSLT.Analytic.LocalSupport RatiSLT.Analytic.FieldSupport
+lake build RatiSLT.Analytic.EmpiricalPoles RatiSLT.Analytic.MixedOrder RatiSLT.Analytic.MixedLimit
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

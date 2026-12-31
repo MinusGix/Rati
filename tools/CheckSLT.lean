@@ -45,6 +45,9 @@ import RatiSLT.Analytic.LogChart
 import RatiSLT.Analytic.Poles
 import RatiSLT.Analytic.LocalSupport
 import RatiSLT.Analytic.FieldSupport
+import RatiSLT.Analytic.EmpiricalPoles
+import RatiSLT.Analytic.MixedOrder
+import RatiSLT.Analytic.MixedLimit
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -882,6 +885,23 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.ChartLaw.density_regular_iff,
     ``Rati.SLT.Phase.Basin.ChartLaw.open_regular_iff,
     ``Rati.SLT.Phase.Basin.ChartLaw.powerPole_joint,
+    ``Rati.SLT.Phase.Basin.Atlas.uniform_poles,
+    ``Rati.SLT.Phase.Basin.LogWindow.of_rate,
+    ``Rati.SLT.Phase.Basin.LogWindow.wbic,
+    ``Rati.SLT.Phase.Basin.Atlas.empirical_poles,
+    ``Rati.SLT.Phase.Basin.Atlas.intrinsic_powerPoles,
+    ``Rati.SLT.Phase.Basin.Mixed.separate_ray,
+    ``Rati.SLT.Phase.Basin.Mixed.density_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.band_zero,
+    ``Rati.SLT.Phase.Basin.Mixed.track,
+    ``Rati.SLT.Phase.Basin.Mixed.tight_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.small_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.deterministic_iff,
+    ``Rati.SLT.Phase.Basin.Mixed.below_intrinsic,
+    ``Rati.SLT.Phase.Basin.Mixed.law,
+    ``Rati.SLT.Phase.Basin.Mixed.uniform,
+    ``Rati.SLT.Phase.Basin.Mixed.order_limit,
+    ``Rati.SLT.Phase.Basin.Mixed.escape,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

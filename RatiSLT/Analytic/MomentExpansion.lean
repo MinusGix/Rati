@@ -336,15 +336,13 @@ theorem error (h : MomentWindow l b k) :
     rw [Nat.add_sub_cancel, pow_succ _ (k+1), pow_succ _ k]
     field_simp
 
-/-- For an arbitrary data-dependent power asymptotic to a positive
-constant times a negative power of log n, this is the exact range of
-the precision hypothesis. It makes no necessity claim about the
-remainder of a particular model. -/
-theorem logarithmic_iff [l.NeBot] (hn : Tendsto Prod.fst l atTop)
+/-- Transfer a schedule expressed in log n to the effective sample size. -/
+theorem log_ratio (hn : Tendsto Prod.fst l atTop)
     {a w : ℝ} (ha : 0 < a) (hw : 0 < w)
     (he : Tendsto (fun x => b x * (log x.1) ^ a) l (𝓝 w)) :
-    MomentWindow l b k ↔ a * (↑(k-1 : ℕ) : ℝ) < 2 := by
-  let p : ℝ := (1/2 : ℝ) * ↑(k-1 : ℕ)
+    (∀ᶠ x in l, 0 < b x) ∧ Tendsto b l (𝓝 0) ∧
+      Tendsto (fun x => log (x.1 * b x) / log x.1) l (𝓝 1) ∧
+      Tendsto (fun x => x.1 * b x) l atTop := by
   let ell (x : ℕ × Ω) := log x.1
   have hl : Tendsto ell l atTop := Profile.log_top.comp hn
   have hp : ∀ᶠ x in l, 0 < b x := by
@@ -372,6 +370,20 @@ theorem logarithmic_iff [l.NeBot] (hn : Tendsto Prod.fst l atTop)
     filter_upwards [hp, hl.eventually_gt_atTop 0] with x hb hx
     rw [div_mul_cancel₀ _ hx.ne']
     exact log_le_self (by positivity)
+  exact ⟨hp, hz, hr, hs⟩
+
+/-- For an arbitrary data-dependent power asymptotic to a positive
+constant times a negative power of log n, this is the exact range of
+the precision hypothesis. It makes no necessity claim about the
+remainder of a particular model. -/
+theorem logarithmic_iff [l.NeBot] (hn : Tendsto Prod.fst l atTop)
+    {a w : ℝ} (ha : 0 < a) (hw : 0 < w)
+    (he : Tendsto (fun x => b x * (log x.1) ^ a) l (𝓝 w)) :
+    MomentWindow l b k ↔ a * (↑(k-1 : ℕ) : ℝ) < 2 := by
+  let p : ℝ := (1/2 : ℝ) * ↑(k-1 : ℕ)
+  let ell (x : ℕ × Ω) := log x.1
+  have hl : Tendsto ell l atTop := Profile.log_top.comp hn
+  obtain ⟨hp, hz, hr, hs⟩ := log_ratio hn ha hw he
   let F (x : ℕ × Ω) := (b x * ell x ^ a)^p * (log (x.1 * b x) / ell x)
   have hf : Tendsto F l (𝓝 (w^p)) := by
     simpa only [mul_one] using (he.rpow_const (p := p) (.inl hw.ne')).mul hr
