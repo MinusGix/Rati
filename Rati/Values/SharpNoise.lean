@@ -23,7 +23,8 @@ failure probability `δ` costs `1 / δ`. Here it costs `log (1 / δ)`.
   `(∑ k, X k ^ 2) / n - harmonic n / 4` has mean at most `1`, where `n` is the random count. The
   proof is an induction on the run, with no union bound over counts or over the sums.
 * **`all_le_of_exp_le`**: quantities with bounded exponential moments are all small at once, and a
-  failure probability `δ` costs `log (1 / δ)`. `all_le_of_exp_le_bits` states it over `ℚ`.
+  failure probability `δ` costs `log (1 / δ)`. `all_le_of_exp_le_bits` states it over `ℚ`, and
+  `all_times_le_of_exp_le` covers all rounds at once at the same price.
 * **`surprise_sq_prob`**: so `∑ k, X k ^ 2 ≤ n * (harmonic n / 4 + log (1 / δ))` with probability
   at least `1 - δ`. `abs_surprise_prob` is the case of one sum, and `calm_prob` the case of the
   forecast bins of every group at once.
@@ -282,6 +283,75 @@ theorem all_le_of_exp_le_log_two {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin
   rw [← Rat.cast_le (K := ℝ)]
   push_cast
   exact (sub_le_sub_left hexp 1).trans h
+
+/-- `Ψ`, frozen as soon as it exceeds `L`. -/
+private noncomputable def frozen (L : ℝ) (Ψ : (t : ℕ) → (Fin t → Bool) → ℝ) :
+    (t : ℕ) → (Fin t → Bool) → ℝ
+  | 0, h => Ψ 0 h
+  | t + 1, h =>
+    if L < frozen L Ψ t (Fin.init h) then frozen L Ψ t (Fin.init h) else Ψ (t + 1) h
+
+private theorem frozen_eq {L : ℝ} {Ψ : (t : ℕ) → (Fin t → Bool) → ℝ} {t : ℕ} {h : Fin t → Bool}
+    (hL : frozen L Ψ t h ≤ L) : frozen L Ψ t h = Ψ t h := by
+  cases t with
+  | zero => rfl
+  | succ t =>
+    rw [frozen] at hL ⊢
+    split_ifs at hL ⊢ with h1
+    · exact absurd hL (not_le.mpr h1)
+    · rfl
+
+private theorem frozen_prefix {L : ℝ} {Ψ : (t : ℕ) → (Fin t → Bool) → ℝ} {T : ℕ}
+    {h : Fin T → Bool} (hL : frozen L Ψ T h ≤ L) {t : ℕ} (ht : t ≤ T) :
+    Ψ t (pathPrefix ht h) ≤ L := by
+  induction T with
+  | zero =>
+    obtain rfl := Nat.le_zero.mp ht
+    exact (frozen_eq hL).symm.le.trans hL
+  | succ T ih =>
+    rcases ht.eq_or_lt with rfl | hlt
+    · rw [pathPrefix_refl]
+      exact (frozen_eq hL).symm.le.trans hL
+    · have hinit : frozen L Ψ T (Fin.init h) ≤ L := by
+        rw [frozen] at hL
+        split_ifs at hL with h1
+        · exact hL
+        · exact not_lt.mp h1
+      exact ih hinit (Nat.lt_succ_iff.mp hlt)
+
+/-- **At All Times at Once**: suppose every `exp (Ψ j)` starts at most at `1` and does not grow on
+average from one round to the next. Then each `Ψ j` stays below its bound at every round up to `T`,
+with the same probability that `all_le_of_exp_le_log_two` gives for round `T` alone. -/
+theorem all_times_le_of_exp_le {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}
+    (hr : ∀ t h₀, 0 ≤ r t h₀ ∧ r t h₀ ≤ 1) {Ψ : J → (t : ℕ) → (Fin t → Bool) → ℝ}
+    (h0 : ∀ j h, Ψ j 0 h ≤ 0)
+    (hstep : ∀ j t h₀, (r t h₀ : ℝ) * Real.exp (Ψ j (t + 1) (Fin.snoc h₀ true)) +
+      (1 - r t h₀) * Real.exp (Ψ j (t + 1) (Fin.snoc h₀ false)) ≤ Real.exp (Ψ j t h₀))
+    (ℓ : J → ℕ) (T : ℕ) :
+    1 - ∑ j, (1 / 2) ^ ℓ j ≤ ∑ h ∈ Finset.univ.filter (fun h : Fin T → Bool =>
+      ∀ j t, ∀ ht : t ≤ T, Ψ j t (pathPrefix ht h) ≤ 7 / 10 * ℓ j), law r T h := by
+  have hmean : ∀ j t, ∑ h, (law r t h : ℝ) * Real.exp (frozen (7 / 10 * ℓ j) (Ψ j) t h) ≤ 1 :=
+    fun j t => by
+    induction t with
+    | zero =>
+      rw [Fintype.sum_unique]
+      simp only [law, frozen, Rat.cast_one, one_mul, Real.exp_le_one_iff]
+      exact h0 j _
+    | succ t ih =>
+      rw [sum_law_succ_real]
+      refine (Finset.sum_le_sum fun h₀ _ => mul_le_mul_of_nonneg_left ?_
+        (Rat.cast_nonneg.mpr (law_nonneg hr t h₀))).trans ih
+      by_cases h1 : 7 / 10 * (ℓ j : ℝ) < frozen (7 / 10 * ℓ j) (Ψ j) t h₀
+      · simp only [frozen, Fin.init_snoc, h1, ↓reduceIte]
+        linarith
+      · have h2 := frozen_eq (not_lt.mp h1)
+        simp only [frozen, Fin.init_snoc, h1, ↓reduceIte]
+        rw [h2]
+        exact hstep j t h₀
+  refine (all_le_of_exp_le_log_two hr (fun j => hmean j T) ℓ).trans
+    (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ => law_nonneg hr T h)
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun j t ht =>
+    frozen_prefix ((Finset.mem_filter.mp hh).2 j) ht⟩
 
 /-- `all_le_of_exp_le` in exact rational arithmetic, with failure probabilities given in bits. -/
 theorem all_le_of_exp_le_bits {J : Type*} [Fintype J] {r : (t : ℕ) → (Fin t → Bool) → ℚ}

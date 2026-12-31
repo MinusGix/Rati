@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **859 core** (271,254 L) · **255 sprawl** (22.9%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **860 core** (272,136 L) · **255 sprawl** (22.9%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`11/54`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 29 sub-areas:** `◌ unexplored`: **3** · `○ understudied`: **4** · `◐ thin`: **9** · `● solid`: **13**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 281
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 282
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -36,7 +36,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
-| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 80 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
+| [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 81 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
 | [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 132 / 0/0 | ● 2 · ◐ 1 · ○ 1 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 50 / 11/11 | ● 2 · ◐ 1 · ◌ 1 | Non-asymptotic singular complexity in Logical Induction and InfraLI (Track B), empirical bel... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |

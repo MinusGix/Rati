@@ -33,8 +33,9 @@ following to within `ε` allows.
 ## What is not covered
 
 The step has to be chosen with the speed of change in mind. `TrackerMarket` removes this for values
-that are single numbers. When the questions are chosen from the answers, the bounds concern the sum
-of a question's squared errors, not its error at one chosen moment.
+that are single numbers, also when the speed itself changes. When the questions are chosen from the
+answers, the bounds concern the sum of a question's squared errors, not its error at one chosen
+moment.
 -/
 
 namespace Rati.Values.DriftingValues
