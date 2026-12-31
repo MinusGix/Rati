@@ -2035,6 +2035,7 @@ results: ContactTime.supports_iff ControlIntrinsic.central_iff MarketOrder.force
   questions_recover_at_own_rate groups_recover_at_own_rate certified_split_learns_at_own_rates
   no_estimate_beats_own_count repeated_question_error_le rare_questions_without_grid
   exp_surprise_sq_le_one questions_recover_in_bits certified_split_learns_in_bits
+  tracking_error_le speed_limit no_method_follows_faster
   certified_split_without_grid
 
 # ================================================================ the library
@@ -2362,3 +2363,6 @@ result: repeated_question_error_le = Averaging the answers to a question learns 
 result: rare_questions_without_grid = The same for many questions asked in any order, each at a rate set by its own count.
 result: certified_split_without_grid = After a certified split, a rarely asked part disturbs the old concept only in proportion to its weight.
 result: running_average_lags = Averaging fails when the answers drift without being tied to any value.
+result: tracking_error_le = We can keep up with values that change while we ask about them, even if our asking changes them, at a price for each change.
+result: speed_limit = To stay within a given error, values may change only so fast between questions. Halving the error allows an eighth of the speed.
+result: no_method_follows_faster = No method escapes that speed limit by more than a constant factor.

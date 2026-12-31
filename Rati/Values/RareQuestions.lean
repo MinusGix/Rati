@@ -29,7 +29,8 @@ creates concepts that are asked about less often.
   overlapping groups keeps them accurate at a rate set by how often any of their parts was asked,
   whatever the number of parts. Rareness costs only the new distinctions.
 * **`no_estimate_beats_own_count`**: no method can do better than a constant times `1 / √n` from `n`
-  yes/no answers, so the dependence on a question's own count is not an artefact.
+  yes/no answers, so the dependence on a question's own count is not an artefact. It is a case of
+  `no_estimate_spots_change`, which allows chances that vary from answer to answer.
 
 The tool behind the first three is `noise_expected`: sampling noise divided by a group's random
 count is controlled by the harmonic number of that count.
@@ -969,65 +970,92 @@ private theorem law_half (n : ℕ) (h : Fin n → Bool) : law (fun _ _ => 1 / 2)
     simp only [law, ih, pow_succ]
     split_ifs <;> norm_num
 
-private theorem sum_law_sq (v : ℚ) (n : ℕ) :
-    ∑ h, law (fun _ _ => v) n h ^ 2 = (v ^ 2 + (1 - v) ^ 2) ^ n := by
+private theorem sum_law_sq (v : ℕ → ℚ) (n : ℕ) :
+    ∑ h, law (fun t _ => v t) n h ^ 2 = ∏ t ∈ Finset.range n, (v t ^ 2 + (1 - v t) ^ 2) := by
   induction n with
   | zero => simp [law]
   | succ n ih =>
-    rw [sum_fin_succ_eq_sum_snoc, pow_succ, ← ih, Finset.sum_mul]
+    rw [sum_fin_succ_eq_sum_snoc, Finset.prod_range_succ, ← ih, Finset.sum_mul]
     refine Finset.sum_congr rfl fun h₀ _ => ?_
     rw [Fintype.sum_bool, law_snoc, law_snoc]
     simp only [↓reduceIte, Bool.false_eq_true]
     ring
 
-/-- **No Method Beats the Own-Count Rate**: from `n` yes/no answers no estimate, however computed,
-can reliably tell a value of `1 / 2` from `1 / 2 + ε` once `40 * n * ε ^ 2 ≤ 1`. For one of the two
-values it is off by at least `ε / 2` with probability at least `1 / 3`. -/
-theorem no_estimate_beats_own_count (n : ℕ) {ε : ℚ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 2)
-    (hn : 40 * n * ε ^ 2 ≤ 1) (f : (Fin n → Bool) → ℚ) :
-    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h - 1 / 2|),
+private theorem prod_mul_one_sub_le {x : ℕ → ℚ} (hx : ∀ k, 0 ≤ x k) (n : ℕ) :
+    (∏ k ∈ Finset.range n, (1 + x k)) * (1 - ∑ k ∈ Finset.range n, x k) ≤ 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.prod_range_succ, Finset.sum_range_succ]
+    have hP : 0 ≤ ∏ k ∈ Finset.range n, (1 + x k) :=
+      Finset.prod_nonneg fun k _ => by linarith [hx k]
+    have hS : 0 ≤ ∑ k ∈ Finset.range n, x k := Finset.sum_nonneg fun k _ => hx k
+    have h1 : (1 + x n) * (1 - (∑ k ∈ Finset.range n, x k + x n)) ≤
+        1 - ∑ k ∈ Finset.range n, x k := by nlinarith [mul_nonneg hS (hx n), sq_nonneg (x n)]
+    calc _ = (∏ k ∈ Finset.range n, (1 + x k)) *
+          ((1 + x n) * (1 - (∑ k ∈ Finset.range n, x k + x n))) := by ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left h1 hP).trans ih
+
+/-- **Small Changes Cannot Be Spotted**: compare answers whose chances all equal `1 / 2` with
+answers whose `t`-th chance is `1 / 2 + ε t`. If `40 * ∑ t, ε t ^ 2 ≤ 1`, no estimate `f`, however
+computed, can reliably be near `x` in the first case and near `x + Δ` in the second. In one of the
+two it is off by at least `Δ / 2` with probability at least `1 / 3`. -/
+theorem no_estimate_spots_change (n : ℕ) (ε : ℕ → ℚ) (hε : ∀ k < n, 0 ≤ ε k ∧ ε k ≤ 1 / 2)
+    (hn : 40 * ∑ k ∈ Finset.range n, ε k ^ 2 ≤ 1) {x Δ : ℚ}
+    (f : (Fin n → Bool) → ℚ) :
+    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => Δ / 2 ≤ |f h - x|),
       law (fun _ _ => 1 / 2) n h ∨
-    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h - (1 / 2 + ε)|),
-      law (fun _ _ => 1 / 2 + ε) n h := by
+    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => Δ / 2 ≤ |f h - (x + Δ)|),
+      law (fun t _ => 1 / 2 + ε t) n h := by
   set P : (Fin n → Bool) → ℚ := law (fun _ _ => 1 / 2) n with hP
-  set Q : (Fin n → Bool) → ℚ := law (fun _ _ => 1 / 2 + ε) n with hQ
-  set A : Finset (Fin n → Bool) := Finset.univ.filter fun h => ε / 2 ≤ |f h - 1 / 2| with hA
+  set Q : (Fin n → Bool) → ℚ := law (fun t _ => 1 / 2 + ε t) n with hQ
+  set A : Finset (Fin n → Bool) := Finset.univ.filter fun h => Δ / 2 ≤ |f h - x| with hA
   by_contra hcon
   push Not at hcon
   obtain ⟨h1, h2⟩ := hcon
-  have hQ0 : ∀ h, 0 ≤ Q h := law_nonneg (fun _ _ => ⟨by linarith, by linarith⟩) n
-  have hrest : ∑ h ∈ Finset.univ.filter (fun h => ¬ ε / 2 ≤ |f h - 1 / 2|), Q h ≤
-      ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h - (1 / 2 + ε)|), Q h := by
+  have hQ0 : ∀ h, 0 ≤ Q h := by
+    have : ∀ m ≤ n, ∀ h : Fin m → Bool, 0 ≤ law (fun t _ => 1 / 2 + ε t) m h := fun m hm => by
+      induction m with
+      | zero => exact fun _ => zero_le_one
+      | succ m ih =>
+        intro h
+        have := hε m hm
+        refine mul_nonneg (ih (Nat.le_of_succ_le hm) _) ?_
+        split_ifs <;> linarith [this.1, this.2]
+    exact this n le_rfl
+  have hrest : ∑ h ∈ Finset.univ.filter (fun h => ¬ Δ / 2 ≤ |f h - x|), Q h ≤
+      ∑ h ∈ Finset.univ.filter (fun h => Δ / 2 ≤ |f h - (x + Δ)|), Q h := by
     refine Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ => hQ0 h
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
     have hlt := abs_lt.mp (not_le.mp (Finset.mem_filter.mp hh).2)
     rw [le_abs]
     right
     linarith [hlt.2]
-  have hQA := rat_complement_prob (law_sum_one (fun _ _ => 1 / 2 + ε) n)
-    (fun h => ε / 2 ≤ |f h - 1 / 2|)
+  have hQA := rat_complement_prob (law_sum_one (fun t _ => 1 / 2 + ε t) n)
+    (fun h => Δ / 2 ≤ |f h - x|)
   have hgap : 1 / 3 < ∑ h ∈ A, (Q h - P h) := by
     rw [Finset.sum_sub_distrib]
     linarith
   have htwo : (2 : ℚ) ^ n * (1 / 2) ^ n = 1 := by rw [← mul_pow]; norm_num
-  have hsq : ∑ h, (Q h - P h) ^ 2 = ((1 + 4 * ε ^ 2) / 2) ^ n - (1 / 2) ^ n := by
+  set R : ℚ := ∏ t ∈ Finset.range n, (1 + 4 * ε t ^ 2) with hR
+  have hsq : ∑ h, (Q h - P h) ^ 2 = (1 / 2) ^ n * R - (1 / 2) ^ n := by
     have hPh : ∀ h, P h = (1 / 2) ^ n := law_half n
-    have h3 : ∑ h, Q h ^ 2 = ((1 + 4 * ε ^ 2) / 2) ^ n := by
-      rw [hQ, sum_law_sq]
-      congr 1
-      ring
+    have h3 : ∑ h, Q h ^ 2 = (1 / 2) ^ n * R := by
+      rw [hQ, sum_law_sq, hR, ← Finset.card_range n, ← Finset.prod_const, Finset.card_range,
+        ← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun t _ => by ring
     have h4 : ∑ h, Q h = 1 := law_sum_one _ n
     calc ∑ h, (Q h - P h) ^ 2
         = ∑ h, (Q h ^ 2 - 2 * (1 / 2) ^ n * Q h + ((1 / 2) ^ n) ^ 2) :=
           Finset.sum_congr rfl fun h _ => by rw [hPh]; ring
-      _ = ((1 + 4 * ε ^ 2) / 2) ^ n - 2 * (1 / 2) ^ n * 1 + 2 ^ n * ((1 / 2) ^ n) ^ 2 := by
+      _ = (1 / 2) ^ n * R - 2 * (1 / 2) ^ n * 1 + 2 ^ n * ((1 / 2) ^ n) ^ 2 := by
           rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, h3, h4,
             Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
             Fintype.card_fin, nsmul_eq_mul]
           push_cast
           ring
       _ = _ := by linear_combination (1 / 2 : ℚ) ^ n * htwo
-  have hcs : (∑ h ∈ A, (Q h - P h)) ^ 2 ≤ (1 + 4 * ε ^ 2) ^ n - 1 := by
+  have hcs : (∑ h ∈ A, (Q h - P h)) ^ 2 ≤ R - 1 := by
     have hcard : (A.card : ℚ) ≤ 2 ^ n := by
       have := Finset.card_le_univ A
       rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at this
@@ -1037,23 +1065,25 @@ theorem no_estimate_beats_own_count (n : ℕ) {ε : ℚ} (hε : 0 < ε) (hε1 : 
       _ ≤ 2 ^ n * ∑ h, (Q h - P h) ^ 2 := mul_le_mul hcard
           (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ => sq_nonneg _)
           (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
-      _ = (1 + 4 * ε ^ 2) ^ n - 1 := by
-          rw [hsq, mul_sub, htwo, ← mul_pow]
-          congr 2
-          ring
-  have hpow : (1 + 4 * ε ^ 2) ^ n ≤ 10 / 9 := by
-    rcases Nat.eq_zero_or_pos n with rfl | hpos
-    · norm_num
-    have hn1 : (1 : ℚ) ≤ n := by exact_mod_cast hpos
-    have hx : 4 * ε ^ 2 ≤ 1 / 10 := by nlinarith [sq_nonneg ε]
-    have hbern : 1 + (n : ℚ) * -(4 * ε ^ 2) ≤ (1 + -(4 * ε ^ 2)) ^ n :=
-      one_add_mul_le_pow (by linarith) n
-    have hprod : (1 + 4 * ε ^ 2) ^ n * (1 + -(4 * ε ^ 2)) ^ n ≤ 1 := by
-      rw [← mul_pow]
-      exact pow_le_one₀ (by nlinarith [sq_nonneg ε]) (by nlinarith [sq_nonneg (ε ^ 2)])
-    have hpos' : (0 : ℚ) < (1 + 4 * ε ^ 2) ^ n := by positivity
+      _ = R - 1 := by rw [hsq]; linear_combination (R - 1) * htwo
+  have hR9 : R ≤ 10 / 9 := by
+    have h5 := prod_mul_one_sub_le (x := fun t => 4 * ε t ^ 2) (fun t => by positivity) n
+    rw [← Finset.mul_sum] at h5
+    have h6 : 0 ≤ R := Finset.prod_nonneg fun t _ => by positivity
     nlinarith
   nlinarith
+
+/-- **No Method Beats the Own-Count Rate**: from `n` yes/no answers no estimate, however computed,
+can reliably tell a value of `1 / 2` from `1 / 2 + ε` once `40 * n * ε ^ 2 ≤ 1`. For one of the two
+values it is off by at least `ε / 2` with probability at least `1 / 3`. -/
+theorem no_estimate_beats_own_count (n : ℕ) {ε : ℚ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 2)
+    (hn : 40 * n * ε ^ 2 ≤ 1) (f : (Fin n → Bool) → ℚ) :
+    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h - 1 / 2|),
+      law (fun _ _ => 1 / 2) n h ∨
+    1 / 3 ≤ ∑ h ∈ Finset.univ.filter (fun h => ε / 2 ≤ |f h - (1 / 2 + ε)|),
+      law (fun _ _ => 1 / 2 + ε) n h :=
+  no_estimate_spots_change n (fun _ => ε) (fun _ _ => ⟨hε.le, hε1⟩)
+    (by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; linarith) f
 
 end LowerBound
 

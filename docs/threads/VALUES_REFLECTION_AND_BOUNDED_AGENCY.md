@@ -142,6 +142,19 @@ Once Track A (`BoundedReflectiveValues.lean`) and Track B are both in place, the
      | `2 ^ (-20)` | 2.2 × 10¹⁰ | 90,661 | 3,181 |
    - **Couplings `α > 1` do not occur without shocks** (`coupling_range`): a chance stays between 0 and 1, so it cannot overreact to every forecast. The parts of earlier results about hyper-confirming `α > 1` are therefore empty in that case.
    - **What the grid is still for:** answers that drift without an anchor (`running_average_lags`), and groups that overlap.
+9. **Values that change (`Rati/Values/DriftingValues.lean`):** a learner's values may drift while they are being taught, also because of the teaching. Averaging all answers then falls behind. Moving a fixed fraction towards each answer keeps up.
+   - **Guarantee:** squared errors add up to a noise term proportional to the step, a toll for each move, and constants (`tracking_error_le`). A move may depend on earlier answers and forecasts, so change caused by the asking is covered.
+   - **Speed limit:** a value can be followed to within about `ε` if it moves at most `ε ^ 3 / (8 * gain ^ 2)` between consecutive askings (`speed_limit`), and no method allows more than a constant times `ε ^ 3` (`no_method_follows_faster`). Halving the error allows an eighth of the speed.
+   - **Consequence for splitting (arithmetic from the bounds, not formalized):** if a concept's values move at a fixed speed per round, splitting it into `k` equally asked parts makes each part move `k` times as far between its askings. The best possible error for each part then grows like `k ^ (1 / 3)` and does not shrink with more rounds. For values that stay put, a finer split only takes longer.
+   - **Simulation:** root mean square errors for a value that wanders between 0.2 and 0.8, with step `2.5 * v ^ (2 / 3)`:
+
+     | Drift per asking `v` | Running average | Grid, `m = 8` | Fixed step |
+     |---|---:|---:|---:|
+     | 0.01 | 0.174 | 0.174 | 0.133 |
+     | 0.001 | 0.172 | 0.121 | 0.068 |
+     | 0.0003 | 0.190 | 0.060 | 0.040 |
+
+   - **Open:** choosing the step without knowing the speed of change, the error at one chosen moment rather than on average, and better constants. In simulations the guaranteed squared error was about 9 to 40 times the actual one.
 
 ---
 

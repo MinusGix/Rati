@@ -37,7 +37,8 @@ are shocks, and `shock_widens` absorbs shocks into the value intervals.
 
 Anchoring is essential. If answers can change over time without any anchor, a running average lags
 behind (`running_average_lags`), while a forecaster calibrated on a grid keeps its guarantee. The
-grid also supports groups that overlap, which are not treated here.
+grid also supports groups that overlap, which are not treated here. Values that are anchored at
+every moment but change slowly are followed in `DriftingValues`.
 -/
 
 namespace Rati.Values.RunningAverage
