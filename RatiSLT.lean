@@ -74,6 +74,7 @@ import RatiSLT.Phase.Signal
 import RatiSLT.Phase.Stages
 import RatiSLT.Phase.Synchrony
 import RatiSLT.Phase.Temperature
+import RatiSLT.Phase.Thermal
 import RatiSLT.Phase.Transition
 import RatiSLT.Phase.Visibility
 import RatiSLT.ProbeDesign

@@ -1263,12 +1263,41 @@ $$
 $$
 For an individual basin the exception is exactly zero trace. This threshold concerns the displayed estimators. It gives no lower bound on all procedures.
 
+## 46. Fixed positive temperatures and a shorter pilot
+
+Let $Z_n$ be the empirical chart field from §38, $\rho$ the Watanabe measure on the essential faces, and $z$ a possible field. At inverse temperature $b>0$ use the probability measure proportional to
+$$
+   \exp\{-b Y_z(u,t)\}\, d\rho(u)\,t^{\lambda-1}dt,\qquad
+   Y_z(u,t)=t-\sqrt t\, z(u),\quad t>0.
+$$
+Write $M_k(b,z)$ for its $k$-th moment of $Y_z$ and $G_b(z)=M_1(b,z)$. The normalizer is the integral of §24. Its negative logarithm has first derivative $G_b$ and second derivative $-(M_2-G_b^2)$.
+
+**Uniform thermal response.** [Thermodynamics](../RatiSLT/Analytic/Thermodynamics.lean) proves, for every integer $k\ge0$ and compact $K\subset(0,\infty)$,
+$$
+ \sup_{b\in K}\left|\mathbb E_{w\mid X^n,b}[(n K_n(w))^k]-M_k(b,Z_n)\right|\to_p0.
+$$
+The Lean statement bounds every $b$ on one high-probability event. Here $K_n$ is empirical excess relative to the basin's reference. At order one this controls the posterior mean $W_n(b)$ after subtracting $n\,\mathrm{fit}_n$. At order two it controls $-W'_n(b)$, the posterior variance of **total** loss including cross terms. WAIC uses a sum of pointwise variances. `ChartLaw.thermal_joint` couples the first-order limits across arbitrary finite families on the same sample, allowing random temperatures with positive constant limits.
+
+[Thermal](../RatiSLT/Phase/Thermal.lean) obtains all orders from the order-zero result alone. Two additional temperatures bound each derivative locally by exponential domination. Fixed secants then give derivative convergence by induction. Weak convergence of the field lets us work near a single limiting chart function and cover a high-probability compact set by finitely many such neighbourhoods. Thus the standing second-moment hypothesis on observations suffices even for high **posterior** moment orders.
+
+**Two readings for the reference, five for the realized quadratic term.** Keep the two blocks of §45. [Pilot](../RatiSLT/Analytic/Pilot.lean) needs just one fixed $b>0$ and computes
+$$
+  D_b=W_T(b)-W_V(b),\qquad R_b=D_b-I(U).
+$$
+For $k_n/n\to\infty$, $D_b=n\,\mathrm{fit}(U)+o_p(1)$ and $R_b=Q(x)+o_p(1)$. The two ordinary readings can use $b=1$. Only the target intercept needs the three probing powers of §42.
+
+For signed weights $c_i$ and fixed $b_i>0$, let $G(z)=\sum_i c_i G_{b_i}(z_i)$. If $\sqrt{n/(n+k_n)}\to r$, the reference estimation error of the contrast has weak limit
+$$
+   G(rZ+\sqrt{1-r^2}\, Z') - G(Z')
+$$
+with independent copies of the joint field. For arbitrary growing block sizes `ChartLaw.pilot_iff` and `five_iff` give consistency of each estimate exactly if the pilot dominates or $G(Z)=G(0)$ almost surely. This exception concerns the full nonlinear response at the chosen temperatures. The nine-reading law in §45 remains useful even at equal block sizes.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, the cost of measuring the absolute quadratic response from fewer posterior readings and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, identifying constant thermal contrasts from the resolved geometry and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -1299,6 +1328,7 @@ lake build RatiSLT.Analytic.Quarter RatiSLT.Analytic.WBICRecovery
 lake build RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel
 lake build RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow
 lake build RatiSLT.Analytic.Blocks RatiSLT.Analytic.BlockRecovery
+lake build RatiSLT.Analytic.Thermodynamics RatiSLT.Analytic.Pilot
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

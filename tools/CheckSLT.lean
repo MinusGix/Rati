@@ -28,6 +28,8 @@ import RatiSLT.Analytic.Quarter
 import RatiSLT.Analytic.WBICRecovery
 import RatiSLT.Analytic.Blocks
 import RatiSLT.Analytic.BlockRecovery
+import RatiSLT.Analytic.Thermodynamics
+import RatiSLT.Analytic.Pilot
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -688,6 +690,26 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Atlas.pair_zero_iff,
     ``Rati.SLT.Phase.Basin.Atlas.blockScore_iff,
     ``Rati.SLT.Phase.Basin.Atlas.totalReading_iff,
+    ``Rati.SLT.Phase.Thermal.fixed,
+    ``Rati.SLT.Phase.Thermal.moving,
+    ``Rati.SLT.Phase.Thermal.transfer,
+    ``Rati.SLT.Phase.Thermal.response,
+    ``Rati.SLT.Phase.Thermal.cone_integral,
+    ``Rati.SLT.Phase.Basin.Valid.wbic_derivative,
+    ``Rati.SLT.Phase.Basin.Atlas.terminal_derivative,
+    ``Rati.SLT.Phase.Basin.Atlas.terminal_curvature,
+    ``Rati.SLT.Phase.Basin.Atlas.thermal_response,
+    ``Rati.SLT.Phase.Basin.Atlas.posterior_moments,
+    ``Rati.SLT.Phase.Basin.Atlas.posterior_variance,
+    ``Rati.SLT.Phase.Basin.Atlas.training_curve,
+    ``Rati.SLT.Phase.Basin.Atlas.training_terminal,
+    ``Rati.SLT.Phase.Blocks.contrast_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.thermal_joint,
+    ``Rati.SLT.Phase.Basin.ChartLaw.pilot_law,
+    ``Rati.SLT.Phase.Basin.ChartLaw.pilot_iff,
+    ``Rati.SLT.Phase.Basin.ChartLaw.five_iff,
+    ``Rati.SLT.Phase.Basin.pilot_consistent,
+    ``Rati.SLT.Phase.Basin.Atlas.five_consistent,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
