@@ -46,6 +46,7 @@ import RatiSLT.Phase.Decisions
 import RatiSLT.Phase.Detection
 import RatiSLT.Phase.Diagram
 import RatiSLT.Phase.Dominance
+import RatiSLT.Phase.Erasure
 import RatiSLT.Phase.Exchangeability
 import RatiSLT.Phase.Fluctuations
 import RatiSLT.Phase.GaussianProducts

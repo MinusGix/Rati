@@ -1800,6 +1800,18 @@ A loss comparison can always be read as the sign of the mean log likelihood rati
 
 The factor of two follows from $\log(n\beta_n)/\log n\to1/2$. The multiplicity coefficient is unchanged because $\log\log(n\beta_n)-\log\log n\to-\log2$. Even the finer correction at equality is covered by §72. `FamilyPath.recross` discards larger gaps only after proving that their full posterior contribution vanishes. Its subsequence with all centered reference fluctuations close to zero comes from the joint covariance ellipsoid in §70.
 
+### 74. A common label can be recoverable at late dates and lost along the stream
+
+[Erasure](../RatiSLT/Phase/Erasure.lean) lets a reader disclose a finite label $f(\theta)$ with probability $p_r$ and return an erasure otherwise. Conditional on the training data the disclosure probability is independent of the hidden state. Different fibers have total variation distance $p_r$. With $p=\min_r p_r$ the common partition at tolerance $0<t<1$ is the fiber partition exactly when $p\ge 1-t$ for nonconstant $f$, and the universal cell otherwise. The learnable part on the whole stream is the fiber partition if $p_n\to1$ and the universal cell otherwise.
+
+[SharedReversal](../RatiSLT/Analytic/SharedReversal.lean) takes $p_r$ to be the **actual posterior probability** of a designated basin. Readers may have different observation spaces, singular models, priors and temperatures. Their streams may have arbitrary dependence across readers. Each stream is i.i.d. under its own law.
+
+* With second moments of reference contrasts, `dated_part` gives recovery at every fixed interior tolerance in probability for each prescribed admissible rule.
+* With third moments, `coordinate` supplies one deterministic subsequence. Almost surely every reader returns to reliability one along it for **all** admissible rules. This uses simultaneous convergence in probability of a finite vector of normalized reference scores.
+* For the plans in §73, `Reader.stable_plan` and `JointPath.learns_iff` give permanent recovery of a nonconstant label exactly when **every** reader lies strictly below its cutoff. One equality or violation suffices for both partitions to recur at every interior tolerance and for $p_n$ to visit every nonempty relatively open subinterval of $[0,1]$ infinitely often.
+
+For any finite decision problem, let $V_0$ and $V_f$ denote the optimal expected rewards without and with the label. The minimum of the individual optimal rewards is exactly $(1-p)V_0+pV_f$. In the reversal regime its subsequential limits fill $[V_0,V_f]$. By `JointPath.value_limit_iff` the reward still converges to $V_f$ precisely when one action is optimal on every label. This concerns individual Bayes choices conditional on each report, with no assumption on how the reports are coupled.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1864,6 +1876,7 @@ lake build RatiSLT.Analytic.CovarianceBall RatiSLT.Analytic.PathSelection
 lake build RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot
 lake build RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing
 lake build RatiSLT.Analytic.PathThreshold
+lake build RatiSLT.Analytic.SharedReversal
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

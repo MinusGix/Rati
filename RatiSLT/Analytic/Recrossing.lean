@@ -368,59 +368,79 @@ theorem family_path [Finite I] (hiid : IsIIDSample q Xs P) (i : I)
   obtain ⟨φ,hφ,ht⟩ := hω.trace.reach _ hz
   exact ⟨h,φ,hφ,tendsto_pi_nhds.mp ht⟩
 
-omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
+section FamilyPath
+
+variable {D : I → Basin q} {i : I} {S : Set I}
+  (H : FamilyPath D i Xs ω) (hb : Moderate b) (hD : FaceDrift D i b w S δ)
+
+include H hb hD
+omit [MeasurableSpace Ω] [IsProbabilityMeasure P]
+
+omit [Fintype I] [Nonempty I] in
+theorem FamilyPath.off_face (j : I) (hj : j ∉ S) : Tendsto (fun n =>
+    chargedEnergy D Xs ω b w n j - chargedEnergy D Xs ω b w n i) atTop atTop := by
+  simp_rw [charged_gap]
+  exact (H.pair j (fun he => hj (he.symm ▸ hD.member))).far hb (hD.far j hj)
+
+/-- Single-step changes vanish for each actual posterior weight. -/
+theorem FamilyPath.slow (j : I) :
+    Slow (fun n => posterior (chargedEnergy D Xs ω b w n) j) := by
+  refine slow_posterior (chargedEnergy D Xs ω b w) i hD.member ?_ (H.off_face hb hD) j
+  intro l hl hli
+  simp_rw [charged_gap]
+  exact (H.pair l hli).steps _ _ hb (hD.drift l hl hli).slow
+
+/-- Concentration on every subsequence with small simultaneous reference
+fluctuations. This lets different readers coordinate their return dates. -/
+theorem FamilyPath.along_quiet {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
+    (hc : ∀ j, Tendsto (fun l =>
+      reading ((D j).refScore (D i)) (φ l) (fun k => Xs k ω)) atTop (𝓝 0)) :
+    Tendsto (fun l => posterior (chargedEnergy D Xs ω b w (φ l)) i) atTop (𝓝 1) := by
+  rw [posterior_tendsto_one_iff]
+  intro k hk
+  by_cases hm : k ∈ S
+  swap
+  · exact (H.off_face hb hD k hm).comp hφ
+  simp_rw [charged_gap]
+  have h₁ := ((hD.drift k hm hk).limit.comp hφ).sub (hc k)
+  rw [sub_zero] at h₁
+  have h₂ := (hb.grows.comp hφ).atTop_mul_pos (hD.pos k hm hk) h₁
+  have h₃ := (H.pair k hk).follow b (fun n => w n k - w n i) hb
+  unfold Follows at h₃
+  refine (h₂.atTop_add (h₃.comp hφ)).congr' ?_
+  filter_upwards [(hb.grows.comp hφ).eventually_gt_atTop 0] with l hl
+  change 0 < b (φ l) * radius (φ l) at hl
+  simp only [comp_apply, mul_sub, mul_div_cancel₀ _ hl.ne', add_sub_cancel]
+
 /-- A pathwise version with a universal quantifier over schedules. The
 quiet subsequence is independent of the temperature and the charges. -/
-theorem FamilyPath.recross {D : I → Basin q} {i : I} {S : Set I}
-    (H : FamilyPath D i Xs ω) (hb : Moderate b) (hD : FaceDrift D i b w S δ) :
+theorem FamilyPath.recross :
     (Tendsto (fun n => posterior (chargedEnergy D Xs ω b w n) i) atTop (𝓝 1) ↔
       ∀ j ∈ S, j ≠ i → (D j).width (D i) < δ j) ∧
     ((∃ j ∈ S, j ≠ i ∧ δ j ≤ (D j).width (D i)) → ∀ p : ℝ,
       MapClusterPt p atTop (fun n => posterior (chargedEnergy D Xs ω b w n) i) ↔
         p ∈ Icc (0:ℝ) 1) := by
-  obtain ⟨hi,hg,hd,ho⟩ := hD
-  obtain ⟨h, φ, hφ, hc⟩ := H
-  have hf (j : I) (hj : j ∉ S) : Tendsto (fun n =>
-      chargedEnergy D Xs ω b w n j - chargedEnergy D Xs ω b w n i) atTop atTop := by
-    simp_rw [charged_gap]
-    exact (h j (fun he => hj (he.symm ▸ hi))).far hb (ho j hj)
   constructor
   · rw [posterior_tendsto_one_iff]
     constructor
     · intro hu j he hj
       have hh := hu j hj
       simp_rw [charged_gap] at hh
-      exact ((h j hj).permanent_iff hb (hg j he hj) (Or.inr (hd j he hj))).mp hh
+      exact ((H.pair j hj).permanent_iff hb (hD.drift j he hj) (Or.inr (hD.pos j he hj))).mp hh
     intro hu j hj
     by_cases he : j ∈ S
     · simp_rw [charged_gap]
-      exact (h j hj).permanent hb (hg j he hj) (hu j he hj)
-    exact hf j he
+      exact (H.pair j hj).permanent hb (hD.drift j he hj) (hu j he hj)
+    exact H.off_face hb hD j he
   rintro ⟨j,hm,hj,he⟩
-  have hs := slow_posterior (chargedEnergy D Xs ω b w) i hi (fun l hl hli => by
-    simp_rw [charged_gap]
-    exact (h l hli).steps _ _ hb (hg l hl hli).slow) hf
-  have hω : Tendsto (fun l => posterior (chargedEnergy D Xs ω b w (φ l)) i)
-      atTop (𝓝 1) := by
-    rw [posterior_tendsto_one_iff]
-    intro k hk
-    by_cases hm : k ∈ S
-    swap
-    · exact (hf k hm).comp hφ.tendsto_atTop
-    simp_rw [charged_gap]
-    have h₁ := ((hg k hm hk).limit.comp hφ.tendsto_atTop).sub (hc k)
-    rw [sub_zero] at h₁
-    have h₂ := (hb.grows.comp hφ.tendsto_atTop).atTop_mul_pos (hd k hm hk) h₁
-    have h₃ := h k hk |>.follow b (fun n => w n k - w n i) hb
-    unfold Follows at h₃
-    refine (h₂.atTop_add (h₃.comp hφ.tendsto_atTop)).congr' ?_
-    filter_upwards [(hb.grows.comp hφ.tendsto_atTop).eventually_gt_atTop 0] with l hl
-    change 0 < b (φ l) * radius (φ l) at hl
-    simp only [comp_apply, mul_sub, mul_div_cancel₀ _ hl.ne', add_sub_cancel]
-  refine full_interval (j := j) (hs i)
+  obtain ⟨φ,hφ,hc⟩ := H.quiet
+  have hω := H.along_quiet hb hD hφ.tendsto_atTop hc
+  refine full_interval (j := j) (H.slow hb hD i)
     (MapClusterPt.of_comp hφ.tendsto_atTop hω.mapClusterPt) ?_
   simp_rw [charged_gap]
-  exact (h j hj).reversal hb (hg j hm hj) ((hd j hm hj).trans_le he) he
+  exact (H.pair j hj).reversal hb (hD.drift j hm hj) ((hD.pos j hm hj).trans_le he) he
+
+end FamilyPath
 
 /-- Finite-family criterion with arbitrary dependence between the
 competing reference predictions. A single challenger at the critical

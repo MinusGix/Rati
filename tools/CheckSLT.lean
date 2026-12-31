@@ -80,6 +80,7 @@ import RatiSLT.Analytic.Overshoot
 import RatiSLT.Analytic.Moderate
 import RatiSLT.Analytic.Recrossing
 import RatiSLT.Analytic.PathThreshold
+import RatiSLT.Analytic.SharedReversal
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1142,6 +1143,29 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Stream.LIL.Penalty.threshold,
     ``Rati.SLT.Phase.Stream.LIL.Penalty.simultaneous,
     ``Rati.SLT.Phase.Stream.LIL.Penalty.dated,
+    ``Rati.SLT.Phase.Basin.FamilyPath.slow,
+    ``Rati.SLT.Phase.Basin.FamilyPath.along_quiet,
+    ``Rati.SLT.Phase.Erasure.part,
+    ``Rati.SLT.Phase.Erasure.learnable,
+    ``Rati.SLT.Phase.Erasure.permanent,
+    ``Rati.SLT.Phase.Erasure.switching,
+    ``Rati.SLT.Phase.Erasure.value,
+    ``Rati.SLT.Phase.Erasure.worst,
+    ``Rati.SLT.Phase.Erasure.value_trace,
+    ``Rati.SLT.Phase.Erasure.recurrent_gain,
+    ``Rati.SLT.Phase.Erasure.minimum_trace,
+    ``Rati.SLT.Phase.Erasure.Reader.stable_plan,
+    ``Rati.SLT.Phase.Erasure.coordinate,
+    ``Rati.SLT.Phase.Erasure.reliable,
+    ``Rati.SLT.Phase.Erasure.JointPath.returns,
+    ``Rati.SLT.Phase.Erasure.JointPath.criterion,
+    ``Rati.SLT.Phase.Erasure.JointPath.reversal,
+    ``Rati.SLT.Phase.Erasure.dated_part,
+    ``Rati.SLT.Phase.Erasure.JointPath.partition,
+    ``Rati.SLT.Phase.Erasure.JointPath.learns_iff,
+    ``Rati.SLT.Phase.Erasure.JointPath.recurring_parts,
+    ``Rati.SLT.Phase.Erasure.JointPath.values,
+    ``Rati.SLT.Phase.Erasure.JointPath.value_limit_iff,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

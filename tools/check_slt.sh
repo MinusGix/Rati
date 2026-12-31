@@ -67,6 +67,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.GaussianComparison RatiSLT.Analytic.Overshoot \
   RatiSLT.Analytic.Moderate RatiSLT.Analytic.Recrossing \
   RatiSLT.Analytic.PathThreshold \
+  RatiSLT.Analytic.SharedReversal \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \
