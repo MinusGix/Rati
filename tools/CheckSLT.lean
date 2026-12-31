@@ -134,6 +134,7 @@ import RatiSLT.Analytic.IntrinsicLoci
 import RatiSLT.Analytic.SlowCost
 import RatiSLT.Analytic.LossSplit
 import RatiSLT.Analytic.MixturePaths
+import RatiSLT.Analytic.ParameterLaw
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1597,6 +1598,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Modification.Split.Allocation.supports,
     ``Rati.SLT.Phase.Basin.Modification.Split.Allocation.learnable,
     ``Rati.SLT.Phase.Basin.Modification.Split.Allocation.hierarchy,
+    ``Rati.SLT.Phase.WeakLaws.borelSpace,
+    ``Rati.SLT.Phase.WeakLaws.prokhorov_le,
+    ``Rati.SLT.Phase.WeakLaws.close_law,
+    ``Rati.SLT.Phase.Basin.Atlas.continuous_kernel,
+    ``Rati.SLT.Phase.Basin.Atlas.kernel_rate,
+    ``Rati.SLT.Phase.Basin.Atlas.kernel_ac,
+    ``Rati.SLT.Phase.Basin.parameterLaw_measurable,
+    ``Rati.SLT.Phase.Basin.Atlas.prokhorov_rate,
+    ``Rati.SLT.Phase.Basin.Atlas.parameter_joint,
+    ``Rati.SLT.Phase.Basin.Atlas.parameter_limit,
+    ``Rati.SLT.Phase.Basin.Atlas.parameter_cooling,
+    ``Rati.SLT.Phase.Basin.Atlas.kernel_zero_unique,
+    ``Rati.SLT.Phase.Basin.Atlas.kernel_support,
+    ``Rati.SLT.Phase.Basin.ChartLaw.parameters,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

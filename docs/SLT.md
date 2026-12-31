@@ -2380,6 +2380,30 @@ $$
 
 `Allocation.hierarchy` realizes every support-size bound $k\ge2$ on the same empirical stream with the same model and total prior. With at least two labels, every individual posterior share has the full recurrent interval $[0,1]$. Every family of one-draw sensors has the same learnable partition at all levels. Yet the exclusion query has vanishing error exactly when $|T|>k$. All these posterior channels use the actual evidence fractions at every valid sample, including the initial sample. The proof of positivity for arbitrary modified priors uses their population integral.
 
+### 105. Where does the empirical posterior go inside a singular basin?
+
+[PosteriorKernel](../RatiSLT/Analytic/PosteriorKernel.lean) and [ParameterLaw](../RatiSLT/Analytic/ParameterLaw.lean) keep the original parameter location throughout the radial integration. Fix a Watanabe basin, any of its admissible resolutions, and the vendored essential-face measure $\rho$. For a continuous chart field $z$, define a probability on parameter space by
+$$
+ \Pi(z)=g_*\frac{D(z(u))\,d\rho(u)}{\int D(z(v))\,d\rho(v)},\qquad
+ D(x)=\int_0^\infty s^{\lambda-1}e^{-s+\sqrt{s}x}\,ds .
+$$
+Here $g$ maps a resolved point to the parameter it represents. Overlapping chart images contribute additively. Write $\xi_n$ for the field with sign $\sqrt n(K-K_n)=\sqrt K\,\xi_n$ on charts and $T=n\beta$. For any fixed upper temperature bound $U$, test bound $H$, Lipschitz constant $L$ and failure probability $\varepsilon>0$, there are constants $C,R$ such that at each sufficiently large $n$ the following holds with outer failure probability at most $\varepsilon$.
+$$
+ \sup_{|h|_W\le H,\ \mathrm{Lip}_W h\le L}
+ \left|\int h\,dP_{n,\beta}-\int h\,d\Pi(\sqrt\beta\,\xi_n)\right|
+ \le C/\log T
+ \qquad (0<\beta\le U,\ T\ge R).
+$$
+The tests are continuous on ambient parameter space, with size and Lipschitz bounds only on $W$. The estimate compares the actual `SLT.BayesGibbs` posterior with a continuous function of the same sample. The two uniformities permit simultaneous selection of temperature and test.
+
+[WeakLaws](../RatiSLT/Analytic/WeakLaws.lean) identifies the weak Borel and evaluation σ-algebras on probabilities over second countable σ-compact metric spaces. Lipschitz ramps give a Lévy–Prokhorov bound of order $1/\sqrt{\log T}$. Thus for a tight adaptive inverse temperature, $T\to\infty$ in probability and joint weak convergence $(Y_n,\beta_n,\xi_n)\Rightarrow(Y,b,Z)$ imply
+$$
+ (Y_n,P_{n,\beta_n})\Rightarrow (Y,\Pi(\sqrt b\,Z)).
+$$
+The extra coordinate may retain correlated measurements. `ChartLaw.parameters` gives the corresponding simultaneous limit for any finite family of basins with possibly different dimensions and deterministic temperature limits. All share one Gaussian process. When $\beta_n\to0$ and $T\to\infty$, $P_{n,\beta_n}\to\Pi(0)$ weakly in probability. In particular $\Pi(0)$ is independent of the atlas.
+
+**Exactly which local singularities remain?** Every $D(x)$ is strictly positive. The projected measures for all fields have the same null sets. Testing the cooling limit by bounded continuous distances and using §99 proves that their common support is precisely the set where the local pair equals the global $(\lambda,m)$. This identifies the support even for fields outside the Gaussian support. It gives no deterministic division of mass at positive limiting temperature. The regularity here is that of the original Watanabe basin. Continuous prior splittings as in §103 need not converge.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
