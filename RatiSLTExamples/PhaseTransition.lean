@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic
+import RatiSLT.Analytic.Passage
 import RatiSLT.Phase.Decisions
 import RatiSLTExamples.NormalCrossing
 
@@ -109,6 +109,76 @@ theorem concentration_iff (hβ : 0 < β) (δ : I → ℝ) (i : I) :
   have hm (k) : (D k).m = (s k).d + 2 := rfl
   simp only [hl, hm, add_lt_add_iff_left, add_right_inj, Nat.add_lt_add_iff_right] at hh
   exact hh
+
+
+variable [DecidableEq I]
+
+/-- Observe the actual posterior, with *all* parameters fixed from n onward.
+The incumbent pays a loss differential d(n)/β. Any t > 0 makes the
+challenger and all its competitors misspecified. -/
+def futureOdds (i j : I) (β t : ℝ) (d : ℕ → ℝ) (x : ℕ × (ℕ → Bool)) (k : ℕ) :=
+  let E := Model.energies (components s) β
+    (fun a => charge j (d x.1 / β) a + t) (x.1+k, x.2)
+  log (posterior E j / posterior E i)
+
+omit [Fintype I] [Nonempty I] [DecidableEq I] in
+theorem common_reference (i j : I) :
+    ((s i).model.basin 0).reference =ᵐ[q] ((s j).model.basin 0).reference := by
+  filter_upwards [ae_first] with x hx
+  obtain ⟨b, z⟩ := x
+  change b = true at hx
+  subst b
+  change log (p (s i).model.u 0 (s i).model.w₀ (true, z)) =
+    log (p (s j).model.u 0 (s j).model.w₀ (true, z))
+  rw [Signal.reference (s i).model.geometry.zero, Signal.reference (s j).model.geometry.zero]
+
+theorem futureOdds_eq {i j : I} (hij : i ≠ j) :
+    ∀ᵐ ω ∂P, ∀ n : ℕ, 0 < n → ∀ β > (0:ℝ), ∀ (t : ℝ) (d : ℕ → ℝ),
+      futureOdds s i j β t d (n, ω) =
+        ((s i).model.basin 0).sweepPath ((s j).model.basin 0) β sample d (n, ω) := by
+  have hh (a : I) : ∀ᵐ ω ∂P, ∀ m : ℕ, 0 < m → ∀ β c,
+      ((s a).model.basin c).energy β sample (m, ω) =
+        ((s a).model.basin 0).energy β sample (m, ω) + m * β * c :=
+    ae_all_iff.mpr fun m => ae_all_iff.mpr fun hm => (s a).model.shift m hm
+  filter_upwards [hh i, hh j] with ω hi hj n hn β hp t d
+  funext k
+  have hm := hn.trans_le (Nat.le_add_right n k)
+  simp only [futureOdds, log_odds, Model.energies, components, charge,
+    ite_eq_right hij, ite_true, Basin.sweepPath, Basin.streamOdds]
+  rw [hi _ hm, hj _ hm]
+  field_simp
+  ring
+
+/-- A fixed-model crossing with both a first and a permanent date,
+for arbitrary competing normal crossings. This includes equal
+learning coefficients with a strict multiplicity advantage. -/
+theorem sample_size_passage {i j : I} (hij : i ≠ j)
+    (hc : (s i).lam < (s j).lam ∨ (s i).lam = (s j).lam ∧ (s j).d < (s i).d) :
+    let B := (s i).model.basin 0
+    let C := (s j).model.basin 0
+    ∃ d H, B.Sweep C d H ∧ ∀ β > (0 : ℝ), ∀ (R : ℝ), ∀ ε > (0 : ℝ),
+      ∀ᶠ x in inProbability P, 0 < d x.1 ∧ ∀ t ≥ (0 : ℝ), ∀ r ∈ Icc (-R) R,
+        let f := futureOdds s i j β t d x
+        Basin.Passage.Bracket r f (H x.1) ∧
+        ∀ k ∈ Icc (Basin.Passage.first r f) (Basin.Passage.permanent r f),
+          |k * d x.1 - B.remainingGap C β sample d x - r| < ε := by
+  intro B C
+  have ha : B.lam < C.lam ∨ B.lam = C.lam ∧ C.m < B.m := by
+    change (s i).lam < (s j).lam ∨ (s i).lam = (s j).lam ∧ (s j).d + 2 < (s i).d + 2
+    simpa using hc
+  obtain ⟨d, H, hs⟩ := (Basin.Sweep.exists_iff B C).mpr ha
+  refine ⟨d, H, hs, fun β hp R ε hε => ?_⟩
+  have he : ∀ᶠ x in inProbability P, ∀ t, futureOdds s i j β t d x =
+      B.sweepPath C β sample d x := by
+    refine eventually_of_ae ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    filter_upwards [futureOdds_eq s hij] with ω hw t
+    exact hw n hn β hp t d
+  filter_upwards [hs.passage iid (common_reference s i j) hp le_rfl R hε,
+    horizon.eventually hs.positive, he] with x h hd he
+  refine ⟨hd, fun t _ r hr => ?_⟩
+  rw [he t]
+  exact h β ⟨le_rfl, le_rfl⟩ r hr
 
 end Competition
 

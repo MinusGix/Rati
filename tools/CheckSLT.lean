@@ -63,6 +63,10 @@ import RatiSLT.Analytic.Edge
 import RatiSLT.Analytic.SecantExpansion
 import RatiSLT.Analytic.ThermalSlope
 import RatiSLT.Analytic.EdgeCount
+import RatiSLT.Analytic.StreamControl
+import RatiSLT.Analytic.SamplePath
+import RatiSLT.Analytic.FutureBound
+import RatiSLT.Analytic.Passage
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1051,6 +1055,20 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Mixed.Newton.Edge.simple_law,
     ``Rati.SLT.Signal.Cascade.count_spec,
     ``Rati.SLT.Signal.Cascade.count_law,
+    ``Rati.SLT.Phase.Stream.Gauge.maximal,
+    ``Rati.SLT.Phase.Basin.maximal_fluctuation,
+    ``Rati.SLT.Phase.Basin.local_modulus,
+    ``Rati.SLT.Phase.Basin.local_stability,
+    ``Rati.SLT.Phase.Basin.residual_stability,
+    ``Rati.SLT.Phase.Basin.future_deviation,
+    ``Rati.SLT.Phase.Basin.future_residual,
+    ``Rati.SLT.Phase.Basin.no_return,
+    ``Rati.SLT.Phase.Basin.Sweep.path,
+    ``Rati.SLT.Phase.Basin.Sweep.passage,
+    ``Rati.SLT.Phase.Basin.Sweep.design,
+    ``Rati.SLT.Phase.Basin.Sweep.exists_iff,
+    ``Rati.SLT.Phase.Basin.Passage.joint,
+    ``Rati.SLT.NormalCrossing.sample_size_passage,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

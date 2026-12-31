@@ -92,7 +92,7 @@ H(t)=a\log t+(a+b)\log\log t+a\log a,\qquad
 n_\pm=\left\lfloor t(H(t)\pm C)\right\rfloor .
 $$
 
-For any $\eta,\varepsilon>0$ some constant $C$ works for all sufficiently small $c$. With probability at least $1-\varepsilon$ on the **same stream**, $\pi_{n_-,i}>1-\eta$ and $\pi_{n_+,j}>1-\eta$. The case $a=0,b>0$ uses $0\log 0=0$. This bracket makes no assumption of monotonicity along paths and does not locate a first hitting time.
+For any $\eta,\varepsilon>0$ some constant $C$ works for all sufficiently small $c$. With probability at least $1-\varepsilon$ on the **same stream**, $\pi_{n_-,i}>1-\eta$ and $\pi_{n_+,j}>1-\eta$. The case $a=0,b>0$ uses $0\log 0=0$. For a common reference and a tuned starting date, §67 locates the first and permanent crossings without assuming monotonicity.
 
 **Inverse temperature.** [Temperature](../RatiSLT/Phase/Temperature.lean) studies the actual log odds minus a target $r$ in the form $\beta d_n-t_n+R_n(\beta)-S_n(\beta)$. If $d_n\to+\infty$ and $t_n/d_n\to c_*>0$ in probability, `TemperatureGap.root_spec` gives a unique sample crossing with high probability on each fixed positive compact interval containing $c_*$ in its interior. The gap is strictly increasing there. The selected root satisfies
 
@@ -1632,6 +1632,26 @@ The expansion holds at data-dependent multipliers in a fixed positive compact in
 
 In the experiments of §63, `Cascade.count_law` therefore gives the product law of §64 for **exact crossing counts**. For any chosen subset of scales, count a sample only if every selected interval contains one simple half-mass crossing and all other intervals contain no tie. The limiting probability is $\prod_{k\in S}p_k\prod_{k\notin S}(1-p_k)$. The conclusion is local to the specified intervals.
 
+### 67. First and permanent sample-size crossings
+
+Let $B$ be the incumbent and $C$ the challenger. Suppose their reference densities agree almost surely under the data law. Write $p_i(n)=\lambda_i\log n-(m_i-1)\log\log n$, set $G_n=p_C(n)-p_B(n)$, and charge $B$ an additional **tempered** loss $d_n$ per observation. The comparison starts at $n$. Freeze the model, charge and temperature while the stream continues. At $n+k$ the log odds for $C$ are
+
+$$
+f_n(k)=F_B(n+k)-F_C(n+k)+(n+k)d_n.
+$$
+
+[Passage](../RatiSLT/Analytic/Passage.lean) takes $H_n=o(n)$, $d_n\to0$, $c_n=G_n-nd_n\to+\infty$ and $H_nd_n-c_n\to+\infty$. Such a sweep exists **iff** $\lambda_B<\lambda_C$ or $\lambda_B=\lambda_C$ and $m_B>m_C$. For example take $c_n=\sqrt{G_n}$ for large $n$ and $H_n=\lceil 2c_n/d_n\rceil$. Any growing $c_n=o(G_n)$ works.
+
+Measure dates from $n$. Let $\tau_r$ be the first $k$ with $f_n(k)\ge r$, and $\sigma_r$ the first $k$ with $f_n(j)>r$ for **all** $j\ge k$. With probability tending to one both exist, $0<\tau_r\le\sigma_r\le H_n$, and uniformly for every $k$ between them,
+
+$$
+d_n k-c_n = r+R_C(n,\beta)-R_B(n,\beta)+o_p(1).
+$$
+
+This holds simultaneously for bounded $r$ and compact positive temperature ranges. `Passage.joint` gives the joint weak limit of any finite list of these centered dates, allowing a different comparison, target and convergent starting temperature for each. Replace the residuals on the right by the corresponding negative log Watanabe integrals of the **same joint Gaussian field**. The dates need not coincide. The result rules out later returns and leaves the history before the chosen starting date unrestricted.
+
+[StreamControl](../RatiSLT/Analytic/StreamControl.lean) applies a maximal inequality to centered log likelihoods with the prior-essential $\sqrt K$ envelope. [SamplePath](../RatiSLT/Analytic/SamplePath.lean) compares prefix integrals at two slightly shifted temperatures. For each deterministic block the maximum change in reference-centered free energy is $O_p(\sqrt{H_n/n})$. [FutureBound](../RatiSLT/Analytic/FutureBound.lean) spends summable error probabilities on doubling intervals to control the entire infinite tail. [`NormalCrossing.sample_size_passage`](../RatiSLTExamples/PhaseTransition.lean) realizes the law with normalized singular densities, even with a positive common loss offset that makes all components misspecified.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
@@ -1687,6 +1707,8 @@ lake build RatiSLT.Analytic.PoleTransport
 lake build RatiSLTExamples.NewtonSharp
 lake build RatiSLT.Analytic.Edge
 lake build RatiSLT.Analytic.SecantExpansion RatiSLT.Analytic.ThermalSlope RatiSLT.Analytic.EdgeCount
+lake build RatiSLT.Analytic.StreamControl RatiSLT.Analytic.SamplePath
+lake build RatiSLT.Analytic.FutureBound RatiSLT.Analytic.Passage
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
