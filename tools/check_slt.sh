@@ -79,6 +79,7 @@ lake build Rati.Learning Rati.Irrationality.Influence RatiSLT RatiSLTExamples Ra
   RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks \
   RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning \
   RatiSLT.Analytic.Universal \
+  RatiSLTExamples.SingularPrior \
   RatiSLT.Analytic.MarkedLikelihood RatiSLT.Analytic.MarkedExperiment RatiSLT.Analytic.Novel \
   RatiSLT.Analytic.SharedMarks RatiSLT.Analytic.GaussianWindow \
   RatiSLT.Analytic.Displacement RatiSLT.Analytic.LocalSwitch RatiSLT.Analytic.Contact \

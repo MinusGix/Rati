@@ -13,7 +13,7 @@ singular normal crossings and the value-bias symmetry. Build
 `RatiSLTExamples.EmpiricalMarket`, `RatiSLTExamples.SignalParity`,
 `RatiSLTExamples.Reentry`, `RatiSLTExamples.RadialCompetition`,
 `RatiSLTExamples.WBICTransition`, `RatiSLTExamples.SignedDirections`,
-`RatiSLTExamples.NewtonSharp`, `RatiSLTExamples.Reversals`, and
-`RatiSLTExamples.ContactRanks`
+`RatiSLTExamples.NewtonSharp`, `RatiSLTExamples.Reversals`,
+`RatiSLTExamples.ContactRanks`, and `RatiSLTExamples.SingularPrior`
 for applications importing full resolution via `RatiSLT.Analytic`.
 -/

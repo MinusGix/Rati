@@ -1995,12 +1995,24 @@ With common temperature the normalized shares are exactly the empirical Bayesian
 
 Without that atom, suppose for every $v>l$ some basin has benchmark reference almost everywhere and $\lambda_i<v$. Then $n^v Z_n\to\infty$ for every $v>l$, and every fixed finite group with all $\lambda_i>l+u$ has share $o(n^{-u})$. If $l=0$, the relative code length $-\log Z_n$ diverges but divided by $\log n$ tends to zero. Every fixed share vanishes although the shares sum to one at every date. The argument takes a countable intersection of path events and never interchanges a nonuniform Wat09 expansion with the sum.
 
+### 83. Why finite universal mixtures can give the wrong learning coefficient
+
+[SingularPrior](../RatiSLTExamples/SingularPrior.lean) connects the rational [UniversalPrior](../Rati/LogicalInduction/UniversalPrior.lean) API to the analytic integrals. In the [signal family](../RatiSLT/Phase/Signal.lean) take any normalized prior with rational signal moments. To integrate a prefix weighted by signal power $j$, read the next Boolean sign $b=\pm1$ and use the suffix integrals at powers $j$ and $j+1$ with multipliers $1/2$ and $b/4$. `table_eq` verifies a triangular table sharing the repeated calculations. On a cube with signal $\prod w_i^{k_i+1}$ and prior density $\prod w_i^{2r_i}$ the moments are explicit products of rationals, with independent coordinate orders. For any natural-valued horizon function $H$, scale the signal of member $i$ by $1/(1+H(i))$.
+
+- `rationalCode_exact` proves that $2^n$ times the rational `univMixN` prefix weight is the sum of the corresponding empirical likelihood ratios with weights $2^{-i-1}$ for $i<N$. It works on **every** binary word. Truncation converges uniformly in the observation date almost surely in absolute ratio error.
+- Every member has the same optimal loss, RLCT $\lambda$ and multiplicity $m$. Every fixed nonempty truncation pays $\lambda\log n+o(\log n)$ almost surely relative to the fair code. The more general `Catalogue.finite_rate` uses the minimum coefficient among all members of a finite fitting subfamily.
+- Choose any $u(n)\to\infty$ and any natural cutoff floor $s(n)\to\infty$. `Law.slow` produces **one** $H$ for which the full mixture and every truncation eventually larger than $s(n)$ pay a divergent cost that is both $o(u(n))$ and $o(\log n)$ almost surely. The floor and scale are fixed before choosing the family. The actual cutoff may depend on the path. Every fixed finite group loses its share at least as fast as $o(n^{-a})$ for each $a<\lambda$.
+
+Indeed, member $i$ loses at most a factor two on every word of length $\le H(i)$. Pick $j(n)$ to be the least of the floor $s(n)$ and the integer parts of $\sqrt{u(n)}$ and $\sqrt{\log n}$. It diverges, so one can choose finite horizons with $H(j(n))\ge n$. The mixture ratio is at least $2^{-j(n)-2}$, while §82 gives almost sure decay. The program takes $H$ as input. The existence proof does not compute a modulus of divergence from arbitrary sequences.
+
+Thus even fixed local exponents and absolute approximation uniform over dates give no uniform approximation of the logarithmic bill. The example concerns this countable singular class. It assumes no enumeration of all computable measures.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
 - [Lau et al.](https://arxiv.org/abs/2308.12108) study localization and estimation of the learning coefficient. Here the coefficients are certified by volume exponents on named regions. [Chen, Lau, Mendel, Wei and Murfet](https://arxiv.org/abs/2310.06301) study sample-size transitions in superposition. Their equations (7)–(8) motivate the local evidence calculation. We keep the empirical reference loss and multiplicity correction that their approximate comparison (9) simplifies. See also [Wat09, §7.6](https://doi.org/10.1017/CBO9780511800474) and [Wat18, §9.4](https://doi.org/10.1201/9781315373010). [Hoogland et al.](https://arxiv.org/abs/2402.02364) investigate developmental stages during training. Their equation (4) groups the multiplicity correction into a lower-order term. These motivate the Bayesian comparison and observable questions. The results above concern Bayesian evidence and exact posterior expectations. They make no claim about SGD trajectories.
 - [Armstrong and Mindermann, §4](https://arxiv.org/abs/1712.05812) discuss reward ambiguity under a planner/reward decomposition. The sign symmetries here give a continuous statistical instance of preference ambiguity with explicit Bayesian risks. They do not identify a human planner.
-- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. UniversalPrior mixtures and uncertain payouts remain open. Further questions include nonvertex limits beyond collinear references above the critical power, terms beyond the leading pole after cancellation at every log order, alternatives at the same disclosure order and experiments with random ordinary shifts correlated with a growing mark record.
+- [`p1-slt-for-theory`](STATUS.md) now includes sublevel budgets and weighted ideals in logical induction. The dated disclosure test covers unrestricted portfolios and InfraLI widening. Sections 82–83 connect countable evidence to rational UniversalPrior truncations. Disclosure at uncertain terminal payouts remains open. Further questions include nonvertex limits beyond collinear references above the critical power, terms beyond the leading pole after cancellation at every log order, alternatives at the same disclosure order and experiments with random ordinary shifts correlated with a growing mark record.
 
 ## Build and audit
 
@@ -2067,6 +2079,7 @@ lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.ReferenceDesign RatiSLTExamples.ContactRanks
 lake build RatiSLT.Analytic.PanelTrace RatiSLT.Analytic.GroupLearning
 lake build RatiSLT.Analytic.Universal
+lake build RatiSLTExamples.SingularPrior
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py

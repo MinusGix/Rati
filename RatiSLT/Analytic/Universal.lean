@@ -337,6 +337,15 @@ theorem entry_rate (hiid : IsIIDSample q Xs P) {i : I} (hg : (C.model i).referen
   filter_upwards with n
   rw [entry, log_mul (C.positive i).ne' (hp n).1.ne', add_div, he n]
 
+omit [IsProbabilityMeasure P] in
+theorem entry_rates (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ i, (C.model i).reference =ᵐ[q] g →
+      Tendsto (fun n => log (C.entry Xs i n ω) / log n) atTop (𝓝 (-(C.model i).lam)) := by
+  refine ae_all_iff.mpr fun i => ?_
+  by_cases hg : (C.model i).reference =ᵐ[q] g
+  · exact (C.entry_rate hiid hg).mono fun _ he _ => he
+  · exact .of_forall fun _ he => (hg he).elim
+
 variable {l : ℝ}
 
 /-- A lower comparison against each near-minimal model. No uniformity
@@ -344,12 +353,7 @@ of its Watanabe expansion in the model index is required. -/
 theorem lower (hiid : IsIIDSample q Xs P) (h : C.Accessible l) :
     ∀ᵐ ω ∂P, ∀ a : ℝ, l < a →
       Tendsto (fun n : ℕ => (n : ℝ) ^ a * C.total Xs n ω) atTop atTop := by
-  have ht : ∀ᵐ ω ∂P, ∀ i, (C.model i).reference =ᵐ[q] g →
-      Tendsto (fun n => log (C.entry Xs i n ω) / log n) atTop (𝓝 (-(C.model i).lam)) := by
-    refine ae_all_iff.mpr fun i => ?_
-    by_cases hg : (C.model i).reference =ᵐ[q] g
-    · exact (C.entry_rate hiid hg).mono fun _ he _ => he
-    · exact .of_forall fun _ he => (hg he).elim
+  have ht := C.entry_rates hiid
   filter_upwards [ht, (C.portfolio hiid).summable, C.positive_entries hiid] with ω he hs hp a ha
   obtain ⟨i, hg, hi⟩ := h a ha
   have hx := Profile.log_top.atTop_mul_pos (show 0 < a + -(C.model i).lam by linarith)
@@ -418,6 +422,51 @@ theorem share_rate (hiid : IsIIDSample q Xs P) (h : C.Accessible 0) {i : I}
   filter_upwards with n
   rw [share, log_div (hz i n).ne' (hp n).1.ne']
   ring
+
+omit [IsProbabilityMeasure q] [IsProbabilityMeasure P] [Countable I] in
+private lemma log_add {u v : ℕ → ℝ} {a b : ℝ} (hu : ∀ n, 0 < u n) (hv : ∀ n, 0 < v n)
+    (hu' : Tendsto (fun n => log (u n) / log n) atTop (𝓝 a))
+    (hv' : Tendsto (fun n => log (v n) / log n) atTop (𝓝 b)) :
+    Tendsto (fun n => log (u n + v n) / log n) atTop (𝓝 (max a b)) := by
+  have ht := hu'.max hv'
+  have hd := ((tendsto_const_nhds (x := log 2)).div_atTop Profile.log_top).add ht
+  rw [zero_add] at hd
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le ht hd (fun n => ?_) (fun n => ?_)
+  · exact max_le
+      (div_le_div_of_nonneg_right (log_le_log (hu n) (le_add_of_nonneg_right (hv n).le))
+        (log_natCast_nonneg n))
+      (div_le_div_of_nonneg_right (log_le_log (hv n) (le_add_of_nonneg_left (hu n).le))
+        (log_natCast_nonneg n))
+  · rw [max_div_div_right (log_natCast_nonneg _), ← add_div]
+    refine div_le_div_of_nonneg_right ?_ (log_natCast_nonneg _)
+    have hm : 0 < max (u n) (v n) := (hu n).trans_le (le_max_left _ _)
+    have he : log (max (u n) (v n)) = max (log (u n)) (log (v n)) := by
+      rcases le_total (u n) (v n) with h | h
+      · rw [max_eq_right h, max_eq_right (log_le_log (hu n) h)]
+      · rw [max_eq_left h, max_eq_left (log_le_log (hv n) h)]
+    rw [← he, ← log_mul (by norm_num) hm.ne', two_mul]
+    exact log_le_log (add_pos (hu n) (hv n)) (add_le_add (le_max_left _ _) (le_max_right _ _))
+
+omit [IsProbabilityMeasure P] in
+/-- Every fixed nonempty finite truncation fitting the benchmark has
+the minimum local coefficient on that truncation, simultaneously. -/
+theorem finite_rate (hiid : IsIIDSample q Xs P) :
+    ∀ᵐ ω ∂P, ∀ (s : Finset I) (hs : s.Nonempty), (∀ i ∈ s, (C.model i).reference =ᵐ[q] g) →
+      Tendsto (fun n => log (∑ i ∈ s, C.entry Xs i n ω) / log n)
+        atTop (𝓝 (-(s.inf' hs fun i => (C.model i).lam))) := by
+  have ht := C.entry_rates hiid
+  filter_upwards [ht, C.positive_entries hiid] with ω he hp s hs
+  induction hs using Finset.Nonempty.cons_induction with
+  | singleton i =>
+    intro h
+    simpa only [Finset.sum_singleton, Finset.inf'_singleton] using he i (h i (by simp))
+  | cons i s hi hs ih =>
+    intro h
+    have hv := ih (fun j hj => h j (Finset.mem_cons.mpr (.inr hj)))
+    have hu := he i (h i (by simp))
+    simp only [Finset.sum_cons, Finset.inf'_cons hs, neg_inf]
+    exact log_add (fun n => hp i n)
+      (fun n => Finset.sum_pos (fun j _ => hp j n) hs) hu hv
 
 end Catalogue
 

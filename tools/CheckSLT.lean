@@ -99,6 +99,7 @@ import RatiSLTExamples.ContactRanks
 import RatiSLT.Analytic.PanelTrace
 import RatiSLT.Analytic.GroupLearning
 import RatiSLT.Analytic.Universal
+import RatiSLTExamples.SingularPrior
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1308,6 +1309,15 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Catalogue.escape,
     ``Rati.SLT.Phase.Basin.Catalogue.sublog,
     ``Rati.SLT.Phase.Basin.Catalogue.share_rate,
+    ``Rati.SLT.Phase.Basin.Catalogue.finite_rate,
+    ``Rati.SLT.SingularPrior.Law.identity,
+    ``Rati.SLT.SingularPrior.rationalCode_exact,
+    ``Rati.SLT.SingularPrior.uniform_prefix,
+    ``Rati.SLT.SingularPrior.fixed,
+    ``Rati.SLT.SingularPrior.Law.local_type,
+    ``Rati.SLT.SingularPrior.Law.horizon,
+    ``Rati.SLT.SingularPrior.Law.slow,
+    ``Rati.SLT.SingularPrior.Slow.escape,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,
