@@ -71,6 +71,82 @@ theorem small_mean {f : ℕ → Ω → ℝ} (hi : ∀ n, Integrable (f n) P)
   simp only [uncurry_apply_pair,Real.dist_eq,sub_zero,not_lt]
   exact le_of_mul_le_mul_left (hh.trans hn) hε
 
+/-- A triangular martingale transform is negligible on any
+deterministic scale exceeding its mean square exposure. -/
+theorem Stake.triangular {v : ℕ → ℕ → Ω → ℝ} (h : ∀ j, Stake hiid (v j))
+    (hg : Measurable g) (h₂ : MemLp g 2 q) (h₀ : ∫ x, g x ∂q = 0)
+    {stop n : ℕ → ℕ} (hw : Tendsto (fun j =>
+      (∑ k ∈ Finset.range (stop j), ∫ ω, v j k ω ^ 2 ∂P) / n j) atTop (𝓝 0)) :
+    Tendsto (fun x => (∑ k ∈ Finset.range (stop x.1), v x.1 k x.2 * g (Xs k x.2)) / √(n x.1))
+      (inProbability P) (𝓝 0) := by
+  let V j ω := ∑ k ∈ Finset.range (stop j), v j k ω * g (Xs k ω)
+  let U j ω := (V j ω / √(n j))^2
+  have he j := isometry hiid (h j).adapted (h j).abs hg h₂ h₀ (stop j)
+  have hu (j) : Integrable (U j) P := by
+    simp only [U, div_pow]
+    exact (he j).1.integrable_sq.div_const _
+  have ht : Tendsto (fun j => ∫ ω, |U j ω| ∂P) atTop (𝓝 0) := by
+    have hc := hw.mul_const (∫ x, g x ^ 2 ∂q)
+    rw [zero_mul] at hc
+    refine hc.congr fun j => ?_
+    simp only [U,abs_of_nonneg (sq_nonneg (_ : ℝ))]
+    simp only [div_pow,sq_sqrt (Nat.cast_nonneg _)]
+    rw [integral_div]
+    unfold V
+    rw [(he j).2,div_mul_eq_mul_div]
+  have ht' := (small_mean hu ht).sqrt
+  rw [Real.sqrt_zero] at ht'
+  refine squeeze_zero_norm ?_ ht'
+  rintro ⟨j,ω⟩
+  simp only [Real.norm_eq_abs, uncurry_apply_pair, U, V, sqrt_sq_eq_abs, le_refl]
+
+/-- Omitting a vanishing fraction of final draws costs oₚ(√n)
+for any predictable fractions. -/
+theorem Stake.truncate (h : Stake hiid w)
+    (hg : Measurable g) (h₂ : MemLp g 2 q) (h₀ : ∫ x, g x ∂q = 0)
+    {l n : ℕ → ℕ} (hl : ∀ j, l j ≤ n j)
+    (hr : Tendsto (fun j => (↑(n j - l j) : ℝ) / n j) atTop (𝓝 0)) :
+    Tendsto (fun x => ((∑ k ∈ Finset.range (n x.1), w k x.2 * g (Xs k x.2)) -
+      ∑ k ∈ Finset.range (l x.1), w k x.2 * g (Xs k x.2)) / √(n x.1))
+      (inProbability P) (𝓝 0) := by
+  let v (j k : ℕ) ω := if k < l j then 0 else w k ω
+  have hv (j) : Stake hiid (v j) := by
+    refine ⟨fun k => ?_,fun k ω => ?_⟩
+    · by_cases hk : k < l j
+      · simp only [v,hk,↓reduceIte]; exact aestronglyMeasurable_const
+      simpa only [v,hk,↓reduceIte] using h.adapted k
+    · unfold v
+      split
+      · exact left_mem_Icc.mpr zero_le_one
+      exact h.bound k ω
+  have he (j) (f : ℕ → ℝ) :
+      (∑ k ∈ Finset.range (n j), if k < l j then 0 else f k) =
+      (∑ k ∈ Finset.range (n j), f k) - ∑ k ∈ Finset.range (l j), f k := by
+    obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le (hl j)
+    rw [hk,Finset.sum_range_add, Finset.sum_range_add f]
+    have hh : (∑ i ∈ Finset.range (l j), if i < l j then 0 else f i) = 0 :=
+      Finset.sum_eq_zero fun i hi => by simp [Finset.mem_range.mp hi]
+    simp [hh]
+  have hh : Tendsto (fun j =>
+      (∑ k ∈ Finset.range (n j), ∫ ω, v j k ω ^ 2 ∂P) / n j) atTop (𝓝 0) := by
+    refine squeeze_zero (fun _ => div_nonneg
+      (Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _)
+      (Nat.cast_nonneg _)) (fun j => div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)) hr
+    refine (Finset.sum_le_sum (g := fun k => if k < l j then (0:ℝ) else 1)
+      (fun k _ => ?_)).trans_eq ?_
+    · have hm : MemLp (v j k) 2 P := MemLp.of_bound ((hv j).meas k) 1
+        (.of_forall fun ω => by rw [Real.norm_eq_abs]; exact (hv j).abs k ω)
+      by_cases hk : k < l j
+      · simp [v,hk]
+      simp only [hk,↓reduceIte]
+      simpa using integral_mono hm.integrable_sq (integrable_const (1:ℝ))
+        (fun ω => pow_le_one₀ ((hv j).bound k ω).1 ((hv j).bound k ω).2)
+    · rw [he j (fun _ => 1),Nat.cast_sub (hl j)]
+      simp
+  refine (Stake.triangular hv hg h₂ h₀ (n := n) (stop := n) hh).congr fun x => ?_
+  simpa only [v,ite_mul,zero_mul] using congrArg (· / √(n x.1))
+    (he x.1 fun k => w k x.2 * g (Xs k x.2))
+
 /-- Martingale fluctuations from a disappearing fraction vanish even
 with only a second moment of the contrast. -/
 theorem Stake.centered (h : Stake hiid w) (hg : Measurable g) (h₂ : MemLp g 2 q)
@@ -86,26 +162,8 @@ theorem Stake.centered (h : Stake hiid w) (hg : Measurable g) (h₂ : MemLp g 2 
     (Panel.integral_zero_iff (u := uncurry f) hm (fun x =>
       ⟨sq_nonneg _, pow_le_one₀ (h.bound _ _).1 (h.bound _ _).2⟩)).mpr
         (by have ht := hw.pow 2; norm_num at ht; exact ht)
-  let V (n : ℕ) ω := ∑ k ∈ Finset.range n, w k ω * g (Xs k ω)
-  let U (n : ℕ) (ω) := (V n ω / √n)^2
-  have he := isometry hiid h.adapted h.abs hg h₂ h₀
-  have hu (n) : Integrable (U n) P := by
-    simp only [U, div_pow]
-    exact (he n).1.integrable_sq.div_const _
-  have ht : Tendsto (fun n => ∫ ω, |U n ω| ∂P) atTop (𝓝 0) := by
-    have hc := hh.cesaro.mul_const (∫ x, g x ^ 2 ∂q)
-    rw [zero_mul] at hc
-    refine hc.congr fun n => ?_
-    simp only [U, abs_of_nonneg (sq_nonneg (_ : ℝ))]
-    simp only [div_pow, sq_sqrt (Nat.cast_nonneg _)]
-    rw [integral_div]
-    unfold V f
-    rw [(he n).2, div_eq_inv_mul, mul_assoc]
-  have ht' := (small_mean hu ht).sqrt
-  rw [Real.sqrt_zero] at ht'
-  refine squeeze_zero_norm ?_ ht'
-  rintro ⟨n,ω⟩
-  simp only [Real.norm_eq_abs, uncurry_apply_pair, U, V, sqrt_sq_eq_abs, le_refl]
+  exact Stake.triangular (v := fun _ => w) (stop := id) (n := id)
+    (fun _ => h) hg h₂ h₀ (by simpa only [id,div_eq_inv_mul] using hh.cesaro)
 
 /-- If a term is little-o of inverse square root of time, then its
 sum is little-o of square root of time. -/

@@ -142,17 +142,24 @@ open scoped Classical in
 def payoff (D : I → Basin q) (a i : I) (x : X) :=
   if i ∈ tied D a then (D i).contrast (D a) x else 0
 
+theorem payoff_fair (D : I → Basin q) (a : I) (hi : ∀ i, Integrable (D i).reference q)
+    (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (i : I) :
+    Measurable (payoff D a i) ∧ MemLp (payoff D a i) 2 q ∧
+      (∫ x, payoff D a i x ∂q) = 0 := by
+  by_cases ht : i ∈ tied D a
+  · rw [show payoff D a i = (D i).contrast (D a) from funext fun _ => by simp [payoff,ht]]
+    exact ⟨(D i).measurable_reference.sub (D a).measurable_reference,h₂ i,
+      by rw [contrast_mean _ _ (hi i) (hi a),(mem_tied D a i).mp ht, sub_self]⟩
+  · rw [show payoff D a i = fun _ => 0 from funext fun _ => by simp [payoff,ht]]
+    exact ⟨measurable_const,memLp_const _,integral_zero ..⟩
+
 theorem stake_payoff {w : ℕ → Ω → ℝ} (D : I → Basin q) (a : I) (h : Stake hiid w)
     (hi : ∀ i, Integrable (D i).reference q)
     (h₂ : ∀ i, MemLp ((D i).contrast (D a)) 2 q) (i : I) :
     Second P (earnings Xs w (payoff D a i)) ∧
       ∀ n, ∫ ω, earnings Xs w (payoff D a i) n ω ∂P = 0 := by
-  by_cases ht : i ∈ tied D a
-  · rw [show payoff D a i = (D i).contrast (D a) from funext fun _ => by simp [payoff,ht]]
-    exact h.fair ((D i).measurable_reference.sub (D a).measurable_reference) (h₂ i)
-      (by rw [(D i).contrast_mean (D a) (hi i) (hi a),(mem_tied D a i).mp ht, sub_self])
-  · rw [show payoff D a i = fun _ => 0 from funext fun _ => by simp [payoff,ht]]
-    exact h.fair measurable_const (memLp_const _) (integral_zero ..)
+  obtain ⟨hm,hs,he⟩ := payoff_fair D a hi h₂ i
+  exact h.fair hm hs he
 
 /-- Normalized hindsight advantage relative to the anchor. -/
 def bestGain (D : I → Basin q) (a : I) (Xs : ℕ → Ω → X) (n : ℕ) (ω : Ω) :=

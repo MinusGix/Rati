@@ -106,6 +106,9 @@ import RatiSLT.Analytic.Ensemble
 import RatiSLT.Analytic.Tracking
 import RatiSLT.Analytic.Turnover
 import RatiSLT.Analytic.RevisionLaw
+import RatiSLT.Analytic.BlockLaw
+import RatiSLT.Analytic.LeaderLag
+import RatiSLT.Analytic.LeaderLaw
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1380,6 +1383,27 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Basin.Ensemble.surprise_gap,
     ``Rati.SLT.Phase.Basin.Ensemble.Segment.centered_normal,
     ``Rati.SLT.Phase.Basin.Ensemble.Segment.joint_tail,
+    ``Rati.SLT.Phase.Basin.Ensemble.Stake.triangular,
+    ``Rati.SLT.Phase.Basin.Ensemble.Stake.truncate,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.identify,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.fixed,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.approx_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Leader.lag,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Leader.matched,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Leader.diagonal,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Leader.universal,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.FairScores.clt,
+    ``Rati.SLT.Phase.Basin.Ensemble.Grid.Limit.congr,
+    ``Rati.SLT.Phase.Basin.Ensemble.terminal_path,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.revision_gap,
+    ``Rati.SLT.Phase.Basin.Ensemble.revision_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.turnover_of_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.regret_limit,
+    ``Rati.SLT.Phase.Basin.Ensemble.shortfall_nonneg,
+    ``Rati.SLT.Phase.Basin.Ensemble.shortfall_pos_iff,
+    ``Rati.SLT.Phase.Basin.Ensemble.Follows.revision_L1,
+    ``Rati.SLT.Phase.Basin.Ensemble.Second.transfer,
+    ``Rati.SLT.Phase.Basin.Ensemble.revision_expectation,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

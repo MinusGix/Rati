@@ -2124,6 +2124,29 @@ $$
 
 These are statistics of posterior weights. The formula identifies a dependence that cannot be read from the marginals. For example, at $s=0$ and $r>0$ independence would give $\Pr(Z>r)$. This law concerns cumulative KL and terminal weights under i.i.d. sampling with fixed power. It does not assert a diffusion model for optimizer trajectories.
 
+### 89. A covariance formula for the joint limit in any dimension
+
+Keep §88's assumptions, with **any** finite set of loss minimizers. Take
+$G_i=\ell_i-\ell_a$ on $A$ and $G_i=0$ off $A$. Let $\mu$ be the centered Gaussian with covariance $\mathbb E_q[GG^\top]$, including singular covariance. The following finite recursion uses fresh independent $X\sim\mu$ at each step, starting from $(z,y)=(0,0)$.
+
+$$
+(z,y)\ \mapsto\ (z+X,\ y+\mathrm{softmax}(z)\cdot X).
+$$
+
+[BlockLaw](../RatiSLT/Analytic/BlockLaw.lean), [LeaderLag](../RatiSLT/Analytic/LeaderLag.lean) and [LeaderLaw](../RatiSLT/Analytic/LeaderLaw.lean) prove that the law of $(z_k,y_k)/\sqrt{k}$ converges to a unique $\nu$. For $(Z,Y)\sim\nu$, set $H=\max_i Z_i-Y$. Then `revision_limit` gives
+
+$$
+\left(
+\left[\frac{\log (p_n(i)/p_n(a))}{\beta\sqrt n}\right]_{i\in A},
+T_n\right)\ \Rightarrow\ ((Z_i)_{i\in A},H).
+$$
+
+The Lean vector pads the remaining entries with zero. Their unscaled log odds generally have linear drift. Every label still participates in the posterior and every KL increment. `Limit.congr` identifies the full law across observation spaces by equality of the variances of all linear score contrasts. Thus even for several simultaneous competitors, the limit is independent of tie selection, fixed positive power and local pole data once the optimum and reference covariance are fixed.
+
+**Why the recursion works.** Split the history into $k$ equal blocks, freezing the weights at a softmax of the scores divided by the square root of block length. For fixed $k$ the multivariate CLT and block independence give the displayed recursion. For growing $k$, a distinct pair of score functions is unlikely to be close at a late block boundary on the scale of the within-block change. Equal functions give identical returns. The predictable variance identity controls the entire account error, including an incomplete final block. A tightness and diagonal argument identifies a single limit for both procedures. This avoids assuming continuity of a tie-breaking rule.
+
+`Follows.revision_L1` compares the observed pair to normalized scores and $H_n$ in mean norm. The terminal comparison uses the Watanabe residual envelope at second moments. `revision_expectation` gives convergence of expectations for **every continuous test of at most linear growth** in the two statistics. In particular $H\ge0$ almost surely and $\mathbb E H$ equals the Gaussian gain of §87, strictly positive exactly when two minimizing references differ on positive $q$-mass. The explicit segment law in §88 is the collinear case.
+
 ## Mathematical context and open questions
 
 - Watanabe, [*Algebraic Geometry and Statistical Learning Theory*](https://doi.org/10.1017/CBO9780511800474) (2009), Theorem 5.9, Corollary 6.1 and the Bayes/Gibbs equations, supplies the analytic inputs. The [vendored setting](../vendor/slt/SLT/Setting.lean) uses relatively finite variance from *Mathematical Theory of Bayesian Statistics* (2018), Definition 7. Equations 52–53 of Watanabe's [review](https://arxiv.org/abs/2211.10049) distinguish empirical and mean free energy. For nonunique optimal distributions see [Nagayasu and Watanabe](https://arxiv.org/abs/2012.08338), *Neurocomputing* 500 (2022), 528–536.
