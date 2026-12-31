@@ -17,9 +17,9 @@ width can give the wrong permanence threshold.
 
 A positive margin for every active rival gives permanent selection.
 A negative margin for one rival suffices for every mass to recur.
-The latter conclusion also holds at a zero margin with an exposed
-contact. In particular these conditions give a complete classification
-for arbitrary collinear families. All claims refer to the true sum of
+At a zero margin, a rival displaces the entire group exactly when
+its nearest face spans at most four score directions. The dimension
+includes the radial direction. All claims refer to the true sum of
 posterior weights, with converging or divergent prior charges allowed
 when the indicated center bounds hold.
 -/
@@ -118,6 +118,14 @@ def groupScores (D : I → Basin q) (A : Finset I) (j : I) (a : A) :=
 def groupWidth (D : I → Basin q) (A : Finset I) (j : I) :=
   Hull.width q (groupScores D A j)
 
+def groupRank (D : I → Basin q) (A : Finset I) (j : I) :=
+  Hull.contactRank q (groupScores D A j)
+
+/-- The group eventually defeats the active rival. At equality the
+rank of the closest face decides. -/
+def safeAgainst (D : I → Basin q) (A : Finset I) (j : I) (d : ℝ) :=
+  groupWidth D A j < d ∨ groupWidth D A j = d ∧ 5 ≤ groupRank D A j
+
 /-- All active competitors have a common drift against the entire
 group. Labels away from the active set pay a larger order. -/
 structure GroupDrift (D : I → Basin q) (i : I) (A : Finset I) (b : ℕ → ℝ)
@@ -136,6 +144,8 @@ structure GroupPath (D : I → Basin q) (Xs : ℕ → Ω → X) (ω : Ω) : Prop
   score : ∀ j a, Score q ((D j).refScore (D a))
   hull : ∀ A j, Hull.Observed q (groupScores D A j)
     (vector (groupScores D A j) (fun k => Xs k ω))
+  contact : ∀ A : Finset I, A.Nonempty → ∀ j, Hull.ContactLaw q (groupScores D A j)
+    (vector (groupScores D A j) (fun k => Xs k ω))
 
 omit [Fintype I] [Nonempty I] in
 theorem group_path [Finite I] [MeasurableSpace Ω] {P : Measure Ω} (D : I → Basin q)
@@ -145,10 +155,16 @@ theorem group_path [Finite I] [MeasurableSpace Ω] {P : Measure Ω} (D : I → B
     ((h₃ j a).mono_exponent (by norm_num))
   have hh (A : Finset I) (j : I) (a : A) : MemLp (groupScores D A j a) 3 q :=
     (h₃ j a).sub (memLp_const _)
+  have hc (A : Finset I) (ha : A.Nonempty) (j : I) :
+      ∀ᵐ ω ∂P, Hull.ContactLaw q (groupScores D A j)
+        (vector (groupScores D A j) (fun k => Xs k ω)) := by
+    let _ : Nonempty A := ha.to_subtype
+    exact Hull.contact_law (fun a : A => hs j a) (hh A j) hiid
   filter_upwards [ae_all_iff.mpr fun a => family_path D hiid a (fun j _ => h₃ j a),
     ae_all_iff.mpr fun A : Finset I => ae_all_iff.mpr fun j => Hull.observed
-      (fun a : A => hs j a) hiid (hh A j)] with ω h h'
-  exact ⟨h,hs,h'⟩
+      (fun a : A => hs j a) hiid (hh A j),ae_all_iff.mpr fun A =>
+        ae_all_iff.mpr fun ha => ae_all_iff.mpr (hc A ha)] with ω h h' hc'
+  exact ⟨h,hs,h',hc'⟩
 
 
 /-- With any strict positive outside drifts, two moments suffice to
@@ -223,20 +239,80 @@ theorem return_one :
   exact ((H.family i).pair j hji).along_quiet hb (hD.drift j he i hD.member)
     (hD.pos j he hj) hφ.tendsto_atTop (h j)
 
-/-- Protection is allowed to come from different members at different
-dates. A *single* member with all the required margins need not exist. -/
-theorem protect (hs : ∀ j ∈ S, j ∉ A → groupWidth D A j < δ j) :
-    Tendsto (fun n => Phase.mass (chargedEnergy D Xs ω b w n) A) atTop (𝓝 1) := by
+/-- Complete two-sided answer at the actual, unscaled log odds. -/
+theorem ranked_odds (hj : j ∈ S) (ho : j ∉ A) :
+    let r := fun n => logMassRatio (chargedEnergy D Xs ω b w n) A j
+    (Tendsto r atTop atTop ↔ safeAgainst D A j (δ j)) ∧
+    (¬ safeAgainst D A j (δ j) →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (r ∘ φ) atTop atBot) := by
   let _ : Nonempty A := ⟨⟨i,hD.member⟩⟩
+  intro r
+  have he := H.comparisons hb hD hj ho
+  have hr := H.contact A ⟨i,hD.member⟩ j
+  have ht : ¬ safeAgainst D A j (δ j) →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (r ∘ φ) atTop atBot := by
+    intro hn
+    simp only [r, Function.comp_def, logMassRatio_eq]
+    rcases (le_of_not_gt (fun h => hn (.inl h))).eq_or_lt with h|h
+    · apply he.displacement hb
+      rw [h]
+      exact hr.displaces ((hD.pos j hj ho).trans_eq h)
+        (le_of_not_gt fun h' => hn (.inr ⟨h.symm,h'⟩))
+    exact he.escape (fun a : A => H.score j a) hb (H.hull A j).trace h
+  refine ⟨⟨fun hp => by
+    by_contra hn
+    obtain ⟨φ,hφ,h⟩ := ht hn
+    obtain ⟨_,he,hl⟩ := ((h.eventually_lt_atBot 0).and
+      ((hp.comp hφ.tendsto_atTop).eventually_ge_atTop 0)).exists
+    exact he.not_ge hl,?_⟩,ht⟩
+  rintro (h|⟨h,h'⟩)
+  · simp only [r,logMassRatio_eq]
+    exact he.protect (fun a : A => H.score j a) hb (H.hull A j).trace h
+  simp only [r,logMassRatio_eq]
+  apply he.resistance hb
+  rw [← h]
+  exact hr.resists ((hD.pos j hj ho).trans_eq h.symm) h'
+
+private theorem protect_all (hs : ∀ j ∈ S, j ∉ A → safeAgainst D A j (δ j)) :
+    Tendsto (fun n => Phase.mass (chargedEnergy D Xs ω b w n) A) atTop (𝓝 1) := by
   apply mass_one_of_outside
   intro j ho
   by_cases hj : j ∈ S
-  swap
-  · exact posterior_tendsto_zero (H.off_face hb hD hj)
-  apply loses_to_group (j := j) ⟨i,hD.member⟩
-  simp_rw [logMassRatio_eq]
-  exact (H.comparisons hb hD hj ho).protect (fun a : A => H.score j a) hb
-    (H.hull A j).trace (hs j hj ho)
+  · exact loses_to_group (j := j) ⟨i,hD.member⟩
+      ((H.ranked_odds hb hD hj ho).1.mpr (hs j hj ho))
+  exact posterior_tendsto_zero (H.off_face hb hD hj)
+
+/-- Protection is allowed to come from different members at different
+dates. A single member with all the required margins need not exist. -/
+theorem protect (hs : ∀ j ∈ S, j ∉ A → groupWidth D A j < δ j) :
+    Tendsto (fun n => Phase.mass (chargedEnergy D Xs ω b w n) A) atTop (𝓝 1) :=
+  H.protect_all hb hD fun j hj ho => .inl (hs j hj ho)
+
+private theorem return_zero {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (ht : Tendsto (fun k => logMassRatio (chargedEnergy D Xs ω b w (φ k)) A j) atTop atBot) :
+    CompactTrace (fun n => Phase.mass (chargedEnergy D Xs ω b w n) A) (Icc (0 : ℝ) 1) :=
+  (H.slow hb hD).interval (fun _ => mass_bounds _ _)
+    (MapClusterPt.of_comp hφ.tendsto_atTop
+      (loses_group ⟨i,hD.member⟩ ht).mapClusterPt) (H.return_one hb hD)
+
+/-- No exposure assumption. Every active competitor must either miss
+the threshold or meet it at a contact of rank at least five. -/
+theorem classification :
+    let p := fun n => Phase.mass (chargedEnergy D Xs ω b w n) A
+    let safe := ∀ j ∈ S, j ∉ A → safeAgainst D A j (δ j)
+    (Tendsto p atTop (𝓝 1) ↔ safe) ∧ (¬ safe → CompactTrace p (Icc (0 : ℝ) 1)) := by
+  intro p safe
+  have he : ¬ safe → CompactTrace p (Icc (0 : ℝ) 1) := by
+    intro hn
+    unfold safe at hn
+    push Not at hn
+    obtain ⟨j,hj,ho,hh⟩ := hn
+    obtain ⟨φ,hφ,ht⟩ := (H.ranked_odds hb hD hj ho).2 hh
+    exact H.return_zero hb hD (j := j) hφ ht
+  exact ⟨⟨fun hp => by
+    by_contra hn
+    exact zero_ne_one ((he hn).limit_iff.mp hp 0 (left_mem_Icc.mpr zero_le_one)),
+    H.protect_all hb hD⟩,he⟩
 
 /-- At equality the hypothesis concerns just the rival attaining
 the cutoff. Strictly above the cutoff no extra geometry is needed. -/
@@ -253,9 +329,7 @@ theorem reversal (hj : j ∈ S) (ho : j ∉ A) (hf : δ j ≤ groupWidth D A j)
       exact hh.critical (fun a : A => H.score j a) hb (H.hull A j) (hD.pos j hj ho) h ha
     exact hh.escape (fun a : A => H.score j a) hb (H.hull A j).trace h
   obtain ⟨φ,hφ,ht⟩ := hu
-  exact (H.slow hb hD).interval (fun _ => mass_bounds _ _)
-    (MapClusterPt.of_comp hφ.tendsto_atTop
-      (loses_group ⟨i,hD.member⟩ ht).mapClusterPt) (H.return_one hb hD)
+  exact H.return_zero hb hD hφ ht
 
 theorem threshold (ht : ∀ j ∈ S, j ∉ A → δ j = groupWidth D A j →
     ∃ a, Hull.Exposed q (groupScores D A j) a) :
@@ -301,6 +375,34 @@ def GroupLasting (k : Penalty) (D : I → Basin q) (i : I) (A : Finset I) (c : �
 convex hull can prevent permanent concentration. -/
 def groupChallengers (k : Penalty) (D : I → Basin q) (i : I) (A : Finset I) :=
   {j | j ∉ A ∧ k.peer (D j) (D i) ∧ 0 < Basin.groupWidth D A j}
+
+/-- Strictly below each rival's threshold, with equality admitted
+precisely at contacts of rank at least five. -/
+def GroupStable (k : Penalty) (D : I → Basin q) (i : I) (A : Finset I) (c : ℝ) :=
+  ∀ j ∈ k.groupChallengers D i A, c < k.groupCritical D i A j ∨
+    c = k.groupCritical D i A j ∧ 5 ≤ Basin.groupRank D A j
+
+/-- Every rival attaining the first threshold has high rank. -/
+def closedAt (k : Penalty) (D : I → Basin q) (i : I) (A : Finset I) (r : ℝ) :=
+  ∀ j ∈ k.groupChallengers D i A, k.groupCritical D i A j = r → 5 ≤ Basin.groupRank D A j
+
+omit [IsProbabilityMeasure q] in
+theorem groupStable_iff (hj : j ∈ k.groupChallengers D i A)
+    (hmin : ∀ l ∈ k.groupChallengers D i A,
+      k.groupCritical D i A j ≤ k.groupCritical D i A l) :
+    k.GroupStable D i A c ↔ c < k.groupCritical D i A j ∨
+      c = k.groupCritical D i A j ∧ k.closedAt D i A c := by
+  constructor
+  · intro h
+    rcases h j hj with hh|⟨hh,_⟩
+    · exact .inl hh
+    refine .inr ⟨hh,fun l hl he => ?_⟩
+    exact ((h l hl).resolve_left (not_lt.mpr he.le)).2
+  rintro (h|⟨h,hr⟩) l hl
+  · exact .inl (h.trans_le (hmin l hl))
+  rcases (h.trans_le (hmin l hl)).eq_or_lt with e|e
+  · exact .inr ⟨e,hr l hl e.symm⟩
+  exact .inl e
 
 omit [IsProbabilityMeasure q] in
 theorem first_group_threshold [Finite I] (h : (k.groupChallengers D i A).Nonempty) :
@@ -385,6 +487,54 @@ private theorem center_integrable (H : Basin.GroupPath D Xs ω) (j : I) :
   have ht := (H.score j i).integrable.add (integrable_const ((D j).meanContrast (D i)))
   refine ht.congr (ae_of_all _ fun x => ?_)
   simp only [Pi.add_apply, Basin.refScore, sub_add_cancel]
+
+omit [Fintype I] [Nonempty I] [IsProbabilityMeasure q] in
+theorem stable_iff :
+    k.GroupStable D i A c ↔ ∀ j, k.peer (D j) (D i) → j ∉ A →
+      Basin.safeAgainst D A j (k.advantage (D j) (D i) / c) := by
+  have he (j) (hp : 0 < Basin.groupWidth D A j) :
+      Basin.safeAgainst D A j (k.advantage (D j) (D i) / c) ↔
+      c < k.groupCritical D i A j ∨ c = k.groupCritical D i A j ∧
+        5 ≤ Basin.groupRank D A j := by
+    unfold Basin.safeAgainst groupCritical
+    rw [lt_div_iff₀ hc,lt_div_iff₀ hp,eq_div_iff hc.ne',eq_div_iff hp.ne',mul_comm]
+  constructor
+  · intro h j hj ho
+    by_cases hp : 0 < Basin.groupWidth D A j
+    · exact (he j hp).mpr (h j ⟨ho,hj,hp⟩)
+    exact .inl ((not_lt.mp hp).trans_lt (div_pos (L.positive hj ho) hc))
+  exact fun h j hj => (he j hj.2.2).mp (h j hj.2.1 hj.1)
+
+/-- Exact sample-path criterion on the RLCT and multiplicity schedules.
+This covers simultaneous critical rivals with arbitrary dependent
+reference contrasts. -/
+theorem ranked (H : Basin.GroupPath D Xs ω) (hw : Tendsto w atTop (𝓝 w₀)) :
+    let p := fun n => Phase.mass (Basin.chargedEnergy D Xs ω (k.temperature c) w n) A
+    (Tendsto p atTop (𝓝 1) ↔ k.GroupStable D i A c) ∧
+    (¬ k.GroupStable D i A c → CompactTrace p (Icc (0 : ℝ) 1)) := by
+  have ht := H.classification (k.moderate hc) (L.drift hc (center_integrable H) hw)
+  refine ⟨ht.1.trans (L.stable_iff hc).symm,fun hn => ht.2 ?_⟩
+  exact fun h => hn ((L.stable_iff hc).mpr h)
+
+/-- The permanence region has a closed right endpoint precisely when
+all rivals attaining the first positive-width threshold have rank at
+least five. A single low-rank tie suffices for complete reversal. -/
+theorem ranked_cutoff (H : Basin.GroupPath D Xs ω) (hw : Tendsto w atTop (𝓝 w₀))
+    (hj : j ∈ k.groupChallengers D i A)
+    (hmin : ∀ l ∈ k.groupChallengers D i A,
+      k.groupCritical D i A j ≤ k.groupCritical D i A l) :
+    let p := fun n => Phase.mass (Basin.chargedEnergy D Xs ω (k.temperature c) w n) A
+    let r := k.groupCritical D i A j
+    (Tendsto p atTop (𝓝 1) ↔ c < r ∨ c = r ∧ k.closedAt D i A c) ∧
+    ((r < c ∨ c = r ∧ ¬ k.closedAt D i A c) → CompactTrace p (Icc (0 : ℝ) 1)) := by
+  intro p r
+  have ht := L.ranked hc H hw
+  refine ⟨ht.1.trans (groupStable_iff hj hmin),fun h => ht.2 ?_⟩
+  rw [groupStable_iff hj hmin]
+  change ¬ (c < r ∨ c = r ∧ _)
+  rcases h with h|⟨e,he⟩
+  · exact not_or_intro (not_lt.mpr h.le) (fun ha => h.ne ha.1.symm)
+  exact not_or_intro (not_lt.mpr e.ge) (fun ha => he ha.2)
 
 /-- A single event covers every group, both scales and all prior
 charges with finite limits. Exposure is required only at exact equality. -/

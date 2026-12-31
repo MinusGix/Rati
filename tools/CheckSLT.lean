@@ -91,6 +91,9 @@ import RatiSLT.Analytic.BoxBounds
 import RatiSLT.Analytic.JointRecurrence
 import RatiSLT.Analytic.ExcursionCover
 import RatiSLT.Analytic.JointExclusion
+import RatiSLT.Analytic.ScoreFrame
+import RatiSLT.Analytic.NearestFace
+import RatiSLT.Analytic.ContactRank
 import RatiSLT.Analytic.MarkedLikelihood
 import RatiSLT.Analytic.MarkedExperiment
 import RatiSLT.Analytic.Novel
@@ -1236,6 +1239,22 @@ run_cmd checkSLTResults #[
     ``Rati.SLT.Phase.Stream.LIL.Joint.search_bound,
     ``Rati.SLT.Phase.Stream.LIL.Joint.exclusion,
     ``Rati.SLT.Phase.Stream.LIL.Joint.dimension_iff,
+    ``Rati.SLT.Phase.Stream.LIL.ScoreFrame.anchored,
+    ``Rati.SLT.Phase.Stream.LIL.ScoreFrame.card_eq,
+    ``Rati.SLT.Phase.Stream.LIL.ScoreFrame.readings,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Full.includes,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Full.rank_eq,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Full.push,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Full.resists,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Full.displaces,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.ContactLaw.iff,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.contact_law,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.displacement,
+    ``Rati.SLT.Phase.Stream.LIL.Hull.Comparisons.resistance,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.ranked,
+    ``Rati.SLT.Phase.Stream.LIL.Penalty.Leads.ranked_cutoff,
+    ``Rati.SLT.Phase.Basin.GroupPath.ranked_odds,
+    ``Rati.SLT.Phase.Basin.GroupPath.classification,
     ``Rati.SLT.Disclosure.Volume.threshold,
     ``Rati.SLT.Disclosure.ae_safe,
     ``Rati.SLT.Disclosure.safe_iff_score,

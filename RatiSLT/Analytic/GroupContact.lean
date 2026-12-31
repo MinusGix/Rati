@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import RatiSLT.Analytic.GroupDistance
+import RatiSLT.Analytic.ContactRank
 import RatiSLT.Analytic.Moderate
 
 /-!
@@ -16,8 +16,9 @@ form an interval. Its lower endpoint subtracts the distance to the
 convex hull. Its upper endpoint adds the largest pairwise width.
 
 At the lower endpoint zero a leading-order trace is inconclusive.
-If the normal exposes one score, critical overshoots persist against
-every group member simultaneously. Scores may be duplicated.
+The finer rank test settles both alternatives, even with nonunique
+nearest mixtures. An exposed score gives a second sufficient
+criterion using just the first-order trace and scalar overshoots.
 -/
 
 noncomputable section
@@ -201,30 +202,34 @@ theorem Comparisons.protect (H : Comparisons b z U d) (hb : Moderate b)
     hφ.tendsto_atTop.eventually (hb.grows.eventually_gt_atTop 0)] with n hn hn'
   exact hn.trans_eq (mul_div_cancel₀ _ hn'.ne')
 
-/-- A positive overshoot on the finer scale overwhelms any of the
-bounded drift corrections and the actual unscaled Watanabe error. -/
+/-- A finite bound for every sufficiently late date. It can be used
+with a different binding member on each date. -/
+private theorem force {y x v : ℕ → ℝ} (hb : Moderate b) (hv : Drift b v d)
+    (hx : Follows b v y x) (r : ℝ) :
+    ∃ K : ℝ, ∀ᶠ n in atTop, K < time n * (y n - d) → x n ≤ r := by
+  obtain ⟨M,hM⟩ := hv.window
+  obtain ⟨c,hc,he⟩ := hb.lower
+  unfold Follows at hx
+  refine ⟨M + (|r|+1)/c,?_⟩
+  filter_upwards [hM,he,hx.eventually_lt_const zero_lt_one,
+    time_top.eventually_gt_atTop 0,hb.grows.eventually_gt_atTop 0] with n hm hu hz hp hr hn
+  have h : (|r|+1)/c < time n * (y n - v n / (b n * radius n)) := by
+    linarith only [hn, (abs_le.mp hm).2]
+  have hw := pos_of_mul_pos_right (lt_trans (by positivity) h) hp.le
+  have hh := ((div_lt_iff₀ hc).mp h).trans_le (show _ ≤ b n * radius n *
+      (y n - v n / (b n * radius n)) by
+    rw [mul_right_comm, mul_comm (time _), mul_comm _ (y _ - _)]
+    linarith only [mul_le_mul_of_nonneg_right hu hw.le])
+  rw [mul_sub,mul_div_cancel₀ _ hr.ne'] at hh
+  linarith only [hh,hz,neg_le_abs r]
+
 private theorem negative {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
     {y x v : ℕ → ℝ} (hb : Moderate b) (hv : Drift b v d) (hx : Follows b v y x)
     (ho : Tendsto (fun n => time (φ n) * (y (φ n) - d)) atTop atTop) :
     Tendsto (x ∘ φ) atTop atBot := by
-  obtain ⟨M,hM⟩ := hv.window
-  obtain ⟨c,hc,he⟩ := hb.lower
-  unfold Follows at hx
   refine tendsto_atBot.mpr fun r => ?_
-  filter_upwards [ho.eventually_gt_atTop (M + (|r|+1)/c), hφ.eventually hM,
-    hφ.eventually he, hφ.eventually (hx.eventually_lt_const zero_lt_one),
-    hφ.eventually (time_top.eventually_gt_atTop 0),
-    hφ.eventually (hb.grows.eventually_gt_atTop 0)] with k hn hm hu hz hp hr
-  have h : (|r|+1)/c < time (φ k) * (y (φ k) - v (φ k) / (b (φ k) * radius (φ k))) := by
-    linarith only [hn, (abs_le.mp hm).2]
-  have hw := pos_of_mul_pos_right (lt_trans (by positivity) h) hp.le
-  have hh := ((div_lt_iff₀ hc).mp h).trans_le (show _ ≤ b (φ k) * radius (φ k) *
-      (y (φ k) - v (φ k) / (b (φ k) * radius (φ k))) by
-    rw [mul_right_comm, mul_comm (time _), mul_comm _ (y _ - _)]
-    linarith only [mul_le_mul_of_nonneg_right hu hw.le])
-  rw [mul_sub,mul_div_cancel₀ _ hr.ne'] at hh
-  change x (φ k) ≤ r
-  linarith only [hh,hz,neg_le_abs r]
+  obtain ⟨K,hK⟩ := force hb hv hx r
+  filter_upwards [hφ.eventually hK,ho.eventually_gt_atTop K] with k he hk using he hk
 
 private theorem aggregate_low {φ : ℕ → ℕ}
     (hs : ∀ a, Tendsto (fun k => U (φ k) a) atTop atBot) :
@@ -234,6 +239,36 @@ private theorem aggregate_low {φ : ℕ → ℕ}
     (hs a).eventually_le_atBot (r - log (Fintype.card A))] with k hk
   exact (bounds _).2.trans (add_le_of_le_sub_right
     (Finset.sup'_le Finset.univ_nonempty _ fun a _ => hk a))
+
+/-- Escape along a common subsequence, even when the normalized
+log odds have lower endpoint zero. -/
+theorem Comparisons.displacement (C : Comparisons b z U d) (hb : Moderate b)
+    (he : Displaces d z) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun k => aggregate (U (φ k))) atTop atBot := by
+  choose ψ hψ hs using fun n : ℕ => frequently_atTop.mp (he n) n
+  obtain ⟨φ,hφ,h⟩ := strictMono_subseq_of_id_le hψ
+  refine ⟨ψ ∘ φ,h,aggregate_low fun a => ?_⟩
+  obtain ⟨v,hv,hx⟩ := C a
+  exact negative h.tendsto_atTop hb hv hx
+    ((tendsto_atTop_mono (g := fun n => time (ψ n) * (z (ψ n) a - d))
+      (fun n => (hs n a).le) tendsto_natCast_atTop_atTop).comp hφ.tendsto_atTop)
+
+/-- At a resistant contact every outside share vanishes relative to
+the group even though the normalized gap gets arbitrarily small. -/
+theorem Comparisons.resistance (C : Comparisons b z U d) (hb : Moderate b)
+    (he : Resists d z) : Tendsto (fun n => aggregate (U n)) atTop atTop := by
+  refine tendsto_atTop.mpr fun r => ?_
+  have hs (a : A) : ∃ K : ℝ, ∀ᶠ n in atTop,
+      time n * (z n a - d) < -K → r ≤ U n a := by
+    obtain ⟨v,hv,hx⟩ := C a
+    obtain ⟨K,hK⟩ := force hb hv.neg hx.neg (-r)
+    refine ⟨K,hK.mono fun n hn h => ?_⟩
+    exact neg_le_neg_iff.mp (hn (by simp only [Pi.neg_apply]; linarith only [h]))
+  choose K hk using hs
+  filter_upwards [eventually_all.mpr hk, he (peak K)] with n hn hh
+  obtain ⟨a,ha⟩ := hh
+  exact (hn a (ha.trans_le (neg_le_neg (le_peak K a)))).trans
+    ((le_peak (U n) a).trans (bounds _).1)
 
 include hG in
 /-- A simultaneous strict advantage makes the whole union lose. -/

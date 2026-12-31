@@ -1834,7 +1834,7 @@ With third moments of reference contrasts this holds on one event for every grou
 
 * All lower endpoints positive imply $\Pi_n(A)\to1$. A single negative endpoint gives every group mass in $[0,1]$ along subsequences.
 * At a zero endpoint the same recurrence follows if the closest point is a member $g_a$ with $\langle g_b,g_a\rangle>\|g_a\|_2^2$ for every distinct score $g_b$ in $L^2$. Duplicates are allowed. One such contact suffices even with several simultaneous critical rivals.
-* On a line the contact condition is automatic at positive width. For $g_a=s_a f$ and $\|f\|_2=1$, the width is $\max(0,\min_a s_a,-\max_a s_a)$. `Leads.line` settles the full threshold including equality. At an unexposed contact in higher dimension the first-order trace alone leaves permanence open.
+* On a line the contact condition is automatic at positive width. For $g_a=s_a f$ and $\|f\|_2=1$, the width is $\max(0,\min_a s_a,-\max_a s_a)$. `Leads.line` settles the full threshold including equality. At an unexposed contact in higher dimension the first-order trace alone is inconclusive. §§78–79 resolve equality using the rank of the closest face.
 
 ### 76. Which mixtures persist together at the two critical scales?
 
@@ -1896,6 +1896,31 @@ The side condition is vacuous for a single score. No independence between coordi
 **Why the boundary is four.** [VectorComparison](../RatiSLT/Analytic/VectorComparison.lean) matches the first two moments of one observation at a time against a smooth product test. [BoxBounds](../RatiSLT/Analytic/BoxBounds.lean) uses this to bound the probability of a short radial interval with $r-1$ confined tangents. At a fixed date near $m$ the Gaussian contribution has scale $1/(\log m\,H_m^r)$. The comparison error is $O(H_m^3/\sqrt m)$ uniformly in the centers. The radial bands in the upper estimate have an exponentially decreasing factor that absorbs the wider tangential intervals.
 
 Testing the whole block $[m,2m]$ gains order $H_m^2$ opportunities. For the lower bound, keep a disjoint part of each success on a spaced grid by restricting future increments. At $r=4$ the resulting probabilities on independent blocks of lengths $2(2+\lceil\log j\rceil)^{6j}$ dominate a positive multiple of $1/(j\log j\log\log j)$. Restoring the old prefix costs only a bounded displacement. For the upper bound [ExcursionCover](../RatiSLT/Analytic/ExcursionCover.lean) conditions on the first visit in each short interval. Each such visit has at least half a chance to leave a trace in an enlarged box at its right endpoint. At $r=5$ the resulting bound $O(1/(\log m\,H_m^3))$ is summable over $m=2^\ell$. This is a directional question with shrinking transverse allowances. For background on upper and lower classes of Euclidean norms see [Einmahl](https://arxiv.org/abs/2107.13229).
+
+### 79. The exact group cutoff, including every tie
+
+At the zero margin of §75 let $d>0$ be the hull distance. Among variance-minimizing mixtures $p$ take one with **largest support**. Define
+
+$$
+r(j,A)=\operatorname{rank}\left(p_a p_b\,\mathbb E_q[g_a g_b]\right)_{a,b\in A}.
+$$
+
+This is the dimension of the linear span of the closest face, counting the direction from zero to the nearest point. Repeated or dependent scores count only through that span. [NearestFace](../RatiSLT/Analytic/NearestFace.lean) proves that the support contains every index used by any minimizer and the rank is intrinsic. Counting every point on the supporting hyperplane can give a larger number.
+
+On the common event of §75, [GroupThreshold](../RatiSLT/Analytic/GroupThreshold.lean) (`GroupPath.ranked_odds`, `GroupPath.classification`) gives the following rule for each active rival, with $\delta_j>0$.
+
+| Margin and contact | Log odds $\log(\Pi_n(A)/\Pi_n(j))$ |
+| --- | --- |
+| $\delta_j>d(j,A)$ | Tend to $+\infty$ |
+| $\delta_j=d(j,A)$ and $r(j,A)\ge5$ | Tend to $+\infty$ |
+| $\delta_j=d(j,A)$ and $r(j,A)\le4$ | Tend to $-\infty$ along a subsequence |
+| $\delta_j<d(j,A)$ | Tend to $-\infty$ along a subsequence |
+
+If all rivals are in the first two rows, the group mass tends to one. **One rival in either of the last two rows gives the entire interval $[0,1]$ of subsequential group masses.** The statement uses actual integrated evidences, with the reference contrasts on one common iid stream having finite third absolute moments. The bounded correction allowed in `Drift` and the almost-sure Watanabe remainder are both absorbed at the finer scale. All active rivals may be dependent.
+
+In particular `Penalty.Leads.ranked_cutoff` settles the boundary for both schedules of §73. Below the minimum threshold over positive-width challengers the group wins permanently. Above it, all masses recur. **At equality permanence holds exactly when every challenger attaining the minimum has rank at least five.** If there are no positive-width challengers, `Leads.ranked` gives permanence for every $c>0$. The in-probability conclusion at prescribed late dates still holds on both sides.
+
+The rank distinction comes from [ContactRank](../RatiSLT/Analytic/ContactRank.lean). In [ScoreFrame](../RatiSLT/Analytic/ScoreFrame.lean) we take the normalized closest point as the first coordinate. At rank at least five, a joint advantage within any fixed short-scale tolerance bounds every supported weighted displacement by a constant times one plus the radial excess. The exclusion in §78 then forces at least one group member to win with a diverging margin at every late date. At rank at most four, use the recurrence in §78 on the supported coordinates. Unsupported ties admit one common strict displacement in the orthogonal complement. Otherwise a small change in mixture coefficients would add a new index while retaining all old ones at the same distance. That displacement requires only ordinary standard-deviation precision, which costs no extra powers of height.
 
 ## Mathematical context and open questions
 
@@ -1966,6 +1991,7 @@ lake build RatiSLT.Analytic.GroupThreshold
 lake build RatiSLT.Analytic.TiltWindows
 lake build RatiSLTExamples.Reversals
 lake build RatiSLT.Analytic.JointExclusion
+lake build RatiSLT.Analytic.GroupThreshold
 bash tools/check_slt.sh
 lake test
 python3 docs/map/build.py
