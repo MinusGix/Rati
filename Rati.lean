@@ -199,6 +199,9 @@ import Rati.Market.Shocks
 import Rati.Market.MissingIdea
 import Rati.Market.WhenOrBoth
 import Rati.Market.UnseenCondition
+import Rati.Market.Forgetting
+import Rati.Market.MonitorCore
+import Rati.Market.Monitor
 import Rati.Market.WhereToLook
 import Rati.Market.Concepts
 import Rati.Market.WhoAsks

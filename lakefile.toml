@@ -27,6 +27,12 @@ name = "examples"
 globs = ["examples.+"]
 leanOptions = { weak.linter.hashCommand = false }
 
+# Says when no idea on a list can be right throughout. See `tools/Monitor.lean`.
+[[lean_exe]]
+name = "monitor"
+root = "Monitor"
+srcDir = "tools"
+
 [[lean_lib]]
 name = "RatiSLT"
 

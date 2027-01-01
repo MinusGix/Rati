@@ -92,7 +92,7 @@ What if something like this happens only once or twice? `Ladder.lean` is about w
 
 One does not know the true chances, so one shock does not say which row one is in. Two tests need only one's own prices and a list.
 
-- **Being converted again and again** (`conversions_refute`). If the truth is on the list, the chance that the share of an idea rises `n` times from `a` to `b` is at most `(a / b) ^ n / s`. So whoever goes back and forth should doubt the whole list.
+- **Being converted again and again** (`conversions_refute`). If the truth is on the list, the chance that the share of an idea rises `n` times from `a` to `b` is at most `(a / b) ^ n / s`. So whoever goes back and forth should doubt the whole list. Somebody who remembers everything seldom does, also if the list is wrong. See [below](#a-monitor) for a learner that forgets.
 - **Somebody foretold it** (`luck_has_no_author`). After the event one can always invent an idea that predicted it. It counts only as far as it explains the past better than its own description length. If the prices are right, no idea on any list written down beforehand does so by more than `log (1 / δ)`, except with the chance `δ`.
 
 **Which idea is missing** (`MissingIdea.lean`). Somebody who keeps winning bets against us has an idea. Their bets define complete chances for what happens next, and their capital is exactly how much better these explain the past than our prices do (`winner_is_idea`). Every idea can bet in this way, and the bets define the same idea again (`idea_is_winner`). So an alarm is itself a missing idea, and one only has to read it. It is better than our prices, though it need not be the truth.
@@ -122,6 +122,47 @@ So going back and forth can have two reasons. Either the old ideas are right at 
 - **Hindsight always finds a "when"** (`hindsight`). On every history some course of the condition explains the past at least as well as the average. So one has to charge for changes, about `log T` for each of them within `T` rounds (`description_le`). With this charge the right explanation wins, and nobody has to know the course (`switching_refuted`, `when_wins`).
 
 So the two reasons are the ends of one scale: how fast the missing condition changes, compared with how fast the evidence for it comes in.
+
+### A monitor
+
+All this can be used on data. Several ideas give chances to what happens next, for instance models, forecasters or rules. Can one of them be right throughout? If not, is a condition missing, or are they right all at once?
+
+**Forget a little** (`Forgetting.lean`). Conversions are a poor alarm for somebody who uses Bayes' rule and remembers everything. One idea gets ahead, and then the other one cannot catch up, however often it is right for a while. Two ideas can take turns for ever without a single conversion (`silent_posterior`). So let a learner hand out a small part `s` of all shares again after each round. This is the well-known fixed-share rule of Herbster and Warmuth. For `s = 0` it is Bayes' rule, for `s = 1` it is the average of all ideas, and between them it looks for a condition that lasts about `1 / s` rounds. For two ideas it is exactly the best prediction for such a condition (`sticky_eq_forgetful`).
+
+- **It comes back** (`comes_back`). However badly an idea did before, about `log (1 / (s c)) / log g` good rounds are enough, where `c` is its first share and `g` says how much better it is in each of them.
+- **It overlooks no "when"** (`forgetful_tracks`). On every history it explains the past as well as any rule that says when to believe which idea, up to a charge for each change.
+- **Its conversions still count, but less** (`forgetful_conversions`, `mean_conversions_le`). If an idea is true, then `n` conversions away from it within `T` rounds have a chance of at most `((1 - b) / (1 - a)) ^ n / (1 - s (1 - c)) ^ T`. On average there are at most about `s T / (4 c (1 - s))`, divided by the distance of the odds. So forgetting costs false conversions in proportion to `s`.
+
+**The program** (`MonitorCore.lean`, `tools/Monitor.lean`). It reads a table with the chances that each idea gave to what then happened. It runs twelve such learners, from the average of all ideas down to `s = 1 / 2048`, and compares them with each idea. If for each idea some learner explains the past better by enough, the alarm rings.
+
+- **False alarms are rare** (`alarm_le`). If some idea on the list is right throughout, the alarm *ever* rings with a chance of at most `2 ^ (-bits)`. One may look after each round and stop when one likes. This is proved for the program itself, with all its rounding. A learner may have any weights if it picks them beforehand, so rounded weights do no harm. Only the scores need care, and they are integers that are rounded against the alarm (`scores_hold`).
+- **The average can be refuted, too** (`explains_le`). Then it is not "both at once", and a condition is missing.
+- **What is not proved.** Nothing is said about how soon the alarm rings, about the part that reads and prints, or about whether the ideas really gave their chances beforehand.
+
+```bash
+python3 tools/monitor_demo.py /tmp/demo
+```
+
+```bash
+lake build monitor
+```
+
+```bash
+.lake/build/bin/monitor --trace /tmp/demo/shares.csv /tmp/demo/lean.csv
+```
+
+The demo has two small models of characters. One has learned from the prose in `docs/`, and the other from Lean code without comments. They read four texts. The numbers are bits of surprise per character, and the alarm has a chance of at most 1 in 1024 to be false.
+
+| text | better model | average | best learner that switches | alarm | verdict |
+| --- | --- | --- | --- | --- | --- |
+| Lean files with comments | 4.343 | 3.203 | **3.003** | character 167 | a condition is missing |
+| other docs | 3.239 | 3.471 | **3.188** | character 1010 | a condition is missing |
+| drawn from the average of both | 4.346 | **2.272** | 2.359 | character 16 | both at once |
+| drawn from the prose model | **1.680** | 2.279 | 1.681 | none | nothing to report |
+
+On the Lean files, the learner with `s = 1 / 64` gave up each model 1562 times. If a model were right, one should expect at most 33 times.
+
+**It says that a condition is missing, and not which one.** The obvious guess can be wrong. In the docs the learner believes the code model for about a tenth of the characters. Only a third of these are in what is marked as code, a formula or a link. The longest stretches are deep indentation.
 
 **What a shock destroys** (`WhatShocksDestroy.lean`). So far a shock was bad news for somebody who remembers everything. A limited mind remembers its past in the terms of its present ideas, and lets go of the rest as noise. Then a better idea comes and asks about the noise. What should one have kept? The obvious guess is: the anomalies, for they are what the next idea will explain. This is not safe, and no other fixed rule is.
 
@@ -254,4 +295,5 @@ What is missing from nearly all of the above, as a check on new questions:
 6. **What counts as a case.** By `WhatShocksDestroy.lean` a few whole cases save most of the past for later ideas. But what if the old idea has decided what a case is, or which parts of it are written down? How raw can a memory be, and what does a shock destroy if it changes the cases themselves?
 7. **Asking at a price.** In `Asking.lean` questions are free, answers are reliable, and one can set each feature alone. When is a question worth its price, if the answers are noisy, if some causes are likelier than others, or if one can only pull levers that change several things at once? And where should one look for the first surprise?
 8. **Conditions that depend on what happens.** In `UnseenCondition.lean` an unseen condition changes by chance, and one knows how often. What if it reacts to the outcomes, or to what one predicts? And which feature is worth looking at to see a condition that does not show in the outcomes?
-9. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
+9. **Which condition is it?** The [monitor](#a-monitor) says in each round which idea it would believe. This is a record of the missing condition, with errors. How much of it does one need to find a feature that predicts it, and when is such a feature more than an accident of hindsight?
+10. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

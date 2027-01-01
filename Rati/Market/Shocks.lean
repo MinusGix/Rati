@@ -308,28 +308,39 @@ def FairPrice (r : Chances O) (M : (t : ℕ) → (Fin t → O) → ℝ) : Prop :
   ∀ t h, ∑ o, r t h o * M (t + 1) (Fin.snoc h o) = M t h
 
 private theorem flipWealth_evidence {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O) → ℝ}
-    (hM : FairPrice r M) (h0 : ∀ t h, 0 ≤ M t h) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    Evidence r fun t h => flipWealth a b (rises a b M t h) (M t h) where
-  start h := (flipWealth_watch_le ha hab _).trans (by simp [flipWealth])
+    {g : ℝ} (hg : 1 ≤ g) (hM : ∀ t h, ∑ o, r t h o * M (t + 1) (Fin.snoc h o) ≤ g * M t h)
+    (h0 : ∀ t h, 0 ≤ M t h) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    Evidence r fun t h => flipWealth a b (rises a b M t h) (M t h) / g ^ t where
+  start h := by
+    rw [pow_zero, div_one]
+    exact (flipWealth_watch_le ha hab _).trans (by simp [flipWealth])
   nonneg t h := by
-    refine mul_nonneg (pow_nonneg (div_pos (ha.trans hab) ha).le _) ?_
+    refine div_nonneg (mul_nonneg (pow_nonneg (div_pos (ha.trans hab) ha).le _) ?_) (by positivity)
     split_ifs
     · exact div_nonneg (h0 t h) ha.le
     · exact zero_le_one
   fair t h := by
+    have hg0 : 0 < g := one_pos.trans_le hg
     have h1 : ∀ o, rises a b M (t + 1) (Fin.snoc h o) =
         watch a b (rises a b M t h) (M (t + 1) (Fin.snoc h o)) := fun o => by
       rw [rises, Fin.init_snoc]
-    simp only [h1]
+    simp only [h1, ← mul_div_assoc, ← Finset.sum_div]
+    rw [pow_succ', ← div_div, div_le_div_iff_of_pos_right (pow_pos hg0 t), div_le_iff₀' hg0]
     refine (Finset.sum_le_sum fun o _ => mul_le_mul_of_nonneg_left (flipWealth_watch_le ha hab _)
-      (hr.pos t h o).le).trans (le_of_eq ?_)
+      (hr.pos t h o).le).trans ?_
     obtain ⟨n, c⟩ := rises a b M t h
+    have hn : 0 ≤ (b / a) ^ n := pow_nonneg (div_pos (ha.trans hab) ha).le n
     cases c
-    · simp only [flipWealth, Bool.false_eq_true, ite_false]
+    · simp only [flipWealth, Bool.false_eq_true, ite_false, mul_one]
       rw [← Finset.sum_mul, hr.sum_one, one_mul]
+      exact le_mul_of_one_le_left hn hg
     · simp only [flipWealth, ite_true]
-      rw [← hM t h, Finset.sum_div, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun o _ => by ring
+      calc _ = (b / a) ^ n * ((∑ o, r t h o * M (t + 1) (Fin.snoc h o)) / a) := by
+            rw [Finset.sum_div, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun o _ => by ring
+        _ ≤ (b / a) ^ n * (g * M t h / a) :=
+            mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (hM t h) ha.le) hn
+        _ = _ := by ring
 
 omit [Fintype O] in
 private theorem refuted_of_rises {M : (t : ℕ) → (Fin t → O) → ℝ} {a b : ℝ} {n : ℕ} (hn : 0 < n)
@@ -363,22 +374,37 @@ private theorem refuted_of_rises {M : (t : ℕ) → (Fin t → O) → ℝ} {a b 
       simp [flipWealth]
 
 open Classical in
+/-- The same for a price that may grow on average, by at most the factor `g` per round. Then the
+chance that it rises `n` times within `T` rounds is at most `g ^ T * (a / b) ^ n`. -/
+theorem rises_le_of_growth {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O) → ℝ} {g : ℝ}
+    (hg : 1 ≤ g) (hM : ∀ t h, ∑ o, r t h o * M (t + 1) (Fin.snoc h o) ≤ g * M t h)
+    (h0 : ∀ t h, 0 ≤ M t h) {a b : ℝ} (ha : 0 < a) (hab : a < b) (n T : ℕ) :
+    ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => n ≤ (rises a b M T h).1),
+      probability r T h ≤ g ^ T * (a / b) ^ n := by
+  have hb := ha.trans hab
+  have hg0 : 0 < g := one_pos.trans_le hg
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp only [Nat.zero_le, Finset.filter_true, pow_zero, mul_one]
+    exact (sum_probability hr T).le.trans (one_le_pow₀ hg)
+  refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
+    fun h _ _ => (probability_pos hr T h).le)
+    (truth_survives hr (flipWealth_evidence hr hg hM h0 ha hab)
+      (mul_pos (pow_pos hg0 T) (pow_pos (div_pos ha hb) n)) T)
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ h, ?_⟩
+  obtain ⟨s, hs, h1⟩ := refuted_of_rises hn T h (Finset.mem_filter.mp hh).2
+  refine ⟨s, hs, ?_⟩
+  rw [one_div, mul_inv, ← inv_pow (a / b), inv_div, ← div_eq_inv_mul]
+  exact div_le_div₀ ((pow_nonneg (div_pos hb ha).le n).trans h1) h1 (pow_pos hg0 s)
+    (pow_le_pow_right₀ hg hs)
+
+open Classical in
 /-- **No One Expects to Go Back and Forth**: if a price is fair, the chance that it ever rises `n`
 times from `a` or less to `b` or more is at most `(a / b) ^ n`. This is Dubins' inequality. -/
 theorem rises_le {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O) → ℝ}
     (hM : FairPrice r M) (h0 : ∀ t h, 0 ≤ M t h) {a b : ℝ} (ha : 0 < a) (hab : a < b) (n T : ℕ) :
     ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => n ≤ (rises a b M T h).1),
       probability r T h ≤ (a / b) ^ n := by
-  have hb := ha.trans hab
-  rcases n.eq_zero_or_pos with rfl | hn
-  · simp only [Nat.zero_le, Finset.filter_true, pow_zero]
-    exact (sum_probability hr T).le
-  refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
-    fun h _ _ => (probability_pos hr T h).le)
-    (truth_survives hr (flipWealth_evidence hr hM h0 ha hab) (pow_pos (div_pos ha hb) n) T)
-  refine Finset.mem_filter.mpr ⟨Finset.mem_univ h, ?_⟩
-  obtain ⟨s, hs, h1⟩ := refuted_of_rises hn T h (Finset.mem_filter.mp hh).2
-  exact ⟨s, hs, by rwa [one_div, ← inv_pow, inv_div]⟩
+  simpa using rises_le_of_growth hr le_rfl (fun t h => by rw [one_mul, hM t h]) h0 ha hab n T
 
 variable {Θ : Type*} [Fintype Θ]
 
