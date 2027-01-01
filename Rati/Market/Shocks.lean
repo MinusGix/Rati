@@ -38,9 +38,9 @@ not need them.
 
 ## What is not covered
 
-The lists are finite and the ideas give complete chances for the next outcome. Both tests can only
-find that something is wrong. They do not say which idea is missing, and a truth may be missing from
-the list without ever failing them.
+The lists are finite and the ideas give complete chances for the next outcome. A truth may be
+missing from the list without ever failing the tests. `MissingIdea` shows when this happens, and
+what a failed test says about the idea that is missing.
 -/
 
 namespace Rati.Market
@@ -284,22 +284,22 @@ noncomputable def rises (a b : ℝ) (M : (t : ℕ) → (Fin t → O) → ℝ) :
 
 /-- The wealth of the trader who buys when the price is at most `a` and sells when it is at least
 `b`, each time with everything that they have. -/
-private noncomputable def wealth (a b : ℝ) (s : ℕ × Bool) (m : ℝ) : ℝ :=
+noncomputable def flipWealth (a b : ℝ) (s : ℕ × Bool) (m : ℝ) : ℝ :=
   (b / a) ^ s.1 * if s.2 then m / a else 1
 
-private theorem wealth_watch_le {a b : ℝ} (ha : 0 < a) (hab : a < b) (s : ℕ × Bool) {m : ℝ} :
-    wealth a b (watch a b s m) m ≤ wealth a b s m := by
+theorem flipWealth_watch_le {a b : ℝ} (ha : 0 < a) (hab : a < b) (s : ℕ × Bool) {m : ℝ} :
+    flipWealth a b (watch a b s m) m ≤ flipWealth a b s m := by
   have hpow : ∀ n : ℕ, 0 ≤ (b / a) ^ n := fun n => pow_nonneg (div_pos (ha.trans hab) ha).le n
   obtain ⟨n, c⟩ := s
   cases c
   · simp only [watch, Bool.false_eq_true, ite_false]
     split_ifs with h
-    · simp only [wealth, ite_true, Bool.false_eq_true, ite_false]
+    · simp only [flipWealth, ite_true, Bool.false_eq_true, ite_false]
       exact mul_le_mul_of_nonneg_left ((div_le_one ha).mpr h) (hpow n)
     · exact le_rfl
   · simp only [watch, ite_true]
     split_ifs with h
-    · simp only [wealth, ite_true, Bool.false_eq_true, ite_false, mul_one, pow_succ]
+    · simp only [flipWealth, ite_true, Bool.false_eq_true, ite_false, mul_one, pow_succ]
       exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h ha.le) (hpow n)
     · exact le_rfl
 
@@ -307,10 +307,10 @@ private theorem wealth_watch_le {a b : ℝ} (ha : 0 < a) (hab : a < b) (s : ℕ 
 def FairPrice (r : Chances O) (M : (t : ℕ) → (Fin t → O) → ℝ) : Prop :=
   ∀ t h, ∑ o, r t h o * M (t + 1) (Fin.snoc h o) = M t h
 
-private theorem wealth_evidence {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O) → ℝ}
+private theorem flipWealth_evidence {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O) → ℝ}
     (hM : FairPrice r M) (h0 : ∀ t h, 0 ≤ M t h) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    Evidence r fun t h => wealth a b (rises a b M t h) (M t h) where
-  start h := (wealth_watch_le ha hab _).trans (by simp [wealth])
+    Evidence r fun t h => flipWealth a b (rises a b M t h) (M t h) where
+  start h := (flipWealth_watch_le ha hab _).trans (by simp [flipWealth])
   nonneg t h := by
     refine mul_nonneg (pow_nonneg (div_pos (ha.trans hab) ha).le _) ?_
     split_ifs
@@ -321,13 +321,13 @@ private theorem wealth_evidence {r : Chances O} (hr : Proper r) {M : (t : ℕ) �
         watch a b (rises a b M t h) (M (t + 1) (Fin.snoc h o)) := fun o => by
       rw [rises, Fin.init_snoc]
     simp only [h1]
-    refine (Finset.sum_le_sum fun o _ => mul_le_mul_of_nonneg_left (wealth_watch_le ha hab _)
+    refine (Finset.sum_le_sum fun o _ => mul_le_mul_of_nonneg_left (flipWealth_watch_le ha hab _)
       (hr.pos t h o).le).trans (le_of_eq ?_)
     obtain ⟨n, c⟩ := rises a b M t h
     cases c
-    · simp only [wealth, Bool.false_eq_true, ite_false]
+    · simp only [flipWealth, Bool.false_eq_true, ite_false]
       rw [← Finset.sum_mul, hr.sum_one, one_mul]
-    · simp only [wealth, ite_true]
+    · simp only [flipWealth, ite_true]
       rw [← hM t h, Finset.sum_div, Finset.mul_sum]
       exact Finset.sum_congr rfl fun o _ => by ring
 
@@ -335,7 +335,7 @@ omit [Fintype O] in
 private theorem refuted_of_rises {M : (t : ℕ) → (Fin t → O) → ℝ} {a b : ℝ} {n : ℕ} (hn : 0 < n)
     (t : ℕ) (h : Fin t → O) (hc : n ≤ (rises a b M t h).1) :
     ∃ (s : ℕ) (hs : s ≤ t), (b / a) ^ n ≤
-      wealth a b (rises a b M s (upTo hs h)) (M s (upTo hs h)) := by
+      flipWealth a b (rises a b M s (upTo hs h)) (M s (upTo hs h)) := by
   have hstep : ∀ (s : ℕ × Bool) (m : ℝ), s.1 < n → n ≤ (watch a b s m).1 →
       watch a b s m = (n, false) := by
     rintro ⟨k, c⟩ m hk hc
@@ -349,18 +349,18 @@ private theorem refuted_of_rises {M : (t : ℕ) → (Fin t → O) → ℝ} {a b 
   | zero =>
     refine ⟨0, le_rfl, ?_⟩
     have h1 := hstep (0, false) (M 0 h) hn hc
-    change _ ≤ wealth a b (watch a b (0, false) (M 0 h)) (M 0 h)
+    change _ ≤ flipWealth a b (watch a b (0, false) (M 0 h)) (M 0 h)
     rw [h1]
-    simp [wealth]
+    simp [flipWealth]
   | succ t ih =>
     by_cases h1 : n ≤ (rises a b M t (Fin.init h)).1
     · obtain ⟨s, hs, h2⟩ := ih (Fin.init h) h1
       exact ⟨s, hs.trans t.le_succ, h2⟩
     · refine ⟨t + 1, le_rfl, ?_⟩
       have h2 := hstep _ _ (not_le.mp h1) hc
-      change _ ≤ wealth a b (watch a b (rises a b M t (Fin.init h)) (M (t + 1) h)) (M (t + 1) h)
+      change _ ≤ flipWealth a b (watch a b (rises a b M t (Fin.init h)) (M (t + 1) h)) (M (t + 1) h)
       rw [h2]
-      simp [wealth]
+      simp [flipWealth]
 
 open Classical in
 /-- **No One Expects to Go Back and Forth**: if a price is fair, the chance that it ever rises `n`
@@ -375,7 +375,7 @@ theorem rises_le {r : Chances O} (hr : Proper r) {M : (t : ℕ) → (Fin t → O
     exact (sum_probability hr T).le
   refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
     fun h _ _ => (probability_pos hr T h).le)
-    (truth_survives hr (wealth_evidence hr hM h0 ha hab) (pow_pos (div_pos ha hb) n) T)
+    (truth_survives hr (flipWealth_evidence hr hM h0 ha hab) (pow_pos (div_pos ha hb) n) T)
   refine Finset.mem_filter.mpr ⟨Finset.mem_univ h, ?_⟩
   obtain ⟨s, hs, h1⟩ := refuted_of_rises hn T h (Finset.mem_filter.mp hh).2
   exact ⟨s, hs, by rwa [one_div, ← inv_pow, inv_div]⟩

@@ -92,8 +92,17 @@ What if something like this happens only once or twice? `Ladder.lean` is about w
 
 One does not know the true chances, so one shock does not say which row one is in. Two tests need only one's own prices and a list.
 
-- **Being converted again and again** (`conversions_refute`). If the truth is on the list, the chance that the share of an idea rises `n` times from `a` to `b` is at most `(a / b) ^ n / s`. So whoever goes back and forth should doubt the whole list. The proof names the winner: a trader who buys the idea whenever it is out of favour.
+- **Being converted again and again** (`conversions_refute`). If the truth is on the list, the chance that the share of an idea rises `n` times from `a` to `b` is at most `(a / b) ^ n / s`. So whoever goes back and forth should doubt the whole list.
 - **Somebody foretold it** (`luck_has_no_author`). After the event one can always invent an idea that predicted it. It counts only as far as it explains the past better than its own description length. If the prices are right, no idea on any list written down beforehand does so by more than `log (1 / δ)`, except with the chance `δ`.
+
+**Which idea is missing** (`MissingIdea.lean`). Somebody who keeps winning bets against us has an idea. Their bets define complete chances for what happens next, and their capital is exactly how much better these explain the past than our prices do (`winner_is_idea`). Every idea can bet in this way, and the bets define the same idea again (`idea_is_winner`). So an alarm is itself a missing idea, and one only has to read it. It is better than our prices, though it need not be the truth.
+
+- **What repeated conversions say** (`revival_wins`). The winner is the trader who buys an old idea when it is out of favour and sells it when it is back. Their idea is: *once this idea has fallen out of favour, it is right until it is back in favour*. At each moment it says what an old idea or the old prices say. So what was missing is not a new prediction but a condition, *when* to believe which. Each conversion makes it better by the factor `b / a`, and after enough of them one is almost sure of it (`insight_of_conversions`).
+- **What they cannot say** (`blind_spot`). Suppose all ideas on the list see only some feature of what happens, and one of them is right about this feature. Then conversions are as rare as if it were entirely true. In `silent_and_wrong` both ideas are about the first entry of a pair and take the second for a fair coin. It is almost always the same, the avoidable surprise grows for ever, and no alarm rings.
+- **Searching on purpose** (`search_ends`, `discoveries_le`). So somebody has to look elsewhere. Let watchers look at the prices and propose ideas, and adopt a proposal if it explains the past better by more than twice its description length plus `g`. This ends after finitely many discoveries. They are real: if only `x` is missing, `n` discoveries happen with a chance of at most `exp (x - g n)`, although one searches in hindsight.
+- **What is reached** (`nothing_left`, `conversions_stop`). In the end no watcher explains the past much better. If revivals are among the proposals, the final prices go through only a bounded number of conversions, however long the past is.
+
+So one's own changes of mind show one kind of missing idea, a new condition on old ideas. They do not show that all ideas overlook something, or that all are wrong in the same steady way. For that one needs a watcher who looks there.
 
 ## 7. Multiplying instead of adding
 
@@ -121,5 +130,5 @@ Relations between concepts cost nothing once they are known. If every world that
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
 5. **Where assumptions come from.** `Ladder.lean` is given a list of assumptions and finitely many worlds. Is there a good list for a market over sentences, and can its quotes be made to follow a ladder? With infinitely many worlds there may be no first level and no end of shocks.
-6. **From the alarm to the new idea.** The tests in `Shocks.lean` say that the list is wrong, and not what is missing. Does the trader who wins when one is converted again and again say anything about the missing idea?
+6. **Where to look.** `MissingIdea.lean` is given its watchers. Nothing inside a list of ideas shows what all of them overlook. Is there a good order in which to try new features, and does a real discovery in one place say where to look next?
 7. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
