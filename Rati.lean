@@ -202,6 +202,9 @@ import Rati.Market.UnseenCondition
 import Rati.Market.Forgetting
 import Rati.Market.MonitorCore
 import Rati.Market.Monitor
+import Rati.Market.FindingConditions
+import Rati.Market.ConditionCore
+import Rati.Market.Condition
 import Rati.Market.WhereToLook
 import Rati.Market.Concepts
 import Rati.Market.WhoAsks

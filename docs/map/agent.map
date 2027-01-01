@@ -2156,7 +2156,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,Forgetting,MonitorCore,Monitor,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,Forgetting,MonitorCore,Monitor,FindingConditions,ConditionCore,Condition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.

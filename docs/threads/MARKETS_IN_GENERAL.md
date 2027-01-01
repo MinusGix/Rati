@@ -136,7 +136,7 @@ All this can be used on data. Several ideas give chances to what happens next, f
 **The program** (`MonitorCore.lean`, `tools/Monitor.lean`). It reads a table with the chances that each idea gave to what then happened. It runs twelve such learners, from the average of all ideas down to `s = 1 / 2048`, and compares them with each idea. If for each idea some learner explains the past better by enough, the alarm rings.
 
 - **False alarms are rare** (`alarm_le`). If some idea on the list is right throughout, the alarm *ever* rings with a chance of at most `2 ^ (-bits)`. One may look after each round and stop when one likes. This is proved for the program itself, with all its rounding. A learner may have any weights if it picks them beforehand, so rounded weights do no harm. Only the scores need care, and they are integers that are rounded against the alarm (`scores_hold`).
-- **The average can be refuted, too** (`explains_le`). Then it is not "both at once", and a condition is missing.
+- **All fixed shares can be refuted at once** (`refutesFixed_le`). Maybe the ideas are right all at once, each with its share. Nobody has to guess these shares. One number bounds what any of them could explain (`fixed_shares_le`), and it is exact for the best ones. If a learner that switches beats this bound, a condition is missing. (`explains_le` refutes only equal shares. An earlier version of the program took this for enough. It was wrong about ideas that are right with 80 % and 20 % in no order, and it was hasty about the docs below.)
 - **What is not proved.** Nothing is said about how soon the alarm rings, about the part that reads and prints, or about whether the ideas really gave their chances beforehand.
 
 ```bash
@@ -153,16 +153,66 @@ lake build monitor
 
 The demo has two small models of characters. One has learned from the prose in `docs/`, and the other from Lean code without comments. They read four texts. The numbers are bits of surprise per character, and the alarm has a chance of at most 1 in 1024 to be false.
 
-| text | better model | average | best learner that switches | alarm | verdict |
+| text | better model | best fixed shares | best learner that switches | alarm | verdict |
 | --- | --- | --- | --- | --- | --- |
-| Lean files with comments | 4.343 | 3.203 | **3.003** | character 167 | a condition is missing |
-| other docs | 3.239 | 3.471 | **3.188** | character 1010 | a condition is missing |
+| Lean files with comments | 4.343 | 3.169 | **3.003** | character 167 | a condition is missing |
+| other docs | 3.239 | **3.152** | 3.188 | character 1010 | both at once (93 % prose) is not refuted |
 | drawn from the average of both | 4.346 | **2.272** | 2.359 | character 16 | both at once |
-| drawn from the prose model | **1.680** | 2.279 | 1.681 | none | nothing to report |
+| drawn from the prose model | **1.680** | 1.680 | 1.681 | none | nothing to report |
 
 On the Lean files, the learner with `s = 1 / 64` gave up each model 1562 times. If a model were right, one should expect at most 33 times.
 
-**It says that a condition is missing, and not which one.** The obvious guess can be wrong. In the docs the learner believes the code model for about a tenth of the characters. Only a third of these are in what is marked as code, a formula or a link. The longest stretches are deep indentation.
+So far it says that a condition is missing, and not which one.
+
+### Which condition is missing?
+
+Usually one knows more before each round than the ideas use: where one is, what time it is, what came before. Write this down as answers to questions. Does one of them say when to believe which idea? One has to look back to find out, and looking back is how one fools oneself. So what can such a search know?
+
+- **Carry over one belief** (`guided_best`). Let the answers say how likely it is that the same idea stays right, and where one goes otherwise. Then the best prediction keeps *one* belief through all rounds, and the answer loosens it. It seems natural to keep a separate memory for each answer, but this cuts to pieces what lasts.
+- **Evidence comes from changes and not from rounds** (`few_changes_say_little`). If the condition changed `m` times in `T` rounds, then knowing it is worth at most `log n + m (1 + log (n T / m))`. Something that changed once may explain a million rounds, and so may everything else that changed about then.
+- **Any search is allowed, if it pays** (`matters_le`). Choose the questions as you like, also after looking at everything. Each choice costs its description length, and all choices together are one bet (`sum_cost_le`). Let any explanation be right that does not use the answers: one idea, all ideas at once with any fixed shares, or an unseen condition as the learners expect it. Then the program *ever* says that some questions matter with a chance of at most `2 ^ (-bits)`. The answers may even react to what happens (`luck_in_any_world`).
+- **It can tell that you have not asked enough** (`left_out_le`). Let the best belief after each answer always be the same, whatever it is. If a learner that remembers still does better, something else is missing, and it lasts.
+- **Try the wrong times** (`placebo_le`). Perhaps no explanation on the list is right. Then a useless column can look good, because nearly everything that changes the learner a little does. So move all columns to other times and search again. If their times do not matter, the true times win against 19 others with a chance of 1 in 20.
+
+**The program** (`ConditionCore.lean`, `tools/MonitorSearch.lean`). In the table for the monitor, a column whose name begins with `?` or `#` is a question. A fast search adds one question after the other, as long as the next one beats all questions at all wrong times. Nothing is proved about this search, and nothing has to be. A second program with a proof plays the record again with the questions that were found, and only this one may say "certain".
+
+On the Lean files it gets 15 questions, and one of them is a coin that is thrown for each character. It finds this (shortened):
+
+```text
+  question       answers  bits       at other times
+  comment        3        4597       110
+  last_word      576      2839       -107
+  prev2          136      2113       -54
+  ...
+  coin           2        32         -11
+
+Found: comment (+4597 bits), then prev2 (+2605 bits), then prev (+4004 bits), ...
+CERTAIN: with these questions one can explain the data better than with any fixed shares and any
+learner without questions. [...] The first 4876 rounds are enough to say so.
+
+  comment  rounds   prose  code   forget
+  code     60718    21%    79%    50%
+  block    17044    91%    9%     60%
+  line     254      83%    17%    45%
+```
+
+So the missing condition is whether one is in a comment, and nobody told the program what a comment is good for. The surprise falls from 3.003 to 2.853 bits per character, and it would be 2.500 if one always knew which model is better. If `comment` is the only question, the program adds: *something else is missing, and it lasts*.
+
+The docs are more interesting. There no learner that switches beats fixed shares, so without questions one cannot see that a condition is missing. With questions one can. The previous character is worth 1086 bits, and whether one is between backticks is worth 997. The most telling characters are the backtick, `(`, `$` and `|`. After them the code model is right about as often as the prose model, or more often. What looked like a mix was a condition that changes too fast to be seen by its persistence.
+
+**How much of the record does one need?** In made-up streams a condition with two sides says which of two ideas is right, and six other columns come and go without meaning. This is how often it was found, and how often it was certain at 10 bits.
+
+| changes | rounds from one to the next | found | certain |
+| --- | --- | --- | --- |
+| about 3 | 100 or 1000 | 39 of 115 | 0 of 115 |
+| about 10 | 10 | 27 of 40 | 0 of 40 |
+| about 10 | 100 or 1000 | 87 of 93 | 29 of 93 |
+| about 30 | 10 | 65 of 65 | 54 of 65 |
+| about 30 | 100 or 1000 | 50 of 50 | 48 of 50 |
+
+So it is the number of changes that counts, as long as there are enough rounds to see which side is up. And if nothing was to be found, the search found something in 36 of 1200 streams. It never called this certain, although it was run at 2 bits, where a quarter would be allowed.
+
+**What is not covered.** The program cannot check whether an answer was known before the round, and an answer that leaks the outcome looks like an excellent condition. It says that questions predict, and not that they are the cause. A trend, or anything else that does not come back, breaks the test with the wrong times. In both texts the position in the text (`round`) seems to be worth hundreds of bits, and most of this is there at other times, too. And one still has to have the idea to ask about comments.
 
 **What a shock destroys** (`WhatShocksDestroy.lean`). So far a shock was bad news for somebody who remembers everything. A limited mind remembers its past in the terms of its present ideas, and lets go of the rest as noise. Then a better idea comes and asks about the noise. What should one have kept? The obvious guess is: the anomalies, for they are what the next idea will explain. This is not safe, and no other fixed rule is.
 
@@ -295,5 +345,5 @@ What is missing from nearly all of the above, as a check on new questions:
 6. **What counts as a case.** By `WhatShocksDestroy.lean` a few whole cases save most of the past for later ideas. But what if the old idea has decided what a case is, or which parts of it are written down? How raw can a memory be, and what does a shock destroy if it changes the cases themselves?
 7. **Asking at a price.** In `Asking.lean` questions are free, answers are reliable, and one can set each feature alone. When is a question worth its price, if the answers are noisy, if some causes are likelier than others, or if one can only pull levers that change several things at once? And where should one look for the first surprise?
 8. **Conditions that depend on what happens.** In `UnseenCondition.lean` an unseen condition changes by chance, and one knows how often. What if it reacts to the outcomes, or to what one predicts? And which feature is worth looking at to see a condition that does not show in the outcomes?
-9. **Which condition is it?** The [monitor](#a-monitor) says in each round which idea it would believe. This is a record of the missing condition, with errors. How much of it does one need to find a feature that predicts it, and when is such a feature more than an accident of hindsight?
+9. **Which question should one ask?** [Given a list of questions](#which-condition-is-missing), one can find those that say when to believe which idea, and tell that something else is missing. Where do new questions come from? The record shows in which rounds the known answers fail. Is there a way to get from there to a question that nobody has asked, which is better than trying all that one can write down?
 10. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

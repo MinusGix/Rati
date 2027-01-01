@@ -5,9 +5,13 @@
     lake build monitor
     .lake/build/bin/monitor OUTDIR/lean.csv
 
-One model has learned from prose in `docs/`, and one from Lean code without comments. Both predict the
-next character from the last four. The files are read from a fixed commit, so the numbers in
+One model has learned from prose in `docs/`, and one from Lean code without comments. Both predict
+the next character from the last four. The files are read from a fixed commit, so the numbers in
 `docs/threads/MARKETS_IN_GENERAL.md` stay the same. No external dependencies.
+
+Each line also answers some questions about the text before this character, such as whether it is in
+a comment. Their columns begin with ? or #. The monitor finds out which of them say when to believe
+which model. One of them, `coin`, is thrown for each character and says nothing.
 
     lean.csv      Lean files with their comments: the models are right in turns
     docs.csv      other docs: mostly prose, with pieces that look like code
@@ -75,6 +79,46 @@ def draw(chances, length, seed):
     return xs
 
 
+def kind(c):
+    """What sort of character this is."""
+    if c.isalpha():
+        return "letter"
+    return {"\n": "newline", " ": "blank"}.get(c, "digit" if c.isdigit() else "sign")
+
+
+def name(c):
+    """A character as one word of a table."""
+    return {"\n": "newline", " ": "blank", ",": "comma", "": "none"}.get(c, c)
+
+
+def questions(text, seed):
+    """What one knows before each character, from the text before it."""
+    rng = random.Random(seed)
+    inside, ticks = "code", False
+    line = word = last = before = ""
+    yield ("?prev", "?prev2", "?prev_kind", "?prev2_kind", "?comment", "?backticks", "?line_first",
+           "#column", "#indent", "#words_in_line", "#word_len", "?last_word", "?before_word",
+           "#round", "?coin")
+    for i, c in enumerate(text):
+        a, b = text[i - 1:i], text[i - 2:i - 1] if i > 1 else ""
+        yield tuple(map(str, (
+            name(a), name(b), kind(a), kind(b), inside, "inside" if ticks else "outside",
+            name(line.strip()[:1]), len(line), len(line) - len(line.lstrip()), len(line.split()),
+            len(word), last if 0 < len(last) < 6 else "long" if last else "none", name(before),
+            i + 1, rng.choice(("heads", "tails")))))
+        # Comments of Lean, and code marks within one paragraph of Markdown.
+        if inside == "code" and a + c in ("/-", "--"):
+            inside = "block" if c == "-" and a == "/" else "line"
+        elif (inside, a + c) == ("block", "-/") or (inside, c) == ("line", "\n"):
+            inside = "code"
+        ticks = (not ticks if c == "`" else ticks) and a + c != "\n\n"
+        line = "" if c == "\n" else line + c
+        if c.isalpha():
+            word += c
+        else:
+            last, word, before = word or last, "", c
+
+
 def main():
     out = pathlib.Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -88,19 +132,24 @@ def main():
     def average(past):
         return [(p + q) / 2 for p, q in zip(*(m.chances(past) for m in models))]
 
-    streams = {
-        "lean": encode(read(*(f"Rati/Market/{f}.lean" for f in ("Asking", "Shocks", "Caution")))),
-        "docs": encode(read(*held_out)[:60000]),
-        "average": draw(average, 20000, 1),
-        "prose": draw(models[0].chances, 20000, 2),
+    def drawn(chances, seed):
+        return "".join(LETTERS[x] or "�" for x in draw(chances, 20000, seed))
+
+    texts = {
+        "lean": read(*(f"Rati/Market/{f}.lean" for f in ("Asking", "Shocks", "Caution"))),
+        "docs": read(*held_out)[:60000],
+        "average": drawn(average, 1),
+        "prose": drawn(models[0].chances, 2),
     }
-    for name, xs in streams.items():
-        with open(out / f"{name}.csv", "w") as f:
-            f.write("prose,code\n")
-            for i, x in enumerate(xs):
+    for title, text in texts.items():
+        xs, asked = encode(text), questions(text, 3)
+        with open(out / f"{title}.csv", "w") as f:
+            f.write(",".join(("prose", "code") + next(asked)) + "\n")
+            for i, (x, answers) in enumerate(zip(xs, asked)):
                 past = xs[max(0, i - ORDER):i]
-                f.write(",".join(repr(m.chances(past, [x])[0]) for m in models) + "\n")
-        print(f"{out / name}.csv: {len(xs)} characters")
+                chances = (repr(m.chances(past, [x])[0]) for m in models)
+                f.write(",".join((*chances, *answers)) + "\n")
+        print(f"{out / title}.csv: {len(xs)} characters")
 
 
 if __name__ == "__main__":

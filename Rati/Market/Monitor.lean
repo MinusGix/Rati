@@ -17,7 +17,8 @@ is about the program itself, with all its rounding, and not about an ideal versi
   of at most `2 ^ (-bits)`. One may look after each round and stop when one likes.
 * **`refutes_le`**: the same for each idea on its own.
 * **`explains_le`**: the same for a learner instead of an idea. For the average of all ideas this
-  says when "both at once" is refuted, so that a condition is missing.
+  says when "both at once, with equal shares" is refuted. The ideas may still be right at once with
+  other shares. For this see `refutesFixed_le` in `Condition.lean`.
 * **`turns_le`**: if an idea is right, the program seldom counts many conversions away from it.
 * **`scores_hold`**: the program's scores enclose the true ones at each moment.
 
@@ -77,8 +78,10 @@ theorem Score.Holds.mul {x : Score} {p : ℝ} (h : x.Holds p) (num : ℕ) {den :
     rw [pow_add]
     field_simp
 
-/-- What the program calls certain is true. -/
-theorem Score.beats_sound {x y : Score} {p q : ℝ} (hx : x.Holds p) (hy : y.Holds q) {bits : ℕ}
+/-- What the program calls certain is true. Of the score that is beaten, only the upper bound
+matters. -/
+theorem Score.beats_sound {x y : Score} {p q : ℝ} (hx : x.Holds p)
+    (hy : q ≤ (y.hi : ℝ) / 2 ^ y.scale) {bits : ℕ}
     (h : x.beats bits y = true) : 2 ^ bits * q ≤ p := by
   obtain ⟨h0, h1⟩ := (Bool.and_eq_true _ _).mp h
   replace h0 := bne_iff_ne.mp h0
@@ -88,7 +91,7 @@ theorem Score.beats_sound {x y : Score} {p q : ℝ} (hx : x.Holds p) (hy : y.Hol
   have h3 : (y.hi : ℝ) ≤ 2 ^ (y.hi.log2 + 1) := by exact_mod_cast (Nat.lt_log2_self (n := y.hi)).le
   have h4 : bits + (y.hi.log2 + 1) + x.scale ≤ x.lo.log2 + y.scale := by omega
   calc (2 : ℝ) ^ bits * q ≤ 2 ^ bits * (2 ^ (y.hi.log2 + 1) / 2 ^ y.scale) :=
-        mul_le_mul_of_nonneg_left (hy.2.trans (div_le_div_of_nonneg_right h3 (by positivity)))
+        mul_le_mul_of_nonneg_left (hy.trans (div_le_div_of_nonneg_right h3 (by positivity)))
           (by positivity)
     _ ≤ 2 ^ x.lo.log2 / 2 ^ x.scale := by
         rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity), ← pow_add, ← pow_add,
@@ -186,9 +189,10 @@ theorem learner_eq (rates : Vector ℕ m) (R : Reports O n) (j : Fin m) (t : ℕ
   push_cast
   rw [div_mul_div_comm]
 
+omit [Fintype O] in
 /-- **The Scores Are Right**: at each moment they enclose the chances that each idea and each
 learner gave to everything that has happened. -/
-theorem scores_hold [NeZero n] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.idea i)) (t : ℕ)
+theorem scores_hold [NeZero n] (rates : Vector ℕ m) (hd : ∀ t h o, 0 < (R t h o).den) (t : ℕ)
     (h : Fin t → O) :
     (∀ i : Fin n, (after rates R t h).ideas[i].Holds (probability (R.idea i) t h)) ∧
       ∀ j : Fin m, (after rates R t h).learners[j].score.Holds
@@ -202,7 +206,7 @@ theorem scores_hold [NeZero n] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.ide
     obtain ⟨h, o, rfl⟩ : ∃ (g : Fin t → O) (o : O), h = Fin.snoc g o :=
       ⟨Fin.init h, h (Fin.last t), (Fin.snoc_init_self h).symm⟩
     obtain ⟨h1, h2⟩ := ih h
-    have hd := den_pos hR t h o
+    replace hd := hd t h o
     rw [after_succ]
     refine ⟨fun i => ?_, fun j => ?_⟩
     · rw [probability_snoc]
@@ -265,8 +269,8 @@ theorem refutes_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.idea
     (A := fun t h => (after rates R t h).refutes bits i = true) fun t h h1 => ?_
   simp only [State.refutes, List.any_eq_true, List.mem_finRange, true_and] at h1
   obtain ⟨j, h1⟩ := h1
-  obtain ⟨h2, h3⟩ := scores_hold rates hR t h
-  exact ⟨j, Score.beats_sound (h3 j) (h2 i) h1⟩
+  obtain ⟨h2, h3⟩ := scores_hold rates (den_pos hR) t h
+  exact ⟨j, Score.beats_sound (h3 j) (h2 i).2 h1⟩
 
 open Classical in
 /-- **False Alarms Are Rare**: if any idea on the list is right throughout, the chance that the
@@ -285,7 +289,7 @@ theorem alarm_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.idea i
 open Classical in
 /-- **A Learner Can Be Refuted, Too**: if learner `j` is right, the chance that the program ever
 says that it is not is at most `2 ^ (-bits)`. The learner with the rate `2 ^ 20` is the average of
-all ideas, so this tests "both at once". -/
+all ideas, so this tests "both at once, with equal shares". -/
 theorem explains_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.idea i)) (bits : ℕ)
     (j : Fin m) (T : ℕ) :
     ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => ∃ (t : ℕ) (ht : t ≤ T),
@@ -296,8 +300,8 @@ theorem explains_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.ide
     (A := fun t h => (after rates R t h).refutesLearner bits j = true) fun t h h1 => by
       simp only [State.refutesLearner, List.any_eq_true, List.mem_finRange, true_and] at h1
       obtain ⟨l, h1⟩ := h1
-      have h3 := (scores_hold rates hR t h).2
-      exact ⟨l, Score.beats_sound (h3 l) (h3 j) h1⟩
+      have h3 := (scores_hold rates (den_pos hR) t h).2
+      exact ⟨l, Score.beats_sound (h3 l) (h3 j).2 h1⟩
   convert h0
 
 end Alarm

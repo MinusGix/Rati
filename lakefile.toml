@@ -34,6 +34,10 @@ root = "Monitor"
 srcDir = "tools"
 
 [[lean_lib]]
+name = "MonitorSearch"
+srcDir = "tools"
+
+[[lean_lib]]
 name = "RatiSLT"
 
 [[lean_lib]]
