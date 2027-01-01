@@ -2064,6 +2064,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   one_look_tells_little feature_opens answers_become_features all_at_once
   memory_makes_up hidden_steps time_scales
   wrong_scale ladder_of_scales bit_too_long
+  surprise_finds_cause few_surprises needles_stay_hidden
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2144,7 +2145,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2196,6 +2197,9 @@ result: time_scales = The same world can be easy or hard to predict, depending o
 result: wrong_scale = A wrong scale shows what it shares with the right one, and being close does not count.
 result: ladder_of_scales = Unless things change smoothly. Then short looks find the scale roughly, and longer ones sharpen it.
 result: bit_too_long = Looking a bit too far ahead is nearly right. Looking a bit too short can be as bad as it gets.
+result: surprise_finds_cause = Whoever can try things out finds the cause of a surprise with few questions, in any world.
+result: few_surprises = Then there are at most as many surprises as there are things that matter.
+result: needles_stay_hidden = But before the first surprise, trying things out does not help.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]
