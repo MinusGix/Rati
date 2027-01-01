@@ -114,6 +114,12 @@ theorem Joint.fitting_mem (hJ : Joint eval both sure) {x : Quotes Φ}
   fitting_subset (C := {x | x U A ∈ Icc (0 : ℝ) 1})
     (isClosed_Icc.preimage (continuous_apply_apply U A)) (fun _ hp _ => hJ.ratio_mem hp U A) hx
 
+/-- Given a claim that cannot be true, all quotes are `0` by convention. -/
+theorem Joint.fitting_eq_zero (hJ : Joint eval both sure) {x : Quotes Φ}
+    (hx : x ∈ fitting eval both W) {U : Φ} (hU : ¬(given eval W U).Nonempty) (A : Φ) : x U A = 0 :=
+  fitting_subset (C := {x | x U A = 0}) (isClosed_eq (continuous_apply_apply U A) continuous_const)
+    (fun p hp _ => by rw [mem_ofPred_eq, ratio, hJ.price_eq_zero hU hp, div_zero]) hx
+
 /-- Prices given `U` are averages over the worlds in which `U` can be true. -/
 theorem Joint.ratio_outlook (hJ : Joint eval both sure) {p : Φ → ℝ} (hp : p ∈ outlook eval W)
     {U : Φ} (hU : 0 < p U) : ratio both p U ∈ outlook eval (given eval W U) := by

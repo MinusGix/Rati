@@ -2056,6 +2056,8 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   exists_steady_pricer exists_thinking_pricer expected_harm_le price_of_veto
   exists_unbeatable many_questions exists_coherent_inductor Joint.quotes_earned_le
   Joint.learning_from_surprises Joint.any_answer_fits surprises_teach
+  plan_iff_ladder blame Joint.small_reserve surprise_split unlisted_truth
+  conversions_refute luck_has_no_author
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2136,7 +2138,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2157,6 +2159,13 @@ result: Joint.quotes_earned_le = A price for every claim given every other claim
 result: Joint.learning_from_surprises = Learning follows Bayes' rule on average, in every direction that somebody watches, however surprising the evidence is.
 result: Joint.any_answer_fits = After a single surprise every answer is allowed.
 result: surprises_teach = Every day may bring a surprise.
+result: plan_iff_ladder = Behind what one believes there is a second belief for the case that the first fails entirely, then a third, and nothing else.
+result: blame = After a shock only assumptions that some least explanation breaks have to be doubted.
+result: Joint.small_reserve = A small share for other beliefs is not noticed until something happens that seemed almost impossible.
+result: surprise_split = A surprise is a change of mind plus what remains surprising in hindsight.
+result: unlisted_truth = If the truth is not on the list, the shocks go on for ever.
+result: conversions_refute = Whoever is converted again and again has the wrong list of ideas.
+result: luck_has_no_author = Bad luck is what no idea foretold that was written down before.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]

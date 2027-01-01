@@ -65,7 +65,37 @@ If `B` is observed, Bayes' rule asks that the new price of `A` is the old price 
 
 This is a form of what Demski says about foreseeable updates: "if you know how you're going to update, then your update had better be Bayesian". A signal is somebody who knows. The freedom that is left after a surprise is of the same kind as the freedom before any evidence: a constant for each signal, and nothing that lasts.
 
-## 6. Multiplying instead of adding
+## 6. Shocks
+
+What if something like this happens only once or twice? `Ladder.lean` is about what to believe then, and `Shocks.lean` about why it happened.
+
+**What to believe.** For finitely many worlds, a plan for every surprise is always a *ladder*: the ordinary beliefs, behind them a second belief that counts only if the first fails entirely, then a third, and so on (`plan_iff_ladder`). So a shock hands over to beliefs that were there before.
+
+- **Shocks are rare and final.** A certainty falls only to something that had the price `0` (`certain_stays`). Each time a whole level falls for good, so this happens fewer times than there are worlds (`shocks_lt`).
+- **Only a shock shows the second belief.** People with the same ordinary beliefs agree about everything until then, whatever their plans are (`same_until_shock`).
+- **Small prices work in the same way.** Keep a share `ε` for other beliefs. Evidence with an ordinary price well above `ε` does not wake them. Evidence whose ordinary price is far below `ε` times the price they give it hands over to them (`small_reserve`). A ladder is the limit of such reserves, each infinitely smaller than the one before.
+- **Only what is to blame has to go.** Let worlds differ in which assumptions they break, and never break more than necessary. Then exactly those claims are safe, whatever else the plan says, that are true in every least explanation of the shock (`blame`). An assumption that no least explanation breaks stays certain. Everything else may still change completely, because a world that breaks a single assumption can be different in every other way.
+
+**Why it happened.** Let each idea on a list have a share and give chances to events. The surprise at an event is the logarithm of one over its price.
+
+- **It has two parts** (`surprise_split`): how far one changes one's mind, and how surprising the event remains for the ideas that one holds afterwards. With ideas that settle every question, as with proofs, the second part is zero. Telling ideas apart more finely moves surprise from the second part to the first (`finer_explains_more`).
+- **Sudden insight needs a shock** (`price_le_of_insight`). One event can raise an idea from the share `s` to one half only if its price is at most `2 s`. Otherwise the idea has to climb through many smaller surprises. So beliefs that can never be shocked can never change suddenly, either.
+- **The second part is bad luck plus what all the ideas miss** (`three_causes`). Bad luck is the surprise that also the true chances give.
+
+| cause | who foretold it | what follows |
+| --- | --- | --- |
+| bad luck | nobody, not even the truth | nothing has to change |
+| a false belief | an idea on the list with a small share | one changes one's mind |
+| a missing idea | nothing on the list, but something that is not on it | shocks go on |
+
+- **If the truth is on the list**, all surprises of a whole life that are not bad luck add up to at most its description length `log (1 / s)` (`avoidable_le`). **If it is not**, and everything on the list always differs from it by a margin, they grow in proportion to time (`unlisted_truth`).
+
+One does not know the true chances, so one shock does not say which row one is in. Two tests need only one's own prices and a list.
+
+- **Being converted again and again** (`conversions_refute`). If the truth is on the list, the chance that the share of an idea rises `n` times from `a` to `b` is at most `(a / b) ^ n / s`. So whoever goes back and forth should doubt the whole list. The proof names the winner: a trader who buys the idea whenever it is out of favour.
+- **Somebody foretold it** (`luck_has_no_author`). After the event one can always invent an idea that predicted it. It counts only as far as it explains the past better than its own description length. If the prices are right, no idea on any list written down beforehand does so by more than `log (1 / δ)`, except with the chance `δ`.
+
+## 7. Multiplying instead of adding
 
 Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) takes expectations of logarithms. For beliefs this is what the market already does: the bet with the highest expected logarithm is one's own belief, and no other (`best_bet`). For acts it adds something (`Veto.lean`).
 
@@ -76,7 +106,7 @@ Let each hypothesis say which part of what matters is left after an act. On arit
 
 This is the cautious rule of Section 2 without a fixed level `δ`: the worse the disaster, the longer a hypothesis is listened to.
 
-## 7. What this says about concepts
+## 8. What this says about concepts
 
 An area can be watched only if it can be named. When a learner splits a concept (`Values/AsymmetricSharedOntologies.lean`), the parts become areas that can be protected. Before the split, a loss in one part can be hidden by a gain in another, since only the average over the concept is kept.
 
@@ -84,11 +114,12 @@ Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, wh
 
 Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it. A part that was thought to be empty still has prices given that something falls into it, and these were kept honest all along.
 
-## 8. Questions
+## 9. Questions
 
 1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do. For many claims at once, such a search has to stay among the averages over the worlds that are left, and knowing that set is itself hard.
 2. **Who proposes new areas?** Any procedure may, and its proposals are then protected. Which procedure finds an area soon after somebody starts to win in it? For areas in a language one can list them all. For a new concept one cannot.
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
-5. **Few surprises.** The bound allows a constant for each signal, so it says little about surprises that come once or twice. Is there a good way to spend this freedom, for instance by staying close to what was believed before?
-6. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
+5. **Where assumptions come from.** `Ladder.lean` is given a list of assumptions and finitely many worlds. Is there a good list for a market over sentences, and can its quotes be made to follow a ladder? With infinitely many worlds there may be no first level and no end of shocks.
+6. **From the alarm to the new idea.** The tests in `Shocks.lean` say that the list is wrong, and not what is missing. Does the trader who wins when one is converted again and again say anything about the missing idea?
+7. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

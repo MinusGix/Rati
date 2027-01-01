@@ -192,6 +192,8 @@ import Rati.Math.Unbeatable
 import Rati.Market.ManyQuestions
 import Rati.Market.Quotes
 import Rati.Market.Surprises
+import Rati.Market.Ladder
+import Rati.Market.Shocks
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
