@@ -57,12 +57,14 @@ def readDecimal (s : String) : Option (Int × Nat) := do
   let k : Int := frac.length - e
   return if k < 0 then (m * 10 ^ k.natAbs, 0) else (m, k.toNat)
 
-/-- Reads the natural logarithm of a chance. The exponential is rounded to 53 binary digits. -/
+/-- Reads the natural logarithm of a chance. The mantissa is rounded to 53 binary digits, and very
+small chances do not become `0`. -/
 def readLog (s : String) : Option (Int × Nat) := do
   let (m, k) ← readDecimal s
-  let (x, e) := (Float.exp (Float.ofInt m / Float.ofScientific 1 false k)).frExp
-  let a : Nat := (x * 2 ^ (53 : Float)).toUInt64.toNat
-  let e := e - 53
+  let y := Float.ofInt m / Float.ofScientific 1 false k / Float.log 2
+  let whole := y.floor
+  let a : Nat := ((2 : Float) ^ (y - whole) * 2 ^ (52 : Float)).toUInt64.toNat
+  let e : Int := (if whole < 0 then -(whole.abs.toUInt64.toNat : Int) else whole.toUInt64.toNat) - 52
   -- The chance is `a * 2 ^ e`, and for `e < 0` this is `a * 5 ^ (-e) / 10 ^ (-e)`.
   return if e < 0 then (a * 5 ^ e.natAbs, e.natAbs) else (a * 2 ^ e.toNat, 0)
 
