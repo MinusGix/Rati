@@ -24,7 +24,8 @@ the slope. The other keeps track of all possibilities at once.
 * **`neuron_waits`**, **`descent_waits`**: so a learner who follows the slope from weights of the
   size `ε` needs about `ε ^ (2 - k)` steps before the weights have doubled. Here `k` is the height
   of the step. Then it finds the truth (`descent_arrives`). From outside, this looks like a long
-  time without progress and a sudden insight.
+  time without progress and a sudden insight. For `k = 2` there is hardly any wait
+  (`descent_arrives_two`).
 * **`belief_small`**: somebody who keeps track of all weights at once, from the same examples, is
   almost sure after about `11 k log (8 k)` examples. So the evidence was there nearly all the time.
 
@@ -442,6 +443,52 @@ theorem descent_arrives (hk : 3 ≤ k) (hη : 0 < η) (hη1 : η ≤ 1) (hε : 0
     have h5 : 0 < ε ^ (k - 2) := pow_pos hε _
     rw [one_div, inv_pow, inv_mul_le_iff₀ h5]
     linarith
+  linarith
+
+/-- **Two Features Do Not Have to Wait**: for `k = 2`, both weights have reached `1 / 2` after at
+most `7 / (3 η) * log (1 / (2 ε))` steps. So here the time grows only with the logarithm of
+`1 / ε`. -/
+theorem descent_arrives_two (hη : 0 < η) (hη1 : η ≤ 1) (hε : 0 < ε) {T : ℕ}
+    (hT : 7 * Real.log (1 / (2 * ε)) ≤ 3 * η * T) : ∃ t ≤ T, 1 / 2 ≤ descend 2 η ε t := by
+  by_contra! h
+  have key : ∀ t ≤ T, ε * (1 + 3 / 4 * η) ^ t ≤ descend 2 η ε t := by
+    intro t
+    induction t with
+    | zero => intro _; simp [descend]
+    | succ t ih =>
+      intro ht
+      have h1 := ih (by lia)
+      have h2 := h t (by lia)
+      have h3 : 0 < descend 2 η ε t := lt_of_lt_of_le (by positivity) h1
+      rw [descend, pow_succ]
+      set w := descend 2 η ε t
+      have h4 : 3 / 4 ≤ 1 - w ^ 2 := by nlinarith
+      have h5 : w * (1 + 3 / 4 * η) ≤ w + η * ((1 - w ^ 2) * w ^ (2 - 1)) := by
+        have := mul_le_mul_of_nonneg_right h4 (mul_nonneg hη.le h3.le)
+        norm_num
+        linarith
+      calc ε * ((1 + 3 / 4 * η) ^ t * (1 + 3 / 4 * η))
+          = ε * (1 + 3 / 4 * η) ^ t * (1 + 3 / 4 * η) := by ring
+        _ ≤ w * (1 + 3 / 4 * η) := mul_le_mul_of_nonneg_right h1 (by positivity)
+        _ ≤ _ := h5
+  have h1 := (key T le_rfl).trans_lt (h T le_rfl)
+  have h2 : 0 < 1 + 3 / 4 * η := by positivity
+  have h3 := Real.log_lt_log (by positivity) h1
+  rw [Real.log_mul hε.ne' (pow_pos h2 T).ne', Real.log_pow] at h3
+  have h4 : Real.log (1 / (2 * ε)) = Real.log (1 / 2) - Real.log ε := by
+    rw [← Real.log_div (by norm_num) hε.ne']
+    congr 1
+    field_simp
+  have h5 : 3 / 7 * η ≤ Real.log (1 + 3 / 4 * η) := by
+    refine le_trans ?_ (Real.one_sub_inv_le_log_of_pos h2)
+    rw [← sub_nonneg]
+    have : 1 - (1 + 3 / 4 * η)⁻¹ - 3 / 7 * η =
+        (3 / 4 * η - 3 / 7 * η * (1 + 3 / 4 * η)) / (1 + 3 / 4 * η) := by
+      field_simp
+      ring
+    rw [this]
+    exact div_nonneg (by nlinarith) h2.le
+  have h6 := mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg (α := ℝ) T)
   linarith
 
 open MeasureTheory

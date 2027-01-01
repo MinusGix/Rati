@@ -2060,6 +2060,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   conversions_refute luck_has_no_author winner_is_idea revival_wins both_wins silent_and_wrong discoveries_le
   no_good_order leftover_together stairs conditions_come_second
   agreement_le neuron_waits
+  one_look_tells_little feature_opens answers_become_features all_at_once
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2140,7 +2141,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhereToLook,Descent,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhereToLook,Descent,Concepts,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2179,6 +2180,10 @@ result: stairs = Others have stairs, and then each discovery shows where to look
 result: conditions_come_second = What decides when an idea is right may show only after the idea has been found.
 result: agreement_le = A neuron notices nothing of a truth until it looks at all its parts.
 result: neuron_waits = So learning step by step waits long before a big insight, though nothing is missing in the data.
+result: one_look_tells_little = No concept is good for many questions that have nothing to do with each other.
+result: feature_opens = Unless it can be combined with others, and then it is worth about as much as there are combinations.
+result: answers_become_features = Good new concepts are answers to easier questions.
+result: all_at_once = Without these questions no invention helps, so it matters that somebody asks them.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]
