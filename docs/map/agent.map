@@ -2058,6 +2058,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   Joint.learning_from_surprises Joint.any_answer_fits surprises_teach
   plan_iff_ladder blame Joint.small_reserve surprise_split unlisted_truth
   conversions_refute luck_has_no_author winner_is_idea revival_wins silent_and_wrong discoveries_le
+  no_good_order leftover_together stairs conditions_come_second
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2138,7 +2139,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhereToLook,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2170,6 +2171,10 @@ result: winner_is_idea = Whoever keeps winning against us has an idea, and their
 result: revival_wins = Whoever is converted again and again lacks a condition, when to believe which of their ideas.
 result: silent_and_wrong = What none of our ideas looks at can go wrong for ever without an alarm.
 result: discoveries_le = A search for better ideas ends, and its discoveries are hardly ever luck.
+result: no_good_order = Before the first discovery, nothing one sees says where to look.
+result: leftover_together = Some truths show nothing until one looks at all their parts at once.
+result: stairs = Others have stairs, and then each discovery shows where to look next.
+result: conditions_come_second = What decides when an idea is right may show only after the idea has been found.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]

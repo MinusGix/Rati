@@ -104,7 +104,21 @@ One does not know the true chances, so one shock does not say which row one is i
 
 So one's own changes of mind show one kind of missing idea, a new condition on old ideas. They do not show that all ideas overlook something, or that all are wrong in the same steady way. For that one needs a watcher who looks there.
 
-## 7. Multiplying instead of adding
+## 7. Where to look
+
+What all ideas overlook has to be looked for. `WhereToLook.lean` asks whether there is a good order in which to try the features of a situation. A look at some of them is worth as much as it takes away from the average surprise at what happens.
+
+- **Before the first discovery there is no good order** (`no_good_order`). One may choose where to look by any rule that uses all that one has seen. As long as one looks in the wrong places, one sees only noise, and noise does not say where to look. So on average over `n` possible truths, the chance to have found the actual one after `T` looks is at most `T m / n` if each look covers `m` of them.
+- **Some truths are hidden together** (`leftover_together`). If an outcome says whether an odd number of `k` coins show heads, then a look at any `k - 1` of them shows nothing at all, and a look at all `k` shows everything. No partial success announces it. One has to try the groups, and there are `N choose k` of them (`search_together`).
+- **Others have stairs** (`stairs`). Whatever one has found so far, a few further features together take away at least `g` of what is left. Then a search that always takes a step that pays arrives after at most `log (number of outcomes) / g` steps. Here each discovery does show where to look next: at what pays *now*, even if it did not pay before.
+- **The highest step decides the cost.** With `N` features, a step of height `l` takes at most `(N + 1) ^ l` looks (`card_looks_le`). Many low steps are cheap, and one high step is expensive. For what is hidden together, the only step has the height of the whole group (`together_stairs`).
+- **Conditions come second** (`conditions_come_second`). Let an idea be right only under some condition that is independent of what the idea looks at and does not change what happens *on average*. Then a look at the condition alone shows nothing (`condition_hidden`). In the smallest example the idea alone shows something, and after it has been found, the condition shows, too. So a natural place to look after a discovery is what decides when it is right.
+
+This limits how much one can *look at*. Evidence is cheap by comparison. Whoever watches all `n` possibilities at once, each with the share `1 / n`, pays only about `2 log n` of surprise (`nothing_left`). So one can overlook something for very long although the evidence for it would be plentiful, because one would have to look at several things at once to see any of it.
+
+The height of the highest step is close to the *leap complexity* of Abbe, Boix-Adserà and Misiakiewicz ([paper](https://arxiv.org/abs/2302.11055)). They conjecture that it also governs how long neural networks need to learn a function by gradient descent.
+
+## 8. Multiplying instead of adding
 
 Scott Garrabrant's [geometric rationality](https://www.lesswrong.com/s/4hmf7rdfuXDJkxhfg) takes expectations of logarithms. For beliefs this is what the market already does: the bet with the highest expected logarithm is one's own belief, and no other (`best_bet`). For acts it adds something (`Veto.lean`).
 
@@ -115,7 +129,7 @@ Let each hypothesis say which part of what matters is left after an act. On arit
 
 This is the cautious rule of Section 2 without a fixed level `δ`: the worse the disaster, the longer a hypothesis is listened to.
 
-## 8. What this says about concepts
+## 9. What this says about concepts
 
 An area can be watched only if it can be named. When a learner splits a concept (`Values/AsymmetricSharedOntologies.lean`), the parts become areas that can be protected. Before the split, a loss in one part can be hidden by a gain in another, since only the average over the concept is kept.
 
@@ -123,12 +137,12 @@ Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, wh
 
 Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it. A part that was thought to be empty still has prices given that something falls into it, and these were kept honest all along.
 
-## 9. Questions
+## 10. Questions
 
 1. **Computing the prices.** The prices for infinite lists exist by the intermediate value theorem. Only finitely many traders are present in each round, so a rational search with small errors should do. For many claims at once, such a search has to stay among the averages over the worlds that are left, and knowing that set is itself hard.
 2. **Who proposes new areas?** Any procedure may, and its proposals are then protected. Which procedure finds an area soon after somebody starts to win in it? For areas in a language one can list them all. For a new concept one cannot.
 3. **Caution inside the prices.** A gap between buying and selling prices could widen where little evidence has been staked. Is acting on the worse price then the same as acting on unrefuted hypotheses?
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
 5. **Where assumptions come from.** `Ladder.lean` is given a list of assumptions and finitely many worlds. Is there a good list for a market over sentences, and can its quotes be made to follow a ladder? With infinitely many worlds there may be no first level and no end of shocks.
-6. **Where to look.** `MissingIdea.lean` is given its watchers. Nothing inside a list of ideas shows what all of them overlook. Is there a good order in which to try new features, and does a real discovery in one place say where to look next?
+6. **Where features come from.** `WhereToLook.lean` is given a list of features. A new feature built from old ones can turn a high step into a low one, such as the sum of two coins for a truth about three. Which new features are worth having before one knows what they are good for? Do discoveries come in families, so that one of them makes its relatives cheaper?
 7. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
