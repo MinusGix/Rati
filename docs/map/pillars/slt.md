@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 285 files (121,608 L, avg 427 L/file) · **Sprawl:** 10 files (cap 10)
+> **Priority:** `P1` · **Status:** `active` · **Core:** 286 files (122,095 L, avg 427 L/file) · **Sprawl:** 10 files (cap 10)
 
 **Summary:** Comparator-verified Watanabe and Hironaka foundations in vendor/slt and vendor/hironaka. RatiSLT proves empirical competition between arbitrary finite families of singular basins, Gaussian fluctuations at incompatible loss ties, posterior risk across multiple singularities, sample-size and temperature thresholds, posterior concept formation, almost sure recurrence and one-day reversals, critical Gaussian mixtures and stability of posterior observables, WBIC, symmetry tests for Gaussian cancellation, joint estimation from three temperatures, value and bias confounding, KL and strict Blackwell tests, sublevel filtrations, weighted integrability ideals, empirical markets with arbitrary disclosure dates and finite portfolios, and countable mixtures of empirical likelihoods.
 
@@ -146,6 +146,10 @@ flowchart LR
 - [`Shape.stochastic`](../../../RatiSLTExamples/NormalCrossing.lean#L268) (`reach: model`, `scope: general`) — Powered normal crossings with arbitrary dimension and prior order have genuinely random empirical free energy at every sample size at least two.
 - [`PhaseTransition.free_energy_formula`](../../../RatiSLTExamples/PhaseTransition.lean#L45) (`reach: model`, `scope: general`) — Complete Watanabe weak-limit formula for a singular product raised to power k+1 with prior order 2r, RLCT (r+1/2)/(k+1) and multiplicity equal to dimension.
 - [`PhaseTransition.moment_rate`](../../../RatiSLTExamples/PhaseTransition.lean#L65) (`reach: model`, `scope: general`) — The posterior 2t-th moment of the product coordinate has two-sided rate n^(-t/(k+1)) in probability.
+- [`Analytic/MissingMix.never_settles`](../../../RatiSLT/Analytic/MissingMix.lean#L195) (`reach: broad`, `scope: general`) — If two regions are equally good and predict differently, each of them loses almost all of its posterior share again and again on almost every stream, for every temperature and all learning coefficients.
+- [`Analytic/MissingMix.both_loss`](../../../RatiSLT/Analytic/MissingMix.lean#L79) (`reach: broad`, `scope: general`) — The average of the two best predictions is better than such a pair by the mean of log cosh of half the log likelihood ratio, which is positive exactly if they predict differently and at most an eighth of its variance.
+- [`Analytic/MissingMix.falls_behind`](../../../RatiSLT/Analytic/MissingMix.lean#L292) (`reach: broad`, `scope: general`) — On almost every stream this average beats the whole posterior at exactly this rate per observation.
+- [`ProductCoin.chain_exponents`](../../../RatiSLTExamples/ProductCoin.lean#L173) (`reach: model`, `scope: general`) — For a truth that k features decide together the learning coefficient is 1/2 with multiplicity 1 for every k, although gradient descent waits for a time that grows exponentially with k.
 - [`PhaseTransition.sample_size_bracket`](../../../RatiSLTExamples/PhaseTransition.lean#L278) (`reach: model`, `scope: finite`) — Two fixed misspecified singular basins undergo a high-probability sample-size switch at the predicted two-term scale.
 - [`PhaseTransition.logistic_transition`](../../../RatiSLTExamples/PhaseTransition.lean#L307) (`reach: model`, `scope: finite`) — The posterior of a product competing with its square has a logistic limit around the random crossing near beta = 1/4.
 - [`PhaseTransition.midpoint_vanishes`](../../../RatiSLTExamples/PhaseTransition.lean#L718) (`reach: model`, `scope: finite`) — A lower-RLCT basin favored in expected log odds against both competitors still disappears from the three-basin posterior.
@@ -886,7 +890,7 @@ flowchart LR
 - [`InductionEvidence.optimum`](../../../RatiSLT/InductionEvidence.lean#L75) (`reach: broad`, `scope: general`) — Optimal surviving market capital equals partition-function ratio Z(0)/Z(n) = Theta(n^lambda (log n)^(1-m)).
 - [`InductionThreshold.threshold`](../../../RatiSLT/InductionThreshold.lean#L70) (`reach: broad`, `scope: general`) — Unbounded settled gains at scale n^r occur for r*(lambda_g - lambda) < 1 or equality with multiplicity change at least -1.
 - [`InductionReuse.speedup_iff`](../../../RatiSLT/InductionReuse.lean#L39) (`reach: broad`, `scope: general`) — Exact condition for amortized concept-restricted search to achieve vanishing relative query cost.
-- [`ProductCoin.batch_exponents`](../../../RatiSLTExamples/ProductCoin.lean#L43) (`reach: example`, `scope: finite`) — Product coin with excess loss (prod w_i)^2 has RLCT 1/2 and multiplicity d+1.
+- [`ProductCoin.batch_exponents`](../../../RatiSLTExamples/ProductCoin.lean#L52) (`reach: example`, `scope: finite`) — Product coin with excess loss (prod w_i)^2 has RLCT 1/2 and multiplicity d+1.
 
 ## 5. Relevant Frontiers
 

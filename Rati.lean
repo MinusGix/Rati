@@ -196,6 +196,7 @@ import Rati.Market.Ladder
 import Rati.Market.Shocks
 import Rati.Market.MissingIdea
 import Rati.Market.WhereToLook
+import Rati.Market.Descent
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost

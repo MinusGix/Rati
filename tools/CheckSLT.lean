@@ -20,6 +20,7 @@ import RatiSLT.Analytic.Refinement
 import RatiSLT.Analytic.Readout
 import RatiSLT.Analytic.Detection
 import RatiSLT.Analytic.PanelLikelihood
+import RatiSLT.Analytic.MissingMix
 import RatiSLT.Analytic.PanelRisk
 import RatiSLT.Analytic.PanelShift
 import RatiSLT.Analytic.PanelExperiment

@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
 import Rati.Market.Shocks
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
 # Finding the Missing Idea
@@ -19,6 +21,10 @@ missing.
   says what an old idea or the old prices say. What is new is only when to believe which.
 * **`insight_of_conversions`**: whoever adds it after `n` conversions is almost sure of it, if `n`
   is large compared with its description length.
+* **`both_wins`**: or the missing idea is the average of the old ones, both at once. On every
+  history it gains from each of their disagreements. Whenever the two are level again, it has beaten
+  them both. The faster one goes back and forth, the more speaks for it
+  (`conversions_speak_for_both`).
 * **`blind_spot`**, **`silent_and_wrong`**: conversions cannot show what none of the old ideas can
   see. One may be wrong about it for ever, and conversions stay rare.
 * **`search_ends`**, **`discoveries_le`**: so let any list of watchers look for better ideas, and
@@ -30,8 +36,8 @@ missing.
 ## What is not covered
 
 The idea that an alarm spells out is better than the prices, but it need not be the truth. The
-watchers are given, and a truth that none of them comes close to stays hidden. Which features to
-look at is not answered here. The search explains the past. It does not promise that an idea goes on
+watchers are given, and a truth that none of them comes close to stays hidden. `WhereToLook` asks
+which features to look at. The search explains the past. It does not promise that an idea goes on
 being right.
 -/
 
@@ -215,6 +221,188 @@ theorem insight_of_conversions (hp : Proper p) (he : Proper e) (ha : 0 < a) (hab
   have h6 : 0 ≤ (a / b) ^ n * ((1 - s) * probability p t h) :=
     mul_nonneg (pow_pos (div_pos ha hb) n).le (mul_nonneg (sub_pos.mpr h1).le hP.le)
   nlinarith [mul_pos h0 (mul_pos h0 hP)]
+
+/-! ### Or both at once -/
+
+/-- The logarithm of an average. -/
+theorem log_average {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    Real.log ((x + y) / 2) =
+      (Real.log x + Real.log y) / 2 + Real.log (Real.cosh (Real.log (x / y) / 2)) := by
+  have h : Real.log (Real.exp ((Real.log x + Real.log y) / 2) * Real.cosh (Real.log (x / y) / 2)) =
+      (Real.log x + Real.log y) / 2 + Real.log (Real.cosh (Real.log (x / y) / 2)) := by
+    rw [Real.log_mul (Real.exp_pos _).ne' (Real.cosh_pos _).ne', Real.log_exp]
+  rw [← h, Real.cosh_eq, mul_div_assoc', mul_add, ← Real.exp_add, ← Real.exp_add,
+    Real.log_div hx.ne' hy.ne',
+    show (Real.log x + Real.log y) / 2 + (Real.log x - Real.log y) / 2 = Real.log x by ring,
+    show (Real.log x + Real.log y) / 2 + -((Real.log x - Real.log y) / 2) = Real.log y by ring,
+    Real.exp_log hx, Real.exp_log hy]
+
+theorem log_cosh_nonneg (x : ℝ) : 0 ≤ Real.log (Real.cosh x) :=
+  Real.log_nonneg (Real.one_le_cosh x)
+
+theorem log_cosh_le (x : ℝ) : Real.log (Real.cosh (x / 2)) ≤ x ^ 2 / 8 := by
+  have h := Real.log_le_log (Real.cosh_pos _) (Real.cosh_le_exp_half_sq (x / 2))
+  rw [Real.log_exp] at h
+  linarith
+
+theorem le_log_cosh (x : ℝ) : x ^ 2 / (8 + x ^ 2) ≤ Real.log (Real.cosh (x / 2)) := by
+  -- `cosh y = 1 + 2 * sinh (y / 2) ^ 2 ≥ 1 + y ^ 2 / 2`
+  have h1 : 1 + x ^ 2 / 8 ≤ Real.cosh (x / 2) := by
+    have h2 : Real.cosh (x / 2) = 1 + 2 * Real.sinh (x / 4) ^ 2 := by
+      rw [show x / 2 = 2 * (x / 4) by ring, Real.cosh_two_mul, Real.cosh_sq]
+      ring
+    have h3 : (x / 4) ^ 2 ≤ Real.sinh (x / 4) ^ 2 := by
+      rw [sq_le_sq]
+      rcases le_total 0 (x / 4) with h | h
+      · rw [abs_of_nonneg h, abs_of_nonneg (Real.sinh_nonneg_iff.mpr h)]
+        exact Real.self_le_sinh_iff.mpr h
+      · rw [abs_of_nonpos h, abs_of_nonpos (Real.sinh_nonpos_iff.mpr h)]
+        exact neg_le_neg (Real.sinh_le_self_iff.mpr h)
+    rw [h2]
+    nlinarith
+  refine le_trans (le_of_eq ?_) ((sub_le_sub_left (inv_anti₀ (by positivity) h1) 1).trans
+    (Real.one_sub_inv_le_log_of_pos (Real.cosh_pos (x / 2))))
+  field_simp
+  ring
+
+/-- **Both at Once**: in each round, the average of what the two ideas say. -/
+noncomputable def both (p e : Chances O) : Chances O := fun t h o => (p t h o + e t h o) / 2
+
+/-- How much the two ideas disagreed about what happened in the last round. -/
+noncomputable def split (p e : Chances O) (t : ℕ) (h : Fin (t + 1) → O) : ℝ :=
+  Real.log (p t (Fin.init h) (h (Fin.last t)) / e t (Fin.init h) (h (Fin.last t)))
+
+/-- What the two ideas have disagreed about so far, as far as it speaks for their average. -/
+noncomputable def dispute (p e : Chances O) : (t : ℕ) → (Fin t → O) → ℝ
+  | 0, _ => 0
+  | t + 1, h => dispute p e t (Fin.init h) + Real.log (Real.cosh (split p e t h / 2))
+
+/-- How far the odds of the two ideas have moved in total, up and down. -/
+noncomputable def swings (p e : Chances O) : (t : ℕ) → (Fin t → O) → ℝ
+  | 0, _ => 0
+  | t + 1, h => swings p e t (Fin.init h) + |split p e t h|
+
+theorem both_proper (hp : Proper p) (he : Proper e) : Proper (both p e) where
+  pos t h o := half_pos (add_pos (hp.pos t h o) (he.pos t h o))
+  sum_one t h := by
+    simp only [both]
+    rw [← Finset.sum_div, Finset.sum_add_distrib, hp.sum_one, he.sum_one]
+    norm_num
+
+/-- **The Average Gains from Every Disagreement**: on every history, whatever happens, the average
+beats the mean of the two ideas by exactly their dispute. So whenever the two are level again, it
+has beaten both of them by this much. -/
+theorem both_wins (hp : Proper p) (he : Proper e) (t : ℕ) (h : Fin t → O) :
+    Real.log (probability (both p e) t h) =
+      (Real.log (probability p t h) + Real.log (probability e t h)) / 2 + dispute p e t h := by
+  induction t with
+  | zero => simp [probability, dispute]
+  | succ t ih =>
+    have h1 := hp.pos t (Fin.init h) (h (Fin.last t))
+    have h2 := he.pos t (Fin.init h) (h (Fin.last t))
+    have h3 := (both_proper hp he).pos t (Fin.init h) (h (Fin.last t))
+    rw [probability, probability, probability, Real.log_mul (probability_pos hp _ _).ne' h1.ne',
+      Real.log_mul (probability_pos he _ _).ne' h2.ne',
+      Real.log_mul (probability_pos (both_proper hp he) _ _).ne' h3.ne', ih, dispute, split,
+      both, log_average h1 h2]
+    ring
+
+omit [Fintype O] in
+/-- **Swings Speak for the Average**: if the two ideas never disagree by more than `d` in one round,
+then the average has gained at least in proportion to the square of all their swings. -/
+theorem swings_sq_le {d : ℝ} (hd : ∀ t h o, |Real.log (p t h o / e t h o)| ≤ d) (t : ℕ)
+    (h : Fin t → O) : swings p e t h ^ 2 ≤ t * ((8 + d ^ 2) * dispute p e t h) := by
+  induction t with
+  | zero => simp [swings]
+  | succ t ih =>
+    have h1 := ih (Fin.init h)
+    have h2 : |split p e t h| ^ 2 ≤ (8 + d ^ 2) * Real.log (Real.cosh (split p e t h / 2)) := by
+      have h3 : split p e t h ^ 2 ≤ d ^ 2 :=
+        sq_le_sq' (abs_le.mp (hd _ _ _)).1 (abs_le.mp (hd _ _ _)).2
+      have h4 := (div_le_iff₀ (by positivity)).mp (le_log_cosh (split p e t h))
+      rw [sq_abs]
+      nlinarith [log_cosh_nonneg (split p e t h / 2)]
+    rw [swings, dispute, Nat.cast_add_one, mul_add]
+    set M := swings p e t (Fin.init h)
+    set X := (8 + d ^ 2) * dispute p e t (Fin.init h)
+    set a := |split p e t h|
+    rcases t.eq_zero_or_pos with rfl | ht
+    · have h5 : M = 0 := rfl
+      have h6 : X = 0 := by simp [X, dispute]
+      rw [h5, h6]
+      simpa using h2
+    · have ht' : (0 : ℝ) < t := by exact_mod_cast ht
+      have h7 : 2 * M * a ≤ X + t * a ^ 2 := by
+        have h8 : t * (2 * M * a) ≤ t * (X + t * a ^ 2) := by nlinarith [sq_nonneg (M - t * a)]
+        exact le_of_mul_le_mul_left h8 ht'
+      nlinarith
+
+/-- Each completed rise from `a` to `b` is a swing of at least `log (b / a)`. -/
+theorem conversions_le_swings (hp : Proper p) (he : Proper e) (hc : 0 < c) (ha : 0 < a)
+    (hab : a < b) (t : ℕ) (h : Fin t → O) :
+    (rises a b (favour p e c) t h).1 * Real.log (b / a) +
+      (if (rises a b (favour p e c) t h).2 then Real.log (favour p e c t h / a) else 0) ≤
+      swings p e t h := by
+  have hb := ha.trans hab
+  have hf : ∀ t h, 0 < favour p e c t h := fun t h =>
+    mul_pos hc (div_pos (probability_pos he t h) (probability_pos hp t h))
+  have key : ∀ (s : ℕ × Bool) {m V : ℝ}, 0 < m →
+      s.1 * Real.log (b / a) + (if s.2 then Real.log (m / a) else 0) ≤ V →
+      (watch a b s m).1 * Real.log (b / a) +
+        (if (watch a b s m).2 then Real.log (m / a) else 0) ≤ V := by
+    rintro ⟨n, w⟩ m V hm h1
+    cases w
+    · rw [ite_eq_right (by simp), add_zero] at h1
+      by_cases h2 : m ≤ a
+      · have h3 := Real.log_nonpos (div_pos hm ha).le ((div_le_one ha).mpr h2)
+        simp only [watch, Bool.false_eq_true, ite_false, h2, ite_true]
+        linarith
+      · simpa only [watch, Bool.false_eq_true, ite_false, h2, add_zero] using h1
+    · simp only [ite_true] at h1
+      by_cases h2 : b ≤ m
+      · have h3 := Real.log_le_log (div_pos hb ha) (div_le_div_of_nonneg_right h2 ha.le)
+        simp only [watch, h2, ite_true, Bool.false_eq_true, ite_false, Nat.cast_add_one]
+        linarith
+      · simpa only [watch, h2, ite_true, ite_false] using h1
+  induction t with
+  | zero =>
+    rw [rises, swings]
+    exact key (0, false) (hf 0 h) (by simp)
+  | succ t ih =>
+    rw [rises, swings]
+    refine key _ (hf _ h) ?_
+    have h1 := ih (Fin.init h)
+    have h4 : Real.log (favour p e c (t + 1) h / a) ≤
+        Real.log (favour p e c t (Fin.init h) / a) + |split p e t h| := by
+      have h5 : favour p e c (t + 1) h / a = favour p e c t (Fin.init h) / a *
+          (e t (Fin.init h) (h (Fin.last t)) / p t (Fin.init h) (h (Fin.last t))) := by
+        have h6 := (probability_pos hp t (Fin.init h)).ne'
+        have h7 := (hp.pos t (Fin.init h) (h (Fin.last t))).ne'
+        simp only [favour, probability]
+        field_simp
+      have h8 := div_pos (he.pos t (Fin.init h) (h (Fin.last t)))
+        (hp.pos t (Fin.init h) (h (Fin.last t)))
+      have h9 : Real.log (e t (Fin.init h) (h (Fin.last t)) / p t (Fin.init h) (h (Fin.last t))) =
+          -split p e t h := by rw [split, ← Real.log_inv, inv_div]
+      rw [h5, Real.log_mul (div_pos (hf _ _) ha).ne' h8.ne', h9]
+      exact add_le_add le_rfl (neg_le_abs _)
+    split_ifs at h1 ⊢
+    · linarith
+    · linarith [abs_nonneg (split p e t h)]
+
+/-- **Going Back and Forth Speaks for Both at Once**: after `n` completed rises in `t` rounds, the
+average has gained at least `(n log (b / a)) ^ 2 / (t (8 + d ^ 2))` over the mean of the two ideas.
+So the faster one goes back and forth, the more speaks for believing both. -/
+theorem conversions_speak_for_both (hp : Proper p) (he : Proper e) (hc : 0 < c) (ha : 0 < a)
+    (hab : a < b) {d : ℝ} (hd : ∀ t h o, |Real.log (p t h o / e t h o)| ≤ d) {t n : ℕ}
+    {h : Fin t → O} (hn : rises a b (favour p e c) t h = (n, false)) :
+    (n * Real.log (b / a)) ^ 2 ≤ t * ((8 + d ^ 2) * dispute p e t h) := by
+  have h1 := conversions_le_swings (c := c) hp he hc ha hab t h
+  rw [hn] at h1
+  simp only [Bool.false_eq_true, ite_false, add_zero] at h1
+  have h2 : 0 ≤ n * Real.log (b / a) :=
+    mul_nonneg (Nat.cast_nonneg n) (Real.log_nonneg ((one_le_div ha).mpr hab.le))
+  exact (pow_le_pow_left₀ h2 h1 2).trans (swings_sq_le hd t h)
 
 end Revival
 

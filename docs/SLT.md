@@ -47,7 +47,7 @@ All 43 theorems in [comparator.json](../vendor/slt/comparator.json), verified wi
 - [Blackwell.lean](../RatiSLT/Blackwell.lean): Blackwell garbling can only lower the RLCT $\lambda$ or, at equality, increase the multiplicity $m$; sufficient statistics and Blackwell equivalence preserve $(\lambda, m)$.
 - [Decision.lean](../RatiSLT/Decision.lean) & [Uniform.lean](../RatiSLT/Uniform.lean): cost-weighted Laplace ratio rates $\Theta(s^{\lambda - \lambda'}(\log s)^{m' - m})$ and uniform non-asymptotic bounds.
 - [Analytic.lean](../RatiSLT/Analytic.lean): applies `SLT.free_energy_formula` twice so extensive terms cancel, yielding two-sided in-probability posterior cost rates `temperedCost_rate`. (Kept outside `RatiSLT.lean` so routine bridge builds stay independent of full Hironaka resolution.)
-- [ProductCoin.lean](../RatiSLTExamples/ProductCoin.lean) & [ProbeRates.lean](../RatiSLTExamples/ProbeRates.lean): singular product coin $K(w) = (\prod_{i=0}^d w_i)^2$ with $(\lambda, m) = (1/2, d+1)$, and normal-crossing cost-rate separation.
+- [ProductCoin.lean](../RatiSLTExamples/ProductCoin.lean) & [ProbeRates.lean](../RatiSLTExamples/ProbeRates.lean): singular product coin $K(w) = (\prod_{i=0}^d w_i)^2$ with $(\lambda, m) = (1/2, d+1)$, and normal-crossing cost-rate separation. If the same product has to find a truth that $k$ features decide together, `chain_exponents` gives $(1/2, 1)$ for every $k$, while gradient descent waits for a time that grows exponentially with $k$ ([Descent](../Rati/Market/Descent.lean)).
 
 ### 3. SLT $\leftrightarrow$ Logical Induction & Concept Reuse (`RatiSLT/Induction*`)
 See [LOGICAL_SLT.md](LOGICAL_SLT.md) for the full guide:
@@ -2545,6 +2545,17 @@ Convergence of the means and expected conditional entropies to its
 two summaries is equivalent to joint weak convergence of the
 standardized contrast scores and posterior weights. These are
 ensemble summaries over repeated samples.
+
+### 110. What is missing when a posterior never settles?
+
+Let two basins have equal loss and reference log likelihoods $\ell_i,\ell_j$ that differ with positive probability. [MissingMix](../RatiSLT/Analytic/MissingMix.lean) proves that on almost every stream each of the two posterior shares returns arbitrarily close to zero, at every fixed power $\beta>0$ and for all learning coefficients (`never_settles`). The model then lacks a better idea, and one can name it. The average of the two reference densities has the loss
+
+$$
+L-E_q\log\cosh\frac{\ell_i-\ell_j}{2},\qquad
+0<E_q\log\cosh\frac{\ell_i-\ell_j}{2}\le\frac{\operatorname{Var}_q(\ell_i-\ell_j)}8 .
+$$
+
+If no basin has smaller loss, this is also the rate per observation at which the average beats the pooled posterior on almost every stream (`falls_behind`). The variance on the right is the one that drives the reversals in §§87–88. [Markets in general](threads/MARKETS_IN_GENERAL.md#6-shocks) compares this with other reasons for changing one's mind again and again.
 
 ## Mathematical context and open questions
 

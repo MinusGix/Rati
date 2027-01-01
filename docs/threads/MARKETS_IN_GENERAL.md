@@ -98,11 +98,20 @@ One does not know the true chances, so one shock does not say which row one is i
 **Which idea is missing** (`MissingIdea.lean`). Somebody who keeps winning bets against us has an idea. Their bets define complete chances for what happens next, and their capital is exactly how much better these explain the past than our prices do (`winner_is_idea`). Every idea can bet in this way, and the bets define the same idea again (`idea_is_winner`). So an alarm is itself a missing idea, and one only has to read it. It is better than our prices, though it need not be the truth.
 
 - **What repeated conversions say** (`revival_wins`). The winner is the trader who buys an old idea when it is out of favour and sells it when it is back. Their idea is: *once this idea has fallen out of favour, it is right until it is back in favour*. At each moment it says what an old idea or the old prices say. So what was missing is not a new prediction but a condition, *when* to believe which. Each conversion makes it better by the factor `b / a`, and after enough of them one is almost sure of it (`insight_of_conversions`).
+- **Or both at once** (`both_wins`). Conversions have a second explanation. The missing idea can also be the *average* of the two ideas between which one goes back and forth. On every history it gains from each of their disagreements: if their log odds change by `Δ` in a round, it gains `log cosh (Δ / 2)` compared with the mean of the two. So whenever the two are level again, the average has beaten them both by the sum of these. After `n` conversions within `t` rounds this is at least in proportion to `n ^ 2 / t` (`conversions_speak_for_both`). So the faster one goes back and forth, the more speaks for believing both.
 - **What they cannot say** (`blind_spot`). Suppose all ideas on the list see only some feature of what happens, and one of them is right about this feature. Then conversions are as rare as if it were entirely true. In `silent_and_wrong` both ideas are about the first entry of a pair and take the second for a fair coin. It is almost always the same, the avoidable surprise grows for ever, and no alarm rings.
 - **Searching on purpose** (`search_ends`, `discoveries_le`). So somebody has to look elsewhere. Let watchers look at the prices and propose ideas, and adopt a proposal if it explains the past better by more than twice its description length plus `g`. This ends after finitely many discoveries. They are real: if only `x` is missing, `n` discoveries happen with a chance of at most `exp (x - g n)`, although one searches in hindsight.
 - **What is reached** (`nothing_left`, `conversions_stop`). In the end no watcher explains the past much better. If revivals are among the proposals, the final prices go through only a bounded number of conversions, however long the past is.
 
 So one's own changes of mind show one kind of missing idea, a new condition on old ideas. They do not show that all ideas overlook something, or that all are wrong in the same steady way. For that one needs a watcher who looks there.
+
+**A posterior that never settles** (`RatiSLT/Analytic/MissingMix.lean`). Singular learning theory has its own picture of repeated conversions. Two regions of a model are equally good and predict differently. Then on almost every stream of data, each of them loses almost all of its share again and again (`never_settles`), however complicated the two regions are.
+
+- **What is missing.** Here it is the average. That of the two best predictions is better than both, and better than every other region if the two are the best ones (`both_loss`, `worth_pos_iff`). If `Δ` is the difference of the two log likelihoods, it is better by the mean of `log cosh (Δ / 2)` per observation.
+- **What it is worth.** This is at most an eighth of the variance of `Δ` (`worth_le`), and the same variance drives the swings. So small swings say that the average would help only little.
+- **What the posterior loses.** On almost every stream the average beats the whole posterior at exactly this rate (`falls_behind`). A posterior bets that one of its regions is right for the whole stream. It does not combine them.
+
+So going back and forth can have two reasons. Either the old ideas are right at different times, and the missing idea says when (`revival`). Or each of them always misses something that the other one sees, and the missing idea says both at once (`both`). One can compare the two on the past.
 
 ## 7. Where to look
 
@@ -117,6 +126,15 @@ What all ideas overlook has to be looked for. `WhereToLook.lean` asks whether th
 This limits how much one can *look at*. Evidence is cheap by comparison. Whoever watches all `n` possibilities at once, each with the share `1 / n`, pays only about `2 log n` of surprise (`nothing_left`). So one can overlook something for very long although the evidence for it would be plentiful, because one would have to look at several things at once to see any of it.
 
 The height of the highest step is close to the *leap complexity* of Abbe, Boix-Adserà and Misiakiewicz ([paper](https://arxiv.org/abs/2302.11055)). They conjecture that it also governs how long neural networks need to learn a function by gradient descent.
+
+**Learning by descent, and learning by belief** (`Descent.lean`, `RatiSLTExamples/ProductCoin.lean`). Here are two learners that look at all features in every example. One follows the slope of its error. The other keeps track of all possible weights at once.
+
+- **There is no slope before the last feature** (`agreement_le`, `slope_le`). If `k` features decide the truth together, a neuron agrees with it at most by the *product* of its `k` weights for them. So while the weights are small, nothing pulls. Features that have been found no longer count (`agreement_le_pow`), and so the height of the *next* step decides.
+- **Descent waits** (`descent_waits`, `descent_arrives`). For `k ≥ 3`, starting from weights of size `ε`, it takes between `ε ^ (2 - k) / (2 ^ (k - 1) η)` and about `4 ε ^ (2 - k) / η` steps, where `η` is the step size. Nothing seems to happen for a long time, and then the insight comes suddenly.
+- **Belief does not wait** (`belief_small`). From the same examples, somebody who keeps track of all weights is almost sure after about `11 k log (8 k)` of them, if their belief starts spread out.
+- **The learning coefficient does not see the step** (`chain_exponents`). It is `1 / 2` for every `k`. So by Watanabe's formula this truth costs a posterior `1 / 2 log n`, whether two features have to come together or twenty.
+
+So a sudden insight need not mean that the evidence has just arrived. Here it was there nearly all the time, and what took long was the search. Chen et al. ([paper](https://arxiv.org/abs/2310.06301)) suggest that behind each jump in training there is a jump of the posterior. This example agrees with that, but here the posterior's jump does not say *when* the learner will jump. That depends on the height of the step and on where the descent starts.
 
 ## 8. Multiplying instead of adding
 
@@ -145,4 +163,5 @@ Relations between concepts cost nothing once they are known. If every world that
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
 5. **Where assumptions come from.** `Ladder.lean` is given a list of assumptions and finitely many worlds. Is there a good list for a market over sentences, and can its quotes be made to follow a ladder? With infinitely many worlds there may be no first level and no end of shocks.
 6. **Where features come from.** `WhereToLook.lean` is given a list of features. A new feature built from old ones can turn a high step into a low one, such as the sum of two coins for a truth about three. Which new features are worth having before one knows what they are good for? Do discoveries come in families, so that one of them makes its relatives cheaper?
-7. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
+7. **When or both?** Somebody notices that they go back and forth between two ideas. How soon can they tell whether a condition is missing (`revival`) or an average (`both`)?
+8. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
