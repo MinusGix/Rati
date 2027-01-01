@@ -200,6 +200,7 @@ import Rati.Market.UnseenCondition
 import Rati.Market.WhereToLook
 import Rati.Market.Concepts
 import Rati.Market.WhoAsks
+import Rati.Market.RightScale
 import Rati.Market.Descent
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget

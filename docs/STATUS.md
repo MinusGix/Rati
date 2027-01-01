@@ -5,9 +5,9 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **1,124 core** (398,474 L) · **254 sprawl** (18.4%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`22/277`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **1,125 core** (399,016 L) · **254 sprawl** (18.4%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`22/277`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 30 sub-areas:** `◌ unexplored`: **2** · `○ understudied`: **4** · `◐ thin`: **10** · `● solid`: **14**
-- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 1170
+- **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 1176
 
 ## 2. Understudied & Blind-Spot Radar (Start Here)
 
@@ -37,7 +37,7 @@ Sorted by largest knowledge gap (`unexplored` → `understudied` → `thin`, `P1
 | Pillar | Pri | Core / Sprawl | Sub-Area Coverage | Primary Frontier Gap |
 |---|---|---:|---|---|
 | [**Human Values, Representation & Alignment**](map/pillars/human-values.md) (`human-values`) | **P1** | 87 / 0 | ● 4 · ◐ 3 | General partial-alignment theorems beyond 1-step/log-scalar models (indifferent harm, multi-... |
-| [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 153 / 0/0 | ● 2 · ◐ 3 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
+| [**Logical Induction, Online Calibration & Infra-RL**](map/pillars/logical-induction.md) (`logical-induction`) | **P1** | 154 / 0/0 | ● 2 · ◐ 3 | Dynamic concept/feature discovery replacing pre-fixed [Fintype i] critic lists |
 | [**Singular Learning Theory**](map/pillars/slt.md) (`slt`) | **P1** | 286 / 10/10 | ● 3 · ○ 1 | Analytic jumping loci, tropical complexity and effective prior prediction error (Track B), a... |
 | [**Condensation & Shared Concepts**](map/pillars/condensation.md) (`condensation`) | **P1** | 410 / 0/0 | ● 1 · ◐ 1 | Breaking out of finite discrete lookup tables + Classical.choose |
 | [**Bargaining, Game Theory & Mechanism Design**](map/pillars/bargaining.md) (`bargaining`) | **P1** | 38 / 0/0 | ● 1 · ◐ 1 · ○ 1 | Endogenous derivation of players/lineages from physical dynamics (knowing WHEN game-theoreti... |
