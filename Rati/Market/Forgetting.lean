@@ -56,7 +56,7 @@ variable {O Θ : Type*}
 abbrev Shares (O Θ : Type*) := (t : ℕ) → (Fin t → O) → Θ → ℝ
 
 /-- All shares are positive and add up to `1`. -/
-structure Whole [Fintype Θ] (w : Shares O Θ) : Prop where
+structure ProperShares [Fintype Θ] (w : Shares O Θ) : Prop where
   pos : ∀ t h θ, 0 < w t h θ
   sum_one : ∀ t h, ∑ θ, w t h θ = 1
 
@@ -89,8 +89,8 @@ theorem forgetful_snoc (s : ℝ) (share : Θ → ℝ) (r : Θ → Chances O) (t 
   simp only [Fin.init_snoc, Fin.snoc_last]
   rfl
 
-theorem weighed_pos [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) (t : ℕ) (h : Fin t → O)
-    (o : O) : 0 < weighed r w t h o := by
+theorem weighed_pos [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w)
+    (t : ℕ) (h : Fin t → O) (o : O) : 0 < weighed r w t h o := by
   have : Nonempty Θ := by
     by_contra h0
     rw [not_nonempty_iff] at h0
@@ -98,7 +98,7 @@ theorem weighed_pos [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) (t :
   exact Finset.sum_pos (fun θ _ => mul_pos (hw.pos t h θ) ((hr θ).pos t h o)) Finset.univ_nonempty
 
 /-- Whatever the shares are, and however they depend on the past, a learner quotes chances. -/
-theorem weighed_proper [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) :
+theorem weighed_proper [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w) :
     Proper (weighed r w) where
   pos := weighed_pos hr hw
   sum_one t h := by
@@ -106,30 +106,30 @@ theorem weighed_proper [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) :
     rw [Finset.sum_comm]
     simp only [← Finset.mul_sum, (hr _).sum_one, mul_one, hw.sum_one]
 
-theorem updated_pos [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) (t : ℕ) (h : Fin t → O)
-    (o : O) (θ : Θ) : 0 < updated r w t h o θ :=
+theorem updated_pos [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w)
+    (t : ℕ) (h : Fin t → O) (o : O) (θ : Θ) : 0 < updated r w t h o θ :=
   div_pos (mul_pos (hw.pos t h θ) ((hr θ).pos t h o)) (weighed_pos hr hw t h o)
 
-theorem sum_updated [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) (t : ℕ) (h : Fin t → O)
-    (o : O) : ∑ θ, updated r w t h o θ = 1 := by
+theorem sum_updated [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w)
+    (t : ℕ) (h : Fin t → O) (o : O) : ∑ θ, updated r w t h o θ = 1 := by
   simp only [updated]
   rw [← Finset.sum_div]
   exact div_self (weighed_pos hr hw t h o).ne'
 
-theorem updated_le_one [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : Whole w) (t : ℕ) (h : Fin t → O)
-    (o : O) (θ : Θ) : updated r w t h o θ ≤ 1 :=
+theorem updated_le_one [Fintype O] (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w)
+    (t : ℕ) (h : Fin t → O) (o : O) (θ : Θ) : updated r w t h o θ ≤ 1 :=
   sum_updated hr hw t h o ▸ Finset.single_le_sum (fun j _ => (updated_pos hr hw t h o j).le)
     (Finset.mem_univ θ)
 
-theorem forgetful_whole [Fintype O] (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share θ)
-    (hs1 : ∑ θ, share θ = 1) (h0 : 0 ≤ s) (h1 : s ≤ 1) : Whole (forgetful s share r) := by
+theorem forgetful_proper [Fintype O] (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share θ)
+    (hs1 : ∑ θ, share θ = 1) (h0 : 0 ≤ s) (h1 : s ≤ 1) : ProperShares (forgetful s share r) := by
   have key : ∀ t (h : Fin t → O), (∀ θ, 0 < forgetful s share r t h θ) ∧
       ∑ θ, forgetful s share r t h θ = 1 := fun t => by
     induction t with
     | zero => exact fun _ => ⟨hs, hs1⟩
     | succ t ih =>
       intro h
-      have hw : Whole (fun (_ : ℕ) (_ : Fin _ → O) => forgetful s share r t (Fin.init h)) :=
+      have hw : ProperShares (fun (_ : ℕ) (_ : Fin _ → O) => forgetful s share r t (Fin.init h)) :=
         ⟨fun _ _ => (ih _).1, fun _ _ => (ih _).2⟩
       refine ⟨fun θ => ?_, ?_⟩
       · have h2 := updated_pos hr hw t (Fin.init h) (h (Fin.last t)) θ
@@ -149,7 +149,7 @@ theorem forgetful_keeps [Fintype O] (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0
     (hs1 : ∑ θ, share θ = 1) (h0 : 0 ≤ s) (h1 : s ≤ 1) (θ : Θ) :
     Keeps r (forgetful s share r) θ (1 - s * (1 - share θ)) := fun t h o => by
   rw [forgetful_snoc]
-  have h2 := updated_le_one hr (forgetful_whole hr hs hs1 h0 h1) t h o θ
+  have h2 := updated_le_one hr (forgetful_proper hr hs hs1 h0 h1) t h o θ
   nlinarith [mul_nonneg (mul_nonneg h0 (hs θ).le) (sub_nonneg.mpr h2)]
 
 /-- Without forgetting, the shares are those of a Bayesian. -/
@@ -236,7 +236,7 @@ theorem rises_congr {M M' : (t : ℕ) → (Fin t → O) → ℝ} {a' b' : ℝ}
 /-- **The Inverse of a True Idea's Share**: for a Bayesian it is a fair price if the idea is true.
 For a learner that keeps at least the part `k` of each share, it grows at most by `1 / k` per round
 on average. -/
-theorem inverse_share (hr : ∀ θ, Proper (r θ)) (hw : Whole w) {θ : Θ} {k : ℝ} (hk0 : 0 < k)
+theorem inverse_share (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w) {θ : Θ} {k : ℝ} (hk0 : 0 < k)
     (hk : Keeps r w θ k) (t : ℕ) (h : Fin t → O) :
     ∑ o, r θ t h o * (1 / w (t + 1) (Fin.snoc h o) θ) ≤ 1 / k * (1 / w t h θ) := by
   have h1 := hw.pos t h θ
@@ -255,7 +255,7 @@ past in any way, but who keeps at least the part `k` of each share, is converted
 least `n` times within `T` rounds with a chance of at most `(1 / k) ^ T * ((1 - b) / (1 - a)) ^ n`.
 A conversion is a rise of all other ideas together from a share of at most `a` to one of at least
 `b`. -/
-theorem conversions_le (hr : ∀ θ, Proper (r θ)) (hw : Whole w) {θ : Θ} {k : ℝ} (hk0 : 0 < k)
+theorem conversions_le (hr : ∀ θ, Proper (r θ)) (hw : ProperShares w) {θ : Θ} {k : ℝ} (hk0 : 0 < k)
     (hk1 : k ≤ 1) (hk : Keeps r w θ k) (hab : a < b) (hb : b < 1) (n T : ℕ) :
     ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => n ≤ (rises a b (fun t h => 1 - w t h θ) T h).1),
       probability (r θ) T h ≤ (1 / k) ^ T * ((1 - b) / (1 - a)) ^ n := by
@@ -292,7 +292,7 @@ theorem forgetful_conversions (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < sha
   have h2 := hs θ
   have h3 : share θ ≤ 1 := hs1 ▸ Finset.single_le_sum (fun j _ => (hs j).le) (Finset.mem_univ θ)
   have h4 : 0 < 1 - s * (1 - share θ) := by nlinarith
-  refine (conversions_le hr (forgetful_whole hr hs hs1 h0 h1) h4 (by nlinarith)
+  refine (conversions_le hr (forgetful_proper hr hs hs1 h0 h1) h4 (by nlinarith)
     (forgetful_keeps hr hs hs1 h0 h1 θ) hab hb n T).trans (le_of_eq ?_)
   rw [one_div, inv_pow, inv_mul_eq_div]
 
@@ -373,7 +373,7 @@ theorem mean_conversions_le (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share
     (hb : b < 1) (T : ℕ) :
     ∑ h, probability (r θ) T h * (rises a b (fun t h => 1 - forgetful s share r t h θ) T h).1 ≤
       (s / (4 * share θ * (1 - s)) * T + a / (1 - a)) / (b / (1 - b) - a / (1 - a)) := by
-  have hw := forgetful_whole hr hs hs1 h0 h1.le
+  have hw := forgetful_proper hr hs hs1 h0 h1.le
   have hc := hs θ
   have hs2 : 0 < 1 - s := sub_pos.mpr h1
   have ha1 : 0 < 1 - a := by linarith
@@ -455,7 +455,7 @@ theorem odds_step (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share θ) (hs1 
     1 / forgetful s share r (t + 1) (Fin.snoc h o) θ - 1 ≤
       1 / (g * (1 - s)) * (1 / forgetful s share r t h θ - 1) + s / (1 - s) := by
   classical
-  have hw := forgetful_whole hr hs hs1 h0 h1.le
+  have hw := forgetful_proper hr hs hs1 h0 h1.le
   have hs2 : 0 < 1 - s := sub_pos.mpr h1
   have hu := updated_pos hr hw t h o θ
   have hW := hw.pos t h θ
@@ -498,7 +498,7 @@ theorem comes_back (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share θ) (hs1
         r θ (m + i) (upTo (by omega) h) (h ⟨m + i, by omega⟩)) :
     1 - forgetful s share r (m + L) h θ ≤
       (1 / (g * (1 - s))) ^ L / (s * share θ) + s / (1 - s) / (1 - 1 / (g * (1 - s))) := by
-  have hw := forgetful_whole hr hs hs1 h0.le h1.le
+  have hw := forgetful_proper hr hs hs1 h0.le h1.le
   have hs2 : 0 < 1 - s := sub_pos.mpr h1
   have hg0 : 0 < g := pos_of_mul_pos_left (one_pos.trans hg) hs2.le
   have hc := hs θ
@@ -707,7 +707,7 @@ theorem silent_posterior (ha : a < 1 / 2) (hb : 1 / 2 < b) (h0 : 0 < s) (h1 : s 
       linarith
   have hsum : ∀ {t} (h : Fin t → Bool), forgetful s (fun _ => 1 / 2) leaning t h false =
       1 - forgetful s (fun _ => 1 / 2) leaning t h true := fun {t} h => by
-    have h2 := (forgetful_whole hr hs half_sum h0.le (by linarith)).sum_one t h
+    have h2 := (forgetful_proper hr hs half_sum h0.le (by linarith)).sum_one t h
     rw [Fintype.sum_bool] at h2
     linarith
   have hmain : ∀ n, ∃ (K T : ℕ) (h : Fin T → Bool), Calm K T h ∧
@@ -761,7 +761,7 @@ theorem forgetful_tracks (hr : ∀ θ, Proper (r θ)) (hs : ∀ θ, 0 < share θ
     share (k 0) * (∏ t ∈ Finset.range T, if k (t + 1) = k t then 1 - s else s * share (k (t + 1))) *
       probability (fun t => r (k t) t) T h ≤
         probability (weighed r (forgetful s share r)) T h := by
-  have hw := forgetful_whole hr hs hs1 h0 h1
+  have hw := forgetful_proper hr hs hs1 h0 h1
   have hq := weighed_proper hr hw
   have key : share (k 0) * (∏ t ∈ Finset.range T,
       if k (t + 1) = k t then 1 - s else s * share (k (t + 1))) *

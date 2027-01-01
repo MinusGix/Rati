@@ -155,8 +155,8 @@ theorem total_pos [NeZero n] {v : Vector ℕ n} (h : ∀ i : Fin n, 0 < v[i]) : 
   rw [total, List.sum_ofFn]
   exact Finset.sum_pos (fun i _ => h i) Finset.univ_nonempty
 
-theorem sharesOf_whole [NeZero n] (rates : Vector ℕ m) (R : Reports O n) (j : Fin m) :
-    Whole (sharesOf rates R j) where
+theorem sharesOf_proper [NeZero n] (rates : Vector ℕ m) (R : Reports O n) (j : Fin m) :
+    ProperShares (sharesOf rates R j) where
   pos t h i := div_pos (Nat.cast_pos.mpr (weights_pos rates R t h j i))
     (Nat.cast_pos.mpr (total_pos (weights_pos rates R t h j)))
   sum_one t h := by
@@ -239,7 +239,7 @@ private theorem beaten_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper 
   have hm : (0 : ℝ) < m := Nat.cast_pos.mpr (NeZero.pos m)
   refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
     fun h _ _ => (probability_pos hr T h).le)
-    (luck_has_no_author hr (fun j => weighed_proper hR (sharesOf_whole rates R j))
+    (luck_has_no_author hr (fun j => weighed_proper hR (sharesOf_proper rates R j))
       (share := fun _ : Fin m => 1 / (m : ℝ)) (fun _ => one_div_pos.mpr hm)
       (by simp [hm.ne']) (pow_pos one_half_pos bits) T)
   obtain ⟨t, ht, h1⟩ := (Finset.mem_filter.mp hh).2
@@ -292,7 +292,7 @@ theorem explains_le [NeZero m] (rates : Vector ℕ m) (hR : ∀ i, Proper (R.ide
       (after rates R t (upTo ht h)).refutesLearner bits j = true),
       probability (R.learner rates j) T h ≤ (1 / 2) ^ bits := by
   have h0 := beaten_le (r := R.learner rates j) rates hR
-    (weighed_proper hR (sharesOf_whole rates R j)) bits T
+    (weighed_proper hR (sharesOf_proper rates R j)) bits T
     (A := fun t h => (after rates R t h).refutesLearner bits j = true) fun t h h1 => by
       simp only [State.refutesLearner, List.any_eq_true, List.mem_finRange, true_and] at h1
       obtain ⟨l, h1⟩ := h1
@@ -451,7 +451,7 @@ theorem turns_le (rates : Vector ℕ m) (hR : ∀ i, Proper (R.idea i)) (j : Fin
   have h5 : (1 - rates[j] / 2 ^ 20 : ℝ) ≤ 1 + n / 2 ^ 60 :=
     (sub_le_self _ h3).trans (le_add_of_nonneg_right h2)
   simp only [turns_eq]
-  refine (conversions_le hR (sharesOf_whole rates R j) (div_pos h1 h4)
+  refine (conversions_le hR (sharesOf_proper rates R j) (div_pos h1 h4)
     ((div_le_one h4).mpr h5) (program_keeps rates hR j hj.le i)
     (by norm_num) (by norm_num) N T).trans (le_of_eq ?_)
   rw [one_div_div]
