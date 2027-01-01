@@ -2065,6 +2065,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   memory_makes_up hidden_steps time_scales
   wrong_scale ladder_of_scales bit_too_long
   surprise_finds_cause few_surprises needles_stay_hidden
+  fixed_rule_keeps_everything few_cases_are_enough anomalies_cannot_test change_of_values
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2145,7 +2146,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2200,6 +2201,10 @@ result: bit_too_long = Looking a bit too far ahead is nearly right. Looking a bi
 result: surprise_finds_cause = Whoever can try things out finds the cause of a surprise with few questions, in any world.
 result: few_surprises = Then there are at most as many surprises as there are things that matter.
 result: needles_stay_hidden = But before the first surprise, trying things out does not help.
+result: fixed_rule_keeps_everything = No fixed rule for what to remember makes a limited mind safe against ideas that it does not have yet.
+result: few_cases_are_enough = A few whole cases that were kept by chance let it judge them well, most of the time.
+result: anomalies_cannot_test = What did not fit the old idea helps to find a new one, and cannot test it.
+result: change_of_values = If something begins to matter later, the price is how much more it matters.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]
