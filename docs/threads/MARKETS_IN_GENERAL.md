@@ -111,7 +111,17 @@ So one's own changes of mind show one kind of missing idea, a new condition on o
 - **What it is worth.** This is at most an eighth of the variance of `Δ` (`worth_le`), and the same variance drives the swings. So small swings say that the average would help only little.
 - **What the posterior loses.** On almost every stream the average beats the whole posterior at exactly this rate (`falls_behind`). A posterior bets that one of its regions is right for the whole stream. It does not combine them.
 
-So going back and forth can have two reasons. Either the old ideas are right at different times, and the missing idea says when (`revival`). Or each of them always misses something that the other one sees, and the missing idea says both at once (`both`). One can compare the two on the past.
+So going back and forth can have two reasons. Either the old ideas are right at different times, and the missing idea says when (`revival`). Or each of them always misses something that the other one sees, and the missing idea says both at once (`both`).
+
+**When, or both at once?** (`WhenOrBoth.lean`, `UnseenCondition.lean`). How soon can one tell which of the two it is? Let the `gap` `q` say how much the two ideas disagree in a round. It is the average of `((p - e) / (p + e)) ^ 2`, between `0` and `1`.
+
+- **What to compare** (`rule_vs_both`, `revival_vs_both`). On every history, a rule that says when to believe which idea beats the average by exactly half of the movement of the odds that it has caught, minus the gain of the average. So after `n` conversions from `a` to `b`, compare `n log (b / a)` with about an eighth of the squares of all moves. Long straight swings speak for "when", and jagged ones for "both".
+- **A given rule is settled soon** (`soon_clear`, `too_soon_for_rules`). After about `1 / q` rounds, whichever of the two is right explains the past better, and no test can do it much sooner.
+- **Both at once is a "when" that shows nowhere** (`unseen_coin`). Let an unseen fair coin decide afresh in each round which of the two ideas is right. Then everything that happens has *exactly* the chances that the average gives. No test can tell the two apart. Yet whoever finds a way to see the coin still gains between `q / 2` nats and `q` bits per round (`sight_mem`, `seeing_pays`). So that the average explains everything one has seen does not mean that no condition is missing.
+- **A condition that lasts can be found** (`rounds_needed`). If the unseen condition changes only with the chance `s` from one round to the next, then it shows in how the outcomes of successive rounds go together. The number of rounds that one needs is in proportion to `(q + 4 s (1 - s)) / (q ^ 2 (1 - 2 s) ^ 2)`. This is about `1 / q` if the condition lasts at least that long, it grows with `s` if the condition changes faster, and it has no limit near `s = 1 / 2`.
+- **Hindsight always finds a "when"** (`hindsight`). On every history some course of the condition explains the past at least as well as the average. So one has to charge for changes, about `log T` for each of them within `T` rounds (`description_le`). With this charge the right explanation wins, and nobody has to know the course (`switching_refuted`, `when_wins`).
+
+So the two reasons are the ends of one scale: how fast the missing condition changes, compared with how fast the evidence for it comes in.
 
 ## 7. Where to look
 
@@ -176,5 +186,5 @@ Relations between concepts cost nothing once they are known. If every world that
 4. **Exploiters that influence the payoffs.** Here payoffs do not react to prices, except for the market's own next price. `PerformativeOmniprediction.lean` treats such reactions for calibration.
 5. **Where assumptions come from.** `Ladder.lean` is given a list of assumptions and finitely many worlds. Is there a good list for a market over sentences, and can its quotes be made to follow a ladder? With infinitely many worlds there may be no first level and no end of shocks.
 6. **Who asks the easier questions?** By `Concepts.lean` good features are answers to easier questions, and it matters that somebody asks them. When does a world ask its questions in a good order without a teacher, for example because what one predicts today is a part of what one has to predict tomorrow? And how does one notice that a step is missing?
-7. **When or both?** Somebody notices that they go back and forth between two ideas. How soon can they tell whether a condition is missing (`revival`) or an average (`both`)?
+7. **Conditions that depend on what happens.** In `UnseenCondition.lean` an unseen condition changes by chance, and one knows how often. What if it reacts to the outcomes, or to what one predicts? And which feature is worth looking at to see a condition that does not show in the outcomes?
 8. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.

@@ -195,6 +195,8 @@ import Rati.Market.Surprises
 import Rati.Market.Ladder
 import Rati.Market.Shocks
 import Rati.Market.MissingIdea
+import Rati.Market.WhenOrBoth
+import Rati.Market.UnseenCondition
 import Rati.Market.WhereToLook
 import Rati.Market.Concepts
 import Rati.Market.Descent

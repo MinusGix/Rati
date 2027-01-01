@@ -2058,6 +2058,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   Joint.learning_from_surprises Joint.any_answer_fits surprises_teach
   plan_iff_ladder blame Joint.small_reserve surprise_split unlisted_truth
   conversions_refute luck_has_no_author winner_is_idea revival_wins both_wins silent_and_wrong discoveries_le
+  revival_vs_both unseen_coin rounds_needed
   no_good_order leftover_together stairs conditions_come_second
   agreement_le neuron_waits
   one_look_tells_little feature_opens answers_become_features all_at_once
@@ -2141,7 +2142,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhereToLook,Descent,Concepts,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2172,6 +2173,9 @@ result: luck_has_no_author = Bad luck is what no idea foretold that was written 
 result: winner_is_idea = Whoever keeps winning against us has an idea, and their bets spell it out.
 result: revival_wins = Whoever is converted again and again may lack a condition, when to believe which of their ideas.
 result: both_wins = Or what is missing is the average of the two ideas between which one goes back and forth.
+result: revival_vs_both = Long straight swings between two ideas speak for a missing condition, and jagged ones for their average.
+result: unseen_coin = An average of two ideas cannot be told from a condition that changes all the time and shows nowhere.
+result: rounds_needed = A hidden condition that lasts can be found, and the time this takes grows with how often it changes.
 result: silent_and_wrong = What none of our ideas looks at can go wrong for ever without an alarm.
 result: discoveries_le = A search for better ideas ends, and its discoveries are hardly ever luck.
 result: no_good_order = Before the first discovery, nothing one sees says where to look.
