@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 88 files (59,666 L, avg 678 L/file) · **Sprawl:** 0 files
+> **Priority:** `P1` · **Status:** `active` · **Core:** 89 files (60,174 L, avg 676 L/file) · **Sprawl:** 0 files
 
 **Summary:** Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
 
@@ -272,6 +272,12 @@ flowchart LR
 - [`MadeOrFound.average_answer_error`](../../../Rati/Values/MadeOrFound.lean#L638) (`reach: model`, `scope: general`) — The average of n answers guesses what the value was with mean squared error at most v (1-v) (1/n + s + n s^2), so after 1/s questions the limit is attained up to a constant.
 - [`MadeOrFound.looks_found_iff`](../../../Rati/Values/MadeOrFound.lean#L747) (`reach: model`, `scope: general`) — For influences s_t that depend on the number of answers only, the answers have the law of a fixed hidden value iff 1/s_(t+1) = 1/s_t + 1. One half is Polya's urn.
 - [`MadeOrFound.held_strays`](../../../Rati/Values/MadeOrFound.lean#L897) (`reach: model`, `scope: general`) — If a value also returns by the fraction c to u between questions, its variance is exactly s^2 u (1-u) (1 - ((1-c)^2 - s^2)^n) / (s^2 + 2c - c^2).
+- [`WebOfValues.unprotected_iff`](../../../Rati/Values/WebOfValues.lean#L145) (`reach: restates`, `scope: general`) — In a web of values given by a row-stochastic matrix, a value has positive weight in some sum that the web keeps iff all values that it leads to lead back to it. These are the recurrent states of a Markov chain.
+- [`WebOfValues.whole_uses_up`](../../../Rati/Values/WebOfValues.lean#L253) (`reach: model`, `scope: general`) — An answer about the value i moves the sum that the web keeps by w_i s. The total of (w_i s)^2 times the openness of the value asked about, and the openness of the sum that is left, add up to a constant, for any adaptive way of asking.
+- [`WebOfValues.web_is_slow`](../../../Rati/Values/WebOfValues.lean#L301) (`reach: model`, `scope: general`) — If no value asked about has a weight above l, n questions take at most n (l s)^2 / 4 from the openness of the whole.
+- [`WebOfValues.each_stays_near`](../../../Rati/Values/WebOfValues.lean#L438) (`reach: model`, `scope: general`) — If each value leans on the others with the share c, its mean squared distance from the whole stays below the one in the beginning plus s^2 / (4 (2c - c^2)) for ever, although the whole drifts.
+- [`WebOfValues.ground_holds`](../../../Rati/Values/WebOfValues.lean#L468) (`reach: model`, `scope: general`) — If all values lean on one that leans on nothing and is not asked about, this one stays where it is and the others stay near it for ever.
+- [`WebOfValues.parts_are_gentler`](../../../Rati/Values/WebOfValues.lean#L321) (`reach: model`, `scope: general`) — n questions about each of k parts take at most n s^2 / (4k) from the openness of the whole.
 - [`OverlapFailure.overlap_miss_ge`](../../../Rati/Values/OverlapFailure.lean#L372) (`reach: example`, `scope: general`) — When groups overlap, the existing online forecaster can leave a group that was active n times with squared calibration error n^2 / 10, so its own count does not bound it.
 - [`SplitCost.split_question_cost`](../../../Rati/Values/SplitCost.lean#L563) (`reach: broad`, `scope: general`) — Learning k parts to average expected squared error 1 / (4 (r+2)^2) takes more than r^2 k yes/no questions, however chosen, and (r+2)^2 k are enough. To first order a split into k parts costs exactly k times the questions.
 - [`QuestionBudget.learning_parts_needs`](../../../Rati/Values/QuestionBudget.lean#L297) (`reach: broad`, `scope: general`) — Learning k parts of a concept to within eta, each with failure probability below 1/6, takes more than k / (14 eta^2) yes/no questions, however cleverly and adaptively they are chosen.

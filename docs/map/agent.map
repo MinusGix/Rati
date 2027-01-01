@@ -1976,7 +1976,8 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   nConeROSE_immune_to_sharks_and_proliferation nConeROSE_vs_nConeNash_compatible_cloning
   coneRoseLower_conserved_unanimity_cloneProof foreign_value_trojan_horse_propagation
   empathy_spite_coneROSE_uniquely_immune empathy_spite_coneNash_exploits_altruism_and_rewards_spite
-  never_knows_what_it_was looks_found_iff held_strays
+  never_knows_what_it_was looks_found_iff held_strays unprotected_iff whole_uses_up
+  parts_are_gentler
 
 [reach broad]
 results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff DecisionSplitting.obstruction_iff
@@ -2112,6 +2113,9 @@ result: never_knows_what_it_was = If answering moves a value a little, no number
 result: looks_found_iff = A value that the answers make can look exactly like one that was there all along, if the influence fades in one particular way.
 result: influence_uses_up = Influence without a direction makes people certain, and it is chance of what.
 result: held_strays = A weak pull back to something stable prevents this.
+result: unprotected_iff = A value is anchored exactly if it leads to something that does not lean back on it.
+result: whole_uses_up = Values that lean only on each other move together, and it does not matter which of them one asks about.
+result: parts_are_gentler = Questions about the parts of something move a person less than questions about the whole.
 result: nfl_posterior_eq_prior = With no assumptions about planning, behavior says nothing about values.
 result: dual_channel_breaks_double_bias
 result: bma_nonrealizable_oracle_projection = Near-best performance when every model is wrong.
