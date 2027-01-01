@@ -2,7 +2,7 @@
 
 > [← Back to Level-0 Radar (`docs/STATUS.md`)](../../STATUS.md) · [Edit `research.map`](../research.map) · [Agent Chart](../index.html)
 >
-> **Priority:** `P1` · **Status:** `active` · **Core:** 87 files (58,746 L, avg 675 L/file) · **Sprawl:** 0 files
+> **Priority:** `P1` · **Status:** `active` · **Core:** 88 files (59,666 L, avg 678 L/file) · **Sprawl:** 0 files
 
 **Summary:** Abstract representation of human values, partial-alignment robustness against near misses & extra ("foreign") values, incomplete preferences, reflection & endorsement, bounded/irrational planners (6-slot Bellman algebra), quantilization, Kosoy anchoring, persuasion/compartmentalization, corrigibility, normative uncertainty, bounded-pull sharing, internal Fisher markets, original-judge invariance, and reason setoids.
 
@@ -267,6 +267,11 @@ flowchart LR
 - [`CalmThenChange.change_after_calm`](../../../Rati/Values/CalmThenChange.lean#L275) (`reach: example`, `scope: general`) — Without sharing wealth, a market of a fast and a slow tracker that has seen 80 (K + 20) calm answers makes squared errors of at least K / 5 in the K rounds after a change. With sharing the same answers give at most K / 24 plus a logarithm.
 - [`DriftingValues.following_beats_averaging`](../../../Rati/Values/DriftingValues.lean#L759) (`reach: example`, `scope: general`) — When a value jumps, the squared errors of a running average grow with the run while those of a fixed-step tracker stay bounded.
 - [`DriftingValues.error_at_any_moment`](../../../Rati/Values/DriftingValues.lean#L616) (`reach: broad`, `scope: general`) — For questions on a fixed schedule, a bound on the expected squared error of every drifting value at every moment, asked or not.
+- [`MadeOrFound.influence_uses_up`](../../../Rati/Values/MadeOrFound.lean#L145) (`reach: broad`, `scope: general`) — If answers influence a value without a direction, in any way that depends on the past, then the total squared influence and the openness v (1-v) that is left add up to the openness in the beginning.
+- [`MadeOrFound.never_knows_what_it_was`](../../../Rati/Values/MadeOrFound.lean#L469) (`reach: model`, `scope: general`) — If each answer moves a value by the fraction s, then for every number of questions and every way to guess, some value near x has root mean square error at least 3/8 sqrt(s x (1-x)) for what it was before.
+- [`MadeOrFound.average_answer_error`](../../../Rati/Values/MadeOrFound.lean#L638) (`reach: model`, `scope: general`) — The average of n answers guesses what the value was with mean squared error at most v (1-v) (1/n + s + n s^2), so after 1/s questions the limit is attained up to a constant.
+- [`MadeOrFound.looks_found_iff`](../../../Rati/Values/MadeOrFound.lean#L747) (`reach: model`, `scope: general`) — For influences s_t that depend on the number of answers only, the answers have the law of a fixed hidden value iff 1/s_(t+1) = 1/s_t + 1. One half is Polya's urn.
+- [`MadeOrFound.held_strays`](../../../Rati/Values/MadeOrFound.lean#L897) (`reach: model`, `scope: general`) — If a value also returns by the fraction c to u between questions, its variance is exactly s^2 u (1-u) (1 - ((1-c)^2 - s^2)^n) / (s^2 + 2c - c^2).
 - [`OverlapFailure.overlap_miss_ge`](../../../Rati/Values/OverlapFailure.lean#L372) (`reach: example`, `scope: general`) — When groups overlap, the existing online forecaster can leave a group that was active n times with squared calibration error n^2 / 10, so its own count does not bound it.
 - [`SplitCost.split_question_cost`](../../../Rati/Values/SplitCost.lean#L563) (`reach: broad`, `scope: general`) — Learning k parts to average expected squared error 1 / (4 (r+2)^2) takes more than r^2 k yes/no questions, however chosen, and (r+2)^2 k are enough. To first order a split into k parts costs exactly k times the questions.
 - [`QuestionBudget.learning_parts_needs`](../../../Rati/Values/QuestionBudget.lean#L297) (`reach: broad`, `scope: general`) — Learning k parts of a concept to within eta, each with failure probability below 1/6, takes more than k / (14 eta^2) yes/no questions, however cleverly and adaptively they are chosen.

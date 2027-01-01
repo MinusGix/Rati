@@ -1976,6 +1976,7 @@ results: Best.keeps_fraction BestPlan.keeps_fraction ConventionDrift.lower Divid
   nConeROSE_immune_to_sharks_and_proliferation nConeROSE_vs_nConeNash_compatible_cloning
   coneRoseLower_conserved_unanimity_cloneProof foreign_value_trojan_horse_propagation
   empathy_spite_coneROSE_uniquely_immune empathy_spite_coneNash_exploits_altruism_and_rewards_spite
+  never_knows_what_it_was looks_found_iff held_strays
 
 [reach broad]
 results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff DecisionSplitting.obstruction_iff
@@ -2065,6 +2066,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   memory_makes_up hidden_steps time_scales
   wrong_scale ladder_of_scales bit_too_long
   surprise_finds_cause few_surprises needles_stay_hidden
+  influence_uses_up
   fixed_rule_keeps_everything few_cases_are_enough anomalies_cannot_test change_of_values
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
@@ -2106,6 +2108,10 @@ result: bma_closedLoopRegret_le = From uncertainty about how someone plans to a 
 joined: partly
 files: Learning/*
 about: What behavior and language can reveal, with exact information measures and finite-sample limits.
+result: never_knows_what_it_was = If answering moves a value a little, no number of questions reveals what it was before.
+result: looks_found_iff = A value that the answers make can look exactly like one that was there all along, if the influence fades in one particular way.
+result: influence_uses_up = Influence without a direction makes people certain, and it is chance of what.
+result: held_strays = A weak pull back to something stable prevents this.
 result: nfl_posterior_eq_prior = With no assumptions about planning, behavior says nothing about values.
 result: dual_channel_breaks_double_bias
 result: bma_nonrealizable_oracle_projection = Near-best performance when every model is wrong.

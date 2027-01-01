@@ -172,6 +172,7 @@ import Rati.Values.OverlapFailure
 import Rati.Values.SharpNoise
 import Rati.Values.RunningAverage
 import Rati.Values.DriftingValues
+import Rati.Values.MadeOrFound
 import Rati.Values.TrackerMarket
 import Rati.Values.BetsAndMoves
 import Rati.Values.MarketGuarantee
