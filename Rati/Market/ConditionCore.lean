@@ -148,8 +148,11 @@ def outdone {n g q : Nat} (bits : Nat) (c : Condition q) (guides : Vector (Guide
   (List.finRange g).any fun j => guides[j].score.beats (bits + width g + c.cost) x
 
 /-- **The Condition Matters**: it explains the past better than every explanation that does not use
-any answers. These are all mixes of the ideas with fixed shares, by their common bound `fixed`, the
-learners of the monitor, and guides that have no questions. Each idea on its own is such a mix. -/
+the answers. These are all mixes of the ideas with fixed shares, by their common bound `fixed`, the
+learners of the monitor, and guides that have no questions. Each idea on its own is such a mix.
+
+Some questions may be given, such as whether a new job begins. Then `fixed` and `plain` know the
+answers to these, and the condition has to matter beyond them. -/
 def matters {n m g q : Nat} (bits : Nat) (c : Condition q) (guides : Vector (Guide n) g)
     (fixed : Score) (s : State n m) (plain : Vector (Guide n) g) : Bool :=
   outdone bits c guides fixed &&

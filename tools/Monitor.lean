@@ -33,6 +33,11 @@ known before the round. After ? this is any word without blanks. After # it is a
 of about the same size count as the same answer. The monitor then looks for the questions that say
 when to believe which idea. It cannot tell whether an answer was really known before the round.
 
+A column whose name begins with @ says which rounds belong together, such as all runs of one job.
+Rounds next to each other with the same word are one block. What happens in one block is often alike
+for a reason that nobody wrote down. Then it counts for less than it seems, and luck in a few blocks
+can look like a rule. With this column a question has to say more than where a block begins.
+
   --bits N      a false alarm has a chance of at most 1 in 2^N, however long the input is
                 (default 10)
   --logs        the table holds natural logarithms of chances
@@ -144,6 +149,8 @@ def firsts : Vector Nat 5 := #v[2 ^ 20, 2 ^ 19, 2 ^ 17, 2 ^ 15, 2 ^ 12]
 structure Question where
   name : String
   numeric : Bool
+  /-- It only says where a block of rounds begins. All explanations may use this. -/
+  isBlock : Bool := false
   names : Std.HashMap String Nat := ∅
   texts : Array String := #[]
   column : Array Nat := #[]
@@ -196,16 +203,16 @@ structure Verdict where
   incomplete : Bool
 
 def judge {n q : Nat} (bits : Nat) (rows : Array (Row n)) (answers : Array (Vector Nat q))
-    (c : Condition q) (column : Search.Column) : Verdict :=
+    (base c : Condition q) (baseColumn column : Search.Column) : Verdict :=
   let data := toData rows
   let seen := answers.map c.look
   let run := fun (keys : Array (List Nat)) => firsts.map fun f => Task.spawn fun _ =>
     (keys.zip rows).foldl (fun (g : Guide n) x => g.step x.1 x.2) (Guide.start n f)
   let guides := run seen
-  let plain := run (answers.map fun _ => [])
+  let plain := run (answers.map base.look)
   let state := Task.spawn fun _ => rows.foldl State.step (State.start n rates)
   let limit := fun c keys => Task.spawn fun _ => bound rows c keys (Search.bestShares data c)
-  let fixed := limit (Search.nothing data) (answers.map fun _ => [])
+  let fixed := limit baseColumn (answers.map base.look)
   let table := limit column seen
   let guides := guides.map Task.get
   { certain := matters bits c guides fixed.get state.get (plain.map Task.get)
@@ -245,8 +252,17 @@ def findCondition {n : Nat} (bits : Nat) (names : Array String) (rows : Array (R
   let data := toData rows
   let guesses := firsts.toList.map fun f => f.toFloat / 2 ^ (20 : Float)
   let columns := questions.map fun q => (⟨q.column, q.texts.size⟩ : Search.Column)
-  let before := Search.start data guesses
-  let mut next := Search.look data guesses columns before
+  let known := (List.range q).filter fun j => questions[j]!.isBlock
+  let base := (known.head?.map (columns[·]!)).getD (Search.nothing data)
+  let before := Search.start data guesses known base
+  let mut starts := Array.range rows.size
+  if let j :: _ := known then
+    starts := starts.filter fun t => questions[j]!.column[t]! = questions[j]!.column[0]!
+    let gain := before.score - (Search.start data guesses).score
+    IO.println s!"\nThe rounds come in {starts.size} blocks. Every explanation may use where a \
+      block begins ({questions[j]!.name}).\nThis takes away {show' gain 0} bits of surprise."
+    if q = 1 then return
+  let mut next := Search.look data guesses columns starts before
   let wide := (questions.toList.map (·.name.length)).foldl max 8
   IO.println s!"\nWHICH CONDITION? Bits of surprise that each question takes away on its own. To \
     compare, the most\nthat it takes away when its answers are moved to {Search.moves} other times:"
@@ -264,7 +280,7 @@ def findCondition {n : Nat} (bits : Nat) (names : Array String) (rows : Array (R
     let old := found.score
     found := Search.add data guesses columns found x.question
     steps := steps ++ [(x.question, found.score - old)]
-    next := Search.look data guesses columns found
+    next := Search.look data guesses columns starts found
   if steps.isEmpty then
     IO.println "\nNone of them says more than it or another one does at other times. Either the \
       condition is not among\nthem, or it has not changed often enough to be recognized."
@@ -272,13 +288,15 @@ def findCondition {n : Nat} (bits : Nat) (names : Array String) (rows : Array (R
     return
   let answers : Array (Vector Nat q) := Array.ofFn (n := rows.size) fun t =>
     Vector.ofFn fun j : Fin q => questions[j].column[t.val]!
-  let c : Condition q := found.questions.filterMap fun j => if h : j < q then some ⟨j, h⟩ else none
+  let chosen := fun (js : List Nat) =>
+    (js.filterMap fun j => if h : j < q then some ⟨j, h⟩ else none : Condition q)
   -- The whole record, its first half, the first quarter and so on.
   let verdicts := (List.range 12).filterMap fun k =>
     let size := rows.size / 2 ^ k
     if size < 8 then none else some <| (size, Task.spawn fun _ =>
-      judge bits (rows.take size) (answers.take size) c
-        { found.column with answers := found.column.answers.take size })
+      let first := fun (c : Search.Column) => { c with answers := c.answers.take size }
+      judge bits (rows.take size) (answers.take size) (chosen known) (chosen found.questions)
+        (first base) (first found.column))
   let name := fun j => questions[j]!.name
   IO.println s!"\nFound: {", then ".intercalate <| steps.map fun (j, gain) =>
     s!"{name j} (+{show' gain 0} bits)"}."
@@ -286,15 +304,17 @@ def findCondition {n : Nat} (bits : Nat) (names : Array String) (rows : Array (R
     question were of use, this would\nhappen with a chance of 1 in {Search.moves + 1}."
   let some (_, all) := verdicts.head? | return
   let it := if steps.length = 1 then "this question" else "these questions"
+  let others := if known.isEmpty then "any learner\nwithout questions. " else
+    "any learner\nthat knows only where a block begins.\n"
   if all.get.certain then
     let first := ((verdicts.takeWhile fun x => x.2.get.certain).getLast?.map (·.1)).getD rows.size
     IO.println s!"CERTAIN: with {it} one can explain the data better than with any fixed shares \
-      and any learner\nwithout questions. If one of those were right, this would ever happen, for \
+      and {others}If one of those were right, this would ever happen, for \
       any choice of questions, with\na chance of at most 1 in 2^{bits}. The first {first} rounds \
       are enough to say so."
   else
     IO.println s!"But this is only a hint, and not certain at {bits} bits. An explanation without \
-      questions may still be right."
+      {it} may still be right."
   -- The search counts from somebody who always knows which idea gives the highest chance.
   let least := rows.foldl (fun x row => x - (ratio (row.chance.foldl max 1) row.den).log2) 0
   let perRound := fun (x : Float) => show' ((least - x) / rows.size.toFloat)
@@ -303,14 +323,14 @@ def findCondition {n : Nat} (bits : Nat) (names : Array String) (rows : Array (R
   let first := Search.add data guesses columns before (steps.head?.map (·.1)).get!
   let lines : List (List String × Nat × Vector Float n × Float) := rule data questions first
   let shown := lines.take 12
-  let what := name first.questions.head!
-  let wide := (shown.map fun x => (x.1.headD "").length).foldl max what.length
+  let what := ", ".intercalate (first.questions.map name)
+  let wide := (shown.map fun x => (", ".intercalate x.1).length).foldl max what.length
   let columnsOf := fun (xs : List String) => "  ".intercalate <|
     (names.toList.zip xs).map fun (a, x) => pad (max 5 a.length) x
   IO.println s!"\nWhat to believe after each answer to the first question, and how often to forget \
     what one believed:\n  {pad wide what}  rounds   {columnsOf names.toList}  forget"
   for (answer, count, shares, afresh) in shown do
-    IO.println s!"  {pad wide (answer.headD "")}  {pad 7 (toString count)}  \
+    IO.println s!"  {pad wide (", ".intercalate answer)}  {pad 7 (toString count)}  \
       {columnsOf (shares.toList.map percent)}  {percent afresh}"
   if lines.length > 12 then IO.println s!"  and {lines.length - 12} more answers"
   if all.get.incomplete then
@@ -423,11 +443,15 @@ def main (args : List String) : IO UInt32 := do
       pure (IO.FS.Stream.ofHandle (← IO.FS.Handle.mk f .read))
     | none => IO.getStdin
   let header := fields (← stream.getLine)
-  let isQuestion := fun (x : String) => x.startsWith "?" || x.startsWith "#"
+  let isQuestion := fun (x : String) => x.startsWith "?" || x.startsWith "#" || x.startsWith "@"
+  if (header.filter (·.startsWith "@")).length > 1 then
+    IO.eprintln "only one column can say which rounds belong together"; return 2
   let asks := header.map isQuestion
   let names := (header.filter fun x => !isQuestion x).toArray
   let questions : Array Question := (header.filter isQuestion).toArray.map fun x =>
-    { name := (x.drop 1).toString, numeric := x.startsWith "#" }
+    { name := (if x.startsWith "@" then "new_" else "") ++ (x.drop 1).toString
+      numeric := x.startsWith "#"
+      isBlock := x.startsWith "@" }
   let n := names.size
   if n < 2 then IO.eprintln "the first line has to name at least two ideas"; return 2
   let mut s : State n 12 := State.start n rates
@@ -458,7 +482,10 @@ def main (args : List String) : IO UInt32 := do
   if rounds = 0 then IO.eprintln "there are no rounds"; return 2
   report bits names rows s alarm
   unless questions.isEmpty do 
-    let asked := questions.mapIdx fun j q => answers.foldl (·.push ·[j]!) q
+    let asked := questions.mapIdx fun j q =>
+      if !q.isBlock then answers.foldl (·.push ·[j]!) q else
+      (answers.foldl (init := (q, none)) fun (q, last) row =>
+        (q.push (if last == some row[j]! then "no" else "yes"), some row[j]!)).1
     findCondition bits names rows asked ruleFile
   if let some f := trace then
     let some j := best (List.finRange 12) fun j => s.learners[j].score.bits | return 2

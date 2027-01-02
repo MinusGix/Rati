@@ -16,7 +16,8 @@ proof that it is seldom wrong, for the program itself with all its rounding.
 
 * **`matters_le`**: let any explanation be right that does not use the answers. Then the program
   ever says that some questions matter with a chance of at most `2 ^ (-bits)`. One may choose the
-  questions in any way, also after looking at everything, and stop when one likes.
+  questions in any way, also after looking at everything, and stop when one likes. Some questions
+  may be given, such as whether a new job begins. Then the others have to matter beyond them.
 * **`left_out_le`**: let the answers to some questions be all there is to know. Then the program
   ever says that something else is missing with the same small chance.
 * **`refutesFixed_le`**: let all ideas be right at once, each with its fixed share, whatever the
@@ -37,7 +38,9 @@ about what it speaks of.
 The program cannot check whether an answer was known before the round. An answer that leaks the
 outcome looks like an excellent condition. An unseen condition without questions is covered as the
 learners and the guides expect it, for twelve rates and five first guesses, and not for any course
-that it may take. "It matters" says that these questions predict, and not that they are the cause.
+that it may take. If rounds belong together and nobody says so, then no explanation on the list is
+right, and luck that lasts for a whole block may look certain. "It matters" says that these questions
+predict, and not that they are the cause.
 How `tools/MonitorSearch.lean` finds them is not proved to be good, and how often it finds something
 that is there has only been measured.
 -/
@@ -580,43 +583,48 @@ theorem refutesFixed_le [NeZero m] {P : Chances O} (hP : Proper P) (see : O → 
 /-- One way to believe the same in every round: the share of each idea. -/
 abbrev FixedShares (n : ℕ) := {v : Fin n → ℝ // (∀ i, 0 ≤ v i) ∧ ∑ i, v i = 1}
 
-/-- What the explanations without any answers say: the mixes with fixed shares, the learners of the
-monitor, and the guides without questions. -/
+/-- What the explanations say that use no answers but those to the questions `base`, which are
+given: the mixes with shares that depend on nothing else, the learners of the monitor, and the
+guides with these questions. Nothing has to be given, and then `base` is empty. -/
 noncomputable def Sayings.plain (Q : Sayings O Y n) (see : O → Y) (rates : Vector ℕ m)
-    (firsts : Vector ℕ g) (A : Answers O q) :
-    FixedShares n ⊕ Fin m ⊕ Fin g → (t : ℕ) → (Fin t → O) → Y → ℝ
-  | .inl v => Q.fixed ([] : Condition q) A fun _ => v
+    (firsts : Vector ℕ g) (A : Answers O q) (base : Condition q) :
+    (List ℕ → FixedShares n) ⊕ Fin m ⊕ Fin g → (t : ℕ) → (Fin t → O) → Y → ℝ
+  | .inl v => Q.fixed base A fun k => v k
   | .inr (.inl j) => Q.mix (sharesOf rates (Q.heard see) j)
-  | .inr (.inr j) => Q.mix (sharesBy (guideWeights firsts[j] ([] : Condition q) A (Q.heard see)))
+  | .inr (.inr j) => Q.mix (sharesBy (guideWeights firsts[j] base A (Q.heard see)))
 
 open Classical in
 /-- **A Condition That Does Not Matter Is Seldom Found**: let any explanation be right that does not
 use the answers. One idea may be right throughout, or all of them at once with any fixed shares, or
 an unseen condition may come and go by chance as the learners expect it. However one searches, the
-chance that the program ever says that some questions matter is at most `2 ^ (-bits)`. -/
+chance that the program ever says that some questions matter is at most `2 ^ (-bits)`.
+
+Some questions may be **given**, such as whether a new job begins. All explanations may use the
+answers to these, and the others have to matter beyond them. -/
 theorem matters_le [NeZero g] {P : Chances O} (hP : Proper P) (see : O → Y) (hQ : Q.Sound)
-    (A : Answers O q) (rates : Vector ℕ m) (firsts : Vector ℕ g)
-    (x : FixedShares n ⊕ Fin m ⊕ Fin g) (hright : RightAbout P see (Q.plain see rates firsts A x))
+    (A : Answers O q) (rates : Vector ℕ m) (firsts : Vector ℕ g) (base : Condition q)
+    (x : (List ℕ → FixedShares n) ⊕ Fin m ⊕ Fin g)
+    (hright : RightAbout P see (Q.plain see rates firsts A base x))
     (table : (t : ℕ) → (Fin t → O) → List ℕ → Vector ℕ n) (bits T : ℕ) :
     ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => ∃ (t : ℕ) (ht : t ≤ T) (c : Condition q),
       matters bits c (guidesAfter firsts c A (Q.heard see) t (upTo ht h))
-        (ceiling (table t (upTo ht h)) (past [] A (Q.heard see) t (upTo ht h)))
+        (ceiling (table t (upTo ht h)) (past base A (Q.heard see) t (upTo ht h)))
         (after rates (Q.heard see) t (upTo ht h))
-        (guidesAfter firsts [] A (Q.heard see) t (upTo ht h)) = true),
+        (guidesAfter firsts base A (Q.heard see) t (upTo ht h)) = true),
       probability P T h ≤ (1 / 2) ^ bits := by
   have hd := hQ.den_pos see
   have key : ∀ {r : (t : ℕ) → (Fin t → O) → Y → ℝ} {S : (t : ℕ) → (Fin t → O) → Score},
       (∀ t h y, 0 < r t h y) → RightAbout P see r →
       (∀ t h, probability (fun t h o => r t h (see o)) t h ≤ ((S t h).hi : ℝ) / 2 ^ (S t h).scale) →
       (∀ t h (c : Condition q), matters bits c (guidesAfter firsts c A (Q.heard see) t h)
-        (ceiling (table t h) (past [] A (Q.heard see) t h)) (after rates (Q.heard see) t h)
-        (guidesAfter firsts [] A (Q.heard see) t h) = true →
+        (ceiling (table t h) (past base A (Q.heard see) t h)) (after rates (Q.heard see) t h)
+        (guidesAfter firsts base A (Q.heard see) t h) = true →
           outdone bits c (guidesAfter firsts c A (Q.heard see) t h) (S t h) = true) →
       ∑ h ∈ Finset.univ.filter (fun h : Fin T → O => ∃ (t : ℕ) (ht : t ≤ T) (c : Condition q),
         matters bits c (guidesAfter firsts c A (Q.heard see) t (upTo ht h))
-          (ceiling (table t (upTo ht h)) (past [] A (Q.heard see) t (upTo ht h)))
+          (ceiling (table t (upTo ht h)) (past base A (Q.heard see) t (upTo ht h)))
           (after rates (Q.heard see) t (upTo ht h))
-          (guidesAfter firsts [] A (Q.heard see) t (upTo ht h)) = true),
+          (guidesAfter firsts base A (Q.heard see) t (upTo ht h)) = true),
         probability P T h ≤ (1 / 2) ^ bits := fun {r S} hr hright hS h1 => by
     refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
       fun h _ _ => (probability_pos hP T h).le)
@@ -624,34 +632,35 @@ theorem matters_le [NeZero g] {P : Chances O} (hP : Proper P) (see : O → Y) (h
     obtain ⟨t, ht, c, h2⟩ := (Finset.mem_filter.mp hh).2
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ h, t, ht, c, h1 _ _ c h2⟩
   have hall : ∀ t h (c : Condition q), matters bits c (guidesAfter firsts c A (Q.heard see) t h)
-      (ceiling (table t h) (past [] A (Q.heard see) t h)) (after rates (Q.heard see) t h)
-      (guidesAfter firsts [] A (Q.heard see) t h) = true →
+      (ceiling (table t h) (past base A (Q.heard see) t h)) (after rates (Q.heard see) t h)
+      (guidesAfter firsts base A (Q.heard see) t h) = true →
       outdone bits c (guidesAfter firsts c A (Q.heard see) t h)
-        (ceiling (table t h) (past [] A (Q.heard see) t h)) = true ∧
+        (ceiling (table t h) (past base A (Q.heard see) t h)) = true ∧
       (∀ j : Fin m, outdone bits c (guidesAfter firsts c A (Q.heard see) t h)
         (after rates (Q.heard see) t h).learners[j].score = true) ∧
       ∀ j : Fin g, outdone bits c (guidesAfter firsts c A (Q.heard see) t h)
-        (guidesAfter firsts ([] : Condition q) A (Q.heard see) t h)[j].score = true :=
+        (guidesAfter firsts base A (Q.heard see) t h)[j].score = true :=
     fun t h c h1 => by
       simpa only [matters, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, true_implies,
         and_assoc] using h1
   rcases x with v | j | j
-  · obtain ⟨v, hv, hv1⟩ := v
-    exact key (r := Q.fixed ([] : Condition q) A fun _ => v)
-      (S := fun t h => ceiling (table t h) (past [] A (Q.heard see) t h))
-      (hQ.fixed_pos [] A (fun _ => hv) fun _ => hv1) hright
-      (fun t h => fixed_le_ceiling hQ see [] A (fun _ => hv) (fun _ => hv1) (table t h) t h)
+  · have hv := fun k => (v k).2.1
+    have hv1 := fun k => (v k).2.2
+    exact key (r := Q.fixed base A fun k => v k)
+      (S := fun t h => ceiling (table t h) (past base A (Q.heard see) t h))
+      (hQ.fixed_pos base A hv hv1) hright
+      (fun t h => fixed_le_ceiling hQ see base A hv hv1 (table t h) t h)
       fun t h c h1 => (hall t h c h1).1
   · exact key (S := fun t h => (after rates (Q.heard see) t h).learners[j].score)
       (hQ.mix_pos (sharesOf_proper rates _ j)) hright
       (fun t h => ((scores_hold rates hd t h).2 j).2)
       fun t h c h1 => (hall t h c h1).2.1 j
-  · refine key (S := fun t h => (guideAfter firsts[j] ([] : Condition q) A (Q.heard see) t h).score)
+  · refine key (S := fun t h => (guideAfter firsts[j] base A (Q.heard see) t h).score)
       (hQ.mix_pos (sharesBy_proper (guideWeights_pos _ _ _ _))) hright
       (fun t h => (guide_holds hd _ _ A t h).2) fun t h c h1 => ?_
     have h2 := (hall t h c h1).2.2 j
-    rwa [show (guidesAfter firsts ([] : Condition q) A (Q.heard see) t h)[j] =
-      guideAfter firsts[j] [] A (Q.heard see) t h by simp [guidesAfter]] at h2
+    rwa [show (guidesAfter firsts base A (Q.heard see) t h)[j] =
+      guideAfter firsts[j] base A (Q.heard see) t h by simp [guidesAfter]] at h2
 
 open Classical in
 /-- **Something Else Is Missing**: let the answers to the questions `c₀` be all there is to know, so

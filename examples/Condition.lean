@@ -31,6 +31,11 @@ def learners (xs : Stream) : State 2 3 :=
 def found (c : Condition 3) (xs : Stream) : Bool :=
   matters 10 c (guides c xs) (bound [] xs) (learners xs) (guides [] xs)
 
+/-- Numbers without any order. -/
+def noise : Nat → Nat
+  | 0 => 1
+  | t + 1 => (noise t * 1103515245 + 12345) % 2 ^ 31
+
 /-- The side that comes up in round `t`, if the coin is turned over in some rounds. In one of ten
 rounds it lands on the other side. -/
 def side (turned : Nat → Bool) (t : Nat) : Bool := turned t ^^ t % 10 == 9
@@ -53,6 +58,20 @@ def incomplete (c : Condition 3) (xs : Stream) : Bool :=
 -- Two useless questions cost more than one.
 #guard (Condition.cost ([1, 2] : Condition 3), Condition.cost ([1] : Condition 3)) = (7, 4)
 
+-- What is given does not count twice. In each block of 8 rounds the coin lands on one side, and
+-- nobody knows why. Question 0 tells whether a block begins, question 1 is the name of the block,
+-- and question 2 is the place in it. Each of them says when to forget what was right before. Once
+-- question 0 is given, the others have nothing to add.
+def beyond (base c : Condition 3) (xs : Stream) : Bool :=
+  matters 10 c (guides c xs) (bound base xs) (learners xs) (guides base xs)
+def alike : Stream := (List.range 2400).map fun t =>
+  (#v[(t % 8 == 0).toNat, t / 8, t % 8], noise (t / 8) / 2 ^ 16 % 2 == 0)
+
+#guard [[0], [1], [2]].all (found · alike)
+#guard [[1], [2], [0, 1], [0, 2]].all (!beyond [0] · alike)
+-- A question that matters is still found if a useless one is given.
+#guard beyond [1] [0] often
+
 -- Few changes say little: a coin that is turned over once in 2000 rounds. Whoever remembers what
 -- was right before needs no question, and nobody can tell which of many things changed just then.
 def once := stream (· ≥ 1000) 2000
@@ -61,9 +80,6 @@ def once := stream (· ≥ 1000) 2000
 
 -- Right all at once, but not with equal shares: about four of five rounds are heads, in no order. A
 -- learner that switches beats the *average* of both ideas, but not their best mix.
-def noise : Nat → Nat
-  | 0 => 1
-  | t + 1 => (noise t * 1103515245 + 12345) % 2 ^ 31
 def sharp (heads : Bool) : Row 2 := if heads then ⟨#v[99, 1], 100⟩ else ⟨#v[1, 99], 100⟩
 def mostly : List (Row 2) := (List.range 1000).map fun t => sharp (noise t / 2 ^ 16 % 5 != 0)
 def mixed : State 2 2 := mostly.foldl State.step (State.start 2 #v[2 ^ 20, 2 ^ 19])

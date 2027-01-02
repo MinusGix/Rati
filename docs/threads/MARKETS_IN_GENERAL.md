@@ -172,6 +172,7 @@ Usually one knows more before each round than the ideas use: where one is, what 
 - **Evidence comes from changes and not from rounds** (`few_changes_say_little`). If the condition changed `m` times in `T` rounds, then knowing it is worth at most `log n + m (1 + log (n T / m))`. Something that changed once may explain a million rounds, and so may everything else that changed about then.
 - **Any search is allowed, if it pays** (`matters_le`). Choose the questions as you like, also after looking at everything. Each choice costs its description length, and all choices together are one bet (`sum_cost_le`). Let any explanation be right that does not use the answers: one idea, all ideas at once with any fixed shares, or an unseen condition as the learners expect it. Then the program *ever* says that some questions matter with a chance of at most `2 ^ (-bits)`. The answers may even react to what happens (`luck_in_any_world`).
 - **It can tell that you have not asked enough** (`left_out_le`). Let the best belief after each answer always be the same, whatever it is. If a learner that remembers still does better, something else is missing, and it lasts.
+- **Some things may be given.** All runs of one job may fail together for a reason that nobody wrote down. Then ten failures are one piece of evidence, and every explanation should know where a job begins. In `matters_le` any questions may be given in this way, and the others have to matter beyond them. In the table for the monitor, a column whose name begins with `@` says which rounds belong together.
 - **Try the wrong times** (`placebo_le`). Perhaps no explanation on the list is right. Then a useless column can look good, because nearly everything that changes the learner a little does. So move all columns to other times and search again. If their times do not matter, the true times win against 19 others with a chance of 1 in 20.
 
 **The program** (`ConditionCore.lean`, `tools/MonitorSearch.lean`). In the table for the monitor, a column whose name begins with `?` or `#` is a question. A fast search adds one question after the other, as long as the next one beats all questions at all wrong times. Nothing is proved about this search, and nothing has to be. A second program with a proof plays the record again with the questions that were found, and only this one may say "certain".
@@ -213,6 +214,33 @@ The docs are more interesting. There no learner that switches beats fixed shares
 So it is the number of changes that counts, as long as there are enough rounds to see which side is up. And if nothing was to be found, the search found something in 36 of 1200 streams. It never called this certain, although it was run at 2 bits, where a quarter would be allowed.
 
 **What is not covered.** The program cannot check whether an answer was known before the round, and an answer that leaks the outcome looks like an excellent condition. It says that questions predict, and not that they are the cause. A trend, or anything else that does not come back, breaks the test with the wrong times. In both texts the position in the text (`round`) seems to be worth hundreds of bits, and most of this is there at other times, too. And one still has to have the idea to ask about comments.
+
+### On real test runs
+
+Some tests of a program fail now and then, though nobody has changed the program. What does it depend on? One does not need models for this. Two made-up ideas are enough, "it fails 0.1 % of the time" and "it fails 99.9 % of the time", because their mixes cover every steady rate in between. `tools/pass_fail.py` turns any log of passes and failures into a table for the monitor, and everything that one knew before a run is a question.
+
+Silva and others ran the tests of 52 projects 300 times in each of 16 settings that limit the CPU, the memory, the disk or the network ([paper](https://arxiv.org/abs/2310.12132), [data](https://zenodo.org/records/13711427)). Of 608 tests that sometimes fail they call 283 affected by resources. `tools/flaky_study.py` gives the same runs to the monitor, and asks only which of the four resources were limited.
+
+| | tests | found | certain |
+| --- | --- | --- | --- |
+| the study says yes | 283 | 273 | 186 |
+| ... and failures rise by less than 5 % of the runs | 80 | 71 | 5 |
+| ... by 5 to 10 % | 66 | 65 | 49 |
+| ... by 10 to 30 % | 33 | 33 | 28 |
+| ... by more | 104 | 104 | 104 |
+| the study says no | 325 | 60 | 4 |
+| the failures are dealt out at random | 608 | 1 | 0 |
+
+The study only asks if failures get more frequent, and leaves out settings in which a test always fails, except with no limits. So "no" does not mean that the settings make no difference. Its code compares no limits with the worst of the other settings. Such a choice in hindsight makes errors more likely, but it matters little here: of the 283, 278 stand if one corrects for it.
+
+**Ten runs may be one piece of evidence.** The table above treats all runs of a setting as unrelated, as the study does. For whole runs of some projects the archive also says which ten runs were one job, and in several of them the runs of a job end alike. What does this do to a verdict? In made-up logs, the settings do not matter, and 30 % or all of the jobs fail or pass as a whole. The rule of the study finds an effect in 145 of 300 such logs. The monitor finds one in 6 of 310 logs (with between 10 % and 100 % of such jobs), and is never certain. This needs two things. One has to say which runs belong together, and the list of ideas needs some rates in between, since each job may have its own. Without them it was falsely certain in a few logs, because no explanation on its list was right.
+
+With this, the monitor looked at whether a whole run ends in an unusual way, in the 18 projects where this varies enough:
+
+- In 13 of them it is certain that a resource matters: the CPU in 9, the disk in 4, the memory in 3 and the network in 1.
+- In `requests` no resource helps. But jobs have numbers from 1 to 30, and the same number behaves alike in all 16 settings. Number 3 never failed in 160 runs, and number 1 failed in most. The archive does not say what the number stands for. It may be a machine, a time or an order of the tests. If nobody tells it about jobs, the monitor says that a condition is missing that lasts about 10 rounds. A job has 10.
+
+**It predicts, and does not explain.** In `IcedFrisby` the study calls 11 tests affected, and the monitor is certain about 10 of them. Both are probably wrong about the reason. One of these tests failed about 250 times in 300 runs with the CPU and the network limited, and never with the disk limited as well. In eleven more settings of the study it failed 248 times with 4 CPUs and 8 GB, and never with a quarter of a CPU and 2 GB. The failures come in blocks of settings with consecutive numbers (7 to 12, 15 to 19, 25 to 29), and these tests call a public web site. So perhaps the site was down when these settings had their turn. (The archive's table of whole runs does not fit this: there all settings of this project look alike.) No test of these numbers can tell a limit from the time at which it was tried. Only mixing the order of the runs could have done that.
 
 **What a shock destroys** (`WhatShocksDestroy.lean`). So far a shock was bad news for somebody who remembers everything. A limited mind remembers its past in the terms of its present ideas, and lets go of the rest as noise. Then a better idea comes and asks about the noise. What should one have kept? The obvious guess is: the anomalies, for they are what the next idea will explain. This is not safe, and no other fixed rule is.
 

@@ -5,7 +5,7 @@
 
 ## 1. Health At A Glance
 
-- **Lean:** **1,135 core** (404,372 L) · **254 sprawl** (18.3%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`22/277`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
+- **Lean:** **1,135 core** (404,384 L) · **254 sprawl** (18.3%) · **`0` sorries** · **`0`** unreached from `Rati.lean` · **`22/277`** direct `vendor/slt` importers (`vendor/slt`: 317 files)
 - **Coverage across 30 sub-areas:** `◌ unexplored`: **2** · `○ understudied`: **4** · `◐ thin`: **10** · `● solid`: **14**
 - **Docs (`docs/*.md`):** 61 core · 4 `LOGICAL_*` · 1 `CONDENSATION_*` · 0 `SLT_*` · 0 `PARITY_*` · **Verified claims:** 1216
 

@@ -158,10 +158,23 @@ def both (a b : Column) : Column := Id.run do
       out := out.push (names.getD pair 0)
   return ⟨out, count⟩
 
+/-- For each round, the round whose answers it gets if everything moves by `by'` blocks. Rounds that
+belong together move together, and `starts` says where each block begins. If a block gets the
+answers of a shorter one, they are repeated. -/
+def source (starts : Array Nat) (rounds by' : Nat) : Array Nat := Id.run do
+  let size := starts.size
+  let stop := fun b => if b + 1 < size then starts[b + 1]! else rounds
+  let mut out := Array.emptyWithCapacity rounds
+  for b in [0:size] do
+    let other := (b + by') % size
+    let long := stop other - starts[other]!
+    for place in [0:stop b - starts[b]!] do
+      out := out.push (starts[other]! + place % long)
+  return out
+
 /-- The same column at the wrong times. -/
-def moved (c : Column) (by' : Nat) : Column :=
-  let size := c.answers.size
-  { c with answers := Array.ofFn (n := size) fun t => c.answers[(t.val + by') % size]! }
+def moved (c : Column) (source : Array Nat) : Column :=
+  { c with answers := source.map fun t => c.answers[t]! }
 
 /-- To how many other times the columns are moved. -/
 def moves : Nat := 19
@@ -183,14 +196,16 @@ structure Found where
 
 /-- Every question on its own, after those in `f`, with the best one first. The last number is the
 most that any question takes away at any of the wrong times. The right times are treated in exactly
-the same way as the wrong ones. -/
-def look (d : Data) (firsts : List Float) (columns : Array Column) (f : Found) :
-    List Step × Float :=
+the same way as the wrong ones. The questions in `f` stay where they are. -/
+def look (d : Data) (firsts : List Float) (columns : Array Column) (starts : Array Nat)
+    (f : Found) : List Step × Float :=
+  let sources := (List.range moves).map fun k =>
+    Task.spawn fun _ => source starts d.rounds ((k + 1) * starts.size / (moves + 1))
   let gain := fun (c : Column) => (explain d firsts (both f.column c)).1 - f.score
   let tasks := ((List.range columns.size).filter fun j => !f.questions.contains j).map fun j =>
     let c := columns[j]!
-    (j, Task.spawn fun _ => gain c, (List.range moves).map fun k =>
-      Task.spawn fun _ => gain (moved c ((k + 1) * d.rounds / (moves + 1))))
+    (j, Task.spawn fun _ => gain c, sources.map fun s =>
+      Task.spawn fun _ => gain (moved c s.get))
   let steps := tasks.map fun (j, right, wrong) =>
     { question := j
       gain := right.get
@@ -202,8 +217,10 @@ def add (d : Data) (firsts : List Float) (columns : Array Column) (f : Found) (j
   let (score, first) := explain d firsts c
   ⟨f.questions ++ [j], c, score, first⟩
 
-def start (d : Data) (firsts : List Float) : Found :=
-  let (score, first) := explain d firsts (nothing d)
-  ⟨[], nothing d, score, first⟩
+/-- Before the search: only the answers that are given. -/
+def start (d : Data) (firsts : List Float) (known : List Nat := [])
+    (c : Column := nothing d) : Found :=
+  let (score, first) := explain d firsts c
+  ⟨known, c, score, first⟩
 
 end Search
