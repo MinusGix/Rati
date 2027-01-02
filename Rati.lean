@@ -205,6 +205,8 @@ import Rati.Market.WhoAsks
 import Rati.Market.RightScale
 import Rati.Market.Asking
 import Rati.Market.WhatShocksDestroy
+import Rati.Market.EveryProperty
+import Rati.Market.WhatRecordsShow
 import Rati.Market.Descent
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget

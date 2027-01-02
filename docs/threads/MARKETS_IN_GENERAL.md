@@ -10,6 +10,7 @@ A market **clears** if no round creates wealth: whatever happens, the gains of s
 
 - Nobody then ever holds more than all held at the start (`Clears.wealth_le`), so nobody beats the prices by more than the inverse of its share (`Clears.growth_le`). With a small tax that is handed out again, this holds from every moment on (`Clears.growth_from_le`).
 - To show that prices have some good property, find a trader who would get rich if they did not have it, and give this trader a share. The property then holds up to the logarithm of the share.
+- This always works (`every_property_has_a_trader`). Whatever is true on average of somebody who knows the true chances and says them, in every world, *is* a trader of this kind, and not only follows from one. Section 10 asks what this says about the people who make such forecasts.
 
 There are two ways to make prices clear.
 
@@ -235,7 +236,46 @@ Naming is cheap and learning is not. Watching `k` parts costs a term `log k`, wh
 
 Relations between concepts cost nothing once they are known. If every world that is left gives a concept the average value of its parts, so do the prices, on the same day. What is learned about one part then moves the price of the whole, without a trader who sees to it. A part that was thought to be empty still has prices given that something falls into it, and these were kept honest all along.
 
-## 10. Questions
+## 10. What a record can show
+
+Somebody says every day what the chances are for tomorrow, and the record looks good. What does it show? `EveryProperty.lean` and `WhatRecordsShow.lean` answer this for all ways of looking at a record at once.
+
+**Every good property is a trader.** Take any bounded number that can be computed from what was said and what happened in `T` rounds, for example how far off the forecasts were on rainy days. Call somebody *honest and informed* if they know the true chances and say them.
+
+- **It is a trader, and nothing else** (`every_property_has_a_trader`). The number is at most `c` on average for the honest and informed in every possible world, if and only if some trader starts with `c`, makes only bets that are fair at the forecasts, and has at least this number in the end on *every* history. The trader is easy to describe: they always insure against how much worse the worst case gets.
+- **An alarm is a trader, too** (`every_alarm_is_a_trader`). A test that wrongly accuses the honest and informed with a chance of at most `α` is a trader who never goes into debt and turns `α` into `1` whenever it accuses. So the recipe of Section 1 is complete: if no trader of this kind can be found, then the property is not one that honest beliefs have.
+- **What is true on average can be promised** (`can_be_promised`). If the number varies continuously with the forecasts, there is a rule that keeps it below `c` on every history, for certain, without knowing anything. The reason is a small fact about a single round (`exists_safe_forecast`): some forecast is such that no outcome is worse than it expects itself. Many such promises can be made together, each at the price of its share (`many_at_once`, `nobody_wins_much`).
+- **A jump needs a lot** (`jump_cannot_be_promised`, `any_record_can_be_faked`). If a test asks on which side of one half a forecast lies, then a rule without chance can be caught in every round. Whoever draws by lot what to say passes this test as well, and every other one that the honest and informed pass: on average, as closely as one likes, and whatever happens.
+
+So good calibration, in whatever sense, shows no knowledge. It shows that somebody knows how to keep a record.
+
+**When does a record show something?** Only if one knows something about the world beforehand. Let there be a list of possible worlds, finite or not, and let somebody claim to know which of them is real. A test is *fair* if those who know lose nothing on average. One unit is at stake. A *blend* is what one believes if the world was drawn by lot and one has not seen which.
+
+- **Not to know the world is to know the worst blend** (`promise_iff`). Whatever can be promised for each blend by somebody who knows the blend, can be promised for all worlds by somebody who knows nothing but the list. So a test can make use of one thing only: that a blend is not itself one of the worlds.
+- **The exact margin** (`margin_iff`). The most that a fair test can take from everybody who does not know the world is how far blends can be from all worlds. Here the distance of two worlds is the largest difference between the chances that they give to any event.
+- **The best test** (`challenge`) is a bet again. Take the blend that is farthest from all worlds and let it bet against whatever is claimed. In words: *to show that you know this, win against somebody who knows only what such cases are like in general.*
+
+| What one knows beforehand | What a record can show | Theorem |
+|---|---|---|
+| nothing, the chances may change in any way | nothing | `any_record_can_be_faked` |
+| every blend of worlds is a world | nothing, and only then, if the list is closed | `shows_nothing_iff` |
+| there are `k` worlds | at most `1 - 1 / k`, since one can guess | `guessing` |
+| the same law holds in all rounds, `k` candidates | close to `1 - 1 / k` after enough rounds | `repetition_shows` |
+| the same law holds in all rounds, endless candidates | close to everything after enough rounds | `knowledge_shows_in_the_end` |
+
+For example, let a coin have one of 20 biases that are 5 % apart. After 19,200 throws some test takes at least 0.9 units on average, in some world, from everybody who does not know the bias, and nothing from those who do. This is what the bound gives, and fewer throws may be enough. If instead the bias may be different in each throw, no number of throws shows anything.
+
+What does this say?
+
+- **Length alone is not what counts.** It takes a world that is known to keep to its rules. This knowledge cannot come from the same record, since among all worlds whatever no record shows anything. So every time a record convinces us, something else did part of the work.
+- **Only definite claims can be tested** (`blends_show_nothing`). Whoever may say "the bias was drawn by lot, and I have not seen it" passes every fair test. This is no loophole. Somebody who knows only the blend and says so is right, and then there is nothing to catch. What a test catches is a definite claim that somebody has no reason for.
+- **For helpers.** Somebody may foretell very well what a person will say, and the record shows that they know *this* person only as far as it beats the best forecasts for people like them in general. It shows nothing if anything at all counts as a possible person. If the questions change the person (`Values/MadeOrFound.lean`), the law does not stay the same, and the last two rows of the table do not apply.
+
+Three limits. A record here has an end. For records without an end Sandroni and Shmaya ([paper](https://arxiv.org/abs/1305.4421)) give a test that catches everybody who does not know, for all worlds in which the order of the outcomes does not matter, although every blend of such worlds is again one of them. So the step from long to endless changes the answer. Second, whoever fakes a record knows the test and has unlimited time. Nothing is said about how hard it is to compute what to say, and if this is hard, a record may show more. Third, the margin is an average in the worst world, and not a statement about the world one is in.
+
+What was known: the trader behind each inequality comes from mathematical finance (Beiglböck and Nutz, [paper](https://arxiv.org/abs/1401.4698)). That every test which the truth passes can be passed without knowledge is due to Sandroni ([2003](https://link.springer.com/article/10.1007/s001820300153)). Olszewski and Sandroni ([paper](https://economics.sas.upenn.edu/sites/default/files/filevault/working-papers/08-015.pdf)) have it for closed lists of worlds that contain their blends, and note that two worlds that are far apart leave only a guess. Foster and Hart ([paper](https://arxiv.org/abs/2210.07169)) tell the cases that need chance from those that do not. We have not seen the exact margin stated. (We have read the theorems of Olszewski and Sandroni and of Sandroni and Shmaya, and only summaries of the others.)
+
+## 11. Questions
 
 What is missing from nearly all of the above, as a check on new questions:
 
@@ -255,3 +295,6 @@ What is missing from nearly all of the above, as a check on new questions:
 7. **Asking at a price.** In `Asking.lean` questions are free, answers are reliable, and one can set each feature alone. When is a question worth its price, if the answers are noisy, if some causes are likelier than others, or if one can only pull levers that change several things at once? And where should one look for the first surprise?
 8. **Conditions that depend on what happens.** In `UnseenCondition.lean` an unseen condition changes by chance, and one knows how often. What if it reacts to the outcomes, or to what one predicts? And which feature is worth looking at to see a condition that does not show in the outcomes?
 9. **Acts that change what is observed.** In `Caution.lean` and `Veto.lean` outcomes do not depend on the act. If refusing means seeing less, a veto can protect itself from being refuted.
+10. **Records that are hard to fake.** By `any_record_can_be_faked` a good record shows nothing if anything may happen. But the rule that fakes it may take very long to compute. Which tests can somebody with limited time not pass without knowledge? This is the question that logical induction asks about traders, seen from the other side.
+11. **Two who disagree.** In `WhatRecordsShow.lean` one person is tested alone. If two make forecasts for the same events and one of them knows, how much sooner does it show who?
+12. **Worlds that nearly keep to their rules.** The margin is nothing if the law may change in any way, and nearly everything if it never does. What is it for laws that change slowly, and does it fall all at once?
