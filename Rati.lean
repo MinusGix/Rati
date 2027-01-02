@@ -207,6 +207,10 @@ import Rati.Market.Asking
 import Rati.Market.WhatShocksDestroy
 import Rati.Market.EveryProperty
 import Rati.Market.WhatRecordsShow
+import Rati.Market.ChangingWorlds
+import Rati.Market.SlowWorlds
+import Rati.Market.ShortMemory
+import Rati.Market.RoundByRound
 import Rati.Market.Descent
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget

@@ -2070,7 +2070,9 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   influence_uses_up
   fixed_rule_keeps_everything few_cases_are_enough anomalies_cannot_test change_of_values
   every_property_has_a_trader can_be_promised promise_iff margin_iff any_record_can_be_faked
-  knowledge_shows_in_the_end
+  knowledge_shows_in_the_end not_responding_shows nothing_or_everything slow_shows change_helps
+  nothing_within_memory forgetful_shows unknown_limit_shows_nothing
+  slow_shows_round_by_round change_shows_round_by_round
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2158,7 +2160,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,EveryProperty,WhatRecordsShow,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,EveryProperty,WhatRecordsShow,ChangingWorlds,SlowWorlds,ShortMemory,RoundByRound,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2223,6 +2225,15 @@ result: promise_iff = Not to know which world is real is the same as to know tha
 result: margin_iff = Exactly how much a record can show about who knows. It depends only on which worlds are possible.
 result: any_record_can_be_faked = If anything may happen, a good record shows nothing.
 result: knowledge_shows_in_the_end = If the same unknown law holds again and again, knowledge shows in the end.
+result: not_responding_shows = It also shows if the law changes all the time, as long as it does not respond to what happens.
+result: nothing_or_everything = For worlds that can start afresh at any time there is no third case: a record shows nothing, or everything in the end.
+result: slow_shows = If the chances respond, any limit to how fast they change is enough for everything to show.
+result: change_helps = What keeps changing is even easier to test than what never changes, since nobody can learn it.
+result: nothing_within_memory = A record shows nothing if it is no longer than the world remembers.
+result: forgetful_shows = Much longer records show everything.
+result: unknown_limit_shows_nothing = But one has to know the limit beforehand.
+result: slow_shows_round_by_round = Daily forecasts are enough for this, if one can see in them whether they kept to the limit.
+result: change_shows_round_by_round = If one cannot see it, another test may still work.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]

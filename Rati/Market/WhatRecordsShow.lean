@@ -39,9 +39,10 @@ the blend is not itself one of the worlds.
   round, and there are infinitely many candidates for it, then the margin comes as close to `1` as
   one likes. A blend of laws that are repeated is not a law that is repeated.
 
-So it is not the length of a record alone that shows knowledge. It also takes a world that is known
-to keep to its rules, and this knowledge cannot come from the same record: among all worlds
-whatever, no record shows anything.
+So it is not the length of a record alone that shows knowledge. One also has to know something about
+the world, and this knowledge cannot come from the same record: among all worlds whatever, no record
+shows anything. What one has to know is not that the law stays the same. It is enough that it does
+not respond to what happens, or not too fast (`ChangingWorlds.lean`, `SlowWorlds.lean`).
 
 ## What is not covered
 
@@ -59,7 +60,13 @@ reproducible properties of correct forecasts*, 2003), after Foster and Vohra had
 calibration. Olszewski and Sandroni extended it to all closed classes of worlds that contain their
 blends. They also remark that it fails for two worlds that are far apart, where one can do no better
 than to guess, and they use a test that compares a claim with a fair coin, as `challenge` compares
-it with a blend. We have not seen the exact margin stated in these papers.
+it with a blend.
+
+The main idea here is due to Pomatto (*Testable forecasts*, 2021), a paper that we found only after
+this file was written. It measures a family of worlds by how far its blends can be from all its
+members. This is as large as possible iff somebody without knowledge can be caught almost surely,
+and likelihoods against a blend are the best test. New here is at most that the same number is the
+exact margin also where it is not near `1`, if one unit is at stake, for records of a given length.
 -/
 
 namespace Rati.Market
