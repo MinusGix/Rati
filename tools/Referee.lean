@@ -44,7 +44,9 @@ def play (bits : Nat) (e : Entry) (coin stake : List Nat) (pick : Nat) : Except 
     if hp : pick < coin.length then
       if coin[pick] = 0 then throw "the coin cannot pick a setting of weight 0"
       let r : Round coin.length :=
-        { coin := ⟨coin.toArray, by simp⟩, stake := ⟨stake.toArray, by simp [hc]⟩, pick := ⟨pick, hp⟩ }
+        { coin := ⟨coin.toArray, by simp⟩
+          stake := ⟨stake.toArray, by simp [hc]⟩
+          pick := ⟨pick, hp⟩ }
       let won := see e.won r
       let rounds := e.rounds + 1
       return { won, rounds, most := max e.most (won.gain Score.one)

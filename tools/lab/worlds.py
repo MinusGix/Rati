@@ -18,11 +18,11 @@ class World:
     exponents, and `hidden` are the units of a constant that the world does not mention."""
 
     def __init__(self, name, quantities, law, units=None, out=None, hidden=None, levels=6,
-                 noise=.15, drift=0., wake=0., spikes=0., seed=0):
+                 noise=.15, drift=0., wake=0., spikes=0., dial=0., seed=0):
         self.name, self.quantities, self.law = name, quantities, law
         self.units, self.out, self.hidden = units, out, hidden
         self.n, self.levels = len(quantities), levels
-        self.noise, self.drift, self.wake, self.spikes = noise, drift, wake, spikes
+        self.noise, self.drift, self.wake, self.spikes, self.dial = noise, drift, wake, spikes, dial
         self.r = random.Random(seed)
         self.grid = np.array(list(itertools.product(range(levels), repeat=self.n)))
         laws = [law([x - (levels - 1) / 2 for x in s]) for s in self.grid]
@@ -39,6 +39,8 @@ class World:
         y = self.clean[i] + self.mood + self.wake * self.last + self.scatter[i] * r.gauss(0, 1)
         if r.random() < self.spikes: y += r.gauss(0, 3)
         self.last = self.clean[i] - self.clean.mean()
+        if self.dial:      # the instrument adds its own error to the number, and not to its logarithm
+            y = log2(max(2. ** y + self.dial * 2. ** float(np.median(self.clean)) * r.gauss(0, 1), 2. ** -20))
         return y
 
     def watch(self):
@@ -57,6 +59,22 @@ class World:
         k = np.array([self.index[tuple(x)] for x in t[ok]])
         s, s2 = self.scatter[ok], self.scatter[k]
         return float(np.sqrt(np.mean((self.clean[k] - self.clean[ok] - c) ** 2 / (s * s2) + 2 * np.log(s2 / s) ** 2)))
+
+    def most(self, w, c):
+        """The largest difference between two settings of one row that the claim denies."""
+        worst = 0.
+        for s, y in zip(self.grid, self.clean):
+            k = 1
+            while tuple(s + k * np.array(w)) in self.index:
+                worst = max(worst, abs(self.clean[self.index[tuple(s + k * np.array(w))]] - y - k * c)); k += 1
+        return worst
+
+    def together(self, i, j):
+        """How much two quantities act together, again in multiples of the scatter: what is left if
+        one changes both and takes away what each change does by itself."""
+        t = np.moveaxis(self.clean.reshape([self.levels] * self.n), (i, j), (0, 1))
+        rest = t - t.mean(0, keepdims=True) - t.mean(1, keepdims=True) + t.mean((0, 1), keepdims=True)
+        return float(2 * np.sqrt(np.mean(rest ** 2)) / self.scatter.mean())
 
 
 def drag_coefficient(re):
@@ -120,22 +138,37 @@ class Creep(World):
         return log2(self.x) + self.noise * self.r.gauss(0, 1)
 
 
-def invented(seed, n=4, bend=0., **kw):
-    """A law that nobody has seen: a power law times a curve that depends depends on one product of powers.
+def curve(r):
+    """Some curve of one number: a bend, a step or a hump."""
+    shape, at, k = r.choice(['bend', 'step', 'hump']), r.uniform(-1, 1), r.uniform(1, 3)
+    jump = r.choice([-1, 1]) * r.uniform(1, 2.5)
+    return {'bend': lambda u: jump * math.log1p(math.exp(k * (u - at))) / k,
+            'step': lambda u: jump / (1 + math.exp(-4 * (u - at))),
+            'hump': lambda u: jump * math.exp(-(u - at) ** 2 / 4)}[shape]
+
+
+def invented(seed, n=4, bend=0., kind='one', **kw):
+    """A law that nobody has seen. There is always a power law, and then
+    `one`: a curve that depends on one product of powers,
+    `two`: two such curves for two products,
+    `apart`: a curve for each quantity, so that each acts by itself,
+    `pair`: the same, but the first two quantities act together,
+    `rough`: a table without any pattern for the first two quantities.
     With a `bend` the powers are not quite whole numbers, and then many claims are nearly true."""
-    r = random.Random(seed)
+    r = random.Random(f'{seed} {kind}')
     vec = lambda m: [r.randint(-m, m) for _ in range(n)]
-    b, a = vec(2), vec(1)
-    while sum(map(abs, a)) < 2: a = vec(1)
-    shape, at, jump, k = r.choice(['bend', 'step', 'hump']), r.uniform(-1, 1), r.choice([-1, 1]) * r.uniform(1, 2.5), r.uniform(1, 3)
 
-    b2, a2 = ([p + bend * r.choice([-1, 1]) for p in v] for v in (b, a))
-
-    def law(x):
-        u = sum(p * q for p, q in zip(a2, x)) - at
-        curve = {'bend': jump * math.log1p(math.exp(k * u)) / k, 'step': jump / (1 + math.exp(-4 * u)),
-                 'hump': jump * math.exp(-u * u / 4)}[shape]
-        return sum(p * q for p, q in zip(b2, x)) + curve
-    w = World(f'invented {seed}', [f'q{i}' for i in range(n)], law, seed=seed, **kw)
-    w.truth = dict(b=b, a=a, shape=shape)
-    return w
+    def product():
+        a = vec(1)
+        while sum(map(abs, a)) < 2: a = vec(1)
+        return [p + bend * r.choice([-1, 1]) for p in a]
+    b = [p + bend * r.choice([-1, 1]) for p in vec(2)]
+    dot = lambda p, x: sum(u * v for u, v in zip(p, x))
+    a, a2, c = product(), product(), [curve(r) for _ in range(n)]
+    table = {}
+    extra = {'one': lambda x: c[0](dot(a, x)),
+             'two': lambda x: c[0](dot(a, x)) + c[1](dot(a2, x)),
+             'apart': lambda x: sum(f(u) for f, u in zip(c, x)),
+             'pair': lambda x: 1.5 * c[0](x[0]) * c[1](x[1]) + sum(f(u) for f, u in zip(c[2:], x[2:])),
+             'rough': lambda x: table.setdefault(tuple(x[:2]), r.gauss(0, 1.5))}[kind]
+    return World(f'{kind} {seed}', [f'q{i}' for i in range(n)], lambda x: dot(b, x) + extra(x), seed=seed, **kw)

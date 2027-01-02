@@ -5,7 +5,46 @@ Authors: Rati Contributors
 -/
 import Rati.Market.Monitor
 import Rati.Market.RefereeCore
-import Mathlib.GroupTheory.GroupAction.Quotient
+
+/-!
+# Blind Tests
+
+Somebody claims that some settings make no difference: one cannot see in the outcome which of them
+it was, perhaps after moving the outcome by a known amount. Laws of nature are often like this. If a
+ball is half as large and twice as fast, the force on it is the same. To test such a claim one
+tosses a coin, which picks the setting. Somebody who sees the moved outcome, and not the coin, bets
+on which setting it was. This file says what such bets can show.
+
+* **`blind_test`**: if the claim is true, one ever wins a factor of `1 / δ` with a chance of at most
+  `δ`. The world may drift, remember and hide causes, since one only has to know one's own coin. But
+  the claim is about what one reads, and about each round given the past. If an instrument adds its
+  own errors, or if the setting before still has an effect that depends on the setting now, then the
+  claim is false for the readings, and it may well die though the law behind them is right.
+* **`Claim.twin_sound`**, **`won_best`**: each world has a twin in which the claim is true and
+  nothing else is different. Somebody who knows the world wins with such bets just the likelihood
+  ratio between the two. So one loses nothing by betting on nothing but the coin.
+* **`no_judge_is_faster`**: if the claim is wrong by a small factor `ρ`, every judge needs about
+  `log (1 / δ) / (ρ - 1) ^ 2` rounds, for every way to choose the settings. So one should look for
+  settings where a small error adds up to a large one.
+* **`late_claims`**: one may invent a claim after looking at the data if it pays for its
+  description.
+* **`wrong_le`**: the program in `RefereeCore.lean` is fair, with all its rounding.
+
+`Laws.lean` goes on with laws that are not of this form, and with what is missing if a law fails.
+`tools/lab` has made-up worlds and a loop that looks for their laws in this way.
+
+## Background
+
+`blind_test` is a conditional randomization test that one may stop at any time (Grünwald, Henzi and
+Lardy 2022; Shaer and others 2022), for settings that are tied by a change of the outcome. The twin
+is the reverse information projection in a case where one can write it down. The bound on the rounds
+is the usual one by the second moment of the likelihood ratio.
+
+## What is not covered
+
+One has to know with which chance one picks each setting. If one only watches, the coin is not one's
+own, and nothing here applies. A claim that survives is not shown to be true.
+-/
 
 namespace Rati.Market.Experiment
 
@@ -13,6 +52,8 @@ open Finset
 open scoped BigOperators
 
 variable {A Y Z K : Type*}
+
+/-! ## §1. The blind test -/
 
 /-- Everything so far: what one did in each round, and what came out. -/
 abbrev Past (A Y : Type*) (t : ℕ) := Fin t → A × Y
@@ -23,9 +64,47 @@ abbrev Coin (A Y : Type*) := (t : ℕ) → Past A Y t → A → ℝ
 /-- With which chance each outcome follows on a setting. The world may look at the past. -/
 abbrev World (A Y : Type*) := (t : ℕ) → Past A Y t → A → Y → ℝ
 
+/-- What one has won so far if one always stakes everything, and a round pays `pays`. -/
+noncomputable def winnings (pays : (t : ℕ) → Past A Y t → A × Y → ℝ) : (t : ℕ) → Past A Y t → ℝ
+  | 0, _ => 1
+  | t + 1, h => winnings pays t (Fin.init h) * pays t (Fin.init h) (h (Fin.last t))
+
 /-- First the coin is tossed, and then the world answers. -/
 def run (coin : Coin A Y) (world : World A Y) : Chances (A × Y) :=
   fun t h o => coin t h o.1 * world t h o.1 o.2
+
+theorem winnings_nonneg {pays : (t : ℕ) → Past A Y t → A × Y → ℝ} (h0 : ∀ t h o, 0 ≤ pays t h o) :
+    ∀ t h, 0 ≤ winnings pays t h
+  | 0, _ => zero_le_one
+  | t + 1, _ => mul_nonneg (winnings_nonneg h0 t _) (h0 t _ _)
+
+open Classical in
+/-- If each round pays at most `ρ` on average, one seldom gets rich faster than by `ρ` a round. -/
+theorem seldom_rich [Fintype A] [Fintype Y] {r : Chances (A × Y)} (hr : Proper r)
+    {pays : (t : ℕ) → Past A Y t → A × Y → ℝ} (h0 : ∀ t h o, 0 ≤ pays t h o) {ρ : ℝ} (hρ : 0 < ρ)
+    (h1 : ∀ t h, ∑ o, r t h o * pays t h o ≤ ρ) {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
+    ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (t : ℕ) (ht : t ≤ T),
+      ρ ^ t / δ ≤ winnings pays t (upTo ht h)), probability r T h ≤ δ := by
+  have hK : Evidence r fun t h => winnings pays t h / ρ ^ t :=
+    { start := fun h => by simp [winnings]
+      nonneg := fun t h => div_nonneg (winnings_nonneg h0 t h) (by positivity)
+      fair := fun t h => by
+        have h2 : ∀ o, r t h o * (winnings pays (t + 1) (Fin.snoc h o) / ρ ^ (t + 1)) =
+            winnings pays t h / ρ ^ (t + 1) * (r t h o * pays t h o) := fun o => by
+          simp only [winnings, Fin.init_snoc, Fin.snoc_last]
+          ring
+        simp only [h2, ← mul_sum]
+        refine (mul_le_mul_of_nonneg_left (h1 t h)
+          (div_nonneg (winnings_nonneg h0 t h) (by positivity))).trans (le_of_eq ?_)
+        rw [pow_succ]
+        field_simp }
+  refine le_trans (sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
+    fun h _ _ => (probability_pos hr T h).le) (truth_survives hr hK hδ T)
+  obtain ⟨t, ht, h1⟩ := (mem_filter.mp hh).2
+  refine mem_filter.mpr ⟨mem_univ h, t, ht, ?_⟩
+  have h2 : 0 < ρ ^ t := by positivity
+  rw [le_div_iff₀ h2, one_div, ← div_eq_inv_mul]
+  exact h1
 
 /-- **A claim**: some settings are `alike`, those with the same `kind`. After `move` one cannot see
 in the outcome which of them it was. -/
@@ -61,9 +140,7 @@ noncomputable def Claim.pays (C : Claim A Y Z K) (coin : Coin A Y) (bet : Bet A 
 
 /-- What one has won so far if one always stakes everything. -/
 noncomputable def Claim.won (C : Claim A Y Z K) (coin : Coin A Y) (bet : Bet A Y Z K) :
-    (t : ℕ) → Past A Y t → ℝ
-  | 0, _ => 1
-  | t + 1, h => C.won coin bet t (Fin.init h) * C.pays coin bet t (Fin.init h) (h (Fin.last t))
+    (t : ℕ) → Past A Y t → ℝ := winnings (C.pays coin bet)
 
 /-- The coin and the world give positive chances that add up to `1`. -/
 structure Sound (coin : Coin A Y) (world : World A Y) : Prop where
@@ -86,11 +163,6 @@ theorem Claim.pays_nonneg (hs : Sound coin world) (hb : C.Fair bet) (t : ℕ) (h
     (o : A × Y) : 0 ≤ C.pays coin bet t h o :=
   div_nonneg (mul_nonneg (hb.nonneg ..) (sum_nonneg fun a _ => (hs.coin_pos t h a).le))
     (hs.coin_pos t h _).le
-
-omit [Fintype Z] [DecidableEq Z] in
-theorem Claim.won_nonneg (hs : Sound coin world) (hb : C.Fair bet) : ∀ t h, 0 ≤ C.won coin bet t h
-  | 0, _ => zero_le_one
-  | t + 1, _ => mul_nonneg (Claim.won_nonneg hs hb t _) (Claim.pays_nonneg hs hb t _ _)
 
 omit [Fintype A] [DecidableEq K] in
 /-- A sum over what happens is a sum over what one sees. -/
@@ -154,27 +226,7 @@ theorem blind_test (hs : Sound coin world) (hρ : 0 < ρ) (hC : C.Holds world ρ
     {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
     ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (t : ℕ) (ht : t ≤ T),
       ρ ^ t / δ ≤ C.won coin bet t (upTo ht h)), probability (run coin world) T h ≤ δ := by
-  have hK : Evidence (run coin world) fun t h => C.won coin bet t h / ρ ^ t :=
-    { start := fun h => by simp [Claim.won]
-      nonneg := fun t h => div_nonneg (Claim.won_nonneg hs hb t h) (by positivity)
-      fair := fun t h => by
-        have h1 : ∀ o, run coin world t h o * (C.won coin bet (t + 1) (Fin.snoc h o) / ρ ^ (t + 1)) =
-            C.won coin bet t h / ρ ^ (t + 1) *
-              (run coin world t h o * C.pays coin bet t h o) := fun o => by
-          simp only [Claim.won, Fin.init_snoc, Fin.snoc_last]
-          ring
-        simp only [h1, ← mul_sum]
-        refine (mul_le_mul_of_nonneg_left (Claim.pays_le hs hC hb t h)
-          (div_nonneg (Claim.won_nonneg hs hb t h) (by positivity))).trans (le_of_eq ?_)
-        rw [pow_succ]
-        field_simp }
-  refine le_trans (sum_le_sum_of_subset_of_nonneg (fun h hh => ?_)
-    fun h _ _ => (probability_pos hs.proper T h).le) (truth_survives hs.proper hK hδ T)
-  obtain ⟨t, ht, h1⟩ := (mem_filter.mp hh).2
-  refine mem_filter.mpr ⟨mem_univ h, t, ht, ?_⟩
-  have h2 : 0 < ρ ^ t := by positivity
-  rw [le_div_iff₀ h2, one_div, ← div_eq_inv_mul]
-  exact h1
+  exact seldom_rich hs.proper (Claim.pays_nonneg hs hb) hρ (Claim.pays_le hs hC hb) hδ T
 
 /-! ## §2. The twin world -/
 
@@ -197,7 +249,8 @@ noncomputable def Claim.twin : World A Y := fun t h a y =>
 
 /-- The bet of somebody who knows the world: Bayes' rule. -/
 noncomputable def Claim.best : Bet A Y Z K := fun t h k z a =>
-  coin t h a * C.seen world t h a z / ∑ a' with C.kind t h a' = k, coin t h a' * C.seen world t h a' z
+  coin t h a * C.seen world t h a z /
+    ∑ a' with C.kind t h a' = k, coin t h a' * C.seen world t h a' z
 
 variable {C coin world}
 
@@ -268,7 +321,8 @@ theorem Claim.twin_sound (hs : Sound coin world) (hr : C.Reaches) :
     Sound coin (C.twin coin world) ∧ C.Holds (C.twin coin world) 1 := by
   refine ⟨⟨hs.coin_pos, hs.coin_sum, fun t h a y => mul_pos (hs.world_pos t h a y)
     (div_pos (Claim.mean_pos hs t h a y) (Claim.seen_pos hs t h a y)), fun t h a => ?_⟩, ?_⟩
-  · rw [← Claim.sum_mean (C := C) hs t h a, ← sum_congr rfl fun z _ => Claim.seen_twin hs hr t h a z]
+  · rw [← Claim.sum_mean (C := C) hs t h a,
+      ← sum_congr rfl fun z _ => Claim.seen_twin hs hr t h a z]
     simpa using C.sum_seen (C.twin coin world) t h a fun _ => 1
   · intro t h a a' ha z
     rw [one_mul, Claim.seen_twin hs hr, Claim.seen_twin hs hr, ha]
@@ -303,9 +357,10 @@ expected to grow faster. -/
 theorem won_best (hs : Sound coin world) : ∀ (t : ℕ) (h : Past A Y t),
     C.won coin (C.best coin world) t h =
       probability (run coin world) t h / probability (run coin (C.twin coin world)) t h
-  | 0, _ => by simp [Claim.won, probability]
+  | 0, _ => by simp [Claim.won, winnings, probability]
   | t + 1, h => by
-    rw [Claim.won, won_best hs t, Claim.pays_best hs, probability, probability, mul_div_mul_comm]
+    rw [Claim.won, winnings, ← Claim.won, won_best hs t, Claim.pays_best hs, probability,
+      probability, mul_div_mul_comm]
 
 end Twin
 
@@ -442,7 +497,43 @@ theorem no_judge_is_faster (hs : Sound coin world) (hr : C.Reaches) (hC : C.Hold
   exact (hard_to_tell h1.proper (Claim.twin_near hs hC) B).trans
     (mul_le_mul_of_nonneg_left (hB _ h1 h2) (by positivity))
 
-/-! ## §4. The referee -/
+/-! ## §4. Claims that come late -/
+
+section Late
+variable {Θ : Type*} [Fintype Θ]
+
+open Classical in
+/-- **Late Claims**: one may look at everything first and choose the claims afterwards, if each of
+them pays for its description. Let the shares of all claims that one could have made add up to at
+most `1`. Then the chance that any true one among them is ever called wrong is at most `δ`. -/
+theorem late_claims {r : Chances (A × Y)} (hr : Proper r)
+    {pays : Θ → (t : ℕ) → Past A Y t → A × Y → ℝ} (h0 : ∀ θ t h o, 0 ≤ pays θ t h o)
+    (h1 : ∀ θ t h, ∑ o, r t h o * pays θ t h o ≤ 1) {share : Θ → ℝ} (hs : ∀ θ, 0 < share θ)
+    (hs1 : ∑ θ, share θ ≤ 1) {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
+    ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (θ : Θ) (t : ℕ) (ht : t ≤ T),
+      1 / (share θ * δ) ≤ winnings (pays θ) t (upTo ht h)), probability r T h ≤ δ := by
+  have hp := fun h => (probability_pos hr T h).le
+  calc _ ≤ ∑ θ, ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (t : ℕ) (ht : t ≤ T),
+        1 / (share θ * δ) ≤ winnings (pays θ) t (upTo ht h)), probability r T h := by
+        simp only [sum_filter]
+        rw [sum_comm]
+        refine sum_le_sum fun h _ => ?_
+        split_ifs with h2
+        · obtain ⟨θ, h3⟩ := h2
+          exact (le_of_eq (ite_eq_left h3).symm).trans (single_le_sum
+            (f := fun θ => if ∃ (t : ℕ) (ht : t ≤ T), 1 / (share θ * δ) ≤
+              winnings (pays θ) t (upTo ht h) then probability r T h else 0)
+            (fun θ _ => by split_ifs <;> simp [hp h]) (mem_univ θ))
+        · exact sum_nonneg fun θ _ => by split_ifs <;> simp [hp h]
+    _ ≤ ∑ θ, share θ * δ := sum_le_sum fun θ _ => by
+        simpa using seldom_rich hr (h0 θ) one_pos (h1 θ) (mul_pos (hs θ) hδ) T
+    _ ≤ δ := by
+        rw [← sum_mul]
+        exact mul_le_of_le_one_left hδ.le hs1
+
+end Late
+
+/-! ## §5. The referee -/
 
 section Referee
 
@@ -496,7 +587,7 @@ theorem Claim.score_holds (hw : ∀ t h a, 0 < weight t h a) : ∀ (t : ℕ) (h 
     (C.score weight stake t h).Holds (C.won (coinOf weight) (C.betOf weight stake) t h)
   | 0, _ => Score.one_holds
   | t + 1, h => by
-    rw [Claim.score, Claim.won]
+    rw [Claim.score, Claim.won, winnings, ← Claim.won]
     have ih := Claim.score_holds hw t (Fin.init h)
     generalize Fin.init h = past at ih ⊢
     obtain ⟨a, y⟩ := h (Fin.last t)
@@ -543,108 +634,5 @@ theorem wrong_le (hw : ∀ t h a, 0 < weight t h a) (hs : Sound (coinOf weight) 
   simpa using Score.beats_sound (Claim.score_holds hw t _) Score.one_holds.2 h1
 
 end Referee
-
-/-! ## §5. What is missing -/
-
-section Missing
-
-variable {G X Y : Type*} [Group G] [MulAction G X] [MulAction G Y]
-
-/-- The changes that make no difference for the law `f`: if one changes the situation, the outcome
-changes in the same way. -/
-def symmetries (f : X → Y) : Subgroup G where
-  carrier := {g | ∀ x, f (g • x) = g • f x}
-  one_mem' x := by simp
-  mul_mem' {a b} ha hb x := by rw [mul_smul, ha, hb, mul_smul]
-  inv_mem' {a} ha x := by rw [eq_inv_smul_iff, ← ha, smul_inv_smul]
-
-theorem mem_symmetries {f : X → Y} {g : G} :
-    g ∈ symmetries f ↔ ∀ x, f (g • x) = g • f x := Iff.rfl
-
-/-- **An explanation by something hidden**: the law `F` depends on a hidden thing in `K`, and no
-change makes a difference if one changes the hidden thing too. What we see is `F` for one `k`. -/
-structure Explains (f : X → Y) {K : Type*} [MulAction G K] (F : K → X → Y) (k : K) : Prop where
-  full : ∀ (g : G) c x, F (g • c) (g • x) = g • F c x
-  here : F k = f
-
-variable {f : X → Y} {K : Type*} [MulAction G K] {F : K → X → Y} {k : K}
-
-/-- If a change does not touch what is hidden, it makes no difference for what one sees. So a change
-that does make a difference touches it. -/
-theorem Explains.stabilizer_le (h : Explains (G := G) f F k) :
-    MulAction.stabilizer G k ≤ symmetries f := fun g hg x => by
-  rw [← h.here, ← h.full, MulAction.mem_stabilizer_iff.mp hg]
-
-/-- The law that is completed by what is missing. -/
-noncomputable def completed (f : X → Y) (c : G ⧸ symmetries (G := G) f) (x : X) : Y :=
-  c.out • f (c.out⁻¹ • x)
-
-/-- It does not matter which change one takes to get to a state of the hidden thing. -/
-theorem completed_mk (f : X → Y) (g : G) (x : X) :
-    completed f (g : G ⧸ symmetries (G := G) f) x = g • f (g⁻¹ • x) := by
-  obtain ⟨s, hs⟩ := QuotientGroup.mk_out_eq_mul (symmetries (G := G) f) g
-  have h1 : ∀ z, (s : G) • f ((s : G)⁻¹ • z) = f z := fun z => by
-    rw [← mem_symmetries.mp s.2, smul_inv_smul]
-  rw [completed, hs, mul_inv_rev, mul_smul, mul_smul, h1]
-
-/-- **What Is Missing** always exists: something hidden whose states are all changes, up to those
-that make no difference. -/
-theorem completed_explains (f : X → Y) :
-    Explains (G := G) f (completed f) ((1 : G) : G ⧸ symmetries (G := G) f) where
-  full g c x := by
-    induction c using QuotientGroup.induction_on with
-    | H c =>
-      rw [MulAction.Quotient.smul_coe, completed_mk, completed_mk, smul_eq_mul, mul_inv_rev,
-        mul_smul, mul_smul, inv_smul_smul]
-  here := by
-    funext x
-    rw [completed_mk]
-    simp
-
-/-- **And It Is the Least**: whatever else may be hidden, its state already tells the state of what
-is missing. -/
-theorem Explains.tells (h : Explains (G := G) f F k) {g g' : G} (hk : g • k = g' • k) :
-    (g : G ⧸ symmetries (G := G) f) = g' := by
-  refine QuotientGroup.eq.mpr (h.stabilizer_le ?_)
-  rw [MulAction.mem_stabilizer_iff, mul_smul, ← hk, inv_smul_smul]
-
-/-- Nothing is missing exactly if no change makes a difference. -/
-theorem nothing_missing_iff : symmetries (G := G) f = ⊤ ↔
-    ∃ F : Unit → X → Y, ∀ (g : G) x, F () (g • x) = g • F () x ∧ F () = f := by
-  constructor
-  · exact fun h => ⟨fun _ => f, fun g x => ⟨mem_symmetries.mp (h ▸ Subgroup.mem_top g) x, rfl⟩⟩
-  · rintro ⟨F, hF⟩
-    refine (Subgroup.eq_top_iff' _).mpr fun g x => ?_
-    rw [← (hF g x).2]
-    exact (hF g x).1
-
-/-- **One Hidden Constant**: suppose that changes act on a hidden constant as `χ` says, for example
-by its units. Such a constant explains the law exactly if all changes that leave it alone make no
-difference. -/
-theorem one_constant_iff {M : Type*} [Group M] {χ : G →* M} (hχ : Function.Surjective χ) :
-    (∃ F : M → X → Y, (∀ g c x, F (χ g * c) (g • x) = g • F c x) ∧ F 1 = f) ↔
-      χ.ker ≤ symmetries f := by
-  constructor
-  · rintro ⟨F, hF, h1⟩ g hg x
-    rw [← h1]
-    simpa [MonoidHom.mem_ker.mp hg] using hF g 1 x
-  · intro h
-    have key : ∀ g g' : G, χ g = χ g' → ∀ x, g • f (g⁻¹ • x) = g' • f (g'⁻¹ • x) := by
-      intro g g' hg x
-      have h1 : g'⁻¹ * g ∈ symmetries f := h (by simp [MonoidHom.mem_ker, hg])
-      have h2 := mem_symmetries.mp h1 (g⁻¹ • x)
-      rw [smul_smul, mul_assoc, mul_inv_cancel, mul_one] at h2
-      rw [h2, smul_smul, mul_inv_cancel_left]
-    choose pick hpick using hχ
-    refine ⟨fun c x => pick c • f ((pick c)⁻¹ • x), fun g c x => ?_, ?_⟩
-    · dsimp only
-      rw [key _ (g * pick c) (by rw [hpick, map_mul, hpick]), mul_inv_rev, mul_smul, mul_smul,
-        inv_smul_smul]
-    · funext x
-      dsimp only
-      rw [key _ 1 (by rw [hpick, map_one])]
-      simp
-
-end Missing
 
 end Rati.Market.Experiment

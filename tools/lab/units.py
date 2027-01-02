@@ -4,7 +4,7 @@ of us obey a law that does change, something with units is not among them. It ma
 nature, or the wind in this room.
 
 One constant with the units `d` explains everything exactly if all renamings that leave it alone are
-harmless (`one_constant_iff` in `Rati/Market/Experiment.lean`). So each refuted renaming rules out
+harmless (`one_constant_iff` in `Rati/Market/Laws.lean`). So each refuted renaming rules out
 all constants that it would leave alone."""
 import numpy as np
 from loop import directions

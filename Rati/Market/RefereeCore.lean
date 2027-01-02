@@ -13,8 +13,8 @@ else, who sees only what came out, says how likely each of them is. The referee 
 things about each round: the weights of the coin, the stakes, and what the coin picked. It does not
 need to know what the settings are, what came out, or how the stakes were found.
 
-`Experiment.lean` proves that a true claim is seldom called wrong. All numbers are integers, and every
-rounding works in favour of the claim. This file does not import Mathlib.
+`Experiment.lean` proves that a true claim is seldom called wrong. All numbers are integers, and
+every rounding works in favour of the claim. This file does not import Mathlib.
 -/
 
 namespace Rati.Market.Referee
