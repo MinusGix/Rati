@@ -2067,7 +2067,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   memory_makes_up hidden_steps time_scales
   wrong_scale ladder_of_scales bit_too_long
   surprise_finds_cause few_surprises needles_stay_hidden
-  blind_test price_of_a_law one_constant_iff
+  blind_test price_of_a_law one_constant_iff few_comparisons price_of_a_scale
   influence_uses_up
   fixed_rule_keeps_everything few_cases_are_enough anomalies_cannot_test change_of_values
   follows_changing_speeds_on_average noticing_costs
@@ -2157,7 +2157,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,Forgetting,MonitorCore,Monitor,FindingConditions,ConditionCore,Condition,RefereeCore,Experiment,Laws,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,Forgetting,MonitorCore,Monitor,FindingConditions,ConditionCore,Condition,RefereeCore,Experiment,Laws,Scales,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2215,6 +2215,8 @@ result: needles_stay_hidden = But before the first surprise, trying things out d
 result: blind_test = Whoever picks settings by their own coin can test a law fairly without trusting any model of the world.
 result: price_of_a_law = How fast a law can be refuted depends on how little it leaves open, and one can say so beforehand.
 result: one_constant_iff = Which changes of units fail says which constant is missing.
+result: few_comparisons = If a law is simple on no scale at all, a short list of comparisons shows it.
+result: price_of_a_scale = A law on an unknown scale costs as many times more as this list is long.
 result: fixed_rule_keeps_everything = No fixed rule for what to remember makes a limited mind safe against ideas that it does not have yet.
 result: few_cases_are_enough = A few whole cases that were kept by chance let it judge them well, most of the time.
 result: anomalies_cannot_test = What did not fit the old idea helps to find a new one, and cannot test it.

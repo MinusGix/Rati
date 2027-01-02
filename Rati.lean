@@ -215,6 +215,7 @@ import Rati.Market.Descent
 import Rati.Market.RefereeCore
 import Rati.Market.Experiment
 import Rati.Market.Laws
+import Rati.Market.Scales
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost

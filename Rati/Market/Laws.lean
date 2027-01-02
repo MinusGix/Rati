@@ -82,6 +82,26 @@ structure FairTo (coin : Coin A Y) (L : Law A Y) (bet : (t : ℕ) → Past A Y t
   nonneg : ∀ t h o, 0 ≤ bet t h o
   sum_le : ∀ t h, ∀ f ∈ L t h, ∑ a, coin t h a * bet t h (a, f a) ≤ 1
 
+/-- Such a bet wins nothing on average in a world that obeys the law. -/
+theorem FairTo.mean_le [DecidableEq A] [DecidableEq Y]
+    {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ} (hL : Obeys world L draw)
+    {bet : (t : ℕ) → Past A Y t → A × Y → ℝ} (hb : FairTo coin L bet) (t : ℕ) (h : Past A Y t) :
+    ∑ o, run coin world t h o * bet t h o ≤ 1 := by
+  have h2 : ∀ a, ∑ y, run coin world t h (a, y) * bet t h (a, y) =
+      ∑ f, draw t h f * (coin t h a * bet t h (a, f a)) := fun a => by
+    rw [← sum_fiberwise (s := univ) (g := fun f : A → Y => f a)]
+    refine sum_congr rfl fun y _ => ?_
+    rw [run, hL.shows, mul_sum, sum_mul]
+    refine sum_congr rfl fun f hf => ?_
+    rw [(mem_filter.mp hf).2]
+    ring
+  rw [Fintype.sum_prod_type, sum_congr rfl fun a _ => h2 a, sum_comm, ← hL.sum_one t h]
+  refine sum_le_sum fun f _ => ?_
+  rw [← mul_sum]
+  rcases eq_or_ne (draw t h f) 0 with h3 | h3
+  · simp [h3]
+  · exact mul_le_of_le_one_right (hL.nonneg t h f) (hb.sum_le t h f (hL.allowed t h f h3))
+
 open Classical in
 /-- **The Test of a Law**: a world that obeys the law seldom makes such a bet rich. -/
 theorem law_test [DecidableEq A] [DecidableEq Y] (hs : Sound coin world)
@@ -89,22 +109,7 @@ theorem law_test [DecidableEq A] [DecidableEq Y] (hs : Sound coin world)
     {bet : (t : ℕ) → Past A Y t → A × Y → ℝ} (hb : FairTo coin L bet) {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
     ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (t : ℕ) (ht : t ≤ T),
       1 / δ ≤ winnings bet t (upTo ht h)), probability (run coin world) T h ≤ δ := by
-  have h1 : ∀ t h, ∑ o, run coin world t h o * bet t h o ≤ 1 := fun t h => by
-    have h2 : ∀ a, ∑ y, run coin world t h (a, y) * bet t h (a, y) =
-        ∑ f, draw t h f * (coin t h a * bet t h (a, f a)) := fun a => by
-      rw [← sum_fiberwise (s := univ) (g := fun f : A → Y => f a)]
-      refine sum_congr rfl fun y _ => ?_
-      rw [run, hL.shows, mul_sum, sum_mul]
-      refine sum_congr rfl fun f hf => ?_
-      rw [(mem_filter.mp hf).2]
-      ring
-    rw [Fintype.sum_prod_type, sum_congr rfl fun a _ => h2 a, sum_comm, ← hL.sum_one t h]
-    refine sum_le_sum fun f _ => ?_
-    rw [← mul_sum]
-    rcases eq_or_ne (draw t h f) 0 with h3 | h3
-    · simp [h3]
-    · exact mul_le_of_le_one_right (hL.nonneg t h f) (hb.sum_le t h f (hL.allowed t h f h3))
-  simpa using seldom_rich hs.proper hb.nonneg one_pos h1 hδ T
+  simpa using seldom_rich hs.proper hb.nonneg one_pos (hb.mean_le hL) hδ T
 
 /-- Some settings are free if the law allows everything there: each table agrees on them with one
 that the law allows. -/
@@ -401,9 +406,9 @@ variable {A Y Z K : Type*} [Fintype A] [Fintype Y] [Fintype Z] [DecidableEq Z] [
 
 /-- **The Exact Charge**: let the claim be true up to the factor `ρ`, for example behind the glass.
 Somebody who sees the kind and the outcome does not know how likely each setting is, but these
-chances can only be off by `ρ`. A bet `b` that wins nothing for any such chances `g` is fair. This is
-better than to pay the factor `ρ` in each round as in `blind_test`, since a bet only pays for what an
-error within the tolerance could have won. -/
+chances can only be off by `ρ`. A bet `b` that wins nothing for any such chances `g` is fair. This
+is better than to pay the factor `ρ` in each round as in `blind_test`, since a bet only pays for
+what an error within the tolerance could have won. -/
 theorem exact_charge (hs : Sound coin world) (hC : C.Holds world ρ) (t : ℕ) (h : Past A Y t)
     {b : K → Z → A → ℝ}
     (hb : ∀ k z, ∀ g : A → ℝ, (∀ a, 0 ≤ g a) →
