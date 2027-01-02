@@ -2073,6 +2073,7 @@ results: DecisionSplitting.value_lt_iff DecisionSplitting.common_policy_iff Deci
   knowledge_shows_in_the_end not_responding_shows nothing_or_everything slow_shows change_helps
   nothing_within_memory fading_shows unknown_limit_shows_nothing
   round_by_round daily_iff a_hair_ahead twenty_six_days_more
+  outsider_iff honest_farBehind_le follower_never_ahead share_now knows_the_coin
   follows_changing_speeds_on_average noticing_costs
   isLeast_datePrice isLeast_half everyone_error_le
 
@@ -2160,7 +2161,7 @@ result: s4_aumann_agreement = Agreement from common knowledge under weaker condi
 
 [topic Markets in general]
 joined: partly
-files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,EveryProperty,WhatRecordsShow,ChangingWorlds,SlowWorlds,ShortMemory,RoundByRound,Veto} LogicalInduction/CoherentInductor
+files: Market/{Basic,Exploitation,Caution,Instances,EveryArea,Beliefs,Thinking,ManyQuestions,Quotes,Surprises,Ladder,Shocks,MissingIdea,WhenOrBoth,UnseenCondition,WhereToLook,Descent,Concepts,WhoAsks,RightScale,Asking,WhatShocksDestroy,EveryProperty,WhatRecordsShow,ChangingWorlds,SlowWorlds,ShortMemory,RoundByRound,Outsiders,RuleOfSuccession,Veto} LogicalInduction/CoherentInductor
 about: What all constructions with betting predictors have in common, who can still take advantage of their prices, and what to do where one mistake is too many.
 result: Clears.growth_le = If prices never create wealth, nobody beats the market by more than the inverse of its share.
 result: weighing_clears = Bayes' rule and multiplicative weights are such markets.
@@ -2236,6 +2237,11 @@ result: round_by_round = One test works for every kind of world: make what happe
 result: daily_iff = Forecasts for the next day are always enough for this, for records of any given length. One never has to ask for a whole theory.
 result: a_hair_ahead = But to be a little ahead shows nothing. Anybody can do this.
 result: twenty_six_days_more = If the world remembers k days, then k + 26 daily forecasts are enough.
+result: outsider_iff = One can test with any outsider, if one knows how much more surprised they can be than they should. One asks for a lead that is larger by this factor.
+result: honest_farBehind_le = Somebody who knows the world is hardly ever far behind anybody. So far behind means something even if the outsider was chosen badly.
+result: follower_never_ahead = Whoever only follows a rule on the outsider's list never gets far ahead, whatever happens.
+result: share_now = A market that listens to somebody hides what they know.
+result: knows_the_coin = Against Laplace's rule everybody who knows the bias of a coin is found in the end. For a fair coin this takes at least 628 throws.
 result: exists_coherent_inductor = A logical inductor can fit all its prices together on every day, and not only in the limit.
 
 [topic Forecasts that survive feedback]

@@ -49,12 +49,12 @@ show how one can look good without it, by hiding a small chance of a large loss.
 (*Nonmanipulable Bayesian testing*, 2009) compares daily forecasts with those of a tester who
 learns, for records without an end, and asks for success in most worlds only.
 
-The main point is stated by Pomatto (*Testable forecasts*, 2021, section 5.1): for records of a given
-length it is no loss to ask for daily forecasts only. His test passes those who make what happened
-more likely than a blend does. But it also asks whether their theory is a possible world, and daily
-forecasts do not show this. Without this question one can pass as in `a_hair_ahead`. With a lead
-instead of it his claim holds, but with other constants, and this is what is proved here. We have
-not seen `daily_iff` for small differences.
+The main point is stated by Pomatto (*Testable forecasts*, 2021, section 5.1): for records of a
+given length it is no loss to ask for daily forecasts only. His test passes those who make what
+happened more likely than a blend does. But it also asks whether their theory is a possible world,
+and daily forecasts do not show this. Without this question one can pass as in `a_hair_ahead`. With
+a lead instead of it his claim holds, but with other constants, and this is what is proved here. We
+have not seen `daily_iff` for small differences.
 -/
 
 namespace Rati.Market
@@ -298,10 +298,12 @@ section Outsider
 
 variable {O : Type*}
 
-/-- At some time what was said had made `l` times as likely what happened as the outsider `B`. -/
+/-- At some time what was said had made `l` times as likely what happened as the outsider `B`. (If
+nobody thought it possible, this does not count.) -/
 def Ahead (l : ℝ) (B : World O) : Record O → Prop
   | [] => l ≤ 1
-  | x :: r => Ahead l B r ∨ l * chance B ((x :: r).map Prod.snd) ≤ claimed (x :: r)
+  | x :: r => Ahead l B r ∨
+      (0 < claimed (x :: r) ∧ l * chance B ((x :: r).map Prod.snd) ≤ claimed (x :: r))
 
 open Classical in
 /-- The test: one is accused if one was never ahead of the outsider by the factor `l`. -/
@@ -312,13 +314,21 @@ theorem unproven_mem (l : ℝ) (B : World O) (r : Record O) :
   unfold unproven
   split_ifs <;> norm_num
 
-theorem lt_of_not_ahead {l : ℝ} {B Q : World O} : ∀ {h : List O}, ¬ Ahead l B (told Q h) →
-    chance Q h < l * chance B h
-  | [], hh => by simpa [told, Ahead, chance] using hh
+theorem ahead_cons {l : ℝ} {B Q : World O} {o : O} {h : List O} : Ahead l B (told Q (o :: h)) ↔
+    Ahead l B (told Q h) ∨ (0 < chance Q (o :: h) ∧ l * chance B (o :: h) ≤ chance Q (o :: h)) := by
+  have h1 : Ahead l B (told Q (o :: h)) ↔ Ahead l B (told Q h) ∨ (0 < claimed (told Q (o :: h)) ∧
+    l * chance B ((told Q (o :: h)).map Prod.snd) ≤ claimed (told Q (o :: h))) := Iff.rfl
+  rw [h1, claimed_told, map_snd_told]
+
+theorem le_of_not_ahead {l : ℝ} (hl : 0 < l) {B Q : World O} : ∀ {h : List O},
+    ¬ Ahead l B (told Q h) → chance Q h ≤ l * chance B h
+  | [], hh => by simpa [chance] using (not_le.mp hh).le
   | o :: h, hh => by
-    rw [told, Ahead, not_or, not_le] at hh
-    have h1 := hh.2
-    rwa [← told, claimed_told, map_snd_told] at h1
+    rw [ahead_cons, not_or, not_and, not_le] at hh
+    rcases (chance_nonneg Q (o :: h)).eq_or_lt with h1 | h1
+    · rw [← h1]
+      exact mul_nonneg hl.le (chance_nonneg B _)
+    · exact (hh.2 h1).le
 
 variable [Fintype O]
 
@@ -339,15 +349,15 @@ theorem overall_ahead_le {l : ℝ} (hl : 0 < l) (B Q : World O) (n : ℕ) :
     | succ n ih =>
       refine le_trans (overall_mono (n := n) fun h _ => ?_) ih
       by_cases h1 : Ahead l B (told Q h)
-      · simp only [told, Ahead, h1, true_or, ite_true, chance]
+      · simp only [ahead_cons, h1, true_or, ite_true, chance]
         rw [← Finset.mul_sum, StdSimplex.total_of_fintype, mul_one]
       · rw [ite_eq_right h1]
         calc _ ≤ ∑ o, chance Q (o :: h) / l := Finset.sum_le_sum fun o _ => by
               beta_reduce
               split_ifs with h2
-              · rw [told, Ahead, or_iff_right h1, ← told, claimed_told, map_snd_told] at h2
+              · rw [ahead_cons, or_iff_right h1] at h2
                 rw [le_div_iff₀ hl]
-                linarith
+                linarith [h2.2]
               · exact le_rfl
           _ = _ := by
               simp only [chance]
@@ -371,7 +381,7 @@ theorem honest_unproven_le {l : ℝ} (hl : 0 < l) (B W : World O) (n : ℕ) :
   · rw [mul_one]
     calc chance W h = √(chance W h) * √(chance W h) := (Real.mul_self_sqrt hW).symm
       _ ≤ √(l * chance B h) * √(chance W h) := mul_le_mul_of_nonneg_right
-          (Real.sqrt_le_sqrt (lt_of_not_ahead h1).le) (Real.sqrt_nonneg _)
+          (Real.sqrt_le_sqrt (le_of_not_ahead hl h1)) (Real.sqrt_nonneg _)
       _ = _ := by rw [Real.sqrt_mul hl.le, mul_assoc]
 
 omit [Fintype O] in

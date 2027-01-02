@@ -211,6 +211,8 @@ import Rati.Market.ChangingWorlds
 import Rati.Market.SlowWorlds
 import Rati.Market.ShortMemory
 import Rati.Market.RoundByRound
+import Rati.Market.Outsiders
+import Rati.Market.RuleOfSuccession
 import Rati.Market.Descent
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
