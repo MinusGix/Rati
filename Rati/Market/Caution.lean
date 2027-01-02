@@ -67,11 +67,15 @@ theorem probability_snoc (r : Chances O) (T : ℕ) (h : Fin T → O) (o : O) :
   conv_lhs => unfold probability
   simp only [Fin.init_snoc, Fin.snoc_last]
 
-theorem probability_pos {r : Chances O} (hr : Proper r) (T : ℕ) (h : Fin T → O) :
+omit [Fintype O] in
+theorem run_pos {r : Chances O} (hr : ∀ t h o, 0 < r t h o) (T : ℕ) (h : Fin T → O) :
     0 < probability r T h := by
   induction T with
   | zero => exact one_pos
-  | succ T ih => exact mul_pos (ih _) (hr.pos _ _ _)
+  | succ T ih => exact mul_pos (ih _) (hr _ _ _)
+
+theorem probability_pos {r : Chances O} (hr : Proper r) (T : ℕ) (h : Fin T → O) :
+    0 < probability r T h := run_pos hr.pos T h
 
 /-- One more outcome changes an expectation by averaging over that outcome. -/
 theorem sum_probability_succ (r : Chances O) (T : ℕ) (F : (Fin (T + 1) → O) → ℝ) :

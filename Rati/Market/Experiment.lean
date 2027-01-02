@@ -371,14 +371,14 @@ section Rounds
 variable {O : Type*} [Fintype O] {r q : Chances O} {e : ℝ}
 
 /-- The second moment of the likelihood ratio grows by at most `1 + e` in each round. -/
-private theorem second_moment (hq : Proper q)
+private theorem second_moment (hq : ∀ t h o, 0 < q t h o)
     (he : ∀ t h, ∑ o, r t h o ^ 2 / q t h o ≤ 1 + e) (T : ℕ) :
     ∑ h, probability r T h ^ 2 / probability q T h ≤ (1 + e) ^ T := by
   induction T with
   | zero => simp [probability]
   | succ T ih =>
     have h0 : 0 ≤ 1 + e := le_trans (sum_nonneg fun o _ =>
-      div_nonneg (sq_nonneg _) (hq.pos 0 Fin.elim0 o).le) (he 0 Fin.elim0)
+      div_nonneg (sq_nonneg _) (hq 0 Fin.elim0 o).le) (he 0 Fin.elim0)
     have h1 : ∀ h : Fin (T + 1) → O, probability r (T + 1) h ^ 2 / probability q (T + 1) h =
         probability r (T + 1) h * (probability r (T + 1) h / probability q (T + 1) h) :=
       fun h => by ring
@@ -389,22 +389,23 @@ private theorem second_moment (hq : Proper q)
           rw [mul_sum, mul_sum]
           refine sum_congr rfl fun o _ => ?_
           rw [probability_snoc, probability_snoc]
-          have := (probability_pos hq T h).ne'
-          have := (hq.pos T h o).ne'
+          have := (run_pos hq T h).ne'
+          have := (hq T h o).ne'
           field_simp
       _ ≤ ∑ h, probability r T h ^ 2 / probability q T h * (1 + e) :=
           sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (he T h)
-            (div_nonneg (sq_nonneg _) (probability_pos hq T h).le)
+            (div_nonneg (sq_nonneg _) (run_pos hq T h).le)
       _ ≤ (1 + e) ^ (T + 1) := by
           rw [← sum_mul, pow_succ]
           exact mul_le_mul_of_nonneg_right ih h0
 
 /-- **Hard to Tell Apart**: two worlds give similar chances in each round. Then whatever seldom
-happens in one of them cannot happen often in the other, unless one waits long enough. -/
-theorem hard_to_tell (hq : Proper q)
+happens in one of them cannot happen often in the other, unless one waits long enough. The chances
+`q` need not add up to `1`. -/
+theorem hard_to_tell (hq : ∀ t h o, 0 < q t h o)
     (he : ∀ t h, ∑ o, r t h o ^ 2 / q t h o ≤ 1 + e) {T : ℕ} (B : Finset (Fin T → O)) :
     (∑ h ∈ B, probability r T h) ^ 2 ≤ (1 + e) ^ T * ∑ h ∈ B, probability q T h := by
-  have hq0 := fun h => probability_pos hq T h
+  have hq0 := fun h => run_pos hq T h
   calc _ ≤ (∑ h ∈ B, probability r T h ^ 2 / probability q T h) * ∑ h ∈ B, probability q T h :=
         sum_sq_le_sum_mul_sum_of_sq_le_mul _
           (fun h _ => div_nonneg (sq_nonneg _) (hq0 h).le) (fun h _ => (hq0 h).le)
@@ -494,7 +495,7 @@ theorem no_judge_is_faster (hs : Sound coin world) (hr : C.Reaches) (hC : C.Hold
       ∑ h ∈ B, probability (run coin world') T h ≤ δ) :
     (∑ h ∈ B, probability (run coin world) T h) ^ 2 ≤ (1 + (ρ - 1) ^ 2) ^ T * δ := by
   obtain ⟨h1, h2⟩ := Claim.twin_sound (C := C) hs hr
-  exact (hard_to_tell h1.proper (Claim.twin_near hs hC) B).trans
+  exact (hard_to_tell h1.proper.pos (Claim.twin_near hs hC) B).trans
     (mul_le_mul_of_nonneg_left (hB _ h1 h2) (by positivity))
 
 /-! ## §4. Claims that come late -/

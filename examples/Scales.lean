@@ -37,6 +37,17 @@ theorem no_scale (f g : Fin 3 → ℝ) :
 /-- Three sums. Each of them gets everything right but one of the three comparisons. -/
 def almost : Fin 3 → Fin 3 → ℤ := ![![0, 102, 301], ![2, 101, 303], ![2, 101, 300]]
 
+theorem one_wrong (i : Fin 3) : OnlyWrong (fun a => (real a : ℝ))
+    (adds (almost i) ![0, 100, 300]) (high i) (low i) where
+  right := Int.cast_le.mpr (by revert i; decide)
+  wrong := Int.cast_le.mpr (by revert i; decide)
+  only a b h := by
+    have h1 := Int.cast_le.mp h
+    clear h
+    rw [Int.cast_le]
+    revert i a b
+    decide
+
 /-- **Three Times as Dear**: so nobody can refute "it is a sum on some scale" faster than by one
 bit in three rounds in this world. -/
 theorem three_rounds_for_a_bit {Y : Type*} [Fintype Y] [LinearOrder Y] {coin : Coin Cell Y}
@@ -47,27 +58,20 @@ theorem three_rounds_for_a_bit {Y : Type*} [Fintype Y] [LinearOrder Y] {coin : C
       Obeys world' (fun _ _ => Rising (adds f g)) draw' →
         ∑ h ∈ R, probability (run coin world') T h ≤ δ) :
     ∑ h ∈ R, probability (run coin world) T h ≤ 2 ^ ((T : ℝ) / 3) * δ := by
-  have := price_of_a_scale (high := high) (low := low)
-    (u := fun i => adds (almost i) ![0, 100, 300]) hs hL three_pos (by decide) (fun i => Int.cast_le.mpr (by revert i; decide))
-    (fun i => Int.cast_le.mpr (by revert i; decide)) (fun i a b h => ?_) R
+  have := price_of_a_scale hs hL three_pos (by decide) one_wrong R
     fun i world' draw' => hR _ _ world' draw'
-  · exact_mod_cast this
-  · have h1 := Int.cast_le.mp h
-    clear h
-    rw [Int.cast_le]
-    revert i a b
-    decide
+  exact_mod_cast this
 
-/-- info: 'Rati.Market.Experiment.price_of_a_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Rati.Market.Experiment.price_with_noise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms price_of_a_scale
+#print axioms price_with_noise
 
 /-- info: 'Rati.Market.Experiment.few_comparisons' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms few_comparisons
 
-/-- info: 'Rati.Market.Experiment.proposals' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Rati.Market.Experiment.proposed_lists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms proposals
+#print axioms proposed_lists
 
 end ScaleExamples

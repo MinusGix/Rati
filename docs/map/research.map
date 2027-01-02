@@ -385,8 +385,10 @@ claim: Scales.some_law | broad | finite | The claim that one of many laws is tru
 claim: Scales.scale_bet | broad | finite | A bet against the claim that the outcome rises with a scale is fair if one believes the less in high settings the higher the outcome is.
 claim: Scales.few_comparisons | broad | general | If a scale has k hidden numbers and no choice of them gets all comparisons right, then a balanced list of at most k + 1 comparisons shows this.
 claim: Scales.no_scale_fits | broad | finite | The verdict that no scale fits, from a balanced list of certain comparisons, is wrong with a chance of at most d.
-claim: Scales.proposals | broad | finite | Something with many parts, one of which must be wrong if a claim is true, may be proposed at any time and pays once for its number and not for its parts.
-claim: Scales.price_of_a_scale | broad | finite | If for each of m separate comparisons some allowed scale gets only this one wrong, no judge wins more than 1/m bits in a round against the claim that some allowed scale fits.
+claim: Scales.proposed_lists | broad | finite | One may propose a balanced list of comparisons at any time, and it pays once for its number and not for its comparisons. The verdict that no scale fits is wrong with a chance of at most d.
+claim: Scales.price_with_noise | broad | finite | If each pair of settings is apart by at most k, then m separate comparisons need about m log(1/d) / k rounds, so the cost of an unknown scale grows like m^3 for a given violation.
+claim: Scales.not_the_same_scale | example | general | Four comparisons can show that one quantity has different scales in two laws, even if each law has one.
+claim: Scales.price_of_a_scale | broad | finite | If for each of m separate comparisons some allowed scale gets only this one wrong, every judge needs m times as many rounds against the claim that some allowed scale fits as against a claim that loses a bit in each.
 claim: FindingConditions.guided_best | broad | finite | If the answers say how likely an idea is to stay right, the best prediction carries over one belief through all rounds and not one memory for each answer.
 claim: FindingConditions.few_changes_say_little | broad | finite | A condition that changed m times in T rounds is worth at most log n + m (1 + log (n T / m)), so evidence comes from changes and not from rounds.
 claim: FindingConditions.fixed_shares_le | restates | finite | One number bounds what any fixed shares could explain, for each set of answers, and it is exact for the best ones.

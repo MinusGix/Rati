@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the loop can do in worlds whose laws we know, and where it goes wrong.
 
-    python3 tools/lab/study.py [hidden | laws | nearly | together | fair | proved]
+    python3 tools/lab/study.py [hidden | laws | nearly | together | fair | proved | scales | same]
 
 Each part takes about a minute on four cores. `settled` counts the directions that have no true
 shift and for which every shift is dead. This is harder than to count dead claims, since most wrong
@@ -10,7 +10,7 @@ import os; os.environ['OPENBLAS_NUM_THREADS'] = '1'
 import collections, io, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-import loop, units, worlds
+import loop, scales, units, worlds
 
 REFEREE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.lake/build/bin/referee')
 NASTY = dict(drift=.1, wake=.3, spikes=.05)
@@ -147,6 +147,49 @@ def proved():
         print(f'{name:10} seed {seed}: {n} bets on {len(lean)} claims. Lean calls {lean.sum()} wrong, this program {here.sum()}, they agree on {(lean == here).sum()}. True claims called wrong: {(lean & true).sum()} of {true.sum()}')
 
 
+def scale_job(a):
+    name, seed, kind, rounds, aim = a
+    w = {**scales.laws(**KINDS[kind]), **scales.same_speed(**KINDS[kind])}[name](seed); t = scales.truth(w)
+    o, _ = scales.run(w, rounds, seed=seed, aim=aim); c = o.claim.clean
+    sure = [(a, b) for x in o.lists for a, b, m in zip(x['high'], x['low'], x['most']) if m >= x['need']]
+    return o.when, sum(c[a] <= c[b] + 1e-9 for a, b in sure), len(sure), t[0] if t else 0
+
+
+def scale_table(names, seeds, rounds, kinds):
+    jobs = [(n, s, k, rounds, a) for n in names for k, a in kinds for s in range(seeds)]; out = dict(over(scale_job, jobs)); sure = wrong = 0
+    for n in names:
+        text = f'{n:24}'
+        for k, a in kinds:
+            r = [out[n, s, k, rounds, a] for s in range(seeds)]; w = sorted(x[0] for x in r if x[0] > 0)
+            text += f" | {k}{'' if a else ', spread out'}: {len(w)} of {seeds}" + (f', rounds {w[0]} to {w[-1]}' if w else '')
+            sure += sum(x[2] for x in r); wrong += sum(x[1] for x in r)
+        print(text, '| smallest difference %.2f to %.2f' % (min(x[3] for x in r), max(x[3] for x in r)))
+    print(f'{wrong} of {sure} comparisons that became certain were wrong')
+
+
+def scales_():
+    """Is there a scale on which the law is a sum? How often this was refuted."""
+    scale_table(scales.laws(), 8, 300, [('calm', True), ('nasty', True), ('calm', False)])
+
+
+def steps_job(a):
+    name, seed = a; w = scales.laws()[name](seed); s, new = scales.new_steps(w, seed=seed); t = np.linspace(0, 1, 200)
+    book = {'train on train': np.arctanh, 'energy of a fast body': np.square, 'two resistors': lambda x: 1 / x, 'two noises': lambda x: 10 ** x}[name]
+    alike = lambda q, v: abs(np.corrcoef(v, book(w.true(q, t)))[0, 1]); ref, _ = loop.run(new, rounds=200, seed=seed)
+    alive = sum(int(((m < 10) & (abs(np.array(d)).sum() > 0)).sum()) for d, m in zip(ref.w, ref.most)); a_, k = ref.find((1, -1), 0.)
+    return min(alike(q, s.of(q, t)) for q in (0, 1)), min(alike(q, t) for q in (0, 1)), ref.most[a_][k] < 10, alive
+
+
+def same():
+    """Trains on trains, and a second law of the speed. Is it the same scale? And which scale is it?"""
+    scale_table(scales.same_speed(), 8, 700, [('calm', True)])
+    names = ('train on train', 'energy of a fast body', 'two resistors', 'two noises'); out = dict(over(steps_job, [(n, s) for n in names for s in range(8)]))
+    for n in names:
+        r = [out[n, s] for s in range(8)]; f = lambda k: '%.3f (%.3f to %.3f)' % (np.median([x[k] for x in r]), min(x[k] for x in r), max(x[k] for x in r))
+        print(f'{n:24} the scale found is like the one in the book: {f(0)}, the marks of the dial: {f(1)};',
+              f'on new steps "one up, one down, no change" is alive in {sum(x[2] for x in r)} of 8, claims alive: {sorted(x[3] for x in r)}')
+
+
 if __name__ == '__main__':
-    parts = dict(hidden=hidden, laws=laws, nearly=nearly, together=together, fair=fair, proved=proved)
+    parts = dict(hidden=hidden, laws=laws, nearly=nearly, together=together, fair=fair, proved=proved, scales=scales_, same=same)
     for p in sys.argv[1:] or parts: print('\n==', p, '==', parts[p].__doc__.split('\n\n')[0]); parts[p]()

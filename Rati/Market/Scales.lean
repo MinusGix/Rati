@@ -7,6 +7,7 @@ import Rati.Market.Laws
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.Order.Sigma
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
@@ -15,38 +16,44 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 If fast trains run on fast trains, their speeds do not add up, but some function of them does. So a
 law may be simple only on the right scale, and nobody tells us which one this is. Can one test that
 there is such a scale? Then nothing is left of the numbers on the dials but their order. A scale
-gives a number to each setting, and the claim is that the outcome rises with it.
+gives a number to each setting, and the claim is that the outcome rises with it: on a higher setting
+the same luck never gives less.
 
 * **`some_law`**: "one of these laws is true" is refuted once each of them is. This costs no
   confidence, however many they are, since only one of them has to be the true one.
 * **`scale_bet`**, **`pair_fair`**: bets on a scale are fair if one believes the less in the high
   settings the higher the outcome is. For two settings, one bets that the lower one gives more. This
   allows all errors of the instruments that keep the order.
-* **`few_comparisons`**: let the scale have `k` hidden numbers. If no scale gets all comparisons
-  right, then at most `k + 1` of them show this: counted suitably, both sides use each hidden number
-  equally often. So there is a short certificate that everybody can check.
-* **`no_scale_fits`**, **`proposals`**: the verdict is fair. If one proposes a list of comparisons
-  and starts from zero, it pays once for the whole list, and not for each comparison.
-* **`price_of_a_scale`**: if there are `m` comparisons, and for each of them a scale that gets only
-  this one wrong, then no judge wins more than `1 / m` bits in a round. So an unknown scale makes a
-  law `m` times as dear. One gets this much without noise by coming back to these settings.
-* **`equal_steps`**: if a step on one dial makes up for a step on the other, again and again, then
-  all these steps are equally long on every scale that fits. So two dials make a ruler for each
-  other.
+* **`few_comparisons`**: if no scale gets finitely many comparisons right, then a few of them show
+  this, at most one more than the scale has hidden numbers. Counted suitably, both sides use each
+  hidden number equally often. So there is a short certificate that everybody can check.
+* **`proposed_lists`**: the verdict is fair. At any time one may propose such a list, and starts
+  from zero. Then one pays once for the whole list, and not for each comparison.
+* **`price_of_a_scale`**, **`price_with_noise`**: let there be `m` comparisons, and for each of them
+  a scale that gets only this one wrong. Then every judge needs `m` times as many rounds as for one
+  of the comparisons. With noise they are also harder one by one, since they share the violation.
+  Then the number of rounds grows about like `m ^ 3`.
+* **`equal_steps`**, **`not_the_same_scale`**: if a step on one dial makes up for a step on the
+  other, again and again, then all these steps are equally long on every scale that fits. So two
+  dials make a ruler for each other, and one can compare the rulers of two laws.
+
+All of this is also about **several laws** at once that share a dial.
 
 ## Background
 
 Luce and Tukey (1964) showed that one can measure things in this way without any unit, from order
 alone, and Scott (1964) that balanced lists are all that can go wrong. Here `few_comparisons` is
 Carathéodory's theorem with a separating plane. In psychology such conditions are tested with other
-statistics (Karabatsos 2001). Fast trains add up in their rapidity, the inverse hyperbolic tangent
+statistics (Karabatsos 2018). Fast trains add up in their rapidity, the inverse hyperbolic tangent
 of the speed.
 
 ## What is not covered
 
-That a scale fits at finitely many settings does not mean that one fits everywhere. Small steps hide
-small errors. `price_of_a_scale` counts rounds without noise. If the outcomes of two settings are
-close, each comparison costs more. `scale_bet` is not yet used by the program.
+The whole distribution of the outcome has to rise with the scale. If only the mean does, and the
+noise depends on the setting, the claim is false and may well die. That a scale fits at finitely
+many settings does not mean that one fits everywhere, and small steps hide small errors. The price
+is only shown if no other setting lies between the two of a comparison. In a fine grid many do, and
+we do not know the price there. `scale_bet` is not used by the program.
 -/
 
 namespace Rati.Market.Experiment
@@ -81,17 +88,28 @@ end Some
 
 section Rising
 
-variable {A Y : Type*}
+variable {A S Y : Type*}
 
-/-- **A scale** gives a number to each setting. The outcome rises with it if a setting that is at
-least as high on the scale never gives less. -/
-def Rising [LE Y] (u : A → ℝ) : Set (A → Y) := {f | ∀ a b, u a ≤ u b → f a ≤ f b}
+/-- **A scale** gives a value to each setting, such as a number. The outcome rises with it if a
+setting that is at least as high on the scale never gives less. If one cannot compare some values,
+the claim says nothing about them. -/
+def Rising [LE S] [LE Y] (u : A → S) : Set (A → Y) := {f | ∀ a b, u a ≤ u b → f a ≤ f b}
 
-variable [Fintype A] [Fintype Y] [LinearOrder Y]
+/-- **Several laws** at once: each setting belongs to one of them, and one can only compare settings
+of the same law. For instance, the speed of a train may matter for two laws, and the claim may be
+that one scale for the speed is right in both. -/
+def several {M : Type*} (law : A → M) (u : A → ℝ) (a : A) : Σ _ : M, ℝ := ⟨law a, u a⟩
+
+theorem several_le {M : Type*} {law : A → M} {u : A → ℝ} {a b : A} :
+    several law u a ≤ several law u b ↔ law a = law b ∧ u a ≤ u b := by
+  simp only [several, Sigma.le_def]
+  exact ⟨fun ⟨h, h1⟩ => ⟨h, by simpa using h1⟩, fun ⟨h, h1⟩ => ⟨h, by simpa using h1⟩⟩
+
+variable [Preorder S] [Fintype A] [Fintype Y] [LinearOrder Y]
 
 /-- Somebody sees the outcome and says how likely each setting is. The higher the outcome, the more
 they believe that it was one of the settings that are low on the scale. -/
-structure Contrary (u : A → ℝ) (belief : Y → A → ℝ) : Prop where
+structure Contrary (u : A → S) (belief : Y → A → ℝ) : Prop where
   nonneg : ∀ y a, 0 ≤ belief y a
   sum_le : ∀ y, ∑ a, belief y a ≤ 1
   sinks : ∀ D : Finset A, (∀ a ∈ D, ∀ b, u b ≤ u a → b ∈ D) → ∀ y z, y ≤ z →
@@ -99,7 +117,7 @@ structure Contrary (u : A → ℝ) (belief : Y → A → ℝ) : Prop where
 
 /-- Such a belief finds the true setting less often than somebody who picks one at random, if the
 outcome rises with the scale. -/
-theorem Contrary.le_one {u : A → ℝ} {belief : Y → A → ℝ} (hb : Contrary u belief) {f : A → Y}
+theorem Contrary.le_one {u : A → S} {belief : Y → A → ℝ} (hb : Contrary u belief) {f : A → Y}
     (hf : f ∈ Rising u) : ∑ a, belief (f a) a ≤ 1 := by
   have key : ∀ y : Y, ∑ a with f a ≤ y, belief (f a) a ≤ ∑ a with f a ≤ y, belief y a := by
     intro y
@@ -139,7 +157,7 @@ theorem Contrary.le_one {u : A → ℝ} {belief : Y → A → ℝ} (hb : Contrar
 /-- **The Test of a Scale**: whoever believes less in the high settings the higher the outcome is
 plays a fair game against the claim that the outcome rises with the scale. -/
 theorem scale_bet {coin : Coin A Y} {world : World A Y} [DecidableEq A] (hs : Sound coin world)
-    {u : A → ℝ} {belief : (t : ℕ) → Past A Y t → Y → A → ℝ}
+    {u : A → S} {belief : (t : ℕ) → Past A Y t → Y → A → ℝ}
     (hb : ∀ t h, Contrary u (belief t h)) :
     FairTo coin (fun _ _ => Rising u) fun t h o => belief t h o.2 o.1 / coin t h o.1 where
   nonneg t h o := div_nonneg ((hb t h).nonneg _ _) (hs.coin_pos t h _).le
@@ -154,10 +172,10 @@ noncomputable def pairBet [DecidableEq A] (p : A → ℝ) (a b : A) (trust : Y �
   if o.1 = a then trust o.2 * (p a + p b) / p a
   else if o.1 = b then (1 - trust o.2) * (p a + p b) / p b else 1
 
-/-- **Two Settings**: to bet that `a` gives more than `b` is fair if `a` is not above `b` on the
-scale. One only has to trust more in `a` the higher the outcome is. -/
+/-- **Two Settings**: to bet that `a` gives more than `b` is fair if `a` is at most as high as `b`
+on the scale. One only has to trust more in `a` the higher the outcome is. -/
 theorem pair_fair {coin : Coin A Y} {world : World A Y} [DecidableEq A] (hs : Sound coin world)
-    {u : A → ℝ} {a b : A} (hab : a ≠ b) (hu : u a ≤ u b)
+    {u : A → S} {a b : A} (hab : a ≠ b) (hu : u a ≤ u b)
     {trust : (t : ℕ) → Past A Y t → Y → ℝ} (h0 : ∀ t h y, 0 ≤ trust t h y)
     (h1 : ∀ t h y, trust t h y ≤ 1) (hm : ∀ t h, Monotone (trust t h)) :
     FairTo coin (fun _ _ => Rising u) fun t h o => pairBet (coin t h) a b (trust t h) o where
@@ -210,10 +228,13 @@ each hidden number equally often. -/
 def Balanced (F : A → ι → ℝ) (high low : P → A) (S : Finset P) (weight : P → ℝ) : Prop :=
   (∀ i ∈ S, 0 < weight i) ∧ ∀ j, ∑ i ∈ S, weight i * (F (high i) j - F (low i) j) = 0
 
-/-- Every scale gets a comparison of a balanced list wrong. -/
+/-- Every scale gets a comparison of a balanced list wrong. Some comparisons may be `sure`: one
+knows that the scale gets them right, for instance since a dial is known to push upwards. Then it
+gets another one wrong. -/
 theorem Balanced.some_wrong {F : A → ι → ℝ} {high low : P → A} {S : Finset P} {weight : P → ℝ}
-    (hS : S.Nonempty) (hb : Balanced F high low S weight) (w : ι → ℝ) :
-    ∃ i ∈ S, scale F w (high i) ≤ scale F w (low i) := by
+    (hb : Balanced F high low S weight) (w : ι → ℝ) {sure : Set P} (hS : ∃ i ∈ S, i ∉ sure)
+    (hsure : ∀ i ∈ sure, scale F w (low i) ≤ scale F w (high i)) :
+    ∃ i ∈ S, i ∉ sure ∧ scale F w (high i) ≤ scale F w (low i) := by
   by_contra hno
   push Not at hno
   have h1 : ∑ i ∈ S, weight i * (scale F w (high i) - scale F w (low i)) = 0 := by
@@ -223,13 +244,23 @@ theorem Balanced.some_wrong {F : A → ι → ℝ} {high low : P → A} {S : Fin
       exact sum_congr rfl fun j _ => by ring
     rw [sum_congr rfl fun i _ => this i, sum_comm]
     exact sum_eq_zero fun j _ => by rw [← mul_sum, hb.2 j, mul_zero]
-  exact (sum_pos (fun i hi => mul_pos (hb.1 i hi) (sub_pos.mpr (hno i hi))) hS).ne' h1
+  obtain ⟨i, hi, hni⟩ := hS
+  have h2 : ∀ k ∈ S, 0 ≤ weight k * (scale F w (high k) - scale F w (low k)) := fun k hk => by
+    refine mul_nonneg (hb.1 k hk).le (sub_nonneg.mpr ?_)
+    by_cases h : k ∈ sure
+    · exact hsure k h
+    · exact (hno k hk h).le
+  exact (sum_pos' h2 ⟨i, hi, mul_pos (hb.1 i hi) (sub_pos.mpr (hno i hi hni))⟩).ne' h1
 
-/-- **Few Comparisons Are Enough**: if no scale gets all comparisons right, there is a balanced list
-with at most one comparison more than there are hidden numbers. -/
+/-- **Few Comparisons Are Enough**: take finitely many comparisons. If no scale gets them all right,
+there is a balanced list with at most one comparison more than the differences between the settings
+have dimensions. So it is at most one more than there are hidden numbers. If two dials with `r` and
+`c` levels add up, it is at most `r + c - 1`. -/
 theorem few_comparisons [Finite P] [Nonempty P] (F : A → ι → ℝ) (high low : P → A)
     (hno : ¬ ∃ w, ∀ i, scale F w (low i) < scale F w (high i)) :
-    ∃ (S : Finset P) (weight : P → ℝ), S.Nonempty ∧ S.card ≤ Fintype.card ι + 1 ∧
+    ∃ (S : Finset P) (weight : P → ℝ), S.Nonempty ∧
+      S.card ≤ Module.finrank ℝ (Submodule.span ℝ
+        (Set.range fun i => fun j => F (high i) j - F (low i) j)) + 1 ∧
       Balanced F high low S weight := by
   classical
   have := Fintype.ofFinite P
@@ -257,10 +288,13 @@ theorem few_comparisons [Finite P] [Nonempty P] (F : A → ι → ℝ) (high low
   rw [convexHull_eq_union] at h0
   simp only [Set.mem_iUnion] at h0
   obtain ⟨t, htv, hind, ht0⟩ := h0
-  have hcard : t.card ≤ Fintype.card ι + 1 := by
+  have hcard : t.card ≤ Module.finrank ℝ (Submodule.span ℝ (Set.range v)) + 1 := by
     have := AffineIndependent.card_le_finrank_succ hind
     simp only [Fintype.card_coe] at this
-    exact this.trans (Nat.succ_le_succ ((Submodule.finrank_le _).trans (by simp)))
+    refine this.trans (Nat.succ_le_succ (Submodule.finrank_mono ?_))
+    rw [vectorSpan_def, Submodule.span_le]
+    rintro _ ⟨x, ⟨a, rfl⟩, y, ⟨b, rfl⟩, rfl⟩
+    exact Submodule.sub_mem _ (Submodule.subset_span (htv a.2)) (Submodule.subset_span (htv b.2))
   obtain ⟨w, hw0, hw1, hw⟩ := Finset.mem_convexHull'.mp ht0
   choose g hg using fun x : t => htv x.2
   have hgi : Function.Injective g := fun x y h => Subtype.ext (by rw [← hg x, ← hg y, h])
@@ -302,17 +336,19 @@ end Certificates
 
 section Verdict
 
-variable {A Y ι P : Type*} [Fintype A] [Fintype Y] [DecidableEq A] [LinearOrder Y] [Fintype ι]
+variable {A Y M ι P : Type*} [Fintype A] [Fintype Y] [DecidableEq A] [LinearOrder Y] [Fintype ι]
   [Fintype P] {coin : Coin A Y} {world : World A Y}
 
 open Classical in
 /-- **The Verdict**: bet on many comparisons at once, and give a share to each of them. If a
-balanced list of them becomes certain, no scale fits. This is wrong with a chance of at most `δ`. -/
-theorem no_scale_fits (hs : Sound coin world) {F : A → ι → ℝ} {w₀ : ι → ℝ}
+balanced list of them becomes certain, no scale fits. This is wrong with a chance of at most `δ`. If
+there are several laws, each comparison is within one of them, but the list may use them all. -/
+theorem no_scale_fits (hs : Sound coin world) {law : A → M} {F : A → ι → ℝ} {w₀ : ι → ℝ}
     {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ}
-    (hL : Obeys world (fun _ _ => Rising (scale F w₀)) draw) {high low : P → A}
-    (hne : ∀ i, high i ≠ low i) {trust : P → (t : ℕ) → Past A Y t → Y → ℝ}
-    (h0 : ∀ i t h y, 0 ≤ trust i t h y) (h1 : ∀ i t h y, trust i t h y ≤ 1)
+    (hL : Obeys world (fun _ _ => Rising (several law (scale F w₀))) draw) {high low : P → A}
+    (hlaw : ∀ i, law (high i) = law (low i)) (hne : ∀ i, high i ≠ low i)
+    {trust : P → (t : ℕ) → Past A Y t → Y → ℝ} (h0 : ∀ i t h y, 0 ≤ trust i t h y)
+    (h1 : ∀ i t h y, trust i t h y ≤ 1)
     (hm : ∀ i t h, Monotone (trust i t h)) {share : P → ℝ} (hsh : ∀ i, 0 < share i)
     (hsh1 : ∑ i, share i ≤ 1) {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
     ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ (S : Finset P) (weight : P → ℝ), S.Nonempty ∧
@@ -320,13 +356,15 @@ theorem no_scale_fits (hs : Sound coin world) {F : A → ι → ℝ} {w₀ : ι 
         winnings (fun t h o => pairBet (coin t h) (high i) (low i) (trust i t h) o) t (upTo ht h)),
       probability (run coin world) T h ≤ δ := by
   let Wrong := {i : P // scale F w₀ (high i) ≤ scale F w₀ (low i)}
-  have hfair := fun i : Wrong => pair_fair hs (hne i) i.2 (h0 i) (h1 i) (hm i)
+  have hfair := fun i : Wrong => pair_fair hs (hne i) (several_le.mpr ⟨hlaw i, i.2⟩)
+    (h0 i) (h1 i) (hm i)
   refine (sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ =>
     (probability_pos hs.proper T h).le).trans (late_claims (Θ := Wrong) hs.proper
       (fun i => (hfair i).nonneg) (fun i => (hfair i).mean_le hL) (share := fun i => share i)
       (fun i => hsh i) (le_trans ?_ hsh1) hδ T)
   · obtain ⟨S, weight, hS, hb, hsure⟩ := (mem_filter.mp hh).2
-    obtain ⟨i, hi, hwrong⟩ := hb.some_wrong hS w₀
+    obtain ⟨i, hi, -, hwrong⟩ := hb.some_wrong w₀ (sure := ∅) (by simpa [Finset.Nonempty] using hS)
+      (by simp)
     exact mem_filter.mpr ⟨mem_univ h, ⟨i, hwrong⟩, hsure i hi⟩
   · rw [← sum_subtype (univ.filter fun i => scale F w₀ (high i) ≤ scale F w₀ (low i)) (by simp)
       share]
@@ -343,19 +381,20 @@ def Stays (list : (t : ℕ) → Past A Y t → Option Φ) : Prop :=
   ∀ (T : ℕ) (h : Past A Y T) (t : ℕ) (ht : t ≤ T) φ, list t (upTo ht h) = some φ → list T h = some φ
 
 open Classical in
-/-- **Proposals**: at any time one may propose something, such as a list of comparisons of which at
-least one must be wrong if the claim is true. One starts from zero and bets on all parts of it. Each
-proposal pays only for its number, and not for its parts. Then the chance that every part of a
-proposal is ever certain is at most `δ`, if the claim is true. -/
+/-- **Proposals**: at any time one may propose something with many parts, of which at least one must
+be wrong if the claim is true. One starts from zero and bets on all parts of it. Each proposal pays
+only for its number, and not for its parts. Then the chance that every part of a proposal is ever
+certain is at most `δ`, if the claim is true. -/
 theorem proposals {r : Chances (A × Y)} (hr : Proper r)
     {list : K → (t : ℕ) → Past A Y t → Option Φ} (hlist : ∀ k, Stays (list k))
     {pays : K → I → (t : ℕ) → Past A Y t → A × Y → ℝ} (h0 : ∀ k i t h o, 0 ≤ pays k i t h o)
-    (wait : ∀ k i t h, list k t h = none → ∀ o, pays k i t h o = 1) (wrong : Φ → I)
-    (h1 : ∀ k t h φ, list k t h = some φ → ∑ o, r t h o * pays k (wrong φ) t h o ≤ 1)
+    (wait : ∀ k i t h, list k t h = none → ∀ o, pays k i t h o = 1) {parts : Φ → Set I}
+    {wrong : Φ → I} (h1 : ∀ k t h φ, list k t h = some φ →
+      wrong φ ∈ parts φ ∧ ∑ o, r t h o * pays k (wrong φ) t h o ≤ 1)
     {share : K → ℝ} (hs : ∀ k, 0 < share k) (hs1 : ∑ k, share k ≤ 1) {δ : ℝ} (hδ : 0 < δ) (T : ℕ) :
     ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ k φ, list k T h = some φ ∧
-      ∀ i, ∃ (t : ℕ) (ht : t ≤ T), 1 / (share k * δ) ≤ winnings (pays k i) t (upTo ht h)),
-      probability r T h ≤ δ := by
+      ∀ i ∈ parts φ, ∃ (t : ℕ) (ht : t ≤ T),
+        1 / (share k * δ) ≤ winnings (pays k i) t (upTo ht h)), probability r T h ≤ δ := by
   -- Whoever knows the truth follows, in each list, the comparison that is wrong.
   let follow : K → (t : ℕ) → Past A Y t → A × Y → ℝ := fun k t h o =>
     match list k t h with
@@ -364,12 +403,12 @@ theorem proposals {r : Chances (A × Y)} (hr : Proper r)
   have hmean : ∀ k t h, ∑ o, r t h o * follow k t h o ≤ 1 := fun k t h => by
     cases hk : list k t h with
     | none => simp [follow, hk, hr.sum_one t h]
-    | some φ => simpa [follow, hk] using h1 k t h φ hk
+    | some φ => simpa [follow, hk] using (h1 k t h φ hk).2
   refine (sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ =>
     (probability_pos hr T h).le).trans (late_claims hr (pays := follow) (fun k t h o => ?_) hmean
       hs hs1 hδ T)
   · obtain ⟨k, φ, hφ, hall⟩ := (mem_filter.mp hh).2
-    obtain ⟨t, ht, hwin⟩ := hall (wrong φ)
+    obtain ⟨t, ht, hwin⟩ := hall _ (h1 k T h φ hφ).1
     refine mem_filter.mpr ⟨mem_univ h, k, t, ht, hwin.trans (le_of_eq ?_)⟩
     clear hwin
     induction t with
@@ -389,13 +428,81 @@ theorem proposals {r : Chances (A × Y)} (hr : Proper r)
     | none => exact zero_le_one
     | some φ => exact h0 ..
 
+variable {M ι : Type*} [DecidableEq A] [LinearOrder Y] [Fintype ι] {coin : Coin A Y}
+  {world : World A Y}
+
+/-- The bets on one comparison of a list: nothing happens until somebody proposes the list. -/
+noncomputable def listBet (coin : Coin A Y) (list : (t : ℕ) → Past A Y t → Option Φ)
+    (trust : (t : ℕ) → Past A Y t → Y → ℝ) (p : A × A) (t : ℕ) (h : Past A Y t) (o : A × Y) : ℝ :=
+  if list t h = none then 1 else pairBet (coin t h) p.1 p.2 (trust t h) o
+
+open Classical in
+/-- **Proposed Lists**: this is what the program in `tools/lab` does. At any time one proposes a
+balanced list of comparisons, perhaps with some that one is `sure` of. If all others become certain,
+no scale fits. This is wrong with a chance of at most `δ`, and a list pays only for its number. -/
+theorem proposed_lists (hs : Sound coin world) {law : A → M} {F : A → ι → ℝ} {w₀ : ι → ℝ}
+    {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ}
+    (hL : Obeys world (fun _ _ => Rising (several law (scale F w₀))) draw) {sure : Set (A × A)}
+    (hsure : ∀ p ∈ sure, scale F w₀ p.2 ≤ scale F w₀ p.1)
+    {list : K → (t : ℕ) → Past A Y t → Option (Finset (A × A))} (hlist : ∀ k, Stays (list k))
+    (hbal : ∀ k t h S, list k t h = some S → (∃ p ∈ S, p ∉ sure) ∧
+      (∀ p ∈ S, p.1 ≠ p.2 ∧ law p.1 = law p.2) ∧
+      ∃ weight, Balanced F Prod.fst Prod.snd S weight)
+    {trust : K → A × A → (t : ℕ) → Past A Y t → Y → ℝ} (h0 : ∀ k p t h y, 0 ≤ trust k p t h y)
+    (h1 : ∀ k p t h y, trust k p t h y ≤ 1) (hm : ∀ k p t h, Monotone (trust k p t h))
+    {share : K → ℝ} (hsh : ∀ k, 0 < share k) (hsh1 : ∑ k, share k ≤ 1) {δ : ℝ} (hδ : 0 < δ)
+    (T : ℕ) :
+    ∑ h ∈ univ.filter (fun h : Past A Y T => ∃ k S, list k T h = some S ∧
+      ∀ p ∈ {p | p ∈ S ∧ p ∉ sure}, ∃ (t : ℕ) (ht : t ≤ T), 1 / (share k * δ) ≤
+        winnings (listBet coin (list k) (trust k p) p) t (upTo ht h)),
+      probability (run coin world) T h ≤ δ := by
+  let Bad : Finset (A × A) → A × A → Prop := fun S p =>
+    p ∈ S ∧ p ∉ sure ∧ scale F w₀ p.1 ≤ scale F w₀ p.2
+  have : Nonempty A := by
+    by_contra h
+    have := not_nonempty_iff.mp h
+    simpa using hs.coin_sum 0 Fin.elim0
+  let wrong : Finset (A × A) → A × A := fun S =>
+    if h : ∃ p, Bad S p then h.choose else Classical.arbitrary _
+  let pays : K → A × A → (t : ℕ) → Past A Y t → A × Y → ℝ := fun k p =>
+    listBet coin (list k) (trust k p) p
+  let parts : Finset (A × A) → Set (A × A) := fun S => {p | p ∈ S ∧ p ∉ sure}
+  have hpos : ∀ k p t h o, 0 ≤ pays k p t h o := fun k p t h o => by
+    simp only [pays]
+    unfold listBet pairBet
+    have ha := hs.coin_pos t h p.1
+    have hb := hs.coin_pos t h p.2
+    have h2 := h0 k p t h o.2
+    have h3 := sub_nonneg.mpr (h1 k p t h o.2)
+    split_ifs <;> positivity
+  have hfair : ∀ k t h S, list k t h = some S →
+      wrong S ∈ parts S ∧ ∑ o, run coin world t h o * pays k (wrong S) t h o ≤ 1 := by
+    intro k t h S hk
+    obtain ⟨hne, hpair, weight, hb⟩ := hbal k t h S hk
+    have hex : ∃ p, Bad S p := by
+      obtain ⟨p, hp⟩ := hb.some_wrong w₀ hne hsure
+      exact ⟨p, hp⟩
+    have hw : wrong S = hex.choose := by simp only [wrong, hex, dite_true]
+    obtain ⟨hmem, hnot, hle⟩ := hex.choose_spec
+    rw [← hw] at hmem hnot hle
+    refine ⟨⟨hmem, hnot⟩, ?_⟩
+    simp only [pays, listBet, hk, reduceCtorEq, ite_false]
+    exact (pair_fair hs (hpair _ hmem).1 (several_le.mpr ⟨(hpair _ hmem).2, hle⟩) (h0 k _) (h1 k _)
+      (hm k _)).mean_le hL t h
+  have key := proposals hs.proper hlist hpos (fun k p t h hk o => by simp [pays, listBet, hk])
+    hfair hsh hsh1 hδ T
+  refine (sum_le_sum_of_subset_of_nonneg (fun h hh => ?_) fun h _ _ =>
+    (probability_pos hs.proper T h).le).trans key
+  have hh := ((@Finset.mem_filter _ _ (_) _ _).mp hh).2
+  exact (@Finset.mem_filter _ _ (_) _ _).mpr ⟨mem_univ h, hh⟩
+
 end Proposals
 
 /-! ## §5. What an unknown scale costs -/
 
 section Price
 
-variable {A Y : Type*} [Fintype A] [Fintype Y] {coin : Coin A Y} {world : World A Y}
+variable {A S Y : Type*} [Fintype A] [Fintype Y] {coin : Coin A Y} {world : World A Y}
 
 open Classical in
 /-- **What "Some" Costs**: let there be `m` worlds in which the claim is true, and let each of them
@@ -481,24 +588,92 @@ theorem price_of_some (hs : Sound coin world) {m : ℕ} (hm : 0 < m) {ρ : ℝ} 
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         field_simp
 
-variable [DecidableEq A] [LinearOrder Y]
+/-- **Hard to Tell from All of Them**: compare a world with many others, which have shares that add
+up to `1`. Say how unlike it is to each of them in a round, and take the mean of this. Then whatever
+seldom happens in all the others cannot happen often here, unless one waits long enough. -/
+theorem hard_to_tell_from_all {O I : Type*} [Fintype O] [Fintype I] {r : Chances O}
+    {q : I → Chances O} (hq : ∀ i, Proper (q i)) {share : I → ℝ} (h0 : ∀ i, 0 ≤ share i)
+    (h1 : ∑ i, share i = 1) {e : ℝ}
+    (he : ∀ t h, ∑ i, share i * ∑ o, r t h o ^ 2 / q i t h o ≤ 1 + e) {T : ℕ}
+    (B : Finset (Fin T → O)) :
+    (∑ h ∈ B, probability r T h) ^ 2 ≤
+      (1 + e) ^ T * ∑ i, share i * ∑ h ∈ B, probability (q i) T h := by
+  -- The geometric mean of the others is a product over the rounds, too.
+  let m : Chances O := fun t h o => ∏ i, q i t h o ^ share i
+  have hm : ∀ t h o, 0 < m t h o := fun t h o =>
+    prod_pos fun i _ => Real.rpow_pos_of_pos ((hq i).pos t h o) _
+  have hrun : ∀ t h, probability m t h = ∏ i, probability (q i) t h ^ share i := by
+    intro t
+    induction t with
+    | zero => simp [probability]
+    | succ t ih =>
+      intro h
+      simp only [probability]
+      rw [ih, ← prod_mul_distrib]
+      exact prod_congr rfl fun i _ =>
+        (Real.mul_rpow (probability_pos (hq i) t _).le ((hq i).pos ..).le).symm
+  have hround : ∀ t h, ∑ o, r t h o ^ 2 / m t h o ≤ 1 + e := fun t h => by
+    refine le_trans ?_ (he t h)
+    simp only [mul_sum]
+    rw [sum_comm]
+    refine sum_le_sum fun o _ => ?_
+    have h2 : (m t h o)⁻¹ = ∏ i, (q i t h o)⁻¹ ^ share i := by
+      simp only [m, ← prod_inv_distrib]
+      exact prod_congr rfl fun i _ => (Real.inv_rpow ((hq i).pos ..).le _).symm
+    rw [div_eq_mul_inv, h2]
+    refine (mul_le_mul_of_nonneg_left (Real.geom_mean_le_arith_mean_weighted univ share
+      (fun i => (q i t h o)⁻¹) (fun i _ => h0 i) h1 fun i _ =>
+        (inv_pos.mpr ((hq i).pos t h o)).le) (sq_nonneg _)).trans (le_of_eq ?_)
+    rw [mul_sum]
+    exact sum_congr rfl fun i _ => by ring
+  refine (hard_to_tell hm hround B).trans (mul_le_mul_of_nonneg_left ?_ (pow_nonneg
+    ((sum_nonneg fun o _ => div_nonneg (sq_nonneg _) (hm 0 Fin.elim0 o).le).trans
+      (hround 0 Fin.elim0)) _))
+  simp only [mul_sum]
+  rw [sum_comm]
+  refine sum_le_sum fun h _ => ?_
+  rw [hrun]
+  exact Real.geom_mean_le_arith_mean_weighted univ share _ (fun i _ => h0 i) h1
+    fun i _ => (probability_pos (hq i) T h).le
+
+/-- How well one can tell two settings apart by one outcome of each: `0` if they give the same, and
+never more than `1`. If the outcomes have normal errors `σ` and the means differ by a small `g`,
+this is about `(g / 2 σ) ^ 2`. -/
+noncomputable def apart (p q : Y → ℝ) : ℝ := ∑ y, (p y - q y) ^ 2 / (2 * (p y + q y))
+
+theorem apart_eq {p q : Y → ℝ} (hp : ∀ y, 0 < p y) (hq : ∀ y, 0 < q y) (hp1 : ∑ y, p y = 1)
+    (hq1 : ∑ y, q y = 1) : ∑ y, p y ^ 2 / ((p y + q y) / 2) = 1 + apart p q := by
+  have h : ∀ y, p y ^ 2 / ((p y + q y) / 2) =
+      (3 * p y - q y) / 2 + (p y - q y) ^ 2 / (2 * (p y + q y)) := fun y => by
+    have := (add_pos (hp y) (hq y)).ne'
+    field_simp
+    ring
+  rw [sum_congr rfl fun y _ => h y, sum_add_distrib, ← sum_div, sum_sub_distrib, ← mul_sum, hp1,
+    hq1, apart]
+  norm_num
+
+variable [Preorder S] [DecidableEq A] [LinearOrder Y]
+
+/-- The scale `u` gets everything right that `u₀` gets right, except for one thing: `p` is above `q`
+for `u₀`, and not for `u`. So for `u₀` no other setting is between the two. -/
+structure OnlyWrong (u₀ u : A → S) (p q : A) : Prop where
+  right : u₀ q ≤ u₀ p
+  wrong : u p ≤ u q
+  only : ∀ a b, u a ≤ u b → u₀ a ≤ u₀ b ∨ a = p ∧ b = q
 
 /-- The same table, with the same value at two settings. -/
 def level (p q : A) (f : A → Y) (v : Y) : A → Y := fun a => if a = p ∨ a = q then v else f a
 
 omit [Fintype A] [Fintype Y] in
-/-- If `p` was just above `q`, and is just below on another scale, then the same value for both is
-right on the other scale. -/
-theorem level_rising {u₀ u : A → ℝ} {p q : A} (h1 : u₀ q ≤ u₀ p) (h2 : u p ≤ u q)
-    (h3 : ∀ a b, u a ≤ u b → u₀ a ≤ u₀ b ∨ a = p ∧ b = q) {f : A → Y} (hf : f ∈ Rising u₀) {v : Y}
-    (hv1 : f q ≤ v) (hv2 : v ≤ f p) : level p q f v ∈ Rising u := by
+theorem level_rising {u₀ u : A → S} {p q : A} (hu : OnlyWrong u₀ u p q) {f : A → Y}
+    (hf : f ∈ Rising u₀) {v : Y} (hv1 : f q ≤ v) (hv2 : v ≤ f p) : level p q f v ∈ Rising u := by
   intro a b hab
   have up : ∀ c, c ≠ p → c ≠ q → u p ≤ u c ∨ u q ≤ u c → v ≤ f c := fun c hcp hcq h => by
-    have h4 : u p ≤ u c := h.elim id fun h => h2.trans h
-    exact hv2.trans (hf p c ((h3 p c h4).elim id fun h => absurd h.2 hcq))
+    have h4 : u p ≤ u c := h.elim id fun h => hu.wrong.trans h
+    exact hv2.trans (hf p c ((hu.only p c h4).elim id fun h => absurd h.2 hcq))
   have down : ∀ c, c ≠ p → c ≠ q → u c ≤ u p ∨ u c ≤ u q → f c ≤ v := fun c hcp hcq h => by
-    have h4 : u c ≤ u q := h.elim (fun h => h.trans h2) id
-    exact (hf c q ((h3 c q h4).elim id fun h => absurd h.1 hcp)).trans hv1
+    have h4 : u c ≤ u q := h.elim (fun h => h.trans hu.wrong) id
+    exact (hf c q ((hu.only c q h4).elim id fun h => absurd h.1 hcp)).trans hv1
   unfold level
   split_ifs with ha hb hb
   · exact le_rfl
@@ -507,52 +682,36 @@ theorem level_rising {u₀ u : A → ℝ} {p q : A} (h1 : u₀ q ≤ u₀ p) (h2
   · push Not at ha
     exact down a ha.1 ha.2 (by rcases hb with rfl | rfl <;> simp [hab])
   · push Not at ha
-    exact hf a b ((h3 a b hab).elim id fun h => absurd h.1 ha.1)
+    exact hf a b ((hu.only a b hab).elim id fun h => absurd h.1 ha.1)
 
-/-- **The Price of an Unknown Scale**: let the outcome rise with `u₀`, which need not be allowed.
-Take `m` comparisons that it gets right, without a common setting. For each of them let there be an
-allowed scale `u i` that gets only this one wrong. Then no judge wins more than the factor `2 ^ (1 /
-m)` in a round against the claim that some allowed scale is right, for every way to choose the
-settings. -/
-theorem price_of_a_scale (hs : Sound coin world) {u₀ : A → ℝ}
-    {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ} (hL : Obeys world (fun _ _ => Rising u₀) draw)
-    {m : ℕ} (hm : 0 < m) {high low : Fin m → A}
-    (hdis : ∀ a i j, (a = high i ∨ a = low i) → (a = high j ∨ a = low j) → i = j)
-    {u : Fin m → A → ℝ} (h1 : ∀ i, u₀ (low i) ≤ u₀ (high i)) (h2 : ∀ i, u i (high i) ≤ u i (low i))
-    (h3 : ∀ i a b, u i a ≤ u i b → u₀ a ≤ u₀ b ∨ a = high i ∧ b = low i) {δ : ℝ} {T : ℕ}
-    (R : Finset (Past A Y T)) (hR : ∀ i world' draw', Sound coin world' →
-      Obeys world' (fun _ _ => Rising (u i)) draw' →
-        ∑ h ∈ R, probability (run coin world') T h ≤ δ) :
-    ∑ h ∈ R, probability (run coin world) T h ≤ 2 ^ ((T : ℝ) / m) * δ := by
+/-- The same world, but one cannot tell two of its settings apart. -/
+noncomputable def merged (world : World A Y) (p q : A) : World A Y := fun t h a y =>
+  if a = p ∨ a = q then (world t h p y + world t h q y) / 2 else world t h a y
+
+omit [LinearOrder Y] in
+theorem merged_sound (hs : Sound coin world) (p q : A) : Sound coin (merged world p q) :=
+  ⟨hs.coin_pos, hs.coin_sum, fun t h a y => by
+    have := hs.world_pos t h
+    simp only [merged]
+    split_ifs
+    · exact div_pos (add_pos (this _ _) (this _ _)) two_pos
+    · exact this a y, fun t h a => by
+    simp only [merged]
+    split_ifs
+    · rw [← sum_div, sum_add_distrib, hs.world_sum, hs.world_sum]
+      norm_num
+    · exact hs.world_sum t h a⟩
+
+/-- If a scale gets only one comparison wrong, it is right in the world that merges its settings. -/
+theorem merged_obeys {u₀ u : A → S} {p q : A} (hu : OnlyWrong u₀ u p q)
+    {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ} (hL : Obeys world (fun _ _ => Rising u₀) draw) :
+    ∃ draw', Obeys (merged world p q) (fun _ _ => Rising u) draw' := by
   classical
-  let other : Fin m → World A Y := fun i t h a y => if a = high i ∨ a = low i
-    then (world t h (high i) y + world t h (low i) y) / 2 else world t h a y
-  let draw' : Fin m → (t : ℕ) → Past A Y t → (A → Y) → ℝ := fun i t h g =>
-    ∑ f, draw t h f * ((if level (high i) (low i) f (f (high i)) = g then 1 / 2 else 0) +
-      if level (high i) (low i) f (f (low i)) = g then 1 / 2 else 0)
-  have hso : ∀ i, Sound coin (other i) := fun i =>
-    ⟨hs.coin_pos, hs.coin_sum, fun t h a y => by
-      have := hs.world_pos t h
-      simp only [other]
-      split_ifs
-      · exact div_pos (add_pos (this _ _) (this _ _)) two_pos
-      · exact this a y, fun t h a => by
-      simp only [other]
-      split_ifs
-      · rw [← sum_div, sum_add_distrib, hs.world_sum, hs.world_sum]
-        norm_num
-      · exact hs.world_sum t h a⟩
-  refine price_of_some hs hm one_le_two (part := fun i a => a = high i ∨ a = low i) hdis hso
-    (fun i t h a y => ?_) R fun i => hR i (other i) (draw' i) (hso i) ⟨?_, ?_, ?_, ?_⟩
-  · have := hs.world_pos t h
-    simp only [other]
-    split_ifs with ha
-    · rcases ha with rfl | rfl <;> linarith [this (high i) y, this (low i) y]
-    · rw [one_mul]
+  refine ⟨fun t h g => ∑ f, draw t h f * ((if level p q f (f p) = g then 1 / 2 else 0) +
+      if level p q f (f q) = g then 1 / 2 else 0), ?_, ?_, ?_, ?_⟩
   · intro t h g
     exact sum_nonneg fun f _ => mul_nonneg (hL.nonneg t h f) (by split_ifs <;> norm_num)
   · intro t h
-    simp only [draw']
     rw [sum_comm]
     simp only [← mul_sum, sum_add_distrib, sum_ite_eq, mem_univ, ite_true]
     norm_num
@@ -560,30 +719,135 @@ theorem price_of_a_scale (hs : Sound coin world) {u₀ : A → ℝ}
   · intro t h g hg
     obtain ⟨f, -, hf⟩ := exists_ne_zero_of_sum_ne_zero hg
     have hrise := hL.allowed t h f (left_ne_zero_of_mul hf)
-    have hle : f (low i) ≤ f (high i) := hrise _ _ (h1 i)
+    have hle : f q ≤ f p := hrise _ _ hu.right
     have h4 := right_ne_zero_of_mul hf
-    by_cases h5 : level (high i) (low i) f (f (high i)) = g
-    · exact h5 ▸ level_rising (h1 i) (h2 i) (h3 i) hrise hle le_rfl
-    · by_cases h6 : level (high i) (low i) f (f (low i)) = g
-      · exact h6 ▸ level_rising (h1 i) (h2 i) (h3 i) hrise le_rfl hle
+    by_cases h5 : level p q f (f p) = g
+    · exact h5 ▸ level_rising hu hrise hle le_rfl
+    · by_cases h6 : level p q f (f q) = g
+      · exact h6 ▸ level_rising hu hrise le_rfl hle
       · simp [h5, h6] at h4
   · intro t h a y
     have h4 : ∀ v : (A → Y) → Y, ∑ g with g a = y, ∑ f, draw t h f *
-        (if level (high i) (low i) f (v f) = g then 1 / 2 else 0) =
-          ∑ f with level (high i) (low i) f (v f) a = y, draw t h f / 2 := fun v => by
+        (if level p q f (v f) = g then 1 / 2 else 0) =
+          ∑ f with level p q f (v f) a = y, draw t h f / 2 := fun v => by
       rw [sum_comm, sum_filter]
       refine sum_congr rfl fun f _ => ?_
       rw [← mul_sum, sum_ite_eq]
       simp only [mem_filter, mem_univ, true_and]
       split_ifs <;> ring
-    simp only [draw', mul_add, sum_add_distrib]
+    simp only [mul_add, sum_add_distrib]
     rw [h4, h4, ← sum_div, ← sum_div]
-    simp only [other, level]
+    simp only [merged, level]
     split_ifs with ha
-    · rw [hL.shows t h (high i) y, hL.shows t h (low i) y]
+    · rw [hL.shows t h p y, hL.shows t h q y]
       ring
     · rw [hL.shows t h a y]
       ring
+
+variable {u₀ : A → S} {draw : (t : ℕ) → Past A Y t → (A → Y) → ℝ} {m : ℕ} {high low : Fin m → A}
+  {u : Fin m → A → S}
+
+/-- **The Price of an Unknown Scale**: let the outcome rise with `u₀`, which need not be allowed.
+Take `m` comparisons that it gets right, without a common setting. For each of them let there be an
+allowed scale `u i` that gets only this one wrong. Suppose that a judge condemns "some allowed scale
+is right" with a chance of at most `δ` if it is true. Then the judge condemns it here with a chance
+of at most `2 ^ (T / m) * δ` after `T` rounds, for every way to choose the settings. So one needs
+`m` times as many rounds as for a claim that loses a factor of `2` in each. -/
+theorem price_of_a_scale (hs : Sound coin world) (hL : Obeys world (fun _ _ => Rising u₀) draw)
+    (hm : 0 < m) (hdis : ∀ a i j, (a = high i ∨ a = low i) → (a = high j ∨ a = low j) → i = j)
+    (hu : ∀ i, OnlyWrong u₀ (u i) (high i) (low i)) {δ : ℝ} {T : ℕ}
+    (R : Finset (Past A Y T)) (hR : ∀ i world' draw', Sound coin world' →
+      Obeys world' (fun _ _ => Rising (u i)) draw' →
+        ∑ h ∈ R, probability (run coin world') T h ≤ δ) :
+    ∑ h ∈ R, probability (run coin world) T h ≤ 2 ^ ((T : ℝ) / m) * δ := by
+  classical
+  refine price_of_some hs hm one_le_two (part := fun i a => a = high i ∨ a = low i) hdis
+    (fun i => merged_sound hs (high i) (low i)) (fun i t h a y => ?_) R fun i => ?_
+  · have := hs.world_pos t h
+    simp only [merged]
+    split_ifs with ha
+    · rcases ha with rfl | rfl <;> linarith [this (high i) y, this (low i) y]
+    · rw [one_mul]
+  · obtain ⟨draw', h⟩ := merged_obeys (hu i) hL
+    exact hR i _ draw' (merged_sound hs _ _) h
+
+/-- **The Price with Noise**: now let one round of each setting of a pair say at most `κ` about
+which of the two is higher. Then one needs about `m * log (1 / δ) / κ` rounds. If `m` small gaps add
+up to a violation `V`, each of them is about `V / m`, and `κ` is about `(V / 2 m σ) ^ 2`. So the
+number of rounds grows with the third power of `m`, and falls with the square of the violation. -/
+theorem price_with_noise (hs : Sound coin world) (hL : Obeys world (fun _ _ => Rising u₀) draw)
+    (hm : 0 < m) (hdis : ∀ a i j, (a = high i ∨ a = low i) → (a = high j ∨ a = low j) → i = j)
+    (hu : ∀ i, OnlyWrong u₀ (u i) (high i) (low i)) {κ : ℝ}
+    (hκ : ∀ i t h, apart (world t h (high i)) (world t h (low i)) ≤ κ) {δ : ℝ} {T : ℕ}
+    (R : Finset (Past A Y T)) (hR : ∀ i world' draw', Sound coin world' →
+      Obeys world' (fun _ _ => Rising (u i)) draw' →
+        ∑ h ∈ R, probability (run coin world') T h ≤ δ) :
+    (∑ h ∈ R, probability (run coin world) T h) ^ 2 ≤ (1 + κ / m) ^ T * δ := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hκ0 : 0 ≤ κ := (sum_nonneg fun y _ => div_nonneg (sq_nonneg _) (mul_nonneg two_pos.le
+    (add_pos (hs.world_pos ..) (hs.world_pos ..)).le)).trans (hκ ⟨0, hm⟩ 0 Fin.elim0)
+  have hproper := fun i => (merged_sound hs (high i) (low i)).proper
+  have hone : ∀ i t h a, ∑ y, world t h a y ^ 2 / merged world (high i) (low i) t h a y ≤
+      1 + if a = high i ∨ a = low i then κ else 0 := by
+    intro i t h a
+    have hp := hs.world_pos t h
+    have h1 := hs.world_sum t h
+    by_cases ha : a = high i ∨ a = low i
+    · simp only [merged, ha, ite_true]
+      rcases ha with rfl | rfl
+      · rw [apart_eq (hp _) (hp _) (h1 _) (h1 _)]
+        linarith [hκ i t h]
+      · have h2 := apart_eq (hp (low i)) (hp (high i)) (h1 _) (h1 _)
+        have h3 : apart (world t h (low i)) (world t h (high i)) =
+            apart (world t h (high i)) (world t h (low i)) :=
+          sum_congr rfl fun y _ => by rw [add_comm, ← neg_sub, neg_sq]
+        simp only [add_comm (world t h (high i) _)]
+        rw [h2, h3]
+        linarith [hκ i t h]
+    · simp only [merged, ha, ite_false, add_zero]
+      refine le_of_eq ((sum_congr rfl fun y _ => ?_).trans (h1 a))
+      rw [sq, mul_div_assoc, div_self (hp a y).ne', mul_one]
+  have hround : ∀ t h, ∑ i : Fin m, 1 / (m : ℝ) * ∑ o, run coin world t h o ^ 2 /
+      run coin (merged world (high i) (low i)) t h o ≤ 1 + κ / m := by
+    intro t h
+    have h2 : ∀ i, ∑ o, run coin world t h o ^ 2 / run coin (merged world (high i) (low i)) t h o =
+        ∑ a, coin t h a * ∑ y, world t h a y ^ 2 / merged world (high i) (low i) t h a y := by
+      intro i
+      rw [Fintype.sum_prod_type]
+      refine sum_congr rfl fun a _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun y _ => ?_
+      have h3 := (hs.coin_pos t h a).ne'
+      have h4 := ((merged_sound hs (high i) (low i)).world_pos t h a y).ne'
+      simp only [run]
+      field_simp
+    have h5 : ∀ a, ∑ i : Fin m, (if a = high i ∨ a = low i then κ else 0) ≤ κ := fun a => by
+      by_cases h : ∃ i, a = high i ∨ a = low i
+      · obtain ⟨i, hi⟩ := h
+        rw [sum_eq_single i (fun j _ hj => ite_eq_right fun h => hj (hdis a j i h hi))
+          (fun h => absurd (mem_univ i) h), ite_eq_left hi]
+      · rw [sum_eq_zero fun i _ => ite_eq_right fun h1 => h ⟨i, h1⟩]
+        exact hκ0
+    calc _ = ∑ a, coin t h a * (1 / (m : ℝ) * ∑ i : Fin m,
+          ∑ y, world t h a y ^ 2 / merged world (high i) (low i) t h a y) := by
+          simp only [h2, mul_sum]
+          rw [sum_comm]
+          exact sum_congr rfl fun a _ => sum_congr rfl fun i _ => sum_congr rfl fun y _ => by ring
+      _ ≤ ∑ a, coin t h a * (1 + κ / m) := by
+          refine sum_le_sum fun a _ => mul_le_mul_of_nonneg_left ?_ (hs.coin_pos t h a).le
+          have h6 := (sum_le_sum fun i (_ : i ∈ univ) => hone i t h a).trans
+            (le_of_eq sum_add_distrib)
+          rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at h6
+          rw [one_div, inv_mul_le_iff₀ hm0, mul_add, mul_one, mul_div_cancel₀ _ hm0.ne']
+          linarith [h5 a]
+      _ = _ := by rw [← sum_mul, hs.coin_sum, one_mul]
+  have hshare : ∑ _i : Fin m, 1 / (m : ℝ) = 1 := by simp [hm0.ne']
+  refine (hard_to_tell_from_all hproper (fun _ => by positivity) hshare hround R).trans
+    (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  calc _ ≤ ∑ _i : Fin m, 1 / (m : ℝ) * δ := sum_le_sum fun i _ => by
+        obtain ⟨draw', h⟩ := merged_obeys (hu i) hL
+        exact mul_le_mul_of_nonneg_left (hR i _ draw' (merged_sound hs _ _) h) (by positivity)
+    _ = δ := by rw [← sum_mul, hshare, one_mul]
 
 end Price
 
@@ -599,6 +863,15 @@ theorem equal_steps {f : ℕ → ℝ} {g₀ g₁ : ℝ} (h : ∀ i, f (i + 1) + 
   induction i with
   | zero => simp
   | succ i ih => push_cast; linarith [h i]
+
+/-- **One Scale for Two Laws**: let the first law add `a` and `b` on some scale, and the second one
+`c` and `b`. The step from `b₀` to `b₁` is at most as long as a step of `a`, and this one is at most
+as long as the step from `b₂` to `b₃`. If the second law shows the opposite with a step of `c`, then
+`b` has not the same scale in both laws, even if each law has one. It takes four comparisons. -/
+theorem not_the_same_scale {a₀ a₁ b₀ b₁ b₂ b₃ c₀ c₁ : ℝ} (h1 : a₀ + b₁ ≤ a₁ + b₀)
+    (h2 : a₁ + b₂ ≤ a₀ + b₃) (h3 : c₀ + b₃ < c₁ + b₂) : ¬ c₁ + b₀ ≤ c₀ + b₁ := by
+  intro h4
+  linarith
 
 end Ruler
 
