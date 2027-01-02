@@ -3,7 +3,7 @@ Copyright (c) 2026 Rati Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rati Contributors
 -/
-import Rati.Market.SlowWorlds
+import Rati.Market.ChangingWorlds
 
 /-!
 # Round by Round
@@ -13,30 +13,48 @@ the start how it will go on after every possible past. Nobody does this. A forec
 what the chances for tomorrow are. This is less to hold them to, and somebody who does not know the
 world may use what has happened so far to choose what to say. Is it still possible to tell?
 
-* **`round_by_round`**: yes, whenever one can see in the record itself that somebody claims what is
-  not possible. Then one asks two things. Could a possible world have had these chances? And did
-  what happened not surprise them much more than it surprises somebody who only knows what such
-  worlds are like in general?
-* **`slow_shows_round_by_round`**: this is so for every limit to how fast the chances change. So a
-  record of daily forecasts shows everything in the end, however generous the limit is. The same
-  holds if the chances respond in any way, but only within few laws
-  (`responding_shows_round_by_round`).
-* **`change_shows_round_by_round`**: if the chances change in any way, but do not respond to what
-  happened, then this test fails: nothing in a record shows by itself that a forecast used the past,
-  and whoever says what the blend believes is never more surprised than the blend (`claimed_told`).
-  But another test works. The outcomes are drawn in pairs of equals, and one looks at whether the
-  two forecasts of a pair expected them to be equal.
+Yes, always, and for every family of worlds in the same way. The test compares the forecasts with
+those of an **outsider**, who knows only what such worlds are like in general and learns from what
+happens: the blend of worlds that is farthest from all of them.
 
-Together with `any_record_can_be_faked` this is the answer for forecasts that are made day by day:
-if the chances may respond to the past freely, a record shows nothing, and if they may only change,
-or may respond only within a limit, then it shows everything in the end.
+* **`round_by_round`**: the forecaster has to make what happened `l` times as likely as the outsider
+  did, at some time. Whoever does not know the world, and does whatever they like, gets so far with
+  a chance of at most `1 / l` on average over the worlds of the blend. Whoever knows it misses this
+  with a chance of at most `√l * a`, if the blend is at most `a` alike to every world.
+* **`daily_iff`**: so for records of any given length, daily forecasts show something if and only if
+  whole theories do. It is never necessary to ask for a theory. It may be better, but the loss is
+  limited (`daily_at_least`).
+* **`doubt_shows`** is another test, and works also if the record shows little. One begins with some
+  doubt whether the forecaster knows more than the outsider, and changes it by Bayes' rule. Nobody
+  who does not know the world can lower this doubt on average (`doubt_stays`).
+* **`a_hair_ahead`**: it is not enough to ask who was ahead. Somebody who knows nothing can nearly
+  always be a little ahead of the outsider. They say that the least likely thing will not happen.
+* **`exists_say`**: for somebody who knows nothing it is the same to draw a whole plan at the start
+  or to draw every day what to say.
+
+## What is not covered
+
+A record has an end here. For records without an end the answer is different: if all worlds are
+possible, daily forecasts can always be faked (Shmaya, *Many inspections are manipulable*, 2008),
+and whole theories cannot (Olszewski and Sandroni, *A nonmanipulable test*, 2009). One has to know
+the outsider, and they may be hard to compute. And those who do not know the world are accused in
+some of the worlds of the blend, not in every world: their guess may be right.
 
 ## What was known
 
-Pomatto (*Testable forecasts*, 2021) remarks that a test by likelihoods needs only the forecasts
-that were made along the way. This holds if the forecaster is bound to announce a possible world.
-If they are not, one has to see from the record whether they did. Here this is the condition
-`hmend`.
+That nobody can expect to multiply their wealth in a fair game by `l` with a chance above `1 / l` is
+due to Markov and Ville, and is the base of testing by betting (Shafer, Vovk). Foster, Stine and
+Young (*A Markov test for alpha*, 2011) use it to test whether fund managers beat the market, and
+show how one can look good without it, by hiding a small chance of a large loss. Stewart
+(*Nonmanipulable Bayesian testing*, 2009) compares daily forecasts with those of a tester who
+learns, for records without an end, and asks for success in most worlds only.
+
+The main point is stated by Pomatto (*Testable forecasts*, 2021, section 5.1): for records of a given
+length it is no loss to ask for daily forecasts only. His test passes those who make what happened
+more likely than a blend does. But it also asks whether their theory is a possible world, and daily
+forecasts do not show this. Without this question one can pass as in `a_hair_ahead`. With a lead
+instead of it his claim holds, but with other constants, and this is what is proved here. We have
+not seen `daily_iff` for small differences.
 -/
 
 namespace Rati.Market
@@ -196,71 +214,208 @@ theorem exists_met {𝒲 : Set (World O)} (M : StdSimplex ℝ 𝒲)
   simp only [List.map_nil, chance, one_mul] at h1
   rwa [← h1]
 
+open Classical in
+/-- **A Plan or a Lot Every Day**: whoever draws at the start by lot what to say after every past,
+may as well draw every day what to say. In every world this comes to the same. -/
+theorem exists_say (κ : StdSimplex ℝ (World O)) :
+    ∃ say, ∀ (W : World O) (F : Record O → ℝ) (n : ℕ), met W say F n [] =
+      expected κ fun Q => overall n fun h => chance W h * F (told Q h) := by
+  -- Draw among the plans that would have led to the same record.
+  let fit : Record O → World O → ℝ := fun r Q => if told Q (r.map Prod.snd) = r then 1 else 0
+  have hfit : ∀ r Q, 0 ≤ fit r Q := fun r Q => by simp only [fit]; split_ifs <;> norm_num
+  choose π hπ using fun r => exists_reweigh κ (hfit r)
+  let say : Record O → StdSimplex ℝ (StdSimplex ℝ O) := fun r =>
+    (π r).map fun Q => Q (r.map Prod.snd)
+  have hsplit : ∀ (g : World O → StdSimplex ℝ O) (u : World O → ℝ), expected κ u =
+      ∑ p ∈ κ.weights.support.image g, expected κ fun Q => if g Q = p then u Q else 0 :=
+    fun g u => by
+      rw [← expected_sum]
+      refine Finset.sum_congr rfl fun Q hQ => ?_
+      change κ.weights Q * u Q = κ.weights Q * ∑ p ∈ _, if g Q = p then u Q else 0
+      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_image_of_mem g hQ)]
+  have key : ∀ (W : World O) (F : Record O → ℝ) (n : ℕ) (r : Record O),
+      expected κ (fit r) * met W say F n r = expected κ fun Q => fit r Q *
+        overall n fun g => chance (remains W (r.map Prod.snd)) g *
+          F (told Q (g ++ r.map Prod.snd)) := fun W F n => by
+    induction n with
+    | zero =>
+      intro r
+      rw [met, mul_comm, ← expected_mul]
+      congr 1
+      refine funext fun Q => ?_
+      simp only [overall, chance, one_mul, List.nil_append, fit]
+      split_ifs with h1
+      · rw [h1, mul_comm]
+      · simp
+    | succ n ih =>
+      intro r
+      set h := r.map Prod.snd with hh
+      rw [met, expected_map, hπ]
+      change (expected κ fun Q => fit r Q *
+        expected (W h) fun o => met W say F n ((Q h, o) :: r)) = _
+      have h1 : ∀ Q : World O, fit r Q * (expected (W h) fun o => met W say F n ((Q h, o) :: r)) =
+          ∑ o, (W h).weights o * (fit r Q * met W say F n ((Q h, o) :: r)) := fun Q => by
+        rw [expected_eq_sum, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun o _ => by ring
+      have h2 : ∀ Q : World O, (fit r Q * overall (n + 1) fun g =>
+          chance (remains W h) g * F (told Q (g ++ h))) = ∑ o, (W h).weights o * (fit r Q *
+            overall n fun g => chance (remains W (o :: h)) g * F (told Q (g ++ o :: h))) :=
+        fun Q => by
+          rw [← step_told, expected_eq_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun o _ => by ring
+      simp only [h1, h2]
+      rw [expected_sum, expected_sum]
+      refine Finset.sum_congr rfl fun o _ => ?_
+      rw [expected_mul, expected_mul]
+      congr 1
+      rw [hsplit fun Q => Q h, hsplit fun Q => Q h]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      have h3 : ∀ Q : World O, fit ((p, o) :: r) Q = if Q h = p then fit r Q else 0 := fun Q => by
+        have h4 : told Q (((p, o) :: r).map Prod.snd) = (p, o) :: r ↔
+            Q h = p ∧ told Q h = r := by
+          rw [List.map_cons, told, List.cons.injEq, Prod.mk.injEq]
+          simp [hh]
+        simp only [fit, h4, ite_and, ← hh]
+      have h5 := ih ((p, o) :: r)
+      rw [mul_comm, ← expected_mul] at h5
+      simp only [h3, List.map_cons, ← hh] at h5
+      refine Eq.trans ?_ (h5.trans ?_) <;> congr 1 <;> refine funext fun Q => ?_
+      · split_ifs with h6
+        · rw [h6, mul_comm]
+        · rw [mul_zero]
+      · split_ifs <;> simp
+  refine ⟨say, fun W F n => ?_⟩
+  have h1 := key W F n []
+  have h2 : remains W [] = W := funext fun g => by rw [remains, List.append_nil]
+  have h3 : fit [] = fun _ => 1 := funext fun Q => by simp [fit, told]
+  simpa only [h3, expected_const, one_mul, List.map_nil, h2, List.append_nil] using h1
+
 end Along
 
-/-! ## §2. When the rule can be seen -/
+/-! ## §2. To be ahead of an outsider -/
 
-section Seen
+section Outsider
 
-variable {O : Type*} [Fintype O] {𝒲 : Set (World O)} {Legal : Record O → Prop}
+variable {O : Type*}
+
+/-- At some time what was said had made `l` times as likely what happened as the outsider `B`. -/
+def Ahead (l : ℝ) (B : World O) : Record O → Prop
+  | [] => l ≤ 1
+  | x :: r => Ahead l B r ∨ l * chance B ((x :: r).map Prod.snd) ≤ claimed (x :: r)
 
 open Classical in
-/-- **Round by Round Is Enough**: suppose that one can see in a record if what was said is not
-possible, in the following sense. What is said in a possible world is always `Legal`. And whatever
-somebody says, as long as it is `Legal` it is what one would say in some possible world. Let a blend
-of worlds be at most `a` alike to every possible world. Then some test that looks only at what was
-said along the way accuses those who know the world with a chance of at most `1 / l`, and those who
-do not know it, whatever they say and however they use what has happened so far, with a chance of at
-least `1 - √l * a` in some possible world. -/
-theorem round_by_round (hlegal : ∀ W ∈ 𝒲, ∀ h, Legal (told W h))
-    (hmend : ∀ Q : World O, ∃ Q' ∈ 𝒲, ∀ h, Legal (told Q h) → chance Q h = chance Q' h)
-    (M : StdSimplex ℝ 𝒲) {n : ℕ} {a l : ℝ} (hl : 0 < l)
-    (ha : ∀ Q ∈ 𝒲, alike (run (learner (fun W : 𝒲 => W.1) M) n) (run Q n) ≤ a) :
-    ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧ (∀ W ∈ 𝒲, honest W F n [] ≤ 1 / l) ∧
-      ∀ say, ∃ W ∈ 𝒲, 1 - √l * a ≤ met W say F n [] := by
-  set B := learner (fun W : 𝒲 => W.1) M
-  let F : Record O → ℝ := fun r =>
-    if Legal r ∧ chance B (r.map Prod.snd) ≤ l * claimed r then 0 else 1
-  refine ⟨F, fun r => ?_, fun W hW => ?_, fun say => ?_⟩
-  · simp only [F]
-    split_ifs <;> norm_num
-  · rw [honest_eq, ← overall_chance B n, div_eq_mul_inv, ← overall_mul_right]
-    refine overall_mono fun h _ => ?_
-    simp only [F, claimed_told, map_snd_told, hlegal W hW h, true_and]
-    split_ifs with h1
-    · rw [mul_zero]
-      exact mul_nonneg (chance_nonneg _ _) (inv_nonneg.mpr hl.le)
-    · rw [mul_one, ← div_eq_mul_inv, le_div_iff₀ hl]
-      linarith
-  · obtain ⟨W, hW, h1⟩ := exists_met M say F n
-    refine ⟨W, hW, le_trans ?_ h1⟩
-    obtain ⟨Q, hQ⟩ := exists_told B say F n
-    refine le_trans ?_ hQ
-    obtain ⟨Q', hQ', hmend⟩ := hmend Q
-    have h2 : √l * alike (run B n) (run Q' n) ≤ √l * a :=
-      mul_le_mul_of_nonneg_left (ha Q' hQ') (Real.sqrt_nonneg l)
-    rw [alike_run, ← overall_mul_left] at h2
-    have h3 : overall n (chance B) ≤ overall n fun h => chance B h * F (told Q h) +
-        √l * (√(chance B h) * √(chance Q' h)) := overall_mono fun h _ => by
-      have h4 := chance_nonneg B h
-      simp only [F, claimed_told, map_snd_told]
-      split_ifs with h5
-      · rw [mul_zero, zero_add]
-        calc chance B h = √(chance B h) * √(chance B h) := (Real.mul_self_sqrt h4).symm
-          _ ≤ √(chance B h) * √(l * chance Q' h) := mul_le_mul_of_nonneg_left
-              (Real.sqrt_le_sqrt (by rw [← hmend h h5.1]; exact h5.2)) (Real.sqrt_nonneg _)
-          _ = _ := by rw [Real.sqrt_mul hl.le]; ring
-      · rw [mul_one]
-        exact le_add_of_nonneg_right (by positivity)
-    rw [overall_chance, overall_add] at h3
-    linarith
+/-- The test: one is accused if one was never ahead of the outsider by the factor `l`. -/
+noncomputable def unproven (l : ℝ) (B : World O) (r : Record O) : ℝ := if Ahead l B r then 0 else 1
+
+theorem unproven_mem (l : ℝ) (B : World O) (r : Record O) :
+    0 ≤ unproven l B r ∧ unproven l B r ≤ 1 := by
+  unfold unproven
+  split_ifs <;> norm_num
+
+theorem lt_of_not_ahead {l : ℝ} {B Q : World O} : ∀ {h : List O}, ¬ Ahead l B (told Q h) →
+    chance Q h < l * chance B h
+  | [], hh => by simpa [told, Ahead, chance] using hh
+  | o :: h, hh => by
+    rw [told, Ahead, not_or, not_le] at hh
+    have h1 := hh.2
+    rwa [← told, claimed_told, map_snd_told] at h1
+
+variable [Fintype O]
+
+open Classical in
+/-- **Nobody Gets Far Ahead by Luck**: whatever somebody says, if the outsider is right about the
+chances, they are ever ahead by the factor `l` with a chance of at most `1 / l`. -/
+theorem overall_ahead_le {l : ℝ} (hl : 0 < l) (B Q : World O) (n : ℕ) :
+    (overall n fun h => chance B h * if Ahead l B (told Q h) then 1 else 0) ≤ 1 / l := by
+  -- Those who are ahead stop, and keep what the outsider thinks of it.
+  have key : (overall n fun h =>
+      if Ahead l B (told Q h) then chance B h else chance Q h / l) ≤ 1 / l := by
+    induction n with
+    | zero =>
+      simp only [overall, told, Ahead, chance]
+      split_ifs with h1
+      · rwa [le_div_iff₀ hl, one_mul]
+      · exact le_rfl
+    | succ n ih =>
+      refine le_trans (overall_mono (n := n) fun h _ => ?_) ih
+      by_cases h1 : Ahead l B (told Q h)
+      · simp only [told, Ahead, h1, true_or, ite_true, chance]
+        rw [← Finset.mul_sum, StdSimplex.total_of_fintype, mul_one]
+      · rw [ite_eq_right h1]
+        calc _ ≤ ∑ o, chance Q (o :: h) / l := Finset.sum_le_sum fun o _ => by
+              beta_reduce
+              split_ifs with h2
+              · rw [told, Ahead, or_iff_right h1, ← told, claimed_told, map_snd_told] at h2
+                rw [le_div_iff₀ hl]
+                linarith
+              · exact le_rfl
+          _ = _ := by
+              simp only [chance]
+              rw [← Finset.sum_div, ← Finset.mul_sum, StdSimplex.total_of_fintype, mul_one]
+  refine le_trans (overall_mono fun h _ => ?_) key
+  split_ifs
+  · rw [mul_one]
+  · rw [mul_zero]
+    exact div_nonneg (chance_nonneg _ _) hl.le
+
+/-- Whoever knows the world is hardly ever accused, if the outsider is far from it. -/
+theorem honest_unproven_le {l : ℝ} (hl : 0 < l) (B W : World O) (n : ℕ) :
+    honest W (unproven l B) n [] ≤ √l * alike (run B n) (run W n) := by
+  rw [honest_eq, alike_run, ← overall_mul_left]
+  refine overall_mono fun h _ => ?_
+  have hW := chance_nonneg W h
+  unfold unproven
+  split_ifs with h1
+  · rw [mul_zero]
+    positivity
+  · rw [mul_one]
+    calc chance W h = √(chance W h) * √(chance W h) := (Real.mul_self_sqrt hW).symm
+      _ ≤ √(l * chance B h) * √(chance W h) := mul_le_mul_of_nonneg_right
+          (Real.sqrt_le_sqrt (lt_of_not_ahead h1).le) (Real.sqrt_nonneg _)
+      _ = _ := by rw [Real.sqrt_mul hl.le, mul_assoc]
+
+omit [Fintype O] in
+/-- Whoever does not know the world is nearly always accused, if the outsider is right. -/
+theorem le_met_unproven [Finite O] {l : ℝ} (hl : 0 < l) (B : World O)
+    (say : Record O → StdSimplex ℝ (StdSimplex ℝ O)) (n : ℕ) :
+    1 - 1 / l ≤ met B say (unproven l B) n [] := by
+  classical
+  have := Fintype.ofFinite O
+  obtain ⟨Q, hQ⟩ := exists_told B say (unproven l B) n
+  refine le_trans ?_ hQ
+  have h1 := overall_ahead_le hl B Q n
+  have h2 : overall n (chance B) = overall n fun h => chance B h * unproven l B (told Q h) +
+      chance B h * if Ahead l B (told Q h) then 1 else 0 := overall_congr fun h _ => by
+    unfold unproven
+    split_ifs <;> ring
+  rw [overall_chance, overall_add] at h2
+  linarith
+
+variable {𝒲 : Set (World O)}
+
+theorem expected_met (M : StdSimplex ℝ 𝒲) (say : Record O → StdSimplex ℝ (StdSimplex ℝ O))
+    (F : Record O → ℝ) (n : ℕ) : expected M (fun W => met W.1 say F n []) =
+      met (learner (fun W : 𝒲 => W.1) M) say F n [] := by
+  have h1 := met_learner (fun W : 𝒲 => W.1) M say F n []
+  simpa only [List.map_nil, chance, one_mul] using h1
+
+/-- **Round by Round Is Enough**: let some blend of the worlds be at most `a` alike to every world.
+The test asks whether the daily forecasts were ever ahead of the blend by the factor `l`. It accuses
+those who know the world with a chance of at most `√l * a`. Whoever does not know it, whatever they
+say and however they use what has happened so far, is accused with a chance of at least `1 - 1 / l`,
+on average over the worlds of the blend. -/
+theorem round_by_round (M : StdSimplex ℝ 𝒲) {n : ℕ} {a l : ℝ} (hl : 0 < l)
+    (ha : ∀ W ∈ 𝒲, alike (run (learner (fun W : 𝒲 => W.1) M) n) (run W n) ≤ a) :
+    (∀ W ∈ 𝒲, honest W (unproven l (learner (fun W : 𝒲 => W.1) M)) n [] ≤ √l * a) ∧
+      ∀ say, 1 - 1 / l ≤
+        expected M fun W => met W.1 say (unproven l (learner (fun W : 𝒲 => W.1) M)) n [] :=
+  ⟨fun W hW => (honest_unproven_le hl _ W n).trans
+    (mul_le_mul_of_nonneg_left (ha W hW) (Real.sqrt_nonneg l)),
+    fun say => (le_met_unproven hl _ say n).trans_eq (expected_met M say _ n).symm⟩
 
 open Filter Topology in
-/-- If everything shows in the end about claims that are made at the start, and if one can see in a
-record what is not possible, then everything shows in the end round by round. -/
+/-- **Daily Forecasts Show Everything in the End**, if whole theories do. -/
 theorem round_by_round_in_the_end (h𝒲 : 𝒲.Nonempty) (hlim : Tendsto (canShow 𝒲) atTop (𝓝 1))
-    (hlegal : ∀ W ∈ 𝒲, ∀ h, Legal (told W h))
-    (hmend : ∀ Q : World O, ∃ Q' ∈ 𝒲, ∀ h, Legal (told Q h) → chance Q h = chance Q' h)
     {η : ℝ} (hη : 0 < η) :
     ∀ᶠ n in atTop, ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧
       (∀ W ∈ 𝒲, honest W F n [] ≤ η) ∧ ∀ say, ∃ W ∈ 𝒲, 1 - η ≤ met W say F n [] := by
@@ -271,482 +426,317 @@ theorem round_by_round_in_the_end (h𝒲 : 𝒲.Nonempty) (hlim : Tendsto (canSh
   have hδ2 : δ ≤ η ^ 3 / 2 := min_le_right _ _
   filter_upwards [hlim.eventually_const_lt (show 1 - δ < 1 by linarith)] with n hn
   obtain ⟨M, hM⟩ := exists_far hn
-  obtain ⟨F, h1, h2, h3⟩ := round_by_round (a := √(η ^ 3)) hlegal hmend M (n := n)
-    (inv_pos.mpr hη) fun Q hQ => (alike_le _ _).trans (Real.sqrt_le_sqrt (by
+  obtain ⟨h1, h2⟩ := round_by_round (a := √(η ^ 3)) M (n := n) (inv_pos.mpr hη) fun Q hQ =>
+    (alike_le _ _).trans (Real.sqrt_le_sqrt (by
       have h4 := hM ⟨Q, hQ⟩
       rw [← run_learner] at h4
       nlinarith))
-  refine ⟨F, h1, fun W hW => (h2 W hW).trans_eq (by rw [one_div, inv_inv]), fun say => ?_⟩
-  obtain ⟨W, hW, h4⟩ := h3 say
-  refine ⟨W, hW, le_trans (le_of_eq ?_) h4⟩
-  rw [← Real.sqrt_mul (inv_nonneg.mpr hη.le), show η⁻¹ * η ^ 3 = η ^ 2 by field_simp,
-    Real.sqrt_sq hη.le]
+  refine ⟨_, unproven_mem _ _, fun W hW => (h1 W hW).trans_eq ?_, fun say => ?_⟩
+  · rw [← Real.sqrt_mul (inv_nonneg.mpr hη.le), show η⁻¹ * η ^ 3 = η ^ 2 by field_simp,
+      Real.sqrt_sq hη.le]
+  · obtain ⟨W, hW⟩ := exists_expected_le M fun W => met W.1 say (unproven η⁻¹
+      (learner (fun W : 𝒲 => W.1) M)) n []
+    refine ⟨W.1, W.2, le_trans ?_ ((h2 say).trans hW)⟩
+    rw [one_div, inv_inv]
 
-/-- What was said never changed by more than `ε` from one round to the next. -/
-def Steady (ε : ℝ) : Record O → Prop
-  | x :: y :: r => apart x.1 y.1 ≤ ε ∧ Steady ε (y :: r)
-  | _ => True
+end Outsider
 
-open Classical in
-/-- What somebody says, but never faster than allowed. -/
-noncomputable def steadied (ε : ℝ) (Q : World O) : World O
-  | [] => Q []
-  | o :: h => if apart (Q (o :: h)) (steadied ε Q h) ≤ ε then Q (o :: h) else steadied ε Q h
+/-! ## §3. Doubt -/
 
-theorem steadied_mem {ε : ℝ} (hε : 0 ≤ ε) (Q : World O) : steadied ε Q ∈ Slow O ε := fun h o => by
-  rw [steadied]
-  split_ifs with h1
-  exacts [h1, (apart_self _).trans_le hε]
-
-theorem steady_told {ε : ℝ} {W : World O} (hW : W ∈ Slow O ε) : ∀ h, Steady ε (told W h)
-  | [] => trivial
-  | [_] => trivial
-  | _ :: x :: h => ⟨hW h x, steady_told hW (x :: h)⟩
-
-theorem steadied_eq {ε : ℝ} (Q : World O) : ∀ (h : List O) (o : O),
-    Steady ε (told Q (o :: h)) → steadied ε Q h = Q h ∧ Steady ε (told Q h)
-  | [], _, _ => ⟨rfl, trivial⟩
-  | x :: h, _, hs => by
-    obtain ⟨h1, h2⟩ := hs
-    change Steady ε (told Q (x :: h)) at h2
-    refine ⟨?_, h2⟩
-    rw [steadied, (steadied_eq Q h x h2).1]
-    exact ite_eq_left h1
-
-theorem chance_steadied {ε : ℝ} (Q : World O) : ∀ h, Steady ε (told Q h) →
-    chance Q h = chance (steadied ε Q) h
-  | [], _ => rfl
-  | o :: h, hs => by
-    obtain ⟨h1, h2⟩ := steadied_eq Q h o hs
-    rw [chance, chance, chance_steadied Q h h2, h1]
-
-open Filter Topology in
-/-- **Daily Forecasts in a Slow World**: let one outcome change the chance of an event by at most
-`ε`, where `ε < 1`. Then for all long enough records some test of the daily forecasts accuses those
-who know the world with a chance of at most `η`, and those who do not know it, whatever they do,
-with a chance of at least `1 - η` in some slow world. -/
-theorem slow_shows_round_by_round [Nontrivial O] {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε < 1) {η : ℝ}
-    (hη : 0 < η) :
-    ∀ᶠ n in atTop, ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧
-      (∀ W ∈ Slow O ε, honest W F n [] ≤ η) ∧
-        ∀ say, ∃ W ∈ Slow O ε, 1 - η ≤ met W say F n [] :=
-  round_by_round_in_the_end (slow_nonempty h0) (slow_shows h0 h1 inter_subset_left subset_rfl)
-    (fun _ hW h => steady_told hW h)
-    (fun Q => ⟨_, steadied_mem h0 Q, chance_steadied Q⟩) hη
-
-open Filter Topology in
-/-- **Daily Forecasts With Few Laws**: the same holds if the chances respond to what happened in any
-way, but only within a closed set of laws that does not contain its blends, for example if there are
-finitely many laws and more than one. -/
-theorem responding_shows_round_by_round {K : Set (StdSimplex ℝ O)} (hK : K.Nonempty)
-    (hclosed : IsClosed K) (hblend : ¬ ∀ m : StdSimplex ℝ K, blend (fun P : K => P.1) m ∈ K)
-    {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ n in atTop, ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧
-      (∀ W ∈ Responding K, honest W F n [] ≤ η) ∧
-        ∀ say, ∃ W ∈ Responding K, 1 - η ≤ met W say F n [] := by
-  classical
-  obtain ⟨P, hP⟩ := hK
-  refine round_by_round_in_the_end (Legal := fun r => ∀ x ∈ r, x.1 ∈ K) ⟨fun _ => P, fun _ => hP⟩
-    ((responding_iff ⟨P, hP⟩ hclosed).2 hblend) (fun W hW h => ?_) (fun Q => ?_) hη
-  · induction h with
-    | nil => simp [told]
-    | cons o h ih =>
-      rw [told]
-      exact List.forall_mem_cons.mpr ⟨hW h, ih⟩
-  · refine ⟨fun h => if Q h ∈ K then Q h else P, fun h => ?_, fun h hh => ?_⟩
-    · change (if Q h ∈ K then Q h else P) ∈ K
-      split_ifs with h1
-      exacts [h1, hP]
-    · induction h with
-      | nil => rfl
-      | cons o h ih =>
-        rw [told] at hh
-        obtain ⟨h1, h2⟩ := List.forall_mem_cons.mp hh
-        rw [chance, chance, ih h2, ite_eq_left h1]
-
-end Seen
-
-/-! ## §3. When it cannot be seen -/
-
-section Pairs
+section Doubt
 
 variable {O : Type*}
 
-/-- The outcomes come in pairs, both `a` or both `b`. -/
-def Pairs (a b : O) : List O → Prop
-  | [] => True
-  | [_] => False
-  | y :: x :: h => (x = a ∧ y = a ∨ x = b ∧ y = b) ∧ Pairs a b h
+/-- What is left of the doubt whether somebody knows more than the outsider `B`, if one began with
+`c` to one, and learned by Bayes' rule from what they said and what happened. -/
+noncomputable def doubt (c : ℝ) (B : World O) (r : Record O) : ℝ :=
+  c * chance B (r.map Prod.snd) / (c * chance B (r.map Prod.snd) + claimed r)
 
-/-- How likely `p`, and then `q`, make it that a pair of equals comes. -/
-noncomputable def equals (a b : O) (p q : StdSimplex ℝ O) : ℝ :=
-  p.weights a * q.weights a + p.weights b * q.weights b
-
-/-- The surprise at a pair `x, x`, from `0` for a large one upwards. Somebody may have thought that
-just this pair is unlikely, or that equals are unlikely, and both count half. -/
-noncomputable def calm (a b : O) (p q : StdSimplex ℝ O) (x : O) : ℝ :=
-  4 * (p.weights x * q.weights x) * equals a b p q /
-    (equals a b p q + 2 * (p.weights x * q.weights x))
-
-/-- All surprises multiplied. -/
-noncomputable def calmness (a b : O) : Record O → ℝ
-  | y :: x :: r => calmness a b r * calm a b x.1 y.1 x.2
-  | _ => 1
-
-theorem equals_nonneg (a b : O) (p q : StdSimplex ℝ O) : 0 ≤ equals a b p q :=
-  add_nonneg (mul_nonneg (p.weights_nonneg a) (q.weights_nonneg a))
-    (mul_nonneg (p.weights_nonneg b) (q.weights_nonneg b))
-
-theorem calm_nonneg (a b : O) (p q : StdSimplex ℝ O) (x : O) : 0 ≤ calm a b p q x := by
-  have h1 := equals_nonneg a b p q
-  have h2 := mul_nonneg (p.weights_nonneg x) (q.weights_nonneg x)
-  unfold calm
-  positivity
-
-theorem calmness_nonneg (a b : O) : ∀ r : Record O, 0 ≤ calmness a b r
+theorem claimed_nonneg : ∀ r : Record O, 0 ≤ claimed r
   | [] => zero_le_one
-  | [_] => zero_le_one
-  | _ :: _ :: r => mul_nonneg (calmness_nonneg a b r) (calm_nonneg _ _ _ _ _)
+  | x :: r => mul_nonneg (claimed_nonneg r) (x.1.weights_nonneg x.2)
 
-/-- The share of the pair `x, x` in the price of the test. -/
-noncomputable def share (a b : O) (p q : StdSimplex ℝ O) (x : O) : ℝ :=
-  (equals a b p q + 2 * (p.weights x * q.weights x)) / (4 * equals a b p q)
-
-theorem share_nonneg (a b : O) (p q : StdSimplex ℝ O) (x : O) : 0 ≤ share a b p q x := by
-  have h1 := equals_nonneg a b p q
-  have h2 := mul_nonneg (p.weights_nonneg x) (q.weights_nonneg x)
-  unfold share
-  positivity
-
-theorem calm_mul_share (a b : O) (p q : StdSimplex ℝ O) {x : O} (hx : x = a ∨ x = b) :
-    calm a b p q x * share a b p q x = p.weights x * q.weights x := by
-  have h1 := mul_nonneg (p.weights_nonneg a) (q.weights_nonneg a)
-  have h2 := mul_nonneg (p.weights_nonneg b) (q.weights_nonneg b)
-  have h3 := mul_nonneg (p.weights_nonneg x) (q.weights_nonneg x)
-  rcases (equals_nonneg a b p q).eq_or_lt with h0 | h0
-  · have h4 : p.weights x * q.weights x = 0 := by
-      unfold equals at h0
-      rcases hx with rfl | rfl <;> linarith
-    rw [calm, h4]
-    simp
-  · unfold calm share
-    field_simp
-
-theorem share_add_share_le (a b : O) (p q : StdSimplex ℝ O) :
-    share a b p q a + share a b p q b ≤ 1 := by
-  rcases (equals_nonneg a b p q).eq_or_lt with h0 | h0
-  · simp [share, ← h0]
-  · rw [share, share, ← add_div, div_le_one (by positivity)]
-    unfold equals
-    linarith
-
-/-- The price of a whole record in the world `W`. -/
-noncomputable def toll (a b : O) (W : World O) : List O → ℝ
-  | _ :: x :: h => toll a b W h * share a b (W h) (W (x :: h)) x
-  | _ => 1
-
-theorem toll_nonneg (a b : O) (W : World O) : ∀ h, 0 ≤ toll a b W h
-  | [] => zero_le_one
-  | [_] => zero_le_one
-  | _ :: _ :: h => mul_nonneg (toll_nonneg a b W h) (share_nonneg _ _ _ _ _)
-
-theorem chance_of_pairs (a b : O) (W : World O) : ∀ h, Pairs a b h →
-    chance W h = calmness a b (told W h) * toll a b W h
-  | [], _ => (one_mul 1).symm
-  | y :: x :: h, h3 => by
-    have h4 : y = x ∧ (x = a ∨ x = b) := by
-      rcases h3.1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
-    obtain ⟨rfl, h5⟩ := h4
-    have h6 := calm_mul_share a b (W h) (W (y :: h)) h5
-    rw [chance, chance, chance_of_pairs a b W h h3.2, told, told, calmness, toll]
-    calc _ = calmness a b (told W h) * toll a b W h *
-          ((W h).weights y * (W (y :: h)).weights y) := by ring
-      _ = _ := by rw [← h6]; ring
-
-theorem ite_both (P Q : Prop) (x : ℝ) [Decidable P] [Decidable Q] [Decidable (P ∧ Q)] :
-    (if P ∧ Q then x else 0) = if P then if Q then x else 0 else 0 := by
-  by_cases h1 : P <;> by_cases h2 : Q <;> simp [h1, h2]
+theorem doubt_mem {c : ℝ} (hc : 0 ≤ c) (B : World O) (r : Record O) :
+    0 ≤ doubt c B r ∧ doubt c B r ≤ 1 := by
+  have h1 := mul_nonneg hc (chance_nonneg B (r.map Prod.snd))
+  have h2 := claimed_nonneg r
+  exact ⟨div_nonneg h1 (by linarith), div_le_one_of_le₀ (by linarith) (by linarith)⟩
 
 variable [Fintype O]
 
-omit [Fintype O] in
-/-- **The Pairs Cannot Be Foreseen**: whatever one says first, and whatever one says after seeing
-the first outcome of the pair, one is surprised on average. -/
-theorem calm_add_calm_le [Finite O] (a b : O) (p qa qb : StdSimplex ℝ O) (hab : a ≠ b) :
-    1 / 2 * √(calm a b p qa a) + 1 / 2 * √(calm a b p qb b) ≤ 9 / 10 := by
-  classical
-  have := Fintype.ofFinite O
-  have hsum : ∀ q : StdSimplex ℝ O, q.weights a + q.weights b ≤ 1 := fun q => by
-    rw [← q.total_of_fintype]
-    have h2 := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ {a, b})
-      fun o _ _ => q.weights_nonneg o
-    rwa [Finset.sum_insert (by simp [hab]), Finset.sum_singleton] at h2
-  -- At best the second forecast is certain of the outcome that it has just seen.
-  have hone : ∀ (q : StdSimplex ℝ O) (x : O) (s : ℝ), p.weights a ≤ s → p.weights b ≤ s → 0 < s →
-      calm a b p q x ≤ 4 * p.weights x * s / (s + 2 * p.weights x) := by
-    intro q x s ha hb hs
-    have u0 := p.weights_nonneg x
-    have v0 := q.weights_nonneg x
-    have v1 := q.weights_apply_le_one x
-    have hE : equals a b p q ≤ s := by
-      unfold equals
-      nlinarith [hsum q, mul_le_mul_of_nonneg_right ha (q.weights_nonneg a),
-        mul_le_mul_of_nonneg_right hb (q.weights_nonneg b)]
-    have hE0 := equals_nonneg a b p q
-    have huv : p.weights x * q.weights x ≤ p.weights x := mul_le_of_le_one_right u0 v1
-    have huv0 := mul_nonneg u0 v0
-    unfold calm
-    generalize equals a b p q = E at *
-    generalize p.weights x * q.weights x = c at *
-    generalize p.weights x = u at *
-    rcases (show 0 ≤ E + 2 * c by linarith).eq_or_lt with h0 | h0
-    · rw [← h0, div_zero]
-      positivity
-    · rw [div_le_div_iff₀ h0 (by linarith)]
-      have h1 : 0 ≤ E * s * (u - c) := by
-        have : 0 ≤ u - c := by linarith
-        positivity
-      have h2 : 0 ≤ c * u * (s - E) := by
-        have : 0 ≤ s - E := by linarith
-        positivity
-      nlinarith
-  have hpab := hsum p
-  have pa := p.weights_nonneg a
-  have pb := p.weights_nonneg b
-  -- Both surprises together, if `s` is the larger chance.
-  have hnum : ∀ s r : ℝ, 0 < s → 0 ≤ r → r ≤ s → s + r ≤ 1 →
-      4 * s * s / (s + 2 * s) + 4 * r * s / (s + 2 * r) ≤ 2 * (9 / 10) ^ 2 := by
-    intro s r hs hr hrs hsr
-    have h1 : 4 * s * s / (s + 2 * s) = 4 * s / 3 := by field_simp; ring
-    have h2 : 4 * r * s / (s + 2 * r) ≤ 4 * (1 - s) * s / (2 - s) := by
-      rw [div_le_div_iff₀ (by linarith) (by linarith)]
-      have h3 : 0 ≤ s * s * (1 - s - r) := by
-        have : 0 ≤ 1 - s - r := by linarith
-        positivity
-      nlinarith
-    have h4 : 4 * (1 - s) * s / (2 - s) ≤ 2 * (9 / 10) ^ 2 - 4 * s / 3 := by
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith [sq_nonneg (s - 777 / 1000)]
-    linarith
-  have hkey : calm a b p qa a + calm a b p qb b ≤ 2 * (9 / 10) ^ 2 := by
-    rcases le_total (p.weights b) (p.weights a) with h | h
-    · rcases pa.eq_or_lt with h0 | h0
-      · have h1 : p.weights b = 0 := by linarith
-        simp only [calm, ← h0, h1, zero_mul, mul_zero, zero_div]
-        norm_num
-      · exact (add_le_add (hone qa a _ le_rfl h h0) (hone qb b _ le_rfl h h0)).trans
-          (hnum _ _ h0 pb h hpab)
-    · rcases pb.eq_or_lt with h0 | h0
-      · have h1 : p.weights a = 0 := by linarith
-        simp only [calm, ← h0, h1, zero_mul, mul_zero, zero_div]
-        norm_num
-      · refine (add_le_add (hone qa a _ h le_rfl h0) (hone qb b _ h le_rfl h0)).trans ?_
-        rw [add_comm]
-        exact hnum _ _ h0 pa h (by linarith)
-  have ca := calm_nonneg a b p qa a
-  have cb := calm_nonneg a b p qb b
-  refine abs_le_of_sq_le_sq' ?_ (by norm_num) |>.2
-  nlinarith [Real.sq_sqrt ca, Real.sq_sqrt cb, sq_nonneg (√(calm a b p qa a) - √(calm a b p qb b))]
-
-open Classical in
-theorem sum_pairs {a b : O} (hab : a ≠ b) (g : O → O → ℝ) :
-    ∑ x, ∑ y, (if x = a ∧ y = a ∨ x = b ∧ y = b then g x y else 0) = g a a + g b b := by
-  have h1 : ∀ x y, (if x = a ∧ y = a ∨ x = b ∧ y = b then g x y else 0) =
-      (if x = a then if y = a then g a a else 0 else 0) +
-        if x = b then if y = b then g b b else 0 else 0 := fun x y => by
-    by_cases hx : x = a
-    · subst hx
-      by_cases hy : y = x
-      · subst hy; simp [hab]
-      · simp [hy, hab]
-    · by_cases hx' : x = b
-      · subst hx'
-        by_cases hy : y = x
-        · subst hy; simp [hx]
-        · simp [hx, hy]
-      · simp [hx, hx']
-  simp only [h1, Finset.sum_add_distrib]
-  congr 1 <;> simp [Finset.sum_ite_eq']
-
-/-- If worlds can go over into each other, one can draw how they go on. -/
-theorem exists_glue_blend {𝒲 : Set (World O)}
-    (hglue : ∀ W ∈ 𝒲, ∀ V ∈ 𝒲, ∀ n, glue n W V ∈ 𝒲) (M m : StdSimplex ℝ 𝒲) (n : ℕ) :
-    ∃ M' : StdSimplex ℝ 𝒲, ∀ h g, h.length = n →
-      chance (learner (fun W : 𝒲 => W.1) M') (g ++ h) =
-        chance (learner (fun W : 𝒲 => W.1) M) h * chance (learner (fun W : 𝒲 => W.1) m) g := by
-  refine ⟨(M.map fun W => m.map fun V => ⟨glue n W.1 V.1, hglue W.1 W.2 V.1 V.2 n⟩).join,
-    fun h g hh => ?_⟩
-  rw [chance_learner, chance_learner, chance_learner, believed, believed, believed,
-    expected_join, expected_map]
-  simp only [expected_map, chance_glue _ _ hh, expected_mul]
-  simp only [mul_comm _ (expected m _), expected_mul]
-
-open Classical in
-/-- The blend for the test: each pair is drawn anew, and is `a, a` or `b, b`. -/
-theorem exists_pairs_blend {a b : O} (hab : a ≠ b) (k : ℕ) :
-    ∃ M : StdSimplex ℝ (NotResponding (univ : Set (StdSimplex ℝ O))), ∀ h, h.length = 2 * k →
-      chance (learner (fun W : NotResponding (univ : Set (StdSimplex ℝ O)) => W.1) M) h =
-        if Pairs a b h then (1 / 2) ^ k else 0 := by
-  let A : NotResponding (univ : Set (StdSimplex ℝ O)) :=
-    ⟨_, const_mem_notResponding (mem_univ (.single a))⟩
-  let B : NotResponding (univ : Set (StdSimplex ℝ O)) :=
-    ⟨_, const_mem_notResponding (mem_univ (.single b))⟩
-  obtain ⟨m, hm⟩ := exists_mix (.single A) (.single B) (a := 1 / 2) (b := 1 / 2) (by norm_num)
-    (by norm_num) (by norm_num)
-  induction k with
-  | zero =>
-    refine ⟨m, fun h hh => ?_⟩
-    obtain rfl := List.length_eq_zero_iff.mp hh
-    simp [chance, Pairs]
-  | succ k ih =>
-    obtain ⟨M, hM⟩ := ih
-    obtain ⟨M', hM'⟩ := exists_glue_blend (fun W hW V hV n =>
-      glue_mem_notResponding (K := (univ : Set (StdSimplex ℝ O))) hW hV n) M m (2 * k)
-    refine ⟨M', fun h hh => ?_⟩
-    match h, hh with
-    | y :: x :: h, hh =>
-      have h1 : h.length = 2 * k := by simp only [List.length_cons] at hh; omega
-      have h2 := hM' h [y, x] h1
-      simp only [List.cons_append, List.nil_append] at h2
-      rw [h2, hM h h1, chance_learner, believed, hm, expected_single, expected_single]
-      simp only [A, B, chance, single_apply', one_mul, Pairs, eq_comm (a := a), eq_comm (a := b)]
-      by_cases h3 : Pairs a b h
-      · by_cases hx : x = a
-        · subst hx
-          by_cases hy : y = x
-          · subst hy; simp [h3, hab]; ring
-          · simp [hy, hab]
-        · by_cases hx' : x = b
-          · subst hx'
-            by_cases hy : y = x
-            · subst hy; simp [h3, hx]; ring
-            · simp [hx, hy]
-          · simp [hx, hx']
-      · simp [h3]
-
-open Classical in
-/-- Those who know a world that does not respond pay a price of at most one. -/
-theorem overall_pairs_le {a b : O} (hab : a ≠ b) {W : World O}
-    (hW : W ∈ NotResponding (univ : Set (StdSimplex ℝ O))) {l : ℝ} (hl : 0 < l) (k : ℕ) :
-    (overall (2 * k) fun h => chance W h *
-      if Pairs a b h ∧ l * calmness a b (told W h) ≤ 1 then 1 else 0) ≤ 1 / l := by
-  have htotal : ∀ k,
-      (overall (2 * k) fun h => if Pairs a b h then toll a b W h else 0) ≤ 1 := fun k => by
-    induction k with
-    | zero => simp [overall, Pairs, toll]
-    | succ k ih =>
-      refine le_trans ?_ ih
-      change overall (2 * k + 1 + 1) _ ≤ _
-      rw [overall, overall]
-      refine overall_mono fun h hh => ?_
-      have h1 : ∀ x y, (if Pairs a b (y :: x :: h) then toll a b W (y :: x :: h) else 0) =
-          if x = a ∧ y = a ∨ x = b ∧ y = b then
-            if Pairs a b h then toll a b W h * share a b (W h) (W (x :: h)) x else 0 else 0 :=
-          fun x y => by
-        rw [toll, Pairs]
-        convert ite_both (x = a ∧ y = a ∨ x = b ∧ y = b) (Pairs a b h) _
-      simp only [h1]
-      rw [sum_pairs hab fun x _ =>
-        if Pairs a b h then toll a b W h * share a b (W h) (W (x :: h)) x else 0]
-      split_ifs with h2
-      · rw [hW.2 (b :: h) (a :: h) rfl, ← mul_add]
-        exact mul_le_of_le_one_right (toll_nonneg a b W h) (share_add_share_le a b _ _)
-      · simp
-  refine le_trans ?_ (mul_le_of_le_one_right (one_div_nonneg.mpr hl.le) (htotal k))
-  rw [← overall_mul_left]
+/-- Whoever knows the world lowers the doubt. -/
+theorem honest_doubt_le {c : ℝ} (hc : 0 < c) (B W : World O) (n : ℕ) :
+    honest W (doubt c B) n [] ≤ √c / 2 * alike (run B n) (run W n) := by
+  rw [honest_eq, alike_run, ← overall_mul_left]
   refine overall_mono fun h _ => ?_
-  have h1 := toll_nonneg a b W h
-  have h2 := chance_of_pairs a b W h
-  by_cases h3 : Pairs a b h
-  · simp only [h3, true_and, ite_true]
-    split_ifs with h4
-    · rw [mul_one, h2 h3]
-      refine mul_le_mul_of_nonneg_right ?_ h1
-      rw [le_div_iff₀ hl]
-      linarith
-    · rw [mul_zero]
-      positivity
-  · simp [h3]
+  rw [doubt, claimed_told, map_snd_told]
+  have hB := chance_nonneg B h
+  have hW := chance_nonneg W h
+  rcases (show 0 ≤ c * chance B h + chance W h by positivity).eq_or_lt with h0 | h0
+  · rw [← h0, div_zero, mul_zero]
+    positivity
+  · have e1 := Real.sq_sqrt (show 0 ≤ c * chance B h by positivity)
+    have e2 := Real.sq_sqrt hW
+    have e3 : √c * √(chance B h) = √(c * chance B h) := (Real.sqrt_mul hc.le _).symm
+    rw [show √c / 2 * (√(chance B h) * √(chance W h)) =
+      √c * √(chance B h) * √(chance W h) / 2 by ring, e3, ← mul_div_assoc, div_le_iff₀ h0]
+    set x := √(c * chance B h)
+    set y := √(chance W h)
+    have hx : 0 ≤ x := Real.sqrt_nonneg _
+    have hy : 0 ≤ y := Real.sqrt_nonneg _
+    rw [← e1, ← e2]
+    nlinarith [mul_nonneg (mul_nonneg hx hy) (sq_nonneg (x - y))]
 
-open Classical in
-/-- Those who do not know the world are surprised again and again. -/
-theorem overall_calmness_le {a b : O} (hab : a ≠ b) (Q : World O) (k : ℕ) :
-    (overall (2 * k) fun h => (if Pairs a b h then (1 / 2 : ℝ) ^ k else 0) *
-      √(calmness a b (told Q h))) ≤ (9 / 10) ^ k := by
-  induction k with
-  | zero => simp [overall, Pairs, told, calmness]
-  | succ k ih =>
-    change overall (2 * k + 1 + 1) _ ≤ _
-    rw [overall, overall, show (9 / 10 : ℝ) ^ (k + 1) = (9 / 10) ^ k * (9 / 10) from pow_succ _ _]
-    refine le_trans ?_ (mul_le_mul_of_nonneg_right ih (by norm_num : (0 : ℝ) ≤ 9 / 10))
-    rw [← overall_mul_right]
-    refine overall_mono fun h _ => ?_
-    have h1 : ∀ x y, (if Pairs a b (y :: x :: h) then (1 / 2 : ℝ) ^ (k + 1) else 0) *
-        √(calmness a b (told Q (y :: x :: h))) = if x = a ∧ y = a ∨ x = b ∧ y = b then
-          (if Pairs a b h then (1 / 2 : ℝ) ^ k else 0) * √(calmness a b (told Q h)) *
-            (1 / 2 * √(calm a b (Q h) (Q (x :: h)) x)) else 0 := fun x y => by
-      rw [told, told, calmness, Real.sqrt_mul (calmness_nonneg _ _ _), Pairs]
-      split_ifs <;> first | (exfalso; tauto) | ring
-    simp only [h1]
-    rw [sum_pairs hab fun x _ => (if Pairs a b h then (1 / 2 : ℝ) ^ k else 0) *
-      √(calmness a b (told Q h)) * (1 / 2 * √(calm a b (Q h) (Q (x :: h)) x)), ← mul_add]
-    refine mul_le_mul_of_nonneg_left (calm_add_calm_le a b _ _ _ hab) ?_
-    have : (0 : ℝ) ≤ if Pairs a b h then (1 / 2 : ℝ) ^ k else 0 := by split_ifs <;> positivity
+omit [Fintype O] in
+/-- **Nobody Talks Us Out of a Right Doubt**: if the outsider is right about the chances, then the
+doubt does not fall on average, whatever somebody says. -/
+theorem doubt_stays [Finite O] {c : ℝ} (hc : 0 < c) (B : World O)
+    (say : Record O → StdSimplex ℝ (StdSimplex ℝ O)) (n : ℕ) :
+    c / (c + 1) ≤ met B say (doubt c B) n [] := by
+  have := Fintype.ofFinite O
+  obtain ⟨Q, hQ⟩ := exists_told B say (doubt c B) n
+  refine le_trans ?_ hQ
+  have h1 : (overall n fun h => c / (c + 1) * chance B h +
+      (c / (c + 1) ^ 2 * chance B h + -(c / (c + 1) ^ 2) * chance Q h)) = c / (c + 1) := by
+    rw [overall_add, overall_add, overall_mul_left, overall_mul_left, overall_mul_left,
+      overall_chance, overall_chance]
+    ring
+  rw [← h1]
+  refine overall_mono fun h _ => ?_
+  rw [doubt, claimed_told, map_snd_told]
+  have hB := chance_nonneg B h
+  have hW := chance_nonneg Q h
+  generalize chance B h = x at *
+  generalize chance Q h = y at *
+  rcases (show 0 ≤ c * x + y by positivity).eq_or_lt with h0 | h0
+  · have hx : x = 0 := by
+      have : 0 ≤ c * x := by positivity
+      have h2 : c * x = 0 := by linarith
+      exact (mul_eq_zero.mp h2).resolve_left hc.ne'
+    have hy : y = 0 := by rw [hx, mul_zero, zero_add] at h0; exact h0.symm
+    simp [hx, hy]
+  · rw [← mul_div_assoc, le_div_iff₀ h0, ← sub_nonneg]
+    have h2 : x * (c * x) - (c / (c + 1) * x + (c / (c + 1) ^ 2 * x + -(c / (c + 1) ^ 2) * y)) *
+        (c * x + y) = c / (c + 1) ^ 2 * (x - y) ^ 2 := by
+      field_simp
+      ring
+    rw [h2]
     positivity
 
-omit [Fintype O] in
-open Classical in
-/-- **Daily Forecasts of a Changing World**: let the chances change from round to round in any way,
-but without responding to what happened. Then some test of `2 k` daily forecasts accuses those who
-know the chances with a chance of at most `1 / l`, and those who do not, whatever they say and
-however they use what has happened so far, with a chance of at least `1 - √l * (9 / 10) ^ k` in some
-such world. -/
-theorem change_shows_round_by_round [Finite O] {a b : O} (hab : a ≠ b) (k : ℕ) {l : ℝ}
-    (hl : 0 < l) :
-    ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧
-      (∀ W ∈ NotResponding (univ : Set (StdSimplex ℝ O)), honest W F (2 * k) [] ≤ 1 / l) ∧
-        ∀ say, ∃ W ∈ NotResponding (univ : Set (StdSimplex ℝ O)),
-          1 - √l * (9 / 10) ^ k ≤ met W say F (2 * k) [] := by
-  have := Fintype.ofFinite O
-  let F : Record O → ℝ := fun r =>
-    if Pairs a b (r.map Prod.snd) ∧ l * calmness a b r ≤ 1 then 1 else 0
-  refine ⟨F, fun r => ?_, fun W hW => ?_, fun say => ?_⟩
-  · simp only [F]
-    split_ifs <;> norm_num
-  · rw [honest_eq]
-    simp only [F, map_snd_told]
-    exact overall_pairs_le hab hW hl k
-  · obtain ⟨M, hM⟩ := exists_pairs_blend hab k
-    obtain ⟨W, hW, h1⟩ := exists_met M say F (2 * k)
-    refine ⟨W, hW, le_trans ?_ h1⟩
-    set B := learner (fun W : NotResponding (univ : Set (StdSimplex ℝ O)) => W.1) M
-    obtain ⟨Q, hQ⟩ := exists_told B say F (2 * k)
-    refine le_trans ?_ hQ
-    have h2 := mul_le_mul_of_nonneg_left (overall_calmness_le hab Q k) (Real.sqrt_nonneg l)
-    rw [← overall_mul_left] at h2
-    have h3 : overall (2 * k) (chance B) ≤ overall (2 * k) fun h => chance B h * F (told Q h) +
-        √l * ((if Pairs a b h then (1 / 2 : ℝ) ^ k else 0) * √(calmness a b (told Q h))) :=
-      overall_mono fun h hh => by
-        rw [hM h hh]
-        simp only [F, map_snd_told]
-        by_cases h4 : Pairs a b h
-        · simp only [h4, true_and, ite_true]
-          split_ifs with h5
-          · rw [mul_one]
-            exact le_add_of_nonneg_right (by positivity)
-          · rw [mul_zero, zero_add]
-            have h6 : 1 ≤ √l * √(calmness a b (told Q h)) := by
-              rw [← Real.sqrt_mul hl.le]
-              exact Real.one_le_sqrt.mpr (not_le.mp h5).le
-            have h7 : (0 : ℝ) ≤ (1 / 2) ^ k := by positivity
-            calc (1 / 2 : ℝ) ^ k = (1 / 2) ^ k * 1 := (mul_one _).symm
-              _ ≤ (1 / 2) ^ k * (√l * √(calmness a b (told Q h))) :=
-                  mul_le_mul_of_nonneg_left h6 h7
-              _ = _ := by ring
-        · simp [h4]
-    rw [overall_chance, overall_add] at h3
-    linarith
+variable {𝒲 : Set (World O)}
 
-end Pairs
+/-- **The Doubt as a Test**: let some blend of the worlds be at most `a` alike to every world. Those
+who know the world bring the doubt down to `√c / 2 * a` on average. Those who do not know it, leave
+it on average where it was. -/
+theorem doubt_shows (M : StdSimplex ℝ 𝒲) {n : ℕ} {a c : ℝ} (hc : 0 < c)
+    (ha : ∀ W ∈ 𝒲, alike (run (learner (fun W : 𝒲 => W.1) M) n) (run W n) ≤ a) :
+    (∀ W ∈ 𝒲, honest W (doubt c (learner (fun W : 𝒲 => W.1) M)) n [] ≤ √c / 2 * a) ∧
+      ∀ say, c / (c + 1) ≤
+        expected M fun W => met W.1 say (doubt c (learner (fun W : 𝒲 => W.1) M)) n [] :=
+  ⟨fun W hW => (honest_doubt_le hc _ W n).trans
+    (mul_le_mul_of_nonneg_left (ha W hW) (by positivity)),
+    fun say => (doubt_stays hc _ say n).trans_eq (expected_met M say _ n).symm⟩
+
+/-- **How Much Daily Forecasts Show**: if whole theories show more than `d`, then daily forecasts
+show at least `d ^ 2 / 2`. -/
+theorem daily_at_least {n : ℕ} (h𝒲 : 𝒲.Nonempty) {d : ℝ} (h0 : 0 ≤ d) (hd : d < canShow 𝒲 n) :
+    ∃ F : Record O → ℝ, (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧
+      (∀ W ∈ 𝒲, honest W F n [] ≤ 1 / 2 - d ^ 2 / 2) ∧
+        ∀ say, ∃ W ∈ 𝒲, 1 / 2 ≤ met W say F n [] := by
+  have := h𝒲.to_subtype
+  obtain ⟨M, hM⟩ := exists_far hd
+  set B := learner (fun W : 𝒲 => W.1) M
+  refine ⟨doubt 1 B, doubt_mem zero_le_one _, fun W hW => ?_, fun say => ?_⟩
+  · have h1 := hM ⟨W, hW⟩
+    rw [← run_learner, apart_run] at h1
+    have h2 : (overall n fun h => (1 / 4 + d ^ 2 / 4 - d / 2) * chance W h +
+        ((1 / 4 + d ^ 2 / 4 + d / 2) * chance B h + -d * max (chance B h - chance W h) 0)) ≤
+          1 / 2 - d ^ 2 / 2 := by
+      rw [overall_add, overall_add, overall_mul_left, overall_mul_left, overall_mul_left,
+        overall_chance, overall_chance]
+      nlinarith
+    rw [honest_eq]
+    refine (overall_mono fun h _ => ?_).trans h2
+    rw [doubt, claimed_told, map_snd_told, one_mul]
+    have hB := chance_nonneg B h
+    have hW := chance_nonneg W h
+    generalize chance B h = x at *
+    generalize chance W h = y at *
+    rcases (add_nonneg hB hW).eq_or_lt with h3 | h3
+    · have hx : x = 0 := by linarith
+      have hy : y = 0 := by linarith
+      simp [hx, hy]
+    · rw [← mul_div_assoc, div_le_iff₀ h3]
+      rcases le_total x y with h4 | h4
+      · rw [max_eq_right (by linarith)]
+        nlinarith [sq_nonneg (y - x - d * (x + y))]
+      · rw [max_eq_left (by linarith)]
+        nlinarith [sq_nonneg (x - y - d * (x + y))]
+  · obtain ⟨W, hW⟩ := exists_expected_le M fun W => met W.1 say (doubt 1 B) n []
+    refine ⟨W.1, W.2, le_trans ?_ ((doubt_stays one_pos B say n).trans
+      ((expected_met M say _ n).symm.trans_le hW))⟩
+    norm_num
+
+/-- **Daily Forecasts Show No More Than Theories**: if a test of daily forecasts costs those who
+know the world at most `α`, then somebody who does not know it can keep the cost at `α` and what
+whole theories show. Everything is up to any `ε`. -/
+theorem daily_at_most {n : ℕ} (h𝒲 : 𝒲.Nonempty) {F : Record O → ℝ}
+    (hF : ∀ r, 0 ≤ F r ∧ F r ≤ 1) {α : ℝ} (hα : ∀ W ∈ 𝒲, honest W F n [] ≤ α) {ε : ℝ}
+    (hε : 0 < ε) : ∃ say, ∀ W ∈ 𝒲, met W say F n [] ≤ α + canShow 𝒲 n + ε := by
+  have := h𝒲.to_subtype
+  have havg : ∀ (W : World O) (f : List O → ℝ),
+      expected (run W n) (fun v => f v.1) = overall n fun h => chance W h * f h := fun W f =>
+    (expected_eq_sum _ _).trans (sum_vector n fun h => chance W h * f h)
+  have hfair : FairTest (fun W : 𝒲 => run W.1 n) fun W v => F (told W.1 v.1) - α :=
+    ⟨fun W v v' => by linarith [(hF (told W.1 v.1)).2, (hF (told W.1 v'.1)).1], fun W => by
+      rw [expected_sub, expected_const, havg W.1 fun h => F (told W.1 h), ← honest_eq]
+      linarith [hα W.1 W.2]⟩
+  obtain ⟨μ, hμ⟩ := (margin_is_exact (fun W : 𝒲 => run W.1 n) hε).1 _ hfair
+  obtain ⟨say, hsay⟩ := exists_say (μ.map fun W : 𝒲 => W.1)
+  refine ⟨say, fun W hW => ?_⟩
+  have h1 := hμ ⟨W, hW⟩
+  rw [hsay, expected_map]
+  rw [expected_comm] at h1
+  simp only [expected_sub, expected_const] at h1
+  have h2 : (expected μ fun Q => expected (run W n) fun v => F (told Q.1 v.1)) =
+      expected μ fun Q => overall n fun h => chance W h * F (told Q.1 h) :=
+    congrArg _ (funext fun Q => havg W fun h => F (told Q.1 h))
+  rw [h2] at h1
+  change _ ≤ α + margin (fun W : 𝒲 => run W.1 n) + ε
+  linarith
+
+/-- **Theories Are Never Needed**: for records of a given length, some test of daily forecasts can
+tell those who know the world from those who do not, if and only if some test of whole theories
+can. -/
+theorem daily_iff {n : ℕ} (h𝒲 : 𝒲.Nonempty) :
+    0 < canShow 𝒲 n ↔ ∃ (F : Record O → ℝ) (α β : ℝ), (∀ r, 0 ≤ F r ∧ F r ≤ 1) ∧ α < β ∧
+      (∀ W ∈ 𝒲, honest W F n [] ≤ α) ∧ ∀ say, ∃ W ∈ 𝒲, β ≤ met W say F n [] := by
+  constructor
+  · intro h
+    obtain ⟨F, h1, h2, h3⟩ := daily_at_least h𝒲 (half_pos h).le (half_lt_self h)
+    exact ⟨F, _, _, h1, by nlinarith, h2, h3⟩
+  · rintro ⟨F, α, β, h1, h2, h3, h4⟩
+    refine (canShow_nonneg h𝒲 n).lt_of_ne' fun h0 => ?_
+    obtain ⟨say, h5⟩ := daily_at_most h𝒲 h1 h3 (ε := (β - α) / 2) (by linarith)
+    obtain ⟨W, hW, h6⟩ := h4 say
+    linarith [h5 W hW]
+
+end Doubt
+
+/-! ## §4. A hair ahead -/
+
+section Hair
+
+variable {O : Type*}
+
+/-- What happens for certain if in round `i` comes `f i`. -/
+def trail (f : ℕ → O) : ℕ → List O
+  | 0 => []
+  | n + 1 => f n :: trail f n
+
+theorem length_trail (f : ℕ → O) : ∀ n, (trail f n).length = n
+  | 0 => rfl
+  | n + 1 => by rw [trail, List.length_cons, length_trail f n]
+
+theorem trail_congr {f g : ℕ → O} : ∀ n, (∀ i < n, f i = g i) → trail f n = trail g n
+  | 0, _ => rfl
+  | n + 1, h => by
+    rw [trail, trail, h n n.lt_succ_self, trail_congr n fun i hi => h i (by omega)]
+
+theorem exists_trail [Nonempty O] : ∀ h : List O, ∃ f : ℕ → O, trail f h.length = h
+  | [] => ⟨fun _ => Classical.arbitrary O, rfl⟩
+  | o :: h => by
+    obtain ⟨f, hf⟩ := exists_trail h
+    refine ⟨fun i => if i = h.length then o else f i, ?_⟩
+    rw [List.length_cons, trail, ite_eq_left rfl,
+      trail_congr h.length fun i hi => ite_eq_right hi.ne, hf]
+
+/-- The world in which comes for certain what `f` says. -/
+noncomputable def certain (f : ℕ → O) : World O := fun h => .single (f h.length)
+
+open Classical in
+theorem chance_certain (f : ℕ → O) : ∀ h : List O,
+    chance (certain f) h = if h = trail f h.length then 1 else 0
+  | [] => by simp [chance, trail]
+  | o :: h => by
+    have h1 : (StdSimplex.single (R := ℝ) (f h.length)).weights o =
+        if f h.length = o then 1 else 0 := Finsupp.single_apply
+    have h2 : o :: h = trail f (o :: h).length ↔ h = trail f h.length ∧ f h.length = o := by
+      rw [List.length_cons, trail, List.cons.injEq, and_comm, eq_comm (a := o)]
+    rw [chance, chance_certain f h, certain, h1, if_congr h2 rfl rfl, ite_and, ite_mul, one_mul,
+      zero_mul]
+
+variable [Fintype O]
+
+/-- Whatever chances one gives to what may happen in `n` rounds, there is such a world. It is even a
+blend of worlds in which everything is certain. -/
+theorem exists_world [Nonempty O] {n : ℕ} (γ : StdSimplex ℝ (List.Vector O n)) :
+    ∃ W : World O, run W n = γ := by
+  classical
+  choose f hf using exists_trail (O := O)
+  refine ⟨learner (fun v : List.Vector O n => certain (f v.1)) γ, StdSimplex.ext
+    (Finsupp.ext fun v => ?_)⟩
+  rw [run_apply, chance_learner, believed, expected_eq_sum, Finset.sum_eq_single v]
+  · have h1 := hf v.1
+    rw [chance_certain, ite_eq_left h1.symm, mul_one]
+  · intro w _ hw
+    have h1 : v.1 ≠ trail (f w.1) v.1.length := fun h => hw (Subtype.ext (by
+      have h2 := hf w.1
+      have h3 : w.1.length = v.1.length := w.2.trans v.2.symm
+      rw [h3, ← h] at h2
+      exact h2.symm))
+    rw [chance_certain, ite_eq_right h1, mul_zero]
+  · exact fun h => absurd (Finset.mem_univ v) h
+
+open Classical in
+/-- **It Is Easy to Be a Hair Ahead**: let `h₀` be something that may happen in `n` rounds, but does
+not have to. Then somebody who knows only what the outsider knows makes more likely than the
+outsider whatever happens, except if `h₀` does. They bet a little on everything else. So to be ahead
+shows nothing, if `h₀` is unlikely. -/
+theorem a_hair_ahead (B : World O) {n : ℕ} {h₀ : List O} (hn : h₀.length = n)
+    (h0 : 0 < chance B h₀) (h1 : chance B h₀ < 1) :
+    ∃ Q : World O, 1 - chance B h₀ ≤
+      overall n fun h => chance B h * if chance B h < claimed (told Q h) then 1 else 0 := by
+  have : Nonempty O := (B []).nonempty
+  set v₀ : List.Vector O n := ⟨h₀, hn⟩
+  set β := chance B h₀ with hβ
+  have hsingle : ∑ v, (if v = v₀ then (run B n).weights v else 0) = β := by
+    rw [Finset.sum_ite_eq' , ite_eq_left (Finset.mem_univ _)]
+    rfl
+  obtain ⟨γ, hγ⟩ := exists_reweigh (run B n) (c := fun v => if v = v₀ then 0 else 1)
+    fun v => by split_ifs <;> norm_num
+  have hc : expected (run B n) (fun v => if v = v₀ then (0 : ℝ) else 1) = 1 - β := by
+    rw [expected_eq_sum, ← hsingle, ← (run B n).total_of_fintype, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun v _ => by split_ifs <;> simp
+  obtain ⟨Q, hQ⟩ := exists_world γ
+  have hγv : ∀ v ≠ v₀, (1 - β) * γ.weights v = (run B n).weights v := fun v hv => by
+    have h2 := hγ fun w => if w = v then 1 else 0
+    rw [hc, expected_eq_sum, expected_eq_sum] at h2
+    simpa [Finset.sum_ite_eq', hv] using h2
+  refine ⟨Q, ?_⟩
+  simp only [claimed_told]
+  rw [← sum_vector n fun h => chance B h * if chance B h < chance Q h then 1 else 0, ← hc,
+    expected_eq_sum]
+  refine Finset.sum_le_sum fun v _ => ?_
+  change chance B v.1 * _ ≤ _
+  have h3 := chance_nonneg B v.1
+  by_cases hv : v = v₀
+  · rw [ite_eq_left hv, mul_zero]
+    split_ifs <;> simp [h3]
+  · rw [ite_eq_right hv, mul_one]
+    rcases h3.eq_or_lt with h4 | h4
+    · rw [← h4, zero_mul]
+    · have h5 : (1 - β) * chance Q v.1 = chance B v.1 := by
+        have h6 := hγv v hv
+        rw [← hQ] at h6
+        exact h6
+      have h6 : chance B v.1 < chance Q v.1 := by
+        have h7 : 0 < chance Q v.1 := by
+          by_contra! h8
+          nlinarith
+        nlinarith
+      rw [ite_eq_left h6, mul_one]
+
+end Hair
 
 end Rati.Market
