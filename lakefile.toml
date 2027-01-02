@@ -33,6 +33,12 @@ name = "monitor"
 root = "Monitor"
 srcDir = "tools"
 
+# Judges blind tests: says which claims are wrong. See `tools/Referee.lean`.
+[[lean_exe]]
+name = "referee"
+root = "Referee"
+srcDir = "tools"
+
 [[lean_lib]]
 name = "MonitorSearch"
 srcDir = "tools"

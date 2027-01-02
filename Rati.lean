@@ -212,6 +212,8 @@ import Rati.Market.RightScale
 import Rati.Market.Asking
 import Rati.Market.WhatShocksDestroy
 import Rati.Market.Descent
+import Rati.Market.RefereeCore
+import Rati.Market.Experiment
 import Rati.LogicalInduction.CoherentInductor
 import Rati.Values.QuestionBudget
 import Rati.Values.SplitCost
